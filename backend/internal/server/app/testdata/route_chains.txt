@@ -72,6 +72,7 @@ GET /api/v1/organisation/admins/invitations/{session} | internal/workspace/auth.
 GET /api/v1/partners/ | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleList-fm
 GET /api/v1/partners/developer | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleDeveloper-fm
 GET /api/v1/partners/directory | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleDirectory-fm
+GET /api/v1/partners/policy | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handlePolicy-fm
 GET /api/v1/partners/{id}/contact | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleContact-fm
 GET /api/v1/person/apps | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleListPersonApps-fm
 GET /api/v1/person/apps/{slug}/history | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandlePersonAppHistory-fm
@@ -200,6 +201,7 @@ PUT /api/v1/apps/{slug}/* | internal/workspace/auth.(*Handlers).Middleware-fm | 
 PUT /api/v1/core/me/preferences | internal/workspace/auth.(*Handlers).Middleware-fm | movedTo
 PUT /api/v1/core/organisation | internal/workspace/auth.(*Handlers).Middleware-fm | movedTo
 PUT /api/v1/integrations/{id} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdminOrOwnHome-fm | internal/workspace/integration.(*Handler).HandleUpdate-fm
+PUT /api/v1/partners/policy | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleSetPolicy-fm
 PUT /api/v1/partners/{id}/label | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleLabel-fm
 PUT /api/v1/partners/{id}/share | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleShare-fm
 PUT /api/v1/profile/preferences | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleUpdatePreferences-fm

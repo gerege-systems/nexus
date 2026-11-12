@@ -80,6 +80,8 @@ func (s *Store) Routes(r chi.Router) {
 		pr.Post("/", s.handleRequest)
 		pr.Get("/directory", s.handleDirectory)
 		pr.Get("/developer", s.handleDeveloper)
+		pr.Get("/policy", s.handlePolicy)
+		pr.Put("/policy", s.handleSetPolicy)
 		pr.Post("/{id}/accept", s.handleRespond(true))
 		pr.Post("/{id}/decline", s.handleRespond(false))
 		pr.Put("/{id}/label", s.handleLabel)
@@ -224,6 +226,40 @@ func (s *Store) handleDeveloper(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, o)
 }
 
+// handlePolicy answers how this organisation takes partnership requests
+// (00203): "manual" (whoever holds partners.manage decides each),
+// "organisations" (an organisation's at once, a person's decided) or "auto".
+func (s *Store) handlePolicy(w http.ResponseWriter, r *http.Request) {
+	if _, ok := auth.RequireUser(w, r); !ok {
+		return
+	}
+	var policy *string
+	if err := s.db.QueryRow(r.Context(), `SELECT registry.partner_policy()`).Scan(&policy); err != nil {
+		fail(w, r, err)
+		return
+	}
+	if policy == nil {
+		httpx.Error(w, http.StatusForbidden, "forbidden")
+		return
+	}
+	httpx.JSON(w, http.StatusOK, map[string]string{"policy": *policy})
+}
+
+func (s *Store) handleSetPolicy(w http.ResponseWriter, r *http.Request) {
+	if _, ok := auth.RequireUser(w, r); !ok {
+		return
+	}
+	var body struct {
+		Policy string `json:"policy"`
+	}
+	if err := httpx.DecodeLimited(r, &body, 1<<10); err != nil ||
+		(body.Policy != "manual" && body.Policy != "organisations" && body.Policy != "auto") {
+		httpx.Error(w, http.StatusBadRequest, "policy is manual, organisations or auto")
+		return
+	}
+	s.done(w, r, `SELECT registry.set_partner_policy($1)`, body.Policy)
+}
+
 func (s *Store) handleDirectory(w http.ResponseWriter, r *http.Request) {
 	claims, ok := auth.RequireUser(w, r)
 	if !ok {
@@ -267,6 +303,10 @@ func (s *Store) handleRequest(w http.ResponseWriter, r *http.Request) {
 	}
 	code := http.StatusOK
 	switch {
+	case created && status == "active":
+		// They take this request on their own (partner_policy, 00203): partners already.
+		code = http.StatusCreated
+		s.ring(ctx, claims, id, "accepted")
 	case created:
 		code = http.StatusCreated
 		s.ring(ctx, claims, id, "request")

@@ -175,6 +175,7 @@ GET /api/v1/pages/{token}
 GET /api/v1/partners/
 GET /api/v1/partners/developer
 GET /api/v1/partners/directory
+GET /api/v1/partners/policy
 GET /api/v1/partners/{id}/contact
 GET /api/v1/person/apps
 GET /api/v1/person/apps/{slug}/history
@@ -393,6 +394,7 @@ PUT /api/v1/esign/settings/policy
 PUT /api/v1/esign/signed/{id}/note
 PUT /api/v1/integrations/{id}
 PUT /api/v1/me/notifications/email-mutes/{kind}
+PUT /api/v1/partners/policy
 PUT /api/v1/partners/{id}/label
 PUT /api/v1/partners/{id}/share
 PUT /api/v1/profile/preferences

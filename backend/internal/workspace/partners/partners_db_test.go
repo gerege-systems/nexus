@@ -455,3 +455,49 @@ func TestTheDeveloperOrganisationCanBeAskedEvenWhenClosed(t *testing.T) {
 		t.Errorf("the developer organisation asking for itself: %d, want 404", code)
 	}
 }
+
+// An organisation that accepts organisations' requests is a partner of one the
+// moment it is asked, while a person's waits; only partners.manage sets it.
+func TestAnOrganisationTakesRequestsAsItsPolicySays(t *testing.T) {
+	w := newWorld(t)
+	a, _ := w.org()
+	b, bSlug := w.org()
+	aAdmin, bManager, bUser := w.staff(a, "admin"), w.staff(b, "manager"), w.staff(b, "user")
+
+	var got struct {
+		Policy string `json:"policy"`
+	}
+	if code := w.do(bUser, b, http.MethodGet, "/partners/policy", nil, &got); code != http.StatusOK || got.Policy != "manual" {
+		t.Fatalf("policy as a plain member: %d %+v, want manual", code, got)
+	}
+	if code := w.do(bUser, b, http.MethodPut, "/partners/policy", map[string]string{"policy": "auto"}, nil); code != http.StatusForbidden {
+		t.Errorf("a plain member setting it: %d, want 403", code)
+	}
+	// Organisations only: a person's request still waits for someone to decide.
+	if code := w.do(bManager, b, http.MethodPut, "/partners/policy", map[string]string{"policy": "organisations"}, nil); code != http.StatusNoContent {
+		t.Fatalf("the manager setting organisations: %d", code)
+	}
+	citizen, home := w.person("")
+	var fromPerson sent
+	if code := w.do(citizen, home, http.MethodPost, "/partners/", map[string]string{"slug": bSlug}, &fromPerson); code != http.StatusCreated || fromPerson.Status != "pending" {
+		t.Fatalf("a person asking an organisations-only workspace: %d %+v, want 201 pending", code, fromPerson)
+	}
+	// A home has no such setting: a person decides for themselves.
+	if code := w.do(citizen, home, http.MethodPut, "/partners/policy", map[string]string{"policy": "auto"}, nil); code != http.StatusBadRequest {
+		t.Errorf("a home setting a policy: %d, want 400", code)
+	}
+
+	var req sent
+	if code := w.do(aAdmin, a, http.MethodPost, "/partners/", map[string]string{"slug": bSlug}, &req); code != http.StatusCreated || req.Status != "active" {
+		t.Fatalf("asking an auto workspace: %d %+v, want 201 active", code, req)
+	}
+	if got := w.list(bManager, b); len(got) != 2 {
+		t.Errorf("b's list: %+v, want the organisation active and the person pending", got)
+	}
+	var rings int
+	_ = w.plain.QueryRow(context.Background(),
+		`SELECT count(*) FROM registry.notifications WHERE user_id=$1::uuid AND kind='partner' AND key LIKE '%:accepted'`, bManager).Scan(&rings)
+	if rings != 1 {
+		t.Errorf("b's manager told %d times, want 1", rings)
+	}
+}

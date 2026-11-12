@@ -44,7 +44,7 @@ export const board = {
   "board.home.start": { mn: "Эхлүүлэх", en: "Start" },
   "board.home.sign_note": { mn: "PDF оруулаад e-ID-ээр гарын үсэг зурна", en: "Upload a PDF and sign it with e-ID" },
   "board.report": { mn: "Тайлан", en: "Report" },
-  "board.people.title": { mn: "Хэрэглэгчид ба эрх", en: "People and rights" },
+  "board.people.title": { mn: "Ажилтан ба эрх", en: "Staff and rights" },
   "board.people.count": { mn: "{n} хэрэглэгч", en: "{n} people" },
   "board.people.copy": { mn: "Урих холбоос хуулах", en: "Copy invite link" },
   "board.people.copied": { mn: "Хуулагдлаа", en: "Copied" },

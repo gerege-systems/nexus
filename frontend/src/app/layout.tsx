@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./field-focus.css";
 import "./tabs.css";
 import "./fonts.css";
 import type { Metadata, Viewport } from "next";
