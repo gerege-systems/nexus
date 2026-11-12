@@ -24,41 +24,55 @@ import { PhoneAccountMenu } from "@/shell/phone-account-menu";
 
 beforeEach(() => api.getMyUnreadCount.mockResolvedValue({ unread: 3 }));
 
-test("the face carries the unread count; the menu is the name, two links and signing out", async () => {
+test("the bell carries the unread count; the menu is the name, the workspace, settings and signing out", async () => {
   const onLogout = vi.fn();
   const user = userEvent.setup();
   render(
-    <PhoneAccountMenu user={{ name: "Цэнддорж Эрдэнэбат", email: "a@example.test" }} settings="/account/settings" onLogout={onLogout} />,
+    <PhoneAccountMenu
+      user={{ name: "Цэнддорж Эрдэнэбат", email: "a@example.test" }}
+      workspace={{ name: "Демо ХХК", role: "Админ" }}
+      settings="/account/settings"
+      onLogout={onLogout}
+    />,
   );
 
-  const trigger = await screen.findByRole("button", { name: /Цэнддорж Эрдэнэбат/ });
-  await waitFor(() => expect(trigger.textContent).toContain("3"));
+  const bell = await screen.findByRole("link", { name: /web.notifications/ });
+  expect(bell.getAttribute("href")).toBe("/account/messages/notifications");
+  await waitFor(() => expect(bell.textContent).toContain("3"));
+  const trigger = screen.getByRole("button", { name: "Цэнддорж Эрдэнэбат" });
   expect(trigger.textContent).toContain("ЦЭ");
 
   await user.click(trigger);
   const menu = await screen.findByRole("menu");
   expect(within(menu).getByText("Цэнддорж Эрдэнэбат")).toBeTruthy();
-  expect(within(menu).getByText("a@example.test")).toBeTruthy();
+  // The address heads the menu and stands under «Гарах», as the account it leaves.
+  expect(within(menu).getAllByText("a@example.test")).toHaveLength(2);
 
+  expect(within(menu).getByText("Демо ХХК")).toBeTruthy();
   const items = within(menu).getAllByRole("menuitem");
-  expect(items.map((item) => item.getAttribute("href") ?? item.getAttribute("aria-label"))).toEqual([
-    "/account/messages/notifications",
-    "/account/settings",
-    "web.action.logout",
-  ]);
-  expect(items[0].textContent).toContain("3");
+  const links = items.filter((item) => item.getAttribute("href"));
+  expect(links.map((item) => item.getAttribute("href"))).toEqual(["/account/settings"]);
 
-  await user.click(items[2]);
+  await user.click(items.find((item) => item.getAttribute("aria-label") === "web.action.logout")!);
   expect(onLogout).toHaveBeenCalledOnce();
 });
 
-test("nothing unread: no count on the face or the row", async () => {
+test("nothing unread: no count on the bell", async () => {
   api.getMyUnreadCount.mockResolvedValue({ unread: 0 });
   const user = userEvent.setup();
-  render(<PhoneAccountMenu user={{ email: "only@example.test" }} settings="/settings/general" onLogout={() => {}} />);
-  const trigger = await screen.findByRole("button", { name: "only@example.test" });
-  await user.click(trigger);
-  const items = within(await screen.findByRole("menu")).getAllByRole("menuitem");
-  expect(items[0].textContent).not.toMatch(/\d/);
-  expect(items[1].getAttribute("href")).toBe("/settings/general");
+  render(
+    <PhoneAccountMenu
+      user={{ email: "only@example.test" }}
+      workspace={{ name: "Гэр", role: "" }}
+      settings="/settings/general"
+      onLogout={() => {}}
+    />,
+  );
+  const bell = await screen.findByRole("link", { name: /web.notifications/ });
+  expect(bell.textContent).not.toMatch(/\d/);
+  await user.click(screen.getByRole("button", { name: "only@example.test" }));
+  const links = within(await screen.findByRole("menu"))
+    .getAllByRole("menuitem")
+    .filter((item) => item.getAttribute("href"));
+  expect(links[0].getAttribute("href")).toBe("/settings/general");
 });

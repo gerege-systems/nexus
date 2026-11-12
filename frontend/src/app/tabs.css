@@ -1,26 +1,28 @@
 /*
- * Every tab bar in the work area, as the phone's sub-tabs draw theirs
- * (src/shared/phone-ui PhoneSubTabs): pills in a white track, the chosen one on
- * the accent's wash. Unlayered, so it outranks the library's own classes but
- * not a screen's `!` utilities, nor the Харагдац setting's line and box tabs
- * (globals.css, html[data-tabs]).
+ * Every tab bar in the work area, as the messages' (src/shared/messages-shell segTrack): square tiles in
+ * a pale track, the chosen one on the accent's wash with its name; a tab with an icon shows only the
+ * icon until chosen (its name stays its accessible name). Unlayered, so it outranks the library's own
+ * classes but not a screen's `!` utilities, nor the Харагдац setting's line and box tabs (globals.css,
+ * html[data-tabs]).
  */
 [data-work-area] [data-slot="tabs-list"] {
   width: max-content;
   max-width: 100%;
   height: auto;
-  gap: 4px;
-  padding: 4px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 9999px;
+  gap: 6px;
+  padding: 6px;
+  background: var(--background-muted);
+  border: 0;
+  border-radius: 16px;
 }
 [data-work-area] [data-slot="tabs-list"] [role="tab"] {
-  height: 36px;
-  padding-inline: 18px;
-  border-radius: 9999px;
+  height: 40px;
+  padding-inline: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
   font-weight: 600;
-  color: var(--foreground-muted);
+  color: var(--foreground);
   box-shadow: none;
 }
 [data-work-area] [data-slot="tabs-list"] [role="tab"]::after {
@@ -28,6 +30,19 @@
 }
 [data-work-area] [data-slot="tabs-list"] [role="tab"][aria-selected="true"] {
   background: var(--accent-subtle);
+  border-color: color-mix(in oklab, var(--accent) 40%, transparent);
   color: var(--accent-subtle-foreground);
   font-weight: 700;
+}
+/* An icon tab not chosen: the icon alone, in a square. */
+[data-work-area] [data-slot="tabs-list"] [role="tab"]:has(svg):not([aria-selected="true"]) {
+  width: 40px;
+  padding-inline: 0;
+  justify-content: center;
+  font-size: 0;
+  gap: 0;
+}
+[data-work-area] [data-slot="tabs-list"] [role="tab"]:has(svg):not([aria-selected="true"]) svg {
+  width: 18px;
+  height: 18px;
 }

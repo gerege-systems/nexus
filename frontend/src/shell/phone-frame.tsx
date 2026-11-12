@@ -10,7 +10,7 @@
 // prototype») draws it for the console and a workspace alike: a bar with the
 // brand's mark (it opens the menu), the workspace's name and the bell (on a
 // workspace, the account menu, whose row opens the sheet that changes it); the work area; the places along the bottom; the
-// menu as a drawer from the left — who is signed in, the workspace, the
+// menu as a drawer from the left, opened by the brand's mark — who is signed in, the workspace, the
 // screens in groups, the dark mode and signing out, the version — and the
 // workspace sheet. What goes in it is the caller's (features/console/console-phone,
 // shell/workspace-phone).
@@ -18,17 +18,17 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Check, ChevronDown, ChevronLeft, Menu, Moon, X } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Menu, Moon, X } from "lucide-react";
 
-import { Sheet, SheetContent, SheetTitle, cn } from "@gerege-systems/ui";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, Sheet, SheetContent, SheetTitle, cn } from "@gerege-systems/ui";
+import { keepTypedInput } from "@/shared/dialog";
 import { useBrand } from "@/shared/brand-context";
 import { useI18n } from "@/shared/i18n";
 import { PhoneBarProvider, type PhoneBar } from "@/shared/phone-bar";
-import { PhoneSheet, PhoneSwitch } from "@/shared/phone-ui";
+import { PhoneSwitch } from "@/shared/phone-ui";
 import { tabPill, tabPillItem, tabPillOff, tabPillRaised } from "@/shared/tab-pill";
 import { api } from "@/shell/api";
 import { useOptionalTheme } from "@/shell/theme";
-import { LogoutCard } from "@/shell/logout-card";
 
 export type PhoneWorkspace = { key: string; initials: string; name: string; role: string; on: boolean; onPick: () => void };
 export type PhoneMenuItem = {
@@ -64,24 +64,25 @@ const TAP_TARGETS = [
 ].join(" ");
 
 export function PhoneFrame({
-  workspace,
   workspaces,
+  workspace,
   user,
   menu,
   places,
   bell,
-  onLogout,
   banners,
   children,
 }: {
-  workspace: { initials: string; name: string; role: string };
+  /** title/sub: the bar's two lines when not the platform's name over the workspace (an organisation's). */
+  workspace: { initials: string; name: string; role: string; title?: string; sub?: string };
   workspaces: PhoneWorkspace[];
   user: { initials: string; name: string; sub: string };
   menu: PhoneMenuGroup[];
   places: PhonePlace[];
   /** The bar's right end; given as a function, it is handed the way to open the workspace sheet. */
   bell: ReactNode | ((switchWorkspace: () => void) => ReactNode);
-  onLogout: () => void;
+  /** Signing out is the account menu's (the bell slot); kept for callers that still pass it. */
+  onLogout?: () => void;
   banners?: ReactNode;
   children: ReactNode;
 }) {
@@ -186,6 +187,7 @@ export function PhoneFrame({
           </>
         ) : (
           <>
+            {/* The brand's mark opens the menu, a drawer from the left (its ☰ badge says so). */}
             <button
               ref={trigger}
               type="button"
@@ -194,8 +196,10 @@ export function PhoneFrame({
               aria-expanded={menuOpen}
               className="relative -ms-1 grid size-12 shrink-0 place-items-center rounded-[14px]"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime */}
-              <img src={brand.logoUrl} width={40} height={40} alt="" className="size-10 rounded-full" />
+              {/* The workspace's letters, as its card in the account menu. */}
+              <span className="grid size-10 place-items-center rounded-[12px] bg-surface text-[13px] font-extrabold text-accent">
+                {workspace.initials}
+              </span>
               <span
                 aria-hidden
                 className="absolute right-0 bottom-0.5 grid size-[18px] place-items-center rounded-full border border-line-strong bg-surface text-foreground [&>svg]:size-2.5"
@@ -203,21 +207,15 @@ export function PhoneFrame({
                 <Menu strokeWidth={3} />
               </span>
             </button>
-            {/* Where the session stands, as words only: changing it is the account menu's row (bell). */}
-            <div className="flex h-[50px] min-w-0 flex-1 items-center gap-2.5 rounded-[14px] border border-accent/25 bg-accent-soft ps-[7px] pe-2.5 text-foreground">
-              <span className="grid size-9 shrink-0 place-items-center rounded-[30%] border border-accent/25 bg-surface text-[13px] font-extrabold text-accent-subtle-foreground">
-                {workspace.initials}
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <b className="truncate text-[13px] font-bold">{workspace.name}</b>
-                <span className="self-start truncate rounded-[5px] bg-surface px-1.5 py-px text-[11px] font-bold text-accent-subtle-foreground">
-                  {workspace.role}
-                </span>
-              </span>
-            </div>
+            {/* The brand's name and, under it, the workspace (as contract.mn's bar); changing it is the account menu's card. */}
+            <span className="flex min-w-0 flex-1 flex-col leading-tight text-on-accent">
+              {/* A person's own: the platform's name over the workspace; an organisation: its name over the rest. */}
+              <b className="truncate text-[17px] font-extrabold tracking-[-0.01em]">{workspace.title ?? brand.name}</b>
+              <span className="truncate text-xs font-semibold opacity-85">{workspace.sub ?? workspace.name}</span>
+            </span>
           </>
         )}
-        <span className="shrink-0 [&>*]:size-12! [&>*]:rounded-xl! [&>*]:border-line! [&>*]:bg-surface! [&>*]:text-muted! [&>*_svg]:size-5!">
+        <span className="flex shrink-0 gap-2 [&>*]:size-11! [&>*]:rounded-[12px]! [&>*]:border! [&>*]:border-on-accent/30! [&>*]:bg-on-accent/15! [&>*]:text-on-accent! [&>*_svg]:size-5!">
           {typeof bell === "function" ? bell(() => setSheetOpen(true)) : bell}
         </span>
       </header>
@@ -355,7 +353,6 @@ export function PhoneFrame({
                 <PhoneSwitch on={dark} small />
               </button>
             </div>
-            <LogoutCard onClick={onLogout} />
             <span className="flex items-center gap-2 ps-0.5">
               <span
                 aria-hidden
@@ -371,40 +368,44 @@ export function PhoneFrame({
         </SheetContent>
       </Sheet>
 
-      <PhoneSheet open={sheetOpen} onOpenChange={setSheetOpen} title={t("web.phone.choose_workspace")}>
-        <div className="flex flex-col gap-2">
-          {workspaces.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => {
-                setSheetOpen(false);
-                if (!item.on) item.onPick();
-              }}
-              className={cn(
-                "flex min-h-16 items-center gap-3 rounded-2xl border px-3.5 text-start text-foreground",
-                item.on ? "border-[#c9d6ff] bg-accent-soft dark:border-accent/40" : "border-line bg-surface",
-              )}
-            >
-              <span className="grid size-10 shrink-0 place-items-center rounded-[30%] border border-[#dce5ff] bg-surface text-[13px] font-extrabold text-accent-subtle-foreground dark:border-accent/40">
-                {item.initials}
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <b className="truncate text-[15px] font-bold">{item.name}</b>
-                <span className="truncate text-xs text-subtle">{item.role}</span>
-              </span>
-              {item.on ? <Check className="size-5 shrink-0 text-accent" aria-hidden /> : null}
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={onLogout}
-            className="tone-red mt-1 h-[52px] rounded-2xl bg-background-muted text-[15px] font-bold text-[var(--tone-ink)]"
-          >
-            {t("web.action.logout")}
-          </button>
-        </div>
-      </PhoneSheet>
+      {/* Changing the workspace: a popup in the middle, as a distribution's (contract.mn) does. */}
+      <Dialog open={sheetOpen} onOpenChange={setSheetOpen}>
+        <DialogContent {...keepTypedInput()} className="max-h-[85dvh] w-[calc(100vw-32px)] max-w-md overflow-y-auto rounded-[24px] p-5">
+          <DialogHeader>
+            <DialogTitle>{t("web.phone.choose_workspace")}</DialogTitle>
+          </DialogHeader>
+          <p className="m-0 text-sm text-subtle">{t("web.phone.choose_workspace_hint")}</p>
+          <div className="flex flex-col gap-2">
+            {workspaces.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => {
+                  setSheetOpen(false);
+                  if (!item.on) item.onPick();
+                }}
+                className={cn(
+                  "flex min-h-16 items-center gap-3 rounded-2xl border px-3.5 text-start text-foreground",
+                  item.on ? "border-[#c9d6ff] bg-accent-soft dark:border-accent/40" : "border-line bg-surface",
+                )}
+              >
+                <span className="grid size-10 shrink-0 place-items-center rounded-[30%] border border-[#dce5ff] bg-surface text-[13px] font-extrabold text-accent-subtle-foreground dark:border-accent/40">
+                  {item.initials}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <b className="truncate text-[15px] font-bold">{item.name}</b>
+                  <span className="truncate text-xs text-subtle">{item.role}</span>
+                </span>
+                {item.on ? (
+                  <Check className="size-5 shrink-0 text-accent" aria-hidden />
+                ) : (
+                  <ChevronRight className="size-4 shrink-0 text-subtle" aria-hidden />
+                )}
+              </button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

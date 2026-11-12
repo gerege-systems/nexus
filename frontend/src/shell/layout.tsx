@@ -29,7 +29,6 @@ import { forgetReturn, rememberReturn } from "@/shared/return-to";
 import { useI18n } from "@/shared/i18n";
 import { RouteSubTabs } from "@/shell/route-sub-tabs";
 import { useBrand } from "@/shared/brand-context";
-import { EdgeViews } from "@/features/line/edge-views";
 import UserMenu, { initialsOf } from "@/shell/user-menu";
 import NotificationBell from "@/shell/notification-bell";
 import { signOut } from "@/shell/sign-out";
@@ -62,7 +61,6 @@ import {
   Building2,
   Search,
   Sparkles,
-  Ellipsis,
   ShieldCheck,
   RefreshCw,
   ChevronRight,
@@ -175,17 +173,22 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     [user, setUser] = useState<Identity | null>(null),
     [loading, setLoading] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false),
-    [mobileMoreOpen, setMobileMoreOpen] = useState(false),
     [panelOpen, setPanelOpen] = useState(true);
   const [query, setQuery] = useState("");
-  // The bar's search, which ⌘K / Ctrl+K focuses.
+  // The bar's search: a square tile with the glass (as the bell beside it) that opens into the field;
+  // ⌘K / Ctrl+K opens it too. It folds back when left empty.
   const searchInput = useRef<HTMLInputElement>(null);
   const searchListId = useId();
+  const [searchShown, setSearchShown] = useState(false);
+  useEffect(() => {
+    if (searchShown) searchInput.current?.focus();
+  }, [searchShown]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && searchInput.current) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        searchInput.current.focus();
+        setSearchShown(true);
+        searchInput.current?.focus();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -324,7 +327,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   }, [isPublic, locale, shell]);
   useEffect(() => {
     setMobileOpen(false);
-    setMobileMoreOpen(false);
     setShellSearchOpen(false);
   }, [pathname]);
   // The installed apps' versions, for the work area's corner while one is open: an organisation's from the
@@ -620,11 +622,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // (shell/sign-out, which the phone's settings call too)
   const logout = () => signOut((href) => router.replace(href));
   const brandTitle = inApp ? selected!.name : tenantLabel;
-  // A phone's tab bar: home first, then the apps.
+  // The drawer's strip of apps: home first, then the apps.
   const mobileTiles = [homeTile, ...appTiles];
-  const hasMobileMore = mobileTiles.length > 5;
-  const primaryMobileTabs = hasMobileMore ? mobileTiles.slice(0, 4) : mobileTiles;
-  const remainingMobileTabs = hasMobileMore ? mobileTiles.slice(4) : [];
 
   if (isPublic)
     return (
@@ -688,15 +687,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const tenantMark = (
     <span className="grid size-8 shrink-0 place-items-center rounded-md bg-accent-soft text-accent">
       <Building2 className="size-4" aria-hidden />
-    </span>
-  );
-  // The panel's organisation card: its initials on the brand colour.
-  const tenantTile = (
-    <span
-      aria-hidden
-      className="initials grid size-9 shrink-0 place-items-center border-[#c9d6ff]! bg-surface! text-[13px] dark:border-line!"
-    >
-      {initialsOf(tenantLabel)}
     </span>
   );
   const role = user
@@ -808,7 +798,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           aria-label={t("base.action.search")}
           onKeyDown={(e) => {
             if (e.key === "Enter" && results[0]) go(results[0].path);
-            if (e.key === "Escape") setQuery("");
+            if (e.key === "Escape") {
+              setQuery("");
+              setSearchShown(false);
+            }
+          }}
+          onBlur={() => {
+            if (!query) setSearchShown(false);
           }}
           role="combobox"
           aria-expanded={results.length > 0}
@@ -997,15 +993,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             label={t("web.label.apps")}
             edge={<IconButton size="sm" aria-label={t("web.action.toggle_rail")} aria-pressed icon={<LayoutGrid />} onClick={toggleRail} />}
             brand={
-              <TenantSwitcher variant="mark" current={user?.tenant_id} currentName={tenantLabel}>
-                <span className="relative">
-                  <img src={brand.logoUrl} width={40} height={40} alt="" className="size-10 shrink-0 rounded-[12px]" />
-                  <ChevronsUpDown
-                    aria-hidden
-                    className="absolute -right-1.5 -bottom-1.5 size-[22px] rounded-full border border-line-strong bg-surface p-[3px] text-foreground shadow-sm"
-                  />
-                </span>
-              </TenantSwitcher>
+              // The brand's mark only: the workspace changes from the profile dropdown's card (UserMenu).
+              // eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime
+              <img src={brand.logoUrl} width={40} height={40} alt="" className="size-10 shrink-0 rounded-[12px]" />
             }
           />
         )}
@@ -1016,10 +1006,24 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Sidebar
           aria-label={t("web.label.app_menu")}
           header={
-            // With the rail the organisation switches from the rail's mark: the card only says where you are.
-            <TenantSwitcher variant="panel" sub={role} still={showRail} current={user?.tenant_id} currentName={tenantLabel}>
-              {tenantTile}
-            </TenantSwitcher>
+            // The platform's logo and name, the workspace under it (as the phone's bar); changing it is the
+            // profile dropdown's card (UserMenu, WorkspaceDialog).
+            <div className="flex min-w-0 items-center gap-2.5">
+              {/* The workspace's letters, as its card in the account menu: a person's own, or the organisation's. */}
+              <span
+                aria-hidden
+                className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-surface text-[13px] font-extrabold text-accent"
+              >
+                {initialsOf(homeKind ? user?.name : tenantLabel)}
+              </span>
+              <span className="flex min-w-0 flex-col leading-tight">
+                {/* A person's own: the platform's name over «Хувь хүн · role»; an organisation: its name over the rest. */}
+                <b className="truncate text-[15px] font-extrabold text-foreground">{homeKind ? brand.name : tenantLabel}</b>
+                <span className="truncate text-xs text-subtle">
+                  {(homeKind ? [tenantLabel, role] : [role]).filter(Boolean).join(" · ")}
+                </span>
+              </span>
+            </div>
           }
           // Always a foot, so its hairline stays level with the rail's.
           footer={<div className="h-9">{groupSwitch("panel", foldButton, showRail ? undefined : railButton)}</div>}
@@ -1037,11 +1041,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             tree={menuTree(panelMenus, pathname)}
             label={t("web.label.app_menu")}
             mark={
-              <TenantSwitcher variant="mark" current={user?.tenant_id} currentName={tenantLabel}>
-                <span aria-hidden className="initials grid size-10 place-items-center text-xs">
-                  {initialsOf(tenantLabel)}
-                </span>
-              </TenantSwitcher>
+              <span aria-hidden className="initials grid size-10 place-items-center text-xs">
+                {initialsOf(tenantLabel)}
+              </span>
             }
           />
         )}
@@ -1059,13 +1061,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   className={cn(BOXED, "lg:hidden")}
                   onClick={togglePanel}
                 />
-                {/* Below lg the panel — and the organisation in its header — is off
-            screen, so the switcher stands in the bar. */}
-                <span className="lg:hidden">
-                  <TenantSwitcher current={user?.tenant_id} currentName={tenantLabel}>
-                    {tenantMark}
-                  </TenantSwitcher>
-                </span>
                 {/* Which app the panel shows: the trail the dual shell's bar carries.
             Named here once — the panel below it lists only the screens. */}
                 <nav aria-label={t("web.label.breadcrumb")} className="ms-1 hidden min-w-0 items-center gap-2 text-sm sm:flex">
@@ -1086,19 +1081,29 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             }
             actions={
               <>
-                {searchBox("w-60 me-1")}
+                {searchShown ? (
+                  searchBox("w-60 me-1")
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setSearchShown(true)}
+                    aria-label={t("base.action.search")}
+                    title={`${t("base.action.search")} (⌘K)`}
+                    className="grid size-[42px] place-items-center rounded-[12px]! border border-line bg-surface text-muted outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring max-md:hidden [&_svg]:size-[18px]"
+                  >
+                    <Search aria-hidden />
+                  </button>
+                )}
                 {/* Профайл нь аватарын цэсэн дотор. Толгой хэсэгт тусдаа товч байсныг
             авав: нэвтэрсний дараа хүн профайл дээрээ бууж ирдэг болсон тул тэр
             нь өөрөө хаана байгааг заасан хэрэг — хажууд нь бас байнга шахагдаж
             зогсох товч илүү. */}
-                {/* The console's platform.edge_views: the device lines, beside the bell — in a development build only. */}
-                {process.env.NODE_ENV === "development" && user?.edge_views && <EdgeViews />}
                 {/* «Work», the assistant's dashboard of its own (/work, src/features/work): beside the bell, as the bell is drawn. */}
                 <Link
                   href="/work"
                   aria-label={t("home.work.brand")}
                   title={t("home.work.brand")}
-                  className="grid size-[42px] place-items-center rounded-xl border border-line bg-surface text-muted outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"
+                  className="grid size-[42px] place-items-center rounded-[12px]! border border-line bg-surface text-muted outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"
                 >
                   <Sparkles aria-hidden />
                 </Link>
@@ -1116,7 +1121,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             id="main"
             data-work-area
             tabIndex={-1}
-            className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 max-lg:pb-[calc(4rem+env(safe-area-inset-bottom)+1.5rem)]"
+            className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 max-lg:pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
           >
             {children}
           </main>
@@ -1141,41 +1146,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </Sidebar>
         </SheetContent>
       </Sheet>
-
-      {/* The apps as a tab bar, at most four and a "more" that opens the rest. */}
-      <Sheet open={mobileMoreOpen} onOpenChange={setMobileMoreOpen}>
-        <SheetContent
-          side="bottom"
-          aria-describedby={undefined}
-          className="max-h-[70dvh] overflow-y-auto pb-[calc(4rem+env(safe-area-inset-bottom)+1rem)]"
-        >
-          <SheetTitle className="text-base">{t("web.view.more_apps")}</SheetTitle>
-          <div className="grid grid-cols-2 gap-2">
-            {remainingMobileTabs.map((tab) => (
-              <MobileMoreApp key={tab.id} {...tab} />
-            ))}
-          </div>
-        </SheetContent>
-      </Sheet>
-      <nav
-        aria-label={t("web.label.apps")}
-        className="fixed inset-x-0 bottom-0 z-sticky flex h-[calc(4rem+env(safe-area-inset-bottom))] tone-amber border-t border-[var(--tone-line)] bg-[var(--tone-soft)] pb-[env(safe-area-inset-bottom)] lg:hidden"
-      >
-        {primaryMobileTabs.map((tab) => (
-          <MobileAppTab key={tab.id} {...tab} />
-        ))}
-        {hasMobileMore && (
-          <button
-            type="button"
-            onClick={() => setMobileMoreOpen((v) => !v)}
-            aria-expanded={mobileMoreOpen}
-            className={mobileTabClass(remainingMobileTabs.some((tab) => tab.active) || mobileMoreOpen)}
-          >
-            <Ellipsis aria-hidden />
-            <small>{t("web.action.more")}</small>
-          </button>
-        )}
-      </nav>
     </div>
   );
 }
@@ -1350,53 +1320,6 @@ function PanelHeader({
   );
 }
 
-function mobileTabClass(active: boolean) {
-  return cn(
-    "flex min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 text-xs outline-none [&_svg]:size-5 [&>:first-child]:box-content [&>:first-child]:rounded-full [&>:first-child]:px-[18px] [&>:first-child]:py-[5px] [&_small]:max-w-full [&_small]:truncate [&_small]:text-[11px]",
-    "transition-colors duration-[var(--duration-fast)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-    active ? "font-bold text-accent [&>:first-child]:bg-accent-soft" : "font-semibold text-foreground-subtle hover:text-foreground",
-  );
-}
-function MobileAppTab({ href, external, active, label, icon }: Tile) {
-  const className = mobileTabClass(active);
-  if (external)
-    return (
-      <ExternalAnchor href={href} className={className}>
-        {icon}
-        <small>{label}</small>
-      </ExternalAnchor>
-    );
-  return (
-    <Link href={href} aria-current={active ? "page" : undefined} className={className}>
-      {icon}
-      <small>{label}</small>
-    </Link>
-  );
-}
-function MobileMoreApp({ href, external, active, label, icon }: Tile) {
-  const className = cn(
-    "flex min-w-0 items-center gap-2 rounded-md border px-3 py-2.5 text-sm outline-none [&_svg]:size-5",
-    "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-    active ? "border-accent bg-accent-soft text-accent" : "border-border text-foreground hover:bg-background-muted",
-  );
-  const body = (
-    <>
-      <span className={cn("shrink-0", !active && "text-foreground-muted")}>{icon}</span>
-      <strong className="truncate font-medium">{label}</strong>
-    </>
-  );
-  if (external)
-    return (
-      <ExternalAnchor href={href} className={className}>
-        {body}
-      </ExternalAnchor>
-    );
-  return (
-    <Link href={href} aria-current={active ? "page" : undefined} className={className}>
-      {body}
-    </Link>
-  );
-}
 /**
  * One destination. The library item wraps the router's Link so a click stays
  * a client-side navigation — the frame is a layout and must survive it.

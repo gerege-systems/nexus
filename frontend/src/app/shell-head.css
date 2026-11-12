@@ -1,0 +1,42 @@
+/*
+ * The computer's header in the brand's colour, as the phone's bar (shell/phone-frame): the top bar
+ * and the sidebar's head — the platform's logo, its name and the workspace — on the accent, their
+ * words on it, and the bar's tiles (search, «Ажил», the bell, the account) translucent squares.
+ * Only while no «Харагдах байдал» look is set: a look carries its own header colour (--shell-head,
+ * shell/theme applyLook) and puts data-contrast on <html>, and then this steps aside.
+ */
+html:not([data-contrast]) [data-slot="top-nav"][data-slot],
+html:not([data-contrast]) [data-slot="sidebar"][data-slot] > div:first-child {
+  background-color: var(--accent);
+  color: var(--color-on-accent);
+}
+/* Only the bar's and the head's bottom edge take the blue; the panel's side line stays the frame's. */
+html:not([data-contrast]) [data-slot="top-nav"][data-slot],
+html:not([data-contrast]) [data-slot="sidebar"][data-slot] > div:first-child {
+  border-bottom-color: var(--accent);
+}
+html:not([data-contrast]) [data-slot="top-nav"] :is(.text-foreground, .text-subtle, .text-muted, .text-foreground-subtle),
+html:not([data-contrast]) [data-slot="sidebar"] > div:first-child :is(.text-foreground, .text-subtle) {
+  color: var(--color-on-accent);
+}
+html:not([data-contrast]) [data-slot="top-nav"] :is(.bg-surface, .bg-card, .bg-background-subtle) {
+  background-color: color-mix(in oklab, var(--color-on-accent) 15%, transparent);
+  border-color: color-mix(in oklab, var(--color-on-accent) 30%, transparent);
+  color: var(--color-on-accent);
+}
+html:not([data-contrast]) [data-slot="top-nav"] [class*="border-"]:not(.initials) {
+  border-color: color-mix(in oklab, var(--color-on-accent) 30%, transparent);
+}
+html:not([data-contrast]) [data-slot="top-nav"] input::placeholder {
+  color: color-mix(in oklab, var(--color-on-accent) 75%, transparent);
+}
+/* Hover and open, a little more of the same light rather than the page's grey under white words. */
+html:not([data-contrast]) [data-slot="top-nav"] :is(button, a):is(:hover, [data-state="open"]) {
+  background-color: color-mix(in oklab, var(--color-on-accent) 25%, transparent);
+  color: var(--color-on-accent);
+}
+/* Focus on the blue: no ring, the control's own border brightened — not a white band around it. */
+html:not([data-contrast]) [data-slot="top-nav"] :is(button, a, input):focus-visible {
+  box-shadow: none;
+  border-color: color-mix(in oklab, var(--color-on-accent) 70%, transparent);
+}

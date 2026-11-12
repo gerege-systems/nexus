@@ -56,15 +56,16 @@ export const web = {
   "web.phone.menu": { mn: "Цэс", en: "Menu" },
   "web.phone.open_menu": { mn: "Цэс нээх", en: "Open the menu" },
   "web.phone.close_menu": { mn: "Цэс хаах", en: "Close the menu" },
+  "web.phone.choose_workspace_hint": {
+    mn: "Хувийн эсвэл аль байгууллагынхаа нэрийн өмнөөс ажиллахаа сонгоно уу.",
+    en: "Choose whether you act for yourself or for one of your organisations.",
+  },
+  "web.menu.help": { mn: "Тусламж", en: "Help" },
   "web.phone.switch_workspace": { mn: "Ажлын орчин солих", en: "Switch workspace" },
   "web.phone.choose_workspace": { mn: "Ажлын орчин сонгох", en: "Choose a workspace" },
   "web.phone.switch": { mn: "Солих", en: "Switch" },
   "web.phone.dark": { mn: "Харанхуй", en: "Dark" },
   "web.phone.other": { mn: "Бусад", en: "Other" },
-  "web.phone.settings.legal": { mn: "Хуулийн мэдээлэл", en: "Legal details" },
-  "web.phone.settings.legal_name": { mn: "Хууль ёсны нэр", en: "Legal name" },
-  "web.phone.settings.registration": { mn: "Улсын бүртгэл", en: "Registration" },
-  "web.phone.settings.tax": { mn: "Татвар төлөгч", en: "Taxpayer" },
   "web.phone.settings.general": { mn: "Ерөнхий", en: "General" },
   "web.phone.all_well": { mn: "Бүх үйлчилгээ хэвийн", en: "All services normal" },
   "web.phone.no_events": { mn: "Энэ төрлийн үйлдэл алга.", en: "No actions of this kind." },
@@ -358,7 +359,7 @@ export const web = {
   "web.label.read_alongside": { mn: "Хамт харах", en: "Read alongside" },
   // The switcher's second line for a personal workspace. Its slug is derived
   // from a user id and says nothing, so the row says what it is instead.
-  "web.label.my_home": { mn: "Миний гэр", en: "My home" },
+  "web.label.my_home": { mn: "Хувь хүн", en: "Personal" },
   // The organisation's «Тохиргоо» screen's two tabs (app/(organisation)/settings/layout.tsx).
   "web.settings.tabs": { mn: "Тохиргооны хэсгүүд", en: "Settings sections" },
   "web.settings.tab.general": { mn: "Бүртгэл", en: "Record" },

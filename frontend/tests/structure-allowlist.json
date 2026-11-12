@@ -9,7 +9,6 @@
     "src/shell/api.ts → src/features/store/api/store.ts": "the aggregate api object (old lib/api.ts) re-exports feature clients; plan 3b dissolves it",
     "src/shell/api.ts → src/features/work/api.ts": "the aggregate api object (old lib/api.ts) re-exports feature clients; plan 3b dissolves it",
     "src/shell/layout.tsx → src/features/board/board-shell.tsx": "the console's platform.dashboard = board: the board frames every screen",
-    "src/shell/layout.tsx → src/features/line/edge-views.tsx": "the shell frame hosts this feature's panel",
     "src/shell/tenant-switcher.tsx → src/features/profile/organisations-section.tsx": "the organisation switcher's foot opens «join» and «register» (the profile's dialogs)",
     "src/shell/work-shell.tsx → src/features/profile/organisations-section.tsx": "«Work» opens «register an organisation» on ?found=1 (a native sign-in's «Байгууллага»)"
   },
@@ -53,9 +52,6 @@
     "src/features/dwh/use-overview.ts → src/features/console/api.ts": "a console app (/cp) drawn in the console's frame and landing",
     "src/features/home/cards.tsx → src/features/console/audit-action.ts": "audit action labels shared with the console",
     "src/features/home/cards.tsx → src/features/profile/types.ts": "the person home embeds the profile sections",
-    "src/features/home/person-home-mobile.tsx → src/features/auth/eid-login.tsx": "the person home offers e-ID sign-in to an unverified person",
-    "src/features/home/person-home-mobile.tsx → src/features/profile/organisations-section.tsx": "the person home embeds the profile sections",
-    "src/features/home/person-home-mobile.tsx → src/features/profile/person-apps.tsx": "the person home embeds the profile sections",
     "src/features/home/profile-screen.tsx → src/features/auth/eid-login.tsx": "the profile offers e-ID linking to an unverified person",
     "src/features/home/profile-screen.tsx → src/features/profile/organisations-section.tsx": "the profile embeds the profile sections",
     "src/features/home/profile-screen.tsx → src/features/profile/my-apps.tsx": "the profile lists the person's apps, and removes one",

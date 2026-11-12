@@ -14,16 +14,20 @@
 // installed apps a group of their own; the workspace sheet lists every workspace the
 // person has and switches to the one chosen (shell/tenant-choices).
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Gauge, LayoutGrid, MessageCircle, Settings } from "lucide-react";
 
+import { cn } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
+import { segItem, segTrack } from "@/shared/messages-shell";
 import { PhoneFrame, type PhoneMenuGroup } from "@/shell/phone-frame";
 import { useTenants } from "@/shell/tenant-choices";
 import type { Tile } from "@/shell/shell-parts";
 import { initialsOf } from "@/shell/user-menu";
 import { PhoneAccountMenu } from "@/shell/phone-account-menu";
+import { WorkspaceDialog } from "@/shell/workspace-dialog";
 import { MenuIcon } from "@/shell/icons";
 
 const MEMBERS = "/settings/access";
@@ -62,13 +66,15 @@ export function WorkspacePhone({
 }) {
   const { t } = useI18n();
   const pathname = usePathname();
+  const [picking, setPicking] = useState(false);
   const { choices: tenants, switchTo } = useTenants(true);
   const under = (href: string) => pathname === href || pathname.startsWith(href + "/");
   // The App Store is an organisation's: a person has none.
   const store = "/apps";
-  const settings = person ? "/account/settings" : "/settings/general";
+  // «Тохиргоо» lands on the profile, the settings' first row: a person's own, or the organisation's.
+  const settings = person ? "/account/profile" : "/settings/general";
   // The App Store and the members are rows of Тохиргоо on a phone, so Тохиргоо stays lit inside them.
-  const settingsOn = (person ? under("/account/settings") : under("/settings")) || under(store);
+  const settingsOn = (person ? under("/account/settings") || under("/account/profile") : under("/settings")) || under(store);
   const role = person ? t("web.label.my_home") : t(admin ? "web.role.admin" : "web.role.member");
 
   // The tab bar in the sidebar's order too: «Харилцаа», «Үйлчилгээ», «Самбар», «Тохиргоо».
@@ -134,23 +140,61 @@ export function WorkspacePhone({
       onPick: () => void switchTo(option.id),
     };
   });
+  // On a settings page, the settings' own screens as a tray of tiles over it (as the Easy board's
+  // settings, features/board/side-menu): the one open says its name, the rest are their icon.
+  const settingsGroup = platformGroups[platformGroups.length - 1];
+  const settingsTray = settingsGroup?.items.some((item) => item.on) ? (
+    <nav aria-label={settingsGroup.heading} className={cn(segTrack, "max-w-full shrink-0 self-start overflow-x-auto")}>
+      {settingsGroup.items.map((item) => (
+        <Link
+          key={item.href}
+          href={item.href}
+          aria-current={item.on ? "page" : undefined}
+          aria-label={item.on ? undefined : item.label}
+          title={item.on ? undefined : item.label}
+          className={cn(segItem(item.on), "[&>svg]:size-[18px]", !item.on && "w-10 px-0")}
+        >
+          {item.icon}
+          {item.on ? item.label : null}
+        </Link>
+      ))}
+    </nav>
+  ) : null;
   const here = { key: "here", initials: initialsOf(tenant.name), name: tenant.name, role, on: true, onPick: () => {} };
 
   return (
     <PhoneFrame
-      workspace={{ initials: initialsOf(tenant.name), name: tenant.name, role }}
+      workspace={{
+        initials: initialsOf(person ? user.name || user.email : tenant.name),
+        name: tenant.name,
+        role,
+        ...(person ? {} : { title: tenant.name, sub: role }),
+      }}
       workspaces={workspaces.length ? workspaces : [here]}
       user={{ initials: initialsOf(name), name, sub: user.email || "" }}
       menu={menu}
       places={places}
       // The bar's right end is the account: who, notifications / settings / the workspace, sign out.
-      bell={(switchWorkspace) => (
-        <PhoneAccountMenu user={user} settings={settings} onSwitchWorkspace={switchWorkspace} onLogout={onLogout} />
+      bell={() => (
+        <PhoneAccountMenu
+          user={user}
+          workspace={
+            person
+              ? { name: t("web.label.personal"), role: t("web.label.my_home"), initialsOf: user.name || user.email }
+              : { name: tenant.name, role }
+          }
+          settings={settings}
+          onSwitchWorkspace={() => setPicking(true)}
+          onLogout={onLogout}
+        />
       )}
       onLogout={onLogout}
       banners={banners}
     >
+      {settingsTray}
       {children}
+      {/* Changing the workspace: the computer's popup (shell/workspace-dialog), as contract.mn's. */}
+      <WorkspaceDialog open={picking} onOpenChange={setPicking} current={tenant.id} />
     </PhoneFrame>
   );
 }
