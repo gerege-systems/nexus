@@ -114,27 +114,69 @@ func TestThePackageProxyForwardsWithoutTheSession(t *testing.T) {
 		router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
 		return rec
 	}
+	sandboxed := func(rec *httptest.ResponseRecorder) bool {
+		return slices.Contains(rec.Header().Values("Content-Security-Policy"), packageDocumentCSP)
+	}
+	badPaths := map[string]string{
+		"a path that climbs out of a declared one": "/apps/" + slug + "/public/api/v1/verify/../../admin",
+		"an empty segment":                         "/apps/" + slug + "/public/api/v1/verify//x",
+	}
+
+	// apps.isolation = enforce: an undeclared path is a 404, a document is sandboxed.
+	t.Setenv("APPS_ISOLATION", "enforce")
 	page := anonymous("/apps/" + slug + "/public/page.html")
-	if page.Code != http.StatusOK || !slices.Contains(page.Header().Values("Content-Security-Policy"), packageDocumentCSP) {
+	if page.Code != http.StatusOK || !sandboxed(page) {
 		t.Errorf("a package's public page: %d, policies %q; want it sandboxed", page.Code, page.Header().Values("Content-Security-Policy"))
 	}
 	if page.Header().Get("Service-Worker-Allowed") != "" {
 		t.Error("a package widened where a service worker of the platform's origin reaches")
 	}
-	for why, path := range map[string]string{
-		"a path the manifest does not declare public": "/apps/" + slug + "/public/admin",
-		"a path that climbs out of a declared one":    "/apps/" + slug + "/public/api/v1/verify/../../admin",
-		"an empty segment":                            "/apps/" + slug + "/public/api/v1/verify//x",
-	} {
+	if rec := anonymous("/apps/" + slug + "/public/admin"); rec.Code != http.StatusNotFound {
+		t.Errorf("under enforce a path the manifest does not declare public answered %d, want 404", rec.Code)
+	}
+	for why, path := range badPaths {
 		if rec := anonymous(path); rec.Code != http.StatusNotFound {
 			t.Errorf("%s answered %d, want 404", why, rec.Code)
 		}
 	}
+	if w := ai.IsolationWarnings(); len(w) != 0 {
+		t.Errorf("under enforce the console was warned: %q", w)
+	}
+
+	// apps.isolation = warn, the default: both are served as before and reported.
+	t.Setenv("APPS_ISOLATION", "warn")
+	page = anonymous("/apps/" + slug + "/public/page.html")
+	if page.Code != http.StatusOK || sandboxed(page) {
+		t.Errorf("under warn a public page: %d, policies %q; want it as before", page.Code, page.Header().Values("Content-Security-Policy"))
+	}
+	if page.Header().Get("Service-Worker-Allowed") != "" {
+		t.Error("under warn a package widened where a service worker of the platform's origin reaches")
+	}
+	var undeclared map[string]string
+	rec = anonymous("/apps/" + slug + "/public/admin")
+	_ = json.Unmarshal(rec.Body.Bytes(), &undeclared)
+	if rec.Code != http.StatusOK || undeclared["path"] != "/public/admin" {
+		t.Errorf("under warn an undeclared public path: %d %v; want it forwarded", rec.Code, undeclared)
+	}
+	for why, path := range badPaths {
+		if rec := anonymous(path); rec.Code != http.StatusNotFound {
+			t.Errorf("under warn %s answered %d, want 404", why, rec.Code)
+		}
+	}
+	warnings := strings.Join(ai.IsolationWarnings(), "\n")
+	for _, rule := range []string{rulePublicPath, ruleDocument} {
+		if !strings.Contains(warnings, "("+rule+"): "+appID+" — ") {
+			t.Errorf("the console's warnings do not name %s for %s: %q", rule, appID, warnings)
+		}
+	}
+
 	if _, err := pool.Exec(ctx, `UPDATE operator.packages SET wanted = FALSE WHERE app_id = $1`, appID); err != nil {
 		t.Fatal(err)
 	}
-	if rec := anonymous("/apps/" + slug + "/public/api/v1/verify/X1"); rec.Code != http.StatusNotFound {
-		t.Errorf("a package nobody here has installed answered a stranger with %d, want 404", rec.Code)
+	for _, path := range []string{"/apps/" + slug + "/public/api/v1/verify/X1", "/apps/" + slug + "/public/admin"} {
+		if rec := anonymous(path); rec.Code != http.StatusNotFound {
+			t.Errorf("a package nobody here has installed answered a stranger at %s with %d, want 404", path, rec.Code)
+		}
 	}
 	if _, err := pool.Exec(ctx, `UPDATE operator.packages SET wanted = TRUE WHERE app_id = $1`, appID); err != nil {
 		t.Fatal(err)
@@ -181,6 +223,20 @@ func TestAPackageDocumentIsSandboxedAndItsPathsAreClean(t *testing.T) {
 	} {
 		if got := cleanPath(path); got != clean {
 			t.Errorf("cleanPath(%q) = %v, want %v", path, got, clean)
+		}
+	}
+	for policy, own := range map[string]bool{
+		"sandbox allow-scripts":                   true,
+		"default-src 'self'; Sandbox allow-forms": true,
+		"sandbox": true,
+		"sandbox allow-scripts allow-same-origin":      false,
+		"default-src 'self'":                           false,
+		"script-src 'self' https://sandbox.example.mn": false,
+	} {
+		header := http.Header{}
+		header.Add("Content-Security-Policy", policy)
+		if got := sandboxedByItself(header); got != own {
+			t.Errorf("sandboxedByItself(%q) = %v, want %v", policy, got, own)
 		}
 	}
 }

@@ -26,6 +26,7 @@ func TestReferencedMetricsAreExported(t *testing.T) {
 	telemetry.RecordDocumentSigned("EID", true)
 	telemetry.RecordAIRequest("chat")
 	telemetry.RecordLoadShed()
+	telemetry.RecordIsolationViolation("package_public_path")
 	_ = telemetry.ObserveExternal(context.Background(), telemetry.SystemEID, "unit_test",
 		func(context.Context) error { return nil })
 	pool, err := pgxpool.New(context.Background(), "postgres://u:p@127.0.0.1:1/db")
@@ -47,6 +48,7 @@ func TestReferencedMetricsAreExported(t *testing.T) {
 		"documents_signed_total":                      {dto.MetricType_COUNTER, []string{"rail", "result"}},
 		"ai_requests_total":                           {dto.MetricType_COUNTER, []string{"kind"}},
 		"resilience_load_shed_total":                  {dto.MetricType_COUNTER, nil},
+		"app_isolation_violations_total":              {dto.MetricType_COUNTER, []string{"rule"}},
 		"resilience_in_flight_requests":               {dto.MetricType_GAUGE, nil},
 		"periodic_job_runs_total":                     {dto.MetricType_COUNTER, []string{"job", "result"}},
 		"periodic_job_last_success_timestamp_seconds": {dto.MetricType_GAUGE, []string{"job"}},

@@ -16,6 +16,12 @@ export interface MiniAppLaunch {
   origin: string;
   /** Absent for an app with no OAuth2 client — it opens without an identity. */
   token?: string;
+  /**
+   * The deployment's apps.isolation. Under "warn" a launch URL on this
+   * deployment's own site still opens (the server reports it); anything else
+   * is "enforce".
+   */
+  isolation?: "warn" | "enforce";
 }
 
 export interface MiniAppConsent {
@@ -28,9 +34,9 @@ export type LaunchResult =
 
 /**
  * Asks the server to open an app. A 403 consent_required is caught as an answer
- * with a body to show (the consent), not a failure to throw. A launch URL on
- * this deployment's own site is an error whatever the server said: the frame
- * would let it lift its sandbox (ownSite).
+ * with a body to show (the consent), not a failure to throw. Under enforce a
+ * launch URL on this deployment's own site is an error whatever the server
+ * said: the frame would let it lift its sandbox (ownSite).
  */
 export async function launchMiniApp(slug: string, approve = false): Promise<LaunchResult> {
   try {
@@ -38,7 +44,9 @@ export async function launchMiniApp(slug: string, approve = false): Promise<Laun
       method: "POST",
       body: JSON.stringify({ approve }),
     });
-    if (ownSite(launch.launch_url, location.hostname)) return { kind: "error", status: 403, message: "own site" };
+    if (launch.isolation !== "warn" && ownSite(launch.launch_url, location.hostname)) {
+      return { kind: "error", status: 403, message: "own site" };
+    }
     return { kind: "ok", launch };
   } catch (err) {
     if (!(err instanceof ApiError)) throw err;

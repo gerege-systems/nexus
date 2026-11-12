@@ -29,6 +29,7 @@ import (
 	"os"
 	"regexp"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/Masterminds/semver/v3"
@@ -69,6 +70,34 @@ type Runner struct {
 	// table would otherwise choose the image. Nil skips the check: a runner
 	// given no registry, which main reports when it starts.
 	Catalogue func(ctx context.Context) ([]catalog.CatalogApp, error)
+	// Enforce reports whether settings.AppsIsolation is enforce: a container
+	// then runs as packageUser within its limits (containerFor). Nil, or
+	// false, is warn: the container keeps what it had before the rule, and a
+	// package that would be held to it is logged once per process.
+	Enforce func() bool
+
+	warnedMu sync.Mutex
+	warned   map[string]bool
+}
+
+// warnIsolation logs, once per package per process, that appID's container is
+// started as it was before the container rule, and what enforce would change.
+func (r *Runner) warnIsolation(appID string) {
+	r.warnedMu.Lock()
+	first := !r.warned[appID]
+	if first {
+		if r.warned == nil {
+			r.warned = map[string]bool{}
+		}
+		r.warned[appID] = true
+	}
+	r.warnedMu.Unlock()
+	if first {
+		slog.Warn("package-runner: apps.isolation is warn; the container keeps its image's user and the limits it had. "+
+			"Under enforce it runs as uid 65532, writing only /tmp, without swap, at 512 MB and one CPU unless "+
+			"its manifest sets package.memory_mb and package.milli_cpu",
+			"rule", "package_container", "app_id", appID)
+	}
 }
 
 // errUnsigned is a row the signed catalogue does not describe. It is not a
@@ -260,11 +289,15 @@ func (r *Runner) deploy(ctx context.Context, p row) error {
 		return err
 	}
 	_ = r.Engine.Remove(ctx, name) // a leftover from an interrupted attempt
-	memory, nanoCPUs := limits(spec)
+	enforce := r.Enforce != nil && r.Enforce()
+	if !enforce && !declaresLimits(spec) {
+		r.warnIsolation(p.appID)
+	}
+	user, memory, swap, nanoCPUs := containerFor(spec, enforce)
 	if err := r.Engine.Start(ctx, Container{
 		Name: name, Image: spec.Image, Network: r.Network, Env: env,
 		Labels: map[string]string{"io.gerege.nexus.package": p.appID, "io.gerege.nexus.version": p.desiredVersion},
-		Memory: memory, NanoCPUs: nanoCPUs,
+		User:   user, Memory: memory, MemorySwap: swap, NanoCPUs: nanoCPUs,
 	}); err != nil {
 		_ = r.Engine.Remove(ctx, name)
 		return err

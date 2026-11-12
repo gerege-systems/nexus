@@ -28,10 +28,12 @@ type Container struct {
 	Network string
 	Env     []string
 	Labels  map[string]string
-	// Memory (bytes) and NanoCPUs bound the container; zero is the default
-	// (limits).
-	Memory   int64
-	NanoCPUs int64
+	// User is who its processes run as; empty is the image's own USER.
+	User string
+	// Memory (bytes) bounds the container; zero is the default. MemorySwap
+	// (memory plus swap, bytes) and NanoCPUs are left to Docker when zero.
+	// containerFor decides all four.
+	Memory, MemorySwap, NanoCPUs int64
 }
 
 // What a package's container is given unless its manifest asks otherwise
@@ -42,9 +44,10 @@ const (
 	packagePids     = 256
 )
 
-// packageUser is who a package's processes run as, whatever its image says:
-// not root. 65532 is distroless's "nonroot"; an image needs no passwd entry for
-// it. What a package may write is /tmp (docs/PACKAGES.md).
+// packageUser is who a package's processes run as under apps.isolation =
+// enforce, whatever its image says: not root. 65532 is distroless's "nonroot";
+// an image needs no passwd entry for it. What a package may write is /tmp
+// (docs/PACKAGES.md).
 const packageUser = "65532:65532"
 
 // limits is what spec may use: its own figures, held to catalog's caps, or the
@@ -58,6 +61,36 @@ func limits(spec *catalog.PackageSpec) (memory, nanoCPUs int64) {
 		milli = min(spec.MilliCPU, catalog.MaxPackageMilliCPU)
 	}
 	return int64(mb) << 20, int64(milli) * 1_000_000
+}
+
+// containerFor is who a package's container runs as and what it may use,
+// as settings.AppsIsolation holds it.
+//
+// Enforced: packageUser, and limits with no swap past the memory. Warned —
+// the default, until distributions have moved their images — the image's own
+// USER and the limits a container had before the rule (the default memory,
+// Docker's swap, no CPU bound), except a figure the manifest itself names,
+// which applies as it would under enforce. Either way containerSpec keeps the
+// capabilities dropped, no-new-privileges, the read-only root and the pid
+// bound, which every container had before the rule.
+func containerFor(spec *catalog.PackageSpec, enforce bool) (user string, memory, swap, nanoCPUs int64) {
+	memory, nanoCPUs = limits(spec)
+	if enforce {
+		return packageUser, memory, memory, nanoCPUs
+	}
+	if spec != nil && spec.MemoryMB > 0 {
+		swap = memory
+	}
+	if spec == nil || spec.MilliCPU <= 0 {
+		nanoCPUs = 0
+	}
+	return "", memory, swap, nanoCPUs
+}
+
+// declaresLimits reports whether a manifest names both its limits: a package
+// built for the container rule (docs/PACKAGES.md), which warn need not report.
+func declaresLimits(spec *catalog.PackageSpec) bool {
+	return spec != nil && spec.MemoryMB > 0 && spec.MilliCPU > 0
 }
 
 // Engine is the part of Docker the runner uses.
@@ -174,36 +207,42 @@ func (d *Docker) Pull(ctx context.Context, image string) error {
 	}
 }
 
-// containerSpec is c as the Engine creates it, locked down: a user that is not
-// root, no capabilities, no privilege escalation, read-only root with a
-// writable /tmp, bounded memory (no swap past it), CPU and processes, no
-// published port — only the runner's network reaches it.
+// containerSpec is c as the Engine creates it, locked down: no capabilities,
+// no privilege escalation, read-only root with a writable /tmp, bounded memory
+// and processes, no published port — only the runner's network reaches it —
+// and, as containerFor decides, a user that is not root, no swap past the
+// memory and a CPU bound.
 func containerSpec(c Container) map[string]any {
-	memory, nanoCPUs := limits(nil)
+	memory, _ := limits(nil)
 	if c.Memory > 0 {
 		memory = c.Memory
 	}
+	host := map[string]any{
+		"NetworkMode":    c.Network,
+		"RestartPolicy":  map[string]string{"Name": "unless-stopped"},
+		"CapDrop":        []string{"ALL"},
+		"SecurityOpt":    []string{"no-new-privileges"},
+		"ReadonlyRootfs": true,
+		"Tmpfs":          map[string]string{"/tmp": "rw,size=64m"},
+		"Memory":         memory,
+		"PidsLimit":      packagePids,
+	}
+	if c.MemorySwap > 0 {
+		host["MemorySwap"] = c.MemorySwap
+	}
 	if c.NanoCPUs > 0 {
-		nanoCPUs = c.NanoCPUs
+		host["NanoCpus"] = c.NanoCPUs
 	}
-	return map[string]any{
-		"Image":  c.Image,
-		"Env":    c.Env,
-		"Labels": c.Labels,
-		"User":   packageUser,
-		"HostConfig": map[string]any{
-			"NetworkMode":    c.Network,
-			"RestartPolicy":  map[string]string{"Name": "unless-stopped"},
-			"CapDrop":        []string{"ALL"},
-			"SecurityOpt":    []string{"no-new-privileges"},
-			"ReadonlyRootfs": true,
-			"Tmpfs":          map[string]string{"/tmp": "rw,size=64m"},
-			"Memory":         memory,
-			"MemorySwap":     memory,
-			"NanoCpus":       nanoCPUs,
-			"PidsLimit":      packagePids,
-		},
+	spec := map[string]any{
+		"Image":      c.Image,
+		"Env":        c.Env,
+		"Labels":     c.Labels,
+		"HostConfig": host,
 	}
+	if c.User != "" {
+		spec["User"] = c.User
+	}
+	return spec
 }
 
 // Start creates and starts c (containerSpec).

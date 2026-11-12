@@ -14,11 +14,26 @@
 - **Нийтлэгч анзаарах зүйл:** session-гүй хуудастай багц (жишээ нь баталгаажуулах хуудас) манифестдаа
   `package.public`-ийг зарлах ёстой, үгүй бол тэр хуудас 404 болно. Нийтийн хуудас өөрийн API-г JS-ээр
   дуудвал хариу нь `Access-Control-Allow-Origin`-той байх ёстой (хуудас opaque origin-д ажиллана).
+- **Зан үйл өөрчлөгдсөн: одоогоор зөвхөн анхааруулна.** Шинэ тохиргоо `apps.isolation` (env
+  `APPS_ISOLATION`; `warn` анхдагч, `enforce`). `warn` үед зарлаагүй `/public/` зам өмнөх шигээ дамжиж,
+  sandbox CSP нэмэгдэхгүй (opaque origin нь storage, cookie, CORS-гүй өөрийн API дуудлагыг эвддэг тул
+  хууль ёсны нийтийн хуудсыг эвдэж болзошгүй) — оронд нь `app_isolation_violations_total{rule}`
+  (`package_public_path`, `package_document`), апп бүрээр процесст нэг WARN лог, консолын «Тохиргооны
+  анхааруулга»-д дүрэм + апп id. Багц өөрөө `allow-same-origin`-гүй sandbox CSP өгвөл баримтын анхааруулга
+  гарахгүй. Суулгалтын шалгалт, замын (`..`, `.`, `//`, `\`) татгалзалт, `Service-Worker-Allowed` хасах нь
+  хоёр горимд хэрэгжинэ. `enforce` = дээр бичсэн бүрэн зан. Консол анхааруулгагүй болмогц `enforce`
+  болгоно; дараагийн release-үүдийн нэгд анхдагч `enforce` болно.
 - **Хаана:** `backend/pkg/catalog/package.go` (`PackageSpec.Public`, `ServesPublicly`),
-  `backend/internal/workspace/appinstall/packages_proxy.go`, [Багц апп](../docs/PACKAGES.md).
+  `backend/internal/workspace/appinstall/packages_proxy.go`, `apps.isolation`:
+  `backend/internal/platform/settings/keys.go`, `backend/internal/workspace/appinstall/isolation.go`,
+  `backend/internal/platform/telemetry/business.go`, `backend/internal/server/app/wire.go` (консолын анхааруулга),
+  `.env.example`, [Багц апп](../docs/PACKAGES.md#апп-тусгаарлалт-appsisolation).
 - **Хэрхэн шалгасан:** `pkg/catalog/package_test.go` — зарласан/зарлаагүй зам, буруу зам татгалзагдана;
   `appinstall/packages_proxy_test.go` — зарлаагүй, дээш авирсан, хоосон сегменттэй зам 404, хэн ч суулгаагүй
-  багц 404, HTML хуудас sandbox CSP-тэй, `Service-Worker-Allowed` хасагдсан; `isDocument`, `cleanPath`.
+  багц 404, HTML хуудас sandbox CSP-тэй, `Service-Worker-Allowed` хасагдсан — `enforce` үед; `warn` үед
+  зарлаагүй зам дамжиж, хуудас CSP-гүй, консолын анхааруулга дүрэм + апп id-тай, муу зам ба суулгаагүй багц
+  404 хэвээр; `isDocument`, `cleanPath`, `sandboxedByItself`; `isolation_test.go` — анхдагч `warn`;
+  `telemetry/metrics_test.go` — `app_isolation_violations_total{rule}` экспортлогдоно.
   Зөвхөн CI дээр гүйнэ — локалд тест, build ажиллуулаагүй.
 - **Үлдсэн:** багцын дэлгэц (`/ui/entry.js`) shell-ийн origin дээр import хийгдсээр — sandbox iframe +
   postMessage bridge руу шилжүүлэх нь тусдаа ажил (багцын гэрээ `fetch(ctx.apiBase)` өөрчлөгдөнө). Тусдаа

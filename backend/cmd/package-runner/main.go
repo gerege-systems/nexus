@@ -23,6 +23,7 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/catalog"
 	"github.com/gerege-systems/nexus/backend/internal/platform/config"
+	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 	"github.com/gerege-systems/nexus/backend/internal/server/packagerunner"
 	manifest "github.com/gerege-systems/nexus/backend/pkg/catalog"
 )
@@ -69,13 +70,23 @@ func run() error {
 		// Comma separated image prefixes; the platform's own registry unless set.
 		Registries: strings.Split(envOr("PACKAGE_REGISTRIES", "ghcr.io/gerege-systems/"), ","),
 		Catalogue:  signedCatalogue(),
+		// The console's apps.isolation, read on every pass (store below),
+		// with APPS_ISOLATION in this process's environment as its fallback.
+		Enforce: func() bool { return settings.Get(settings.AppsIsolation) == settings.IsolationEnforce },
 	}
+	// The platform settings the API's console writes: this process reads them
+	// as the API does, from registry.platform_settings, before every pass.
+	settingsStore := settings.NewStore(db)
+	settings.UseStore(settingsStore)
 	if r.Catalogue == nil {
 		slog.Error("package-runner: no signed catalogue (APP_CATALOG_URL and APPSTORE_PUBLIC_KEY); " +
 			"packages run as operator.packages describes them, unchecked")
 	}
 	slog.Info("package-runner started", "network", network, "interval", interval)
 	for {
+		if err := settingsStore.Load(ctx); err != nil {
+			slog.Warn("package-runner: could not read the platform settings; using the last ones read", "error", err)
+		}
 		if err := r.Reconcile(ctx); err != nil {
 			slog.Error("could not read the packages", "error", err)
 		}

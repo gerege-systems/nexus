@@ -26,6 +26,7 @@ import (
 type fakeEngine struct {
 	running []string
 	pulled  []string
+	started []Container
 }
 
 func (f *fakeEngine) Pull(_ context.Context, image string) error {
@@ -35,6 +36,7 @@ func (f *fakeEngine) Pull(_ context.Context, image string) error {
 
 func (f *fakeEngine) Start(_ context.Context, c Container) error {
 	f.running = append(f.running, c.Name)
+	f.started = append(f.started, c)
 	return nil
 }
 
@@ -123,12 +125,23 @@ func TestAPackageIsInstalledUpdatedRolledBackHeldAndStopped(t *testing.T) {
 	if s := read(t, db); s.status != "RUNNING" || s.running != "1.0.0" || s.endpoint != "http://nexus-pkg-hello-test-1-0-0:8080" {
 		t.Fatalf("after install: %+v", s)
 	}
+	// apps.isolation is warn unless said otherwise: the image's own user, no
+	// CPU bound and Docker's swap, as before the container rule.
+	if c := engine.started[len(engine.started)-1]; c.User != "" || c.NanoCPUs != 0 || c.MemorySwap != 0 {
+		t.Errorf("under warn the container was held to the rule: user %q, cpus %d, swap %d", c.User, c.NanoCPUs, c.MemorySwap)
+	}
 
+	r.Enforce = func() bool { return true }
 	want(t, db, "1.1.0")
 	pass()
 	if s := read(t, db); s.running != "1.1.0" || !slices.Equal(engine.running, []string{"nexus-pkg-hello-test-1-1-0"}) {
 		t.Fatalf("after update: %+v, containers %v", s, engine.running)
 	}
+	if c := engine.started[len(engine.started)-1]; c.User != packageUser || c.MemorySwap != c.Memory ||
+		c.NanoCPUs != int64(defaultMilliCPU)*1_000_000 {
+		t.Errorf("under enforce: user %q, memory %d, swap %d, cpus %d", c.User, c.Memory, c.MemorySwap, c.NanoCPUs)
+	}
+	r.Enforce = nil
 
 	unhealthy = "1-2-0"
 	want(t, db, "1.2.0")
