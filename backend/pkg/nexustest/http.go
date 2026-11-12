@@ -116,6 +116,45 @@ func Handler(t testing.TB, tx pgx.Tx, m nexus.Module, caller nexus.UserClaims) h
 	return r
 }
 
+// RequireDeclaredRoutes fails the test for every route m registers that does
+// not say who may call it:
+//
+//	func TestEveryRouteSaysWhoMayCallIt(t *testing.T) {
+//	    nexustest.RequireDeclaredRoutes(t, mymodule.New(nexus.NewPlatform(nil, nil)))
+//	}
+//
+// A route says it by being behind the gate with a permission — the module's
+// RoutePermissionPrefix, or nexus.RequirePermission on the route — or by
+// declaring nexus.MembersOnly() behind the gate, or nexus.Public() outside
+// it. A nexus.PersonApp route behind the person gate is the person's own and
+// needs nothing more. See nexus.RouteAccess.
+//
+// The platform serves an undeclared route as it always has and names it in the
+// log at start-up; this is the same check where it can stop a merge. It needs
+// no database: the routes are registered and read, and no request is served.
+// The module is not nexus.Register'ed.
+func RequireDeclaredRoutes(t testing.TB, m nexus.Module) {
+	t.Helper()
+	gate := func(kind string) func(http.Handler) http.Handler {
+		return func(next http.Handler) http.Handler { return nexus.GateHandler(kind, next) }
+	}
+	r := chi.NewRouter()
+	m.RegisterRoutes(r, gate(nexus.GateWorkspace))
+	if pa, ok := m.(nexus.PersonApp); ok {
+		pa.RegisterPersonRoutes(r, gate(nexus.GatePerson))
+	}
+	prefix := nexus.RoutePermissionPrefixOf(m)
+	err := chi.Walk(r, func(method, pattern string, _ http.Handler, middlewares ...func(http.Handler) http.Handler) error {
+		if gap := nexus.RouteAccessOf(middlewares...).Gap(prefix); gap != "" {
+			t.Errorf("nexustest: %s %s %s", method, pattern, gap)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("nexustest: walk the module's routes: %v", err)
+	}
+}
+
 // sessionToken stands for the caller's session in Handler's requests; only
 // nexus.FreshSignIn looks at it, and only to see that there is one.
 //

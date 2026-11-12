@@ -117,6 +117,8 @@ func (s *Service) Routes(r chi.Router) {
 // straight into the protected group, so their endpoints stayed reachable for
 // tenants that had never installed the app.
 func (s *Service) registerAppModuleRoutes(r chi.Router) {
+	known := map[string]bool{}
+	newRoutes(r, known) // what is mounted so far is the platform's own
 	for _, module := range nexus.List() {
 		gate, personGate := s.appinstall.GateMiddleware(module.ID()), s.appinstall.PersonGateMiddleware(module.ID())
 		module.RegisterRoutes(r, gate)
@@ -129,6 +131,7 @@ func (s *Service) registerAppModuleRoutes(r chi.Router) {
 		if ps, ok := module.(nexus.PersonPageServer); ok {
 			mountPages(r, "/r/me/"+pageSlug(module.ID()), personGate, ps.RegisterPersonPages)
 		}
+		warnUndeclaredRoutes(module, newRoutes(r, known))
 	}
 	s.registerRenamedRouteAliases(r)
 }
