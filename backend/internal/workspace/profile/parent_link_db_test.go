@@ -207,12 +207,15 @@ func (f *linkFixture) claimed(t *testing.T, childID, parentID string) {
 }
 
 // confirmed is claimed and then confirmed by the parent's administrator,
-// through the function that does it in production.
+// through the function that does it in production and as production calls
+// it: on f.app, from the parent's session (gerege_nexus_tenant, the parent as
+// app.current_tenant, its administrator as app.current_user), so the
+// function's session binding and administrator check both apply.
 func (f *linkFixture) confirmed(t *testing.T, childID, parentID, parentAdminID string) {
 	t.Helper()
 	f.claimed(t, childID, parentID)
 	var done bool
-	if err := f.owner.QueryRow(context.Background(),
+	if err := f.app.QueryRow(caller{tenantID: parentID, userID: parentAdminID}.ctx(),
 		`SELECT workspace.confirm_parent_link($1::uuid, $2::uuid, $3::uuid)`,
 		childID, parentID, parentAdminID).Scan(&done); err != nil || !done {
 		t.Fatalf("confirm: done=%v err=%v", done, err)
@@ -281,6 +284,20 @@ func (f *linkFixture) audited(t *testing.T, tenantID, action, userID string) int
 	if err := f.owner.QueryRow(context.Background(),
 		`SELECT count(*) FROM workspace.audit_events WHERE tenant_id = $1::uuid AND action = $2 AND user_id = $3`,
 		tenantID, action, userID).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	return n
+}
+
+// told counts the rows on the other side's trail: written by nobody this
+// organisation has (user_id NULL), naming the organisation that acted.
+func (f *linkFixture) told(t *testing.T, tenantID, action, key, about string) int {
+	t.Helper()
+	var n int
+	if err := f.owner.QueryRow(context.Background(),
+		`SELECT count(*) FROM workspace.audit_events
+		  WHERE tenant_id = $1::uuid AND action = $2 AND user_id IS NULL AND details->>$3 = $4`,
+		tenantID, action, key, about).Scan(&n); err != nil {
 		t.Fatal(err)
 	}
 	return n
@@ -542,6 +559,10 @@ func TestAParentsAdministratorConfirmsDeclinesAndRemoves(t *testing.T) {
 	if n := f.audited(t, parent, "tenant.child_confirmed", admin); n != 1 {
 		t.Errorf("%d tenant.child_confirmed rows on the parent's trail, want 1", n)
 	}
+	// And the child's trail is told, once, by whom: the parent organisation.
+	if n := f.told(t, kept, "tenant.parent_confirmed", "parent_tenant_id", parent); n != 1 {
+		t.Errorf("%d tenant.parent_confirmed rows on the child's trail, want 1", n)
+	}
 
 	if res := f.do(t, asParent, http.MethodDelete, "/tenant/children/"+refused, ""); res.Code != http.StatusNoContent {
 		t.Fatalf("declining answered %d: %s", res.Code, res.Body.String())
@@ -551,6 +572,9 @@ func TestAParentsAdministratorConfirmsDeclinesAndRemoves(t *testing.T) {
 	}
 	if n := f.audited(t, parent, "tenant.child_declined", admin); n != 1 {
 		t.Errorf("%d tenant.child_declined rows, want 1", n)
+	}
+	if n := f.told(t, refused, "tenant.parent_declined", "parent_tenant_id", parent); n != 1 {
+		t.Errorf("%d tenant.parent_declined rows on the child's trail, want 1", n)
 	}
 
 	after := f.children(t, asParent)
@@ -566,6 +590,9 @@ func TestAParentsAdministratorConfirmsDeclinesAndRemoves(t *testing.T) {
 	}
 	if n := f.audited(t, parent, "tenant.child_removed", admin); n != 1 {
 		t.Errorf("%d tenant.child_removed rows, want 1", n)
+	}
+	if n := f.told(t, kept, "tenant.parent_removed", "parent_tenant_id", parent); n != 1 {
+		t.Errorf("%d tenant.parent_removed rows on the child's trail, want 1", n)
 	}
 	if left := f.children(t, asParent); len(left) != 0 {
 		t.Fatalf("after removing: %+v; want no children", left)
@@ -649,16 +676,153 @@ func TestOnlyTheDirectParentsAdministratorActsOnALink(t *testing.T) {
 
 	// And the same rule below the handlers, as the role a child's own code
 	// runs as: the row is the child's to write under tenant_isolation, the
-	// confirmation is not.
-	_, err := f.app.Exec(caller{tenantID: sibling, userID: stranger}.ctx(),
-		`UPDATE workspace.tenant_profiles SET parent_confirmed_at = now() WHERE tenant_id = $1::uuid`, sibling)
-	var pgErr *pgconn.PgError
-	if !errors.As(err, &pgErr) || pgErr.Code != sqlstateInsufficientPrivilege ||
-		!strings.Contains(pgErr.Message, "confirmed by the parent organisation") {
-		t.Errorf("an organisation's own session confirming its claim: %v, want the trigger's refusal (42501)", err)
+	// link on it is not — neither the confirmation nor the claim, which goes
+	// through workspace.claim_parent_link and its checks or not at all.
+	inSibling := caller{tenantID: sibling, userID: stranger}.ctx()
+	for _, direct := range []struct {
+		name, sql string
+		args      []any
+	}{
+		{"confirming its own claim",
+			`UPDATE workspace.tenant_profiles SET parent_confirmed_at = now() WHERE tenant_id = $1::uuid`, []any{sibling}},
+		{"naming who confirmed it",
+			`UPDATE workspace.tenant_profiles SET parent_confirmed_by = $2::uuid WHERE tenant_id = $1::uuid`, []any{sibling, admin}},
+		{"naming a parent it does not belong to",
+			`UPDATE workspace.tenant_profiles SET parent_tenant_id = $2::uuid WHERE tenant_id = $1::uuid`, []any{sibling, other}},
+		{"clearing its claim",
+			`UPDATE workspace.tenant_profiles SET parent_tenant_id = NULL WHERE tenant_id = $1::uuid`, []any{sibling}},
+	} {
+		_, err := f.app.Exec(inSibling, direct.sql, direct.args...)
+		var pgErr *pgconn.PgError
+		if !errors.As(err, &pgErr) || pgErr.Code != sqlstateInsufficientPrivilege ||
+			!strings.Contains(pgErr.Message, "through workspace.claim_parent_link") {
+			t.Errorf("an organisation's own session %s directly: %v, want the trigger's refusal (42501)", direct.name, err)
+		}
 	}
-	if _, confirmed := f.link(t, sibling); confirmed {
-		t.Error("an organisation confirmed its own claim")
+	if named, confirmed := f.link(t, sibling); named != parent || confirmed {
+		t.Errorf("a direct write moved the link: parent %q confirmed %v, want %q unconfirmed", named, confirmed, parent)
+	}
+}
+
+// Each link function, called straight rather than through a handler, as the
+// role a handler runs as and with the GUCs dbguard sets — bound to somebody
+// other than the organisation and person its arguments name. Every argument
+// list here is one the function would accept from the right session (the
+// person named administers the organisation named), so a refusal is the
+// session binding's and nothing else's; the positive calls at the end are the
+// same arguments from the session they belong to.
+func TestTheLinkFunctionsBelieveTheSessionNotTheirArguments(t *testing.T) {
+	f := newLinkFixture(t)
+	ctx := context.Background()
+
+	parent, _ := f.org(t, "Parent")
+	child, _ := f.org(t, "Child")
+	admin, childAdmin := f.person(t, "admin"), f.person(t, "child-admin")
+	f.member(t, parent, admin, true, true)
+	f.member(t, child, childAdmin, true, true)
+	f.member(t, parent, childAdmin, false, true)
+	f.claimed(t, child, parent)
+
+	tx, err := f.owner.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	if _, err := tx.Exec(ctx, `SET LOCAL ROLE `+dbguard.TenantRole); err != nil {
+		t.Fatalf("become the tenant role: %v", err)
+	}
+	// What dbguard's bindStatement sets, transaction-local.
+	bind := func(tenantID, userID string) {
+		t.Helper()
+		allowed := ""
+		if tenantID != "" {
+			allowed = "{" + tenantID + "}"
+		}
+		if _, err := tx.Exec(ctx,
+			`SELECT set_config('app.current_tenant', $1, true), set_config('app.allowed_tenants', $2, true),
+			        set_config('app.current_user', $3, true)`, tenantID, allowed, userID); err != nil {
+			t.Fatalf("bind: %v", err)
+		}
+	}
+	refused := func(sql string, args ...any) bool {
+		t.Helper()
+		nested, err := tx.Begin(ctx)
+		if err != nil {
+			t.Fatalf("savepoint: %v", err)
+		}
+		defer func() { _ = nested.Rollback(ctx) }()
+		_, err = nested.Exec(ctx, sql, args...)
+		if err == nil {
+			return false
+		}
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == sqlstateInsufficientPrivilege && strings.Contains(pgErr.Message, "a session") {
+			return true
+		}
+		t.Fatalf("%s\nrefused for another reason than the session: %v", sql, err)
+		return false
+	}
+
+	const (
+		claim   = `SELECT changed FROM workspace.claim_parent_link($1::uuid, $2::uuid, $3::uuid)`
+		confirm = `SELECT workspace.confirm_parent_link($1::uuid, $2::uuid, $3::uuid)`
+		remove  = `SELECT workspace.remove_child_link($1::uuid, $2::uuid, $3::uuid)`
+		list    = `SELECT count(*) FROM workspace.child_links($1::uuid, $2::uuid)`
+	)
+	other := map[string]string{parent: child, child: parent, admin: childAdmin, childAdmin: admin}
+	for _, call := range []struct {
+		name             string
+		sql              string
+		args             []any
+		tenantID, userID string // the session the call belongs to
+	}{
+		{"claim_parent_link", claim, []any{child, nil, childAdmin}, child, childAdmin},
+		{"confirm_parent_link", confirm, []any{child, parent, admin}, parent, admin},
+		{"remove_child_link", remove, []any{child, parent, admin}, parent, admin},
+		{"child_links", list, []any{parent, admin}, parent, admin},
+	} {
+		for _, session := range []struct{ name, tenantID, userID string }{
+			{"another organisation's session, the same person", other[call.tenantID], call.userID},
+			{"the organisation's session, another person", call.tenantID, other[call.userID]},
+			{"the other side's session and person", other[call.tenantID], other[call.userID]},
+			{"a person's session, in no organisation", "", call.userID},
+		} {
+			bind(session.tenantID, session.userID)
+			if !refused(call.sql, call.args...) {
+				t.Errorf("%s from %s was not refused", call.name, session.name)
+			}
+		}
+	}
+
+	// The same arguments from their own sessions.
+	bind(parent, admin)
+	var listed int
+	if err := tx.QueryRow(ctx,
+		`SELECT count(*) FROM workspace.child_links($1::uuid, $2::uuid) WHERE child_id = $3::uuid`,
+		parent, admin, child).Scan(&listed); err != nil || listed != 1 {
+		t.Fatalf("child_links from the parent's session: %d rows, %v; want the child", listed, err)
+	}
+	var done bool
+	if err := tx.QueryRow(ctx, confirm, child, parent, admin).Scan(&done); err != nil || !done {
+		t.Fatalf("confirm_parent_link from the parent's session: %v, %v", done, err)
+	}
+	var wasConfirmed bool
+	if err := tx.QueryRow(ctx, remove, child, parent, admin).Scan(&wasConfirmed); err != nil || !wasConfirmed {
+		t.Fatalf("remove_child_link from the parent's session: %v, %v", wasConfirmed, err)
+	}
+	bind(child, childAdmin)
+	var changed bool
+	var previous *string
+	if err := tx.QueryRow(ctx,
+		`SELECT changed, previous_parent::text FROM workspace.claim_parent_link($1::uuid, $2::uuid, $3::uuid)`,
+		child, parent, childAdmin).Scan(&changed, &previous); err != nil || !changed || previous != nil {
+		t.Fatalf("claim_parent_link from the child's session: changed %v previous %v, %v", changed, previous, err)
+	}
+	var named string
+	if err := tx.QueryRow(ctx,
+		`SELECT COALESCE(parent_tenant_id::text, '') FROM workspace.tenant_profiles WHERE tenant_id = $1::uuid`,
+		child).Scan(&named); err != nil || named != parent {
+		t.Fatalf("after the child's claim it names %q (%v), want the parent", named, err)
 	}
 }
 
@@ -708,6 +872,13 @@ func TestChangingTheParentClearsTheConfirmation(t *testing.T) {
 	if n := f.audited(t, child, "tenant.parent_claimed", childAdmin); n != 1 {
 		t.Errorf("%d tenant.parent_claimed rows on the child's trail, want 1", n)
 	}
+	// Both parents' trails are told: the one now named, and the one left.
+	if n := f.told(t, elsewhere, "tenant.child_claimed", "child_tenant_id", child); n != 1 {
+		t.Errorf("%d tenant.child_claimed rows on the new parent's trail, want 1", n)
+	}
+	if n := f.told(t, parent, "tenant.child_withdrawn", "child_tenant_id", child); n != 1 {
+		t.Errorf("%d tenant.child_withdrawn rows on the old parent's trail, want 1", n)
+	}
 
 	// Going back does not bring the old confirmation back.
 	if res := put(`{"parent_tenant_id":"` + parent + `"}`); res.Code != http.StatusOK {
@@ -727,6 +898,10 @@ func TestChangingTheParentClearsTheConfirmation(t *testing.T) {
 	}
 	if n := f.audited(t, child, "tenant.parent_withdrawn", childAdmin); n != 1 {
 		t.Errorf("%d tenant.parent_withdrawn rows, want 1", n)
+	}
+	// The parent was left twice: for elsewhere, and now for nothing.
+	if n := f.told(t, parent, "tenant.child_withdrawn", "child_tenant_id", child); n != 2 {
+		t.Errorf("%d tenant.child_withdrawn rows on the parent's trail, want 2", n)
 	}
 
 	// An operator acting as the administrator does not speak to another organisation for it.

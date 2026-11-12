@@ -10,20 +10,34 @@
 --   * `parent_tenant_id` өөрчлөгдөх, арилах бүрд баталгаа мөн тэр мөрийн өгүүлбэрт арилна (trigger):
 --     профайлын хадгалалт, доорх функцүүд, дээд байгууллага устахад FK-ийн `ON DELETE SET NULL` —
 --     бичигч бүрд. Баталгаа нь хуучин дээд байгууллагын тухай байсан.
---   * Харьяа байгууллага өөрийн мөрийг (`tenant_isolation`) бичиж чаддаг тул баталгааны хоёр баганыг
---     tenant role шууд бөглөж чадахгүй (мөн тэр trigger): баталгааг зөвхөн `confirm_parent_link` бичнэ.
+--   * Харьяа байгууллага өөрийн мөрийг (`tenant_isolation`) бичиж чаддаг тул холбоосын гурван баганыг
+--     (`parent_tenant_id`, `parent_confirmed_at`, `parent_confirmed_by`) tenant role болон operator role
+--     шууд өөрчилж чадахгүй (мөн тэр trigger): холбоосыг зөвхөн доорх функцүүд (эзэмшигчээр) бичнэ.
+--     Тиймээс тойрог, «танихгүй байгууллага», цоожны шалгалтыг шууд UPDATE-ээр алгасах боломжгүй.
 --   * Эрх мэдэл: байгууллагын админ зөвхөн (1) өөрийн байгууллага, (2) түүний ШУУД харьяа
 --     байгууллагын холбоосыг удирдана — дээд байгууллагаа, зэрэгцээ харьяа байгууллагыг, харьяагийн
---     харьяаг, хамааралгүй байгууллагыг хэзээ ч биш. Функц бүр үүнийг өөрөө шалгана: дуудагчийн
---     tenant ба хэрэглэгч нь аргумент (сессээс Go тал өгнө), GUC-д тулгуурлахгүй.
---       - `claim_parent_link(харьяа, дээд, хэн)` — мэдүүлэг тавих / буцаах: зөвхөн харьяагийн админ.
---         Өөрийгөө дээд байгууллага болгохгүй; тойрог (A нь B-ийн доор, B нь шууд эсвэл дээд
---         байгууллагуудаараа A-ийн доор) үүсгэх мэдүүлгийг нэг хязгаартай рекурсив асуулгаар татгалзана.
+--     харьяаг, хамааралгүй байгууллагыг хэзээ ч биш. Функц бүр үүнийг өөрөө шалгана.
+--   * Сесстэй холбогдсон (00124-ийн хэв маяг, `organisation_inbox`, `found_organisation`-тай адил):
+--     дуудагч сесстэй холбогдсон role (`current_setting('role')` нь 'none' биш — dbguard-ийн tenant
+--     role) бол аргумент дахь хүн нь `app.current_user`, үйлдэж буй байгууллага нь
+--     `app.current_tenant` байх ёстой — эс бөгөөс 42501. Үйлдэж буй байгууллага нь мэдүүлэгт харьяа
+--     байгууллага, бусад гуравт дээд байгууллага. Тиймээс харьяагийн сесс өөрийн мэдүүлгийг дээд
+--     байгууллагын админы id-г аргументаар өгөөд баталж чадахгүй, гуравдагч байгууллага өөр
+--     байгууллагын харьяаг жагсааж чадахгүй. Платформын зам (role 'none', login role) шалгахгүй —
+--     бусад сесстэй холбогдсон функцийн адил.
+--       - `claim_parent_link(харьяа, дээд, хэн)` — мэдүүлэг тавих / буцаах: зөвхөн харьяагийн админ,
+--         харьяагийн сессээс. Өөрийгөө дээд байгууллага болгохгүй; тойрог (A нь B-ийн доор, B нь шууд
+--         эсвэл дээд байгууллагуудаараа A-ийн доор) үүсгэх мэдүүлгийг нэг хязгаартай рекурсив
+--         асуулгаар татгалзана. Өмнөх дээд байгууллагыг буцаана (тэр талын audit-д).
 --       - `confirm_parent_link(харьяа, дээд, хэн)` — батлах: зөвхөн харьяагийн мөрд нэрлэгдсэн
---         дээд байгууллагын админ.
+--         дээд байгууллагын админ, дээд байгууллагын сессээс.
 --       - `remove_child_link(харьяа, дээд, хэн)` — татгалзах (хүлээгдэж буй) / хасах (баталгаажсан):
---         мөн тэр админ; мэдүүлгийг арилгана.
---       - `child_links(дээд, хэн)` — дээд байгууллагын админд шууд харьяа байгууллагуудын жагсаалт.
+--         мөн тэр админ, мөн тэр сессээс; мэдүүлгийг арилгана.
+--       - `child_links(дээд, хэн)` — дээд байгууллагын админд, тэр байгууллагын сессээс, шууд харьяа
+--         байгууллагуудын жагсаалт.
+--   * Хоёр байгууллагын аль алиных нь админ болох нэг хүн мэдүүлж, баталж болно — тэр хоёулангийнх нь
+--     нэрийн өмнөөс хууль ёсоор ярьдаг. Гэхдээ хоёр өөр сессээс: мэдүүлгийг харьяагийн, баталгааг
+--     дээд байгууллагын сессээс.
 --   * Энэ нь ХОЛБООСЫН удирдлага. Дээд байгууллагын админд харьяа байгууллагын ДОТОР ямар ч
 --     гишүүнчлэл, үүрэг, эрх, өгөгдлийн хандалт өгөхгүй; `tenant_isolation` өөрчлөгдөөгүй.
 --
@@ -38,29 +52,34 @@ CREATE INDEX idx_tenant_profiles_parent_confirmed_by ON workspace.tenant_profile
     WHERE parent_confirmed_by IS NOT NULL;
 
 -- +goose StatementBegin
--- Мэдүүлэг солигдвол баталгаа арилна; tenant role баталгааг өөрөө бөглөхгүй.
+-- Холбоосын баганыг tenant/operator role шууд бичихгүй; мэдүүлэг солигдвол баталгаа арилна.
 CREATE FUNCTION workspace.parent_link_confirmation_guard() RETURNS trigger
     LANGUAGE plpgsql
     SET search_path = pg_catalog, pg_temp
     AS $$
+DECLARE
+    touched boolean;
 BEGIN
-    IF TG_OP = 'UPDATE' THEN
-        IF NEW.parent_tenant_id IS DISTINCT FROM OLD.parent_tenant_id THEN
-            NEW.parent_confirmed_at := NULL;
-            NEW.parent_confirmed_by := NULL;
-            RETURN NEW;
-        END IF;
-        IF NEW.parent_confirmed_at IS NOT DISTINCT FROM OLD.parent_confirmed_at
-           AND NEW.parent_confirmed_by IS NOT DISTINCT FROM OLD.parent_confirmed_by THEN
-            RETURN NEW;
-        END IF;
+    IF TG_OP = 'INSERT' THEN
+        touched := NEW.parent_tenant_id IS NOT NULL OR NEW.parent_confirmed_at IS NOT NULL
+                   OR NEW.parent_confirmed_by IS NOT NULL;
+    ELSE
+        touched := NEW.parent_tenant_id IS DISTINCT FROM OLD.parent_tenant_id
+                   OR NEW.parent_confirmed_at IS DISTINCT FROM OLD.parent_confirmed_at
+                   OR NEW.parent_confirmed_by IS DISTINCT FROM OLD.parent_confirmed_by;
     END IF;
-    -- An organisation writes its own profile row, so the confirmation could otherwise be written by
-    -- the organisation it is about. Clearing it is always allowed; setting it is the definer's.
-    IF current_user = 'gerege_nexus_tenant'
-       AND (NEW.parent_confirmed_at IS NOT NULL OR NEW.parent_confirmed_by IS NOT NULL) THEN
-        RAISE EXCEPTION 'tenant_profiles: a parent link is confirmed by the parent organisation'
+    -- An organisation writes its own profile row, and the console may write any; neither writes the
+    -- link. It is the four functions below, which run as the owner (current_user is theirs, not the
+    -- session's), so the self, stranger, cycle and lock checks in them cannot be stepped round with a
+    -- plain UPDATE. The foreign keys' ON DELETE SET NULL runs as the table's owner too.
+    IF touched AND current_user IN ('gerege_nexus_tenant', 'gerege_nexus_operator') THEN
+        RAISE EXCEPTION 'tenant_profiles: the parent link is claimed by the organisation and confirmed by the parent organisation, through workspace.claim_parent_link and workspace.confirm_parent_link'
             USING ERRCODE = 'insufficient_privilege';
+    END IF;
+    -- A confirmation is of one parent: naming another, or none, makes it a claim again.
+    IF TG_OP = 'UPDATE' AND NEW.parent_tenant_id IS DISTINCT FROM OLD.parent_tenant_id THEN
+        NEW.parent_confirmed_at := NULL;
+        NEW.parent_confirmed_by := NULL;
     END IF;
     RETURN NEW;
 END
@@ -81,36 +100,47 @@ CREATE FUNCTION workspace.administers_organisation(p_tenant uuid, p_user uuid) R
                           AND r.code = 'admin' AND r.active))
 $$;
 
--- Мэдүүлэг тавих (p_parent) эсвэл буцаах (p_parent NULL): зөвхөн p_child-ийн админ. Мэдүүлэг
--- өөрчлөгдсөн эсэхийг буцаана. Татгалзлын шалтгаан нь мессеж: self, stranger (дээд байгууллагынхаа
+-- Мэдүүлэг тавих (p_parent) эсвэл буцаах (p_parent NULL): зөвхөн p_child-ийн админ, p_child-ийн
+-- сессээс. Мэдүүлэг өөрчлөгдсөн эсэх (changed) ба өмнө нэрлэсэн дээд байгууллагыг (previous_parent —
+-- тэр талын audit-д) буцаана. Татгалзлын шалтгаан нь мессеж: self, stranger (дээд байгууллагынхаа
 -- идэвхтэй гишүүн биш — байхгүй байгууллагатай нэг хариу), cycle, depth.
-CREATE FUNCTION workspace.claim_parent_link(p_child uuid, p_parent uuid, p_actor uuid) RETURNS boolean
+CREATE FUNCTION workspace.claim_parent_link(p_child uuid, p_parent uuid, p_actor uuid,
+                                            OUT changed boolean, OUT previous_parent uuid)
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path = pg_catalog, registry, workspace, pg_temp
     AS $$
 DECLARE
     -- How many organisations up a chain is read. A guard against a loop, not a limit a real group meets.
     max_depth CONSTANT integer := 32;
-    previous  uuid;
     loops     boolean;
     deepest   integer;
 BEGIN
+    -- The session's own organisation and person, not whatever it passed: a session bound to one
+    -- organisation does not claim for another, nor in somebody else's name.
+    IF coalesce(current_setting('role', true), 'none') <> 'none'
+       AND (p_child IS DISTINCT FROM NULLIF(current_setting('app.current_tenant', true), '')::uuid
+            OR p_actor IS DISTINCT FROM NULLIF(current_setting('app.current_user', true), '')::uuid) THEN
+        RAISE EXCEPTION 'claim_parent_link: a session claims only for the organisation it acts in, as its own person'
+            USING ERRCODE = 'insufficient_privilege';
+    END IF;
     IF NOT workspace.administers_organisation(p_child, p_actor) THEN
         RAISE EXCEPTION 'claim_parent_link: only an administrator of the organisation names its parent'
             USING ERRCODE = 'insufficient_privilege';
     END IF;
-    SELECT tp.parent_tenant_id INTO previous
+    SELECT tp.parent_tenant_id INTO previous_parent
       FROM workspace.tenant_profiles tp
      WHERE tp.tenant_id = p_child
        FOR UPDATE;
     -- Sending what is already recorded changes nothing, and keeps a confirmation that was given.
-    IF previous IS NOT DISTINCT FROM p_parent THEN
-        RETURN false;
+    IF previous_parent IS NOT DISTINCT FROM p_parent THEN
+        changed := false;
+        RETURN;
     END IF;
     IF p_parent IS NULL THEN
         UPDATE workspace.tenant_profiles SET parent_tenant_id = NULL, updated_at = now()
          WHERE tenant_id = p_child;
-        RETURN true;
+        changed := true;
+        RETURN;
     END IF;
     IF p_parent = p_child THEN
         RAISE EXCEPTION 'self' USING ERRCODE = 'invalid_parameter_value';
@@ -142,13 +172,15 @@ BEGIN
 
     UPDATE workspace.tenant_profiles SET parent_tenant_id = p_parent, updated_at = now()
      WHERE tenant_id = p_child;
-    RETURN true;
+    changed := true;
 END
 $$;
 
--- Батлах: p_actor нь p_parent-ийн админ, p_child-ийн мөр яг p_parent-ийг нэрлэсэн байх ёстой.
--- Нэрлээгүй (эсвэл байхгүй) харьяа нь мөн адил «эрхгүй»: аль нь болохыг хариу хэлэхгүй.
--- Одоо баталсан бол true; аль хэдийн баталгаажсан бол false (анхны баталгаа хэвээр).
+-- Батлах: p_actor нь p_parent-ийн админ, p_parent-ийн сессээс; p_child-ийн мөр яг p_parent-ийг
+-- нэрлэсэн байх ёстой. Нэрлээгүй (эсвэл байхгүй) харьяа нь мөн адил «эрхгүй»: аль нь болохыг хариу
+-- хэлэхгүй. Одоо баталсан бол true; аль хэдийн баталгаажсан бол false (анхны баталгаа хэвээр).
+-- Хоёулангийнх нь админ болох нэг хүн өөрийн мэдүүлгийг баталж болно: тэр дээд байгууллагын
+-- нэрийн өмнөөс ч ярьдаг — гэхдээ дээд байгууллагын сессээс.
 CREATE FUNCTION workspace.confirm_parent_link(p_child uuid, p_parent uuid, p_actor uuid) RETURNS boolean
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path = pg_catalog, registry, workspace, pg_temp
@@ -157,6 +189,14 @@ DECLARE
     named     uuid;
     confirmed timestamptz;
 BEGIN
+    -- The parent's session, as its own person: the child's session cannot hand in the parent and
+    -- the parent's administrator and so confirm its own claim.
+    IF coalesce(current_setting('role', true), 'none') <> 'none'
+       AND (p_parent IS DISTINCT FROM NULLIF(current_setting('app.current_tenant', true), '')::uuid
+            OR p_actor IS DISTINCT FROM NULLIF(current_setting('app.current_user', true), '')::uuid) THEN
+        RAISE EXCEPTION 'confirm_parent_link: a session confirms only for the organisation it acts in, as its own person'
+            USING ERRCODE = 'insufficient_privilege';
+    END IF;
     IF NOT workspace.administers_organisation(p_parent, p_actor) THEN
         RAISE EXCEPTION 'confirm_parent_link: only an administrator of the parent organisation confirms'
             USING ERRCODE = 'insufficient_privilege';
@@ -179,7 +219,8 @@ BEGIN
 END
 $$;
 
--- Татгалзах эсвэл хасах: мэдүүлгийг арилгана (баталгааг trigger). Баталгаажсан байсан эсэхийг буцаана.
+-- Татгалзах эсвэл хасах: p_parent-ийн админ, p_parent-ийн сессээс; мэдүүлгийг арилгана (баталгааг
+-- trigger). Баталгаажсан байсан эсэхийг буцаана.
 CREATE FUNCTION workspace.remove_child_link(p_child uuid, p_parent uuid, p_actor uuid) RETURNS boolean
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path = pg_catalog, registry, workspace, pg_temp
@@ -188,6 +229,12 @@ DECLARE
     named     uuid;
     confirmed timestamptz;
 BEGIN
+    IF coalesce(current_setting('role', true), 'none') <> 'none'
+       AND (p_parent IS DISTINCT FROM NULLIF(current_setting('app.current_tenant', true), '')::uuid
+            OR p_actor IS DISTINCT FROM NULLIF(current_setting('app.current_user', true), '')::uuid) THEN
+        RAISE EXCEPTION 'remove_child_link: a session removes only for the organisation it acts in, as its own person'
+            USING ERRCODE = 'insufficient_privilege';
+    END IF;
     IF NOT workspace.administers_organisation(p_parent, p_actor) THEN
         RAISE EXCEPTION 'remove_child_link: only an administrator of the parent organisation removes'
             USING ERRCODE = 'insufficient_privilege';
@@ -206,14 +253,21 @@ BEGIN
 END
 $$;
 
--- Дээд байгууллагын админд: түүнийг нэрлэсэн шууд харьяа байгууллагууд — хүлээгдэж буй
--- (confirmed_at NULL) ба баталгаажсан. Зөвхөн id, нэр, баталсан цаг; профайлын өөр талбар үгүй.
+-- Дээд байгууллагын админд, тэр байгууллагын сессээс: түүнийг нэрлэсэн шууд харьяа байгууллагууд —
+-- хүлээгдэж буй (confirmed_at NULL) ба баталгаажсан. Зөвхөн id, нэр, баталсан цаг; профайлын өөр
+-- талбар үгүй.
 CREATE FUNCTION workspace.child_links(p_parent uuid, p_actor uuid)
     RETURNS TABLE (child_id uuid, child_name text, confirmed_at timestamptz)
     LANGUAGE plpgsql STABLE SECURITY DEFINER
     SET search_path = pg_catalog, registry, workspace, pg_temp
     AS $$
 BEGIN
+    IF coalesce(current_setting('role', true), 'none') <> 'none'
+       AND (p_parent IS DISTINCT FROM NULLIF(current_setting('app.current_tenant', true), '')::uuid
+            OR p_actor IS DISTINCT FROM NULLIF(current_setting('app.current_user', true), '')::uuid) THEN
+        RAISE EXCEPTION 'child_links: a session lists only the organisation it acts in, as its own person'
+            USING ERRCODE = 'insufficient_privilege';
+    END IF;
     IF NOT workspace.administers_organisation(p_parent, p_actor) THEN
         RAISE EXCEPTION 'child_links: only an administrator of the organisation lists its children'
             USING ERRCODE = 'insufficient_privilege';
@@ -235,9 +289,12 @@ CREATE TRIGGER parent_link_confirmation_guard BEFORE INSERT OR UPDATE ON workspa
 REVOKE ALL ON FUNCTION workspace.administers_organisation(uuid, uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION workspace.claim_parent_link(uuid, uuid, uuid), workspace.confirm_parent_link(uuid, uuid, uuid),
     workspace.remove_child_link(uuid, uuid, uuid), workspace.child_links(uuid, uuid) FROM PUBLIC;
+-- Only the role that calls them: the profile's handlers, which dbguard binds to gerege_nexus_tenant.
+-- The SDK's OrganisationGroup reads the confirmed link with its own query on the platform path and
+-- calls none of these.
 GRANT EXECUTE ON FUNCTION workspace.claim_parent_link(uuid, uuid, uuid), workspace.confirm_parent_link(uuid, uuid, uuid),
     workspace.remove_child_link(uuid, uuid, uuid), workspace.child_links(uuid, uuid)
-    TO gerege_nexus_api, gerege_nexus_tenant;
+    TO gerege_nexus_tenant;
 
 -- +goose Down
 DROP TRIGGER parent_link_confirmation_guard ON workspace.tenant_profiles;

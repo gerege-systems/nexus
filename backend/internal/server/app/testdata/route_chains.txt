@@ -18,7 +18,7 @@ DELETE /api/v1/sso-clients/apps/{clientID} | internal/workspace/auth.(*Handlers)
 DELETE /api/v1/sso-clients/apps/{clientID}/consents/{userID} | internal/workspace/auth.(*Handlers).Middleware-fm > (*Handlers).RequirePermissionOrOwnHome | internal/workspace/ssoclients.(*Handlers).handleWithdrawConsent-fm
 DELETE /api/v1/sso-clients/apps/{clientID}/tokens | internal/workspace/auth.(*Handlers).Middleware-fm > (*Handlers).RequirePermissionOrOwnHome | internal/workspace/ssoclients.(*Handlers).handleRevokeTokens-fm
 DELETE /api/v1/tenant/children/{id} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleRemoveChildLink-fm
-DELETE /api/v1/tenant/services/{id} |internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/profile.(*Handlers).HandleWithdrawService-fm
+DELETE /api/v1/tenant/services/{id} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/profile.(*Handlers).HandleWithdrawService-fm
 GET /.well-known/jwks.json |  | internal/workspace/ssoprovider.(*SSOProvider).HandleJWKS-fm
 GET /.well-known/openid-configuration |  | internal/workspace/ssoprovider.(*SSOProvider).HandleOIDCDiscovery-fm
 GET /api/v1/admin/access/join-requests | internal/workspace/auth.(*Handlers).Middleware-fm > (*Handlers).RequirePermission | internal/workspace/access.(*Handlers).HandleJoinRequests-fm
@@ -105,7 +105,7 @@ GET /api/v1/store/apps | internal/workspace/auth.(*Handlers).Middleware-fm | int
 GET /api/v1/store/apps/{slug} | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleGetStoreApp-fm
 GET /api/v1/store/apps/{slug}/history | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleAppHistory-fm
 GET /api/v1/tenant/children | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/profile.(*Handlers).HandleChildLinks-fm
-GET /api/v1/tenant/plan |internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleTenantPlan-fm
+GET /api/v1/tenant/plan | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleTenantPlan-fm
 GET /api/v1/tenant/profile | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleGetTenantProfile-fm
 GET /api/v1/tenant/profile/dashboard | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleTenantDashboard-fm
 GET /api/v1/tenant/services | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandlePublishedServices-fm
@@ -205,7 +205,7 @@ POST /api/v1/store/apps/{slug}/enable | internal/workspace/auth.(*Handlers).Midd
 POST /api/v1/store/apps/{slug}/install | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/appinstall.(*Handlers).HandleInstallApp-fm
 POST /api/v1/store/apps/{slug}/upgrade | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/appinstall.(*Handlers).HandleUpgradeApp-fm
 POST /api/v1/tenant/children/{id}/confirm | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleConfirmChildLink-fm
-POST /api/v1/tenant/profile/sync-core |internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/profile.(*Handlers).HandleSyncTenantProfileFromCore-fm
+POST /api/v1/tenant/profile/sync-core | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/profile.(*Handlers).HandleSyncTenantProfileFromCore-fm
 POST /api/v1/tenant/services | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/profile.(*Handlers).HandlePublishService-fm
 POST /api/v1/verify/check | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[verify] | internal/workspace/emailverify.(*Service).HandleVerifyCheck-fm
 POST /api/v1/verify/send | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[verify] | internal/workspace/emailverify.(*Service).HandleVerifySend-fm

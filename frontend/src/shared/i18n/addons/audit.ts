@@ -153,6 +153,26 @@ export const audit = {
   "cp.audit_action.tenant.child_confirmed": { mn: "Харьяа байгууллагыг баталсан", en: "Confirmed a child organisation" },
   "cp.audit_action.tenant.child_declined": { mn: "Харьяа байгууллагын мэдүүлгээс татгалзсан", en: "Declined a child organisation's claim" },
   "cp.audit_action.tenant.child_removed": { mn: "Харьяа байгууллагыг хассан", en: "Removed a child organisation" },
+  "cp.audit_action.tenant.child_claimed": {
+    mn: "Харьяа байгууллага энэ байгууллагыг дээд байгууллагаа гэж мэдүүлсэн",
+    en: "A child organisation named this one as its parent",
+  },
+  "cp.audit_action.tenant.child_withdrawn": {
+    mn: "Харьяа байгууллага мэдүүлгээ буцаасан",
+    en: "A child organisation withdrew its claim",
+  },
+  "cp.audit_action.tenant.parent_confirmed": {
+    mn: "Дээд байгууллага холбоосыг баталсан",
+    en: "The parent organisation confirmed the link",
+  },
+  "cp.audit_action.tenant.parent_declined": {
+    mn: "Дээд байгууллага мэдүүлгээс татгалзсан",
+    en: "The parent organisation declined the claim",
+  },
+  "cp.audit_action.tenant.parent_removed": {
+    mn: "Дээд байгууллага холбоосыг хассан",
+    en: "The parent organisation removed the link",
+  },
   "cp.audit_action.service.published": { mn: "Үйлчилгээ нийтэлсэн", en: "Published a service" },
   "cp.audit_action.service.withdrawn": { mn: "Үйлчилгээ буцаасан", en: "Withdrew a service" },
   "cp.audit_action.device.enrolled": { mn: "Төхөөрөмж бүртгэсэн", en: "Enrolled a device" },

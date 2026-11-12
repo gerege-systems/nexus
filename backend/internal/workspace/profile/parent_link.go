@@ -25,12 +25,23 @@
  * session of the parent cannot see it, let alone write it; and the session of
  * the child, which can write it, must not be able to confirm its own claim.
  * The functions are handed the organisation and the person from the session,
- * never from the request.
+ * never from the request, and they do not take that on trust: called from a
+ * session-bound role they refuse unless the organisation acting is
+ * app.current_tenant and the person is app.current_user. The link's columns
+ * are not the tenant role's to write directly at all.
+ *
+ * Somebody who administers both organisations may claim and confirm alone:
+ * they speak for both. They do it from two sessions, one in each.
+ *
+ * Each act is on both trails: the side that acted records it as itself, and
+ * the other side's trail is told what was done to its link — without naming
+ * the person, who need not be anybody the other organisation has.
  */
 
 package profile
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"strings"
@@ -73,6 +84,9 @@ type parentClaim struct {
 	// changed is what workspace.claim_parent_link reported: sending what is
 	// already recorded changes nothing and is not an act to audit.
 	changed bool
+	// previousID is the parent the claim named before, empty for none: the
+	// organisation whose trail hears that the claim on it was withdrawn.
+	previousID string
 }
 
 // newParentClaim refuses what can be refused without the database.
@@ -109,10 +123,14 @@ func (c *parentClaim) record(w http.ResponseWriter, r *http.Request, tx pgx.Tx, 
 	if c.parentID != "" {
 		parent = &c.parentID
 	}
+	var previous *string
 	err := tx.QueryRow(r.Context(),
-		`SELECT workspace.claim_parent_link($1::uuid, $2::uuid, $3::uuid)`,
-		tenantID, parent, c.actorID).Scan(&c.changed)
+		`SELECT changed, previous_parent::text FROM workspace.claim_parent_link($1::uuid, $2::uuid, $3::uuid)`,
+		tenantID, parent, c.actorID).Scan(&c.changed, &previous)
 	if err == nil {
+		if previous != nil {
+			c.previousID = *previous
+		}
 		return true
 	}
 	var pgErr *pgconn.PgError
@@ -139,18 +157,37 @@ func (c *parentClaim) record(w http.ResponseWriter, r *http.Request, tx pgx.Tx, 
 	return false
 }
 
-// audit records the claim on this organisation's own trail, once the profile
-// has been committed.
+// audit records the claim once the profile has been committed: on this
+// organisation's own trail, and on the trail of each parent it concerns — the
+// one it now names, and the one it named before.
 func (c *parentClaim) audit(r *http.Request, tenantID string) {
 	if !c.changed {
 		return
 	}
+	if c.previousID != "" {
+		recordOnTrailOf(r.Context(), c.previousID, "tenant.child_withdrawn",
+			map[string]any{"child_tenant_id": tenantID})
+	}
 	if c.parentID == "" {
-		audit.Record(r.Context(), tenantID, c.actorID, "tenant.parent_withdrawn", "tenant_profile", nil)
+		audit.Record(r.Context(), tenantID, c.actorID, "tenant.parent_withdrawn", "tenant_profile",
+			map[string]any{"parent_tenant_id": c.previousID})
 		return
 	}
 	audit.Record(r.Context(), tenantID, c.actorID, "tenant.parent_claimed", "tenant_profile",
 		map[string]any{"parent_tenant_id": c.parentID})
+	recordOnTrailOf(r.Context(), c.parentID, "tenant.child_claimed",
+		map[string]any{"child_tenant_id": tenantID})
+}
+
+// recordOnTrailOf writes an act on the other organisation's trail: the same
+// audit.Record, bound to that organisation the way reporting's auditBothSides
+// binds the grantor's side, so tenant_isolation's check on audit_events is the
+// one that admits it. Without a user: the person who acted belongs to the
+// other organisation and need not be anybody this one can look up; the
+// organisation that acted is in the details.
+func recordOnTrailOf(ctx context.Context, tenantID, action string, details map[string]any) {
+	audit.Record(nexus.WithWorkspaceID(nexus.WithoutWorkspace(ctx), tenantID), tenantID, "", action,
+		"tenant_profile", details)
 }
 
 // refusedByFunction tells a link function's own refusal from PostgreSQL
@@ -246,6 +283,8 @@ func (h *Handlers) HandleConfirmChildLink(w http.ResponseWriter, r *http.Request
 	if confirmed {
 		audit.Record(r.Context(), tenantID, actorID, "tenant.child_confirmed", "tenant_profile",
 			map[string]any{"child_tenant_id": childID})
+		recordOnTrailOf(r.Context(), childID, "tenant.parent_confirmed",
+			map[string]any{"parent_tenant_id": tenantID})
 	}
 	w.WriteHeader(http.StatusNoContent)
 }
@@ -265,11 +304,12 @@ func (h *Handlers) HandleRemoveChildLink(w http.ResponseWriter, r *http.Request)
 		refuseLink(w, r, err, "could not remove the child organisation")
 		return
 	}
-	action := "tenant.child_declined"
+	action, childAction := "tenant.child_declined", "tenant.parent_declined"
 	if wasConfirmed {
-		action = "tenant.child_removed"
+		action, childAction = "tenant.child_removed", "tenant.parent_removed"
 	}
 	audit.Record(r.Context(), tenantID, actorID, action, "tenant_profile",
 		map[string]any{"child_tenant_id": childID})
+	recordOnTrailOf(r.Context(), childID, childAction, map[string]any{"parent_tenant_id": tenantID})
 	w.WriteHeader(http.StatusNoContent)
 }
