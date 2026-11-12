@@ -31,3 +31,8 @@ html:not([data-contrast]) [data-slot="top-nav"] :is(button, a):is(:hover, [data-
   background-color: color-mix(in oklab, var(--color-on-accent) 25%, transparent);
   color: var(--color-on-accent);
 }
+/* The focus ring on the blue: a soft light line, its offset the bar's own colour, not a white band. */
+html:not([data-contrast]) [data-slot="top-nav"] :is(button, a, input):focus-visible {
+  --tw-ring-color: color-mix(in oklab, var(--color-on-accent) 55%, transparent);
+  --tw-ring-offset-color: var(--accent);
+}
