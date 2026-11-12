@@ -73,7 +73,7 @@ export function PhoneFrame({
   banners,
   children,
 }: {
-  workspace: { initials: string; name: string; role: string; icon?: ReactNode };
+  workspace: { initials: string; name: string; role: string };
   workspaces: PhoneWorkspace[];
   user: { initials: string; name: string; sub: string };
   menu: PhoneMenuGroup[];
@@ -195,12 +195,9 @@ export function PhoneFrame({
               aria-expanded={menuOpen}
               className="relative -ms-1 grid size-12 shrink-0 place-items-center rounded-[14px]"
             >
-              <span className="grid size-10 place-items-center rounded-full bg-surface text-accent [&>svg]:size-5">
-                {/* The workspace's own mark when it has one (a person, an organisation); the brand's otherwise. */}
-                {workspace.icon ?? (
-                  // eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime
-                  <img src={brand.logoUrl} width={36} height={36} alt="" className="size-9 rounded-full" />
-                )}
+              <span className="grid size-10 place-items-center rounded-full bg-surface">
+                {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime */}
+                <img src={brand.logoUrl} width={36} height={36} alt="" className="size-9 rounded-full" />
               </span>
               <span
                 aria-hidden
