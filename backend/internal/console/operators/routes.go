@@ -27,7 +27,7 @@ func (s *Service) handleCreate(w http.ResponseWriter, r *http.Request) {
 	}
 	created, err := s.Create(r.Context(), sess, body.NewOperator, body.Reason)
 	if err != nil {
-		operator.Fail(w, err, "could not add the operator")
+		operator.Fail(w, err, "could not add the operator", createRefusals...)
 		return
 	}
 	httpx.JSON(w, http.StatusCreated, created)
