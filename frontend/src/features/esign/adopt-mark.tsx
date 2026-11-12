@@ -3,25 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Plus, X } from "lucide-react";
 import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Input } from "@gerege-systems/ui";
+import { loadAdopted, saveAdopted } from "@/shared/adopted-mark";
 import { keepTypedInput } from "@/shared/dialog";
 import { useAccess } from "@/shell/access";
 
 /**
  * The signer's own signature and stamp, adopted once and put on documents as
- * images (DocuSign's "Adopt Your Signature" / "Adopt Stamp"). Kept in this
- * browser only.
+ * images (DocuSign's "Adopt Your Signature" / "Adopt Stamp"). Kept for this
+ * tab's session only, for the person who adopted them (src/shared/adopted-mark.ts).
  */
-// ponytail: localStorage, this browser only; the person's profile if they want it on every device.
-const ADOPTED = "esign-adopted";
-export type Adopted = { signature?: string; stamp?: string; name?: string };
-export const loadAdopted = (): Adopted => {
-  try {
-    return JSON.parse(localStorage.getItem(ADOPTED) || "{}") as Adopted;
-  } catch {
-    return {};
-  }
-};
-const saveAdopted = (a: Adopted) => localStorage.setItem(ADOPTED, JSON.stringify(a));
+// ponytail: this tab only; the person's profile if they want it on every device.
 
 const INK = "#1d3fbf";
 const STAMP_RED = "#d0342c";
@@ -268,10 +259,10 @@ export function AdoptMark({
 
   useEffect(() => {
     if (!kind) return;
-    setName(loadAdopted().name || me?.name || "");
+    setName(loadAdopted(me?.id).name || me?.name || "");
     setMode(kind === "stamp" ? "draw" : "style");
     setOwn(null);
-  }, [kind, me?.name]);
+  }, [kind, me?.id, me?.name]);
 
   // What will be adopted, redrawn as the signer edits.
   useEffect(() => {
@@ -399,7 +390,8 @@ export function AdoptMark({
               disabled={!preview}
               onClick={() => {
                 if (!preview) return;
-                saveAdopted({ ...loadAdopted(), name: name.trim() || loadAdopted().name, [kind!]: preview });
+                const kept = loadAdopted(me?.id);
+                saveAdopted(me?.id, { ...kept, name: name.trim() || kept.name, [kind!]: preview });
                 onAdopted(preview);
               }}
               className="flex min-h-16 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-accent text-base font-bold text-on-accent shadow-sm transition-opacity hover:opacity-90 disabled:opacity-50"
