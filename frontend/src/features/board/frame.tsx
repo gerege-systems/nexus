@@ -13,7 +13,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell as BellIcon, Gauge, LayoutGrid, MessageCircle, Settings } from "lucide-react";
+import { Bell as BellIcon, Gauge, Handshake, LayoutGrid, Settings } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 
 import { useBrand } from "@/shared/brand-context";
@@ -150,6 +150,10 @@ function Bell() {
   );
 }
 
+/** «Түншлэл»: the workspace's partners (core screen), and who may see an organisation's (backend menu.PartnersPermission). */
+export const PARTNERS = "/account/partners";
+export const PARTNERS_READ = "partners.read";
+
 /**
  * The board's bar (the layout of contract.mn's, 2026-11): the brand and where the person stands,
  * the sections as a row of words, notifications, the primary action, and the account.
@@ -196,7 +200,7 @@ export function BoardFrame({
   const { t } = useI18n();
   const brand = useBrand();
   const pathname = usePathname() ?? "";
-  const { me, isAdmin } = useAccess();
+  const { me, isAdmin, can } = useAccess();
   const inOrg = !!me && !isHome({ kind: me.workspace_kind });
   // The side is where the session stands, not what the screen asked for: a personal screen opened
   // from an organisation keeps the organisation's bar, so the header always knows where you are.
@@ -206,10 +210,12 @@ export function BoardFrame({
   const where = `${inOrg ? me!.tenant_name : t("board.person")} · ${role}`;
   const unread = useUnreadMessages();
   const inSettings = !!inSettingsScreen || pathname.startsWith("/account/settings") || section === "manage" || section === "people";
-  // Four sections on both sides, «Харилцаа» first (the board's home), then «Үйлчилгээ», «Самбар» (the overview
-  // and the report, ./dash-menu), «Тохиргоо».
+  // Four sections on both sides, «Түншлэл» first (the partners and «Харилцаа» together, as contract.mn has
+  // it; board-shell's side menu), then «Үйлчилгээ», «Самбар» (the overview and the report, ./dash-menu),
+  // «Тохиргоо». A member who may not see the organisation's partners lands on the conversations.
+  const partners = !inOrg || can(PARTNERS_READ);
   const tabs: [string, string, boolean, number, React.ReactNode][] = [
-    ["/account/messages", t("messages.view.title"), !!inMessages, unread, <MessageCircle key="i" />],
+    [partners ? PARTNERS : "/account/messages", t("partners.view.title"), !!inMessages, unread, <Handshake key="i" />],
     ["/board/services", t("board.services"), !!inServices, 0, <LayoutGrid key="i" />],
     [
       side === "org" ? "/board/org" : "/board",
