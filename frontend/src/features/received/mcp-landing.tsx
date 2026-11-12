@@ -16,12 +16,13 @@ import { ArrowRight, Check, Copy } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { request } from "@/shared/api/client";
+import { spokenName } from "@/shared/brand";
 import { BrandAccent } from "@/shared/brand-accent";
 import { useBrand } from "@/shared/brand-context";
 import { useResource } from "@/shared/hooks/use-resource";
 import { Glyph, I, Tag, Tick, min, useSay, type Tone } from "@/shared/landing-kit";
 import LanguageSwitcher from "@/shell/language-switcher";
-import { useGuides } from "./mcp-guides";
+import { possessive, useGuides } from "./mcp-guides";
 import "./mcp-landing.css";
 
 type Metadata = { connect_url?: string; authorization_servers?: string[] };
@@ -47,6 +48,11 @@ function CopyPill({ text, label, large = false }: { text: string; label: string;
 export default function McpLanding() {
   const say = useSay();
   const brand = useBrand();
+  // The page speaks the deployment's name, as the MCP server does (backend
+  // received.go): the connector's name, and the word a person says in a chat.
+  const { name } = brand;
+  const short = spokenName(brand);
+  const own = possessive(short);
   const meta = useResource(() => request<Metadata>("/mcp/metadata").catch(() => ({}) as Metadata), { initial: {} as Metadata });
   // The API's own address until the metadata names the MCP host's; read after
   // mounting, so the server's HTML and the browser's first render agree.
@@ -61,10 +67,10 @@ export default function McpLanding() {
       tone: "blue",
       icon: I.out,
       chip: "send_to_nexus",
-      title: say("«Nexus руу явуул»", "«Send it to Nexus»"),
+      title: say(`«${short} руу явуул»`, `«Send it to ${short}»`),
       text: say(
-        "Чатад бичүүлсэн захидал, төлөвлөгөө, тайлан, кодоо нэг өгүүлбэрээр Nexus-дээ хадгална. Гарчиг ба markdown агуулга, 200 000 тэмдэгт хүртэл.",
-        "Keep a letter, a plan, a report or code from the chat in your Nexus with one sentence. A title and Markdown, up to 200,000 characters.",
+        `Чатад бичүүлсэн захидал, төлөвлөгөө, тайлан, кодоо нэг өгүүлбэрээр ${short}-дээ хадгална. Гарчиг ба markdown агуулга, 200 000 тэмдэгт хүртэл.`,
+        `Keep a letter, a plan, a report or code from the chat in your ${short} with one sentence. A title and Markdown, up to 200,000 characters.`,
       ),
     },
     {
@@ -73,8 +79,8 @@ export default function McpLanding() {
       chip: "OAuth 2.1 · PKCE",
       title: say("Нэг удаа нэвтэрнэ", "Sign in once"),
       text: say(
-        "Туслах таныг Nexus-ийн өөрийн нэвтрэх хуудас руу илгээнэ — e-ID эсвэл нууц үгээр. Нууц үг тань туслахад очихгүй.",
-        "The assistant sends you to Nexus' own sign-in page, with e-ID or a password. Your password never reaches the assistant.",
+        `Туслах таныг ${short}-ийн өөрийн нэвтрэх хуудас руу илгээнэ — e-ID эсвэл нууц үгээр. Нууц үг тань туслахад очихгүй.`,
+        `The assistant sends you to ${own} own sign-in page, with e-ID or a password. Your password never reaches the assistant.`,
       ),
     },
     {
@@ -163,12 +169,12 @@ export default function McpLanding() {
               <h1 id="mcp-hero-title">
                 {say("AI туслахаасаа —", "From your AI assistant")}
                 <br />
-                <em>{say("шууд Nexus руу.", "straight into Nexus.")}</em>
+                <em>{say(`шууд ${short} руу.`, `straight into ${short}.`)}</em>
               </h1>
               <p className="lx-hero__lede">
                 {say(
-                  "Claude, ChatGPT, Gemini-тэй ярилцаж байгаад «Nexus руу явуул» гэхэд л болно — бичүүлсэн зүйл тань таны Nexus-д хадгалагдаж, хонх дуугарна. Хуулж буулгах, файл татах хэрэггүй.",
-                  "Talk to Claude, ChatGPT or Gemini and say «send it to Nexus»: what you made is kept in your Nexus and your bell rings. No copying and pasting, no downloads.",
+                  `Claude, ChatGPT, Gemini-тэй ярилцаж байгаад «${short} руу явуул» гэхэд л болно — бичүүлсэн зүйл тань таны ${short}-д хадгалагдаж, хонх дуугарна. Хуулж буулгах, файл татах хэрэггүй.`,
+                  `Talk to Claude, ChatGPT or Gemini and say «send it to ${short}»: what you made is kept in your ${short} and your bell rings. No copying and pasting, no downloads.`,
                 )}
               </p>
               <div className="mcp-url">
@@ -203,7 +209,7 @@ export default function McpLanding() {
               <Tag tone="violet">{say("ЧАДВАР", "WHAT IT DOES")}</Tag>
               <h2 className="lx-h2" id="mcp-abilities-title">
                 {say("Нэг өгүүлбэр — ", "One sentence, ")}
-                <em>{say("таны Nexus-д", "into your Nexus")}</em>
+                <em>{say(`таны ${short}-д`, `into your ${short}`)}</em>
               </h2>
               <p className="lx-p">
                 {say(
@@ -237,8 +243,8 @@ export default function McpLanding() {
               </h2>
               <p className="lx-p">
                 {say(
-                  "Танд Nexus-ийн бүртгэл (e-ID эсвэл нууц үг), туслахдаа нэвтэрсэн байх, доорх хаяг хэрэгтэй. Туслахаа сонгоод алхмыг дагана.",
-                  "You need a Nexus account (e-ID or a password), to be signed in to your assistant, and the address below. Pick your assistant and follow the steps.",
+                  `Танд ${short}-ийн бүртгэл (e-ID эсвэл нууц үг), туслахдаа нэвтэрсэн байх, доорх хаяг хэрэгтэй. Туслахаа сонгоод алхмыг дагана.`,
+                  `You need a ${short} account (e-ID or a password), to be signed in to your assistant, and the address below. Pick your assistant and follow the steps.`,
                 )}
               </p>
               <div className="mcp-url mcp-url--center">
@@ -278,19 +284,19 @@ export default function McpLanding() {
               <div className="lx-box mcp-tips t-teal">
                 <b className="lx-b17">{say("Ингэж хэлнэ", "Say it like this")}</b>
                 <ul>
-                  <li>{say("«Энэ захидлыг Nexus руу явуул»", "«Send this letter to Nexus»")}</li>
+                  <li>{say(`«Энэ захидлыг ${short} руу явуул»`, `«Send this letter to ${short}»`)}</li>
                   <li>
                     {say(
-                      "«Өнөөдрийн хурлын тэмдэглэлийг гарчигтай нь Nexus-д хадгал»",
-                      "«Save today's meeting notes to Nexus with a title»",
+                      `«Өнөөдрийн хурлын тэмдэглэлийг гарчигтай нь ${short}-д хадгал»`,
+                      `«Save today's meeting notes to ${short} with a title»`,
                     )}
                   </li>
-                  <li>{say("«Дээрх хүснэгтийг Nexus руу илгээ»", "«Send the table above to Nexus»")}</li>
+                  <li>{say(`«Дээрх хүснэгтийг ${short} руу илгээ»`, `«Send the table above to ${short}»`)}</li>
                 </ul>
                 <span className="lx-body14">
                   {say(
-                    "«Nexus» гэдэг үгийг дурдвал туслах хэрэгслээ сонгоно. Туслах эцсийн бичвэрийг өөрөө явуулдаг — товчлохгүйгээр бүтнээр нь гэвэл илүү тодорхой.",
-                    "Naming «Nexus» is what makes the assistant pick the tool. It sends the finished text itself; ask for it in full if you do not want a summary.",
+                    `«${short}» гэдэг үгийг дурдвал туслах хэрэгслээ сонгоно. Туслах эцсийн бичвэрийг өөрөө явуулдаг — товчлохгүйгээр бүтнээр нь гэвэл илүү тодорхой.`,
+                    `Naming «${short}» is what makes the assistant pick the tool. It sends the finished text itself; ask for it in full if you do not want a summary.`,
                   )}
                 </span>
               </div>
@@ -321,8 +327,8 @@ export default function McpLanding() {
                   <li>{say("Зөвхөн бичвэр (markdown) — зураг, файл биш", "Text (Markdown) only, not images or files")}</li>
                   <li>
                     {say(
-                      "Салгах: туслахынхаа Connectors/Apps хэсгээс Gerege Nexus-ийг устгана",
-                      "To disconnect, remove Gerege Nexus from your assistant's Connectors or Apps",
+                      `Салгах: туслахынхаа Connectors/Apps хэсгээс ${name}-ийг устгана`,
+                      `To disconnect, remove ${name} from your assistant's Connectors or Apps`,
                     )}
                   </li>
                 </ul>
@@ -338,7 +344,7 @@ export default function McpLanding() {
                 </Tag>
                 <h2 className="lx-h2" id="mcp-protocol-title">
                   {say("Нээлттэй стандарт, ", "Open standards, ")}
-                  <em>{say("өөрийн нэвтрэлт", "Nexus' own sign-in")}</em>
+                  <em>{say("өөрийн нэвтрэлт", `${own} own sign-in`)}</em>
                 </h2>
                 <p className="lx-p">
                   {say(
@@ -387,11 +393,12 @@ export default function McpLanding() {
 /** A chat that sends to Nexus, drawn. Decorative. */
 function ChatMock() {
   const say = useSay();
+  const short = spokenName(useBrand());
   return (
     <div className="cp-mock mcp-chat" aria-hidden="true">
       <div className="cp-mock__main" style={{ gridColumn: "1 / -1" }}>
         <span className="mcp-chat__me">
-          {say("Хархорин руу 3 өдрийн аяллын төлөвлөгөөг Nexus руу явуулаарай", "Send the 3-day Kharkhorin trip plan to Nexus")}
+          {say(`Хархорин руу 3 өдрийн аяллын төлөвлөгөөг ${short} руу явуулаарай`, `Send the 3-day Kharkhorin trip plan to ${short}`)}
         </span>
         <span className="mcp-chat__tool t-violet">
           <Glyph d={I.out} size={16} />
@@ -400,8 +407,8 @@ function ChatMock() {
         </span>
         <span className="mcp-chat__ai">
           {say(
-            "Илгээлээ. Nexus-ийн «AI-аас ирсэн» хэсэгт «Хархорин руу 3 өдрийн аялал» гэж харагдана.",
-            "Sent. It is in Nexus under «From AI» as «3 days to Kharkhorin».",
+            `Илгээлээ. ${short}-ийн «AI-аас ирсэн» хэсэгт «Хархорин руу 3 өдрийн аялал» гэж харагдана.`,
+            `Sent. It is in ${short} under «From AI» as «3 days to Kharkhorin».`,
           )}
         </span>
         <span className="mcp-chat__bell t-teal">

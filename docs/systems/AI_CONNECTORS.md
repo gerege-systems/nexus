@@ -81,6 +81,15 @@ Gerege Nexus-ийг устгана.
 200 000 тэмдэгт хүртэл). Хариу нь ирсэн зүйлийн холбоос. MCP endpoint нь stateless JSON-RPC
 (`initialize`, `ping`, `tools/list`, `tools/call`); SSE, session байхгүй.
 
+**Нэр суулгацынх.** Дээрх заавар анхдагч брэндээр бичигдсэн. Өөр нэртэй distribution дээр хуудас
+(`/assistants`) ба сервер хоёулаа тэр нэрээр ярина: холбогчийн нэр, `serverInfo.title`,
+`resource_name` нь `BRAND_NAME`; хүний чатад хэлэх үг, хэрэгслийн `title` ба `description` дахь нэр
+нь анхдагч брэндэд «Nexus», бусад суулгацад өөрийнх нь нэр (хуудсанд `BRAND_SHORT_NAME`, API-д
+`BRAND_NAME`; `spokenName`, `config.BrandShortName`). Туслах хэрэгслийг тайлбараар нь сонгодог тул
+хуудсанд «Vending.mn руу явуул» гэж заасан бол тайлбар нь ч Vending.mn гэж хэлэх ёстой.
+Хэрэгслийн нэр `send_to_nexus`, scope `nexus.send`, `serverInfo.name` (`gerege-nexus`) брэнд бүрд
+хэвээр: аль хэдийн холбосон connector тэр нэрээр дууддаг.
+
 ## Хадгалалт
 
 `registry.person_received` (migration 00179): хүнийх, `user_id`-аар RLS-тэй, бүртгэл устахад

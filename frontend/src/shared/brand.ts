@@ -164,3 +164,18 @@ export function localizedBrand(brand: Brand, copy: Record<string, Partial<Record
     description: pick(BRAND_COPY_KEYS.description, brand.description),
   };
 }
+
+/**
+ * The name as a person says it in a sentence: «send it to Nexus».
+ *
+ * Not `shortName`, because that is a launcher's word and falls back to the
+ * whole name: a deployment that sets `BRAND_NAME="Gerege Nexus"` and no short
+ * name is still the default brand, and nobody says «send it to Gerege Nexus».
+ * So the default brand is spoken by its own short form whatever the launcher
+ * was given, and a deployment under another name by its short name. The API
+ * makes the same split for the MCP tool's description
+ * (backend/internal/platform/config/brand.go, BrandShortName).
+ */
+export function spokenName(brand: Brand): string {
+  return brand.name === DEFAULT_BRAND.name ? DEFAULT_BRAND.shortName : brand.shortName;
+}

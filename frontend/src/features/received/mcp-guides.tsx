@@ -8,14 +8,31 @@
 
 import type { ReactNode } from "react";
 
+import { spokenName } from "@/shared/brand";
+import { useBrand } from "@/shared/brand-context";
 import { useSay, type Tone } from "@/shared/landing-kit";
 
 function Code({ children }: { children: ReactNode }) {
   return <code className="mcp-code lx-mono">{children}</code>;
 }
 
+/** The English possessive: Nexus' page, Vending.mn's page. */
+export const possessive = (name: string) => (name.endsWith("s") ? `${name}'` : `${name}'s`);
+
 export function useGuides(url: string) {
   const say = useSay();
+  // The connector is added under the deployment's name, and a person says its
+  // spoken one: both are what the MCP server calls itself (backend received.go).
+  const brand = useBrand();
+  const { name } = brand;
+  const short = spokenName(brand);
+  const own = possessive(short);
+  // What a terminal calls the server: the spoken name as one command-line word.
+  const alias =
+    short
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "nexus";
   const guides: { id: string; tone: Tone; name: string; who: string; steps: ReactNode[] }[] = [
     {
       id: "claude",
@@ -30,20 +47,20 @@ export function useGuides(url: string) {
         say("«Add custom connector» дарна.", "Choose «Add custom connector»."),
         <>
           {say("Name: ", "Name: ")}
-          <Code>Gerege Nexus</Code>, Remote MCP server URL: <Code>{url}</Code>
+          <Code>{name}</Code>, Remote MCP server URL: <Code>{url}</Code>
           {say(" гэж бөглөөд Add дарна.", ", then Add.")}
         </>,
         say(
-          "Жагсаалтад гарсан Gerege Nexus-ийн «Connect» дарна — Nexus-ийн нэвтрэх хуудас нээгдэнэ. e-ID эсвэл нууц үгээр нэвтэрч «Зөвшөөрөх» дарна.",
-          "Press «Connect» on Gerege Nexus in the list: Nexus' sign-in page opens. Sign in with e-ID or your password and press «Allow».",
+          `Жагсаалтад гарсан ${name}-ийн «Connect» дарна — ${short}-ийн нэвтрэх хуудас нээгдэнэ. e-ID эсвэл нууц үгээр нэвтэрч «Зөвшөөрөх» дарна.`,
+          `Press «Connect» on ${name} in the list: ${own} sign-in page opens. Sign in with e-ID or your password and press «Allow».`,
         ),
         say(
-          "Шинэ чатад «+» (Search and tools) цэснээс Gerege Nexus асаалттай эсэхийг шалгана.",
-          "In a new chat, check Gerege Nexus is switched on in the «+» (Search and tools) menu.",
+          `Шинэ чатад «+» (Search and tools) цэснээс ${name} асаалттай эсэхийг шалгана.`,
+          `In a new chat, check ${name} is switched on in the «+» (Search and tools) menu.`,
         ),
         say(
-          "«Энэ төлөвлөгөөг Nexus руу явуул» гэж бичнэ. Анх удаа Claude send_to_nexus-ийг ажиллуулах зөвшөөрөл асууна — «Allow always» эсвэл «Allow once».",
-          "Write «send this plan to Nexus». The first time, Claude asks to run send_to_nexus: «Allow always» or «Allow once».",
+          `«Энэ төлөвлөгөөг ${short} руу явуул» гэж бичнэ. Анх удаа Claude send_to_nexus-ийг ажиллуулах зөвшөөрөл асууна — «Allow always» эсвэл «Allow once».`,
+          `Write «send this plan to ${short}». The first time, Claude asks to run send_to_nexus: «Allow always» or «Allow once».`,
         ),
       ],
     },
@@ -62,14 +79,14 @@ export function useGuides(url: string) {
           "Press the «Create» (or «Create app», «Add») button that appears there.",
         ),
         <>
-          Name: <Code>Gerege Nexus</Code>, MCP Server URL: <Code>{url}</Code>, Authentication: <Code>OAuth</Code>
+          Name: <Code>{name}</Code>, MCP Server URL: <Code>{url}</Code>, Authentication: <Code>OAuth</Code>
           {say(". «I understand and want to continue»-г чагтлаад Create.", ". Tick «I understand and want to continue», then Create.")}
         </>,
-        say("Nexus-ийн нэвтрэх хуудас нээгдэнэ — нэвтэрч «Зөвшөөрөх» дарна.", "Nexus' sign-in page opens: sign in and press «Allow»."),
-        say("Шинэ чатад «+» → Developer mode → Gerege Nexus-ийг сонгоно.", "In a new chat choose «+» → Developer mode → Gerege Nexus."),
+        say(`${short}-ийн нэвтрэх хуудас нээгдэнэ — нэвтэрч «Зөвшөөрөх» дарна.`, `${own} sign-in page opens: sign in and press «Allow».`),
+        say(`Шинэ чатад «+» → Developer mode → ${name}-ийг сонгоно.`, `In a new chat choose «+» → Developer mode → ${name}.`),
         say(
-          "«Үүнийг Nexus руу явуул» гэж бичнэ. ChatGPT бичих үйлдэл болохоор баталгаажуулалт асууна — «Confirm».",
-          "Write «send this to Nexus». ChatGPT asks you to confirm a write action: «Confirm».",
+          `«Үүнийг ${short} руу явуул» гэж бичнэ. ChatGPT бичих үйлдэл болохоор баталгаажуулалт асууна — «Confirm».`,
+          `Write «send this to ${short}». ChatGPT asks you to confirm a write action: «Confirm».`,
         ),
       ],
     },
@@ -84,23 +101,25 @@ export function useGuides(url: string) {
       steps: [
         <>
           {say("Терминалд: ", "In a terminal: ")}
-          <Code>gemini mcp add --transport http nexus {url}</Code>
+          <Code>
+            gemini mcp add --transport http {alias} {url}
+          </Code>
         </>,
         <>
           {say("Gemini-г нээгээд ", "Start Gemini and run ")}
-          <Code>/mcp auth nexus</Code>
+          <Code>/mcp auth {alias}</Code>
           {say(
-            " — хөтөч дээр Nexus-ийн нэвтрэх хуудас нээгдэнэ, нэвтэрч «Зөвшөөрөх» дарна.",
-            ": Nexus' sign-in page opens in your browser; sign in and press «Allow».",
+            ` — хөтөч дээр ${short}-ийн нэвтрэх хуудас нээгдэнэ, нэвтэрч «Зөвшөөрөх» дарна.`,
+            `: ${own} sign-in page opens in your browser; sign in and press «Allow».`,
           )}
         </>,
         <>
           <Code>/mcp</Code>
-          {say(" — nexus «Ready», send_to_nexus хэрэгсэлтэй харагдана.", " shows nexus «Ready», with the send_to_nexus tool.")}
+          {say(` — ${alias} «Ready», send_to_nexus хэрэгсэлтэй харагдана.`, ` shows ${alias} «Ready», with the send_to_nexus tool.`)}
         </>,
         say(
-          "«Энэ дүгнэлтийг Nexus руу явуул» гэж бичээд хэрэгслийг ажиллуулахыг зөвшөөрнө.",
-          "Write «send this summary to Nexus» and allow the tool to run.",
+          `«Энэ дүгнэлтийг ${short} руу явуул» гэж бичээд хэрэгслийг ажиллуулахыг зөвшөөрнө.`,
+          `Write «send this summary to ${short}» and allow the tool to run.`,
         ),
       ],
     },
@@ -111,17 +130,19 @@ export function useGuides(url: string) {
       who: say("Хөгжүүлэгчийн терминал", "The developer's terminal"),
       steps: [
         <>
-          <Code>claude mcp add --transport http nexus {url}</Code>
+          <Code>
+            claude mcp add --transport http {alias} {url}
+          </Code>
         </>,
         <>
           {say("Claude Code дотор ", "Inside Claude Code run ")}
           <Code>/mcp</Code>
           {say(
-            " → nexus → Authenticate. Хөтөч дээр нэвтэрч «Зөвшөөрөх» дарна.",
-            " → nexus → Authenticate, then sign in and press «Allow» in the browser.",
+            ` → ${alias} → Authenticate. Хөтөч дээр нэвтэрч «Зөвшөөрөх» дарна.`,
+            ` → ${alias} → Authenticate, then sign in and press «Allow» in the browser.`,
           )}
         </>,
-        say("«PR-ийн тайлбарыг Nexus руу явуул» гэх мэтээр ашиглана.", "Use it as «send the PR description to Nexus», and so on."),
+        say(`«PR-ийн тайлбарыг ${short} руу явуул» гэх мэтээр ашиглана.`, `Use it as «send the PR description to ${short}», and so on.`),
       ],
     },
   ];

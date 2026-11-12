@@ -163,7 +163,7 @@ func (s *Store) MCPRoutes(r chi.Router, c Connector) {
 		resource, _ := mcpEndpoint(r, c)
 		httpx.JSON(w, http.StatusOK, map[string]any{
 			"resource":                 resource,
-			"resource_name":            "Gerege Nexus",
+			"resource_name":            config.BrandName(),
 			"authorization_servers":    []string{c.Issuer()},
 			"scopes_supported":         []string{"nexus.send", "offline_access"},
 			"bearer_methods_supported": []string{"header"},
@@ -209,21 +209,33 @@ type rpcRequest struct {
 
 var mcpVersions = []string{"2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"}
 
-var sendTool = map[string]any{
-	"name":  "send_to_nexus",
-	"title": "Send to Nexus",
-	"description": "Save something from this conversation into the user's Gerege Nexus, where they read it under " +
-		"«Ирсэн» (Received). Use it when the user asks to send, save or put something into Nexus. " +
-		"Send the finished text itself, in Markdown, not a summary of it.",
-	"inputSchema": map[string]any{
-		"type": "object",
-		"properties": map[string]any{
-			"title":   map[string]any{"type": "string", "maxLength": receivedTitleMax, "description": "A short title, in the conversation's language"},
-			"content": map[string]any{"type": "string", "maxLength": receivedBodyMax, "description": "The content, in Markdown"},
+// sendToolName stays what it is under every brand: an assistant a person has
+// already connected calls the tool by this name, and renaming it would break
+// that connector.
+const sendToolName = "send_to_nexus"
+
+// sendTool is the one tool, described in the deployment's own name
+// (config.BrandName): an assistant picks a tool by what its description says,
+// and a person on a deployment called something else says «send it to» that
+// name, not to Nexus.
+func sendTool() map[string]any {
+	name, short := config.BrandName(), config.BrandShortName()
+	return map[string]any{
+		"name":  sendToolName,
+		"title": "Send to " + short,
+		"description": "Save something from this conversation into the user's " + name + ", where they read it under " +
+			"«Ирсэн» (Received). Use it when the user asks to send, save or put something into " + short + ". " +
+			"Send the finished text itself, in Markdown, not a summary of it.",
+		"inputSchema": map[string]any{
+			"type": "object",
+			"properties": map[string]any{
+				"title":   map[string]any{"type": "string", "maxLength": receivedTitleMax, "description": "A short title, in the conversation's language"},
+				"content": map[string]any{"type": "string", "maxLength": receivedBodyMax, "description": "The content, in Markdown"},
+			},
+			"required": []string{"title", "content"},
 		},
-		"required": []string{"title", "content"},
-	},
-	"annotations": map[string]any{"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false},
+		"annotations": map[string]any{"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false},
+	}
 }
 
 func (s *Store) handleMCP(w http.ResponseWriter, r *http.Request, c Connector) {
@@ -235,7 +247,7 @@ func (s *Store) handleMCP(w http.ResponseWriter, r *http.Request, c Connector) {
 	if !ok {
 		_, metadata := mcpEndpoint(r, c)
 		w.Header().Set("WWW-Authenticate", fmt.Sprintf(`Bearer resource_metadata="%s", scope="nexus.send offline_access"`, metadata))
-		httpx.Error(w, http.StatusUnauthorized, "sign in to Nexus first")
+		httpx.Error(w, http.StatusUnauthorized, "sign in to "+config.BrandShortName()+" first")
 		return
 	}
 	var req rpcRequest
@@ -260,13 +272,13 @@ func (s *Store) handleMCP(w http.ResponseWriter, r *http.Request, c Connector) {
 		rpcReply(w, req.ID, map[string]any{
 			"protocolVersion": version,
 			"capabilities":    map[string]any{"tools": map[string]any{}},
-			"serverInfo":      map[string]any{"name": "gerege-nexus", "title": "Gerege Nexus", "version": config.PlatformVersion},
-			"instructions":    "Gerege Nexus is the user's own workspace. send_to_nexus puts what they ask for into it.",
+			"serverInfo":      map[string]any{"name": "gerege-nexus", "title": config.BrandName(), "version": config.PlatformVersion},
+			"instructions":    config.BrandName() + " is the user's own workspace. " + sendToolName + " puts what they ask for into it.",
 		}, nil)
 	case "ping":
 		rpcReply(w, req.ID, map[string]any{}, nil)
 	case "tools/list":
-		rpcReply(w, req.ID, map[string]any{"tools": []any{sendTool}}, nil)
+		rpcReply(w, req.ID, map[string]any{"tools": []any{sendTool()}}, nil)
 	case "tools/call":
 		var p struct {
 			Name      string `json:"name"`
@@ -275,20 +287,20 @@ func (s *Store) handleMCP(w http.ResponseWriter, r *http.Request, c Connector) {
 				Content string `json:"content"`
 			} `json:"arguments"`
 		}
-		if json.Unmarshal(req.Params, &p) != nil || p.Name != "send_to_nexus" {
+		if json.Unmarshal(req.Params, &p) != nil || p.Name != sendToolName {
 			rpcReply(w, req.ID, nil, &rpcError{-32602, "unknown tool"})
 			return
 		}
 		id, err := s.Receive(r.Context(), userID, assistant, p.Arguments.Title, p.Arguments.Content)
 		if err != nil {
-			text := "Nexus could not save it."
+			text := config.BrandShortName() + " could not save it."
 			if errors.Is(err, errReceivedInvalid) {
 				text = err.Error()
 			}
 			rpcReply(w, req.ID, toolText(text, true), nil)
 			return
 		}
-		rpcReply(w, req.ID, toolText("Saved in Nexus: "+c.Issuer()+"/account/received/"+id, false), nil)
+		rpcReply(w, req.ID, toolText("Saved in "+config.BrandShortName()+": "+c.Issuer()+"/account/received/"+id, false), nil)
 	default:
 		rpcReply(w, req.ID, nil, &rpcError{-32601, "method not found"})
 	}
