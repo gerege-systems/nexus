@@ -35,6 +35,9 @@ func ValidateProduction() error {
 	if err := refuseIdentityMocks(); err != nil {
 		return err
 	}
+	if err := refuseDemoSeeding(); err != nil {
+		return err
+	}
 	if err := validateEIDVerification(); err != nil {
 		return err
 	}
@@ -156,6 +159,22 @@ func refuseIdentityMocks() error {
 			return fmt.Errorf("%s must not be enabled in production: it stores unsigned documents as signed", name)
 		}
 		return fmt.Errorf("%s must not be enabled in production: it signs in any registration number as a verified citizen", name)
+	}
+	return nil
+}
+
+// refuseDemoSeeding refuses to start a production deployment that asks for the
+// demo account (SeedingEnabled).
+//
+// The seeder creates admin@example.com with the password this repository
+// documents, makes it administrator and founder of the demo organisations, and
+// does so on every boot. Opt-in was the only guard, and .env.example shipped
+// the flag on: a production .env copied from it came up with a known login.
+// Like the identity mocks, this is refused rather than ignored — a flag that
+// is silently dropped is a flag somebody believes is working.
+func refuseDemoSeeding() error {
+	if SeedingEnabled() {
+		return fmt.Errorf("SEED_DEMO_DATA must not be enabled in production: it creates an administrator with a published password")
 	}
 	return nil
 }
