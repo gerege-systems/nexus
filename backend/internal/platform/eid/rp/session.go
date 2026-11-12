@@ -50,6 +50,9 @@ type sessionResponse struct {
 		BirthDate   string `json:"birthDate"`
 		Gender      string `json:"gender"`
 		GeID        int64  `json:"geID"`
+		// The citizenship, ISO 3166-1 alpha-3. Either name is read: e-ID has not said which it sends.
+		Nationality string `json:"nationality"`
+		Citizenship string `json:"citizenship"`
 		// The names e-ID used before it aligned them with the register. Read as
 		// a fallback so that a deployment pointed at an older e-ID keeps working
 		// through the change rather than losing every citizen's name on the day
@@ -141,6 +144,7 @@ func (c *client) Session(ctx context.Context, sessionID string, timeoutMs int) (
 		BirthDate:   out.Person.BirthDate,
 		Gender:      out.Person.Gender,
 		GeID:        out.Person.GeID,
+		Nationality: strings.ToUpper(strings.TrimSpace(firstNonEmpty(out.Person.Nationality, out.Person.Citizenship))),
 	}
 	if out.Cert != nil {
 		id.KYCLevel = out.Cert.CertificateLevel

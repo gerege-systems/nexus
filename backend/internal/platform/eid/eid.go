@@ -43,8 +43,11 @@ type EIDIdentity struct {
 	LastNameEn  string `json:"last_name_en,omitempty"`
 	// BirthDate is a date and nothing more: YYYY-MM-DD. Neither this nor
 	// Gender is in the certificate, which is why the person block carries them.
-	BirthDate       string     `json:"birth_date,omitempty"`
-	Gender          string     `json:"gender"`          // Хүйс: M | F | X
+	BirthDate string `json:"birth_date,omitempty"`
+	Gender    string `json:"gender"` // Хүйс: M | F | X
+	// Nationality is the citizenship, ISO 3166-1 alpha-3 ("MNG") — the profile's «Иргэншил»
+	// (registry.countries gives its name, migration 00206).
+	Nationality     string     `json:"nationality,omitempty"`
 	Email           string     `json:"email"`           // И-мэйл хаяг
 	Phone           string     `json:"phone"`           // Утасны дугаар
 	AuthMethod      AuthMethod `json:"auth_method"`     // Танилт хийсэн арга

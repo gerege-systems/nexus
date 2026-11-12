@@ -42,7 +42,7 @@ func TestACompletedSessionCarriesTheWholePersonBlock(t *testing.T) {
 			"firstName": "Эрдэнэбат", "lastName": "Цэнддорж", "familyName": "Харчин",
 			"firstNameEn": "ERDENEBAT", "lastNameEn": "TSENDDORJ",
 			"civilId": "111949212017", "regNo": "МА74101813",
-			"birthDate": "1974-10-18", "gender": "M", "geID": 10000263,
+			"birthDate": "1974-10-18", "gender": "M", "geID": 10000263, "nationality": " mng ",
 		},
 	})
 
@@ -69,6 +69,8 @@ func TestACompletedSessionCarriesTheWholePersonBlock(t *testing.T) {
 		t.Errorf("Gender is %q", id.Gender)
 	case id.GeID != 10000263:
 		t.Errorf("GeID is %d", id.GeID)
+	case id.Nationality != "MNG":
+		t.Errorf("Nationality is %q — ISO 3166-1 alpha-3, upper case", id.Nationality)
 	case id.CivilID != "111949212017" || id.NationalID != "МА74101813":
 		t.Errorf("the identifiers are %q / %q", id.CivilID, id.NationalID)
 	case id.DocumentNumber != "DOC-1" || id.KYCLevel != "ADVANCED":

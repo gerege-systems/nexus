@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Building2, FlaskConical, House, Landmark, Plus } from "lucide-react";
+import { Building2, FlaskConical, House, Plus } from "lucide-react";
 import { Alert, Button, Card, Input, Dialog, DialogContent, DialogTitle, DialogDescription } from "@gerege-systems/ui";
 import { HomeCardHead } from "@/features/home/cards";
 import { keepTypedInput } from "@/shared/dialog";
@@ -109,7 +109,7 @@ export function OrganisationsSection({
               </Button>
             </div>
           )}
-          <ul className="profile__list">
+          <ul className="profile__list md:grid-cols-2">
             {/* Гэр эхэнд, тусдаа тэмдэгтэйгээ. Slug нь хэрэглэгчийн id-аас гардаг
                 тул уншигчид юу ч хэлэхгүй — доод мөрөнд юу болохыг нь бичнэ. */}
             {home && (
@@ -392,77 +392,5 @@ export function FoundOrganisationDialog({ onClose, register = "" }: { onClose: (
         </form>
       </DialogContent>
     </Dialog>
-  );
-}
-
-/**
- * Нүүрний тойм дээрх «e-ID-тэй холбоотой байгууллага» карт — e-ID-д таныг
- * төлөөлөгч гэж бүртгэсэн байгууллагууд, бүртгүүлэх товчтой. e-ID холбоогүй,
- * төлөөлөлгүй эсвэл e-ID хариулаагүй бол юу ч зурахгүй.
- */
-export function RepresentationsCard() {
-  const { t } = useI18n();
-  const [reps, setReps] = useState<Representation[]>([]);
-  const [founding, setFounding] = useState<string | null>(null);
-  // Closing the dialog re-reads the list: a registered organisation turns
-  // from «Бүртгүүлэх» into «Нээх».
-  const [round, setRound] = useState(0);
-
-  useEffect(() => {
-    let alive = true;
-    api
-      .getMyRepresentations()
-      .then((answer) => alive && setReps(answer.representations || []))
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [round]);
-
-  if (reps.length === 0) return null;
-  return (
-    <Card padding="none" className="overflow-hidden rounded-3xl border-line shadow-none">
-      <HomeCardHead tone="amber" icon={<Landmark />} title={t("me.view.representations_title")} />
-      <ul className="divide-y divide-line">
-        {reps.map((rep) => (
-          <li key={rep.register} className="flex items-center justify-between gap-3 px-4 py-3">
-            <span className="min-w-0">
-              <strong className="block truncate text-sm text-foreground">{rep.name}</strong>
-              <small className="text-xs text-muted">
-                {rep.register}
-                {rep.role && ` · ${rep.role}`}
-                {representationNote(rep, t) && ` · ${representationNote(rep, t)}`}
-              </small>
-            </span>
-            {rep.workspace_id && (
-              <Button
-                size="sm"
-                variant="outline"
-                className="shrink-0"
-                onClick={() => {
-                  void api.switchTenant(rep.workspace_id!).then(() => window.location.assign("/"));
-                }}
-              >
-                {t("me.action.open_organisation")}
-              </Button>
-            )}
-            {rep.can_found && (
-              <Button size="sm" className="shrink-0" leadingIcon={<Building2 />} onClick={() => setFounding(rep.register)}>
-                {t("me.action.found")}
-              </Button>
-            )}
-          </li>
-        ))}
-      </ul>
-      {founding && (
-        <FoundOrganisationDialog
-          register={founding}
-          onClose={() => {
-            setFounding(null);
-            setRound((n) => n + 1);
-          }}
-        />
-      )}
-    </Card>
   );
 }

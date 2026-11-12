@@ -155,6 +155,7 @@ func TestAnOrganisationCallerWithNothingInstalledGetsPlatformAndSettings(t *test
 		{coreapps.PlatformID, menu.ServicesSettingsItemID, menu.SettingsGroupID, "/settings/services", "Үйлчилгээний хүртээл", "layout-grid"},
 		{coreapps.PlatformID, menu.AccessItemID, menu.SettingsGroupID, "/settings/access", "Дүр ба эрх", "users"},
 		{coreapps.PlatformID, menu.ConnectionsItemID, menu.SettingsGroupID, "/settings/integrations", "Холболт", "link"},
+		{coreapps.PlatformID, menu.StorageItemID, menu.SettingsGroupID, "/settings/storage", "Файлын сан", "hard-drive"},
 		{coreapps.PlatformID, menu.APIItemID, menu.SettingsGroupID, "/settings/api", "API ба Webhook", "code"},
 		{coreapps.PlatformID, menu.StoreItemID, menu.SettingsGroupID, "/apps", "Апп Дэлгүүр", "store"},
 	})
@@ -184,6 +185,7 @@ func TestAHomeCallerWithNothingInstalledGetsPlatformAndSettings(t *testing.T) {
 		{coreapps.PlatformID, "platform_security", menu.SettingsGroupID, "/account/settings", "Аюулгүй байдал", "lock"},
 		{coreapps.PlatformID, "platform_appearance", menu.SettingsGroupID, "/account/settings/appearance", "Харагдах байдал", "contrast"},
 		{coreapps.PlatformID, "platform_integrations", menu.SettingsGroupID, "/account/settings/integrations", "Холболт", "link"},
+		{coreapps.PlatformID, "platform_storage", menu.SettingsGroupID, "/account/settings/storage", "Файлын сан", "hard-drive"},
 		{coreapps.PlatformID, "platform_api", menu.SettingsGroupID, "/account/settings/api", "API ба Webhook", "code"},
 	})
 	if menus[0].AppName != "Самбар" || menus[0].AppIcon != "layout-dashboard" {
