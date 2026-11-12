@@ -45,7 +45,15 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
       <ProfileOverview
         party="person"
         name={profile.name}
-        highlights={["person.reg_number", "person.birth_date", "person.phone", "person.email", "person.address.line", "person.employer"]}
+        highlights={[
+          "person.name_latin",
+          "person.reg_number",
+          "person.birth_date",
+          "person.phone",
+          "person.email",
+          "person.address.line",
+          "person.employer",
+        ]}
         owns
       />
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[2fr_1fr]">
