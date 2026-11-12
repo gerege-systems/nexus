@@ -3,7 +3,7 @@
  */
 export const access = {
   "access.view.eyebrow": { mn: "Хандалтын удирдлага · Байгууллагын аюулгүй байдал", en: "Access control · Organisation security" },
-  "access.view.title": { mn: "Эрхийн тохиргоо", en: "Access rights" },
+  "access.view.title": { mn: "Дүр ба эрх", en: "Roles and access" },
   "access.view.members_subtitle": {
     mn: "Байгууллагын гишүүд, тэдний дүр.",
     en: "The organisation's members and their roles.",

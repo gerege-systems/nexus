@@ -8,9 +8,9 @@
 
 // The phone's frame, as the 2026-10 mobile prototype («Mobile App — нэгдсэн
 // prototype») draws it for the console and a workspace alike: a bar with the
-// brand's mark, the workspace's name and the bell (on a
+// brand's mark (it opens the menu), the workspace's name and the bell (on a
 // workspace, the account menu, whose row opens the sheet that changes it); the work area; the places along the bottom; the
-// menu as a sheet from the bottom, the bar's last place «Цэс» — who is signed in, the workspace, the
+// menu as a drawer from the left, opened by the brand's mark — who is signed in, the workspace, the
 // screens in groups, the dark mode and signing out, the version — and the
 // workspace sheet. What goes in it is the caller's (features/console/console-phone,
 // shell/workspace-phone).
@@ -29,7 +29,6 @@ import { PhoneSwitch } from "@/shared/phone-ui";
 import { tabPill, tabPillItem, tabPillOff, tabPillRaised } from "@/shared/tab-pill";
 import { api } from "@/shell/api";
 import { useOptionalTheme } from "@/shell/theme";
-import { LogoutCard } from "@/shell/logout-card";
 
 export type PhoneWorkspace = { key: string; initials: string; name: string; role: string; on: boolean; onPick: () => void };
 export type PhoneMenuItem = {
@@ -71,7 +70,6 @@ export function PhoneFrame({
   menu,
   places,
   bell,
-  onLogout,
   banners,
   children,
 }: {
@@ -82,7 +80,8 @@ export function PhoneFrame({
   places: PhonePlace[];
   /** The bar's right end; given as a function, it is handed the way to open the workspace sheet. */
   bell: ReactNode | ((switchWorkspace: () => void) => ReactNode);
-  onLogout: () => void;
+  /** Signing out is the account menu's (the bell slot); kept for callers that still pass it. */
+  onLogout?: () => void;
   banners?: ReactNode;
   children: ReactNode;
 }) {
@@ -187,9 +186,24 @@ export function PhoneFrame({
           </>
         ) : (
           <>
-            {/* The brand's mark, nothing more: the menu is the bottom bar's «Цэс». */}
-            {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime */}
-            <img src={brand.logoUrl} width={40} height={40} alt="" className="size-10 shrink-0 rounded-full" />
+            {/* The brand's mark opens the menu, a drawer from the left (its ☰ badge says so). */}
+            <button
+              ref={trigger}
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label={t("web.phone.open_menu")}
+              aria-expanded={menuOpen}
+              className="relative -ms-1 grid size-12 shrink-0 place-items-center rounded-[14px]"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime */}
+              <img src={brand.logoUrl} width={40} height={40} alt="" className="size-10 rounded-full" />
+              <span
+                aria-hidden
+                className="absolute right-0 bottom-0.5 grid size-[18px] place-items-center rounded-full border border-line-strong bg-surface text-foreground [&>svg]:size-2.5"
+              >
+                <Menu strokeWidth={3} />
+              </span>
+            </button>
             {/* The brand's name and, under it, the workspace (as contract.mn's bar); changing it is the account menu's card. */}
             <span className="flex min-w-0 flex-1 flex-col leading-tight text-on-accent">
               <b className="truncate text-[17px] font-extrabold tracking-[-0.01em]">{brand.name}</b>
@@ -230,27 +244,15 @@ export function PhoneFrame({
             <span className="max-w-full truncate">{place.label}</span>
           </Link>
         ))}
-        {/* Every screen, in the sidebar's groups: a sheet from the bottom, the last place. */}
-        <button
-          ref={trigger}
-          type="button"
-          onClick={() => setMenuOpen(true)}
-          aria-label={t("web.phone.open_menu")}
-          aria-expanded={menuOpen}
-          className={cn(tabPillItem, menuOpen ? cn(tabPillRaised, "bg-accent-soft text-accent-subtle-foreground") : tabPillOff)}
-        >
-          <Menu aria-hidden />
-          <span className="max-w-full truncate">{t("web.phone.menu")}</span>
-        </button>
       </nav>
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
         <SheetContent
-          side="bottom"
+          side="left"
           showClose={false}
           aria-describedby={undefined}
           returnFocusTo={trigger}
-          className="flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[28px] border-0 bg-surface p-0 shadow-[0_-16px_40px_rgb(15_26_74/22%)]"
+          className="flex w-[318px] max-w-[85vw] flex-col overflow-hidden rounded-e-[28px] border-0 bg-surface p-0 shadow-[16px_0_40px_rgb(15_26_74/22%)]"
         >
           <SheetTitle className="sr-only">{t("web.phone.menu")}</SheetTitle>
           <div className="flex flex-col gap-3.5 border-b border-line bg-[#f3f6fe] px-4 pt-[max(20px,env(safe-area-inset-top))] pb-4 dark:bg-background-subtle">
@@ -347,7 +349,6 @@ export function PhoneFrame({
                 <PhoneSwitch on={dark} small />
               </button>
             </div>
-            <LogoutCard onClick={onLogout} />
             <span className="flex items-center gap-2 ps-0.5">
               <span
                 aria-hidden

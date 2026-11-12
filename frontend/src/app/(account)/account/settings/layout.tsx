@@ -22,18 +22,14 @@ import { HomeOnly } from "@/shell/permissions";
 export default function AccountSettingsLayout({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
   const pathname = usePathname();
-  // A phone draws no tab bar: the account is Тохиргоо's summary (features/profile/settings-phone),
-  // whose rows lead to the look, and the look leads back to it.
-  if (usePhone())
+  const phone = usePhone();
+  // A phone draws the settings' tray over each page that is a row of the menu (shell/workspace-phone);
+  // the phone number and the e-mail, reached from «Аюулгүй байдал», lead back to it.
+  const sub = tabs.find((tab) => tab.href !== tabs[0].href && pathname.startsWith(tab.href) && !tab.href.endsWith("/appearance"));
+  if (phone && sub)
     return (
       <HomeOnly>
-        {pathname !== tabs[0].href ? (
-          <PhoneBack
-            href={tabs[0].href}
-            label={t("web.menu.settings")}
-            title={t((tabs.find((tab) => pathname.startsWith(tab.href) && tab !== tabs[0]) ?? tabs[1]).label)}
-          />
-        ) : null}
+        <PhoneBack href={tabs[0].href} label={t("web.settings.security.title")} title={t(sub.label)} />
         {children}
       </HomeOnly>
     );

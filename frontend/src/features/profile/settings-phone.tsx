@@ -13,14 +13,12 @@
 // (features/profile/account-settings and its neighbours).
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import { PhoneBack } from "@/shared/phone-bar";
 import { PhonePageHead, PhoneSettingsGroup } from "@/shared/phone-ui";
 import { api } from "@/shell/api";
-import { signOut } from "@/shell/sign-out";
 import { useOptionalTheme } from "@/shell/theme";
 import { CredentialsSection } from "./credentials-section";
 import { LeaveSection } from "./leave-section";
@@ -28,7 +26,6 @@ import { NotificationMailSection } from "./notification-mail-section";
 import { PasskeysSection } from "./passkeys-section";
 import { TwoFactorSection } from "./two-factor-section";
 import type { Profile } from "./types";
-import { LogoutCard } from "@/shell/logout-card";
 
 type Part = "mail" | "credentials" | "passkeys" | "twofactor" | "leave";
 const TITLES: Record<Part, TranslationKey> = {
@@ -47,7 +44,6 @@ export function AccountSettingsPhone({
   onChange: (next: { username?: string; has_password?: boolean }) => void;
 }) {
   const { t, locale, setLocale } = useI18n();
-  const router = useRouter();
   const theme = useOptionalTheme();
   const [open, setOpen] = useState<Part | null>(null);
   const prefs = useResource(() => api.getPreferences(), { initial: null as Awaited<ReturnType<typeof api.getPreferences>> | null });
@@ -86,7 +82,7 @@ export function AccountSettingsPhone({
   const dark = theme?.mode === "dark";
   return (
     <div className="flex flex-col gap-4">
-      <PhonePageHead title={t("web.menu.settings")} sub={[profile.name, profile.email].filter(Boolean).join(" · ")} />
+      <PhonePageHead title={t("web.settings.security.title")} sub={[profile.name, profile.email].filter(Boolean).join(" · ")} />
       <PhoneSettingsGroup
         title={t("web.settings.tab.account")}
         rows={[
@@ -140,7 +136,6 @@ export function AccountSettingsPhone({
         title={t("web.phone.other")}
         rows={[{ label: t("me.view.leave_title"), value: more, onClick: () => setOpen("leave") }]}
       />
-      <LogoutCard onClick={() => void signOut((href) => router.replace(href))} account={profile.email} />
     </div>
   );
 }
