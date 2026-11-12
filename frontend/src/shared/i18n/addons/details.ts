@@ -23,6 +23,12 @@ export const details = {
   "details.tab.requests": { mn: "Хүсэлт", en: "Requests" },
   "details.tab.shared": { mn: "Хуваалцсан", en: "Shared" },
   "details.tab.received": { mn: "Авсан", en: "Received" },
+  "details.category.eid": { mn: "e-ID-ээр баталгаажсан", en: "Verified by e-ID" },
+  "details.category.signatories": { mn: "Төлөөлж гарын үсэг зурах эрхтэй", en: "Authorised to sign" },
+  "details.signatories.none": {
+    mn: "e-ID энэ байгууллагыг төлөөлнө гэсэн, платформд бүртгэлтэй хүн алга. «e-ID-ээс шинэчлэх»-ийг дарна уу.",
+    en: "Nobody signed up here is named by e-ID for this organisation yet. Press «Refresh from e-ID».",
+  },
   "details.category.identity": { mn: "Таних мэдээлэл", en: "Identity" },
   "details.category.contact": { mn: "Холбоо барих", en: "Contact" },
   "details.category.address": { mn: "Хаяг", en: "Address" },
@@ -33,6 +39,16 @@ export const details = {
   "details.verified_eid": { mn: "e-ID баталгаажсан", en: "e-ID verified" },
   "details.verified": { mn: "Баталгаажсан", en: "Verified" },
   "details.sensitive": { mn: "Мэдрэг мэдээлэл", en: "Sensitive" },
+  "details.eid_refresh.action": { mn: "e-ID-ээс шинэчлэх", en: "Refresh from e-ID" },
+  "details.eid_refresh.director": {
+    mn: "e-ID таныг захирал гэж баталлаа — захирлын мэдээлэл шинэчлэгдлээ.",
+    en: "e-ID names you the director — the director's details were refreshed.",
+  },
+  "details.eid_refresh.no_register": {
+    mn: "Регистрийн дугааргүй байгууллагын талаар e-ID-ээс асуух боломжгүй.",
+    en: "e-ID cannot be asked about an organisation without a registration number.",
+  },
+  "details.eid_refresh.done": { mn: "e-ID-ээс шинэчлэгдлээ.", en: "Refreshed from e-ID." },
   "details.eid_vouched": {
     mn: "Албан ёсны нэр, регистрийг e-ID улсын бүртгэлээс баталгаажуулсан тул гараар засахгүй.",
     en: "The legal name and register were vouched for by e-ID from the state register; they are not edited by hand.",

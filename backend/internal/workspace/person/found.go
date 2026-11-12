@@ -18,8 +18,10 @@ package person
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"regexp"
 	"strings"
 	"time"
@@ -94,6 +96,11 @@ func (s *Store) MyRepresentations(ctx context.Context, userID string) ([]Represe
 	registers := make([]string, len(reps))
 	for i := range reps {
 		registers[i] = bareRegister(reps[i].Register)
+	}
+	// Kept, so an organisation's «Төлөөлж гарын үсэг зурах эрхтэй» can say who e-ID names for it
+	// (migration 00205). A miss leaves the list as it was, not this answer wrong.
+	if err := s.recordRepresentations(ctx, reps); err != nil {
+		slog.WarnContext(ctx, "person: could not record the representations", "error", err, "user_id", userID)
 	}
 	rows, err := s.db.Query(ctx,
 		`SELECT register, COALESCE(workspace_id::text, '') FROM registry.registered_organisations($1::uuid, $2)`,
@@ -170,7 +177,73 @@ func (s *Store) Found(ctx context.Context, userID, register, slug string) (id, n
 	}
 	// The audit row is the function's (00155): this session is bound to the
 	// person's home, and the row belongs to the new organisation.
+	// e-ID just named the founder the director: their name, register and phone
+	// fill the organisation's director details (migration 00205), editable later.
+	// A miss costs a form field, not the organisation.
+	if _, err := s.db.Exec(ctx, `SELECT registry.set_director_from_eid($1::uuid, $2)`, id, positionOf(*rep)); err != nil {
+		slog.WarnContext(ctx, "person: could not fill the director from e-ID", "error", err, "tenant_id", id)
+	}
 	return id, rep.Name, nil
+}
+
+// positionOf is the title the register gives the director, in words when e-ID has them.
+func positionOf(rep Representation) string {
+	if label := strings.TrimSpace(rep.RoleLabel); label != "" {
+		return label
+	}
+	return "Гүйцэтгэх захирал"
+}
+
+// recordRepresentations keeps what e-ID just said this person represents (registry.record_my_representations).
+func (s *Store) recordRepresentations(ctx context.Context, reps []Representation) error {
+	type row struct {
+		Register  string     `json:"register"`
+		Role      string     `json:"role"`
+		RoleLabel string     `json:"role_label"`
+		RightType string     `json:"right_type"`
+		Source    string     `json:"source"`
+		ValidFrom *time.Time `json:"valid_from,omitempty"`
+		ValidTo   *time.Time `json:"valid_to,omitempty"`
+	}
+	rows := make([]row, 0, len(reps))
+	for _, r := range reps {
+		rows = append(rows, row{bareRegister(r.Register), strings.TrimSpace(r.Role), r.RoleLabel, r.RightType, r.Source, r.ValidFrom, r.ValidTo})
+	}
+	raw, err := json.Marshal(rows)
+	if err != nil {
+		return err
+	}
+	_, err = s.db.Exec(ctx, `SELECT registry.record_my_representations($1::jsonb)`, string(raw))
+	return err
+}
+
+// ErrNoRegister is an organisation without a register, which e-ID cannot be asked about.
+var ErrNoRegister = errors.New("the organisation has no registration number for e-ID to answer about")
+
+// RepresentativesFromEID is «e-ID-ээс шинэчлэх»: it asks e-ID again what the caller represents (and
+// so refreshes their part of the organisation's signatories), and when the state register names them
+// this organisation's director — the founding test, canFound — fills the director's details from
+// their e-ID. It says whether it did.
+func (s *Store) RepresentativesFromEID(ctx context.Context, userID, tenantID string) (director bool, err error) {
+	var register string
+	if err := s.db.QueryRow(ctx,
+		`SELECT registration_number FROM workspace.tenant_profiles WHERE tenant_id = $1::uuid`, tenantID).Scan(&register); err != nil {
+		return false, fmt.Errorf("read the register: %w", err)
+	}
+	if strings.TrimSpace(register) == "" {
+		return false, ErrNoRegister
+	}
+	reps, err := s.MyRepresentations(ctx, userID)
+	if err != nil {
+		return false, err
+	}
+	for _, rep := range reps {
+		if sameRegister(rep.Register, register) && canFound(rep, time.Now()) {
+			_, err := s.db.Exec(ctx, `SELECT registry.set_director_from_eid($1::uuid, $2)`, tenantID, positionOf(rep))
+			return err == nil, err
+		}
+	}
+	return false, nil
 }
 
 func (s *Store) personEtsi(ctx context.Context, userID string) (string, error) {

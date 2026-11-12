@@ -34,6 +34,24 @@
 ALTER TABLE workspace.tenant_profiles
     ADD COLUMN admin_unit_code VARCHAR(6) NOT NULL DEFAULT '' CHECK (admin_unit_code ~ '^([0-9]{2}){0,3}$');
 
+CREATE TABLE registry.eid_representations (
+    user_id    uuid         NOT NULL REFERENCES registry.users (id) ON DELETE CASCADE,
+    register   VARCHAR(32)  NOT NULL,
+    role       VARCHAR(64)  NOT NULL DEFAULT '',
+    role_label VARCHAR(255) NOT NULL DEFAULT '',
+    right_type VARCHAR(32)  NOT NULL DEFAULT '',
+    source     VARCHAR(32)  NOT NULL DEFAULT '',
+    valid_from timestamptz,
+    valid_to   timestamptz,
+    seen_at    timestamptz  NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, register, role)
+);
+CREATE INDEX idx_eid_representations_register ON registry.eid_representations (register);
+ALTER TABLE registry.eid_representations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE registry.eid_representations FORCE ROW LEVEL SECURITY;
+CREATE POLICY platform_path ON registry.eid_representations TO gerege_nexus_api USING (true) WITH CHECK (true);
+GRANT SELECT, INSERT, UPDATE, DELETE ON registry.eid_representations TO gerege_nexus_api;
+
 CREATE TABLE registry.profile_fields (
     code      VARCHAR(64)  PRIMARY KEY CHECK (code ~ '^((person|org)\.[a-z0-9_.]+|custom\.[a-z0-9]{8})$'),
     party     VARCHAR(12)  NOT NULL CHECK (party IN ('person', 'organisation')),
@@ -125,10 +143,11 @@ INSERT INTO registry.profile_fields (code, party, category, kind, source, sensit
  ('org.website',                 'organisation', 'contact', 'url',   'org_profile', false, 22, 'Вэб сайт', 'Website', '{}'),
 ('org.logo_url',                'organisation', 'contact', 'url',   'org_profile', false, 23, 'Лого (URL)', 'Logo (URL)', '{}'),
  -- Байгууллага: удирдлага, хариуцсан хүн
- ('org.director.name',           'organisation', 'representative', 'text',  'self', false, 40, 'Захирлын нэр', 'Director', '{}'),
- ('org.director.position',       'organisation', 'representative', 'text',  'self', false, 41, 'Захирлын албан тушаал', 'Director''s title', '{}'),
- ('org.director.reg_number',     'organisation', 'representative', 'text',  'self', true,  42, 'Захирлын регистр', 'Director''s register number', '{}'),
+ ('org.director.name',           'organisation', 'representative', 'text',  'eid',  false, 40, 'Захирлын нэр', 'Director', '{}'),
+ ('org.director.position',       'organisation', 'representative', 'text',  'eid',  false, 41, 'Захирлын албан тушаал', 'Director''s title', '{}'),
+ ('org.director.reg_number',     'organisation', 'representative', 'text',  'eid',  true,  42, 'Захирлын регистр', 'Director''s register number', '{}'),
  ('org.director.phone',          'organisation', 'representative', 'phone', 'self', false, 43, 'Захирлын утас', 'Director''s phone', '{}'),
+('org.signatories',             'organisation', 'signatories',    'textarea', 'eid',  false, 44, 'Төлөөлж гарын үсэг зурах эрхтэй', 'Authorised to sign', '{}'),
  ('org.contact_person.name',     'organisation', 'representative', 'text',  'self', false, 44, 'Хариуцсан ажилтан', 'Contact person', '{}'),
  ('org.contact_person.phone',    'organisation', 'representative', 'phone', 'self', false, 45, 'Хариуцсан ажилтны утас', 'Contact person''s phone', '{}'),
  ('org.contact_person.email',    'organisation', 'representative', 'email', 'self', false, 46, 'Хариуцсан ажилтны имэйл', 'Contact person''s email', '{}'),
@@ -236,6 +255,16 @@ CREATE FUNCTION registry.profile_of(p_tenant uuid)
         -- gave the legal name and the register, so both are vouched for — as a person's e-ID fields are.
         UNION ALL SELECT 'org.legal_name', org.legal_name::text, t.founded_by IS NOT NULL AND NOT t.sandbox, 'eid' FROM org, t
         UNION ALL SELECT 'org.registration_number', org.registration_number::text, t.founded_by IS NOT NULL AND NOT t.sandbox, 'eid' FROM org, t
+        UNION ALL SELECT 'org.signatories',
+                         (SELECT string_agg(DISTINCT btrim(coalesce(i.claims->>'last_name', i.surname, '') || ' '
+                                                           || coalesce(i.claims->>'first_name', i.given_name, ''))
+                                                     || ' — ' || coalesce(NULLIF(r.role_label, ''), r.role), E'\n')
+                            FROM registry.eid_representations r
+                            JOIN LATERAL (SELECT * FROM registry.user_eid_identities x WHERE x.user_id = r.user_id
+                                           ORDER BY x.linked_at DESC LIMIT 1) i ON true
+                           WHERE r.register = btrim(org.registration_number) AND org.registration_number <> ''
+                             AND (r.valid_from IS NULL OR r.valid_from <= now()) AND (r.valid_to IS NULL OR r.valid_to >= now())),
+                         true, 'eid' FROM org
         UNION ALL SELECT 'org.tax_number', org.tax_number::text, false, 'org_profile' FROM org
         UNION ALL SELECT 'org.address.province', org.province::text, false, 'org_profile' FROM org
         UNION ALL SELECT 'org.address.district', org.district::text, false, 'org_profile' FROM org
@@ -269,7 +298,9 @@ CREATE FUNCTION registry.profile_of(p_tenant uuid)
                                   WHERE ev.user_id = u.id AND lower(ev.email) = lower(u.email) AND ev.status = 'VERIFIED'),
                          'account'
                     FROM u WHERE u.email NOT ILIKE '%@identity.invalid' AND u.email NOT ILIKE '%@gemail.com'
-        UNION ALL SELECT pv.code::text, pv.value::text, false, 'self' FROM workspace.profile_values pv
+        -- Kept here; e-ID's when the field is (the director, filled only by set_director_from_eid).
+        UNION ALL SELECT pv.code::text, pv.value::text, coalesce(f.source = 'eid', false), coalesce(f.source, 'self')::text
+                    FROM workspace.profile_values pv LEFT JOIN registry.profile_fields f ON f.code = pv.code
                    WHERE pv.tenant_id = p_tenant AND pv.entry = 1
     )
     SELECT v.code, v.value, v.verified, v.source FROM v WHERE coalesce(btrim(v.value), '') <> ''
@@ -604,6 +635,71 @@ CREATE FUNCTION registry.profile_share_recipients(p_id uuid)
 $$;
 -- +goose StatementEnd
 
+-- Захирлын мэдээллийг дуудагчийн өөрийн e-ID-ээс бөглөнө: байгууллага нээх үед (person/found.go — e-ID
+-- түүнийг улсын бүртгэлд захирал гэж хэлсэн) ба «e-ID-ээр шинэчлэх» үед (шинэ захирал e-ID-ээрээ
+-- нотолсны дараа, person/found.go). Нэр, албан тушаал, регистр нь `eid` — гараар засаж, устгахгүй, зөвхөн e-ID-ээр
+-- шинэчлэгдэнэ; утас нь гараар засагдана.
+-- +goose StatementBegin
+CREATE FUNCTION registry.set_director_from_eid(p_tenant uuid, p_position text) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path = pg_catalog, registry, workspace, pg_temp
+    AS $$
+DECLARE
+    me uuid := NULLIF(current_setting('app.current_user', true), '')::uuid;
+    e  registry.user_eid_identities;
+    u  registry.users;
+BEGIN
+    IF me IS NULL OR NOT EXISTS (SELECT 1 FROM registry.tenants t
+                                  WHERE t.id = p_tenant AND t.kind = 'organisation'
+                                    AND (t.founded_by = me OR registry.manages_profile(p_tenant))) THEN
+        RAISE EXCEPTION 'set_director_from_eid: not allowed' USING ERRCODE = 'insufficient_privilege';
+    END IF;
+    SELECT * INTO e FROM registry.user_eid_identities WHERE user_id = me ORDER BY linked_at DESC LIMIT 1;
+    IF e.user_id IS NULL THEN
+        RAISE EXCEPTION 'set_director_from_eid: no e-ID' USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    SELECT * INTO u FROM registry.users WHERE id = me;
+    INSERT INTO workspace.profile_values (tenant_id, code, entry, value, updated_by)
+    SELECT p_tenant, v.code, 1, v.value, me
+      FROM (VALUES
+              ('org.director.name', btrim(coalesce(e.claims->>'last_name', e.surname, '') || ' ' || coalesce(e.claims->>'first_name', e.given_name, ''))),
+              ('org.director.position', btrim(coalesce(p_position, ''))),
+              ('org.director.reg_number', btrim(coalesce(e.reg_number, ''))),
+              ('org.director.phone', btrim(coalesce(NULLIF(u.phone, ''), e.claims->>'phone', '')))
+           ) AS v (code, value)
+     WHERE v.value <> ''
+    ON CONFLICT (tenant_id, code, entry) DO UPDATE SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by, updated_at = now();
+END
+$$;
+-- +goose StatementEnd
+
+-- Хүн бүрийн e-ID-ийн төлөөлөл (аль байгууллагыг, ямар үүргээр төлөөлөх): тэр хүний төлөөллийг e-ID-ээс
+-- уншсан бүрт (байгууллага нээх, профайлын e-ID карт, «e-ID-ээс шинэчлэх») өөрөө бичнэ
+-- (`record_my_representations`). Байгууллагын «Төлөөлж гарын үсэг зурах эрхтэй» нь эндээс бодогдоно —
+-- гараар бөглөхгүй, зөвхөн платформд e-ID-ээр бүртгэлтэй хүн орно.
+-- +goose StatementBegin
+CREATE FUNCTION registry.record_my_representations(p_reps jsonb) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path = pg_catalog, registry, workspace, pg_temp
+    AS $$
+DECLARE
+    me uuid := NULLIF(current_setting('app.current_user', true), '')::uuid;
+BEGIN
+    IF me IS NULL THEN
+        RAISE EXCEPTION 'record_my_representations: no person' USING ERRCODE = 'insufficient_privilege';
+    END IF;
+    DELETE FROM registry.eid_representations WHERE user_id = me;
+    INSERT INTO registry.eid_representations (user_id, register, role, role_label, right_type, source, valid_from, valid_to)
+    SELECT DISTINCT ON (btrim(r->>'register'), coalesce(r->>'role', ''))
+           me, btrim(r->>'register'), coalesce(r->>'role', ''), coalesce(r->>'role_label', ''),
+           coalesce(r->>'right_type', ''), coalesce(r->>'source', ''),
+           NULLIF(r->>'valid_from', '')::timestamptz, NULLIF(r->>'valid_to', '')::timestamptz
+      FROM jsonb_array_elements(coalesce(p_reps, '[]'::jsonb)) r
+     WHERE coalesce(btrim(r->>'register'), '') <> '';
+END
+$$;
+-- +goose StatementEnd
+
 REVOKE ALL ON FUNCTION registry.manages_profile(uuid), registry.profile_of(uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION registry.my_profile(), registry.my_person_profile(), registry.set_profile_value(text, text, int),
     registry.my_profile_entries(), registry.make_profile_default(text, int), registry.remove_profile_entry(text, int),
@@ -618,6 +714,8 @@ GRANT EXECUTE ON FUNCTION registry.my_profile(), registry.my_person_profile(), r
     registry.end_profile_share(uuid), registry.my_profile_shares(), registry.shared_profile(uuid),
     registry.profile_share_log(uuid), registry.profile_share_recipients(uuid)
     TO gerege_nexus_api, gerege_nexus_tenant;
+REVOKE ALL ON FUNCTION registry.set_director_from_eid(uuid, text), registry.record_my_representations(jsonb) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION registry.set_director_from_eid(uuid, text), registry.record_my_representations(jsonb) TO gerege_nexus_api, gerege_nexus_tenant;
 
 -- Толь, багц нь нийтийнх (уншина л). Утга, хуваалцалт, бүртгэл нь зөвхөн дээрх функцээр.
 GRANT SELECT ON registry.profile_fields, registry.profile_bundles TO gerege_nexus_api, gerege_nexus_tenant;
@@ -654,6 +752,8 @@ DROP FUNCTION registry.define_profile_field(text, text, text[]);
 DROP FUNCTION registry.remove_profile_entry(text, int);
 DROP FUNCTION registry.make_profile_default(text, int);
 DROP FUNCTION registry.my_profile_entries();
+DROP FUNCTION IF EXISTS registry.record_my_representations(jsonb);
+DROP FUNCTION IF EXISTS registry.set_director_from_eid(uuid, text);
 DROP FUNCTION registry.set_profile_value(text, text, int);
 DROP FUNCTION registry.my_person_profile();
 DROP FUNCTION registry.my_profile();
@@ -664,4 +764,5 @@ DROP TABLE registry.profile_shares;
 DROP TABLE workspace.profile_values;
 DROP TABLE registry.profile_bundles;
 DROP TABLE registry.profile_fields;
+DROP TABLE IF EXISTS registry.eid_representations;
 ALTER TABLE workspace.tenant_profiles DROP COLUMN IF EXISTS admin_unit_code;

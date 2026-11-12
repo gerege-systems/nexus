@@ -19,16 +19,21 @@ import { useI18n } from "@/shared/i18n";
 import { detailsApi, type Entry, type Field, type Value } from "./api";
 import { AddressRow, placeCodes } from "./address-row";
 import { DefineField } from "./define-field";
+import { EIDRefresh } from "./eid-refresh";
 import { ParentRow } from "./parent-row";
+import { Signatories } from "./signatories";
 import { DetailRow } from "./detail-row";
 import { VerifyDialog, type Verifying } from "./verify-dialog";
 
-/** The sections in the order a form asks: who, how to reach, where, who acts, how to pay, the rest. */
-const ORDER = ["identity", "contact", "address", "representative", "bank", "work", "emergency", "custom"];
+/**
+ * What e-ID vouches for first, together and apart from the rest (it changes only through e-ID); then the
+ * sections in the order a form asks: who, how to reach, where, who acts, how to pay, the rest.
+ */
+const ORDER = ["eid", "signatories", "identity", "contact", "address", "representative", "bank", "work", "emergency", "custom"];
 const MAX = 3;
 
 export function DetailsForm({
-  fields,
+  fields: catalog,
   values,
   entries,
   canEdit,
@@ -43,6 +48,8 @@ export function DetailsForm({
   onChanged: () => void;
 }) {
   const { t } = useI18n();
+  // e-ID's fields gather in a card of their own on top; the signatories keep theirs, a row a person.
+  const fields = catalog.map((f) => (f.source === "eid" && f.code !== "org.signatories" ? { ...f, category: "eid" } : f));
   const [verifying, setVerifying] = useState<Verifying>("");
   const [shown, setShown] = useState<Record<string, number>>({});
   const [added, setAdded] = useState<Record<string, number>>({});
@@ -97,6 +104,9 @@ export function DetailsForm({
           <Card key={category} className="flex flex-col p-0">
             <div className="flex flex-wrap items-center gap-2 border-b border-line px-5 py-3">
               <h3 className="m-0 me-auto text-sm font-bold text-foreground">{t(`details.category.${category}`)}</h3>
+              {(category === "eid" || category === "signatories") && canEdit && fields.some((f) => f.code === "org.director.name") ? (
+                <EIDRefresh onDone={onChanged} />
+              ) : null}
               {category === "custom" && canEdit ? (
                 <Button size="sm" variant="ghost" onClick={() => setDefining(true)}>
                   <Plus aria-hidden className="size-4" />
@@ -144,7 +154,11 @@ export function DetailsForm({
               ) : null}
             </div>
             {rows.length === 0 ? <p className="m-0 px-5 py-4 text-sm text-subtle">{t("details.custom.none")}</p> : null}
-            <ul className="m-0 flex list-none flex-col p-0">
+            {/* One signer a row: who e-ID names for the register, never typed (registry.eid_representations). */}
+            {category === "signatories" ? (
+              <Signatories lines={(values.get("org.signatories")?.value ?? "").split("\n").filter(Boolean)} />
+            ) : null}
+            <ul className={category === "signatories" ? "hidden" : "m-0 flex list-none flex-col p-0"}>
               {category === "identity" && all.some((f) => f.code === "org.name") ? <ParentRow canEdit={canEdit} /> : null}
               {side && place ? (
                 <AddressRow

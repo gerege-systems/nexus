@@ -20,7 +20,7 @@ import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 
 /** The sections in the order the editor shows them (features/profile-detail/details-form). */
-const ORDER = ["identity", "contact", "address", "representative", "bank", "work", "emergency", "custom"];
+const ORDER = ["identity", "contact", "address", "representative", "signatories", "bank", "work", "emergency", "custom"];
 
 interface Field {
   code: string;

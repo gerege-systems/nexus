@@ -109,7 +109,15 @@ export function DetailRow({
         </form>
       ) : (
         <>
-          <span className={v?.value ? "min-w-0 flex-1 truncate text-sm text-foreground" : "min-w-0 flex-1 text-sm text-subtle"}>
+          <span
+            className={
+              !v?.value
+                ? "min-w-0 flex-1 text-sm text-subtle"
+                : f.kind === "textarea"
+                  ? "min-w-0 flex-1 whitespace-pre-line text-sm text-foreground"
+                  : "min-w-0 flex-1 truncate text-sm text-foreground"
+            }
+          >
             {v?.value || t("details.empty")}
           </span>
           {v?.verified ? (

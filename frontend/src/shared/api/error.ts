@@ -60,6 +60,7 @@ const BY_CODE: Record<string, DictionaryKey> = {
   already_member: "me.join.already_member",
   email_unverified: "details.org_email.unverified",
   eid_vouched: "details.eid_vouched",
+  no_register: "details.eid_refresh.no_register",
   already_asked: "me.join.already_asked",
   // The assistant could not answer (backend workspace/ai fail.go).
   ai_balance: "ai.error.balance",

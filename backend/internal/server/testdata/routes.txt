@@ -326,6 +326,7 @@ POST /api/v1/me/deletion
 POST /api/v1/me/join-requests
 POST /api/v1/me/notifications/read-all
 POST /api/v1/me/notifications/{id}/read
+POST /api/v1/me/organisation/representatives
 POST /api/v1/me/organisations
 POST /api/v1/me/organisations/{id}/deletion
 POST /api/v1/me/pages

@@ -180,6 +180,9 @@ func TestOneCodeReadsEverySource(t *testing.T) {
 	if code := set(admin, org, "org.legal_name", "Өөр"); code != http.StatusBadRequest {
 		t.Errorf("filling a code the organisation profile owns: %d, want 400", code)
 	}
+	if code := set(admin, org, "org.director.name", "Гараар"); code != http.StatusBadRequest {
+		t.Errorf("typing the director's name, which only e-ID fills: %d, want 400", code)
+	}
 	if code := set(admin, org, "org.vat_payer", "Магадгүй"); code != http.StatusBadRequest {
 		t.Errorf("a value outside the options: %d, want 400", code)
 	}
@@ -401,5 +404,58 @@ func TestTheFirstToNameACustomFieldDefinesIt(t *testing.T) {
 	}
 	if code := w.do(two, twoHome, http.MethodPost, "/profile-details/fields", map[string]any{"label": "x", "kind": "text"}, nil); code != http.StatusBadRequest {
 		t.Errorf("a one-letter name: %d, want 400", code)
+	}
+}
+
+// The organisation's signatories are who e-ID names for its register, never typed: a person's
+// representations are recorded as e-ID reads them, and the director fills from the founder's e-ID.
+func TestSignatoriesAndTheDirectorComeFromEID(t *testing.T) {
+	w := newWorld(t)
+	org := w.org()
+	user, _ := w.person()
+	register := "9" + suffix()[:6]
+	w.exec(`UPDATE registry.tenants SET founded_by = $2::uuid WHERE id = $1::uuid`, org, user)
+	w.exec(`INSERT INTO workspace.tenant_profiles (tenant_id, registration_number) VALUES ($1::uuid, $2)
+		ON CONFLICT (tenant_id) DO UPDATE SET registration_number = EXCLUDED.registration_number`, org, register)
+
+	ctx := context.Background()
+	tx, err := w.plain.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	if _, err := tx.Exec(ctx, `SELECT set_config('app.current_user', $1, true)`, user); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tx.Exec(ctx, `SELECT registry.record_my_representations($1::jsonb)`,
+		`[{"register":"`+register+`","role":"ceo","role_label":"Гүйцэтгэх захирал","right_type":"ADMIN","source":"REGISTRY"},
+		  {"register":"0000001","role":"ceo","valid_to":"2000-01-01T00:00:00Z"}]`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tx.Exec(ctx, `SELECT registry.set_director_from_eid($1::uuid, 'Гүйцэтгэх захирал')`, org); err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	rows, err := tx.Query(ctx, `SELECT code, value, verified FROM registry.profile_of($1::uuid)`, org)
+	if err != nil {
+		t.Fatal(err)
+	}
+	vouched := false
+	for rows.Next() {
+		var code, value string
+		var verified bool
+		if err := rows.Scan(&code, &value, &verified); err != nil {
+			t.Fatal(err)
+		}
+		got[code] = value
+		if code == "org.signatories" {
+			vouched = verified
+		}
+	}
+	if got["org.signatories"] != "Дорж Бат — Гүйцэтгэх захирал" || !vouched {
+		t.Errorf("signatories: %q (vouched %v), want the founder from e-ID", got["org.signatories"], vouched)
+	}
+	if got["org.director.name"] != "Дорж Бат" || got["org.director.position"] != "Гүйцэтгэх захирал" || got["org.director.reg_number"] == "" {
+		t.Errorf("director: %+v", got)
 	}
 }
