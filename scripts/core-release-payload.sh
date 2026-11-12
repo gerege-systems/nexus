@@ -9,7 +9,7 @@
 #   commit, released_at  the tag's commit and its commit date
 #   kind                 the CHANGELOG section's headings: a «⚠️»/Breaking one
 #                        makes it breaking, then Security, then Added/Changed
-#                        (feature), then Fixed (fix), else docs
+#                        (feature), then Fixed/Removed (fix), else docs
 #   summary.mn           the section's first heading, after «— », before « (»
 #   summary.en           the release commit's subject after «— » (the merge's
 #                        second parent, «release: X.Y.Z — …»)

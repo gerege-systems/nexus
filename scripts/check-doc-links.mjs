@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Nexus Template
+ * Gerege Nexus
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  */
@@ -17,9 +17,8 @@
  * them. Every one of them was a 404 on GitHub for weeks, and nothing was red —
  * a path in a link is a string, and a string is always valid.
  *
- * The same is true of every path in `docs/`, `deploy/`, `native-apps/` and the
- * six translated READMEs, which is why this walks the whole repository rather
- * than one directory.
+ * The same is true of every path in `docs/`, `deploy/` and `native-apps/`,
+ * which is why this walks the whole repository rather than one directory.
  *
  * What it checks: inline links `[text](target)` and reference definitions
  * `[id]: target` whose target is a relative path. External schemes and bare

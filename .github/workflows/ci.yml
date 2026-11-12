@@ -415,19 +415,18 @@ jobs:
       # stayed green: a string is a string.
       - name: Check every shell link leads somewhere
         run: npm run links:check
-      # Warning mode, deliberately. 257 keys per language are untranslated
-      # today and this step is not the commit that fixes them — an untranslated
-      # key falls back to English, which is right at runtime and invisible in
-      # review. What it does catch as a failure is an orphaned translation and
-      # one filed under the wrong app, both of which are mistakes rather than
-      # backlog. The count is printed so it can be watched going the right way.
       # The sidebar's icon map is generated from the icons Go and the manifests
       # name. Out of date, a menu entry renders the fallback glyph — which is
       # the silent failure the hand-written map used to produce, arriving by a
       # different road.
       - name: Check the icon map is current
         run: npm run icons:generate -- --check
-      - name: Report the translation backlog
+      # Every key of the dictionary has both languages, or this fails: a key
+      # with no Mongolian falls back to English, which is right at runtime and
+      # invisible in review. It was a warning once, while 257 keys per language
+      # were untranslated; `--warn` is still passed and no longer read
+      # (frontend/scripts/i18n-check.mjs).
+      - name: Check every key has both languages
         run: npm run i18n:check -- --warn
       - name: Build
         run: npm run build
@@ -508,7 +507,8 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       # GHCR rejects uppercase paths; github.repository keeps the owner casing.
       # VERSION is what an app store checks a manifest's "platform" against,
-      # read from the source constant (the release workflow keeps it in step).
+      # read from the source constant (the Lint job holds it to the newest
+      # release in CHANGELOG.md).
       - id: meta
         run: |
           echo "image=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')/${{ matrix.component }}" >> "$GITHUB_OUTPUT"
@@ -524,7 +524,8 @@ jobs:
           push: ${{ env.PUBLISH == 'true' }}
           tags: ${{ steps.meta.outputs.image }}:${{ github.sha }}
           # NEXT_PUBLIC_API_URL is deliberately not passed: left empty the
-          # browser asks whichever host served the page (lib/apiBase.ts). The
+          # browser asks whichever host served the page
+          # (frontend/src/shared/api/base.ts). The
           # Sentry DSN is public by design, so it is a repository variable.
           build-args: |
             VERSION=${{ steps.meta.outputs.version }}
@@ -646,4 +647,162 @@ jobs:
           path: backend/internal/workspace/ai/knowledge/pack.json
           if-no-files-found: error
           retention-days: 3
+
+  # Every other job meets the schema one way: all the migrations, applied to an
+  # empty database ("Migrate the test database" above). No deployment does
+  # that. A deployment holds the previous schema and people's rows, and applies
+  # only what is new — which is where a NOT NULL column with no default, a
+  # constraint the existing rows do not meet, or a statement written against an
+  # empty table fails. Until this job, the first place it could fail was the
+  # app host, as a rollout.
+  #
+  # So this job does what the rollout does. The target branch's migrations are
+  # applied by the target branch's own migrate command, a handful of rows are
+  # written into that schema (backend/testdata/upgrade/seed.sql), and this pull
+  # request's migrate command is run on top. Any error is the job's failure.
+  #
+  # "The target branch" is the first parent of the merge commit a pull request
+  # is checked out as, the way the Lint job reads the target's CHANGELOG.md —
+  # not the latest release tag. Deployments roll out main, so main is the
+  # schema they hold; and it needs no tag fetched, only `fetch-depth: 2`.
+  #
+  # The seed is read from the target branch, not from the pull request: the
+  # rows a deployment holds were written under the old schema. The pull
+  # request's copy is then tried on a second, empty database migrated by the
+  # pull request, so that a migration which makes the seed invalid fails here,
+  # in the pull request that wrote it, rather than in whichever one comes next.
+  #
+  # Pull requests only, and not a required check. A pull request that changes
+  # no migration, nothing of the migrate command and neither the seed nor this
+  # file has nothing to upgrade: the job says so and builds nothing.
+  #
+  # What it does not prove: that the migrations are right for rows the seed
+  # does not have, or that they finish in reasonable time on a large table.
+  schema-upgrade:
+    name: Schema upgrade
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    # Not yet measured. Expected: under a minute with nothing to check, three
+    # or four with — most of it compiling the target branch's migrate command,
+    # which shares no build cache with this checkout's (another directory).
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    services:
+      # The database that is upgraded. The image and settings of the test
+      # shards, so "migrate up" on it is the step those already run.
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: platform_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      # The empty one, for the pull request's copy of the seed. A second
+      # server rather than a second database in the first: the migrations
+      # create roles, which belong to the server, and an empty database on a
+      # server that has already been migrated is not what the test shards run.
+      fresh:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: platform_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      SEED: backend/testdata/upgrade/seed.sql
+      # Named, because unset is production (config.IsProduction); see the test job.
+      ENVIRONMENT: test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The merge commit and its parents; the first parent is the target branch.
+          fetch-depth: 2
+      - name: Is there a schema change to check
+        id: scope
+        shell: bash
+        # A git error (no first parent) is read as "changed": the steps below
+        # then fail on it, rather than this one passing over it.
+        run: |
+          set -euo pipefail
+          if git diff --quiet HEAD^1 HEAD -- backend/db/migrations backend/pkg/migrate backend/cmd/migrate "$SEED" .github/workflows/ci.yml; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::no migration, nothing of the migrate command, and neither the seed nor ci.yml changed; there is nothing to upgrade"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        if: steps.scope.outputs.run == 'true'
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      # Both commands are built before either database is touched. The target
+      # branch's tree is unpacked beside the checkout, not checked out as a
+      # worktree: it is only compiled and read, and without a .git above it the
+      # build has no version control to ask about.
+      - name: Build the target branch's migrate command and this pull request's
+        if: steps.scope.outputs.run == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/base"
+          git archive HEAD^1 backend | tar -x -C "$RUNNER_TEMP/base"
+          (cd "$RUNNER_TEMP/base/backend" && go build -o "$RUNNER_TEMP/migrate-base" ./cmd/migrate)
+          (cd backend && go build -o "$RUNNER_TEMP/migrate-pr" ./cmd/migrate)
+      # psql is the service container's own, reached with `docker exec`: the
+      # runner image's client is not something this job should depend on.
+      # Inside the container the socket is trusted, so no password is passed.
+      - name: Bring a database to the target branch's schema, with rows in it
+        if: steps.scope.outputs.run == 'true'
+        shell: bash
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/platform_test?sslmode=disable
+          PG: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          seed="$RUNNER_TEMP/base/$SEED"
+          # Only in the pull request that adds the seed: the target branch has none yet.
+          [ -f "$seed" ] || seed="$GITHUB_WORKSPACE/$SEED"
+          cd "$RUNNER_TEMP/base/backend"
+          "$RUNNER_TEMP/migrate-base" up
+          docker exec -i "$PG" psql -X -q -v ON_ERROR_STOP=1 -U postgres -d platform_test < "$seed"
+          echo "seeded from $seed at schema version $("$RUNNER_TEMP/migrate-base" version)"
+      - name: Apply this pull request's migrations on top
+        id: upgrade
+        if: steps.scope.outputs.run == 'true'
+        shell: bash
+        working-directory: backend
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/platform_test?sslmode=disable
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/migrate-pr" up
+          echo "upgraded to schema version $("$RUNNER_TEMP/migrate-pr" version)"
+      - if: failure() && steps.upgrade.outcome == 'failure'
+        run: |
+          echo "::error::This pull request's migrations do not apply to a database that holds the target branch's schema and rows (backend/testdata/upgrade/seed.sql)."
+          echo "::error::If the test shards are green they do apply to an empty database; a deployment's is not empty. The migration's own error is in the step above."
+      - name: The seed fits this pull request's schema
+        if: steps.scope.outputs.run == 'true'
+        shell: bash
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5433/platform_test?sslmode=disable
+          PG: ${{ job.services.fresh.id }}
+        run: |
+          set -euo pipefail
+          (cd backend && "$RUNNER_TEMP/migrate-pr" up)
+          if ! docker exec -i "$PG" psql -X -q -v ON_ERROR_STOP=1 -U postgres -d platform_test < "$SEED"; then
+            echo "::error file=$SEED::this pull request's schema no longer takes the seed. Change the seed in this pull request: the next one upgrades a database seeded with it."
+            exit 1
+          fi
 
