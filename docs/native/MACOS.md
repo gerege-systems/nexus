@@ -146,16 +146,17 @@ session-ийг `POST /api/v1/auth/logout` (Bearer)-оор дуусгана. Га
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 |---|---|---|---|
-| `API_BASE_URL` (env) | `AppConfig.baseURL` | — | Локал: `http://nexus.localhost:3000` (байгууллагыг хостоор таньдаг; `localhost` дээр ажлын муж 401) |
+| `API_BASE_URL` (env) | `AppConfig.baseURL` | — | **Зөвхөн Debug build** (2026-11-12): Release-д уншигдахгүй — нэвтрэлт, ажлын муж, гүүрийн origin гурвуулаа энэ хаягийг дагадаг. Локал: `http://nexus.localhost:3000` (байгууллагыг хостоор таньдаг; `localhost` дээр ажлын муж 401) |
 | `BrandHost` (Info.plist) | `AppConfig.baseURL` | `nexus.gerege.net` | DEBUG ба Release ижил `https://…` |
 | `BRAND_NAME` (env) → `BrandName` | `AppConfig.brandName` | `Nexus Work` | Menu bar, локал шошго |
-| `security.tlsPinning` | `PinnedSessionDelegate` | асаалттай | SPKI pinning; `false` унтраана (доор) |
 | `auth.biometricGateEnabled` | `AppState.passBiometricGate` | `true` | Сэргээхэд Touch ID |
 | `ui.backgroundMode` | `AppDelegate`, `AppActivation` | `false` | Menu bar горим |
 
-Локал туршилт: `backend` + `frontend` (`:3000`) асаагаад клиентийг
+Локал туршилт: `backend` + `frontend` (`:3000`) асаагаад **Debug** клиентийг
 `API_BASE_URL=http://nexus.localhost:3000`-аар тийш заана — анхдагчаар прод руу заадаг.
-Апп дотор серверийн хаягийн тохиргоо байхгүй (2026-11-04).
+Апп дотор серверийн хаягийн тохиргоо байхгүй (2026-11-04). Release build-ийн хаяг нь
+Info.plist `BrandHost` (үргэлж `https`) — ажиллах үед солих зам байхгүй; SPKI pinning ч
+Release-д унтраалгагүй (өмнө `UserDefaults["security.tlsPinning"] = false` унтраадаг байв).
 
 ## Аюулгүй байдлын хатуужилт
 
@@ -164,7 +165,7 @@ session-ийг `POST /api/v1/auth/logout` (Bearer)-оор дуусгана. Га
 
 | | Юу | Төлөв |
 |---|---|---|
-| SEC-1 | SPKI pinning (`SPKIHash`, `PinnedSessionDelegate`): гинжний дурын cert таарвал болно; ISRG Root X1, X2, YE (үндэс л) | DEBUG-д bypass; Release-д анхдагчаар **асаалттай** (`security.tlsPinning = false` унтраана). Зөвхөн `URLSession`; `WKWebView` системийн trust-аар |
+| SEC-1 | SPKI pinning (`SPKIHash`, `PinnedSessionDelegate`): гинжний дурын cert таарвал болно; ISRG Root X1, X2, YE (үндэс л) | DEBUG-д bypass; Release-д **үргэлж асаалттай** (унтраалга 2026-11-12-нд хасагдсан). Зөвхөн `URLSession`; `WKWebView` системийн trust-аар |
 | SEC-2 | `SecurityGuard`: `PT_DENY_ATTACH`, `P_TRACED`, DYLD injection, өөрийн гарын үсэг (team `CQTHTD6YJQ`) | Release-д л; илэрвэл аль шалгалт унасныг логт (`os.Logger`, category `SecurityGuard`) бичээд гарна — session, Keychain-д хүрэхгүй, хэрэглэгчид мессеж гарахгүй. Injection шалгалт image-ийн файлын нэрийг л тулгана (замыг биш). Бинарь гарын үсэггүй тул гарын үсгийн шалгалт өнөөдөр утгагүй |
 | SEC-3 | root, SIP (best-effort), XOR-оор далдалсан pin/мөр (`Obfuscated.swift`); `enforce()` launch (`GeregeApp.init`) ба `ShellView.onAppear`-д | Release-д л |
 | Runtime | Hardened Runtime асаалттай (library validation-тай) | `NexusDesktop.entitlements` |

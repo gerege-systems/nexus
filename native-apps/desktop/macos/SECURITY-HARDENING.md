@@ -16,7 +16,7 @@
 
 | Хэсэг | Төлөв |
 |---|---|
-| TLS cert pinning | ✅ SEC-1 — Release-д анхдагчаар асаалттай; `UserDefaults["security.tlsPinning"] = false` унтраана |
+| TLS cert pinning | ✅ SEC-1 — Release-д үргэлж асаалттай (ажиллах үеийн унтраалга 2026-11-12-нд хасагдсан); Debug-д алгасна |
 | Hardened Runtime | ✅ On — library validation идэвхтэй (DYLD injection ихэвчлэн блок) |
 | Code signature / notarize | ❌ **Байхгүй.** `build.sh` нь `CODE_SIGNING_ALLOWED=NO`, `native-release.yml`-ийн артефакт нь `macos-arm64-unsigned`. Gatekeeper-ийн зам хараахан шийдэгдээгүй |
 | App Sandbox | ✅ Асаалттай (`NexusDesktop.entitlements`: `app-sandbox`, `network.client`, `files.user-selected.read-write`, `files.downloads.read-write`). Гарын үсэггүй build-д entitlement үйлчлэхгүй — доорх мөр |
@@ -32,9 +32,11 @@
 - `Infrastructure/Security/Pinning/PinnedSessionDelegate.swift` — `URLSessionDelegate`,
   chain-walk, гинжний **дурын** pin (leaf эсвэл issuer) таарвал зөвшөөрнө.
   **DEBUG-д bypass** (dev loop).
-- **Release-д анхдагчаар асаалттай** (2026-11-03-аас, Windows-тэй ижил). Pin-үүд нь
-  ISRG-ийн үндсүүд; nexus.gerege.net-ийн гинжтэй тулгаж шалгасан. `false` бол system
-  trust-аар л явна.
+- **Release-д үргэлж асаалттай** (2026-11-03-аас анхдагч, Windows-тэй ижил). Pin-үүд нь
+  ISRG-ийн үндсүүд; nexus.gerege.net-ийн гинжтэй тулгаж шалгасан. 2026-11-12 хүртэл
+  `UserDefaults["security.tlsPinning"] = false` унтрааж system trust-аар явуулдаг байв —
+  Release build-д тэр унтраалга байхгүй болсон (`defaults write` хийж чадах хэн ч pin-ийг
+  унтраадаг байв). TLS шалгадаг proxy-ийн ард native нэвтрэлт ажиллахгүй.
 - Pin багц (`Obfuscated.pins`): **ISRG Root X1, X2, YE** — гурвуулаа үндэс, завсрын
   гэрчилгээ байхгүй (`native-apps/shared/tls_pins.json`). Эхэндээ Let's Encrypt-ийн
   E7 + E8 завсрынх байсан бөгөөд `nexus.gerege.net` YE2-оор гарын үсэг зурагдахад

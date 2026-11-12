@@ -533,15 +533,18 @@ payload-ыг шууд дамжуулна.
 | Native HTTP клиент (нэвтрэлт, poll, самбарын дуудлага) | ✅ ижил багц — [`tls_pins.json`](../native-apps/shared/tls_pins.json): ISRG Root X1, X2, YE. Гинжний дурын гэрчилгээ таарвал хүчинтэй. |
 | Ажлын муж (WKWebView, WebView2, Android WebView) | ❌ **pin хийгдээгүй** — системийн trust store л. Гурван webview-д өөрийн холболтыг pin хийх дэмжигдсэн API байхгүй; хуурамч арга (сертификатыг JS-ээр шалгах, proxy) нь pinning-ээс илүү эмзэг. |
 
-Идэвхжүүлэлт нэг биш — энэ нь мэдэгдэж буй зөрүү:
+Release build-д pinning үргэлж асаалттай; ажиллах үед унтраах зам байхгүй (2026-11-12):
 
-| Клиент | Хаана | Анхдагч |
-| --- | --- | --- |
-| Windows | `appsettings.json` → `Security.RequireCertificatePinning` | **асаалттай** |
-| macOS, iOS | `UserDefaults["security.tlsPinning"]` (Debug-д алгасна) | **асаалттай** (2026-11-03-аас) |
-| Android | `SharedPreferences["security.tlsPinning"]` (Debug-д алгасна) | **асаалттай** (2026-11-03-аас) |
+| Клиент | Хаана шийдэгддэг | Release | Debug |
+| --- | --- | --- | --- |
+| Windows | `appsettings.json` → `Security.RequireCertificatePinning` (build-тэй хамт явдаг файл; Release build орчны хувьсагч, `appsettings.Development.json`-ийг уншихгүй) | **асаалттай** | тохиргоогоор |
+| macOS, iOS | `PinnedSessionDelegate` | **асаалттай** | алгасна |
+| Android | `TlsPinning.enabled` | **асаалттай** | алгасна |
 
-`false` гэж тавибал унтарна (жишээ нь TLS шалгадаг proxy-ийн ард). 2026-11-03-нд
+2026-11-12 хүртэл Apple ба Android клиентэд `security.tlsPinning = false` (UserDefaults /
+SharedPreferences), Windows-д `EIDMNG_…` орчны хувьсагч Release build-ийн pinning-ийг унтраадаг
+байв. Одоо TLS шалгадаг proxy-ийн ард native нэвтрэлт ажиллахгүй — тэр нь pinning-ийн зорилго.
+2026-11-03-нд
 nexus.gerege.net-ийн гинж (YE2 → Root YE → ISRG Root X2) pin-тэй тулгаж шалгасан. **Эргүүлэх дараалал:** (1) шинэ үндсийн pin-ийг
 `tls_pins.json`-д **нэмж** (хуучныг хасахгүй), `gen-shell.mjs` ажиллуулж,
 Windows `appsettings.json` ба `Obfuscated.swift`-ийг шинэчлээд гаргалт хийнэ;

@@ -126,11 +126,12 @@ Pin нь **үндэс** — ISRG Root X1, X2, YE — учир нь leaf 60–90 
 
 | Клиент | Pin хаанаас | Идэвхжүүлэх |
 |---|---|---|
-| macOS, iOS | `Obfuscated.swift` (XOR) → `PinnedSessionDelegate` | `UserDefaults["security.tlsPinning"]`, анхдагч ON; DEBUG-д алгасна (системийн trust хэвээр) |
-| Android | `Generated.kt` `TLS_PINS` → OkHttp `CertificatePinner` | `SharedPreferences["security.tlsPinning"]` (`eid.settings`), анхдагч ON; Debug-д алгасна |
-| Windows | `appsettings.json` `CertificateSpkiPins` | `Security.RequireCertificatePinning`, анхдагч ON |
+| macOS, iOS | `Obfuscated.swift` (XOR) → `PinnedSessionDelegate` | Release-д үргэлж ON; DEBUG-д алгасна |
+| Android | `Generated.kt` `TLS_PINS` → OkHttp `CertificatePinner` | Release-д үргэлж ON (`TlsPinning.enabled`); Debug-д алгасна |
+| Windows | `appsettings.json` `CertificateSpkiPins` | `Security.RequireCertificatePinning`, анхдагч ON; Release build зөвхөн `appsettings.json`-оос уншина |
 
-Pinning OFF үед ч системийн гинжийн баталгаажуулалт хэвээр (`SecTrustEvaluateWithError`).
+Ажиллах үеийн унтраалга байхгүй (2026-11-12 хүртэл Apple ба Android клиентэд
+`security.tlsPinning = false` байв). Android-ын Debug build системийн trust-аар явна.
 Эргүүлэх дараалал (нэмэх → гаргах → серверийн гинж солих → хуучныг хасах)
 болон pin тооцох `openssl` тушаал `tls_pins.json`-ийн тайлбар ба §8a-д.
 `Obfuscated.swift` ба `appsettings.json`-ийг гараар шинэчилнэ; гурвын таарлыг CI шалгана.

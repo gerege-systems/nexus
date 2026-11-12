@@ -116,17 +116,26 @@ webview-д дахин суулгахын тулд), тэгэхээр жинхэ�
 
 ## Тохиргоо
 
-`Client/appsettings.json` → `appsettings.{ENV}.json` → орчны хувьсагч (угтвар `EIDMNG_`,
-хэсэг хоорондоо `__`). Орчин: `DOTNET_ENVIRONMENT`, эс бөгөөс `EIDMNG_ENVIRONMENT`.
-Бүх утга `NexusDesktopOptions`-д DataAnnotations-оор шалгагдана.
+**Release build** зөвхөн `Client/appsettings.json`-ийг уншина (2026-11-12): орчны хувьсагч,
+`appsettings.{ENV}.json`, user secrets аль нь ч биш, орчин нь үргэлж `Production`
+(`Hosting/AppHost.cs`, `#if DEBUG`); `appsettings.Development.json` Release-ийн гаралтад
+хуулагдахгүй (`Client.csproj`). Өмнө нь `DOTNET_ENVIRONMENT=Development` эсвэл
+`EIDMNG_NexusDesktop__Backend__BaseUrl` тавьж аппыг эхлүүлсэн хэн ч гаргасан build-ийг өөр
+сервер рүү зааж, pinning-ийг унтрааж чаддаг байв. Distribution өөрийн хаягийг барихаасаа өмнө
+`appsettings.json`-д бичнэ.
+
+**Debug build** хуучин дарааллаар: `appsettings.json` → `appsettings.{ENV}.json` → орчны
+хувьсагч (угтвар `EIDMNG_`, хэсэг хоорондоо `__`). Орчин: `DOTNET_ENVIRONMENT`, эс бөгөөс
+`EIDMNG_ENVIRONMENT`. Бүх утга `NexusDesktopOptions`-д DataAnnotations-оор шалгагдана.
 
 ```powershell
+# Debug build л
 $env:EIDMNG_NexusDesktop__Backend__BaseUrl = "http://localhost:3000"
 ```
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 |---|---|---|---|
-| `Backend:BaseUrl` | `BackendOptions` | `https://nexus.gerege.net`; Development `http://localhost:3000` | Заавал |
+| `Backend:BaseUrl` | `BackendOptions` | `https://nexus.gerege.net`; Development (Debug build л) `http://localhost:3000` | Заавал |
 | `Backend:RequestTimeoutSeconds` | `BackendOptions` | `60` | 1–600 |
 | `Backend:LongPollTimeoutMs` | `BackendOptions` | `25000` | 1000–60000 |
 | `Backend:CertificateSpkiPins` | `SpkiPinValidator` | ISRG Root X2, X1, YE | `native-apps/shared/tls_pins.json`-тэй CI тулгана |

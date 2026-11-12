@@ -195,8 +195,9 @@ Runtime-д эдгээрийг Info.plist-ийн `BrandName`, `BrandHost`, `Brand
 `EID_APP_CALLBACKS` ба e-ID RP-ийн `callback_hosts`-д бүртгэгдэх ёстой —
 эс бөгөөс буцалт чимээгүй унтарна.
 
-Суурь хаягийн дараалал (`AppConfig.baseURL`): env `API_BASE_URL` →
-`https://<BrandHost>`. `WorkAreaPolicy` зөвхөн `https` эсвэл loopback `http`
+Суурь хаягийн дараалал (`AppConfig.baseURL`): Debug build-д env `API_BASE_URL` →
+`https://<BrandHost>`; Release build-д зөвхөн `https://<BrandHost>` (2026-11-12-оос env
+уншигдахгүй). `WorkAreaPolicy` зөвхөн `https` эсвэл loopback `http`
 хүлээн авна; өөр хаяг өгвөл ажлын муж «Серверийн хаяг буруу байна» гэж
 харуулна, унахгүй.
 

@@ -39,16 +39,9 @@ final class PinnedSessionDelegate: NSObject, URLSessionDelegate {
         // Dev loop: accept system trust, skip pin verification.
         completionHandler(.useCredential, URLCredential(trust: trust))
         #else
-        // On by default, as on Windows and Android; `security.tlsPinning = false`
-        // turns it off (e.g. behind a TLS-inspecting proxy). Rotation order: §8a.
-        guard UserDefaults.standard.object(forKey: "security.tlsPinning") as? Bool ?? true else {
-            if SecTrustEvaluateWithError(trust, nil) {
-                completionHandler(.useCredential, URLCredential(trust: trust))
-            } else {
-                completionHandler(.cancelAuthenticationChallenge, nil)
-            }
-            return
-        }
+        // Always on in a Release build, as on Windows and Android. Until
+        // 2026-11-12 `defaults write … security.tlsPinning -bool false` switched
+        // it off; a Release build has no such switch. Rotation order: §8a.
         guard SecTrustEvaluateWithError(trust, nil),
               let chain = SecTrustCopyCertificateChain(trust) as? [SecCertificate] else {
             logger.error("Pinning: system trust evaluation failed")

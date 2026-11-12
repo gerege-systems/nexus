@@ -23,7 +23,7 @@ actor APIClient {
         #if os(iOS)
         config.shouldUseExtendedBackgroundIdleMode = true
         #endif
-        // SEC-1: SPKI pinning (Release-д анхдагчаар асаалттай; `security.tlsPinning = false` унтраана).
+        // SEC-1: SPKI pinning (Release-д үргэлж асаалттай, Debug-д алгасна).
         self.session = URLSession(configuration: config,
                                   delegate: PinnedSessionDelegate(),
                                   delegateQueue: nil)
@@ -165,9 +165,10 @@ actor APIClient {
     private func buildRequest(_ endpoint: Endpoint) throws -> URLRequest {
         guard let url = URL(string: AppConfig.baseURL + endpoint.path) else { throw APIError.invalidResponse }
         #if !DEBUG
-        // A Release build talks to its server over TLS only. The server address
-        // can be changed (Settings, `defaults write`); http there would send the
-        // sign-in — and a sign-out's Bearer token — in the clear.
+        // A Release build talks to its server over TLS only. Its address comes
+        // from the build (Info.plist `BrandHost`, always https) — this guard is
+        // what holds if that ever changes: http would send the sign-in, and a
+        // sign-out's Bearer token, in the clear.
         guard url.scheme == "https" else { throw APIError.invalidResponse }
         #endif
 
