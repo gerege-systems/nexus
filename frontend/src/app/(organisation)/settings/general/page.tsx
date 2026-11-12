@@ -1,17 +1,13 @@
 "use client";
 
 import OrganisationProfile from "@/features/organisation/organisation-profile";
-import { OrganisationSettingsPhone } from "@/features/organisation/settings-phone";
 import { Landmark } from "lucide-react";
-import { usePhone } from "@/shared/hooks/use-phone";
 import { useI18n } from "@/shared/i18n";
 import { ScreenTitle } from "@/shell/page-header";
 
-/** The organisation's record (its door is /settings/join); on a phone, Тохиргоо's summary. */
+/** The organisation's record (its door is /settings/join); a phone shows it the same way, under the settings' tray. */
 export default function OrganisationGeneralSettingsPage() {
-  const phone = usePhone();
   const { t } = useI18n();
-  if (phone) return <OrganisationSettingsPhone />;
   return (
     <div className="flex flex-col gap-4">
       <ScreenTitle icon={<Landmark />} title={t("web.settings.profile.title")} subtitle={t("web.settings.profile.sub")} />

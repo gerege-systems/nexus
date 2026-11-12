@@ -49,11 +49,15 @@ export function useUnread() {
 }
 
 /** The tabs' and the filters' look, one for both: a white track, the one chosen a soft pill. */
-export const segTrack = "flex gap-1 rounded-xl border border-line bg-surface p-1";
+// Tabs as square tiles in a pale track: the chosen one on the accent's wash with its name, the rest
+// white (an icon-only tile where the tab has an icon — MessagesTabs).
+export const segTrack = "flex gap-1.5 rounded-2xl bg-background-muted p-1.5";
 export const segItem = (on: boolean) =>
   cn(
-    "flex min-h-9 shrink-0 items-center gap-2 rounded-lg px-3.5 text-[13px] whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
-    on ? "bg-accent-soft font-semibold text-accent-subtle-foreground" : "font-medium text-subtle hover:text-foreground",
+    "relative flex h-10 shrink-0 items-center justify-center gap-2 rounded-[12px] border px-3.5 text-[13px] whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
+    on
+      ? "border-accent/40 bg-accent-soft font-semibold text-accent-subtle-foreground"
+      : "border-line bg-surface font-medium text-foreground hover:bg-background-subtle",
   );
 
 /** The five tabs over the card, each its icon and name; the conversations' with their unread count. */
@@ -62,16 +66,29 @@ function MessagesTabs({ home }: { home: boolean }) {
   const pathname = usePathname();
   const unread = useUnread();
   return (
-    <nav aria-label={t("messages.view.title")} className={cn(segTrack, "max-w-full overflow-x-auto")}>
+    <nav aria-label={t("messages.view.title")} className={cn(segTrack, "max-w-full self-start")}>
       {TABS.filter((tab) => home || !tab.home).map((tab) => {
         const on = pathname === tab.href;
         const count = tab.href === "/account/messages" ? unread : 0;
         return (
-          <Link key={tab.href} href={tab.href} aria-current={on ? "page" : undefined} className={cn(segItem(on), "[&>svg]:size-4")}>
+          <Link
+            key={tab.href}
+            href={tab.href}
+            aria-current={on ? "page" : undefined}
+            aria-label={on ? undefined : t(tab.label)}
+            title={on ? undefined : t(tab.label)}
+            className={cn(segItem(on), "[&>svg]:size-[18px]", !on && "w-10 px-0")}
+          >
             <tab.icon aria-hidden />
-            {t(tab.label)}
+            {/* The chosen tab says its name; the others are their icon (the name is their label). */}
+            {on ? t(tab.label) : null}
             {count > 0 ? (
-              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold text-on-accent">
+              <span
+                className={cn(
+                  "grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold text-on-accent",
+                  !on && "absolute -top-1.5 -right-1.5",
+                )}
+              >
                 {count > 99 ? "99+" : count}
               </span>
             ) : null}

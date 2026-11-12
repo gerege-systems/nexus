@@ -15,10 +15,13 @@
 // person has and switches to the one chosen (shell/tenant-choices).
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Gauge, LayoutGrid, MessageCircle, Settings } from "lucide-react";
 
+import { cn } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
+import { segItem, segTrack } from "@/shared/messages-shell";
 import { PhoneFrame, type PhoneMenuGroup } from "@/shell/phone-frame";
 import { useTenants } from "@/shell/tenant-choices";
 import type { Tile } from "@/shell/shell-parts";
@@ -134,6 +137,26 @@ export function WorkspacePhone({
       onPick: () => void switchTo(option.id),
     };
   });
+  // On a settings page, the settings' own screens as a tray of tiles over it (as the Easy board's
+  // settings, features/board/side-menu): the one open says its name, the rest are their icon.
+  const settingsGroup = platformGroups[platformGroups.length - 1];
+  const settingsTray = settingsGroup?.items.some((item) => item.on) ? (
+    <nav aria-label={settingsGroup.heading} className={cn(segTrack, "max-w-full shrink-0 self-start overflow-x-auto")}>
+      {settingsGroup.items.map((item) => (
+        <Link
+          key={item.href}
+          href={item.href}
+          aria-current={item.on ? "page" : undefined}
+          aria-label={item.on ? undefined : item.label}
+          title={item.on ? undefined : item.label}
+          className={cn(segItem(item.on), "[&>svg]:size-[18px]", !item.on && "w-10 px-0")}
+        >
+          {item.icon}
+          {item.on ? item.label : null}
+        </Link>
+      ))}
+    </nav>
+  ) : null;
   const here = { key: "here", initials: initialsOf(tenant.name), name: tenant.name, role, on: true, onPick: () => {} };
 
   return (
@@ -156,6 +179,7 @@ export function WorkspacePhone({
       onLogout={onLogout}
       banners={banners}
     >
+      {settingsTray}
       {children}
     </PhoneFrame>
   );
