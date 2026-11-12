@@ -67,6 +67,8 @@ GET /api/v1/messages/conversations/{id}/messages | internal/workspace/auth.(*Han
 GET /api/v1/messages/unread | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleUnread-fm
 GET /api/v1/oauth2/client-info |  | internal/workspace/ssoprovider.(*SSOProvider).HandleClientInfo-fm
 GET /api/v1/oauth2/consent | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/ssoprovider.(*SSOProvider).HandleConsentPrompt-fm
+GET /api/v1/offerings/ | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/offerings.(*Store).handleOffered-fm
+GET /api/v1/offerings/mine | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/offerings.(*Store).handleMine-fm
 GET /api/v1/organisation/admins/ | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/access.(*Handlers).requireRoot-fm | internal/workspace/access.(*Handlers).HandleListAdmins-fm
 GET /api/v1/organisation/admins/invitations/{session} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/access.(*Handlers).requireRoot-fm | internal/workspace/access.(*Handlers).HandleAdminInvitation-fm
 GET /api/v1/partners/ | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleList-fm
@@ -153,6 +155,8 @@ POST /api/v1/messages/conversations/{id}/messages | internal/workspace/auth.(*Ha
 POST /api/v1/messages/conversations/{id}/read | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleRead-fm
 POST /api/v1/miniapps/{slug}/launch | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleLaunchMiniApp-fm
 POST /api/v1/oauth2/consent | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/ssoprovider.(*SSOProvider).HandleConsentDecision-fm
+POST /api/v1/offerings/requests | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/offerings.(*Store).handleRequest-fm
+POST /api/v1/offerings/requests/{id}/decide | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/offerings.(*Store).handleDecide-fm
 POST /api/v1/organisation/admins/ | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/access.(*Handlers).requireRoot-fm | internal/workspace/access.(*Handlers).HandleMakeAdmin-fm
 POST /api/v1/partners/ | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleRequest-fm
 POST /api/v1/partners/{id}/accept | internal/workspace/auth.(*Handlers).Middleware-fm | (*Store).handleRespond
@@ -201,6 +205,7 @@ PUT /api/v1/apps/{slug}/* | internal/workspace/auth.(*Handlers).Middleware-fm | 
 PUT /api/v1/core/me/preferences | internal/workspace/auth.(*Handlers).Middleware-fm | movedTo
 PUT /api/v1/core/organisation | internal/workspace/auth.(*Handlers).Middleware-fm | movedTo
 PUT /api/v1/integrations/{id} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdminOrOwnHome-fm | internal/workspace/integration.(*Handler).HandleUpdate-fm
+PUT /api/v1/offerings/mine | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/offerings.(*Store).handleSet-fm
 PUT /api/v1/partners/policy | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleSetPolicy-fm
 PUT /api/v1/partners/{id}/label | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleLabel-fm
 PUT /api/v1/partners/{id}/share | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleShare-fm

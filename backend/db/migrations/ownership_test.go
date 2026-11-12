@@ -187,6 +187,7 @@ var platformTables = map[string]table{
 	"conversation_participants": {"operator", "messenger"},
 	"messages":                  {"operator", "messenger"},
 	"partnerships":              {"operator", "partners: a link between two tenants, so neither one's"},
+	"service_audience":          {"operator", "who an organisation's services are for; read across tenants by offered_services"},
 	// A developer's application to be an eID CA relying party: theirs to file
 	// and read, the console's to decide. Migration 00168.
 	"rp_applications": {"operator", "a person's own RP applications"},

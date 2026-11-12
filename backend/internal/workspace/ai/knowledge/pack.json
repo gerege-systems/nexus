@@ -1150,6 +1150,11 @@
   "source": "docs/REQUESTS.md"
  },
  {
+  "title": "Хүсэлт: иргэн ба байгууллагын хоорондох нэг загвар › Үйлчилгээний хүртээл: Ажилтан, Түнш, Нийтийн",
+  "content": "Байгууллага өөрийн үйлчилгээ бүрийг хэнд нээхээ «Байгууллагын тохиргоо» › «Үйлчилгээний хүртээл»\n(`/settings/services`, админ) дээр сонгоно (migration 00204, `registry.service_audience`):\n\n| Хүртээл | Хэн харж, ашиглах | Хаана |\n| --- | --- | --- |\n| **Ажилтан** (анхдагч) | Зөвхөн өөрийн ажилтан | Өөрийн «Үйлчилгээ» — өнөөгийнх шиг |\n| **Түнш** | Идэвхтэй [түншүүд](PARTNERS.md) | Тэдний «Үйлчилгээ» › «Бусад байгууллагын үйлчилгээ» |\n| **Нийтийн** | Платформын бүх хүн, байгууллага | Мөн тэнд |\n\n- Гадныхан үйлчилгээг **«Хүсэлт илгээх»**-ээр ашиглана (`POST /offerings/requests`). Хүсэлт нь\n  `person_items`-д `code = 'service_request'`, `decide` холбоостой бичигдэнэ: үйлчлэгчийн «Ирсэн хүсэлт»-д\n  «Батлах / Татгалзах», хүсэгчийн «Илгээсэн»-д гарна; шийдвэрийг хүсэгчид мэдэгдэнэ.\n- Хүртээлийг өгөгдлийн сан шалгана: жагсаалт (`registry.offered_services`) ба хүсэлт\n  (`registry.request_service`) хоёулаа `registry.may_use_service`-ээр. Хүсэлтийг шийдэгч нь админ эсвэл\n  `join_requests.manage` (`registry.decides_requests`).\n- Үйлчилгээний нэр, тайлбарыг тохируулах үед хадгална: гадныхан аппын манифестийг уншихгүй.\n- Аппын манифест дахь анхдагч хүртээл (`pkg/nexus`) одоогоор байхгүй: байгууллага тохиргоогоор сонгоно.",
+  "source": "docs/REQUESTS.md"
+ },
+ {
   "title": "Хүсэлт: иргэн ба байгууллагын хоорондох нэг загвар › Хүсэлт хаана шийдэгдэх вэ",
   "content": "Хүсэлт бүр шийдэгдэх газраа өөрөө агуулна (`PersonItem`, migration 00178):\n\n- **`Screen`** нь аппын тухайн нэг хүсэлтийн дэлгэц. Хоёр тал үүнийг «Хүсэлт» жагсаалтаас дарж нээнэ. Энд\n  уншиж, шийднэ.\n- **`Decide`** нь энгийн шийдвэрийн API (`POST {\"status\", \"answer\"}`). Хэрэв байвал байгууллага\n  хүсэлтийг «Ирсэн» жагсаалтаасаа шууд «Зөвшөөрөх / Татгалзах»-аар дуусгана. Олон алхамтай эсвэл\n  хариу бичих шаардлагатай хүсэлт `Decide`-гүй бөгөөд зөвхөн дэлгэц дээрээ шийдэгдэнэ.",
   "source": "docs/REQUESTS.md"
@@ -2847,6 +2852,11 @@
  {
   "title": "API маршрут › /api/v1/oauth2",
   "content": "GET /api/v1/oauth2/client-info\nGET /api/v1/oauth2/consent\nPOST /api/v1/oauth2/consent",
+  "source": "backend/internal/server/testdata/routes.txt"
+ },
+ {
+  "title": "API маршрут › /api/v1/offerings",
+  "content": "GET /api/v1/offerings/\nGET /api/v1/offerings/mine\nPOST /api/v1/offerings/requests\nPOST /api/v1/offerings/requests/{id}/decide\nPUT /api/v1/offerings/mine",
   "source": "backend/internal/server/testdata/routes.txt"
  },
  {

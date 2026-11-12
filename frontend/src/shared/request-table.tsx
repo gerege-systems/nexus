@@ -42,6 +42,8 @@ export function requestState(status: string, t: (key: TranslationKey) => string)
 // The platform's own request codes, by name; an app's code is shown as it is.
 const CODE_TITLES: Record<string, TranslationKey> = {
   join_request: "web.inbox.join_ask",
+  // Another organisation's service asked for (migration 00204); the row's detail names which.
+  service_request: "offerings.request.title",
 };
 
 /** What a request's code reads as: the platform's own, or the app's word. */

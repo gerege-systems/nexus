@@ -122,6 +122,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: ProfileItemID, ParentID: SettingsGroupID, Label: "Organisation profile", Path: "/settings/general", Icon: "landmark", Order: 10, Labels: orgProfile}),
 			platform(nexus.MenuDefinition{ID: JoinItemID, ParentID: SettingsGroupID, Label: "Join QR and form", Path: "/settings/join", Icon: "qr-code", Order: 12, Labels: joinDoor}),
 			platform(nexus.MenuDefinition{ID: PartnersSettingsItemID, ParentID: SettingsGroupID, Label: "Partnership requests", Path: "/settings/partners", Icon: "handshake", Order: 13, Labels: partnerRequests}),
+			platform(nexus.MenuDefinition{ID: ServicesSettingsItemID, ParentID: SettingsGroupID, Label: "Service access", Path: "/settings/services", Icon: "layout-grid", Order: 14, Labels: serviceAccess}),
 			platform(nexus.MenuDefinition{ID: AccessItemID, ParentID: SettingsGroupID, Label: "Roles and access", Path: "/settings/access", Icon: "users", Order: 15, Labels: membersAccess}),
 			platform(nexus.MenuDefinition{ID: ConnectionsItemID, ParentID: SettingsGroupID, Label: "Connections", Path: "/settings/integrations", Icon: "link", Order: 20, Labels: connections}),
 			platform(nexus.MenuDefinition{ID: APIItemID, ParentID: SettingsGroupID, Label: "API and webhooks", Path: "/settings/api", Icon: "code", Order: 25, Labels: apiWebhook}),
@@ -416,6 +417,9 @@ const (
 	// PartnersSettingsItemID is «Байгууллагын тохиргоо» › «Түншлэлийн хүсэлт»: how partnership
 	// requests are taken (00203), to whoever holds partners.manage.
 	PartnersSettingsItemID = "settings_partners"
+	// ServicesSettingsItemID is «Байгууллагын тохиргоо» › «Үйлчилгээний хүртээл»: who each
+	// service is for (00204), an administrator's as its API is.
+	ServicesSettingsItemID = "settings_services"
 	// PartnersItemID is «Түншлэл»: the workspace's partners, an organisation's to whoever holds PartnersPermission.
 	PartnersItemID     = "platform_partners"
 	PartnersPermission = "partners.read"
@@ -430,6 +434,7 @@ var (
 	messages        = map[string]string{"mn": "Харилцаа"}
 	partnersLabel   = map[string]string{"mn": "Түншлэл"}
 	partnerRequests = map[string]string{"mn": "Түншлэлийн хүсэлт"}
+	serviceAccess   = map[string]string{"mn": "Үйлчилгээний хүртээл"}
 	services        = map[string]string{"mn": "Үйлчилгээ"}
 	profileEID      = map[string]string{"mn": "Профайл"}
 	signInSecurity  = map[string]string{"mn": "Аюулгүй байдал"}
