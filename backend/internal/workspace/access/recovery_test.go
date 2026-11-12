@@ -42,7 +42,14 @@ func recoveryServer(t *testing.T) (*Handlers, *pgxpool.Pool) {
 	authn := auth.New(auth.Deps{
 		DB: pool, Sessions: sessions, Suspended: memo.New[bool](auth.SuspendedTTL),
 	})
-	return New(pool, nil, authn), pool
+	server := New(pool, nil, authn)
+	if server.refusalFloor != redeemRefusalFloor {
+		t.Fatalf("a refused code is held for %s, want %s", server.refusalFloor, redeemRefusalFloor)
+	}
+	// The tests here do not wait the production floor out; the one that is
+	// about the wait sets a short floor of its own.
+	server.refusalFloor = 0
+	return server, pool
 }
 
 // tenantWithMember creates an organisation, somebody in it, and a live session.
@@ -86,10 +93,13 @@ func tenantWithMember(t *testing.T, pool *pgxpool.Pool) (tenantID, userID, token
 
 // The invitation and reset code: the person's e-mail, the mailed code and a
 // password. The right code works once and the account's sessions go with the
-// password change; a wrong one leaves the grant live; an address with no grant
-// reads exactly like a spent code.
+// password change; a wrong one leaves the grant live; and a wrong code, a spent
+// code and an address with no grant are one answer after one wait, so the
+// endpoint does not say which addresses have a grant waiting.
 func TestACredentialCodeWorksOnceAndEndsTheSessions(t *testing.T) {
 	server, pool := recoveryServer(t)
+	const floor = 100 * time.Millisecond
+	server.refusalFloor = floor
 	tenantID, userID, token := tenantWithMember(t, pool)
 	ctx := context.Background()
 
@@ -142,10 +152,17 @@ func TestACredentialCodeWorksOnceAndEndsTheSessions(t *testing.T) {
 		return live
 	}
 
-	// A wrong code is the person's mistake: 400, and the grant is still there
-	// to be redeemed with the right one.
-	if recorder := redeem(email, "000000"); recorder.Code != http.StatusBadRequest {
-		t.Fatalf("a wrong code answered %d: %s", recorder.Code, recorder.Body.String())
+	timed := func(email, code string) (*httptest.ResponseRecorder, time.Duration) {
+		started := time.Now()
+		recorder := redeem(email, code)
+		return recorder, time.Since(started)
+	}
+
+	// A wrong code is the person's mistake: refused, and the grant is still
+	// there to be redeemed with the right one.
+	wrong, wrongTook := timed(email, "000000")
+	if wrong.Code != http.StatusGone {
+		t.Fatalf("a wrong code answered %d: %s", wrong.Code, wrong.Body.String())
 	}
 	if !grantLive() {
 		t.Fatal("a wrong code spent the grant")
@@ -181,14 +198,93 @@ func TestACredentialCodeWorksOnceAndEndsTheSessions(t *testing.T) {
 	if recorder := redeem(email, "123456"); recorder.Code != http.StatusGone {
 		t.Fatalf("reusing the code answered %d, want 410", recorder.Code)
 	}
-	// An address with no grant reads exactly like a spent code.
-	spent := redeem(email, "123456").Body.String()
-	unknown := redeem("nobody-"+email, "123456")
-	if unknown.Code != http.StatusGone || unknown.Body.String() != spent {
-		t.Fatalf("an unknown address answered %d %q, want 410 %q", unknown.Code, unknown.Body.String(), spent)
+	// A spent code and an address with no grant read exactly like the wrong
+	// code did while the grant was live: status, body and content type.
+	spent := redeem(email, "123456")
+	unknown, unknownTook := timed("nobody-"+email, "123456")
+	for name, got := range map[string]*httptest.ResponseRecorder{"a spent code": spent, "an unknown address": unknown} {
+		if got.Code != wrong.Code || got.Body.String() != wrong.Body.String() ||
+			got.Header().Get("Content-Type") != wrong.Header().Get("Content-Type") {
+			t.Fatalf("%s answered %d %q, want what a wrong code answers: %d %q",
+				name, got.Code, got.Body.String(), wrong.Code, wrong.Body.String())
+		}
+	}
+	// And after the same wait: the address with no grant is not the quick one.
+	if wrongTook < floor || unknownTook < floor {
+		t.Fatalf("a wrong code took %s and an unknown address %s, want both held for at least %s",
+			wrongTook, unknownTook, floor)
 	}
 	if len(checked) != 2 {
 		t.Fatalf("the checker was asked %d times, want no check without a live grant", len(checked))
+	}
+}
+
+// The one rule beyond length: the password is not the address it is being set
+// for, nor the name in front of its @. Judged before anything is looked up, so
+// the answer is the same for an address with no account.
+func TestAChosenPasswordIsNotTheAccountsOwnAddress(t *testing.T) {
+	for _, tc := range []struct {
+		password, email string
+		named           bool
+	}{
+		{"bat-erdene@example.mn", "bat-erdene@example.mn", true},
+		{"BAT-ERDENE@EXAMPLE.MN", "bat-erdene@example.mn", true},
+		{" bat-erdene@example.mn ", "Bat-Erdene@example.mn", true},
+		{"bat-erdene", "bat-erdene@example.mn", true},
+		{"bat-erdene@example.mn!", "bat-erdene@example.mn", false},
+		{"a good long password", "bat-erdene@example.mn", false},
+	} {
+		if got := passwordNamesTheAccount(tc.password, tc.email); got != tc.named {
+			t.Errorf("passwordNamesTheAccount(%q, %q) = %v, want %v", tc.password, tc.email, got, tc.named)
+		}
+	}
+
+	// Through the handler, with nothing behind it: the refusal comes before the
+	// database and the code checker are reached.
+	server := &Handlers{}
+	redeem := func(password string) *httptest.ResponseRecorder {
+		body, _ := json.Marshal(map[string]string{"email": "bat-erdene@example.mn", "code": "123456", "password": password})
+		recorder := httptest.NewRecorder()
+		server.HandleCredentialRedeemCode(recorder, httptest.NewRequest(http.MethodPost,
+			"/api/v1/auth/credential/redeem-code", strings.NewReader(string(body))))
+		return recorder
+	}
+	for _, password := range []string{"bat-erdene@example.mn", "BAT-ERDENE"} {
+		if recorder := redeem(password); recorder.Code != http.StatusBadRequest {
+			t.Errorf("the password %q answered %d, want 400: %s", password, recorder.Code, recorder.Body.String())
+		}
+	}
+	// An ordinary password passes the rule and stops at the next gate, which
+	// in this bare server is the missing code checker.
+	if recorder := redeem("a good long password"); recorder.Code != http.StatusServiceUnavailable {
+		t.Errorf("an ordinary password answered %d, want 503 from the missing checker", recorder.Code)
+	}
+}
+
+// waitOut holds a refusal to its floor, lets one already past it through, and
+// gives up when the request does.
+func TestWaitOutHoldsToTheFloorAndNoLonger(t *testing.T) {
+	const floor = 80 * time.Millisecond
+	started := time.Now()
+	waitOut(context.Background(), started, floor)
+	if took := time.Since(started); took < floor {
+		t.Errorf("waited %s, want at least %s", took, floor)
+	}
+
+	// Already past the floor: no further wait.
+	begun := time.Now()
+	waitOut(context.Background(), begun.Add(-time.Hour), floor)
+	if took := time.Since(begun); took >= floor {
+		t.Errorf("a refusal already past its floor waited %s more", took)
+	}
+
+	// A request that has ended is not held.
+	gone, cancel := context.WithCancel(context.Background())
+	cancel()
+	begun = time.Now()
+	waitOut(gone, begun, time.Hour)
+	if took := time.Since(begun); took >= time.Second {
+		t.Errorf("an ended request was held for %s", took)
 	}
 }
 

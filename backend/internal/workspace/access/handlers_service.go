@@ -15,6 +15,7 @@ package access
 
 import (
 	"context"
+	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/cache"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
@@ -35,6 +36,9 @@ type Handlers struct {
 	// checkCode confirms a mailed code (emailverify.Service.Check); nil until
 	// the composition root hands it over (UseCodeChecker).
 	checkCode func(ctx context.Context, verificationID, code string) error
+	// refusalFloor is the least time a refused code redemption takes
+	// (redeemRefusalFloor); a field so a test does not have to wait it out.
+	refusalFloor time.Duration
 	// invites is the e-ID rail the root invites administrators with
 	// (root_admins.go); nil until UseAdminInvites.
 	invites *AdminInviteRail
@@ -47,7 +51,7 @@ func (h *Handlers) UseCodeChecker(check func(ctx context.Context, verificationID
 
 // New builds them. It performs no I/O.
 func New(db *pgxpool.Pool, bus *cache.Bus, authn *auth.Handlers) *Handlers {
-	return &Handlers{db: db, bus: bus, authn: authn}
+	return &Handlers{db: db, bus: bus, authn: authn, refusalFloor: redeemRefusalFloor}
 }
 
 // forgetGrants drops one organisation's cached permissions everywhere.
