@@ -165,7 +165,7 @@ session-ийг `POST /api/v1/auth/logout` (Bearer)-оор дуусгана. Га
 | | Юу | Төлөв |
 |---|---|---|
 | SEC-1 | SPKI pinning (`SPKIHash`, `PinnedSessionDelegate`): гинжний дурын cert таарвал болно; LE E7/E8 + ISRG X1/X2 | DEBUG-д bypass, Release-д `security.tlsPinning` асаасан үед л. Зөвхөн `URLSession`; `WKWebView` системийн trust-аар |
-| SEC-2 | `SecurityGuard`: `PT_DENY_ATTACH`, `P_TRACED`, DYLD injection, өөрийн гарын үсэг (team `CQTHTD6YJQ`) | Release-д л; илэрвэл session устгаад гарна. Бинарь гарын үсэггүй тул гарын үсгийн шалгалт өнөөдөр утгагүй |
+| SEC-2 | `SecurityGuard`: `PT_DENY_ATTACH`, `P_TRACED`, DYLD injection, өөрийн гарын үсэг (team `CQTHTD6YJQ`) | Release-д л; илэрвэл аль шалгалт унасныг логт (`os.Logger`, category `SecurityGuard`) бичээд гарна — session, Keychain-д хүрэхгүй, хэрэглэгчид мессеж гарахгүй. Injection шалгалт image-ийн файлын нэрийг л тулгана (замыг биш). Бинарь гарын үсэггүй тул гарын үсгийн шалгалт өнөөдөр утгагүй |
 | SEC-3 | root, SIP (best-effort), XOR-оор далдалсан pin/мөр (`Obfuscated.swift`); `enforce()` launch (`GeregeApp.init`) ба `ShellView.onAppear`-д | Release-д л |
 | Runtime | Hardened Runtime асаалттай (library validation-тай) | `NexusDesktop.entitlements` |
 | Entitlement | Зөвхөн `network.client`; App Sandbox байхгүй | |
