@@ -579,8 +579,13 @@ compose-ийн анхдагч утга `postgres` руу буцна.
 
 - RLS идэвхжүүлсэн шинэ хүснэгт бүр `platform_path` бодлогоо нэмнэ:
   `CREATE POLICY platform_path ON <schema>.<table> TO gerege_nexus_api USING (true) WITH CHECK (true);`
-  Мартвал `db/migrations/api_role_test.go` CI дээр унана. Grant-ыг
-  `ALTER DEFAULT PRIVILEGES` шийднэ (migration `postgres`-ээр ажиллах үед).
+  Мартвал `db/migrations/api_role_test.go` CI дээр унана. `gerege_nexus_api`-ийн
+  grant-ыг `ALTER DEFAULT PRIVILEGES` шийднэ (migration `postgres`-ээр ажиллах үед).
+  `gerege_nexus_tenant`-д 00209-өөс хойш юу ч автоматаар олгогдохгүй (`workspace`,
+  `public` хоёуланд): migration (app-ийнх ч) хүснэгтээ үүсгэхдээ tenant role-д кодын
+  хэрэглэдэг эрхийг яг нэрлэж `GRANT` бичнэ, бичих эрх бүрд тэр командыг зөвшөөрөх
+  бодлого байна (платформын хүснэгтэд `db/migrations/tenant_role_privileges_test.go`
+  шалгана).
   App-ийн `tenant_id`-тай хүснэгтэд энэ бодлого дутуу бол консолын
   байгууллагын экспорт (`GET /api/platform/v1/tenants/{id}/export`) тэр
   хүснэгтийг нэрлэж унана — хоосон мэт алгасахгүй.
@@ -867,10 +872,12 @@ INVALID индекс үлдэж, `IF NOT EXISTS` түүнийг алгасна. 
 `DROP INDEX CONCURRENTLY <нэр>;` хийгээд migrate-ийг дахин ажиллуул. 00120 нь
 `pg_trgm` extension үүсгэнэ (migrate `postgres`-ээр ажилладаг тул болно).
 
-`gerege_nexus_api` нь goose-ийн хувилбарын хүснэгтэд (`goose_db_version`,
-`goose_db_version_<slug>`) бичих эрхгүй. 00115-ийн `ALTER DEFAULT PRIVILEGES`
-дараа үүссэн хүснэгтэд эрхийг дахин олгодог тул `cmd/migrate` ажил бүрийн
-төгсгөлд эзэмшигчээр REVOKE-г давтана; `api_role_test.go` эрх үлдсэн бол унана.
+API-ийн ажилладаг ямар ч роль (`gerege_nexus_api`, `gerege_nexus_tenant`,
+`gerege_nexus_operator`, `gerege_nexus_public`, `gerege_nexus_dwh_reader`) goose-ийн
+хувилбарын хүснэгтэд (`goose_db_version`, `goose_db_version_<slug>`) бичих эрхгүй.
+00115-ийн `ALTER DEFAULT PRIVILEGES` дараа үүссэн хүснэгтэд API-ийн роль руу эрхийг дахин
+олгодог тул `cmd/migrate` ажил бүрийн төгсгөлд эзэмшигчээр бүх runtime ролиос REVOKE-г
+давтана; `api_role_test.go` эрх үлдсэн бол унана.
 
 ## OIDC гарын үсгийн түлхүүр
 
