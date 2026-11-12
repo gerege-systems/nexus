@@ -249,17 +249,9 @@ func (s *Store) runSchedule(ctx context.Context, userID string, k Schedule, due 
 // API processes may run it: a due row is taken with SKIP LOCKED, so each is
 // started once.
 func (s *Store) StartSchedules(ctx context.Context) {
-	async.Go("work-schedules", func() {
-		ticker := time.NewTicker(time.Minute)
-		defer ticker.Stop()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-				s.runDueSchedules(ctx)
-			}
-		}
+	async.Every(ctx, "work-schedules", time.Minute, func(ctx context.Context) error {
+		s.runDueSchedules(ctx)
+		return nil
 	})
 }
 

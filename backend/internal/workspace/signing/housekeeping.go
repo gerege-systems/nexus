@@ -30,33 +30,25 @@ const sweepInterval = 5 * time.Minute
 // It returns when ctx is cancelled, so shutdown does not have to wait a full
 // interval.
 func (m *Rails) StartHousekeeping(ctx context.Context) {
-	async.Go("esign-housekeeping", func() {
-		ticker := time.NewTicker(sweepInterval)
-		defer ticker.Stop()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-				// Bounded so a slow database cannot pile sweeps on top of one
-				// another once the interval comes round again.
-				sweepCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
-				closed, unstamped, err := m.store.expireStaleSessions(sweepCtx)
-				cancel()
-				if err != nil {
-					slog.Warn("esign: could not expire abandoned signing sessions", "error", err)
-					continue
-				}
-				if closed > 0 {
-					slog.Info("esign: closed abandoned signing sessions", "count", closed)
-				}
-				if unstamped > 0 {
-					slog.Error("esign: signed ceremonies closed because e-ID never stamped them within the stamp window",
-						"count", unstamped)
-				}
-				m.retryDueStamps(ctx)
-			}
+	async.Every(ctx, "esign-housekeeping", sweepInterval, func(ctx context.Context) error {
+		// Bounded so a slow database cannot pile sweeps on top of one
+		// another once the interval comes round again.
+		sweepCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
+		closed, unstamped, err := m.store.expireStaleSessions(sweepCtx)
+		cancel()
+		if err != nil {
+			slog.Warn("esign: could not expire abandoned signing sessions", "error", err)
+			return err
 		}
+		if closed > 0 {
+			slog.Info("esign: closed abandoned signing sessions", "count", closed)
+		}
+		if unstamped > 0 {
+			slog.Error("esign: signed ceremonies closed because e-ID never stamped them within the stamp window",
+				"count", unstamped)
+		}
+		m.retryDueStamps(ctx)
+		return nil
 	})
 }
 

@@ -32,7 +32,7 @@ const reloadTimeout = 10 * time.Second
 // Reloader re-reads one store.
 type Reloader struct {
 	name       string // log prefix: "settings", "flags", "credentials"
-	job        string // the refresh goroutine's name, for async.Go
+	job        string // the refresh job's name, for async.Every
 	load       func(context.Context) error
 	invalidate func()
 }
@@ -57,19 +57,11 @@ func (r *Reloader) Reload(ctx context.Context) {
 
 // StartRefresh keeps memory within Interval of the table.
 func (r *Reloader) StartRefresh(ctx context.Context) {
-	async.Go(r.job, func() {
-		ticker := time.NewTicker(Interval)
-		defer ticker.Stop()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-			}
-			refreshCtx, cancel := context.WithTimeout(ctx, reloadTimeout)
-			r.Reload(refreshCtx)
-			cancel()
-		}
+	async.Every(ctx, r.job, Interval, func(ctx context.Context) error {
+		refreshCtx, cancel := context.WithTimeout(ctx, reloadTimeout)
+		defer cancel()
+		r.Reload(refreshCtx)
+		return nil
 	})
 }
 

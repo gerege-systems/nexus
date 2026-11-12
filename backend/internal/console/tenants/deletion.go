@@ -97,18 +97,10 @@ func (s *Service) CancelDeletion(ctx context.Context, sess operator.Session, ten
 // organisation. What removes it is time
 // having passed, checked by the process itself.
 func (s *Service) StartDeletionSweep(ctx context.Context) {
-	async.Go("control-plane-deletion-sweep", func() {
-		ticker := time.NewTicker(deletionSweepInterval)
-		defer ticker.Stop()
-		for {
-			s.SweepDeletions(ctx)
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-			}
-		}
-	})
+	async.Every(ctx, "control-plane-deletion-sweep", deletionSweepInterval, func(ctx context.Context) error {
+		s.SweepDeletions(ctx)
+		return nil
+	}, async.RunFirst())
 }
 
 // deletionSweepInterval is hourly. Nothing needs an organisation gone to the

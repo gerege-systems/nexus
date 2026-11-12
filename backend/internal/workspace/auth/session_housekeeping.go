@@ -29,18 +29,10 @@ func (s *SessionStore) DeleteExpired(ctx context.Context) (int64, error) {
 // ever removed one, so the cost of resolving a token climbed with the lifetime
 // of the deployment rather than with the number of people using it.
 func (s *SessionStore) StartHousekeeping(ctx context.Context) {
-	async.Go("session-housekeeping", func() {
-		ticker := time.NewTicker(sessionSweepInterval)
-		defer ticker.Stop()
-		for {
-			s.sweep(ctx)
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-			}
-		}
-	})
+	async.Every(ctx, "session-housekeeping", sessionSweepInterval, func(ctx context.Context) error {
+		s.sweep(ctx)
+		return nil
+	}, async.RunFirst())
 }
 
 // sessionSweepInterval is deliberately long. Nothing depends on a dead row

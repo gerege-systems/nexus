@@ -30,20 +30,10 @@ const (
 // It returns immediately, and it sweeps once on the way in: a deployment that
 // restarts more often than the interval would otherwise never sweep at all.
 func (m *Manager) StartHousekeeping(ctx context.Context) {
-	async.Go("integration-housekeeping", func() {
+	async.Every(ctx, "integration-housekeeping", housekeepingInterval, func(ctx context.Context) error {
 		m.sweepOnce(ctx)
-
-		ticker := time.NewTicker(housekeepingInterval)
-		defer ticker.Stop()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-				m.sweepOnce(ctx)
-			}
-		}
-	})
+		return nil
+	}, async.RunFirst())
 }
 
 // sweepOnce is bounded so a slow database cannot pile one sweep on top of the

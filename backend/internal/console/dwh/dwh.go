@@ -118,18 +118,11 @@ const loadEvery = time.Hour
 
 // Start loads at startup and every loadEvery after.
 func (s *Service) Start(ctx context.Context) {
-	async.Go("dwh-load", func() {
-		for {
-			run, cancel := context.WithTimeout(ctx, 10*time.Minute)
-			_ = s.Load(run)
-			cancel()
-			select {
-			case <-ctx.Done():
-				return
-			case <-time.After(loadEvery):
-			}
-		}
-	})
+	async.Every(ctx, "dwh-load", loadEvery, func(ctx context.Context) error {
+		run, cancel := context.WithTimeout(ctx, 10*time.Minute)
+		defer cancel()
+		return s.Load(run)
+	}, async.RunFirst())
 }
 
 // Load is one mart's last load.
