@@ -56,7 +56,11 @@ func (p *Provider) withLocal(apps []manifest.CatalogApp) []manifest.CatalogApp {
 	for _, app := range apps {
 		seen[app.ID] = true
 	}
-	out := append([]manifest.CatalogApp(nil), apps...)
+	// Never nil, even with nothing to join: remember stores this, and ListApps
+	// reads a nil catalogue as one that has not been loaded. A deployment that
+	// carries no apps has a loaded, empty catalogue.
+	out := make([]manifest.CatalogApp, 0, len(apps)+len(local))
+	out = append(out, apps...)
 	for _, app := range local {
 		if !seen[app.ID] {
 			seen[app.ID] = true
