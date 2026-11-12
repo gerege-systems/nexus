@@ -59,14 +59,14 @@ iOS target (`native-apps/mobile/ios/project.yml`) эдгээрийг хуула�
 | Дэлгэц | Файл | Юу харуулдаг |
 |---|---|---|
 | Нэвтрэх | `Features/Login/LoginView.swift` | Зүүн цагаан тал (мэндчилгээ, 3 алхам, «e-ID-аар нэвтрэх» → e-ID widget), баруун бараан брэнд самбар |
-| Самбар | `Features/Main/DashboardPage.swift` | Зөвхөн Keychain snapshot (нэр, РД, иргэний дугаар, түвшин) — сүлжээгүй |
-| Платформ | `Features/Platform/PlatformView.swift` | `WKWebView` ажлын муж, `AppConfig.baseURL` дээр |
+| Ажлын муж | `Features/Platform/PlatformView.swift` | `WKWebView` ажлын муж, `AppConfig.baseURL` дээр |
 | Таб мөр | `Features/Main/ShellView.swift` (`ShellTopBar`) | Хулгана цонхны дээд ирмэгт хүрэхэд буух тунгалаг мөр (ард нь дэлгэц харагдана): «Work» ба «Тохиргоо»; хоёр таб дээр ижил буугаад нуугдана |
 | Тохиргоо (⌘,) | `Features/Settings/SettingsScreen.swift` | Цонх доторх том дэлгэц, зүүн цэстэй: Бүртгэл (+ гарах), Аюулгүй байдал («Нээхэд Touch ID асуух»), Эхлүүлэлт, Хэл, Тухай. Webview ард нь амьд |
 | Menu bar | `Features/MenuBar/MenuBarContent.swift` | Цонх нээх, гарах, login item, menu-bar горим, гарах |
 
-`ShellView`: зүүн цэс (220pt) — «Самбар» ба «Платформ», толгой (52pt), ёроолд
-`AppStatusFooter` (хувилбар, шинэчлэлт, аль сервертэй ярьж байгаа). Webview нь самбар
+`ShellView`: ажлын муж цонхыг дүүргэнэ — native хажуу цэс, толгой, төлөвийн мөр байхгүй
+(native самбар 2026-10-15-нд хасагдсан; цэс, ажлууд бүгд вэбийнх). Дээд ирмэгийн 38pt
+зурвас нь цонхыг чирэх бариул. Webview нь Тохиргоо
 нээлттэй үед ч модноос хасагдахгүй — хүний байсан хуудас, маягт хэвээр
 ([SHELL_CONTRACT §1a](../SHELL_CONTRACT.md)). WebKit-ийн контент процесс үхвэл дараалан
 3 удаа хүртэл дахин ачаална; амжилттай ачаалалт тоолуурыг тэглэнэ.
@@ -99,8 +99,7 @@ sandbox-д хэвлэх entitlement алга — өмнө нь гүүр юу ч 
 
 Цөмийн `/api/v1/auth/eid/*` (`Core/Network/Endpoints.swift`). Вэбийн `EIDLogin`-тэй НЭГ
 route, нэг RP. Хуучин `/api/start`, `/api/login-notify` нь e-ID Mongolia-гийн өөрийн вэб
-аппын route байсан тул иргэн утсан дээрээ өөр RP-ийн нэр уншдаг байв —
-`README.md` дахь хүснэгт тэр үеийнх.
+аппын route байсан тул иргэн утсан дээрээ өөр RP-ийн нэр уншдаг байв.
 
 | Алхам | Дуудлага | Тайлбар |
 |---|---|---|
@@ -115,7 +114,7 @@ route, нэг RP. Хуучин `/api/start`, `/api/login-notify` нь e-ID Mongo
 - Poll хүсэлт бүр 60с timeout, нийт 300с; сүлжээ түр тасарвал уналгүй дахин оролдоно
   (`APIClient.waitForPlatformAuth`). Дэлгэцийн тоолуур 300с.
 - COMPLETE ба `verified_status != false` үед нэр нь `identity`-гээс **монголоор**
-  («Эцгийн нэр Нэр»), түвшин тогтмол `ADVANCED`, `documentNumber` = `certificate_serial`.
+  («Эцгийн нэр Нэр»).
 - `gerege-nexus://auth` холбоосыг `AppDelegate.application(_:open:)` барина (SwiftUI
   `onOpenURL` биш — хоёр дахь цонх нээдэг). Холбоос зөвхөн «одоо шалга» дохио; үр дүн
   poll-оос ирнэ.
@@ -131,7 +130,8 @@ route, нэг RP. Хуучин `/api/start`, `/api/login-notify` нь e-ID Mongo
 `Core/Keychain/KeychainManager.swift`: service `mn.gerege.nexus.desktop`,
 `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` (Keychain sync-ээр өөр машин руу явахгүй).
 Нэвтрэлтийн үр дүн `StoredIdentity` JSON болж `.identity` түлхүүрт хадгалагдана:
-`documentNumber`, `fullName`, `civilID`, `nationalID`, `certificateLevel`, `loginAt`.
+`fullName`, `civilID`, `nationalID` — өөр талбар байхгүй (`App/AppState.swift`). Session
+энд биш: `session_token` cookie webview-ийн санд (дээрх «Ажлын мужид session дамжуулах»).
 
 Апп нээгдэхэд `restoreSessionFromKeychain()` snapshot-ийг уншиж, `auth.biometricGateEnabled`
 (анхдагч `true`) асаалттай бол Touch ID, эсвэл Mac-ийн нууц үг асууна
@@ -164,11 +164,11 @@ session-ийг `POST /api/v1/auth/logout` (Bearer)-оор дуусгана. Га
 
 | | Юу | Төлөв |
 |---|---|---|
-| SEC-1 | SPKI pinning (`SPKIHash`, `PinnedSessionDelegate`): гинжний дурын cert таарвал болно; LE E7/E8 + ISRG X1/X2 | DEBUG-д bypass, Release-д `security.tlsPinning` асаасан үед л. Зөвхөн `URLSession`; `WKWebView` системийн trust-аар |
+| SEC-1 | SPKI pinning (`SPKIHash`, `PinnedSessionDelegate`): гинжний дурын cert таарвал болно; ISRG Root X1, X2, YE (үндэс л) | DEBUG-д bypass; Release-д анхдагчаар **асаалттай** (`security.tlsPinning = false` унтраана). Зөвхөн `URLSession`; `WKWebView` системийн trust-аар |
 | SEC-2 | `SecurityGuard`: `PT_DENY_ATTACH`, `P_TRACED`, DYLD injection, өөрийн гарын үсэг (team `CQTHTD6YJQ`) | Release-д л; илэрвэл аль шалгалт унасныг логт (`os.Logger`, category `SecurityGuard`) бичээд гарна — session, Keychain-д хүрэхгүй, хэрэглэгчид мессеж гарахгүй. Injection шалгалт image-ийн файлын нэрийг л тулгана (замыг биш). Бинарь гарын үсэггүй тул гарын үсгийн шалгалт өнөөдөр утгагүй |
 | SEC-3 | root, SIP (best-effort), XOR-оор далдалсан pin/мөр (`Obfuscated.swift`); `enforce()` launch (`GeregeApp.init`) ба `ShellView.onAppear`-д | Release-д л |
 | Runtime | Hardened Runtime асаалттай (library validation-тай) | `NexusDesktop.entitlements` |
-| Entitlement | Зөвхөн `network.client`; App Sandbox байхгүй | |
+| Entitlement | App Sandbox **асаалттай**: `app-sandbox`, `network.client`, `files.user-selected.read-write`, `files.downloads.read-write` | `NexusDesktop.entitlements`; гарын үсэггүй build-д (`CODE_SIGNING_ALLOWED=NO`) үйлчлэхгүй |
 
 Release build: `-Owholemodule`, symbol strip, `-disable-reflection-names` (`project.yml`).
 

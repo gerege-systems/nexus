@@ -1,8 +1,14 @@
 # Gerege Nexus — native клиентүүд
 
-Гурван клиент, нэг бүтээгдэхүүн: **macOS** (`desktop/macos`), **iOS/iPadOS**
-(`mobile/ios`), **Android** (`mobile/android`). Гурвуулаа Gerege Nexus
-байрлуулалтын иргэн рүү харсан клиент — вэб бүрхүүл БИШ, native апп.
+Дөрвөн клиент, нэг бүтээгдэхүүн: **macOS** (`desktop/macos`), **Windows**
+(`desktop/windows`), **iOS/iPadOS** (`mobile/ios`), **Android** (`mobile/android`).
+Дөрвүүлээ **нимгэн бүрхүүл**: нэвтрэлт ба Тохиргоо нь native, нэвтэрсний дараах бүх
+дэлгэц нь webview дотор ачаалагдах вэбийн Work (`/work`). Бүрхүүл ба вэбийн хоорондох
+гэрээ: [SHELL_CONTRACT.md](../docs/SHELL_CONTRACT.md); клиент бүрийн баримт:
+[macOS](../docs/native/MACOS.md), [Windows](../docs/native/WINDOWS.md),
+[iOS](../docs/native/IOS.md), [Android](../docs/native/ANDROID.md),
+[хуваалцсан хэсэг](../docs/native/SHELL_KIT.md). Доорх бүлгүүдийн ихэнх нь Apple ба
+Android клиентийг тайлбарлана; Windows-ийн онцлог өөрийн баримтад.
 
 ## Нэр нь шугамаа дагана
 
@@ -21,7 +27,7 @@
 хоёртой ижил байдлаар харьцдаг тул тэд нэг шугам, нэг апп. Иргэний харах нэр
 нь эдгээрийн аль нь ч биш — **Gerege Nexus** (`PRODUCT_NAME`, `DisplayName`).
 
-## Гурван зарчим (гурвуулан дээр ижил)
+## Гурван зарчим (клиент бүрд ижил)
 
 **1. Клиентэд secret байхгүй.** Бүх дуудлага өөрийн web backend-ийн нийтийн
 `/api/…` route-уудаар явна — хөтөчтэй яг ижил зам. RP-ийн нууцыг зөвхөн web
@@ -65,9 +71,9 @@ Windows — хасаагүй. Webview-ийн санг түр зуурын (non-p
 Апп сүлжээгүй ч нээгдэнэ — snapshot-оор; ажлын мужид шинэ өгөгдөл татагдахгүй.
 
 **3. Нэр МОНГОЛООР.** Гэрчилгээний subject дэх нэр нь латин галиг
-(«ERDENEBAT TSENDDORJ») тул дэлгэцэнд харагдах нэрийг `POST /api/dashboard`
-(платформын хураангуй) -аас авна. Гурван клиент энэ дүрмийг нэвтрэлтийн урсгал
-дотроо хэрэгжүүлдэг — эхний кадраасаа зөв нэр.
+(«ERDENEBAT TSENDDORJ») тул дэлгэцэнд харагдах нэрийг poll-ын хариуны `identity`
+(`last_name`, `first_name` — платформын бүртгэлээс, монголоор) -ээс авна; нэмэлт дуудлага
+байхгүй. Клиент бүр энэ дүрмийг нэвтрэлтийн урсгал дотроо хэрэгжүүлдэг — эхний кадраасаа зөв нэр.
 
 ## Нэвтрэлт — платформ бүрт өөр, session нь ижил
 
@@ -91,7 +97,7 @@ desktop/macos/            macOS апп + ХУВААЛЦСАН давхаргуу
   Core/Keychain           identity snapshot
   App/AppState.swift      төлөв, локал лог
   Design/                 ШИРЭЭНИЙ өнгө, фонт, дүрсүүд (Windows-той нийцтэй)
-  Presentation/           локализаци (7 хэл)
+  Presentation/           локализаци (2 хэл: mn, en)
 mobile/ios/               iOS апп — дээрхийг `project.yml`-ээр ШУУД эх файлаар нь оруулна
   Design/                 ← УТАСНЫ дизайны токенууд + дүрсүүд (доор үзнэ үү)
 mobile/android/           Android апп — өнгө, орчуулгыг ҮҮСГЭНЭ (scripts/gen_from_swift.py)
@@ -149,7 +155,8 @@ python3 scripts/gen_from_swift.py                 # өнгө/орчуулгыг 
 ```
 
 `.xcodeproj` нь артефакт (`.gitignore`) — `project.yml`-ийг засаж `build.sh`
-ажиллуулна. CI: `.github/workflows/native-clients.yml` гурвууланг компайл хийнэ.
+ажиллуулна. Windows: [docs/native/WINDOWS.md](../docs/native/WINDOWS.md). CI:
+`.github/workflows/native-clients.yml` дөрвүүлэнг компайл хийж тестийг гүйлгэнэ.
 
 ## Брэнд (white-label)
 
@@ -178,8 +185,9 @@ origin сонгож чадахгүй. Аль замууд апп руу ирэх
 (Android, release гэрчилгээний SHA-256) шийднэ. Debug build дээр Android-ыг
 нэвтрэлтгүй шалгах: `adb shell am start -n <id>/mn.gerege.nexus.MainActivity --ez EID_DEBUG_SHELL true`.
 
-## Хараахан хийгээгүй (утсан дээр)
+## Native талд байхгүй зүйл
 
-Гарын үсэг (PDF), гэрчилгээ шалгах, платформын webview таб, биометр түгжээ,
-push мэдэгдэл. Ширээн дээр эдгээр бий; гар дээр суурь урсгал (нэвтрэлт,
-самбар, ID, лог, тохиргоо) эхэлж ирлээ.
+Гарын үсэг (PDF), гэрчилгээ, байгууллага, лог зэрэг дэлгэцүүд аль ч клиентэд native
+биш — вэбийн Work-д байна (ширээний native хуудсууд 2026-10-15-нд хасагдсан). Push
+мэдэгдэл аль ч клиентэд хэрэгжээгүй. Клиент бүр гүүрээр юу зарладаг, аюулгүй байдлын
+ямар шинжтэй вэ: [SHELL_CONTRACT §9](../docs/SHELL_CONTRACT.md).

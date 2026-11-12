@@ -29,7 +29,7 @@ Jetpack Compose дээр. Кодоос уншиж бичсэн (2026-10-28) — 
 
 | Багц (`app/src/main/kotlin/mn/gerege/nexus/…`) | Агуулга |
 |---|---|
-| `.` | `MainActivity` (ганц Activity), `AppState` (ViewModel), `AppConfig`, `IdentityStore`, `SavedStore`, `Biometric`, `DocumentTools` |
+| `.` | `MainActivity` (ганц Activity), `AppState` (ViewModel), `AppConfig`, `IdentityStore`, `Biometric`, `DocumentTools` |
 | `net/` | `ApiClient` (OkHttp + `org.json`), `Models`, `TlsPinning`, `WorkAreaSession` |
 | `shell/` | `ShellBridge`, `WorkAreaPolicy` (+ `ShellManifest.ANDROID`, `ShellScript`, `ShellRequest`), `WorkAreaLink`, `Generated.kt` |
 | `ui/` | `LoginScreen` (түгжээ ч мөн), `ShellScreen` (Work + Тохиргоо таб), `SettingsScreen`, `PlatformScreen`, `OfflineScreen` |
@@ -55,21 +55,18 @@ Swift-ээс хуулж болохгүй тул `Generated.kt`-ээс бусад
 
 Тиймээс апп сүлжээгүй ч нээгдэнэ — зөвхөн шинэ өгөгдөл татагдахгүй.
 
-`ShellScreen`: доод таб «Нүүр · Баримт · Скан · Апп» (2026-10-29-ний самбар; Хэтэвч 2026-10-30-нд хасагдсан;
-холбоо нь [SHELL_CONTRACT §1b](../SHELL_CONTRACT.md#шугамын-нүүр-дэлгэц)). Скан-аас бусад таб
-нэг `PlatformScreen` (WebView)-ийн `/?v=…` дэлгэцийг нээнэ; WebView үргэлж композицод (§1a),
-идэвхтэй табыг `doUpdateVisitedHistory`-аас тодруулна. Тохиргоо, хадгалсан нь `Pane` болж
-дээр нь нээгдэнэ. Системийн «буцах»: нээлттэй pane хаах → ажлын мужийн түүх.
+`ShellScreen`: доод хоёр таб — «Work» (ажлын муж) ба «Тохиргоо», iOS-тэй ижил (өмнөх
+«Нүүр · Баримт · Скан · Апп» самбар, QR скан, хадгалсан хуудсууд кодод байхгүй болсон). WebView
+таб солиход ч композицод үлдэнэ (§1a). Системийн «буцах» нь ажлын мужийн түүхийг буцаана.
 
 | Дэлгэц | Юу |
 |---|---|
 | `PlatformScreen` | WebView (дээд мөргүй — web дэлгэц гарчгаа өөрөө зурна) |
-| `ScannerScreen` | QR скан (CameraX + ML Kit), зургаас сонгох, гэрэл; өөрийн host-ын холбоос ажлын мужид |
 | `OfflineScreen` | Сүлжээгүй үед: snapshot-ын нэр, нуугдмал ИҮ/РД, «Дахин» |
-| `SettingsScreen` | Сервер, тухай (хувилбар, хост), гарах |
+| `SettingsScreen` | Нэвтэрсэн хүн, эзний хаалганы унтраалга, хэл (системийн аппын-хэлний тохиргоо руу), тухай (хувилбар, сервер, тусламж/нөхцөл/нууцлал), гарах |
 
-iOS-оос ялгаа: хэлийг **систем** шийднэ (`res/values-*`), аппад хэл ба төрх
-сонгох хэсэг алга; төрх `isSystemInDarkTheme()`-ийг дагана.
+iOS-оос ялгаа: хэлийг **систем** шийднэ (`res/values-*`; Тохиргоо системийн хуудсыг л нээнэ),
+аппад төрх сонгох хэсэг алга; төрх `isSystemInDarkTheme()`-ийг дагана.
 
 ## Нэвтрэлт
 
@@ -116,13 +113,12 @@ iOS-оос ялгаа: Android-ын poll түр алдаа (5xx, сүлжээ)-�
 `IdentityStore`: `AndroidKeyStore` дахь AES-GCM түлхүүр (`mn.gerege.nexus.identity`),
 шифр нь `SharedPreferences("eid.identity")`-д base64(`IV(12) + ciphertext`).
 Түлхүүр төхөөрөмжөөс гардаггүй тул нөөцлөлт хуулсан ч задрахгүй; задрахгүй
-бол `load()` null буцааж апп нэвтрэх дэлгэцээс эхэлнэ. Талбарууд iOS-тэй ижил
-(`documentNumber` = `certificate_serial`, `certificateLevel` = `"ADVANCED"`).
+бол `load()` null буцааж апп нэвтрэх дэлгэцээс эхэлнэ. Талбарууд iOS-тэй ижил:
+`fullName`, `civilId`, `nationalId`. Session энд биш — `session_token` cookie WebView-ийн
+санд, энэ түлхүүр түүнийг хамгаалдаггүй ([native клиентүүд](../../native-apps/README.md), 2-р зарчим).
 
-`SavedStore` ижил загвартай (`mn.gerege.nexus.saved`, `eid.saved`).
-
-`logout()` — snapshot ба түлхүүрээ, хадгалсан хуудсууд, WebView дахь
-`session_token`-ыг устгана. Нэг cookie-г нэрээр устгах API байхгүй тул
+`logout()` — snapshot ба түлхүүрээ, WebView дахь `session_token`-ыг устгаж, сервер дээрх
+session-ийг дуусгана. Нэг cookie-г нэрээр устгах API байхгүй тул
 `Max-Age=0`-оор дарна (бүх cookie арилгавал ажлын мужийн хэл, харагдац алга).
 
 Ажлын мужийн session: `ApiClient.call` хариу бүрийн `Set-Cookie`-г

@@ -10,12 +10,11 @@
 
 ---
 
-> **Баримтууд хэсэгчлэн хуучирсан.** Апп нь RP эрхтэй, шууд backend руу (HMAC device
-> secret + Bearer, `/web2app/v1`, `/rp/v1`) ярьдаг өөр клиентээс порт хийгдсэн.
-> `README.md`-ийн «Backend connection», «Security defaults» хэсэг тэр загварыг, харин
-> `BACKEND-INTEGRATION.md`-ийн endpoint хүснэгт e-ID Mongolia-гийн вэб аппын `/api/start`,
-> `/api/login-notify` route-уудыг тайлбарладаг. Одоогийн код хоёулангаас нь өөр —
-> доорх нь кодоос.
+> **Гарал.** Апп нь RP эрхтэй, шууд backend руу (HMAC device secret + Bearer,
+> `/web2app/v1`, `/rp/v1`) ярьдаг өөр клиентээс порт хийгдсэн. Аппын `README.md` 2026-11-12-нд
+> одоогийн байдлаар дахин бичигдсэн; `BACKEND-INTEGRATION.md` нь шилжилтийн үеийн түүхэн
+> тэмдэглэл (endpoint хүснэгт нь e-ID Mongolia-гийн вэб аппын `/api/start`,
+> `/api/login-notify` — одоогийн код тэднийг дууддаггүй). Доорх нь кодоос.
 
 ## Стек
 
@@ -124,8 +123,6 @@ webview-д дахин суулгахын тулд), тэгэхээр жинхэ�
 ```powershell
 $env:EIDMNG_NexusDesktop__Backend__BaseUrl = "http://localhost:3000"
 ```
-
-`README.md`-ийн `EIDMNG__…` (давхар доогуур зураас) жишээ `AddEnvironmentVariables(prefix: "EIDMNG_")`-тэй таарахгүй.
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 |---|---|---|---|

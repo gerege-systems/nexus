@@ -17,3 +17,31 @@
   бусад апптай дундын тул хавтсаар нь хасч болохгүй); Windows-ийн давхар хадгалалт ба эзний хаалга.
   **Шалгасан:** локалд юу ч ажиллуулаагүй; Swift өөрчлөлтийг PR-ийн `macos` job (macOS + iOS Debug
   build) компайл хийнэ. Нөөцлөлтөөс хасагдсан эсэхийг төхөөрөмж дээр шалгаагүй.
+- **Кодын хажуудах хуучирсан, зөрчилтэй баримтууд.** Мөр бүрийг кодтой тулгаж зассан; зан үйл
+  өөрчлөгдөөгүй.
+  - `desktop/macos/README.md`: «e-ID Mongolia macOS Desktop» гарчиг, байхгүй `../../server`,
+    `../../web` хавтсаар локал туршилт — богино, одоогийн байдлаар дахин бичсэн.
+  - `desktop/windows/README.md`: өмнөх бүтээгдэхүүнийг (RP header, HMAC, `PasswordVault`, Windows
+    Hello, FCM, `EIDMNG__` угтвар) тайлбарладаг байв — дахин бичсэн; `BACKEND-INTEGRATION.md`-д
+    «түүхэн тэмдэглэл» гэсэн толгой.
+  - `desktop/macos/SECURITY-HARDENING.md`: «App Sandbox ❌» (асаалттай), «Keychain (bearer +
+    device_secret) + HMAC ✅» (тийм зүйл байхгүй — snapshot л), pin багц «LE E7 + E8 завсрын»
+    (ISRG Root X1, X2, YE — үндэс л), `enforce()` «dashboard, token sign»-ээс дуудагддаг гэсэн
+    (хоёр цэг: эхлэл, `ShellView`).
+  - [MACOS.md](../docs/native/MACOS.md): pinning «асаасан үед л» (анхдагчаар асаалттай), «App
+    Sandbox байхгүй», байхгүй `DashboardPage.swift`, зүүн цэс ба `AppStatusFooter`, snapshot-ийн
+    байхгүй талбарууд (`documentNumber`, `certificateLevel`, `loginAt`).
+  - [IOS.md](../docs/native/IOS.md): «iOS эхлэх бүрд нэвтрэх дэлгэцээс эхэлнэ» (түгжээ
+    `restoreSessionFromKeychain`-ийг дууддаг); [ANDROID.md](../docs/native/ANDROID.md): дөрвөн
+    табтай самбар, `ScannerScreen`, `SavedStore` (кодод алга — хоёр таб: Work, Тохиргоо);
+    [WINDOWS.md](../docs/native/WINDOWS.md)-ийн толгой; `shared/IPC_CONTRACT.md`-ийн «origin нь
+    шугамын domain» (бүх клиент нэг гарал).
+  - [native-apps/README.md](../native-apps/README.md): «вэб бүрхүүл БИШ» (нимгэн бүрхүүл), «гурван
+    клиент» (Windows-тэй дөрөв), «7 хэл» (2), нэрийг `POST /api/dashboard`-аас (poll-ын `identity`-ээс),
+    «ширээн дээр PDF гарын үсэг, токен бий» (2026-10-15-нд хасагдсан).
+  - Кодын тайлбар: `Endpoints.swift` («Dev нэвтрэх»-ийг зөвхөн Debug санал болгодог гэсэн —
+    серверийн `mock` туг шийддэг), `IdentityStore.kt` («Bearer session байхгүй»).
+  **Шалгасан:** мөр бүрийг эх файлаас уншиж; холбоосыг PR-ийн `check-doc-links.mjs` шалгана.
+  **Үлдсэн:** `native-apps/desktop/macos/CLAUDE.md` (агент засах эрхгүй файл) `L10nCatalog`
+  генератор ба `security.tlsPinning` унтраалгыг дурдсан хэвээр — доорх хоёр өөрчлөлтийн дараа
+  хуучирсан, хүн засна.

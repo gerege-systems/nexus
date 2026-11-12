@@ -59,7 +59,7 @@ target-д оруулна. Тиймээс endpoint, орчуулга, Keychain х
 | `Infrastructure/Security/Pinning/` | `PinnedSessionDelegate`, `SPKIHash` |
 | `Infrastructure/Security/Integrity/Obfuscated.swift` | XOR-оор далдалсан SPKI pin |
 
-**Орохгүй** (ширээний-онцлог): MenuBar, Sparkle, login item, `SecurityGuard.swift`.
+**Орохгүй** (ширээний-онцлог): MenuBar, login item, `SecurityGuard.swift`.
 
 ## Дэлгэцүүд
 
@@ -142,9 +142,10 @@ Keychain-д зөвхөн энэ snapshot байна. Ажлын мужийн ses
 `logout()` нь snapshot, өмнөх хувилбарын хадгалсан хуудсууд (`KeychainKey.saved`),
 webview дахь `session_token` гурвыг устгана.
 
-Анхаар: `restoreSessionFromKeychain()` (Face ID-ийн хаалгатай сэргээлт)-ийг
-зөвхөн macOS-ийн `GeregeApp.swift` дууддаг; iOS target-д түүнийг дуудах газар
-алга. Тиймээс iOS апп эхлэх бүрд нэвтрэх дэлгэцээс эхэлнэ.
+Сэргээлт: snapshot байвал `RootView` хүйтэн эхлэлтэд ба арын горимоос буцахад түгжээг
+(`MobileLoginView(locked:)`) бүрхүүлийн дээр тавина; түгжээ `AppState.restoreSessionFromKeychain()`-ийг
+дуудаж Face ID / Touch ID, эс бөгөөс төхөөрөмжийн кодыг асууна. «Нээхэд Face ID асуух» унтраалттай бол
+арын горимоос буцахад түгжихгүй.
 
 ## Ажлын муж
 
