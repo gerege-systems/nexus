@@ -239,7 +239,10 @@ func (h *Handlers) setEnabled(enabled bool) http.HandlerFunc {
 			return
 		}
 		if err := h.installer.SetEnabled(r.Context(), claims.WorkspaceID, slug, claims.UserID, enabled); err != nil {
+			var needed *DependentsError
 			switch {
+			case errors.As(err, &needed):
+				dependentsConflict(w, r, needed)
 			case errors.Is(err, ErrAppNotFound):
 				httpx.Error(w, http.StatusNotFound, "app not found")
 			case errors.Is(err, ErrNotInstalled):
