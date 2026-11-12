@@ -152,7 +152,7 @@ Host мессеж бүрт гурвыг шалгана: `event.source` нь яг
 ```
 
 - `telegram` — bot-ын `initData`-г Telegram-ийн HMAC журмаар шалгана
-  (`auth_date` ≤ 24 цаг). Issuer нь `telegram:<bot id>`.
+  (`auth_date` ≤ 5 минут, цагийн зөрүүд 1 минут). Issuer нь `telegram:<bot id>`.
 - `oidc` — RS256 id_token-ийг issuer-ийн discovery/JWKS-ээр шалгана (`iss`,
   `aud`, `exp`). **Өөр Nexus-ийн launch токен яг ийм**: тэр Nexus дээр энэ
   платформыг `embed: "iframe"` mini app болгон, `launch_url`
@@ -178,8 +178,9 @@ Host нь «энэ аль данс вэ»-г хэлдэг, «энэ хэн бэ�
 `access_mode=private` хэвээр: host-ын үгээр данс үүсэхгүй. Энэ замыг
 `RequireLocalLogin` хаадаг (federated суулгац дээр байхгүй).
 
-Payload-ыг tab-ын `sessionStorage`-д хадгална. Session дуусахад Telegram-ийн
-`initData`-г дахин, Nexus host-оос `getLaunchToken`-оор шинийг авна.
+Payload-ыг tab-ын `sessionStorage`-д хадгална. Session дуусахад Nexus host-оос
+`getLaunchToken`-оор шинийг авна. Telegram-ийн `initData` 5 минутаас хэтэрвэл
+хүлээн авахгүй тул Telegram дотор session дуусвал mini app-ыг хааж дахин нээнэ.
 
 ### Host руу буцаж ярих
 
