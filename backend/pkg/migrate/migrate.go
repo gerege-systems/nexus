@@ -37,7 +37,6 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/stdlib"
@@ -247,8 +246,7 @@ func withMigrationLock(ctx context.Context, db *sql.DB, fn func() error) error {
 	defer func() { _ = conn.Close() }()
 
 	if err := locker.SessionLock(ctx, conn); err != nil {
-		waited := time.Duration(lockProbeSeconds*lockProbeAttempts) * time.Second
-		return fmt.Errorf("%w (waited %s; this run applied nothing): %w", errLockHeld, waited, err)
+		return fmt.Errorf("%w (waited %d s; this run applied nothing): %w", errLockHeld, lockProbeSeconds*lockProbeAttempts, err)
 	}
 	defer func() {
 		// Without the caller's cancellation: a run that was interrupted still
