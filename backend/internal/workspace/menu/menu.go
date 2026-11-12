@@ -100,6 +100,8 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: "platform_appearance", ParentID: SettingsGroupID, Label: "Appearance", Path: "/account/settings/appearance", Icon: "contrast", Order: 20, Labels: lookLanguage}),
 			// The person's own connectors: their Drive, Dropbox, Meet (internal/workspace/integration).
 			platform(nexus.MenuDefinition{ID: "platform_integrations", ParentID: SettingsGroupID, Label: "Connections", Path: "/account/settings/integrations", Icon: "link", Order: 25, Labels: connections}),
+			// The files in the person's connected Drives (frontend features/integrations/storage).
+			platform(nexus.MenuDefinition{ID: "platform_storage", ParentID: SettingsGroupID, Label: "Storage", Path: "/account/settings/storage", Icon: "hard-drive", Order: 26, Labels: storage}),
 			// The person's own API keys and webhook (frontend features/integrations/api-webhook).
 			platform(nexus.MenuDefinition{ID: "platform_api", ParentID: SettingsGroupID, Label: "API and webhooks", Path: "/account/settings/api", Icon: "code", Order: 27, Labels: apiWebhook}),
 		)
@@ -124,6 +126,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: ServicesSettingsItemID, ParentID: SettingsGroupID, Label: "Service access", Path: "/settings/services", Icon: "layout-grid", Order: 14, Labels: serviceAccess}),
 			platform(nexus.MenuDefinition{ID: AccessItemID, ParentID: SettingsGroupID, Label: "Roles and access", Path: "/settings/access", Icon: "users", Order: 15, Labels: membersAccess}),
 			platform(nexus.MenuDefinition{ID: ConnectionsItemID, ParentID: SettingsGroupID, Label: "Connections", Path: "/settings/integrations", Icon: "link", Order: 20, Labels: connections}),
+			platform(nexus.MenuDefinition{ID: StorageItemID, ParentID: SettingsGroupID, Label: "Storage", Path: "/settings/storage", Icon: "hard-drive", Order: 21, Labels: storage}),
 			platform(nexus.MenuDefinition{ID: APIItemID, ParentID: SettingsGroupID, Label: "API and webhooks", Path: "/settings/api", Icon: "code", Order: 25, Labels: apiWebhook}),
 			platform(nexus.MenuDefinition{ID: StoreItemID, ParentID: SettingsGroupID, Label: "App Store", Path: "/apps", Icon: "store", Order: 30, Labels: storeApp}),
 		)
@@ -405,8 +408,10 @@ const (
 	AccessItemID      = "access_settings"
 	AccessPermission  = "join_requests.manage"
 	ConnectionsItemID = "settings_integrations"
-	APIItemID         = "settings_api"
-	StoreItemID       = "store_apps"
+	// StorageItemID is «Файлын сан» (Storage), the files in the connected Drives — an admin's, as the connectors are.
+	StorageItemID = "settings_storage"
+	APIItemID     = "settings_api"
+	StoreItemID   = "store_apps"
 	// JoinItemID is the organisation's door — its join QR, policy and form — an admin's, as its API is.
 	JoinItemID = "settings_join"
 	// MembersItemID is an organisation's «Ажилтан» (its staff; partners are «Түншлэл») under «Үйлчилгээ», an admin's as the members tab is.
@@ -444,6 +449,7 @@ var (
 	signInSecurity  = map[string]string{"mn": "Аюулгүй байдал"}
 	lookLanguage    = map[string]string{"mn": "Харагдах байдал"}
 	connections     = map[string]string{"mn": "Холболт"}
+	storage         = map[string]string{"mn": "Файлын сан"}
 	apiWebhook      = map[string]string{"mn": "API ба Webhook"}
 	orgProfile      = map[string]string{"mn": "Профайл"}
 	joinDoor        = map[string]string{"mn": "Элсэх QR ба маягт"}
