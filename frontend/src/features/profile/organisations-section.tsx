@@ -96,24 +96,19 @@ export function OrganisationsSection({
   return (
     <Card asChild padding="none" className="overflow-hidden rounded-3xl border-line shadow-none">
       <section>
-        <HomeCardHead
-          tone="blue"
-          icon={<Building2 />}
-          title={t("profile.organisations")}
-          action={
-            askToJoin && (
-              <span className="flex flex-wrap gap-2">
-                <Button variant="outline" size="sm" leadingIcon={<Plus />} onClick={() => setFoundOpen(true)}>
-                  {t("me.view.found_title")}
-                </Button>
-                <Button variant="outline" size="sm" onClick={() => setDialogOpen(true)}>
-                  {t("me.view.ask_title")}
-                </Button>
-              </span>
-            )
-          }
-        />
+        <HomeCardHead tone="blue" icon={<Building2 />} title={t("profile.organisations")} />
         <div className="p-4">
+          {/* One row, two halves: the header beside the title is too narrow for both. */}
+          {askToJoin && (
+            <div className="mb-3 grid grid-cols-2 gap-2">
+              <Button variant="outline" size="sm" leadingIcon={<Plus />} onClick={() => setFoundOpen(true)}>
+                {t("me.view.found_short")}
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => setDialogOpen(true)}>
+                {t("me.view.ask_short")}
+              </Button>
+            </div>
+          )}
           <ul className="profile__list">
             {/* Гэр эхэнд, тусдаа тэмдэгтэйгээ. Slug нь хэрэглэгчийн id-аас гардаг
                 тул уншигчид юу ч хэлэхгүй — доод мөрөнд юу болохыг нь бичнэ. */}

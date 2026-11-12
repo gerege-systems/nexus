@@ -15,7 +15,7 @@ import { useI18n } from "@/shared/i18n";
 import { api } from "@/shell/api";
 
 /**
- * «Хүн урих» on the members page: inviting is sharing the organisation's door,
+ * «Ажилтан урих» on the members page: inviting is sharing the organisation's door,
  * its join link (/join/<slug>, join-door.tsx) — copied here, or as a QR on
  * «Элсэх QR ба маягт» (/settings/join). There is no adding somebody directly.
  */

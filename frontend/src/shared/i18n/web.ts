@@ -202,7 +202,7 @@ export const web = {
   "web.phone.members.change_roles": { mn: "Эрх өөрчлөх", en: "Change roles" },
   "web.phone.members.email": { mn: "И-мэйл", en: "E-mail" },
   "web.phone.members.invite_link": { mn: "Урилгын холбоос", en: "Invite link" },
-  "web.members.invite": { mn: "Хүн урих", en: "Invite people" },
+  "web.members.invite": { mn: "Ажилтан урих", en: "Invite staff" },
   "web.members.invite_hint": {
     mn: "Энэ холбоосыг илгээгээрэй. Нээсэн хүн e-ID-ээрээ нэвтэрч элсэх хүсэлт илгээнэ.",
     en: "Send this link. Whoever opens it signs in with their e-ID and asks to join.",
@@ -402,7 +402,7 @@ export const web = {
   "web.field.dashboard": { mn: "Самбар", en: "Dashboard" },
   // The «багангүй» v2 sidebar's sections and the bar's search.
   "web.action.new_organisation": { mn: "Байгууллага", en: "Organisation" },
-  "web.settings.profile.title": { mn: "Байгууллагын профайл", en: "Organisation profile" },
+  "web.settings.profile.title": { mn: "Профайл", en: "Profile" },
   "web.settings.profile.sub": {
     mn: "Байгууллагын бүртгэлийн мэдээлэл",
     en: "The organisation's record",

@@ -25,6 +25,7 @@ import { useTenants } from "@/shell/tenant-choices";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { partnersApi, type Partner } from "./api";
 import { ContactCard } from "./contact-card";
+import { DetailsRequest } from "./details-request";
 import { AddPartner, LabelDialog, partnerError } from "./partner-dialogs";
 
 type Tab = "active" | "incoming" | "outgoing";
@@ -47,6 +48,7 @@ export function Partners() {
   const [notice, setNotice] = useState("");
   const [adding, setAdding] = useState(false);
   const [labelling, setLabelling] = useState<Partner | null>(null);
+  const [asking, setAsking] = useState<Partner | null>(null);
   const [busy, setBusy] = useState("");
   const partners = useResource(() => partnersApi.list(), {
     initial: null as Partner[] | null,
@@ -219,6 +221,11 @@ export function Partners() {
                         </Button>
                       ) : null}
                       {tab === "active" ? (
+                        <Button size="sm" variant="secondary" onClick={() => setAsking(p)}>
+                          {t("details.action.ask")}
+                        </Button>
+                      ) : null}
+                      {tab === "active" ? (
                         <Button size="sm" variant="secondary" onClick={() => setLabelling(p)}>
                           {t("partners.field.label")}
                         </Button>
@@ -255,6 +262,14 @@ export function Partners() {
           setNotice(t(status === "active" ? "partners.message.now_partners" : "partners.message.sent"));
           setTab(status === "active" ? "active" : "outgoing");
           void partnersApi.list().then(partners.setData, () => undefined);
+        }}
+      />
+      <DetailsRequest
+        partner={asking}
+        onClose={() => setAsking(null)}
+        onSent={() => {
+          setAsking(null);
+          setNotice(t("details.message.sent"));
         }}
       />
       <LabelDialog

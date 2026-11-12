@@ -22,7 +22,6 @@ import { PhonePageHead, PhoneSettingsGroup } from "@/shared/phone-ui";
 import { api } from "@/shell/api";
 import { signOut } from "@/shell/sign-out";
 import { useOptionalTheme } from "@/shell/theme";
-import { PreferencesSection } from "./account-settings";
 import { CredentialsSection } from "./credentials-section";
 import { LeaveSection } from "./leave-section";
 import { NotificationMailSection } from "./notification-mail-section";
@@ -31,9 +30,8 @@ import { TwoFactorSection } from "./two-factor-section";
 import type { Profile } from "./types";
 import { LogoutCard } from "@/shell/logout-card";
 
-type Part = "prefs" | "mail" | "credentials" | "passkeys" | "twofactor" | "leave";
+type Part = "mail" | "credentials" | "passkeys" | "twofactor" | "leave";
 const TITLES: Record<Part, TranslationKey> = {
-  prefs: "web.settings.prefs.title",
   mail: "profile.mail.title",
   credentials: "profile.credentials.title",
   passkeys: "profile.passkeys.title",
@@ -48,7 +46,7 @@ export function AccountSettingsPhone({
   profile: Profile;
   onChange: (next: { username?: string; has_password?: boolean }) => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale, setLocale } = useI18n();
   const router = useRouter();
   const theme = useOptionalTheme();
   const [open, setOpen] = useState<Part | null>(null);
@@ -74,7 +72,6 @@ export function AccountSettingsPhone({
             void prefs.reload();
           }}
         />
-        {open === "prefs" ? <PreferencesSection /> : null}
         {open === "mail" ? <NotificationMailSection /> : null}
         {open === "credentials" ? (
           <CredentialsSection username={profile.username ?? ""} hasPassword={!!profile.has_password} onChange={onChange} />
@@ -87,27 +84,28 @@ export function AccountSettingsPhone({
 
   const p = prefs.data;
   const dark = theme?.mode === "dark";
-  const toPrefs = () => setOpen("prefs");
   return (
     <div className="flex flex-col gap-4">
       <PhonePageHead title={t("web.menu.settings")} sub={[profile.name, profile.email].filter(Boolean).join(" · ")} />
       <PhoneSettingsGroup
-        title={t("web.settings.prefs.title")}
+        title={t("web.settings.tab.account")}
         rows={[
-          {
-            label: t("base.field.name"),
-            value: p?.name || t("core.dashboard.fact.none"),
-            valueTone: p?.name ? undefined : "empty",
-            onClick: toPrefs,
-          },
           {
             label: t("base.field.phone"),
             value: p?.phone || t("core.dashboard.fact.none"),
             valueTone: p?.phone ? undefined : "empty",
             href: "/account/settings/phone",
           },
-          { label: t("base.field.language"), value: p?.locale === "en" ? "English" : "Монгол", onClick: toPrefs },
-          { label: t("web.settings.prefs.timezone"), value: p?.timezone || "Asia/Ulaanbaatar", onClick: toPrefs },
+          {
+            // Mongolian or English, flipped right here; the account keeps it for e-mails and notifications.
+            label: t("base.field.language"),
+            value: locale === "en" ? "English" : "Монгол",
+            onClick: () => {
+              const next = locale === "en" ? "mn" : "en";
+              setLocale(next);
+              void api.updatePreferences({ locale: next }).catch(() => undefined);
+            },
+          },
           { label: t("profile.mail.title"), value: more, onClick: () => setOpen("mail") },
         ]}
       />

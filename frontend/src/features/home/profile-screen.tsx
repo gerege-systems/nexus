@@ -11,9 +11,10 @@ import dynamic from "next/dynamic";
 import { IdCard } from "lucide-react";
 import { Button, Card, Skeleton } from "@gerege-systems/ui";
 import EIDLogin from "@/features/auth/eid-login";
+import { MyApps } from "@/features/profile/my-apps";
 import { OrganisationsSection, RepresentationsCard } from "@/features/profile/organisations-section";
-import { PreferencesSection } from "@/features/profile/account-settings";
 import { useSay } from "@/shared/landing-kit";
+import { ProfileOverview } from "@/shared/profile-overview";
 import { HomeCardHead } from "./cards";
 import type { PersonHomeData } from "./use-person-home";
 
@@ -40,9 +41,15 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
           )}
         </p>
       </header>
+      {/* Who, how complete, what matters most — from the profile details every form draws on. */}
+      <ProfileOverview
+        party="person"
+        name={profile.name}
+        highlights={["person.reg_number", "person.birth_date", "person.phone", "person.email", "person.address.line", "person.employer"]}
+        owns
+      />
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[2fr_1fr]">
         <div className="space-y-4">
-          <PreferencesSection />
           {linked ? (
             <Suspense fallback={<Skeleton variant="card" className="h-40" />}>
               <MyEID />
@@ -91,6 +98,7 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
             </Card>
           )}
           <RepresentationsCard />
+          <MyApps />
         </div>
         <OrganisationsSection home={profile.home} organisations={profile.organisations} askToJoin />
       </div>

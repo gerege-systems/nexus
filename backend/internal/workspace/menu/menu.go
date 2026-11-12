@@ -95,10 +95,8 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			// No App Store: a person installs nothing — the store is an organisation's.
 			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "My settings", Icon: "settings", Order: 20, Labels: mySettings}),
 			platform(nexus.MenuDefinition{ID: "platform_profile", ParentID: SettingsGroupID, Label: "Profile", Path: "/account/profile", Icon: "user-round", Order: 5, Labels: profileEID}),
+			platform(nexus.MenuDefinition{ID: ProfileDetailsItemID, ParentID: SettingsGroupID, Label: "Details & sharing", Path: "/account/profile-details", Icon: "id-card", Order: 6, Labels: profileDetails}),
 			platform(nexus.MenuDefinition{ID: "platform_security", ParentID: SettingsGroupID, Label: "Security", Path: "/account/settings", Icon: "lock", Order: 10, Labels: signInSecurity}),
-			// The person's own contact details, each proven by a code (profile/phone.go, profile/email.go).
-			platform(nexus.MenuDefinition{ID: "platform_phone", ParentID: SettingsGroupID, Label: "Verify phone", Path: "/account/settings/phone", Icon: "smartphone", Order: 12, Labels: verifyPhone}),
-			platform(nexus.MenuDefinition{ID: "platform_email", ParentID: SettingsGroupID, Label: "Verify email", Path: "/account/settings/email", Icon: "mail", Order: 14, Labels: verifyEmail}),
 			platform(nexus.MenuDefinition{ID: "platform_appearance", ParentID: SettingsGroupID, Label: "Appearance", Path: "/account/settings/appearance", Icon: "contrast", Order: 20, Labels: lookLanguage}),
 			// The person's own connectors: their Drive, Dropbox, Meet (internal/workspace/integration).
 			platform(nexus.MenuDefinition{ID: "platform_integrations", ParentID: SettingsGroupID, Label: "Connections", Path: "/account/settings/integrations", Icon: "link", Order: 25, Labels: connections}),
@@ -119,7 +117,8 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			// the connectors, and the App Store last. HandleMenus shows «Ерөнхий» to whoever
 			// may manage access, the other two to an administrator, as their APIs are.
 			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "Organisation settings", Icon: "settings", Order: 20, Labels: orgSettings}),
-			platform(nexus.MenuDefinition{ID: ProfileItemID, ParentID: SettingsGroupID, Label: "Organisation profile", Path: "/settings/general", Icon: "landmark", Order: 10, Labels: orgProfile}),
+			platform(nexus.MenuDefinition{ID: ProfileItemID, ParentID: SettingsGroupID, Label: "Profile", Path: "/settings/general", Icon: "landmark", Order: 10, Labels: orgProfile}),
+			platform(nexus.MenuDefinition{ID: ProfileDetailsItemID, ParentID: SettingsGroupID, Label: "Details & sharing", Path: "/account/profile-details", Icon: "id-card", Order: 11, Labels: profileDetails}),
 			platform(nexus.MenuDefinition{ID: JoinItemID, ParentID: SettingsGroupID, Label: "Join QR and form", Path: "/settings/join", Icon: "qr-code", Order: 12, Labels: joinDoor}),
 			platform(nexus.MenuDefinition{ID: PartnersSettingsItemID, ParentID: SettingsGroupID, Label: "Partnership requests", Path: "/settings/partners", Icon: "handshake", Order: 13, Labels: partnerRequests}),
 			platform(nexus.MenuDefinition{ID: ServicesSettingsItemID, ParentID: SettingsGroupID, Label: "Service access", Path: "/settings/services", Icon: "layout-grid", Order: 14, Labels: serviceAccess}),
@@ -420,6 +419,10 @@ const (
 	// ServicesSettingsItemID is «Байгууллагын тохиргоо» › «Үйлчилгээний хүртээл»: who each
 	// service is for (00204), an administrator's as its API is.
 	ServicesSettingsItemID = "settings_services"
+	// ProfileDetailsItemID is «Мэдээлэл ба хуваалцалт» under either workspace's profile: coded
+	// details filled once and shared by consent (00205). An organisation's to whoever holds
+	// partners.manage; editing its details is the administrator's (registry.manages_profile).
+	ProfileDetailsItemID = "settings_profile_details"
 	// PartnersItemID is «Түншлэл»: the workspace's partners, an organisation's to whoever holds PartnersPermission.
 	PartnersItemID     = "platform_partners"
 	PartnersPermission = "partners.read"
@@ -435,15 +438,14 @@ var (
 	partnersLabel   = map[string]string{"mn": "Түншлэл"}
 	partnerRequests = map[string]string{"mn": "Түншлэлийн хүсэлт"}
 	serviceAccess   = map[string]string{"mn": "Үйлчилгээний хүртээл"}
+	profileDetails  = map[string]string{"mn": "Мэдээлэл ба хуваалцалт"}
 	services        = map[string]string{"mn": "Үйлчилгээ"}
 	profileEID      = map[string]string{"mn": "Профайл"}
 	signInSecurity  = map[string]string{"mn": "Аюулгүй байдал"}
 	lookLanguage    = map[string]string{"mn": "Харагдах байдал"}
-	verifyPhone     = map[string]string{"mn": "Утас баталгаажуулах"}
-	verifyEmail     = map[string]string{"mn": "Имэйл баталгаажуулах"}
 	connections     = map[string]string{"mn": "Холболт"}
 	apiWebhook      = map[string]string{"mn": "API ба Webhook"}
-	orgProfile      = map[string]string{"mn": "Байгууллагын профайл"}
+	orgProfile      = map[string]string{"mn": "Профайл"}
 	joinDoor        = map[string]string{"mn": "Элсэх QR ба маягт"}
 	membersAccess   = map[string]string{"mn": "Дүр ба эрх"}
 	membersLabel    = map[string]string{"mn": "Ажилтан"}

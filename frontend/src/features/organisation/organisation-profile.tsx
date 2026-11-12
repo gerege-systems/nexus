@@ -1,17 +1,16 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
-import { api } from "@/shell/api";
-import { describeError } from "@/shared/api/error";
-import { useI18n } from "@/shared/i18n";
-import { useAccess } from "@/shell/permissions";
-import { Alert, Button, Select, SelectContent, SelectItem, SelectTrigger, Spinner, cn } from "@gerege-systems/ui";
-import { AlertTriangle, Check, RefreshCw } from "lucide-react";
-import { profileCompleteness } from "@/shared/org-profile";
+import Link from "next/link";
+import { Check, Pencil } from "lucide-react";
 
-// Radix Select refuses an empty-string item value, so "no parent" is carried
-// under a sentinel and translated back to "" on the way to the draft.
-const NO_PARENT = "__none__";
+import { Button, Skeleton, cn } from "@gerege-systems/ui";
+import { useI18n } from "@/shared/i18n";
+import { profileCompleteness } from "@/shared/org-profile";
+import { useResource } from "@/shared/hooks/use-resource";
+import { ProfileOverview } from "@/shared/profile-overview";
+import { api } from "@/shell/api";
+import { useAccess } from "@/shell/permissions";
+import { CoreSync } from "./core-sync";
 
 /**
  * The organisation as it is, rather than as it is labelled.
@@ -54,200 +53,25 @@ export const GROUPS: Array<{ title: string; fields: Array<{ key: keyof Organisat
   },
 ];
 
+/**
+ * «Байгууллагын профайл»: every detail of the organisation on one card — its record and what
+ * «Мэдээлэл ба хуваалцалт» holds. Shown here, edited there (features/profile-detail), the one place.
+ */
 export default function OrganisationPage() {
   const { t } = useI18n();
   const { isAdmin: canManage } = useAccess();
-  const [organisation, setOrganisation] = useState<Organisation | null>(null);
-  // Only organisations this person belongs to can be offered: the server will
-  // refuse any other, and a selector full of choices that all fail is worse
-  // than a short one.
-  const [candidates, setCandidates] = useState<Array<{ id: string; name: string }>>([]);
-  const [draft, setDraft] = useState<Record<string, string>>({});
-  const [saving, setSaving] = useState(false);
-  const [syncing, setSyncing] = useState(false);
-  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const org = useResource(() => api.getOrganisation(), { initial: null as Organisation | null });
+  if (!org.data) return <Skeleton variant="card" className="h-64" />;
+  const progress = profileCompleteness(org.data);
 
-  const load = useCallback(async () => {
-    try {
-      const [current, mine] = await Promise.all([api.getOrganisation(), api.getTenants().catch(() => null)]);
-      setOrganisation(current);
-      setCandidates((mine?.tenants || []).filter((x) => x.id !== current.tenant_id).map((x) => ({ id: x.id, name: x.name })));
-    } catch (err) {
-      setMessage({ type: "error", text: describeError(err, t, t("base.message.error")) });
-    }
-  }, [t]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  // Only what was touched is sent. The server merges field by field, so an
-  // edit to a phone number cannot blank a registration number.
-  const save = async () => {
-    setSaving(true);
-    setMessage(null);
-    try {
-      await api.updateOrganisation(draft);
-      setDraft({});
-      await load();
-      setMessage({ type: "success", text: t("core.message.saved") });
-    } catch (err) {
-      setMessage({ type: "error", text: describeError(err, t, t("base.message.error")) });
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  // What the register holds, rather than what somebody typed once. Deliberately
-  // a button: it overwrites fields an administrator can see on the screen in
-  // front of them, and doing that on a timer would mean Tuesday's edit quietly
-  // disappearing on Wednesday.
-  const syncFromCore = async () => {
-    setSyncing(true);
-    setMessage(null);
-    try {
-      await api.syncOrganisationFromCore();
-      setDraft({});
-      await load();
-      setMessage({ type: "success", text: t("core.message.core_synced") });
-    } catch (err) {
-      setMessage({ type: "error", text: describeError(err, t, t("base.message.error")) });
-    } finally {
-      setSyncing(false);
-    }
-  };
-
-  if (!organisation) {
-    if (message?.type === "error") {
-      return (
-        <Alert variant="danger" live>
-          {message.text}
-        </Alert>
-      );
-    }
-    return (
-      <div className="py-12 flex items-center justify-center gap-2 text-muted text-sm" role="status">
-        <Spinner size="md" decorative /> {t("base.message.loading")}
-      </div>
-    );
-  }
-
-  const value = (key: keyof Organisation) => draft[key] ?? (organisation[key] as string) ?? "";
-  // The aside counts what is on screen, edits included, so it moves as you type.
-  const progress = profileCompleteness({ ...organisation, ...draft } as Organisation);
-  const changes = Object.keys(draft).length;
-
-  // Тохиргоо › Ерөнхий, over the defaults and the door (features/organisation/organisation-settings).
   return (
-    <div id="organisation-profile" className="grid scroll-mt-6 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-      <div className="flex min-w-0 flex-col gap-4">
-        {message && (
-          <Alert variant={message.type === "error" ? "danger" : "success"} live dismissible onDismiss={() => setMessage(null)}>
-            {message.text}
-          </Alert>
-        )}
-        {!canManage && <Alert variant="info">{t("base.message.admin_only_edit")}</Alert>}
-
-        {canManage && (
-          <div
-            className={cn(
-              "flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3 text-[13px]",
-              value("registration_number")
-                ? "border-line bg-surface text-muted"
-                : "tone-amber border-[var(--tone-line)] bg-[var(--tone-soft)] text-[var(--tone-ink)]",
-            )}
-          >
-            {value("registration_number") ? (
-              <RefreshCw className="size-4 shrink-0 text-accent" aria-hidden />
-            ) : (
-              <AlertTriangle className="size-4 shrink-0" aria-hidden />
-            )}
-            <span className="min-w-0 flex-1">
-              {value("registration_number") ? (
-                t("core.hint.core_sync")
-              ) : (
-                <>
-                  <b>{t("core.profile.banner_b")}</b> {t("core.profile.banner_d")}
-                </>
-              )}
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              className="rounded-full"
-              onClick={() => void syncFromCore()}
-              loading={syncing}
-              disabled={!value("registration_number")}
-              title={t("core.hint.core_sync")}
-              leadingIcon={<RefreshCw />}
-            >
-              {t("core.action.core_sync")}
-            </Button>
-          </div>
-        )}
-
-        <div className="grid gap-4 md:grid-cols-2">
-          {GROUPS.map((group) => (
-            <section key={group.title} className="flex flex-col gap-3 rounded-[22px] border border-line bg-surface p-5">
-              <h2 className="text-[15px] font-bold text-foreground">{t(group.title)}</h2>
-              {group.fields.map((field) => {
-                const current = value(field.key);
-                return (
-                  <label key={field.key} className="flex flex-col gap-1.5">
-                    <span className="text-xs font-bold text-muted">{t(field.label)}</span>
-                    <input
-                      value={current}
-                      placeholder={field.placeholder}
-                      disabled={!canManage}
-                      onChange={(e) => setDraft((d) => ({ ...d, [field.key]: e.target.value }))}
-                      className={cn(
-                        "h-[42px] rounded-[12px]! border border-[#e3e8f2] bg-surface px-3 text-sm font-semibold text-foreground outline-none placeholder:font-medium placeholder:text-[#b4bbd0] focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-70 dark:border-line",
-                        !current && "org-field-empty",
-                      )}
-                    />
-                  </label>
-                );
-              })}
-            </section>
-          ))}
-
-          {/* Kept apart from the grouped fields, and last: it is the one field on
-          this screen that names somebody else, and it is a statement about the
-          world rather than a setting — recording it grants nothing and changes
-          nothing about what this organisation can see. */}
-          <section className="flex flex-col gap-3 rounded-[22px] border border-line bg-surface p-5">
-            <h2 className="text-[15px] font-bold text-foreground">{t("core.group.affiliation")}</h2>
-            <p className="text-xs leading-normal text-subtle">{t("core.message.parent_hint")}</p>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="org-parent" className="text-xs font-bold text-muted">
-                {t("core.field.parent_organisation")}
-              </label>
-              <Select
-                value={draft.parent_tenant_id ?? organisation.parent_tenant_id ?? NO_PARENT}
-                disabled={!canManage}
-                onValueChange={(next) => setDraft((d) => ({ ...d, parent_tenant_id: next === NO_PARENT ? "" : next }))}
-              >
-                <SelectTrigger id="org-parent" />
-                <SelectContent>
-                  <SelectItem value={NO_PARENT}>{t("core.state.independent")}</SelectItem>
-                  {/* The organisation currently recorded stays on offer even if the
-                    person has since left it, or the selector would silently read
-                    as "independent" and the next save would make that true. */}
-                  {organisation.parent_tenant_id && !candidates.some((c) => c.id === organisation.parent_tenant_id) && (
-                    <SelectItem value={organisation.parent_tenant_id}>{organisation.parent_name}</SelectItem>
-                  )}
-                  {candidates.map((c) => (
-                    <SelectItem key={c.id} value={c.id}>
-                      {c.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </section>
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+      {canManage ? (
+        <div className="lg:col-span-2">
+          <CoreSync registered={!!org.data.registration_number} onSynced={() => void org.reload()} />
         </div>
-      </div>
-
+      ) : null}
+      <ProfileOverview party="organisation" name={org.data.legal_name || org.data.name} highlights="all" owns={canManage} />
       <aside className="flex flex-col gap-4 lg:sticky lg:top-4">
         <section className="flex flex-col gap-3.5 rounded-[22px] border border-line bg-surface p-5">
           <div className="flex items-center gap-3.5">
@@ -286,22 +110,11 @@ export default function OrganisationPage() {
             ))}
           </ul>
         </section>
-
+        {/* Edited in one place: «Мэдээлэл ба хуваалцалт» (features/profile-detail). */}
         {canManage && (
-          <section className="flex flex-col gap-2.5 rounded-[22px] border border-line bg-surface p-4">
-            <span className="text-xs text-subtle">
-              {changes ? t("core.profile.changes", { n: changes }) : t("core.profile.no_changes")}
-            </span>
-            <Button className="h-11 w-full rounded-full" onClick={() => void save()} loading={saving} disabled={changes === 0}>
-              {saving ? t("base.message.saving") : t("base.action.save")}
-            </Button>
-            {changes > 0 && (
-              <Button variant="ghost" className="w-full rounded-full" onClick={() => setDraft({})}>
-                {t("base.action.cancel")}
-              </Button>
-            )}
-            <span className="org-faint text-[11px] leading-normal">{t("core.profile.save_note")}</span>
-          </section>
+          <Button asChild className="h-11 w-full rounded-full" leadingIcon={<Pencil />}>
+            <Link href="/account/profile-details">{t("details.action.edit")}</Link>
+          </Button>
         )}
       </aside>
     </div>

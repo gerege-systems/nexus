@@ -48,6 +48,7 @@ func (s *Store) Routes(r chi.Router, gate func(http.Handler) http.Handler) {
 		mr.Post("/join-requests", s.HandleAsk)
 		mr.Get("/representations", s.HandleRepresentations)
 		mr.Post("/organisations", s.HandleFound)
+		mr.Post("/organisation/representatives", s.HandleRepresentativesFromEID)
 		mr.Get("/organisations/founded", s.HandleFounded)
 		mr.Get("/sandbox", s.HandleSandbox)
 		mr.Post("/sandbox", s.HandleOpenSandbox)
@@ -335,6 +336,35 @@ func (s *Store) HandleRepresentations(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"representations": reps})
+}
+
+// HandleRepresentativesFromEID is «e-ID-ээс шинэчлэх» on the organisation's representative details
+// (RepresentativesFromEID). Filling the director is an administrator's act: the details are theirs.
+func (s *Store) HandleRepresentativesFromEID(w http.ResponseWriter, r *http.Request) {
+	claims, err := nexus.UserFromContext(r.Context())
+	if err != nil {
+		httpx.Error(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+	tenantID, ok := nexus.RequireWorkspace(w, r)
+	if !ok {
+		return
+	}
+	director, err := s.RepresentativesFromEID(r.Context(), claims.UserID, tenantID)
+	var pgErr *pgconn.PgError
+	switch {
+	case err == nil:
+		httpx.JSON(w, http.StatusOK, map[string]bool{"director": director})
+	case errors.Is(err, ErrNoRegister):
+		httpx.ErrorCode(w, http.StatusConflict, "no_register", err.Error())
+	case errors.Is(err, ErrNoEID):
+		httpx.ErrorCode(w, http.StatusConflict, "no_eid", err.Error())
+	case errors.As(err, &pgErr) && pgErr.Code == "42501":
+		httpx.Error(w, http.StatusForbidden, "only an administrator fills the director")
+	default:
+		slog.Error("person: could not refresh the representatives from e-ID", "error", err, "tenant_id", tenantID)
+		httpx.Error(w, http.StatusBadGateway, "e-ID did not answer; try again")
+	}
 }
 
 // HandleFound opens an organisation the person represents, with them as its

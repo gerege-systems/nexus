@@ -47,8 +47,8 @@ export interface JoinField {
   type: "text" | "textarea" | "phone" | "email" | "date" | "number" | "select";
   required: boolean;
   options?: string[];
+  code?: string; // a profile detail it is filled in from (shared/profile-prefill)
 }
-
 /** An organisation's door: whose it is, how it lets people in, what it asks. */
 export interface JoinDoor {
   slug: string;
@@ -699,6 +699,7 @@ export const coreApi = {
       province: string;
       district: string;
       khoroo: string;
+      admin_unit_code?: string;
       address_line: string;
       postal_code: string;
       phone: string;
@@ -708,8 +709,7 @@ export const coreApi = {
       timezone: string;
       locale: string;
       currency: string;
-      // The organisation this one is a subsidiary of. A branch or an office is
-      // a department; this is another legal entity, and so another tenant.
+      // The parent organisation: another legal entity (a branch is a department, not a tenant).
       parent_tenant_id?: string;
       parent_name?: string;
       // How somebody who is not a member gets in: "on_request", "open" or "closed" (nobody asks).
