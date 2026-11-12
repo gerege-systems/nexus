@@ -415,19 +415,18 @@ jobs:
       # stayed green: a string is a string.
       - name: Check every shell link leads somewhere
         run: npm run links:check
-      # Warning mode, deliberately. 257 keys per language are untranslated
-      # today and this step is not the commit that fixes them — an untranslated
-      # key falls back to English, which is right at runtime and invisible in
-      # review. What it does catch as a failure is an orphaned translation and
-      # one filed under the wrong app, both of which are mistakes rather than
-      # backlog. The count is printed so it can be watched going the right way.
       # The sidebar's icon map is generated from the icons Go and the manifests
       # name. Out of date, a menu entry renders the fallback glyph — which is
       # the silent failure the hand-written map used to produce, arriving by a
       # different road.
       - name: Check the icon map is current
         run: npm run icons:generate -- --check
-      - name: Report the translation backlog
+      # Every key of the dictionary has both languages, or this fails: a key
+      # with no Mongolian falls back to English, which is right at runtime and
+      # invisible in review. It was a warning once, while 257 keys per language
+      # were untranslated; `--warn` is still passed and no longer read
+      # (frontend/scripts/i18n-check.mjs).
+      - name: Check every key has both languages
         run: npm run i18n:check -- --warn
       - name: Build
         run: npm run build
@@ -508,7 +507,8 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       # GHCR rejects uppercase paths; github.repository keeps the owner casing.
       # VERSION is what an app store checks a manifest's "platform" against,
-      # read from the source constant (the release workflow keeps it in step).
+      # read from the source constant (the Lint job holds it to the newest
+      # release in CHANGELOG.md).
       - id: meta
         run: |
           echo "image=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')/${{ matrix.component }}" >> "$GITHUB_OUTPUT"
@@ -524,7 +524,8 @@ jobs:
           push: ${{ env.PUBLISH == 'true' }}
           tags: ${{ steps.meta.outputs.image }}:${{ github.sha }}
           # NEXT_PUBLIC_API_URL is deliberately not passed: left empty the
-          # browser asks whichever host served the page (lib/apiBase.ts). The
+          # browser asks whichever host served the page
+          # (frontend/src/shared/api/base.ts). The
           # Sentry DSN is public by design, so it is a repository variable.
           build-args: |
             VERSION=${{ steps.meta.outputs.version }}

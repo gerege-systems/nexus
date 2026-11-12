@@ -191,8 +191,8 @@ jobs:
           # pattern, but an empty ignore-versions would protect nothing.
           [[ "$PATTERN" =~ ^\^\(latest\|[0-9a-f]{40} ]] || { echo "::error::No deployed tag to protect; refusing to prune."; exit 1; }
 
-          # Packages are named <repo>/<component>, matching what deploy-dev.yml
-          # pushes. github.event.repository is absent on a schedule trigger, so
+          # Packages are named <repo>/<component>, matching what ci.yml's Image
+          # jobs push. github.event.repository is absent on a schedule trigger, so
           # the name comes from github.repository instead.
           echo "package=${REPO#*/}/${{ matrix.component }}" >> "$GITHUB_OUTPUT"
 
