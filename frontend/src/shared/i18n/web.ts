@@ -122,11 +122,6 @@ export const web = {
   "web.services.unpin": { mn: "Хадгалснаас хасах", en: "Remove from saved" },
   "web.services.type.request": { mn: "Хүсэлт", en: "Request" },
   "web.services.type.tool": { mn: "Хэрэгсэл", en: "Tool" },
-  "web.services.library": { mn: "Баримтын сан", en: "Documents" },
-  "web.services.library_desc": {
-    mn: "Платформоор гарын үсэг зурсан баримтууд — хайх, тайлбар нэмэх, татах.",
-    en: "Documents signed through the platform: search, describe, download.",
-  },
   "web.services.sign": { mn: "Гарын үсэг зурах", en: "Sign a document" },
   "web.services.org_signing": { mn: "Гарын үсэг", en: "Signing" },
   "web.services.org_signing_desc": {

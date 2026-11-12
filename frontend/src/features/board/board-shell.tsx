@@ -117,7 +117,6 @@ export function BoardShell({ pathname, menus, children }: { pathname: string; me
         me={me?.name || ""}
         waiting={asks?.length ?? 0}
         waitingHere={(asks ?? []).filter((n) => n.sender === me?.tenant_name).length}
-        services={pathname.startsWith("/account/library")}
         messages={messages}
       >
         {messages ? (

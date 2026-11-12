@@ -260,17 +260,6 @@ export interface LogFilter {
   offset?: number;
 }
 
-export interface SignedDocument {
-  session_id: string;
-  file_name: string;
-  signed_at: string;
-  signer_name?: string;
-  certificate_level?: string;
-  on_behalf_of?: string;
-  workspace: string;
-  note: string;
-}
-
 export const esign = {
   // ─── Documents ────────────────────────────────────────────────────────────
   documents: (params: { status?: string; q?: string; limit?: number; offset?: number } = {}) =>
@@ -334,11 +323,6 @@ export const esign = {
   session: (id: string) => request<SignSession>(`/esign/sign/${id}`),
   cancelSession: (id: string) => request<SignSession>(`/esign/sign/${id}/cancel`, { method: "POST" }),
   downloadSigned: (id: string) => download(`/esign/sign/${id}/download`),
-  // «Баримтын сан»: a home's own signatures from every workspace, an organisation's all.
-  library: () => request<SignedDocument[]>("/esign/signed"),
-  libraryPDF: (id: string) => download(`/esign/signed/${id}/download`),
-  setNote: (id: string, note: string) =>
-    request<{ note: string }>(`/esign/signed/${id}/note`, { method: "PUT", body: JSON.stringify({ note }) }),
   // Where a signed PDF can be saved: the workspace's file connectors (Google Drive, Dropbox).
   connectors: () => request<Array<{ id: string; name: string; provider: string; connected: boolean }>>("/integrations"),
   saveToConnector: (connectorID: string, blob: Blob, fileName: string) => {

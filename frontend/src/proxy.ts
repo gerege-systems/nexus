@@ -46,10 +46,11 @@ import { isEmbedHost } from "@/shared/miniapp-guest";
  * anyway; this is what actually answers.
  */
 const MOVED: Record<string, string> = {
-  // The organisation's signing screens are gone (2026-11-12): an old link lands on the person's signed
-  // documents. The API kept its /api/v1/esign prefix — the signing rail apps use.
-  "/esign": "/account/library",
-  "/signing": "/account/library",
+  // The organisation's signing screens and the person's «Баримтын сан» are gone (2026-11-12): an old link
+  // lands on signing a PDF. The API kept its /api/v1/esign prefix — the signing rail apps use.
+  "/esign": "/account/sign",
+  "/signing": "/account/sign",
+  "/account/library": "/account/sign",
   // «Түншлэлийн хүсэлт» became a base service of «Үйлчилгээний хүртээл» (2026-11-12).
   "/settings/partners": "/settings/services",
 };

@@ -73,8 +73,7 @@ export function Services() {
     { initial: [] as Service[] },
   );
   const services: Service[] = [
-    // A home's own: signing any PDF with the person's e-ID (/account/sign), and the signed ones kept
-    // (/account/library). An organisation has its signing instead (below).
+    // A home's own: signing any PDF with the person's e-ID (/account/sign).
     ...(isHome({ kind: me?.workspace_kind })
       ? [
           {
@@ -84,14 +83,6 @@ export function Services() {
             icon: "pen-line",
             order: 1,
             path: "/account/sign",
-          },
-          {
-            id: "library",
-            label: t("web.services.library"),
-            description: t("web.services.library_desc"),
-            icon: "folder-open",
-            order: 2,
-            path: "/account/library",
           },
         ]
       : []),
