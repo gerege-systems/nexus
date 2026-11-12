@@ -258,7 +258,10 @@ test("timeout: false never gives up, and the call is fetch's own: no signal is a
 test("an answer that started stops the clock", async () => {
   vi.useFakeTimers();
   // The answer's shape only: a real Response may read its body on a timer, and the timers here are fake.
-  vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, text: async () => '{"ok":true}' })));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => ({ ok: true, status: 200, text: async () => '{"ok":true}' })),
+  );
   expect(await request("/x")).toEqual({ ok: true });
   // Nothing is left to fire once the headers are in: a long body is read without a clock.
   expect(vi.getTimerCount()).toBe(0);
