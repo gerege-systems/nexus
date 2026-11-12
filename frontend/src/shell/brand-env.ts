@@ -24,6 +24,7 @@ export function brandFromEnv(env: NodeJS.ProcessEnv = process.env): Brand {
     // Nothing when unset: the landing page then draws no documentation link
     // (see Brand.docsUrl for why it no longer falls back to the platform's).
     docsUrl: assetURL(text(env.BRAND_DOCS_URL)) || DEFAULT_BRAND.docsUrl,
+    youtubeUrl: assetURL(text(env.BRAND_YOUTUBE_URL)),
     eid: eidProviderFrom(env.EID_PROVIDER),
     eidButton: eidButtonFrom(env.EID_BUTTON),
     // Only a path on this host: it is where a session is sent, and a value
