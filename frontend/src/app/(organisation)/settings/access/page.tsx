@@ -390,7 +390,7 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
         {dialogs}
       </>
     );
-  const tabClass = "org-tab motion-press after:hidden! h-9! gap-2! rounded-full! px-4! text-sm! font-semibold text-muted shadow-none!";
+  const tabClass = "motion-press gap-2";
   const count = (n: number, alert?: boolean) => (
     <span
       className={cn(
@@ -413,7 +413,7 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
           </h1>
           <p className="text-sm text-subtle">{t(solo ? "access.view.members_subtitle" : "access.view.subtitle")}</p>
         </div>
-        <TabsList className="flex h-auto! w-max max-w-full gap-1 overflow-x-auto rounded-full! border border-line bg-surface! p-1! shadow-none!">
+        <TabsList>
           {isAdmin && (
             <>
               <TabsTrigger value="roles" className={cn(tabClass, solo && "hidden")}>

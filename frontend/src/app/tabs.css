@@ -46,3 +46,7 @@
   width: 18px;
   height: 18px;
 }
+/* Its count waits for it to be chosen: a 40px tile holds the icon alone. */
+:where([data-work-area] [data-slot="tabs-list"] [role="tab"]:has(svg):not([aria-selected="true"]) > span) {
+  display: none;
+}
