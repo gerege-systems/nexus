@@ -110,7 +110,11 @@ function Overview({ name }: { name: string }) {
           </ReportButton>
         }
       />
-      {csvFailed ? <p role="alert" className="text-[13px] text-danger">{t("base.message.error")}</p> : null}
+      {csvFailed ? (
+        <p role="alert" className="text-[13px] text-danger">
+          {t("base.message.error")}
+        </p>
+      ) : null}
     </WithMenu>
   );
 }
