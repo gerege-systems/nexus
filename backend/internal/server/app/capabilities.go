@@ -23,6 +23,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/workspace/files"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eidmongolia"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/profile"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/reporting"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/signing"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoprovider"
@@ -129,6 +130,11 @@ func publishCapabilities(src capabilitySources) (*signing.Rails, *reporting.Engi
 	// the ones a module was reading with its own SQL until migration 00076 and
 	// pkg/nexus/directory.go between them made that unnecessary.
 	nexus.Provide[nexus.Directory](directory.New(db))
+	// Which organisation a workspace belongs to and which belong to it, once
+	// both sides have agreed (migration 00208). The link sits on each
+	// organisation's own profile row, which another organisation's session
+	// cannot read — see internal/workspace/profile/organisation_group.go.
+	nexus.Provide[nexus.OrganisationGroup](profile.AsOrganisationGroup(db))
 	// Whether an organisation is a person's sandbox (registry.tenants.sandbox,
 	// migration 00164): the fact a module's "test only" rule is written
 	// against. On the platform path because the flag is the platform's and

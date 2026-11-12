@@ -109,5 +109,21 @@ export const detailsApi = {
     (await request<{ reads: { reader: string; fields: number; at: string }[] | null }>(`/profile-details/shares/${id}/log`)).reads ?? [],
 };
 
+/** An organisation that names this one as its parent (GET /tenant/children, backend profile/parent_link.go). */
+export interface ChildLink {
+  id: string;
+  name: string;
+  /** False while the claim waits for this organisation's answer. */
+  confirmed: boolean;
+}
+
+/** The parent's side of the link between organisations (migration 00208): its administrator's, for its direct children only. */
+export const groupApi = {
+  children: async () => (await request<{ children: ChildLink[] | null }>("/tenant/children")).children ?? [],
+  confirm: (id: string) => request<void>(`/tenant/children/${encodeURIComponent(id)}/confirm`, { method: "POST" }),
+  /** Declines a claim that is waiting, or removes a confirmed link: either way the child's claim is cleared. */
+  remove: (id: string) => request<void>(`/tenant/children/${encodeURIComponent(id)}`, { method: "DELETE" }),
+};
+
 /** A field's label in the reader's language. */
 export const labelOf = (f: Pick<Field, "label_mn" | "label_en">, locale: string) => (locale === "en" ? f.label_en : f.label_mn);

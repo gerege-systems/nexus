@@ -75,6 +75,9 @@ type TenantProfile struct {
 	// office is a department, not this.
 	ParentTenantID string `json:"parent_tenant_id,omitempty"`
 	ParentName     string `json:"parent_name,omitempty"`
+	// Whether the parent's administrator has confirmed it (migration 00208).
+	// Until then it is this organisation's claim and nobody else is shown it.
+	ParentConfirmed bool `json:"parent_confirmed"`
 	// How somebody who is not a member gets in: "on_request" (they ask, an
 	// administrator answers), "open" (they join at the moment of asking) or
 	// "closed" (nobody asks: not listed, the door shut; migration 00175).
@@ -109,7 +112,8 @@ const tenantProfileColumns = `SELECT t.id::text, t.slug, t.name,
 	p.legal_name, p.registration_number, p.tax_number, p.country_code,
 	p.province, p.district, p.khoroo, p.admin_unit_code, p.address_line, p.postal_code,
 	p.phone, p.email, p.website, p.logo_url, p.timezone, p.locale, p.currency,
-	COALESCE(p.parent_tenant_id::text, ''), COALESCE(parent.name, ''), t.join_policy, t.join_fields
+	COALESCE(p.parent_tenant_id::text, ''), COALESCE(parent.name, ''),
+	p.parent_tenant_id IS NOT NULL AND p.parent_confirmed_at IS NOT NULL, t.join_policy, t.join_fields
 	FROM registry.tenants t
 	JOIN workspace.tenant_profiles p ON p.tenant_id = t.id
 	LEFT JOIN registry.tenants parent ON parent.id = p.parent_tenant_id
@@ -130,7 +134,7 @@ func (h *Handlers) HandleGetTenantProfile(w http.ResponseWriter, r *http.Request
 		&o.TenantID, &o.Slug, &o.Name, &o.LegalName, &o.RegistrationNumber, &o.TaxNumber,
 		&o.CountryCode, &o.Province, &o.District, &o.Khoroo, &o.AdminUnitCode, &o.AddressLine, &o.PostalCode,
 		&o.Phone, &o.Email, &o.Website, &o.LogoURL, &o.Timezone, &o.Locale, &o.Currency,
-		&o.ParentTenantID, &o.ParentName, &o.JoinPolicy, &joinFields)
+		&o.ParentTenantID, &o.ParentName, &o.ParentConfirmed, &o.JoinPolicy, &joinFields)
 	o.JoinFields = joinform.Parse(joinFields)
 	if err != nil {
 		// The profile row is created with the tenant and by the migration, so
@@ -254,17 +258,16 @@ func (h *Handlers) HandleUpdateTenantProfile(w http.ResponseWriter, r *http.Requ
 	// three fields. A struct of plain strings would blank everything the caller
 	// happened not to mention — which is how a registration number disappears
 	// because somebody edited a phone number.
-	// The parent is settled before anything is written, because two of its
-	// three refusals are about other tenants and one of them has to look
-	// outside this one — which is not something to do half way through a
-	// transaction that has already changed the profile.
-	var parent *string
+	// What can be refused about the parent without the database is refused
+	// before anything is written; the rest is workspace.claim_parent_link's,
+	// inside the transaction below, where a refusal undoes the whole edit.
+	var claim *parentClaim
 	if body.ParentTenantID != nil {
-		resolved, ok := h.resolveParentTenant(w, r, tenantID, strings.TrimSpace(*body.ParentTenantID))
+		sent, ok := newParentClaim(w, r, strings.TrimSpace(*body.ParentTenantID))
 		if !ok {
 			return
 		}
-		parent = resolved
+		claim = sent
 	}
 
 	// A sandbox (migration 00164) never carries a legal identity: it is a
@@ -339,14 +342,8 @@ func (h *Handlers) HandleUpdateTenantProfile(w http.ResponseWriter, r *http.Requ
 		}
 	}
 
-	if body.ParentTenantID != nil {
-		if _, err := tx.Exec(r.Context(),
-			`UPDATE workspace.tenant_profiles SET parent_tenant_id = $2::uuid, updated_at = NOW()
-			 WHERE tenant_id = $1`, tenantID, parent); err != nil {
-			slog.Error("tenant: could not set the parent organisation", "error", err, "tenant_id", tenantID)
-			httpx.Error(w, http.StatusInternalServerError, "could not save the organisation")
-			return
-		}
+	if claim != nil && !claim.record(w, r, tx, tenantID) {
+		return
 	}
 
 	if _, err := tx.Exec(r.Context(),
@@ -391,6 +388,9 @@ func (h *Handlers) HandleUpdateTenantProfile(w http.ResponseWriter, r *http.Requ
 	actor, _ := auth.UserFromContext(r.Context())
 	audit.Record(r.Context(), tenantID, actor.UserID, "tenant.profile_updated", "tenant_profile",
 		map[string]any{"fields": sentFields(body)})
+	if claim != nil {
+		claim.audit(r, tenantID)
+	}
 	h.HandleGetTenantProfile(w, r)
 }
 
@@ -420,90 +420,6 @@ func sentFields(body any) []string {
 		}
 	}
 	return fields
-}
-
-// resolveParentTenant decides whether this organisation may be recorded as a
-// subsidiary of the one named, and answers the caller itself when it may not.
-//
-// Three refusals, and each is a different kind of wrong:
-//
-//	itself — the schema refuses that one too, but saying so in words beats a
-//	  constraint violation surfacing as "could not save the organisation";
-//
-//	a chain that comes back round — A under B under A. The schema cannot see
-//	  this; a CHECK constrains one row and this is a walk. Left in, every
-//	  reader that follows the chain hangs;
-//
-//	an organisation the caller has nothing to do with. Anyone could otherwise
-//	  declare their company a subsidiary of a ministry, and the claim would
-//	  print on documents. Membership of the parent is the smallest honest
-//	  proof of a relationship this platform can check, and it is the same
-//	  proof the tenant switcher already trusts.
-func (h *Handlers) resolveParentTenant(w http.ResponseWriter, r *http.Request, tenantID, parentID string) (*string, bool) {
-	if parentID == "" {
-		return nil, true // "no parent" is a value, not an omission
-	}
-	if parentID == tenantID {
-		httpx.Error(w, http.StatusBadRequest, "an organisation cannot be a subsidiary of itself")
-		return nil, false
-	}
-	claims, ok := auth.RequireUser(w, r)
-	if !ok {
-		return nil, false
-	}
-
-	// Crossing tenants is the point here, so the tenant binding comes off for
-	// these two reads — the same thing the tenant switcher does, and for the
-	// same reason: under this tenant's policies, another tenant's rows are not
-	// visible at all, and the answer would always be "no such organisation".
-	ctx := nexus.WithoutWorkspace(r.Context())
-
-	var member bool
-	if err := h.db.QueryRow(ctx,
-		`SELECT EXISTS (SELECT 1 FROM workspace.memberships
-		                 WHERE tenant_id = $1::uuid AND user_id = $2 AND active)`,
-		parentID, claims.UserID).Scan(&member); err != nil {
-		slog.Error("tenant: could not check the parent organisation", "error", err, "parent", parentID)
-		httpx.Error(w, http.StatusInternalServerError, "could not check that organisation")
-		return nil, false
-	}
-	if !member {
-		// Deliberately the same answer whether the organisation does not exist
-		// or the caller simply does not belong to it. Which of the two it is
-		// would itself be an answer about somebody else's organisation.
-		httpx.Error(w, http.StatusBadRequest,
-			"you can only record an organisation you belong to as the parent")
-		return nil, false
-	}
-
-	// Walk up from the proposed parent, in one statement. Meeting ourselves
-	// means the link would close a loop. The bound is a guard against a cycle
-	// that already exists in the data rather than a limit on how deep a group
-	// may be: thirty-two organisations are looked at, as the loop this replaced
-	// did with a query for each.
-	var loops bool
-	if err := h.db.QueryRow(ctx, `
-		WITH RECURSIVE chain (id, depth) AS (
-		    SELECT $1::uuid, 1
-		    UNION ALL
-		    SELECT p.parent_tenant_id, c.depth + 1
-		      FROM chain c
-		      JOIN workspace.tenant_profiles p ON p.tenant_id = c.id
-		     WHERE p.parent_tenant_id IS NOT NULL AND c.depth < 32
-		)
-		SELECT EXISTS (SELECT 1 FROM chain WHERE id = $2::uuid)`,
-		parentID, tenantID).Scan(&loops); err != nil {
-		slog.Error("tenant: could not walk the organisation chain", "error", err, "from", parentID)
-		httpx.Error(w, http.StatusInternalServerError, "could not check that organisation")
-		return nil, false
-	}
-	if loops {
-		httpx.Error(w, http.StatusConflict,
-			"that organisation is already below this one; the two would report to each other")
-		return nil, false
-	}
-
-	return &parentID, true
 }
 
 // Preferences are the person's own, and follow them between organisations.

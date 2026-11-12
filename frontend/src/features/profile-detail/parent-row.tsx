@@ -7,11 +7,13 @@
  */
 
 // The organisation this one is a subsidiary of (migration 00036): a statement about the world, not a
-// grant. Only organisations the person belongs to are offered — the server refuses any other.
+// grant. Only organisations the person belongs to are offered — the server refuses any other. What is
+// chosen here is a claim: it waits until an administrator of the parent confirms it (migration 00208),
+// and choosing another parent makes it wait again.
 
 import { useState } from "react";
 
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@gerege-systems/ui";
+import { Badge, Select, SelectContent, SelectItem, SelectTrigger } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
@@ -30,10 +32,12 @@ export function ParentRow({ canEdit }: { canEdit: boolean }) {
       // The one recorded stays on offer even if the person has left it, or the selector would read «independent».
       if (org.parent_tenant_id && !others.some((x) => x.id === org.parent_tenant_id))
         others.unshift({ id: org.parent_tenant_id, name: org.parent_name ?? "" });
-      return { parent: org.parent_tenant_id || NONE, others };
+      return { parent: org.parent_tenant_id || NONE, confirmed: org.parent_confirmed === true, others };
     },
-    { initial: null as { parent: string; others: { id: string; name: string }[] } | null },
+    { initial: null as { parent: string; confirmed: boolean; others: { id: string; name: string }[] } | null },
   );
+  const link = data.data && data.data.parent !== NONE ? data.data : null;
+  const stateKey = link?.confirmed ? "details.group.confirmed" : "details.status.pending";
 
   const choose = async (next: string) => {
     setFailure("");
@@ -59,6 +63,8 @@ export function ParentRow({ canEdit }: { canEdit: boolean }) {
           ))}
         </SelectContent>
       </Select>
+      {link ? <Badge tone={link.confirmed ? "success" : "warning"}>{t(stateKey)}</Badge> : null}
+      {link && !link.confirmed ? <span className="basis-full text-xs text-subtle">{t("details.parent.pending")}</span> : null}
       {failure ? <span className="basis-full text-xs text-danger">{failure}</span> : null}
     </li>
   );

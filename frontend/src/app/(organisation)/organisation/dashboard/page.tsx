@@ -474,6 +474,8 @@ function Identity({
   const registered = Boolean(organisation.registration_number);
   const address = [organisation.province, organisation.district, organisation.khoroo, organisation.address_line].filter(Boolean).join(", ");
   const contact = [organisation.phone, organisation.email].filter(Boolean).join(" · ");
+  // A parent that has not confirmed the claim yet is shown to the organisation's own people as waiting (migration 00208).
+  const waiting = organisation.parent_name && organisation.parent_confirmed === false ? ` · ${t("details.status.pending")}` : "";
   const chips = [organisation.slug, organisation.timezone, organisation.currency].filter(Boolean);
   return (
     <section className="col-span-2 flex flex-col gap-5 rounded-3xl border border-line bg-surface p-6 xl:row-span-2">
@@ -551,7 +553,7 @@ function Identity({
                 "violet",
                 <GitBranch key="i" />,
                 t("core.dashboard.fact.parent"),
-                organisation.parent_name || t("core.state.independent"),
+                organisation.parent_name ? organisation.parent_name + waiting : t("core.state.independent"),
                 false,
               ],
               ["violet", <LogOut key="i" />, t("core.dashboard.fact.join"), t(joinPolicyFact(organisation.join_policy, true)), false],

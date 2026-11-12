@@ -108,6 +108,9 @@
   FiledDocument.Title string
   FiledDocument.Type string
   FreshSignInChecker.SignedInWithin(ctx context.Context, token string, within time.Duration) (at time.Time, fresh bool, err error)
+  GroupOrganisation.ID string
+  GroupOrganisation.Kind string
+  GroupOrganisation.Name string
   Job.Every time.Duration
   Job.Name string
   Job.Run func(ctx context.Context) error
@@ -174,6 +177,8 @@
   Organisation.ID string
   Organisation.Name string
   Organisation.Slug string
+  OrganisationGroup.Children(ctx context.Context, parentWorkspaceID string) ([]GroupOrganisation, error)
+  OrganisationGroup.Parent(ctx context.Context, workspaceID string) (GroupOrganisation, bool, error)
   OrganisationSigner.OrganisationSignature(ctx context.Context, ownerRegNumber, sessionID string) (OrgSignature, error)
   OrganisationSigner.SignForOrganisation(ctx context.Context, request OrgSignatureRequest) (OrgSignatureSession, error)
   Organisations.ByID(ctx context.Context, id string) (Organisation, error)
@@ -438,6 +443,7 @@ const GateWorkspace
 const KindAsk
 const MenuGroupModules
 const MenuGroupSettings
+const OrganisationChildrenLimit
 const ParamBool
 const ParamDateRange
 const ParamSelect
@@ -521,6 +527,7 @@ func NewParams(values map[string]any, locale string) Params
 func NewPlatform(db DB, permissions PermissionStore) Platform
 func Notify(ctx context.Context, n Notification) error
 func Now() time.Time
+func OrgGroup() (OrganisationGroup, error)
 func Orgs() (Organisations, error)
 func People() (Directory, error)
 func PersonOf(ctx context.Context) (PersonIdentity, error)
@@ -595,6 +602,7 @@ type FileScanner interface
 type FileStore interface
 type FiledDocument struct
 type FreshSignInChecker interface
+type GroupOrganisation struct
 type InstalledApps func(ctx context.Context, workspaceID string) (map[string]bool, error)
 type Job struct
 type JobRunner interface
@@ -608,6 +616,7 @@ type OrgSignature struct
 type OrgSignatureRequest struct
 type OrgSignatureSession struct
 type Organisation struct
+type OrganisationGroup interface
 type OrganisationSigner interface
 type Organisations interface
 type PageServer interface

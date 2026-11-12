@@ -23,7 +23,7 @@ export const core = {
   "core.dashboard.ago_min": { mn: "{n} минутын өмнө", en: "{n} min ago" },
   "core.dashboard.ago_hour": { mn: "{n} цагийн өмнө", en: "{n} h ago" },
   "core.dashboard.fact.contact_t": { mn: "Холбоо барих", en: "Contact" },
-  "core.dashboard.fact.parent": { mn: "Толгой байгууллага", en: "Parent organisation" },
+  "core.dashboard.fact.parent": { mn: "Дээд байгууллага", en: "Parent organisation" },
   "core.dashboard.fact.join_on_request_long": { mn: "Хүсэлтээр — админ шийднэ", en: "On request — an admin decides" },
   "core.dashboard.fact.join_open_long": { mn: "Нээлттэй — шууд нэгдэнэ", en: "Open — people join directly" },
   "core.dashboard.cta.access": { mn: "Хандалт →", en: "Access →" },
@@ -212,7 +212,7 @@ export const core = {
 
   "core.field.code": { mn: "Код", en: "Code" },
   "core.field.parent": { mn: "Харьяалагдах нэгж", en: "Reports to" },
-  "core.field.parent_organisation": { mn: "Толгой байгууллага", en: "Parent organisation" },
+  "core.field.parent_organisation": { mn: "Дээд байгууллага", en: "Parent organisation" },
   "core.state.independent": { mn: "Бие даасан", en: "Independent" },
   "core.state.join_on_request": {
     mn: "Хүсэлтээр — админ шийднэ",
