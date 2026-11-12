@@ -239,7 +239,7 @@ export function MessagesHead({
 }
 
 /** Initials on a round mark, as the design names a party. */
-export function Initials({ name, square }: { name: string; square?: boolean }) {
+export function Initials({ name }: { name: string }) {
   const letters =
     name
       .split(/\s+/)
@@ -248,13 +248,7 @@ export function Initials({ name, square }: { name: string; square?: boolean }) {
       .map((w) => w[0]!.toUpperCase())
       .join("") || "?";
   return (
-    <span
-      aria-hidden
-      className={cn(
-        "grid size-10 flex-none place-items-center bg-accent-soft text-[13px] font-bold text-accent",
-        square ? "rounded-[10px]" : "rounded-full",
-      )}
-    >
+    <span aria-hidden className="grid size-10 flex-none place-items-center rounded-full bg-accent-soft text-[13px] font-bold text-accent">
       {letters}
     </span>
   );

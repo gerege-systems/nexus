@@ -342,7 +342,7 @@ export function PhonePersonRow({
     >
       <span
         className={cn(
-          "relative grid size-[46px] shrink-0 place-items-center rounded-[30%] border text-sm font-extrabold",
+          "relative grid size-[46px] shrink-0 place-items-center rounded-full border text-sm font-extrabold",
           online
             ? "border-accent-border bg-accent-soft text-accent-subtle-foreground dark:border-accent/40"
             : "border-line bg-background-muted text-muted",

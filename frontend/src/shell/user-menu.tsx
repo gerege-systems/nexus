@@ -332,7 +332,7 @@ export default function UserMenu({
             <button
               type="button"
               aria-label={user?.name || user?.email || undefined}
-              className="initials grid size-12 shrink-0 place-items-center rounded-2xl! text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="initials grid size-12 shrink-0 place-items-center text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {initials}
             </button>

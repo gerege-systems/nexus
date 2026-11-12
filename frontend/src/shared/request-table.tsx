@@ -157,7 +157,7 @@ export function RequestTable({
               aria-current={row.key === picked || undefined}
               className={rowClass(row.key === picked)}
             >
-              <Initials name={row.party} square />
+              <Initials name={row.party} />
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="flex items-baseline justify-between gap-2">
                   <b className="truncate text-sm font-semibold">{row.title}</b>
@@ -178,7 +178,7 @@ export function RequestTable({
         open ? (
           <>
             <MessagesHead
-              mark={<Initials name={open.party} square />}
+              mark={<Initials name={open.party} />}
               title={open.title}
               sub={
                 <>

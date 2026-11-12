@@ -207,7 +207,9 @@ export function BoardFrame({
   const side: "me" | "org" = me ? (inOrg ? "org" : "me") : _asked;
   // A home's person is its owner (Эзэн); in an organisation, its admin or a member.
   const role = t(!inOrg ? "web.role.owner" : isAdmin ? "board.role.admin" : "board.role.member");
-  const where = `${inOrg ? me!.tenant_name : t("board.person")} · ${role}`;
+  // An organisation's name on top and the rest under it; the platform's name only in a person's own.
+  const name = inOrg ? me!.tenant_name : brand.shortName;
+  const where = inOrg ? role : `${t("board.person")} · ${role}`;
   const unread = useUnreadMessages();
   const inSettings = !!inSettingsScreen || pathname.startsWith("/account/settings") || section === "manage" || section === "people";
   // Four sections on both sides, «Түншлэл» first (the partners and «Харилцаа» together, as contract.mn has
@@ -234,13 +236,23 @@ export function BoardFrame({
         <div className="mx-auto flex min-h-[72px] w-full max-w-[1240px] flex-nowrap items-center gap-x-4 px-4 sm:px-6 lg:gap-x-8">
           {/* One width whatever the line under it says, so the sections never move between screens. */}
           <Link href="/account/messages" className="flex w-[200px] min-w-0 shrink items-center gap-2.5">
-            {/* On a white disc, so a logo in the brand's own colour stands off the bar. */}
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-on-accent shadow-sm">
-              {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's own logo */}
-              <img src={brand.logoUrl} alt="" className="size-8 rounded-full" />
-            </span>
+            {/* An organisation's letters on a white tile; at home the deployment's logo on a white disc, so a logo
+                in the brand's own colour stands off the bar. */}
+            {inOrg ? (
+              <span
+                aria-hidden
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-on-accent text-[13px] font-extrabold text-accent shadow-sm"
+              >
+                {initials(me!.tenant_name)}
+              </span>
+            ) : (
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-on-accent shadow-sm">
+                {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's own logo */}
+                <img src={brand.logoUrl} alt="" className="size-8 rounded-full" />
+              </span>
+            )}
             <span className="flex min-w-0 flex-col leading-tight">
-              <b className="truncate text-lg font-extrabold tracking-[-0.02em]">{brand.shortName}</b>
+              <b className="truncate text-lg font-extrabold tracking-[-0.02em]">{name}</b>
               <small className="truncate text-[11.5px] text-on-accent/75" title={where}>
                 {where}
               </small>

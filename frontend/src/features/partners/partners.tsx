@@ -111,7 +111,7 @@ export function Partners() {
         // The words keep a readable width; too narrow for the button beside them, it goes under, full width.
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-accent-border bg-surface p-4">
           <div className="flex min-w-[16rem] flex-1 items-start gap-3">
-            <Initials name={dev.name} square />
+            <Initials name={dev.name} />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-xs font-semibold text-accent-subtle-foreground">{t("partners.developer.title")}</span>
               <b className="truncate text-sm text-foreground">{dev.name}</b>
@@ -168,7 +168,7 @@ export function Partners() {
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {shown.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface p-4">
-              <Initials name={p.name} square={p.kind === "organisation"} />
+              <Initials name={p.name} />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <b className="truncate text-sm text-foreground">{p.name}</b>

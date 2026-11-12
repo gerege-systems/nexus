@@ -123,7 +123,7 @@ export function PhoneAccountMenu({
             >
               <span
                 aria-hidden
-                className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-surface text-xs font-extrabold text-accent"
+                className="grid size-10 shrink-0 place-items-center rounded-full bg-surface text-xs font-extrabold text-accent"
               >
                 {initialsOf(workspace.initialsOf ?? workspace.name)}
               </span>

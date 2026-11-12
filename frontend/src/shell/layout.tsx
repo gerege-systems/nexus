@@ -995,19 +995,26 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Sidebar
           aria-label={t("web.label.app_menu")}
           header={
-            // The platform's logo and name, the workspace under it (as the phone's bar); changing it is the
-            // profile dropdown's card (UserMenu, WorkspaceDialog).
+            // As the Easy board's bar (features/board/frame.tsx): an organisation's letters and its name over
+            // the rest (role, members); the platform's logo and name only in a person's own, over «Хувь хүн · Эзэн». Changing
+            // it is the profile dropdown's card (UserMenu, WorkspaceDialog).
             <div className="flex min-w-0 items-center gap-2.5">
-              {/* The workspace's letters, as its card in the account menu: a person's own, or the organisation's. */}
-              <span
-                aria-hidden
-                className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-surface text-[13px] font-extrabold text-accent"
-              >
-                {initialsOf(homeKind ? user?.name : tenantLabel)}
-              </span>
+              {homeKind ? (
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface shadow-sm">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's own logo */}
+                  <img src={brand.logoUrl} alt="" className="size-9 rounded-full" />
+                </span>
+              ) : (
+                // The organisation's letters, as its card in the account menu.
+                <span
+                  aria-hidden
+                  className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface text-[13px] font-extrabold text-accent"
+                >
+                  {initialsOf(tenantLabel)}
+                </span>
+              )}
               <span className="flex min-w-0 flex-col leading-tight">
-                {/* A person's own: the platform's name over «Хувь хүн · role»; an organisation: its name over the rest. */}
-                <b className="truncate text-[15px] font-extrabold text-foreground">{homeKind ? brand.name : tenantLabel}</b>
+                <b className="truncate text-[15px] font-extrabold text-foreground">{homeKind ? brand.shortName : tenantLabel}</b>
                 <span className="truncate text-xs text-subtle">
                   {(homeKind ? [tenantLabel, role] : [role]).filter(Boolean).join(" · ")}
                 </span>
