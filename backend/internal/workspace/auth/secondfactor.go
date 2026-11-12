@@ -165,10 +165,14 @@ func openLoginChallenge(ctx context.Context, db *pgxpool.Pool, userID string) (s
 		return "", time.Time{}, err
 	}
 	token := hex.EncodeToString(raw)
-	expiresAt := time.Now().Add(loginChallengeTTL)
-	if _, err := db.Exec(nexus.WithoutWorkspace(ctx),
+	// The expiry is the database's clock plus the challenge's lifetime — the
+	// clock HandleLoginSecondFactor compares it with — and the caller is told
+	// the instant the row holds.
+	var expiresAt time.Time
+	if err := db.QueryRow(nexus.WithoutWorkspace(ctx),
 		`INSERT INTO registry.login_challenges (token_hash, user_id, expires_at)
-		 VALUES ($1, $2::uuid, $3)`, secrethash.Hex(token), userID, expiresAt); err != nil {
+		 VALUES ($1, $2::uuid, NOW() + $3::interval)
+		 RETURNING expires_at`, secrethash.Hex(token), userID, loginChallengeTTL.String()).Scan(&expiresAt); err != nil {
 		return "", time.Time{}, err
 	}
 	return token, expiresAt, nil

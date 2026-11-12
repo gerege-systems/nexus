@@ -112,8 +112,9 @@ jobs:
     defaults:
       run:
         working-directory: backend
-    # The same databases CI's test job has: under CI=true the database-backed
-    # tests fail rather than skip when these are missing.
+    # The same databases CI's test job has: under TEST_DATABASE_REQUIRED (set
+    # below) the database-backed tests fail rather than skip when these are
+    # missing.
     services:
       postgres:
         image: postgres:16-alpine
@@ -249,7 +250,7 @@ jobs:
       # and the shell's footer then say a newer core is waiting. Idempotent, so
       # a re-run of this job answers 200 for a release already recorded.
       - name: Record the release in the App Store
-        # Until the cutover (NEXUS_LIVE, plan 7) the old repo is the core the
+        # Until the cutover (NEXUS_LIVE) the old repo is the core the
         # App Store knows; a second source of versions would confuse it.
         if: vars.NEXUS_LIVE == 'true'
         env:

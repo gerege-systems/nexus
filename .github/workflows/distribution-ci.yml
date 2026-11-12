@@ -108,7 +108,7 @@ jobs:
 
       # The core is a dependency, not a checkout. A `replace` pointing at a
       # local path or a branch makes CI pass against something no deployment
-      # will ever run — the ecosystem strategy, §5 rule 1. A pseudo-version is
+      # will ever run (docs/DISTRIBUTION.md, «Хувилбарыг түгжих»). A pseudo-version is
       # the same mistake wearing a version number: it names a commit, and a
       # commit carries no promise about what it contains.
       - name: The core is taken by tag

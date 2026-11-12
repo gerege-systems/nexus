@@ -14,38 +14,31 @@
  * expire.
  */
 
-import React, { Suspense, useEffect, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { ShieldCheck } from "lucide-react";
 
 import { redeemImpersonation } from "@/features/auth/api";
+import { takeHandoverToken } from "@/features/auth/handover-token";
 import { ApiError } from "@/shared/api/request";
 import { useI18n } from "@/shared/i18n";
 
 export default function ImpersonatePage() {
-  return (
-    <Suspense fallback={null}>
-      <Impersonate />
-    </Suspense>
-  );
-}
-
-function Impersonate() {
   const { t } = useI18n();
-  const router = useRouter();
-  const token = useSearchParams().get("token") ?? "";
   const [failure, setFailure] = useState("");
   // React runs effects twice in development, and this token is single-use: the
   // second run would spend a token the first one had already redeemed and show
-  // the operator an error for a session that actually started.
+  // the operator an error for a session that actually started. It also holds
+  // when `t` is remade by a dictionary that loads late: the address is empty
+  // by then, and a second read would call a live handover dead.
   const started = useRef(false);
 
   useEffect(() => {
     if (started.current) return;
     started.current = true;
     // The handover is single-use and sixty seconds old; the address bar and
-    // the history entry do not need a copy.
-    if (token) history.replaceState(null, "", location.pathname);
+    // the history entry do not need a copy. It is in the fragment, which no
+    // server sees, and it is out of the address before the token is spent.
+    const token = takeHandoverToken();
 
     void (async () => {
       if (!token) {
@@ -67,7 +60,7 @@ function Impersonate() {
         setFailure(t("auth.message.link_dead"));
       }
     })();
-  }, [token, t, router]);
+  }, [t]);
 
   return (
     <div className="min-h-dvh grid place-items-center bg-surface-2 px-4">

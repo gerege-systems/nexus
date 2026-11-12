@@ -49,6 +49,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/cache"
 	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 	workspace "github.com/gerege-systems/nexus/backend/internal/server/app"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
@@ -168,6 +169,9 @@ func Run(opts Options) error {
 	if err := config.ValidateProduction(); err != nil {
 		return fmt.Errorf("invalid production configuration: %w", err)
 	}
+	// One line when a sealing-key rotation is in progress (or its variable is
+	// set to no effect); silent otherwise, and never a reason not to start.
+	security.ReportSealingKeys()
 
 	port := os.Getenv("PORT")
 	if port == "" {

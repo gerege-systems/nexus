@@ -147,7 +147,7 @@ func (c *Console) BeginImpersonation(ctx context.Context, sess Session, tenantID
 		return "", err
 	}
 
-	return mailrail.PublicOrigin() + "/impersonate?token=" + handover, nil
+	return mailrail.PublicOrigin() + "/impersonate#token=" + handover, nil
 }
 
 // ListImpersonations shows an organisation who has been inside it.

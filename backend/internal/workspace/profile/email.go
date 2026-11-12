@@ -306,7 +306,7 @@ func (h *Handlers) HandleStartEmailChange(w http.ResponseWriter, r *http.Request
 		return
 	}
 	id := uuid.NewString()
-	expires := time.Now().Add(codeTTL)
+	var expires time.Time
 	tx, err := h.db.Begin(ctx)
 	if err != nil {
 		httpx.ServerError(w, r, err, "could not start the change")
@@ -321,12 +321,14 @@ func (h *Handlers) HandleStartEmailChange(w http.ResponseWriter, r *http.Request
 		httpx.Error(w, http.StatusInternalServerError, "could not start the change")
 		return
 	}
-	if _, err := tx.Exec(ctx, `
+	// The expiry is the database's clock plus the lifetime: confirming compares
+	// it with the database's NOW(), not with this process's clock.
+	if err := tx.QueryRow(ctx, `
 		INSERT INTO workspace.email_verifications
 		       (id, tenant_id, user_id, source, purpose, email, token_hash, redirect_url, requested_ip, expires_at)
-		VALUES ($1, $2, $3, 'portal', $4, $5, $6, '', $7, $8)`,
+		VALUES ($1, $2, $3, 'portal', $4, $5, $6, '', $7, NOW() + $8::interval) RETURNING expires_at`,
 		id, claims.WorkspaceID, claims.UserID, emailChangePurpose, email, codeHash(id, code),
-		security.ClientIP(r), expires); err != nil {
+		security.ClientIP(r), codeTTL.String()).Scan(&expires); err != nil {
 		slog.Error("could not record an address change", "user_id", claims.UserID, "error", err)
 		httpx.Error(w, http.StatusInternalServerError, "could not start the change")
 		return

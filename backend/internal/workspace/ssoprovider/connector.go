@@ -19,6 +19,7 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 	"github.com/gerege-systems/nexus/backend/internal/platform/secrethash"
+	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 )
 
 // AI assistants as OAuth clients: Claude, ChatGPT and Gemini reach a person's
@@ -42,6 +43,23 @@ const ScopeSend = "nexus.send"
 // connectorPrefix marks a client that registered itself as an assistant.
 const connectorPrefix = "mcp_"
 
+// dynamicallyRegistered reports whether a client registered itself through
+// /oauth2/register rather than being registered by somebody signed in. The
+// prefix is the mark: HandleRegister is the only code that mints it, and the
+// developer portal's ids start "app_".
+func dynamicallyRegistered(clientID string) bool {
+	return strings.HasPrefix(clientID, connectorPrefix)
+}
+
+// ConnectorUnusedRetention is how long an assistant's registration may sit
+// without ever having been used before the janitor removes it
+// (Store.DeleteUnusedConnectors). Registration is open and each call writes a
+// row; an assistant that registered and never brought anybody back to consent
+// is a row nothing refers to. Thirty days is far longer than any assistant
+// takes between registering and sending its user here — the two are seconds
+// apart — and an assistant whose registration is gone registers again.
+const ConnectorUnusedRetention = 30 * 24 * time.Hour
+
 var connectorScopes = []string{"openid", "profile", "offline_access", ScopeSend}
 
 // connectorRedirectHosts are the assistants' own OAuth callbacks' hosts:
@@ -63,13 +81,26 @@ func connectorRedirectOK(raw string) bool {
 	return u.Scheme == "https" && slices.Contains(connectorRedirectHosts, host)
 }
 
+// registrationOpen reports whether assistants may register themselves on this
+// deployment (settings.AssistantRegistration; on unless an operator says no).
+func registrationOpen() bool { return settings.Bool(settings.AssistantRegistration) }
+
 // HandleRegister is the dynamic client registration endpoint (RFC 7591) for
 // assistants.
 //
-// ponytail: one row per registration and nothing removes them; the
-// registration budget (ratelimit.go) bounds the rate. Sweep clients never used
-// once if the table grows.
+// One row per registration: the registration budget (ratelimit.go) bounds the
+// rate, the janitor removes the ones never used (ConnectorUnusedRetention), and
+// an operator can close the endpoint altogether (registrationOpen).
 func (s *SSOProvider) HandleRegister(w http.ResponseWriter, r *http.Request) {
+	// Closed by the operator. RFC 7591 names no error for a server that does
+	// not take registrations, so this is RFC 6749's access_denied in the same
+	// JSON shape: the request was understood and is refused. Discovery stops
+	// advertising the endpoint at the same moment (HandleOIDCDiscovery).
+	if !registrationOpen() {
+		writeOAuthError(w, http.StatusForbidden, "access_denied",
+			"dynamic client registration is turned off on this deployment")
+		return
+	}
 	var req struct {
 		RedirectURIs []string `json:"redirect_uris"`
 		ClientName   string   `json:"client_name"`

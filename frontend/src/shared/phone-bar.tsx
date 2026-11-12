@@ -26,7 +26,9 @@ export function PhoneBack(bar: PhoneBar) {
   const set = useContext(BarContext);
   // The latest handler, read when the bar is pressed; the bar itself is set again only when what it shows changes.
   const latest = useRef(bar);
-  latest.current = bar;
+  useEffect(() => {
+    latest.current = bar;
+  });
   useEffect(() => {
     if (!set) return;
     set({ current: latest.current });

@@ -170,6 +170,15 @@ export default function ConsentScreen() {
                   <p className="text-[15px] leading-relaxed text-muted text-balance">
                     {withHost(t("oauth.consent.lede"), <strong className="font-semibold text-foreground">{host}</strong>)}
                   </p>
+                  {/* The name and logo above are the client's own claim when it registered itself. */}
+                  {prompt.dynamically_registered && (
+                    <p className="text-[13px] leading-relaxed text-muted text-balance">
+                      <Badge variant="outline" tone="warning" className="me-2">
+                        {t("oauth.consent.unverified")}
+                      </Badge>
+                      {t("oauth.consent.unverified_note")}
+                    </p>
+                  )}
                 </div>
               </div>
 

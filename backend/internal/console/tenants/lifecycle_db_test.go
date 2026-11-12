@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/gerege-systems/nexus/backend/internal/console/operator/optest"
@@ -125,6 +126,11 @@ func TestImpersonationRecordsBothSides(t *testing.T) {
 	}
 	if link == "" {
 		t.Fatal("no handover link was produced")
+	}
+	// The token rides in the fragment: a fragment is never sent to a server,
+	// so no proxy's access log and no Referer holds the handover.
+	if !strings.Contains(link, "/impersonate#token=") || strings.Contains(link, "?") {
+		t.Fatalf("the handover link is %q, want the token in the fragment and no query", link)
 	}
 
 	// The operator's trail.

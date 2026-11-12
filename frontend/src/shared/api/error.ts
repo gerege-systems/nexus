@@ -120,7 +120,9 @@ export function describeError(err: unknown, t: Translate, fallback?: string): st
   }
 
   // fetch() itself rejected: no status, a TypeError, the network is the reason.
-  if (failure.name === "TypeError" || /failed to fetch|networkerror|load failed/i.test(failure.message || "")) {
+  // So it is when request() gave the call up unanswered (its TimeoutError).
+  const unanswered = failure.name === "TypeError" || failure.name === "TimeoutError";
+  if (unanswered || /failed to fetch|networkerror|load failed/i.test(failure.message || "")) {
     return t("base.error.network");
   }
 

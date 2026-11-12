@@ -8,7 +8,16 @@
 // to fetch (and what it must not touch) is pinned here.
 
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { ApiError, FRESH_SIGN_IN_REQUIRED, Unauthorized, refusal, request, setFreshSignInHandler } from "@/shared/api/request";
+import { describeError } from "@/shared/api/error";
+import {
+  ApiError,
+  FRESH_SIGN_IN_REQUIRED,
+  REQUEST_TIMEOUT_MS,
+  Unauthorized,
+  refusal,
+  request,
+  setFreshSignInHandler,
+} from "@/shared/api/request";
 
 type Call = [string, RequestInit & { next?: unknown }];
 let calls: Call[];
@@ -38,9 +47,26 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   setFreshSignInHandler(null);
   localStorage.clear();
 });
+
+/** A fetch nothing answers: it rejects only when its signal aborts, with the signal's reason, as a browser's does. */
+function hang() {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url: string, init: RequestInit) => {
+      calls.push([url, init]);
+      return new Promise<Response>((_, reject) => {
+        const signal = init.signal;
+        const stop = () => reject(signal?.reason ?? new DOMException("The operation was aborted.", "AbortError"));
+        if (signal?.aborted) stop();
+        else signal?.addEventListener("abort", stop);
+      });
+    }),
+  );
+}
 
 test("a JSON body gets a JSON content type and the session cookie", async () => {
   await request("/x", { method: "POST", body: JSON.stringify({ a: 1 }) });
@@ -184,4 +210,72 @@ test("refusal() gives Unauthorized for a 401 and reads message as well as error"
   expect(err).toBeInstanceOf(Unauthorized);
   expect(err.message).toBe("sign in");
   expect((await refusal(new Response(JSON.stringify({ error: "no" }), { status: 400 }))).message).toBe("no");
+});
+
+test("a call nothing answers is given up after the default wait, and reads as the network line", async () => {
+  // The API's own write deadline is 40 s (backend internal/server writeTimeout): the client must outwait it.
+  expect(REQUEST_TIMEOUT_MS).toBeGreaterThan(40_000);
+  vi.useFakeTimers();
+  hang();
+  let settled = false;
+  const failed = fail(request("/slow")).finally(() => {
+    settled = true;
+  });
+
+  await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS - 1);
+  expect(settled).toBe(false);
+  await vi.advanceTimersByTimeAsync(1);
+
+  const err = await failed;
+  // Not the AbortError of a caller's own cancel, which a screen ignores.
+  expect(err.name).toBe("TimeoutError");
+  expect(describeError(err, (key) => key, "fb")).toBe("base.error.network");
+});
+
+test("a call's own timeout replaces the default", async () => {
+  vi.useFakeTimers();
+  hang();
+  const failed = fail(request("/slow", { timeout: 5_000 }));
+  await vi.advanceTimersByTimeAsync(5_000);
+  expect((await failed).name).toBe("TimeoutError");
+});
+
+test("timeout: false never gives up, and the call is fetch's own: no signal is added", async () => {
+  vi.useFakeTimers();
+  hang();
+  let settled = false;
+  const settle = () => {
+    settled = true;
+  };
+  void request("/upload", { method: "POST", body: new FormData(), timeout: false }).then(settle, settle);
+
+  await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS * 10);
+  expect(settled).toBe(false);
+  expect(lastInit().signal).toBeUndefined();
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+test("an answer that started stops the clock", async () => {
+  vi.useFakeTimers();
+  // The answer's shape only: a real Response may read its body on a timer, and the timers here are fake.
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => ({ ok: true, status: 200, text: async () => '{"ok":true}' })),
+  );
+  expect(await request("/x")).toEqual({ ok: true });
+  // Nothing is left to fire once the headers are in: a long body is read without a clock.
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+test("the caller's own cancel stays the caller's: an AbortError, not a timeout", async () => {
+  hang();
+  const control = new AbortController();
+  const failed = fail(request("/poll", { signal: control.signal }));
+  control.abort();
+  const err = await failed;
+  expect(err.name).toBe("AbortError");
+  expect(describeError(err, (key) => key, "fb")).toBe("fb");
+
+  // Cancelled before the call was made: it never waits.
+  expect((await fail(request("/poll", { signal: control.signal }))).name).toBe("AbortError");
 });

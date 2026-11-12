@@ -10,20 +10,27 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/secrethash"
 	"github.com/jackc/pgx/v5"
 )
 
-// SaveAuthCode stores an issued authorization code by digest.
-func (s *Store) SaveAuthCode(ctx context.Context, ac *AuthCode) error {
+// SaveAuthCode stores an issued authorization code by digest, good for
+// lifetime from now.
+//
+// The expiry is the database's clock plus the lifetime, and ac.ExpiresAt is
+// not written: ConsumeAuthCode compares the column with the database's NOW(),
+// and an instant computed in this process would be off by however far the two
+// clocks disagree. ConsumeAuthCode reads the stored instant back.
+func (s *Store) SaveAuthCode(ctx context.Context, ac *AuthCode, lifetime time.Duration) error {
 	_, err := s.db.Exec(ctx, `
 		INSERT INTO workspace.oauth2_authorization_codes
 			(code_hash, client_id, tenant_id, user_id, redirect_uri, scopes,
 			 code_challenge, code_challenge_method, nonce, expires_at, auth_time)
-		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,NOW() + $10::interval,$11)`,
 		ac.CodeHash, ac.ClientID, ac.TenantID, ac.UserID, ac.RedirectURI, ac.Scopes,
-		ac.CodeChallenge, ac.CodeChallengeMethod, ac.Nonce, ac.ExpiresAt, ac.AuthTime)
+		ac.CodeChallenge, ac.CodeChallengeMethod, ac.Nonce, lifetime.String(), ac.AuthTime)
 	return err
 }
 

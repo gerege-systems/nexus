@@ -130,6 +130,14 @@ const (
 	// Where a session opens: the person's own home, or the first organisation
 	// they belong to. Read by auth.FirstTenantFor.
 	SignInLanding = "auth.signin_landing"
+
+	// AssistantRegistration says whether an AI assistant may register itself
+	// as an OAuth client (POST /oauth2/register, RFC 7591) — how an MCP client
+	// meets a server it has never seen, and the one endpoint of the
+	// authorization server that writes a row for anybody who asks. Read by
+	// ssoprovider on every call; off, assistants already registered keep
+	// working and no new one can.
+	AssistantRegistration = "ai.assistant_registration"
 )
 
 // Where a session opens.
@@ -439,5 +447,17 @@ func init() {
 		Description: "Нэвтэрсний дараа сесс хаана нээгдэх вэ: home — хүний өөрийн гэр (Хувь хүн); " +
 			"organisation — хамгийн эртний гишүүн байгууллага, аль ч байгууллагад гишүүн биш бол гэр. " +
 			"Байгууллага хоорондын сэлгэгч аль ч тохиолдолд хэвээр.",
+	})
+	Register(Spec{
+		Key:  AssistantRegistration,
+		Kind: KindBool,
+		// On, because it was on before there was a switch: a deployment that
+		// upgrades keeps the assistants its people connect.
+		Default: "true",
+		Env:     "AI_ASSISTANT_REGISTRATION",
+		Description: "AI туслах (Claude, ChatGPT, Gemini) өөрийгөө OAuth клиентээр бүртгүүлж болох эсэх " +
+			"(POST /oauth2/register, MCP-ийн холболтын эхний алхам). Унтраавал шинэ туслах холбогдохгүй " +
+			"(403 access_denied), нээлтийн баримтаас registration_endpoint хасагдана; өмнө бүртгүүлсэн " +
+			"туслахууд ажилласаар байна.",
 	})
 }

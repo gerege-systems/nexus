@@ -46,7 +46,7 @@ func newFailingStamps(t *testing.T, name string) *failingStamps {
 	if err != nil {
 		t.Fatalf("create the ceremony: %v", err)
 	}
-	if err := s.beginStamping(ctx, org, session.ID, time.Now().Add(time.Hour)); err != nil {
+	if err := s.beginStamping(ctx, org, session.ID, time.Hour); err != nil {
 		t.Fatalf("begin stamping: %v", err)
 	}
 	return &failingStamps{t: t, r: r, s: s, pool: pool, org: org, signer: signer, session: session}

@@ -28,10 +28,12 @@ func StorePendingIn(db nexus.DB) coreeid.Option {
 	return coreeid.WithPendingStore(pendingStore{db: db})
 }
 
-func (p pendingStore) Put(ctx context.Context, sessionID string, record []byte, expiresAt time.Time) error {
+// Put keeps a record for ttl, added to the database's clock: eid_rp_pending_get
+// and the sweep compare expires_at with the database's now().
+func (p pendingStore) Put(ctx context.Context, sessionID string, record []byte, ttl time.Duration) error {
 	if _, err := p.db.Exec(ctx,
-		`SELECT registry.eid_rp_pending_put($1::varchar(64), $2::jsonb, $3::timestamptz)`,
-		sessionID, string(record), expiresAt); err != nil {
+		`SELECT registry.eid_rp_pending_put($1::varchar(64), $2::jsonb, NOW() + $3::interval)`,
+		sessionID, string(record), ttl.String()); err != nil {
 		return fmt.Errorf("record the e-ID session: %w", err)
 	}
 	return nil

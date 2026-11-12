@@ -65,7 +65,7 @@ jobs:
       # newer language version — so the scan reported "Issues: 0" and then
       # exited non-zero on the compile errors, which is a red security scan
       # that has found nothing and a habit of ignoring it. The lint job in
-      # ci.yml uses install-mode: goinstall for exactly this reason.
+      # ci.yml builds golangci-lint from source for exactly this reason.
       #
       # The version is pinned so a scan does not start failing on somebody
       # else's release.

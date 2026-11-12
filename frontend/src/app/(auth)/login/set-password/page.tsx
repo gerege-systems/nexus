@@ -13,7 +13,7 @@
  * tries only, and the sign-in budget sits in front of the route.
  */
 
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { KeyRound } from "lucide-react";
 import { Alert, Button, Card, Input } from "@gerege-systems/ui";
@@ -49,18 +49,19 @@ function SetPassword() {
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");
   const [failure, setFailure] = useState("");
-  // Set by Save, not by typing: flagging the repeat field while somebody is
-  // still halfway through typing it says "wrong" about a value they have not
-  // finished giving.
+  // Set by Save, not by typing: flagging the repeat field while somebody is still
+  // halfway through typing it says "wrong" about a value they have not finished giving.
   const [mismatch, setMismatch] = useState(false);
+  const repeat = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (password !== again) {
-      setFailure(t("auth.message.password_mismatch"));
+      setFailure("");
       setMismatch(true);
+      repeat.current?.focus();
       return;
     }
     setBusy(true);
@@ -109,10 +110,9 @@ function SetPassword() {
           <form onSubmit={submit} className="space-y-4">
             <p className="text-sm text-muted">{t("auth.hint.set_password_code")}</p>
 
-            {/* role="alert" because the message is written after the page has
-                loaded, in response to Save. */}
+            {/* What the server refused. Live: it is written after Save, not on load. */}
             {failure && (
-              <Alert id="password-failure" variant="danger" live>
+              <Alert variant="danger" live>
                 {failure}
               </Alert>
             )}
@@ -149,9 +149,10 @@ function SetPassword() {
               }}
               aria-describedby="password-length-hint"
             />
-            {/* The mismatch is a fact about this field, so it is this field
-                that carries the invalid state and points at the message. */}
+            {/* The mismatch is a fact about this field: the library's Input marks it
+                invalid, points it at the words under it, and Save focuses it. */}
             <Input
+              ref={repeat}
               type="password"
               label={t("auth.field.repeat_password")}
               autoComplete="new-password"
@@ -162,8 +163,8 @@ function SetPassword() {
                 setAgain(event.target.value);
                 setMismatch(false);
               }}
-              aria-invalid={mismatch || undefined}
-              aria-describedby={mismatch ? "password-failure password-length-hint" : "password-length-hint"}
+              error={mismatch ? t("auth.message.password_mismatch") : undefined}
+              aria-describedby="password-length-hint"
             />
             <p id="password-length-hint" className="text-xs text-muted">
               {t("auth.hint.password_length")}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AtSign, KeyRound } from "lucide-react";
 import { Alert, Button, Input } from "@gerege-systems/ui";
 import { ProfileCard } from "./profile-card";
@@ -37,17 +37,29 @@ export function CredentialsSection({
   const [draft, setDraft] = useState(username);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
+  // What is wrong with the name itself — its shape, or that somebody has it —
+  // is the field's own error: the library's Input marks the field invalid and
+  // points it at the words, and the field is focused so they are read where
+  // they apply. Anything else the server refuses stays the form's alert.
+  const [wrong, setWrong] = useState("");
+  const field = useRef<HTMLInputElement>(null);
   const [changingPassword, setChangingPassword] = useState(false);
   const typed = draft.trim().toLowerCase();
 
+  const refuse = (text: string) => {
+    setWrong(text);
+    field.current?.focus();
+  };
+
   async function saveUsername(event: React.FormEvent) {
     event.preventDefault();
+    setMessage(null);
     if (!USERNAME.test(typed)) {
-      setMessage({ tone: "danger", text: t("profile.username.invalid") });
+      refuse(t("profile.username.invalid"));
       return;
     }
     setBusy(true);
-    setMessage(null);
+    setWrong("");
     try {
       const res = await api.setUsername(typed);
       setDraft(res.username);
@@ -55,10 +67,9 @@ export function CredentialsSection({
       setMessage({ tone: "success", text: t("profile.username.saved") });
     } catch (err) {
       const status = errorStatus(err);
-      setMessage({
-        tone: "danger",
-        text: status === 409 ? t("profile.username.taken") : status === 400 ? t("profile.username.invalid") : describeError(err, t),
-      });
+      if (status === 409) refuse(t("profile.username.taken"));
+      else if (status === 400) refuse(t("profile.username.invalid"));
+      else setMessage({ tone: "danger", text: describeError(err, t) });
     } finally {
       setBusy(false);
     }
@@ -75,6 +86,7 @@ export function CredentialsSection({
           <AtSign className="mb-2.5 w-5 h-5 text-muted shrink-0" aria-hidden="true" />
           <div className="flex-1 min-w-0">
             <Input
+              ref={field}
               label={t("profile.username.label")}
               placeholder={username ? undefined : t("profile.username.not_set")}
               autoCapitalize="none"
@@ -85,9 +97,14 @@ export function CredentialsSection({
               autoComplete="off"
               maxLength={32}
               value={draft}
-              onChange={(event) => setDraft(event.target.value)}
+              error={wrong || undefined}
+              onChange={(event) => {
+                setDraft(event.target.value);
+                setWrong("");
+              }}
             />
-            <p className="mt-1 text-xs text-muted">{t("profile.username.hint")}</p>
+            {/* One line under the field either way, so Save stays level with it. */}
+            {!wrong && <p className="mt-1 text-xs text-muted">{t("profile.username.hint")}</p>}
           </div>
           {/* The username form's own answer, under it — not above the password row too. */}
           {message && (
