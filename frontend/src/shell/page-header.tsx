@@ -5,17 +5,22 @@ import type { ReactNode } from "react";
  * belong to the whole screen.
  *
  * The design system has no page header, so this is the one local piece of
- * screen chrome — it arranges library parts, it does not restyle them.
+ * screen chrome — it arranges library parts, it does not restyle them. A distribution restyles both
+ * titles through their hooks: data-slot screen-title, screen-title-icon, screen-subtitle (docs/DISTRIBUTION.md).
  */
 export function PageHeader({ icon, title, subtitle, actions }: { icon: ReactNode; title: string; subtitle: string; actions?: ReactNode }) {
   return (
-    <header className="flex flex-wrap items-start justify-between gap-4">
+    <header data-slot="screen-title" className="flex flex-wrap items-start justify-between gap-4">
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-semibold text-foreground">
-          {icon}
+          <span data-slot="screen-title-icon" className="contents">
+            {icon}
+          </span>
           {title}
         </h1>
-        <p className="mt-1 text-sm text-muted">{subtitle}</p>
+        <p data-slot="screen-subtitle" className="mt-1 text-sm text-muted">
+          {subtitle}
+        </p>
       </div>
       {/* On a phone the screen's actions take the row under the title, full width and 48px. */}
       {actions ? (
@@ -33,14 +38,20 @@ export function PageHeader({ icon, title, subtitle, actions }: { icon: ReactNode
  */
 export function ScreenTitle({ icon, title, subtitle }: { icon: ReactNode; title: string; subtitle: string }) {
   return (
-    <header className="flex flex-col gap-2">
+    <header data-slot="screen-title" className="flex flex-col gap-2">
       <h1 className="flex items-center gap-3 text-[28px] leading-[1.1] text-foreground">
-        <span aria-hidden className="grid size-10 place-items-center rounded-[12px] bg-accent-soft text-accent [&>svg]:size-5">
+        <span
+          aria-hidden
+          data-slot="screen-title-icon"
+          className="grid size-10 place-items-center rounded-[12px] bg-accent-soft text-accent [&>svg]:size-5"
+        >
           {icon}
         </span>
         {title}
       </h1>
-      <p className="text-sm text-subtle">{subtitle}</p>
+      <p data-slot="screen-subtitle" className="text-sm text-subtle">
+        {subtitle}
+      </p>
     </header>
   );
 }

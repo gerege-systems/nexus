@@ -71,13 +71,13 @@ export function ServiceAudience({ base }: { base?: ReactNode }) {
       {base ? (
         <>
           <h2 className="m-0 text-sm font-semibold text-foreground">{t("offerings.settings.base")}</h2>
-          <Card className="flex flex-col p-0">
+          <Card padding="none" className="flex flex-col p-0">
             <ul className="m-0 flex list-none flex-col p-0">{base}</ul>
           </Card>
           <h2 className="m-0 text-sm font-semibold text-foreground">{t("offerings.settings.apps")}</h2>
         </>
       ) : null}
-      <Card className="flex flex-col p-0">
+      <Card padding="none" className="flex flex-col p-0">
         {data.data === null ? (
           <Skeleton className="m-5 h-24" />
         ) : data.data.length === 0 ? (
