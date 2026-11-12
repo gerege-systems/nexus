@@ -53,6 +53,10 @@ type DirectoryPerson struct {
 type DirectoryMembership struct {
 	UserID  string
 	IsAdmin bool
+	// Active is the membership's state, as DirectoryPerson.Active: a
+	// deactivated membership is still found, and an act that needs a current
+	// member has to check this.
+	Active bool
 }
 
 // DirectoryPeopleLimit caps Directory.People. The roster is one query with no
@@ -98,3 +102,22 @@ type Directory interface {
 
 // People returns the directory this deployment provides.
 func People() (Directory, error) { return Capability[Directory]() }
+
+// MemberCheck answers whether one person is a current member of an
+// organisation, which Directory cannot answer for everybody: People stops at
+// DirectoryPeopleLimit, and Membership is keyed on a membership id an app
+// holding only a user id does not have.
+//
+// A separate capability rather than a fifth method on Directory, so that a
+// distribution that implements Directory keeps compiling.
+type MemberCheck interface {
+	// IsActiveMember reports whether userID holds an active membership in
+	// workspaceID. One indexed lookup, with no cap. False — not an error — for
+	// no membership, a deactivated one, an id that is not a user id, and an
+	// organisation the caller's session is not bound to: the row-level policy
+	// leaves another organisation's memberships unread.
+	IsActiveMember(ctx context.Context, workspaceID, userID string) (bool, error)
+}
+
+// Members returns the membership check this deployment provides.
+func Members() (MemberCheck, error) { return Capability[MemberCheck]() }

@@ -82,6 +82,28 @@ middleware-ийн ард орох эсэх нь app-ийн өөрийн мөр �
 ижил id-тэй бүлэгтэй байсан ч салгана (`internal/workspace/menu`, `grouped`).
 Консолын `ConsoleMenus` яг ийм дүрмээр уншигддаг.
 
+### Цэсний icon
+
+`icon` нь [lucide](https://lucide.dev/icons)-ийн kebab-case нэр (`graduation-cap`, `calendar-clock`).
+Shell icon-уудыг ажиллах үед нэрээр татдаггүй — `frontend/src/shell/icons.generated.ts`-ийн статик
+жагсаалтаар зурна; жагсаалтад байхгүй нэр `package` (хайрцаг) icon болж харагдана. Жагсаалтыг
+`frontend/scripts/generate-icon-map.mjs` гурван эх сурвалжаас бүтээнэ:
+
+1. Энэ модны Go цэс (`Icon: "..."`), каталогийн манифест (`"icon": "..."`), shell-ийн өөрийн хайлт.
+2. `commonAppIcons` — боловсрол, бизнесийн аппын хамгийн түгээмэл 65 icon (хичээл, хүн, цаг,
+   мөнгө, баримт, мессеж…): ямар ч distribution зарласан зурагдана.
+3. `forDistributionsWithoutAFrontend` — энэ image-ийг өөрөө зурдаг тодорхой аппын icon.
+
+Distribution icon нэмэх:
+
+- **Өөрийн frontend build-тэй бол** юу ч хийхгүй: генераторыг өөрийн модонд ажиллуулахад таны Go
+  цэс, манифест уншигдана (`npm run icons:generate`, CI-д `-- --check`).
+- **Цөмийн web image-ийг ашигладаг бол** эхлээд `commonAppIcons`-д байгаа icon-оос сонго. Байхгүй
+  бол цөмд PR: `commonAppIcons`-д нэг мөр нэмээд `npm run icons:generate`-ийн гаралтыг commit хий.
+  Жагсаалт хязгаартай (`frontend/tests/menu-icons.test.tsx`, 150) — icon бүр нэвтэрсэн shell-ийн
+  chunk-д нэг статик import.
+- Нэр lucide-д байгаа эсэхийг `backend/internal/workspace/menu/testdata/lucide-icons.txt` хэлнэ.
+
 ### Хүсэлтийн төрөл (`request`)
 
 Хүсэлтийн бүх урсгал (үйлчилгээ → хүсэлт → Ирсэн/Илгээсэн → төлөв → мэдэгдэл) нэг загварыг
@@ -725,6 +747,7 @@ func TestNotesAreIsolated(t *testing.T) {
 | `nexus.Files` | Файл, нотолгоо хадгалах (доор) |
 | `nexus.EID`, `nexus.DAN` | Танилтын зам |
 | `nexus.People`, `nexus.Directory` | Хүн, лавлах |
+| `nexus.Members` | Нэг хүн байгууллагын идэвхтэй гишүүн эсэх, таазгүй (доор) |
 | `nexus.Orgs`, `nexus.OrgGroup` | Жагсаалтад буй байгууллага хайх; дээд ба харьяа байгууллагын холбоос (доор) |
 | `nexus.Provide` / `nexus.Capability` | Чадварыг өгөх, авах |
 | `nexus.Secrets` | Нууц утга |
@@ -907,6 +930,26 @@ if errors.Is(err, nexus.ErrForbidden) {
 - **Холбоос нь эрх биш.** Баталгаажсан холбоос дээд байгууллагын админд харьяа байгууллагын **дотор**
   гишүүнчлэл, үүрэг, эрх, өгөгдлийн хандалт өгөхгүй. Группийн нэгдсэн харагдац хэрэгтэй app харьяа
   байгууллагаас өөрөөс нь (тайлангийн зөвшөөрөл, түншлэл г.м.) авна.
+
+### Идэвхтэй гишүүн эсэх: `nexus.Members()`
+
+`Directory.People` хамгийн ихдээ `nexus.DirectoryPeopleLimit` (2000) мөр буцаадаг тул жагсаалтаас
+хэн нэгнийг хайж «гишүүн мөн үү» гэж шийдэж болохгүй — таазаас цааших хүн олдохгүй. Нэг хүнийг шалгах
+зам нь тусдаа чадвар:
+
+```go
+members, err := nexus.Members()
+if err != nil { /* суулгацад байхгүй */ }
+ws, _ := nexus.WorkspaceID(r.Context())
+ok, err := members.IsActiveMember(r.Context(), ws, userID) // таазгүй, нэг индекстэй асуулга
+```
+
+- `false` (алдаа биш): гишүүнчлэлгүй, идэвхгүй болгосон гишүүнчлэл, uuid биш id, эсвэл session-ийн
+  байгууллагаас өөр байгууллага (`tenant_isolation` бусдын гишүүнчлэлийг харуулахгүй).
+- `Directory.Membership(ctx, ws, membershipID)` одоо `DirectoryMembership.Active`-ийг буцаана: идэвхгүй
+  болгосон гишүүнчлэл ч олддог тул тухайн хүнд үйлдэл хийхийн өмнө `Active`-ийг шалга.
+- `Directory`-д арга нэмээгүй (тусдаа `nexus.MemberCheck`): `Directory`-г өөрөө хэрэгжүүлсэн
+  distribution компиляцлагдсаар байна. Тестэд `nexustest.Provide[nexus.MemberCheck](t, fake)`.
 
 `TestTheSDKDoesNotDependOnInternal` нь SDK нь `internal/`-ээс хамаарахгүйг,
 `TestTheExportedAPIIsTheOneOnRecord` нь экспортын гадаргуу санамсаргүй
