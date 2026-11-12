@@ -329,7 +329,7 @@ func (s *Service) buildPackages(federatedSignIn, googleLogin *ssoclient.Client) 
 
 	s.pushTokens = pushtokens.New(db)
 	s.integrationMgr = integration.NewManager(db)
-	s.integrations = integration.NewHandler(s.integrationMgr)
+	s.integrations = integration.NewHandler(s.integrationMgr, s.sessions)
 	// A workspace that connected Token Hub has its assistant answered through it.
 	ai.UseTenantAIKey(s.integrationMgr.TokenHubKey)
 	s.identity = identity.New(identity.Deps{

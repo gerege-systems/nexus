@@ -7,7 +7,7 @@
 package integration
 
 import (
-	"crypto/subtle"
+	"context"
 	"errors"
 	"io"
 	"log/slog"
@@ -33,18 +33,27 @@ const homeScreenPath = "/account/settings/integrations"
 
 // Handler serves the platform's integration connectors API.
 type Handler struct {
-	mgr *Manager
+	mgr      *Manager
+	sessions SessionResolver
+}
+
+// SessionResolver says whose a session token is (auth.SessionStore): the OAuth
+// callback, mounted outside the session middleware, reads the session itself.
+type SessionResolver interface {
+	Resolve(ctx context.Context, token string) (nexus.UserClaims, error)
 }
 
 // NewHandler constructs the integration HTTP handler.
-func NewHandler(mgr *Manager) *Handler {
-	return &Handler{mgr: mgr}
+func NewHandler(mgr *Manager, sessions SessionResolver) *Handler {
+	return &Handler{mgr: mgr, sessions: sessions}
 }
 
 // PublicRoutes mounts the OAuth redirect a connected provider sends the
-// browser back to. Outside the session on purpose: the provider returns the
-// browser with no session of ours, and the single-use state row is what says
-// whose connector this is (oauth.go).
+// browser back to. Outside the session middleware on purpose: every outcome,
+// a refusal included, is the settings screen with the result in the query, not
+// a 401. The single-use state row says whose connector this is (oauth.go), and
+// the callback reads the session itself to check that the person returning is
+// the one who began it (startedBySession).
 func (h *Handler) PublicRoutes(api chi.Router) {
 	api.Get("/integrations/oauth/callback", h.HandleOAuthCallback)
 }
@@ -211,32 +220,43 @@ func (h *Handler) HandleConnect(w http.ResponseWriter, r *http.Request) {
 		integrationError(w, err)
 		return
 	}
-	parsed, err := url.Parse(authURL)
-	if err != nil {
-		httpx.ServerError(w, r, err, "failed to start the connection")
-		return
-	}
-	httpx.SetCookie(w, connectFlowCookie, parsed.Query().Get("state"), connectFlowPath, int(oauthStateTTL.Seconds()))
 	httpx.JSON(w, http.StatusOK, map[string]string{"authorization_url": authURL})
 }
 
-// connectFlowCookie ties a connect to the browser that began it: HandleConnect
-// parks the state in it, and the callback redeems a state only for the browser
-// that holds the same one. The state alone said which organisation, not whose
-// browser — whoever opened somebody else's authorization link attached their
-// own account to that organisation. Path-scoped to the callback, Lax so the
-// provider's top-level redirect carries it (httpx.SetCookie), and the flow
-// lives as long as the state row (oauthStateTTL).
-const (
-	connectFlowCookie = "integration_flow"
-	connectFlowPath   = "/api/v1/integrations/oauth/callback"
-)
-
-// startedHere reports whether the browser returning with state is the one
-// HandleConnect gave it to.
-func startedHere(r *http.Request, state string) bool {
-	cookie, err := r.Cookie(connectFlowCookie)
-	return err == nil && cookie.Value != "" && subtle.ConstantTimeCompare([]byte(cookie.Value), []byte(state)) == 1
+// startedBySession reports whether the callback request's session is the
+// person, in the workspace, that began the connect state names — the state row
+// records both (BeginConnect). The state alone said which organisation, not
+// who was returning: whoever opened somebody else's authorization link attached
+// their own account to that organisation.
+//
+// The session, not a cookie of the connect's own: the callback lands on
+// RedirectURI's host, which is PUBLIC_ORIGIN — the host the shell and its
+// session cookie live on (a distribution on its own domain has its own
+// PUBLIC_ORIGIN), and the cookie is SameSite=Lax, so the provider's top-level
+// redirect back carries it. Each state is checked on its own, so connects
+// begun side by side do not displace each other. A connect begun on another
+// host finishes when the person is signed in on the callback's host too, in the
+// same workspace; without that it is refused, as the settings screen it would
+// return to (PUBLIC_ORIGIN) would not know them either.
+//
+// An unknown or expired state reports true: CompleteConnect answers it as a
+// spent link, which is the truer sentence.
+func (h *Handler) startedBySession(r *http.Request, state string) (bool, error) {
+	tenantID, userID, found, err := h.mgr.startedBy(r.Context(), state)
+	if err != nil {
+		return false, err
+	}
+	if !found {
+		return true, nil
+	}
+	claims, err := h.sessions.Resolve(r.Context(), auth.TokenFromRequest(r))
+	if errors.Is(err, auth.ErrSessionInvalid) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return claims.UserID == userID && claims.WorkspaceID == tenantID, nil
 }
 
 // HandleUsage is a connected Token Hub account's balance and this month's spend, in ₮.
@@ -328,20 +348,24 @@ func (h *Handler) HandleOAuthCallback(w http.ResponseWriter, r *http.Request) {
 	// Read before the state is redeemed below: it names the workspace the connect began in.
 	settingsURL := strings.TrimRight(strings.TrimSpace(os.Getenv("PUBLIC_ORIGIN")), "/") + h.mgr.screenFor(r.Context(), query.Get("state"))
 
-	// Cleared whatever the outcome — a flow is good for one return; the
-	// request's own copy is still what startedHere reads below.
-	httpx.ClearCookie(w, connectFlowCookie, connectFlowPath)
-
 	if providerErr := query.Get("error"); providerErr != "" {
 		http.Redirect(w, r, settingsURL+"?connected=0&reason="+url.QueryEscape(providerErr), http.StatusFound)
 		return
 	}
-	// Before the state is redeemed: a browser that did not begin this connect
+	// Before the state is redeemed: a session that did not begin this connect
 	// leaves the state where it is, for the one that did.
-	if state := query.Get("state"); state != "" && !startedHere(r, state) {
-		slog.Warn("integration: oauth callback from a browser that did not begin the connect")
-		http.Redirect(w, r, settingsURL+"?connected=0"+connectFailureReason(errConnectOtherBrowser), http.StatusFound)
-		return
+	if state := query.Get("state"); state != "" {
+		started, err := h.startedBySession(r, state)
+		if err != nil {
+			slog.Warn("integration: oauth callback could not check who began the connect", "error", err)
+			http.Redirect(w, r, settingsURL+"?connected=0", http.StatusFound)
+			return
+		}
+		if !started {
+			slog.Warn("integration: oauth callback from a session that did not begin the connect")
+			http.Redirect(w, r, settingsURL+"?connected=0"+connectFailureReason(errConnectOtherSession), http.StatusFound)
+			return
+		}
 	}
 
 	res, err := h.mgr.CompleteConnect(r.Context(), query.Get("state"), query.Get("code"))
@@ -366,7 +390,7 @@ func (h *Handler) HandleOAuthCallback(w http.ResponseWriter, r *http.Request) {
 // other failure. A database's or a provider's text is logged by the caller;
 // the screen has its own sentence for a connect that failed without a reason.
 func connectFailureReason(err error) string {
-	for _, refusal := range []error{errConnectIncomplete, errConnectLinkSpent, errConnectOtherBrowser} {
+	for _, refusal := range []error{errConnectIncomplete, errConnectLinkSpent, errConnectOtherSession} {
 		if errors.Is(err, refusal) {
 			return "&reason=" + url.QueryEscape(refusal.Error())
 		}
