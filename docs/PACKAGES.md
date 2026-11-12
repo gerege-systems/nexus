@@ -51,6 +51,7 @@
 | `package.port` | 1–65535 | Контейнерийн сонсох порт |
 | `package.services` | `eid.sign` маягийн цэгтэй нэр | Host-оос дуудах чадварууд. Host-д байхгүй бол суулгахаас татгалзана |
 | `package.config` | Орчны хувьсагчийн нэр (`A_Z0_9`); `PORT`, `DATABASE_URL`, `PATH`, `HOME`, `HOSTNAME`, `NEXUS_*` хориотой (платформынх) | Оператор суулгах үед бөглөнө. Утга нь манифестаар хэзээ ч дамжихгүй |
+| `package.public` | `/`-ээр эхэлсэн зам (`/verify/` — доорх бүгд, `/terms` — тэр ганц зам); `..`, `.`, `//`-гүй | Session-гүй `/public/…`-ээр зөвхөн эдгээр зам дамжина. Зарлаагүй бол 404 |
 | `menus[].path` | `/`-ээр эхэлж, `..`-гүй; `external_url` хориотой | Shell цэсийг `/app/<slug><path>` дээр нээнэ |
 | `surfaces` | `console` хориотой | Binary-д ороогүй апп консолын хэсэг мэт харагдах ёсгүй (external-тай ижил) |
 | `chrome` | Хориотой | Мөн адил |
@@ -150,7 +151,14 @@ func main() {
   `nexus.PersonOf` нь токены `eid_reg_number`-аас хариулна.
 - **Нийтийн route:** host-ийн `/api/v1/apps/<slug>/public/…` (GET/HEAD,
   session-гүй, токенгүй) → контейнерийн `/public/…`. Gate-тэй route нь
-  токенгүй хүсэлтээс татгалзана.
+  токенгүй хүсэлтээс татгалзана. Host зөвхөн манифестын `package.public`-д
+  зарласан замыг, багцыг энэ суулгацад хэн нэгэн суулгаж идэвхжүүлсэн
+  (`operator.packages.wanted`) үед л дамжуулна; бусад нь 404.
+- **Баримт (HTML, SVG, XML):** багцаас ирсэн ийм хариу бүрт host
+  `Content-Security-Policy: sandbox …` (`allow-same-origin`-гүй) нэмнэ — хуудас
+  opaque origin-д нээгдэж, платформын cookie, storage, хуудсанд хүрэхгүй.
+  `Service-Worker-Allowed` толгойг хасна. Нийтийн хуудас өөрийн `/public/` API-г
+  JS-ээр дуудвал тэр хариу `Access-Control-Allow-Origin`-той байх ёстой.
 - **Байхгүй зүйлс:** консолын гадаргуу, `nexus.Notify` (алдаа буцаана), rate
   limiter (бүгдийг нэвтрүүлнэ). Тэдгээрийг дараа нь host service болгоно.
 

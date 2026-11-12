@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -31,6 +33,13 @@ func TestThePackageProxyForwardsWithoutTheSession(t *testing.T) {
 
 	container := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		http.SetCookie(w, &http.Cookie{Name: "session", Value: "planted"})
+		if strings.HasSuffix(r.URL.Path, ".html") {
+			w.Header().Set("Service-Worker-Allowed", "/")
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte("<!doctype html><p>a page</p>"))
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]string{
 			"path": r.URL.Path, "query": r.URL.RawQuery,
 			"cookie": r.Header.Get("Cookie"), "auth": r.Header.Get("Authorization"),
@@ -39,7 +48,9 @@ func TestThePackageProxyForwardsWithoutTheSession(t *testing.T) {
 	defer container.Close()
 
 	ai := NewAppInstaller(pool, nil, "1.0.0")
-	ai.SetCatalog([]catalog.CatalogApp{packageApp(appID, slug, "1.0.0")})
+	app := packageApp(appID, slug, "1.0.0")
+	app.Manifest.Package.Public = []string{"/api/v1/verify/", "/page.html"}
+	ai.SetCatalog([]catalog.CatalogApp{app})
 	h := &Handlers{db: guarded(t), installer: ai, packageTokens: stubTokens{}, appGate: memo.New[bool](time.Minute)}
 	router := chi.NewRouter()
 	router.HandleFunc("/apps/{slug}/*", h.HandlePackage)
@@ -98,6 +109,37 @@ func TestThePackageProxyForwardsWithoutTheSession(t *testing.T) {
 		t.Errorf("an anonymous public read: %d %v", rec.Code, public)
 	}
 
+	anonymous := func(path string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		return rec
+	}
+	page := anonymous("/apps/" + slug + "/public/page.html")
+	if page.Code != http.StatusOK || !slices.Contains(page.Header().Values("Content-Security-Policy"), packageDocumentCSP) {
+		t.Errorf("a package's public page: %d, policies %q; want it sandboxed", page.Code, page.Header().Values("Content-Security-Policy"))
+	}
+	if page.Header().Get("Service-Worker-Allowed") != "" {
+		t.Error("a package widened where a service worker of the platform's origin reaches")
+	}
+	for why, path := range map[string]string{
+		"a path the manifest does not declare public": "/apps/" + slug + "/public/admin",
+		"a path that climbs out of a declared one":    "/apps/" + slug + "/public/api/v1/verify/../../admin",
+		"an empty segment":                            "/apps/" + slug + "/public/api/v1/verify//x",
+	} {
+		if rec := anonymous(path); rec.Code != http.StatusNotFound {
+			t.Errorf("%s answered %d, want 404", why, rec.Code)
+		}
+	}
+	if _, err := pool.Exec(ctx, `UPDATE operator.packages SET wanted = FALSE WHERE app_id = $1`, appID); err != nil {
+		t.Fatal(err)
+	}
+	if rec := anonymous("/apps/" + slug + "/public/api/v1/verify/X1"); rec.Code != http.StatusNotFound {
+		t.Errorf("a package nobody here has installed answered a stranger with %d, want 404", rec.Code)
+	}
+	if _, err := pool.Exec(ctx, `UPDATE operator.packages SET wanted = TRUE WHERE app_id = $1`, appID); err != nil {
+		t.Fatal(err)
+	}
+
 	for why, path := range map[string]string{
 		"a path outside api/ and ui/": "/apps/" + slug + "/healthz",
 		"an unknown slug":             "/apps/nobody-has-this/api/x",
@@ -109,5 +151,36 @@ func TestThePackageProxyForwardsWithoutTheSession(t *testing.T) {
 	other, _, _, _ := installedApp(t, pool)
 	if code, _ := call("/apps/"+slug+"/api/x", userID, other); code != http.StatusNotFound {
 		t.Errorf("an organisation without the app answered %d, want 404", code)
+	}
+}
+
+// Which responses open as a page, and which paths reach the package as written.
+func TestAPackageDocumentIsSandboxedAndItsPathsAreClean(t *testing.T) {
+	for contentType, document := range map[string]bool{
+		"text/html; charset=utf-8": true,
+		"image/svg+xml":            true,
+		"application/atom+xml":     true,
+		"":                         true,
+		"application/json":         false,
+		"text/javascript":          false,
+		"application/pdf":          false,
+		"image/png":                false,
+	} {
+		if got := isDocument(contentType); got != document {
+			t.Errorf("isDocument(%q) = %v, want %v", contentType, got, document)
+		}
+	}
+	for path, clean := range map[string]bool{
+		"/":             true,
+		"/verify/":      true,
+		"/verify/X1":    true,
+		"/verify/../ui": false,
+		"/verify/./X1":  false,
+		"/verify//X1":   false,
+		`/verify\..\ui`: false,
+	} {
+		if got := cleanPath(path); got != clean {
+			t.Errorf("cleanPath(%q) = %v, want %v", path, got, clean)
+		}
 	}
 }

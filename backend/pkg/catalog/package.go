@@ -9,6 +9,7 @@ package catalog
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -43,6 +44,23 @@ type PackageSpec struct {
 	// Config names the settings the operator supplies at install time, as
 	// environment variable names. Values never travel in a manifest.
 	Config []string `json:"config,omitempty"`
+	// Public names what the package serves to anybody, without a session, at
+	// /api/v1/apps/<slug>/public/<path>: "/verify/" (everything under it) or
+	// "/terms" (that one path). The host forwards nothing else under /public/,
+	// so a page reaches a stranger from this origin only if the signed
+	// catalogue says it may.
+	Public []string `json:"public,omitempty"`
+}
+
+// ServesPublicly reports whether path — under /public/, starting with "/" — is
+// one the package declares public: an entry itself, or below one ending in "/".
+func (p PackageSpec) ServesPublicly(path string) bool {
+	for _, declared := range p.Public {
+		if path == declared || (strings.HasSuffix(declared, "/") && strings.HasPrefix(path, declared)) {
+			return true
+		}
+	}
+	return false
 }
 
 // IsPackage reports whether the platform runs this app from an image.
@@ -59,6 +77,7 @@ var (
 	pinnedImage = regexp.MustCompile(`^[a-z0-9][a-z0-9.:/_-]*@sha256:[a-f0-9]{64}$`)
 	serviceName = regexp.MustCompile(`^[a-z][a-z0-9]*(\.[a-z][a-z0-9_]*)+$`)
 	configName  = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
+	publicPath  = regexp.MustCompile(`^/[A-Za-z0-9._~/-]{0,200}$`)
 )
 
 func validatePackage(m Manifest) error {
@@ -96,6 +115,12 @@ func validatePackage(m Manifest) error {
 		// name: a setting called DATABASE_URL would replace its own role.
 		if reservedConfig[c] || strings.HasPrefix(c, "NEXUS_") {
 			return fmt.Errorf("package %s: config %q is set by the platform", m.ID, c)
+		}
+	}
+	for _, path := range p.Public {
+		segments := strings.Split(path, "/")
+		if !publicPath.MatchString(path) || strings.Contains(path, "//") || slices.Contains(segments, "..") || slices.Contains(segments, ".") {
+			return fmt.Errorf("package %s: public path %q must start with / and stay inside /public/", m.ID, path)
 		}
 	}
 	// A package's screens are its own: a menu entry is a path inside the app,
