@@ -314,18 +314,12 @@ func newRouter(db *pgxpool.Pool, tenantPlane *workspace.Service, platformPlane *
 	r.Use(ready.failClosed)
 	r.Use(security.CSRFMiddleware)
 
+	// Who is told which build this is and where the console lives: a person
+	// with a live session, or an operator with one on the console's own host.
+	signedIn := carriesLiveSession(ready, tenantPlane.AuthMiddleware(), platformPlane.SessionGate)
+
 	// Infrastructure
-	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		// The platform version is part of the health answer because it is what
-		// an app store has to know about this instance: which manifests apply
-		// to it, and whether an operator's rollout actually landed.
-		answer := map[string]string{"status": "ok", "platform_version": config.PlatformVersion}
-		if config.ProductVersion != "" {
-			answer["version"] = config.ProductVersion
-		}
-		_ = json.NewEncoder(w).Encode(answer)
-	})
+	r.Get("/health", healthHandler(signedIn))
 	r.Get("/ready", func(w http.ResponseWriter, r *http.Request) {
 		if err := db.Ping(r.Context()); err != nil {
 			httpx.JSON(w, http.StatusServiceUnavailable, map[string]string{"status": "error", "message": "database unreachable"})
@@ -373,10 +367,69 @@ func newRouter(db *pgxpool.Pool, tenantPlane *workspace.Service, platformPlane *
 	// Last, and unconditionally: the wizard answers 404 to everything until it
 	// is armed, so mounting it on a deployment that was set up years ago costs
 	// one route table entry and nothing else.
+	wizard.DiscloseConsoleTo(signedIn)
 	wizard.Routes(r, platformPlane.HostGate)
 
 	return r
 }
+
+// healthHandler is /health: "ok" to anybody — a probe reads the status code and
+// nothing else — and the build to somebody signed in.
+//
+// The versions used to be in every answer. They are what a rollout is checked
+// by and what the shell's footer shows, and neither of those is a stranger: a
+// version number handed to anybody who asks is a list of what this deployment
+// has not been patched for yet.
+func healthHandler(signedIn func(*http.Request) bool) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		// The answer depends on who asks, so nothing between here and them
+		// may keep it for the next caller.
+		w.Header().Set("Cache-Control", "no-store")
+		answer := map[string]string{"status": "ok"}
+		if signedIn(r) {
+			answer["platform_version"] = config.PlatformVersion
+			if config.ProductVersion != "" {
+				answer["version"] = config.ProductVersion
+			}
+		}
+		_ = json.NewEncoder(w).Encode(answer)
+	}
+}
+
+// carriesLiveSession reports whether a request would pass one of the gates —
+// each a session middleware — without serving anything through it.
+//
+// A request with no credential at all is answered without asking: that is
+// every probe, and /health has to answer while the database is away. So is
+// one that arrives before tenant isolation has been probed, when nothing but
+// the infrastructure routes may reach the database (readiness.failClosed).
+func carriesLiveSession(ready *readiness, gates ...func(http.Handler) http.Handler) func(*http.Request) bool {
+	return func(r *http.Request) bool {
+		if r.Header.Get("Cookie") == "" && r.Header.Get("Authorization") == "" {
+			return false
+		}
+		if ready.isolationPending() {
+			return false
+		}
+		for _, gate := range gates {
+			passed := false
+			gate(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { passed = true })).
+				ServeHTTP(discardResponse{header: http.Header{}}, r)
+			if passed {
+				return true
+			}
+		}
+		return false
+	}
+}
+
+// discardResponse receives a gate's refusal when only its verdict is wanted.
+type discardResponse struct{ header http.Header }
+
+func (d discardResponse) Header() http.Header       { return d.header }
+func (discardResponse) Write(p []byte) (int, error) { return len(p), nil }
+func (discardResponse) WriteHeader(int)             {}
 
 // personGate is what the person's own tree (/api/v1/me) sits behind: the
 // session, and then the rule that an operator acting as the person may read
