@@ -86,7 +86,7 @@ type Service struct {
 }
 
 // TokenHeader carries the setup token on every step of the wizard.
-const TokenHeader = "X-Setup-Token"
+const TokenHeader = "X-Setup-Token" // #nosec G101 -- the name of a header, not a credential.
 
 // New builds the wizard. It performs no I/O and arms nothing: see Arm.
 func New(db *pgxpool.Pool, probes Probes) *Service {

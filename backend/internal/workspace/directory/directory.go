@@ -89,10 +89,10 @@ func NewMemberCheck(db *pgxpool.Pool) nexus.MemberCheck { return store{db} }
 // database to fail on.
 func (s store) IsActiveMember(ctx context.Context, tenantID, userID string) (bool, error) {
 	if _, err := uuid.Parse(tenantID); err != nil {
-		return false, nil
+		return false, nil //nolint:nilerr // not a uuid: nobody, which is an answer, not a failure
 	}
 	if _, err := uuid.Parse(userID); err != nil {
-		return false, nil
+		return false, nil //nolint:nilerr // not a uuid: nobody, which is an answer, not a failure
 	}
 	var active bool
 	err := s.db.QueryRow(ctx,

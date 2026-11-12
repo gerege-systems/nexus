@@ -145,7 +145,7 @@ func (s *CopilotService) askToConfirm(ctx context.Context, req CopilotRequest, t
 		// Nobody here can say yes (a caller without a session): the change is not made.
 		answer := pick(mn, "Энэ үйлдэл таны зөвшөөрлийг шаарддаг тул энэ хэрэгслээс хийгдэхгүй.",
 			"This action needs your confirmation, which cannot be given from here, so it was not made.")
-		return &CopilotResponse{Answer: answer, Reply: answer, Intent: "general", Steps: steps}, nil
+		return &CopilotResponse{Answer: answer, Reply: answer, Intent: "general", Steps: steps}, nil //nolint:nilerr // no confirmer is the answer, not a failure
 	}
 	pending, err := s.confirms.hold(confirmer{claims.UserID, req.Session, req.TenantID}, tool.Connector, call.Name, call.Args, time.Now())
 	if err != nil {
