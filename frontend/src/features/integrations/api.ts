@@ -96,7 +96,7 @@ export const integrationsApi = {
   driveUpload: (id: string, file: File) => {
     const form = new FormData();
     form.append("file", file, file.name);
-    return request<{ url?: string }>(`/integrations/${id}/files`, { method: "POST", body: form });
+    return request<{ url?: string }>(`/integrations/${id}/files`, { method: "POST", body: form, timeout: false });
   },
 
   // What has recently left the platform. A signed document reaching an outside
