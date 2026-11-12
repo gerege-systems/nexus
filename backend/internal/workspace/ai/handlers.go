@@ -209,7 +209,8 @@ func (s *Service) HandleAIForecast(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	for _, tool := range nexus.AssistantToolset() {
+	// The same gate as the copilot's: the app installed here, its permission held.
+	for _, tool := range s.copilot.callerTools(r.Context(), tenantID) {
 		if tool.Name != stockForecastTool || tool.Call == nil {
 			continue
 		}

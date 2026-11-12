@@ -5,6 +5,7 @@
   AssistantTool.Description string
   AssistantTool.Name string
   AssistantTool.Parameters map[string]any
+  AssistantTool.Permission string
   AuditEntry.Action string
   AuditEntry.At time.Time
   AuditEntry.Details map[string]any
@@ -494,6 +495,7 @@ func AllowedWorkspaces(ctx context.Context) []string
 func AppID(ctx context.Context) string
 func AppSlug(appID string) string
 func AppsOf(ctx context.Context, workspaceID string) (map[string]bool, error)
+func AssistantToolsByApp() map[string][]AssistantTool
 func AssistantToolset() []AssistantTool
 func Audit(ctx context.Context, workspaceID, userID, action, resource string, details map[string]any)
 func AuditHistory() (AuditReader, error)

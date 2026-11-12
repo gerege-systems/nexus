@@ -24,20 +24,25 @@ func TestTheMemoryIsTheWorkspacesOwnTrail(t *testing.T) {
 		return id
 	}
 	ours, theirs := tenant(), tenant()
-	user := uuid.NewString()
-	if _, err := db.Exec(ctx, `INSERT INTO registry.users (id, email, password_hash, name) VALUES ($1, $2, '', 'Бат Дорж')`,
-		user, "mem-"+user[:8]+"@example.mn"); err != nil {
-		t.Fatal(err)
+	person := func(name string) string {
+		id := uuid.NewString()
+		if _, err := db.Exec(ctx, `INSERT INTO registry.users (id, email, password_hash, name) VALUES ($1, $2, '', $3)`,
+			id, "mem-"+id[:8]+"@example.mn", name); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _, _ = db.Exec(context.Background(), `DELETE FROM registry.users WHERE id = $1`, id) })
+		return id
 	}
-	t.Cleanup(func() { _, _ = db.Exec(context.Background(), `DELETE FROM registry.users WHERE id = $1`, user) })
+	user, colleague := person("Бат Дорж"), person("Сараа Болд")
 	now := time.Now()
-	for _, e := range []struct{ tenant, action, details string }{
-		{ours, "integration.connected", `{"provider":"tokenhub","id":"x-1","api_key":"sk-secret"}`},
-		{ours, "esign.signed", `{"file_name":"Түрээсийн гэрээ.pdf","token":"t-1"}`},
-		{theirs, "integration.connected", `{"provider":"dropbox"}`},
+	for _, e := range []struct{ tenant, user, action, details string }{
+		{ours, user, "integration.connected", `{"provider":"tokenhub","id":"x-1","api_key":"sk-secret"}`},
+		{ours, user, "esign.signed", `{"file_name":"Түрээсийн гэрээ.pdf","token":"t-1"}`},
+		{ours, colleague, "members.invited", `{"role":"нягтлан"}`},
+		{theirs, user, "integration.connected", `{"provider":"dropbox"}`},
 	} {
 		if _, err := db.Exec(ctx, `INSERT INTO workspace.audit_events (tenant_id, user_id, action, resource, details, created_at)
-			VALUES ($1, $2, $3, 'test', $4::jsonb, $5)`, e.tenant, user, e.action, e.details, now); err != nil {
+			VALUES ($1, $2, $3, 'test', $4::jsonb, $5)`, e.tenant, e.user, e.action, e.details, now); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -56,7 +61,8 @@ func TestTheMemoryIsTheWorkspacesOwnTrail(t *testing.T) {
 	if err := Refresh(ctx, db, now.Add(2*time.Minute)); err != nil {
 		t.Fatalf("a second refresh: %v", err)
 	}
-	found, err := Search(ctx, db, ours, "түрээсийн гэрээ", 3)
+	admin := Reader{TenantID: ours, UserID: user, Admin: true}
+	found, err := Search(ctx, db, admin, "түрээсийн гэрээ", 3)
 	if err != nil || len(found) == 0 {
 		t.Fatalf("search = %v, %v; want the day's activity", found, err)
 	}
@@ -73,10 +79,40 @@ func TestTheMemoryIsTheWorkspacesOwnTrail(t *testing.T) {
 	}
 	var rows int
 	_ = db.QueryRow(ctx, `SELECT count(*) FROM workspace.ai_memory WHERE tenant_id = $1 AND kind = 'activity'`, ours).Scan(&rows)
-	if rows != 1 {
-		t.Errorf("%d passages for one day and one person; want 1 (a refresh rewrites, never adds)", rows)
+	if rows != 2 {
+		t.Errorf("%d passages for one day and two people; want 2 (a refresh rewrites, never adds)", rows)
 	}
-	if other, _ := Search(ctx, db, theirs, "түрээсийн гэрээ", 3); len(other) != 0 {
+	if other, _ := Search(ctx, db, Reader{TenantID: theirs, UserID: user, Admin: true}, "түрээсийн гэрээ", 3); len(other) != 0 {
 		t.Errorf("another workspace found %q", other[0].Title)
+	}
+
+	// The administrator reads every member's day.
+	if all, _ := Search(ctx, db, admin, "нягтлан", 3); len(all) == 0 || !strings.Contains(all[0].Title, "Сараа Болд") {
+		t.Errorf("the administrator did not find a colleague's activity: %v", all)
+	}
+	// A member who is not one reads their own day and the workspace's documents, and
+	// nobody else's activity, whatever is asked.
+	if mine, _ := Search(ctx, db, Reader{TenantID: ours, UserID: user}, "түрээсийн гэрээ", 3); len(mine) == 0 ||
+		!strings.Contains(mine[0].Title, "Бат Дорж") {
+		t.Errorf("a member did not find their own activity: %v", mine)
+	}
+	seen, err := Search(ctx, db, Reader{TenantID: ours, UserID: colleague}, "Бат Дорж түрээсийн гэрээ tokenhub нэргүй гарын үсэг нягтлан", 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	document, own := false, false
+	for _, c := range seen {
+		if c.Source == "activity" && strings.Contains(c.Title, "Бат Дорж") {
+			t.Errorf("a member read another member's activity: %s", c.Title)
+		}
+		document = document || c.Source == "document"
+		own = own || (c.Source == "activity" && strings.Contains(c.Title, "Сараа Болд"))
+	}
+	if !document || !own {
+		t.Errorf("a member should still find the workspace's documents (%v) and their own day (%v): %v", document, own, seen)
+	}
+	// Nobody named reads nothing.
+	if none, _ := Search(ctx, db, Reader{TenantID: ours}, "нягтлан", 3); len(none) != 0 {
+		t.Errorf("a reader with no user found %v", none)
 	}
 }
