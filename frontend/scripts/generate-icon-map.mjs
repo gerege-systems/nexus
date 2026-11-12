@@ -114,8 +114,105 @@ const forDistributionsWithoutAFrontend = [
   "list-checks", // the review queue
 ];
 
+/**
+ * The common icons an app's menu reaches for, drawable whoever declares them.
+ *
+ * forDistributionsWithoutAFrontend names icons one app at a time, after somebody
+ * saw the fallback box. That does not scale to distributions whose Go menus this
+ * tree never sees: an education distribution's school, course and timetable
+ * menus asked for graduation-cap, book-open, calendar, user, user-plus and
+ * calendar-clock, and every one rendered the fallback. So the map also carries a
+ * fixed, bounded set of the icons education and business apps use most.
+ *
+ * Bounded on purpose (tests/menu-icons.test.ts holds the whole map under a
+ * ceiling): each name is one static import — a few hundred bytes of SVG
+ * description — in the signed-in shell's chunk, never the landing page's
+ * (tests/first-load-weight.test.ts). These sixty-five take the map from 46
+ * icons to 111, against the 1700-odd lazy chunks resolving every lucide name at
+ * runtime cost (above). An icon outside this list still works for an app whose Go menus or
+ * manifest this tree scans; otherwise add it here — one line, then
+ * `npm run icons:generate` — or ship a frontend build of your own.
+ */
+const commonAppIcons = [
+  // learning
+  "graduation-cap",
+  "book-open",
+  "book",
+  "library",
+  "school",
+  "notebook-pen",
+  "pencil",
+  "clipboard-list",
+  "clipboard-check",
+  "award",
+  "trophy",
+  "presentation",
+  "calculator",
+  "backpack",
+  // people
+  "user",
+  "user-plus",
+  "user-check",
+  "user-x",
+  "users-round",
+  "contact",
+  // time
+  "calendar",
+  "calendar-days",
+  "calendar-clock",
+  "calendar-check",
+  "clock",
+  "alarm-clock",
+  "history",
+  // money and trade
+  "briefcase",
+  "building",
+  "house",
+  "wallet",
+  "credit-card",
+  "banknote",
+  "receipt",
+  "coins",
+  "shopping-cart",
+  "tag",
+  "truck",
+  "warehouse",
+  // figures
+  "chart-line",
+  "chart-pie",
+  "chart-column",
+  "trending-up",
+  // records
+  "folder",
+  "folder-open",
+  "files",
+  "file-check",
+  "file-spreadsheet",
+  "archive",
+  // messages
+  "inbox",
+  "mail",
+  "send",
+  "message-square",
+  "phone",
+  "bell",
+  // finding things
+  "search",
+  "list",
+  "list-todo",
+  "table",
+  "map-pin",
+  // marks
+  "bookmark",
+  "star",
+  "flag",
+  "wrench",
+  "lock",
+];
+
 const declared = new Set([
   ...forDistributionsWithoutAFrontend,
+  ...commonAppIcons,
   ...(await collect(path.join(ROOT, "backend"), [".go"], /Icon:\s*"([a-z0-9-]+)"/g)),
   ...(await collect(path.join(ROOT, "catalog"), [".json"], /"icon"\s*:\s*"([a-z0-9-]+)"/g)),
   // Both the search index's `icon:"..."` and a `<MenuIcon name="..."/>` drawn
