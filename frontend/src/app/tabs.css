@@ -1,11 +1,11 @@
 /*
- * Every tab bar in the work area, as the messages' (src/shared/messages-shell segTrack): square tiles in
+ * Every tab bar in the work area and the Easy board's (data-board-area), as the messages' (src/shared/messages-shell segTrack): square tiles in
  * a pale track, the chosen one on the accent's wash with its name; a tab with an icon shows only the
  * icon until chosen (its name stays its accessible name). Unlayered, so it outranks the library's own
  * classes; inside :where(), so it weighs nothing — a screen's `!` utilities, the Харагдац setting's line
  * and box tabs (globals.css, html[data-tabs]) and a distribution's theme.css all override it.
  */
-:where([data-work-area] [data-slot="tabs-list"]) {
+:where(:is([data-work-area], [data-board-area]) [data-slot="tabs-list"]) {
   width: max-content;
   max-width: 100%;
   height: auto;
@@ -15,7 +15,7 @@
   border: 0;
   border-radius: 16px;
 }
-:where([data-work-area] [data-slot="tabs-list"] [role="tab"]) {
+:where(:is([data-work-area], [data-board-area]) [data-slot="tabs-list"] [role="tab"]) {
   height: 40px;
   padding-inline: 14px;
   border: 1px solid var(--border);
@@ -25,28 +25,28 @@
   color: var(--foreground);
   box-shadow: none;
 }
-:where([data-work-area] [data-slot="tabs-list"] [role="tab"])::after {
+:where(:is([data-work-area], [data-board-area]) [data-slot="tabs-list"] [role="tab"])::after {
   display: none;
 }
-:where([data-work-area] [data-slot="tabs-list"] [role="tab"][aria-selected="true"]) {
+:where(:is([data-work-area], [data-board-area]) [data-slot="tabs-list"] [role="tab"][aria-selected="true"]) {
   background: var(--accent-subtle);
   border-color: color-mix(in oklab, var(--accent) 40%, transparent);
   color: var(--accent-subtle-foreground);
   font-weight: 700;
 }
 /* An icon tab not chosen: the icon alone, in a square. */
-:where([data-work-area] [data-slot="tabs-list"] [role="tab"]:has(svg):not([aria-selected="true"])) {
+:where(:is([data-work-area], [data-board-area]) [data-slot="tabs-list"] [role="tab"]:has(svg):not([aria-selected="true"])) {
   width: 40px;
   padding-inline: 0;
   justify-content: center;
   font-size: 0;
   gap: 0;
 }
-:where([data-work-area] [data-slot="tabs-list"] [role="tab"]:has(svg):not([aria-selected="true"]) svg) {
+:where(:is([data-work-area], [data-board-area]) [data-slot="tabs-list"] [role="tab"]:has(svg):not([aria-selected="true"]) svg) {
   width: 18px;
   height: 18px;
 }
 /* Its count waits for it to be chosen: a 40px tile holds the icon alone. */
-:where([data-work-area] [data-slot="tabs-list"] [role="tab"]:has(svg):not([aria-selected="true"]) > span) {
+:where(:is([data-work-area], [data-board-area]) [data-slot="tabs-list"] [role="tab"]:has(svg):not([aria-selected="true"]) > span) {
   display: none;
 }

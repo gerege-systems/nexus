@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
  */
 export function PageHeader({ icon, title, subtitle, actions }: { icon: ReactNode; title: string; subtitle: string; actions?: ReactNode }) {
   return (
-    <header data-slot="screen-title" className="flex flex-wrap items-start justify-between gap-4">
+    <header data-slot="screen-title" className="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-semibold text-foreground">
           <span data-slot="screen-title-icon" className="contents">

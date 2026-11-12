@@ -16,6 +16,8 @@ const api = vi.hoisted(() => ({
   getMyRepresentations: vi.fn(async () => ({ representations: [] as unknown[] })),
   foundOrganisation: vi.fn(async () => ({ workspace_id: "t3", workspace_name: "Туршилт ХХК" })),
   getMyItems: vi.fn(async () => ({ items: [] as unknown[] })),
+  // The new workspace's menu, read after the switch to land on its nearest row (shell/switch-landing).
+  getMenus: vi.fn(async () => [{ path: "/organisation/dashboard" }, { path: "/account/partners" }]),
 }));
 
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
