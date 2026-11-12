@@ -148,6 +148,66 @@ func TestAFileComesBackAsItWasPut(t *testing.T) {
 	}
 }
 
+// Inside one organisation a file belongs to the module whose request stored
+// it. Another module's request does not find it, a caller outside every app
+// gate does, and a file stored with no module is the organisation's.
+//
+// Through the guarded pool, as the tenant role: the organisation's policy lets
+// every one of these rows through, so what is asserted is the store's own rule.
+func TestAModuleReadsItsOwnFilesNotAnotherModules(t *testing.T) {
+	plain, guarded := pools(t)
+	store := New(guarded)
+	tenant, _, asRegistry := org(t, plain)
+	asOther := nexus.WithAppID(asRegistry, "io.example.other")
+	asPlatform := nexus.WithAppID(asRegistry, "")
+
+	registrys, err := store.Put(asRegistry, tenant, "permit.pdf", "application/pdf", bytes.NewReader(pdf))
+	if err != nil {
+		t.Fatal(err)
+	}
+	platforms, err := store.Put(asPlatform, tenant, "notice.pdf", "application/pdf", bytes.NewReader(pdf))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// The module that stored it, and the platform, read it.
+	for name, ctx := range map[string]context.Context{"its own module": asRegistry, "the platform": asPlatform} {
+		got, body, err := store.Open(ctx, tenant, registrys.ID)
+		if err != nil {
+			t.Fatalf("%s could not open the module's file: %v", name, err)
+		}
+		_ = body.Close()
+		if got != registrys {
+			t.Errorf("%s opened %+v, want %+v", name, got, registrys)
+		}
+		if _, err := store.Stat(ctx, tenant, registrys.ID); err != nil {
+			t.Errorf("%s could not stat the module's file: %v", name, err)
+		}
+	}
+
+	// Another module of the same organisation gets the answer an unknown id gets.
+	if _, body, err := store.Open(asOther, tenant, registrys.ID); !errors.Is(err, nexus.ErrFileNotFound) {
+		if body != nil {
+			_ = body.Close()
+		}
+		t.Errorf("another module opened the file: %v", err)
+	}
+	if _, err := store.Stat(asOther, tenant, registrys.ID); !errors.Is(err, nexus.ErrFileNotFound) {
+		t.Errorf("another module saw the file's details: %v", err)
+	}
+	if _, err := store.Stat(asOther, tenant, uuid.NewString()); !errors.Is(err, nexus.ErrFileNotFound) {
+		t.Errorf("an id nobody stored: %v", err)
+	}
+
+	// A file stored outside every app gate is the organisation's: each of its
+	// modules reads it.
+	for name, ctx := range map[string]context.Context{"one module": asRegistry, "another module": asOther, "the platform": asPlatform} {
+		if _, err := store.Stat(ctx, tenant, platforms.ID); err != nil {
+			t.Errorf("%s could not read a file stored with no module: %v", name, err)
+		}
+	}
+}
+
 type refuseAll struct{}
 
 func (refuseAll) Scan(context.Context, nexus.FileRef, io.Reader) error {
