@@ -142,14 +142,25 @@ runner дээр тэр commit-ийн SHA-тай image-уудыг GHCR-аас т�
 
 1. **Release нь feature PR дотор.** Тусдаа `release/vX.Y.Z` PR нээхгүй. Feature PR-ийн
    сүүлийн commit нь: `node scripts/changelog.mjs collect`, `backend/internal/platform/config/version.go`-ийн
-   `PlatformVersion`, `CHANGELOG.md`-д `## [X.Y.Z] - YYYY-MM-DD`. Merge хийсний дараа merge
-   commit дээр annotated tag `backend/vX.Y.Z` тавина (`release.yml` GitHub release гаргана).
+   `PlatformVersion`, `CHANGELOG.md`-д `## [X.Y.Z] - YYYY-MM-DD` (commit-ийн гарчиг `release: X.Y.Z`;
+   алхмууд: [changelog.d/README.md](changelog.d/README.md)). Merge хийсний дараа merge
+   commit дээр **annotated** tag тавина — `release.yml` GitHub release гаргана:
+
+   ```bash
+   git tag -a backend/vX.Y.Z <merge commit-ийн SHA> -m "backend/vX.Y.Z"
+   git push origin backend/vX.Y.Z
+   ```
+
+   Lightweight tag тавихгүй, `## [X.Y.Z]` гарчигтай хувилбар бүр tag-тай байна (tag-гүй хувилбарыг
+   distribution түгжиж чадахгүй, `release.yml` ажиллахгүй).
    Тусдаа release PR нь CI → main CI → deploy-г хоёр дахин ажиллуулж 40–50 минут болгодог байв.
 2. **Merge хийхийн өмнө `main` дээр rebase.** `ci.yml`-ийн «Already tested» нь merge
    commit-ийн tree нь CI давсан PR-ийн head-тэй яг ижил үед Lint, Test, Frontend Build-ийг
    дахин ажиллуулахгүй (зөвхөн image build) — хоцорсон branch-ийн merge бүх CI-г дахин
    ажиллуулж ~10 минут нэмнэ.
-3. **Жижиг засварыг нэг release-д цуглуул.** Засвар бүрд хувилбар гаргахгүй.
+3. **Жижиг засварыг нэг release-д цуглуул.** Засвар бүрд хувилбар гаргахгүй. Засваруудын багц PR
+   зөвхөн `changelog.d/`-ийн фрагментуудтайгаа — `collect`, хувилбар ахиулалт, tag-гүйгээр — merge
+   болж болно: фрагментууд `main`-д үлдэж, дараагийн release-ийн `collect` тэднийг авна.
 4. **Deploy унавал шалтгааныг хар, давтан бүү ажиллуул.** Deploy нь зөвхөн `main`-ийн
    push-ийн CI амжилттай дууссан үед эхэлнэ; унавал run-ийн логийг (`docker compose logs`
    хэвлэгддэг) уншиж шалтгааныг зас.

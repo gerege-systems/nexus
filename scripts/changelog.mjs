@@ -19,12 +19,16 @@
  *
  * `collect` puts the newest first (fragment names start with the date), turns
  * `../` links — relative to `changelog.d/` — into links relative to the root,
- * and deletes the fragments it moved. Run it in its own pull request before a
- * release tag; `release.yml` reads the notes out of CHANGELOG.md.
+ * and deletes the fragments it moved. Run it in the release commit — the last
+ * commit of the feature pull request, which also adds the `## [X.Y.Z]` heading
+ * and moves PlatformVersion; never in a pull request of its own (DEVELOPMENT.md,
+ * changelog.d/README.md). `release.yml` reads the notes out of CHANGELOG.md.
  *
  * `guard` fails when a pull request writes into `## [Unreleased]` directly,
- * unless it is the collecting one (it leaves fewer fragments than it found). Released sections
- * stay editable: fixing a dead link in 1.15.0 is not a new entry.
+ * unless it is a collecting one (it leaves fewer fragments than it found). A
+ * release commit puts what it collected under its own heading, so it leaves
+ * `## [Unreleased]` as empty as it found it and passes either way. Released
+ * sections stay editable: fixing a dead link in 1.15.0 is not a new entry.
  */
 import { readFile, readdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
