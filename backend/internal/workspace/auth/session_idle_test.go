@@ -12,6 +12,10 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+// openPool is the superuser, for fixtures and read-backs. The session store in
+// this file runs on testutil.AppPool: a session is created at sign-in and
+// resolved in front of every request before there is a tenant, so production
+// runs both on the platform path, as gerege_nexus_api.
 func openPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
 	pool := testutil.DB(t)
@@ -52,7 +56,7 @@ func TestASessionLeftAloneStopsWorking(t *testing.T) {
 	t.Setenv("SESSION_IDLE_TIMEOUT", "30m")
 	pool := openPool(t)
 	userID, tenantID := seedMember(t, pool)
-	store := auth.NewSessionStore(pool, time.Hour*12)
+	store := auth.NewSessionStore(testutil.AppPool(t), time.Hour*12)
 	ctx := context.Background()
 
 	token, _, err := store.Create(ctx, userID, tenantID, "password", "test", "127.0.0.1")
@@ -90,7 +94,7 @@ func TestUsingASessionKeepsItAlive(t *testing.T) {
 	t.Setenv("SESSION_IDLE_TIMEOUT", "30m")
 	pool := openPool(t)
 	userID, tenantID := seedMember(t, pool)
-	store := auth.NewSessionStore(pool, time.Hour*12)
+	store := auth.NewSessionStore(testutil.AppPool(t), time.Hour*12)
 	ctx := context.Background()
 
 	token, _, err := store.Create(ctx, userID, tenantID, "password", "test", "127.0.0.1")
@@ -124,7 +128,7 @@ func TestResolvingDoesNotWriteOnEveryRequest(t *testing.T) {
 	t.Setenv("SESSION_IDLE_TIMEOUT", "30m")
 	pool := openPool(t)
 	userID, tenantID := seedMember(t, pool)
-	store := auth.NewSessionStore(pool, time.Hour*12)
+	store := auth.NewSessionStore(testutil.AppPool(t), time.Hour*12)
 	ctx := context.Background()
 
 	token, _, err := store.Create(ctx, userID, tenantID, "password", "test", "127.0.0.1")
@@ -155,7 +159,7 @@ func TestTheIdleTimeoutCanBeTurnedOff(t *testing.T) {
 	t.Setenv("SESSION_IDLE_TIMEOUT", "0")
 	pool := openPool(t)
 	userID, tenantID := seedMember(t, pool)
-	store := auth.NewSessionStore(pool, time.Hour*12)
+	store := auth.NewSessionStore(testutil.AppPool(t), time.Hour*12)
 	ctx := context.Background()
 
 	token, _, err := store.Create(ctx, userID, tenantID, "password", "test", "127.0.0.1")
@@ -176,7 +180,7 @@ func TestTheIdleTimeoutCanBeTurnedOff(t *testing.T) {
 func TestRevokingEverySessionLeavesNoneBehind(t *testing.T) {
 	pool := openPool(t)
 	userID, tenantID := seedMember(t, pool)
-	store := auth.NewSessionStore(pool, time.Hour*12)
+	store := auth.NewSessionStore(testutil.AppPool(t), time.Hour*12)
 	ctx := context.Background()
 
 	tokens := make([]string, 0, 3)
@@ -207,7 +211,7 @@ func TestSigningOutEverywhereIsScopedToOnePerson(t *testing.T) {
 	pool := openPool(t)
 	first, tenantID := seedMember(t, pool)
 	second, otherTenant := seedMember(t, pool)
-	store := auth.NewSessionStore(pool, time.Hour*12)
+	store := auth.NewSessionStore(testutil.AppPool(t), time.Hour*12)
 	ctx := context.Background()
 
 	_, _, err := store.Create(ctx, first, tenantID, "password", "test", "127.0.0.1")

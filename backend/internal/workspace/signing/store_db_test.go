@@ -42,6 +42,19 @@ func testStore(t *testing.T) (*store, *pgxpool.Pool) {
 	return &store{db: pool}, pool
 }
 
+// boundStore is the store on the API's own pool (testutil.AppPool), so each
+// call runs as the role its production caller binds: gerege_nexus_tenant for a
+// request acting in an organisation (actingIn), gerege_nexus_api under
+// platform_path for the housekeeping sweeps, which carry no tenant. The tests in
+// this file run on it; pool is the superuser, for fixtures and read-backs only.
+func boundStore(t *testing.T) (*store, *pgxpool.Pool) {
+	t.Helper()
+	return &store{db: testutil.AppPool(t)}, testutil.DB(t)
+}
+
+// actingIn is a request acting in tenantID, as the session middleware binds it.
+func actingIn(tenantID string) context.Context { return testutil.TenantContext(tenantID, "") }
+
 // tenant makes an organisation for one test and takes it away afterwards.
 // Everything this file writes hangs off it, so the cleanup is one statement.
 func tenant(t *testing.T, pool *pgxpool.Pool, suffix string) string {
@@ -76,7 +89,7 @@ func ceremonyID(t *testing.T) string {
 
 func document(t *testing.T, s *store, tenantID, title string) *Document {
 	t.Helper()
-	doc, err := s.createDocument(context.Background(), tenantID, "", title, title+".pdf",
+	doc, err := s.createDocument(actingIn(tenantID), tenantID, "", title, title+".pdf",
 		"sha256:"+title, 1, []byte("%PDF-1.4 "+title))
 	if err != nil {
 		t.Fatalf("create a document: %v", err)
@@ -87,26 +100,25 @@ func document(t *testing.T, s *store, tenantID, title string) *Document {
 // The one-line promise at the top of store.go, asked of every read a document
 // can be reached through.
 func TestADocumentIsInvisibleToAnotherOrganisation(t *testing.T) {
-	s, pool := testStore(t)
-	ctx := context.Background()
+	s, pool := boundStore(t)
 	mine := tenant(t, pool, "mine")
 	theirs := tenant(t, pool, "theirs")
 	doc := document(t, s, mine, "quarterly-report")
 
-	if _, err := s.getDocument(ctx, mine, doc.ID); err != nil {
+	if _, err := s.getDocument(actingIn(mine), mine, doc.ID); err != nil {
 		t.Fatalf("the owner cannot read their own document: %v", err)
 	}
-	if _, err := s.getDocument(ctx, theirs, doc.ID); err == nil {
+	if _, err := s.getDocument(actingIn(theirs), theirs, doc.ID); err == nil {
 		t.Error("a sibling organisation read the document")
 	}
-	if _, _, err := s.documentPDF(ctx, theirs, doc.ID, "original"); err == nil {
+	if _, _, err := s.documentPDF(actingIn(theirs), theirs, doc.ID, "original"); err == nil {
 		t.Error("a sibling organisation read the file")
 	}
-	if err := s.softDeleteDocument(ctx, theirs, doc.ID); err == nil {
+	if err := s.softDeleteDocument(actingIn(theirs), theirs, doc.ID); err == nil {
 		t.Error("a sibling organisation deleted the document")
 	}
 
-	list, total, err := s.listDocuments(ctx, theirs, "", "", 50, 0)
+	list, total, err := s.listDocuments(actingIn(theirs), theirs, "", "", 50, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -119,21 +131,20 @@ func TestADocumentIsInvisibleToAnotherOrganisation(t *testing.T) {
 // another organisation's document into their batch by guessing an id. This is
 // that sentence, run.
 func TestABatchCannotBorrowAnotherOrganisationsDocument(t *testing.T) {
-	s, pool := testStore(t)
-	ctx := context.Background()
+	s, pool := boundStore(t)
 	mine := tenant(t, pool, "batch-mine")
 	theirs := tenant(t, pool, "batch-theirs")
 	ours := document(t, s, mine, "ours")
 	stolen := document(t, s, theirs, "theirs")
 
-	if _, err := s.createBatch(ctx, mine, "", "borrowed", "EID", []string{ours.ID, stolen.ID}); err == nil {
+	if _, err := s.createBatch(actingIn(mine), mine, "", "borrowed", "EID", []string{ours.ID, stolen.ID}); err == nil {
 		t.Fatal("a batch was created across two organisations")
 	}
 
 	// And nothing was left behind: the failure happens inside the transaction
 	// that made the batch row, so a rolled-back attempt must not leave an empty
 	// batch in somebody's list.
-	_, total, err := s.listBatches(ctx, mine, 50, 0)
+	_, total, err := s.listBatches(actingIn(mine), mine, 50, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -146,18 +157,17 @@ func TestABatchCannotBorrowAnotherOrganisationsDocument(t *testing.T) {
 // rule is in the same subquery, and it is the one that stops a batch from
 // re-stamping evidence.
 func TestABatchRefusesADocumentThatIsAlreadySigned(t *testing.T) {
-	s, pool := testStore(t)
-	ctx := context.Background()
+	s, pool := boundStore(t)
 	mine := tenant(t, pool, "batch-signed")
 	doc := document(t, s, mine, "already-signed")
 
-	if _, err := s.markSigned(ctx, mine, doc.ID, signedDocument{
+	if _, err := s.markSigned(actingIn(mine), mine, doc.ID, signedDocument{
 		Provider: "EID", SignedPDF: []byte("%PDF-1.4 signed"), SignerName: "Б. Баяр",
 		SignerRegNo: "УБ00000000",
 	}); err != nil {
 		t.Fatalf("sign the document: %v", err)
 	}
-	if _, err := s.createBatch(ctx, mine, "", "again", "EID", []string{doc.ID}); err == nil {
+	if _, err := s.createBatch(actingIn(mine), mine, "", "again", "EID", []string{doc.ID}); err == nil {
 		t.Error("a signed document was put in a batch to be signed again")
 	}
 }
@@ -165,24 +175,24 @@ func TestABatchRefusesADocumentThatIsAlreadySigned(t *testing.T) {
 // "A signed PDF is evidence, and a tenant clearing their list must not destroy
 // it" — softDeleteDocument's own comment.
 func TestDeletingADocumentArchivesTheEvidence(t *testing.T) {
-	s, pool := testStore(t)
+	s, pool := boundStore(t)
 	ctx := context.Background()
 	mine := tenant(t, pool, "archive")
 	doc := document(t, s, mine, "receipt")
-	if _, err := s.markSigned(ctx, mine, doc.ID, signedDocument{
+	if _, err := s.markSigned(actingIn(mine), mine, doc.ID, signedDocument{
 		Provider: "EID", SignedPDF: []byte("%PDF-1.4 signed evidence"), SignerName: "Б. Баяр",
 		SignerRegNo: "УБ00000000",
 	}); err != nil {
 		t.Fatalf("sign the document: %v", err)
 	}
-	if err := s.softDeleteDocument(ctx, mine, doc.ID); err != nil {
+	if err := s.softDeleteDocument(actingIn(mine), mine, doc.ID); err != nil {
 		t.Fatalf("delete the document: %v", err)
 	}
 
-	if _, err := s.getDocument(ctx, mine, doc.ID); err == nil {
+	if _, err := s.getDocument(actingIn(mine), mine, doc.ID); err == nil {
 		t.Error("a deleted document is still readable through the app")
 	}
-	_, total, err := s.listDocuments(ctx, mine, "", "", 50, 0)
+	_, total, err := s.listDocuments(actingIn(mine), mine, "", "", 50, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -201,7 +211,7 @@ func TestDeletingADocumentArchivesTheEvidence(t *testing.T) {
 
 	// Deleting it twice is not an error the second time round for the caller to
 	// interpret as "somebody else's document": it is the same not-found.
-	if err := s.softDeleteDocument(ctx, mine, doc.ID); err == nil {
+	if err := s.softDeleteDocument(actingIn(mine), mine, doc.ID); err == nil {
 		t.Error("deleting an already deleted document reported success")
 	}
 }
@@ -210,17 +220,17 @@ func TestDeletingADocumentArchivesTheEvidence(t *testing.T) {
 // is still within its sessionTTL belongs to somebody standing at a card
 // reader.
 func TestOnlyAbandonedCeremoniesExpire(t *testing.T) {
-	s, pool := testStore(t)
+	s, pool := boundStore(t)
 	ctx := context.Background()
 	mine := tenant(t, pool, "sweep")
 
-	live, err := s.createSession(ctx, newSession{
+	live, err := s.createSession(actingIn(mine), newSession{
 		ID: ceremonyID(t), TenantID: mine, FileName: "live.pdf", DocumentHash: "sha256:live",
 	})
 	if err != nil {
 		t.Fatalf("create the live session: %v", err)
 	}
-	stale, err := s.createSession(ctx, newSession{
+	stale, err := s.createSession(actingIn(mine), newSession{
 		ID: ceremonyID(t), TenantID: mine, FileName: "stale.pdf", DocumentHash: "sha256:stale",
 	})
 	if err != nil {
@@ -236,14 +246,14 @@ func TestOnlyAbandonedCeremoniesExpire(t *testing.T) {
 		t.Fatalf("sweep: %v", err)
 	}
 
-	after, err := s.getSession(ctx, mine, stale.ID)
+	after, err := s.getSession(actingIn(mine), mine, stale.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if after.State != "expired" {
 		t.Errorf("an abandoned ceremony is still %q", after.State)
 	}
-	untouched, err := s.getSession(ctx, mine, live.ID)
+	untouched, err := s.getSession(actingIn(mine), mine, live.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -253,7 +263,7 @@ func TestOnlyAbandonedCeremoniesExpire(t *testing.T) {
 
 	// And an expired ceremony can no longer be completed, which is the point of
 	// expiring it: completeSigned only moves a pending or stamping row.
-	done, err := s.completeSigned(ctx, mine, stale.ID, sessionCompletion{SignedPDF: []byte("%PDF-1.4")}, "", signedDocument{})
+	done, err := s.completeSigned(actingIn(mine), mine, stale.ID, sessionCompletion{SignedPDF: []byte("%PDF-1.4")}, "", signedDocument{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -264,14 +274,13 @@ func TestOnlyAbandonedCeremoniesExpire(t *testing.T) {
 
 // Signing writes the signer onto the document, and onto that document only.
 func TestSigningRecordsTheSignerAndTouchesNobodyElsesRow(t *testing.T) {
-	s, pool := testStore(t)
-	ctx := context.Background()
+	s, pool := boundStore(t)
 	mine := tenant(t, pool, "sign-mine")
 	theirs := tenant(t, pool, "sign-theirs")
 	doc := document(t, s, mine, "contract")
 	sibling := document(t, s, theirs, "sibling-contract")
 
-	signedAt, err := s.markSigned(ctx, mine, doc.ID, signedDocument{
+	signedAt, err := s.markSigned(actingIn(mine), mine, doc.ID, signedDocument{
 		Provider: "EID", SignedPDF: []byte("%PDF-1.4 signed"), SignerName: "Б. Баяр",
 		SignerRegNo: "УБ00000000", SignerEtsi: "MNIDCI-УБ00000000",
 	})
@@ -282,7 +291,7 @@ func TestSigningRecordsTheSignerAndTouchesNobodyElsesRow(t *testing.T) {
 		t.Error("markSigned did not return the database's signing time")
 	}
 
-	after, err := s.getDocument(ctx, mine, doc.ID)
+	after, err := s.getDocument(actingIn(mine), mine, doc.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -293,7 +302,7 @@ func TestSigningRecordsTheSignerAndTouchesNobodyElsesRow(t *testing.T) {
 
 	// The other organisation's document is untouched — same statement, same
 	// id space, different tenant.
-	other, err := s.getDocument(ctx, theirs, sibling.ID)
+	other, err := s.getDocument(actingIn(theirs), theirs, sibling.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -304,7 +313,7 @@ func TestSigningRecordsTheSignerAndTouchesNobodyElsesRow(t *testing.T) {
 	// Signing on behalf of the wrong organisation changes nothing at all, and
 	// says so as not-found rather than as "already signed": the document is
 	// not theirs to learn the state of.
-	_, err = s.markSigned(ctx, theirs, doc.ID, signedDocument{
+	_, err = s.markSigned(actingIn(theirs), theirs, doc.ID, signedDocument{
 		Provider: "EID", SignedPDF: []byte("%PDF-1.4 forged"), SignerName: "Хэн нэгэн",
 		SignerRegNo: "УБ99999999",
 	})
@@ -312,7 +321,7 @@ func TestSigningRecordsTheSignerAndTouchesNobodyElsesRow(t *testing.T) {
 	if !errors.As(err, &domainErr) || domainErr.Status != http.StatusNotFound {
 		t.Fatalf("a sibling organisation's sign was answered with %v, want not found", err)
 	}
-	unchanged, err := s.getDocument(ctx, mine, doc.ID)
+	unchanged, err := s.getDocument(actingIn(mine), mine, doc.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -324,20 +333,19 @@ func TestSigningRecordsTheSignerAndTouchesNobodyElsesRow(t *testing.T) {
 // The listing's filters are SQL, and a filter that quietly matches everything
 // is a screen that shows another status than the one asked for.
 func TestTheListingFiltersByStatusAndSearchesTitleAndFileName(t *testing.T) {
-	s, pool := testStore(t)
-	ctx := context.Background()
+	s, pool := boundStore(t)
 	mine := tenant(t, pool, "listing")
 	first := document(t, s, mine, "gerege-invoice")
 	document(t, s, mine, "other-paper")
 
-	if _, err := s.markSigned(ctx, mine, first.ID, signedDocument{
+	if _, err := s.markSigned(actingIn(mine), mine, first.ID, signedDocument{
 		Provider: "EID", SignedPDF: []byte("%PDF-1.4"), SignerName: "Б. Баяр",
 		SignerRegNo: "УБ00000000",
 	}); err != nil {
 		t.Fatal(err)
 	}
 
-	signed, total, err := s.listDocuments(ctx, mine, "SIGNED", "", 50, 0)
+	signed, total, err := s.listDocuments(actingIn(mine), mine, "SIGNED", "", 50, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -346,7 +354,7 @@ func TestTheListingFiltersByStatusAndSearchesTitleAndFileName(t *testing.T) {
 	}
 
 	// Case-insensitive, and it reaches the file name as well as the title.
-	found, total, err := s.listDocuments(ctx, mine, "", "GEREGE", 50, 0)
+	found, total, err := s.listDocuments(actingIn(mine), mine, "", "GEREGE", 50, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -354,7 +362,7 @@ func TestTheListingFiltersByStatusAndSearchesTitleAndFileName(t *testing.T) {
 		t.Errorf("the search returned %d rows (total %d)", len(found), total)
 	}
 
-	none, total, err := s.listDocuments(ctx, mine, "", "nothing-like-this", 50, 0)
+	none, total, err := s.listDocuments(actingIn(mine), mine, "", "nothing-like-this", 50, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -367,19 +375,18 @@ func TestTheListingFiltersByStatusAndSearchesTitleAndFileName(t *testing.T) {
 // document — a browser that lost the first response and asked again — and the
 // second write has to leave the first signature alone and say what is there.
 func TestASecondSignatureLeavesTheFirstInPlace(t *testing.T) {
-	s, pool := testStore(t)
-	ctx := context.Background()
+	s, pool := boundStore(t)
 	mine := tenant(t, pool, "sign-twice")
 	doc := document(t, s, mine, "signed-once")
 
 	first := []byte("%PDF-1.4 first signature")
-	if _, err := s.markSigned(ctx, mine, doc.ID, signedDocument{
+	if _, err := s.markSigned(actingIn(mine), mine, doc.ID, signedDocument{
 		Provider: ProviderHSM, SignedPDF: first, SignerName: "Б. Баяр", SignerRegNo: "УБ00000000",
 	}); err != nil {
 		t.Fatalf("first signature: %v", err)
 	}
 
-	_, err := s.markSigned(ctx, mine, doc.ID, signedDocument{
+	_, err := s.markSigned(actingIn(mine), mine, doc.ID, signedDocument{
 		Provider: ProviderHSM, SignedPDF: []byte("%PDF-1.4 second signature"),
 		SignerName: "Хэн нэгэн", SignerRegNo: "УБ99999999",
 	})
@@ -391,7 +398,7 @@ func TestASecondSignatureLeavesTheFirstInPlace(t *testing.T) {
 		t.Errorf("the conflict does not carry the document as first signed: %+v", already.Document)
 	}
 
-	stored, _, err := s.documentPDF(ctx, mine, doc.ID, "signed")
+	stored, _, err := s.documentPDF(actingIn(mine), mine, doc.ID, "signed")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -400,7 +407,7 @@ func TestASecondSignatureLeavesTheFirstInPlace(t *testing.T) {
 	}
 
 	// And the pre-check a retry meets first gives the same answer.
-	if _, _, _, err := s.documentForSigning(ctx, mine, doc.ID); !errors.As(err, &already) {
+	if _, _, _, err := s.documentForSigning(actingIn(mine), mine, doc.ID); !errors.As(err, &already) {
 		t.Errorf("documentForSigning on a signed document answered %v", err)
 	}
 }
@@ -410,17 +417,17 @@ func TestASecondSignatureLeavesTheFirstInPlace(t *testing.T) {
 // horizon to the stamp window, and only a window that runs out closes it — as
 // a lost stamp, not an abandoned wait. And once stamping, it still completes.
 func TestAStampingCeremonyOutlivesTheWaitingSweep(t *testing.T) {
-	s, pool := testStore(t)
+	s, pool := boundStore(t)
 	ctx := context.Background()
 	mine := tenant(t, pool, "stamping")
 
-	signed, err := s.createSession(ctx, newSession{
+	signed, err := s.createSession(actingIn(mine), newSession{
 		ID: ceremonyID(t), TenantID: mine, FileName: "signed.pdf", DocumentHash: "sha256:signed",
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := s.beginStamping(ctx, mine, signed.ID, 24*time.Hour); err != nil {
+	if err := s.beginStamping(actingIn(mine), mine, signed.ID, 24*time.Hour); err != nil {
 		t.Fatalf("begin stamping: %v", err)
 	}
 	// Past the waiting horizon a pending ceremony would have had.
@@ -432,7 +439,7 @@ func TestAStampingCeremonyOutlivesTheWaitingSweep(t *testing.T) {
 	if _, _, err := s.expireStaleSessions(ctx); err != nil {
 		t.Fatalf("sweep: %v", err)
 	}
-	after, err := s.getSession(ctx, mine, signed.ID)
+	after, err := s.getSession(actingIn(mine), mine, signed.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -444,27 +451,27 @@ func TestAStampingCeremonyOutlivesTheWaitingSweep(t *testing.T) {
 	}
 
 	// A stamping ceremony is not moved again by beginStamping, nor cancelled.
-	if err := s.failSession(ctx, mine, signed.ID, SessionFailed, "cancelled_by_user"); err != nil {
+	if err := s.failSession(actingIn(mine), mine, signed.ID, SessionFailed, "cancelled_by_user"); err != nil {
 		t.Fatal(err)
 	}
-	if again, _ := s.getSession(ctx, mine, signed.ID); again.State != SessionStamping {
+	if again, _ := s.getSession(actingIn(mine), mine, signed.ID); again.State != SessionStamping {
 		t.Errorf("a cancel reached a signed ceremony: %q", again.State)
 	}
 
 	// Once stamped it completes.
-	won, err := s.completeSigned(ctx, mine, signed.ID, sessionCompletion{SignedPDF: []byte("%PDF-1.4 stamped")}, "", signedDocument{})
+	won, err := s.completeSigned(actingIn(mine), mine, signed.ID, sessionCompletion{SignedPDF: []byte("%PDF-1.4 stamped")}, "", signedDocument{})
 	if err != nil || won != completionSigned {
 		t.Fatalf("a stamping ceremony did not complete: %d, %v", won, err)
 	}
 
 	// A second, whose window ran out: closed as a lost stamp.
-	lost, err := s.createSession(ctx, newSession{
+	lost, err := s.createSession(actingIn(mine), newSession{
 		ID: ceremonyID(t), TenantID: mine, FileName: "lost.pdf", DocumentHash: "sha256:lost",
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := s.beginStamping(ctx, mine, lost.ID, -time.Minute); err != nil {
+	if err := s.beginStamping(actingIn(mine), mine, lost.ID, -time.Minute); err != nil {
 		t.Fatal(err)
 	}
 	_, unstamped, err := s.expireStaleSessions(ctx)
@@ -474,7 +481,7 @@ func TestAStampingCeremonyOutlivesTheWaitingSweep(t *testing.T) {
 	if unstamped < 1 {
 		t.Errorf("the sweep reported %d unstamped ceremonies, want at least 1", unstamped)
 	}
-	closed, err := s.getSession(ctx, mine, lost.ID)
+	closed, err := s.getSession(actingIn(mine), mine, lost.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -487,10 +494,10 @@ func TestAStampingCeremonyOutlivesTheWaitingSweep(t *testing.T) {
 // row: a second claim — another poll, another backend slot — gets nothing
 // until the wait has passed, and the wait doubles up to its cap.
 func TestAStampAttemptIsClaimedOnceAndBacksOff(t *testing.T) {
-	s, pool := testStore(t)
+	s, pool := boundStore(t)
 	ctx := context.Background()
 	mine := tenant(t, pool, "stamp-claim")
-	session, err := s.createSession(ctx, newSession{
+	session, err := s.createSession(actingIn(mine), newSession{
 		ID: ceremonyID(t), TenantID: mine, FileName: "claim.pdf", DocumentHash: "sha256:claim",
 	})
 	if err != nil {
@@ -498,16 +505,16 @@ func TestAStampAttemptIsClaimedOnceAndBacksOff(t *testing.T) {
 	}
 
 	// A pending ceremony has nothing to stamp.
-	if got, err := s.claimStampAttempt(ctx, mine, session.ID, stampRetryBase, stampRetryCap); err != nil || got != 0 {
+	if got, err := s.claimStampAttempt(actingIn(mine), mine, session.ID, stampRetryBase, stampRetryCap); err != nil || got != 0 {
 		t.Fatalf("a pending ceremony was claimed for stamping: attempt %d, %v", got, err)
 	}
-	if err := s.beginStamping(ctx, mine, session.ID, time.Hour); err != nil {
+	if err := s.beginStamping(actingIn(mine), mine, session.ID, time.Hour); err != nil {
 		t.Fatal(err)
 	}
 
 	// Another organisation cannot claim it.
 	theirs := tenant(t, pool, "stamp-claim-theirs")
-	if got, err := s.claimStampAttempt(ctx, theirs, session.ID, stampRetryBase, stampRetryCap); err != nil || got != 0 {
+	if got, err := s.claimStampAttempt(actingIn(theirs), theirs, session.ID, stampRetryBase, stampRetryCap); err != nil || got != 0 {
 		t.Fatalf("a sibling organisation claimed the stamp: attempt %d, %v", got, err)
 	}
 
@@ -534,7 +541,7 @@ func TestAStampAttemptIsClaimedOnceAndBacksOff(t *testing.T) {
 	results := make(chan int, 2)
 	for range 2 {
 		go func() {
-			got, err := s.claimStampAttempt(ctx, mine, session.ID, stampRetryBase, stampRetryCap)
+			got, err := s.claimStampAttempt(actingIn(mine), mine, session.ID, stampRetryBase, stampRetryCap)
 			if err != nil {
 				t.Error(err)
 			}
@@ -549,14 +556,14 @@ func TestAStampAttemptIsClaimedOnceAndBacksOff(t *testing.T) {
 		if i > 0 {
 			due()
 			// The claim answers which attempt it is: stamp's limits count in it.
-			if got, err := s.claimStampAttempt(ctx, mine, session.ID, stampRetryBase, stampRetryCap); err != nil || got != i+1 {
+			if got, err := s.claimStampAttempt(actingIn(mine), mine, session.ID, stampRetryBase, stampRetryCap); err != nil || got != i+1 {
 				t.Fatalf("attempt %d when due was claimed as attempt %d, %v", i+1, got, err)
 			}
 		}
 		if got := wait(); got < want-2*time.Second || got > want+time.Second {
 			t.Errorf("after attempt %d the next is %v away, want %v", i+1, got, want)
 		}
-		if got, err := s.claimStampAttempt(ctx, mine, session.ID, stampRetryBase, stampRetryCap); err != nil || got != 0 {
+		if got, err := s.claimStampAttempt(actingIn(mine), mine, session.ID, stampRetryBase, stampRetryCap); err != nil || got != 0 {
 			t.Fatalf("attempt %d was claimed again before its backoff: attempt %d, %v", i+1, got, err)
 		}
 	}
@@ -566,28 +573,28 @@ func TestAStampAttemptIsClaimedOnceAndBacksOff(t *testing.T) {
 // not one whose backoff is still running; a ceremony whose stamp cannot come
 // is closed by failStamping, which a pending one is out of reach of.
 func TestDueStampsAndAStampThatCannotCome(t *testing.T) {
-	s, pool := testStore(t)
+	s, pool := boundStore(t)
 	ctx := context.Background()
 	mine := tenant(t, pool, "stamp-due")
 
-	due, err := s.createSession(ctx, newSession{
+	due, err := s.createSession(actingIn(mine), newSession{
 		ID: ceremonyID(t), TenantID: mine, FileName: "due.pdf", DocumentHash: "sha256:due",
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	waiting, err := s.createSession(ctx, newSession{
+	waiting, err := s.createSession(actingIn(mine), newSession{
 		ID: ceremonyID(t), TenantID: mine, FileName: "waiting.pdf", DocumentHash: "sha256:waiting",
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, id := range []string{due.ID, waiting.ID} {
-		if err := s.beginStamping(ctx, mine, id, time.Hour); err != nil {
+		if err := s.beginStamping(actingIn(mine), mine, id, time.Hour); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if got, err := s.claimStampAttempt(ctx, mine, waiting.ID, stampRetryBase, stampRetryCap); err != nil || got != 1 {
+	if got, err := s.claimStampAttempt(actingIn(mine), mine, waiting.ID, stampRetryBase, stampRetryCap); err != nil || got != 1 {
 		t.Fatalf("claim: attempt %d, %v", got, err)
 	}
 
@@ -609,7 +616,7 @@ func TestDueStampsAndAStampThatCannotCome(t *testing.T) {
 		t.Error("a stamp inside its backoff was listed")
 	}
 
-	pending, err := s.createSession(ctx, newSession{
+	pending, err := s.createSession(actingIn(mine), newSession{
 		ID: ceremonyID(t), TenantID: mine, FileName: "pending.pdf", DocumentHash: "sha256:pending",
 	})
 	if err != nil {
@@ -620,10 +627,10 @@ func TestDueStampsAndAStampThatCannotCome(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if got, _ := s.getSession(ctx, mine, due.ID); got.State != SessionFailed || got.FailureReason != "stamp_state_lost" {
+	if got, _ := s.getSession(actingIn(mine), mine, due.ID); got.State != SessionFailed || got.FailureReason != "stamp_state_lost" {
 		t.Errorf("a stamp that cannot come left %q / %q", got.State, got.FailureReason)
 	}
-	if got, _ := s.getSession(ctx, mine, pending.ID); got.State != SessionPending {
+	if got, _ := s.getSession(actingIn(mine), mine, pending.ID); got.State != SessionPending {
 		t.Errorf("failStamping reached a pending ceremony: %q", got.State)
 	}
 }
@@ -631,8 +638,19 @@ func TestDueStampsAndAStampThatCannotCome(t *testing.T) {
 // «Баримтын сан»: a home shows the person's own finished signatures from every
 // workspace; an organisation shows every finished signature made in it. A
 // ceremony still waiting on the phone is in neither.
+//
+// The organisation's library is asked as production asks it, bound to the
+// organisation. The home's is still asked as the superuser (owner), and that is
+// a known gap, not a choice: a home's request is bound to the home
+// (signedListHandler passes r.Context(), whose workspace is the home), and
+// workspace.esign_sign_sessions has no policy for gerege_nexus_tenant but
+// tenant_isolation — so under the tenant role "mine-elsewhere.pdf", signed in
+// another organisation, is not readable from the home, and its note cannot be
+// written. Bind these to the home once a policy (or a definer function) lets a
+// person read their own signatures across organisations.
 func TestTheLibraryIsAPersonsSignaturesOrAnOrganisations(t *testing.T) {
-	s, pool := testStore(t)
+	s, pool := boundStore(t)
+	owner := &store{db: pool}
 	ctx := context.Background()
 	org, other := tenant(t, pool, "library-org"), tenant(t, pool, "library-other")
 	me, _ := citizen(t, pool, org)
@@ -640,14 +658,14 @@ func TestTheLibraryIsAPersonsSignaturesOrAnOrganisations(t *testing.T) {
 
 	sign := func(tenantID, user, file string, finish bool) {
 		t.Helper()
-		session, err := s.createSession(ctx, newSession{
+		session, err := s.createSession(actingIn(tenantID), newSession{
 			ID: ceremonyID(t), TenantID: tenantID, FileName: file, DocumentHash: "sha256:" + file, SignerUserID: user,
 		})
 		if err != nil {
 			t.Fatal(err)
 		}
 		if finish {
-			if _, err := s.completeSigned(ctx, tenantID, session.ID, sessionCompletion{SignedPDF: []byte("%PDF-1.4")}, "", signedDocument{}); err != nil {
+			if _, err := s.completeSigned(actingIn(tenantID), tenantID, session.ID, sessionCompletion{SignedPDF: []byte("%PDF-1.4")}, "", signedDocument{}); err != nil {
 				t.Fatal(err)
 			}
 		}
@@ -657,9 +675,9 @@ func TestTheLibraryIsAPersonsSignaturesOrAnOrganisations(t *testing.T) {
 	sign(org, me, "waiting.pdf", false)
 	sign(org, someone, "theirs.pdf", true)
 
-	names := func(sc libraryScope) map[string]bool {
+	names := func(st *store, ctx context.Context, sc libraryScope) map[string]bool {
 		t.Helper()
-		docs, err := s.library(ctx, sc)
+		docs, err := st.library(ctx, sc)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -669,22 +687,22 @@ func TestTheLibraryIsAPersonsSignaturesOrAnOrganisations(t *testing.T) {
 		}
 		return got
 	}
-	if got := names(libraryScope{userID: me}); len(got) != 2 || !got["mine-at-org.pdf"] || !got["mine-elsewhere.pdf"] {
+	if got := names(owner, ctx, libraryScope{userID: me}); len(got) != 2 || !got["mine-at-org.pdf"] || !got["mine-elsewhere.pdf"] {
 		t.Errorf("the person's library holds %v, want their two finished signatures", got)
 	}
-	if got := names(libraryScope{tenantID: org}); len(got) != 2 || !got["mine-at-org.pdf"] || !got["theirs.pdf"] {
+	if got := names(s, actingIn(org), libraryScope{tenantID: org}); len(got) != 2 || !got["mine-at-org.pdf"] || !got["theirs.pdf"] {
 		t.Errorf("the organisation's library holds %v, want the two finished in it", got)
 	}
 
 	// A note is written only within the scope that lists the document.
-	docs, _ := s.library(ctx, libraryScope{userID: me})
-	if ok, err := s.setNote(ctx, libraryScope{userID: someone}, docs[0].SessionID, "not mine"); err != nil || ok {
+	docs, _ := owner.library(ctx, libraryScope{userID: me})
+	if ok, err := owner.setNote(ctx, libraryScope{userID: someone}, docs[0].SessionID, "not mine"); err != nil || ok {
 		t.Errorf("someone else wrote a note on my document: ok=%v err=%v", ok, err)
 	}
-	if ok, err := s.setNote(ctx, libraryScope{userID: me}, docs[0].SessionID, "гэрээ"); err != nil || !ok {
+	if ok, err := owner.setNote(ctx, libraryScope{userID: me}, docs[0].SessionID, "гэрээ"); err != nil || !ok {
 		t.Fatalf("my note was refused: ok=%v err=%v", ok, err)
 	}
-	if again, _ := s.library(ctx, libraryScope{userID: me}); again[0].Note != "гэрээ" {
+	if again, _ := owner.library(ctx, libraryScope{userID: me}); again[0].Note != "гэрээ" {
 		t.Errorf("the note reads %q", again[0].Note)
 	}
 }

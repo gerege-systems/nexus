@@ -28,7 +28,11 @@ import (
 // against a real account is recorded by that account's id.
 func TestAFailedSignInDoesNotRecordWhatWasTyped(t *testing.T) {
 	pool := loginTestPool(t)
-	audit.UseDatabase(pool)
+	// The sign-in and its audit row run as production runs them, before there
+	// is a tenant: on the platform path, as gerege_nexus_api. pool is the
+	// superuser, for the account and for reading the trail back.
+	app := testutil.AppPool(t)
+	audit.UseDatabase(app)
 	t.Cleanup(func() { audit.UseDatabase(nil) })
 	ctx := context.Background()
 
@@ -37,7 +41,7 @@ func TestAFailedSignInDoesNotRecordWhatWasTyped(t *testing.T) {
 		_, _ = pool.Exec(context.Background(),
 			`DELETE FROM workspace.audit_events WHERE action = 'auth.login_failed' AND details::text LIKE '%' || $1 || '%'`, typed)
 	})
-	if rec := signIn(t, pool, typed, "whatever"); rec.Code != 401 {
+	if rec := signIn(t, app, typed, "whatever"); rec.Code != 401 {
 		t.Fatalf("an unknown login answered %d", rec.Code)
 	}
 
@@ -50,7 +54,7 @@ func TestAFailedSignInDoesNotRecordWhatWasTyped(t *testing.T) {
 		_, _ = pool.Exec(context.Background(),
 			`DELETE FROM workspace.audit_events WHERE action = 'auth.login_failed' AND details->>'user_id' = $1`, userID)
 	})
-	if rec := signIn(t, pool, email, typed); rec.Code != 401 {
+	if rec := signIn(t, app, email, typed); rec.Code != 401 {
 		t.Fatalf("a wrong password answered %d", rec.Code)
 	}
 

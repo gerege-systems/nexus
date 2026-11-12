@@ -18,6 +18,10 @@ import (
 //
 // Without one these skip, so `go test ./...` stays green on a machine with no
 // database.
+//
+// The statement runs as the sign-in runs it, on the platform path as
+// gerege_nexus_api (testutil.AppPool); lockoutPool is the superuser, for the
+// throwaway account and for reading the columns back.
 func lockoutPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
 	pool := testutil.DB(t)
@@ -59,7 +63,7 @@ func lockoutState(t *testing.T, pool *pgxpool.Pool, userID string) (attempts int
 
 func TestLoginLockoutEngagesOnTheThreshold(t *testing.T) {
 	pool := lockoutPool(t)
-	server := &Handlers{db: pool}
+	server := &Handlers{db: testutil.AppPool(t)}
 	userID := lockoutUser(t, pool)
 
 	for i := 1; i < maxLoginFailures; i++ {
@@ -87,7 +91,7 @@ func TestLoginLockoutEngagesOnTheThreshold(t *testing.T) {
 // knew the address.
 func TestLapsedLockoutDoesNotRelockOnASingleFailure(t *testing.T) {
 	pool := lockoutPool(t)
-	server := &Handlers{db: pool}
+	server := &Handlers{db: testutil.AppPool(t)}
 	userID := lockoutUser(t, pool)
 
 	// An account that reached the threshold and whose window has since passed.
@@ -112,7 +116,7 @@ func TestLapsedLockoutDoesNotRelockOnASingleFailure(t *testing.T) {
 // count does not amount to switching the lockout off.
 func TestLockoutStillEngagesAfterALapse(t *testing.T) {
 	pool := lockoutPool(t)
-	server := &Handlers{db: pool}
+	server := &Handlers{db: testutil.AppPool(t)}
 	userID := lockoutUser(t, pool)
 
 	if _, err := pool.Exec(context.Background(),
