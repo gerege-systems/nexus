@@ -140,7 +140,10 @@ func RefuseImpersonatedWrites(next http.Handler) http.Handler {
 // in the workspace they are acting in. An administrator passes without the
 // lookup — admin holds every permission by construction, and a role grant
 // that somebody revoked from the admin role would otherwise lock the one
-// person who can restore it out of the screen to do it on.
+// person who can restore it out of the screen to do it on. The exception is a
+// root-only permission (nexus.IsRootOnly, the question nexus.RequirePermission
+// asks too): the administrator role does not hold it, so being an
+// administrator answers nothing and the store is asked.
 //
 // It must be layered after Middleware, like RequireAdmin, and it exists
 // because RequireAdmin was the only gate the workspace plane had: every
@@ -153,7 +156,7 @@ func (h *Handlers) RequirePermission(code string) func(http.Handler) http.Handle
 			if !ok {
 				return
 			}
-			if !claims.IsAdmin {
+			if !claims.IsAdmin || nexus.IsRootOnly(code) {
 				granted, err := h.permissions.GetUserPermissions(r.Context(), claims.WorkspaceID, claims.UserID)
 				if err != nil {
 					httpx.ServerError(w, r, err, "could not read the caller's permissions")
