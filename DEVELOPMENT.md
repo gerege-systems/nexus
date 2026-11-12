@@ -73,7 +73,7 @@
 ## Шинэ бизнес app нэмэх
 
 Бизнес app энэ репод биш, **distribution репод** амьдарна —
-`backend/internal/apps` нь угсрах цэг бөгөөд зориуд хоосон.
+цөмд аппын өөрийн багц байхгүй (`backend/internal/apps` 2026-10-30-нд хасагдсан).
 
 1. Distribution репод (`modules/<module_name>/`) пакет үүсгэж
    `backend/pkg/nexus`-ийн `nexus.Module` интерфейсийг хэрэгжүүлнэ.
@@ -97,7 +97,9 @@
 Энэ пакет бол экосистемийн гэрээ: distribution repo бүр түүн рүү компилл
 хийж, tag-аар түгжинэ. Тиймээс:
 
-- **CODEOWNERS-ийн review заавал** (`.github/CODEOWNERS`).
+- **CODEOWNERS-ийн эзнээс review хүс** (`.github/CODEOWNERS`). Одоогоор энэ нь хаалт биш, хүсэлт:
+  `main` салбар хамгаалалтгүй, GitHub PR-ийн зохиогчоос өөрөөс нь review нэхдэггүй — шалтгаан,
+  хаалт болгоход юу хэрэгтэйг тэр файлын тайлбар хэлнэ.
 - Экспортолсон гадаргуу өөрчлөгдвөл `go test ./pkg/nexus -update` ажиллуулж,
   `testdata/api.txt`-ийн diff-ийг PR-даа оруулна. Тэр diff нь гэрээ юу авч,
   юу алдсаныг review-д яг хэлнэ.
@@ -132,30 +134,45 @@ Distribution-ий бүрэн жагсаалтыг [Distribution](docs/DISTRIBUTI
 ## Release ба deploy
 
 Цорын ганц суулгац (`nexus.gerege.net`) нь `main`-аас автоматаар гардаг: `main`-д push хийсэн CI
-амжилттай дуусмагц [`deploy-dev.yml`](.github/workflows/deploy-dev.yml) self-hosted core-dev
+амжилттай дуусмагц [`deploy-dev.yml`](.github/workflows/deploy-dev.yml) self-hosted
 runner дээр тэр commit-ийн SHA-тай image-уудыг GHCR-аас татаж гаргана. Host-ын compose файл,
 нууцууд [proxmox-gerege-net](https://github.com/erdenebatt/proxmox-gerege-net) (`stack/nexus`)
-репод. Хурдан, найдвартай байлгах дүрэм:
+репод; app host, deploy хэрэглэгч, stack-ийн хавтас нь GitHub-ийн `production` орчны хувьсагчид
+([Ажиллагаа — Байршуулалт](docs/OPERATIONS.md#байршуулалт)). Хурдан, найдвартай байлгах дүрэм:
 
 1. **Release нь feature PR дотор.** Тусдаа `release/vX.Y.Z` PR нээхгүй. Feature PR-ийн
    сүүлийн commit нь: `node scripts/changelog.mjs collect`, `backend/internal/platform/config/version.go`-ийн
-   `PlatformVersion`, `CHANGELOG.md`-д `## [X.Y.Z] - YYYY-MM-DD`. Merge хийсний дараа merge
-   commit дээр annotated tag `backend/vX.Y.Z` тавина (`release.yml` GitHub release гаргана).
+   `PlatformVersion`, `CHANGELOG.md`-д `## [X.Y.Z] - YYYY-MM-DD` (commit-ийн гарчиг `release: X.Y.Z`;
+   алхмууд: [changelog.d/README.md](changelog.d/README.md)). Merge хийсний дараа merge
+   commit дээр **annotated** tag тавина — `release.yml` GitHub release гаргана:
+
+   ```bash
+   git tag -a backend/vX.Y.Z <merge commit-ийн SHA> -m "backend/vX.Y.Z"
+   git push origin backend/vX.Y.Z
+   ```
+
+   Lightweight tag тавихгүй, `## [X.Y.Z]` гарчигтай хувилбар бүр tag-тай байна (tag-гүй хувилбарыг
+   distribution түгжиж чадахгүй, `release.yml` ажиллахгүй).
    Тусдаа release PR нь CI → main CI → deploy-г хоёр дахин ажиллуулж 40–50 минут болгодог байв.
 2. **Merge хийхийн өмнө `main` дээр rebase.** `ci.yml`-ийн «Already tested» нь merge
    commit-ийн tree нь CI давсан PR-ийн head-тэй яг ижил үед Lint, Test, Frontend Build-ийг
    дахин ажиллуулахгүй (зөвхөн image build) — хоцорсон branch-ийн merge бүх CI-г дахин
    ажиллуулж ~10 минут нэмнэ.
-3. **Жижиг засварыг нэг release-д цуглуул.** Засвар бүрд хувилбар гаргахгүй.
+3. **Жижиг засварыг нэг release-д цуглуул.** Засвар бүрд хувилбар гаргахгүй. Засваруудын багц PR
+   зөвхөн `changelog.d/`-ийн фрагментуудтайгаа — `collect`, хувилбар ахиулалт, tag-гүйгээр — merge
+   болж болно: фрагментууд `main`-д үлдэж, дараагийн release-ийн `collect` тэднийг авна.
 4. **Deploy унавал шалтгааныг хар, давтан бүү ажиллуул.** Deploy нь зөвхөн `main`-ийн
    push-ийн CI амжилттай дууссан үед эхэлнэ; унавал run-ийн логийг (`docker compose logs`
    хэвлэгддэг) уншиж шалтгааныг зас.
-5. Merge-ийн дараа core-dev deploy амжилттай болсныг шалга:
+5. Merge-ийн дараа deploy амжилттай болсныг шалга:
    `gh run list --workflow deploy-dev.yml --limit 1` нь merge commit-ийн SHA дээр `success`
    байх ёстой.
 
 Хүлээгдэх хугацаа: PR-ийн CI ~10–12 мин, merge-ээс nexus.gerege.net ~3–5 мин (тестүүдийг
-алгассан үед), хоцорсон branch бол ~12 мин.
+алгассан үед), хоцорсон branch бол ~12 мин. PR-д шинэ commit түлхэхэд өмнөх head-ийн CI гүйлт
+цуцлагдана (`ci.yml`-ийн `concurrency`) — «cancelled» нь алдаа биш; `main`-ийн гүйлт хэзээ ч
+цуцлагдахгүй. Job бүр хугацааны хязгаартай (`timeout-minutes`): гацсан алхам 6 цаг биш, хэдэн арван
+минутад унана.
 
 ## Баримт бичиг
 

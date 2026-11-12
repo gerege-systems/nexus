@@ -19,7 +19,7 @@ name: Prune old container images
 # the server. This workflow used to ssh in with the deploy key — root on the
 # production host — to grep one line out of .env, which put that key in a
 # second workflow for the sake of a value GitHub already records: the deployed
-# tag is the commit of the last "Roll out private Nexus" job that ran. No
+# tag is the commit of the last "Roll out to core-dev" job that ran. No
 # DEPLOY_* secret is read here, and none should be added back.
 #
 # Every release's commit is excluded as well. A distribution pins its shell to
@@ -84,14 +84,21 @@ jobs:
       #   - failed / cancelled → the rollout may have switched containers before
       #                          a later step (the public HTTPS check) failed,
       #                          so the tag may be live — protect it too;
-      #   - skipped / absent   → preflight stood down (not the tip of main, CI
-      #                          red), nothing reached the host.
+      #   - skipped / absent   → the rollout job did not run (NEXUS_LIVE off, or
+      #                          the CI run it follows was red or was not a
+      #                          push), nothing reached the host.
       #
-      # The run's head_sha is the image tag. For workflow_dispatch the tag is
+      # The run's head_sha is taken as the image tag, and that is exact in one
+      # case only. For workflow_dispatch without a `tag` input the tag is
       # github.sha, which is the run's head_sha. For workflow_run the tag is the
-      # CI run's commit, and the run's head_sha is main's HEAD when CI finished;
-      # the rollout job only runs when preflight found that commit still at the
-      # tip of main, and main only moves forward, so the two are the same commit.
+      # CI run's commit, while the run's head_sha is main's HEAD when CI
+      # finished: the same commit unless main moved while CI ran. deploy-dev.yml
+      # used to have a preflight job that stood down in that case; it no longer
+      # does, so the two can differ by the merges of those minutes. A manual run
+      # with a `tag` input rolls out that tag under main's head_sha as well.
+      # What covers both today is min-versions-to-keep in the prune job: the
+      # newest images are never deleted, whatever this step protects. A
+      # rollback to an image older than those is not protected by name.
       #
       # Fail safe: if no successful rollout is found in the window, or the API
       # answers with anything unexpected, this job fails and nothing is pruned.

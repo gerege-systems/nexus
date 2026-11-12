@@ -9,6 +9,25 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request makes the run on its previous head worthless:
+# nobody will merge that commit, and until now it ran to the end — ten minutes
+# of runners — beside the run that mattered. So a pull request has one run at
+# a time, and the older one is cancelled.
+#
+# A push to main is never cancelled and never waits. Its group is the run's
+# own id, so no two share one: every merge gets its images built and pushed
+# under its own SHA, which deploy-dev.yml rolls out and "Already tested" below
+# assumes. A shared group for main — even with cancel-in-progress off — would
+# let a third push replace the second one's pending run.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('ci-pr-{0}', github.event.pull_request.number) || format('ci-run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Every job has a timeout of at least twice what it takes on a good day
+# (measured 2026-11-12: Lint 4.5 min, a test shard 7, Frontend Build 10, Build
+# 2, an image 4, Shellcheck 6 s). GitHub's default is six hours, which is how
+# long a hung step — a browser that never exits, a registry that never answers
+# — would otherwise hold a runner and a pull request.
 jobs:
   # A push to main is a merge. When the merged tree is byte for byte the head
   # of a pull request whose CI already passed (the branch was up to date with
@@ -20,6 +39,7 @@ jobs:
   tested:
     name: Already tested
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: read
@@ -56,6 +76,7 @@ jobs:
     needs: [tested]
     if: needs.tested.outputs.skip != 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -205,6 +226,9 @@ jobs:
     needs: [tested]
     if: needs.tested.outputs.skip != 'true'
     runs-on: ubuntu-latest
+    # Seven minutes with a warm build cache; a go.mod change compiles
+    # everything again under -race first.
+    timeout-minutes: 25
     # Дөрвөн хэсэг, тус бүр өөрийн өгөгдлийн сантай. Хоёр зүйлийн төлөө:
     #
     # ХУРД. `go test -race ./...` 143 секунд авдаг байсан бөгөөд энэ ажил бүх
@@ -316,6 +340,7 @@ jobs:
     needs: [tested]
     if: needs.tested.outputs.skip != 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: frontend
@@ -404,6 +429,7 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: [lint, test]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -425,6 +451,8 @@ jobs:
   images:
     name: Image ${{ matrix.component }}
     runs-on: ubuntu-latest
+    # Four minutes with the layer cache; a cold cache builds everything.
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write
@@ -482,23 +510,46 @@ jobs:
   # өгдөг тул image шинэчлэгдэх бүрт энэ ажил өөрөө улаан болох байв. Олдвор
   # бүрийг засна, эсвэл тухайн мөрөнд `# shellcheck disable=SCxxxx`-ийг
   # шалтгаантай нь бичнэ.
+  #
+  # Тэр тогтоосон хувилбарыг гүйлт бүр github.com-оос дахин оролдлогогүйгээр
+  # татдаг байв. 2026-11-05, 2026-11-08-нд `main`-ийн CI-ийн хоёр улаан гүйлт
+  # хоёулаа яг энэ алхам байсан (`curl: (22) … 504`) бөгөөд тус бүр тэр
+  # commit-ийн deploy-г алгасуулсан. Одоо архив нь кэшлэгдэнэ (түлхүүр нь
+  # хувилбар ба sha256), кэш байхгүй үед л татна, татахдаа дахин оролдоно.
+  # Кэшээс ирсэн ч, татсан ч sha256 шалгагдана: кэш бол итгэлийн эх биш.
   shellcheck:
     name: Shellcheck
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SHELLCHECK_VERSION: v0.11.0
+      SHELLCHECK_SHA256: 8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Cache the shellcheck release
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/shellcheck
+          key: shellcheck-${{ env.SHELLCHECK_VERSION }}-${{ env.SHELLCHECK_SHA256 }}
       - name: Shellcheck repository scripts
         shell: bash
-        env:
-          SHELLCHECK_VERSION: v0.11.0
-          SHELLCHECK_SHA256: 8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198
         run: |
           set -euo pipefail
           tarball="shellcheck-${SHELLCHECK_VERSION}.linux.x86_64.tar.xz"
-          curl -fsSL -o "$RUNNER_TEMP/$tarball" \
-            "https://github.com/koalaman/shellcheck/releases/download/${SHELLCHECK_VERSION}/${tarball}"
-          echo "${SHELLCHECK_SHA256}  $RUNNER_TEMP/$tarball" | sha256sum -c -
-          tar -xJf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP"
+          dir="$HOME/.cache/shellcheck"
+          mkdir -p "$dir"
+          intact() { echo "${SHELLCHECK_SHA256}  $dir/$tarball" | sha256sum -c - >/dev/null 2>&1; }
+          if ! intact; then
+            rm -f "$dir/$tarball"
+            # Tried again up to six times, ten seconds apart, on any failure:
+            # a 504 from the release CDN, a reset connection, a stalled transfer.
+            curl -fsSL --retry 6 --retry-delay 10 --retry-all-errors \
+              --connect-timeout 15 --max-time 120 \
+              -o "$dir/$tarball" \
+              "https://github.com/koalaman/shellcheck/releases/download/${SHELLCHECK_VERSION}/${tarball}"
+          fi
+          echo "${SHELLCHECK_SHA256}  $dir/$tarball" | sha256sum -c -
+          tar -xJf "$dir/$tarball" -C "$RUNNER_TEMP"
           sc="$RUNNER_TEMP/shellcheck-${SHELLCHECK_VERSION}/shellcheck"
           "$sc" --version
           "$sc" scripts/*.sh

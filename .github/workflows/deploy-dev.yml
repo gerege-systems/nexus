@@ -3,15 +3,28 @@ name: Deploy (core-dev, nexus.gerege.net)
 # The development environment: nexus.gerege.net (console admin.nexus.gerege.net)
 # on the owner's Proxmox core-dev pool. Rolls out every successful CI run on
 # main — the same images CI built and pushed to GHCR under the commit SHA, so
-# what runs there is what CI tested. It is the only deployment: nexus.gerege.net
+# what runs there is what CI tested. It is the only deployment: nexus.gerege.mn
 # was retired on 2026-10-25.
 #
-# Runs on the self-hosted runner core-ci-01, in the same VLAN as the app host
-# core-app-02 (10.130.0.21). The run's own token pulls the images there and is
-# logged out again; nothing on the host keeps it.
+# Runs on a self-hosted runner in the same network as the app host. The run's
+# own token pulls the images there and is logged out again; nothing on the
+# host keeps it.
 #
-# The compose file, secrets (.env) and backups for this environment live on
-# core-app-02:/opt/nexus and are managed from
+# Where the rollout goes is configuration, not source. The app host, the user
+# it is reached as and the stack's directory are variables of the "production"
+# environment (Settings → Environments → production → Environment variables):
+#
+#   DEPLOY_SSH_HOST    the app host, as the runner reaches it
+#   DEPLOY_SSH_USER    the user the runner's key signs in as
+#   DEPLOY_STACK_DIR   the absolute path of the compose stack on that host
+#
+# Variables rather than secrets: none of them opens anything by itself — the
+# key is the runner's — but together they describe the network, and this file
+# is read by more people than run the host. The first step refuses to go on
+# when one is missing.
+#
+# The compose file, secrets (.env) and backups for this environment live in
+# that directory on the app host and are managed from
 # github.com/erdenebatt/proxmox-gerege-net (stack/nexus).
 
 on:
@@ -50,9 +63,45 @@ jobs:
       name: production
       url: https://nexus.gerege.net
     env:
-      APP_HOST: deploy@10.130.0.21
       TAG: ${{ inputs.tag || github.event.workflow_run.head_sha || github.sha }}
     steps:
+      # Read here, in a step, rather than in the job's `env`: an environment's
+      # variables exist once the job has been given its environment. Each value
+      # ends up inside a command line on the app host, so each has to be a
+      # plain name or path — and so does the tag, which a manual run types in.
+      # Names are printed on failure, values never.
+      - name: Check the rollout target is configured
+        shell: bash
+        env:
+          DEPLOY_SSH_HOST: ${{ vars.DEPLOY_SSH_HOST }}
+          DEPLOY_SSH_USER: ${{ vars.DEPLOY_SSH_USER }}
+          DEPLOY_STACK_DIR: ${{ vars.DEPLOY_STACK_DIR }}
+        run: |
+          set -euo pipefail
+          ok=true
+          need() { # $1 = variable name, $2 = its value, $3 = the form a value has to have
+            if [ -z "$2" ]; then
+              echo "::error::$1 is not set. Add it under Settings → Environments → production → Environment variables; nothing was rolled out."
+              ok=false
+            elif ! [[ "$2" =~ $3 ]]; then
+              echo "::error::$1 is set, but not to a plain value of the form $3; nothing was rolled out."
+              ok=false
+            fi
+          }
+          need DEPLOY_SSH_HOST "$DEPLOY_SSH_HOST" '^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$'
+          need DEPLOY_SSH_USER "$DEPLOY_SSH_USER" '^[a-z_][a-z0-9_-]*$'
+          need DEPLOY_STACK_DIR "$DEPLOY_STACK_DIR" '^/[A-Za-z0-9._/-]+$'
+          tag_form='^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$'
+          if ! [[ "$TAG" =~ $tag_form ]]; then
+            echo "::error::the tag to roll out is not an image tag ($tag_form); nothing was rolled out."
+            ok=false
+          fi
+          [ "$ok" = true ]
+          {
+            echo "APP_HOST=$DEPLOY_SSH_USER@$DEPLOY_SSH_HOST"
+            echo "STACK_DIR=$DEPLOY_STACK_DIR"
+          } >> "$GITHUB_ENV"
+
       - name: Pull images on the app host
         env:
           TOKEN: ${{ github.token }}
@@ -60,14 +109,14 @@ jobs:
         run: |
           set -euo pipefail
           printf '%s' "$TOKEN" | ssh -o BatchMode=yes "$APP_HOST" "docker login ghcr.io -u '$ACTOR' --password-stdin >/dev/null"
-          ssh -o BatchMode=yes "$APP_HOST" "cd /opt/nexus && IMAGE_TAG=$TAG docker compose pull -q migrate backend frontend; rc=\$?; docker logout ghcr.io >/dev/null; exit \$rc"
+          ssh -o BatchMode=yes "$APP_HOST" "cd '$STACK_DIR' && IMAGE_TAG=$TAG docker compose pull -q migrate backend frontend; rc=\$?; docker logout ghcr.io >/dev/null; exit \$rc"
 
       - name: Roll out
         run: |
-          ssh -o BatchMode=yes "$APP_HOST" "TAG=$TAG bash -s" <<'SH'
+          ssh -o BatchMode=yes "$APP_HOST" "TAG=$TAG STACK_DIR='$STACK_DIR' bash -s" <<'SH'
           set -euo pipefail
-          cd /opt/nexus
-          # Rewritten in place: deploy owns .env but not the directory, so no temp file.
+          cd "$STACK_DIR"
+          # Rewritten in place: the deploy user owns .env but not the directory, so no temp file.
           rest=$(grep -v '^IMAGE_TAG=' .env); printf '%s\nIMAGE_TAG=%s\n' "$rest" "$TAG" > .env
           docker compose up -d --remove-orphans
           for i in $(seq 1 36); do
