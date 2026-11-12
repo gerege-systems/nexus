@@ -33,14 +33,20 @@ type Part = "username" | "password" | "passkeys" | "twofactor" | "mail" | "delet
 export function SecurityCard({ username, hasPassword, onChange }: { username: string; hasPassword: boolean; onChange: () => void }) {
   const { t } = useI18n();
   const [open, setOpen] = useState<Part | null>(null);
+  // Username and password sign-in on this deployment (auth.username_login, off by default): without it
+  // the username, password, passkey and two-factor rows have nothing to sign in with, and are not shown.
+  const [password, setPassword] = useState(false);
   const [passkeys, setPasskeys] = useState<number | null>(null);
   const [twoFactor, setTwoFactor] = useState<boolean | null>(null);
 
   const load = useCallback(() => {
     // Passkey sign-in off on the console (auth.passkey_login): no passkey row.
     Promise.all([api.ssoConfig(), api.passkeys()]).then(
-      ([sso, answer]) => setPasskeys(sso.passkey_login === false ? null : answer.passkeys.length),
-      () => setPasskeys(null),
+      ([sso, answer]) => {
+        setPassword(sso.username_login === true && sso.local_login !== false);
+        setPasskeys(sso.passkey_login === false ? null : answer.passkeys.length);
+      },
+      () => setPassword(false),
     );
     api.twoFactorStatus().then(
       (answer) => setTwoFactor(answer.enabled),
@@ -55,7 +61,7 @@ export function SecurityCard({ username, hasPassword, onChange }: { username: st
     onChange();
   };
 
-  const rows: [Part, React.ReactNode, TranslationKey, string][] = [
+  const signIn: [Part, React.ReactNode, TranslationKey, string][] = [
     ["username", <AtSign key="i" />, "profile.username.label", username || t("profile.username.not_set")],
     ["password", <KeyRound key="i" />, "profile.password.label", t(hasPassword ? "profile.password.is_set" : "profile.password.not_set")],
     ...(passkeys === null ? [] : [["passkeys", <Fingerprint key="i" />, "profile.passkeys.title", String(passkeys)] as const]),
@@ -70,10 +76,13 @@ export function SecurityCard({ username, hasPassword, onChange }: { username: st
           ] as const,
         ]
       : []),
+  ] as [Part, React.ReactNode, TranslationKey, string][];
+  const rows: [Part, React.ReactNode, TranslationKey, string][] = [
+    ...(password ? signIn : []),
     ["mail", <Mail key="i" />, "profile.mail.title", ""],
     ["delete", <Trash2 key="i" />, "profile.security.delete_row", ""],
   ] as [Part, React.ReactNode, TranslationKey, string][];
-  const title = (part: Part) => rows.find((row) => row[0] === part)?.[2] ?? "profile.security.title";
+  const title = (part: Part) => [...signIn, ...rows].find((row) => row[0] === part)?.[2] ?? "profile.security.title";
 
   return (
     <Card asChild padding="none" className="overflow-hidden rounded-3xl border-line shadow-none">

@@ -430,7 +430,7 @@ export const auth = {
 
   // Аюулгүй байдлын хэсэг: нууц үг солих, e-ID-ийн төлөв.
   "profile.security.title": { mn: "Аюулгүй байдал", en: "Security" },
-  "profile.security.sub": { mn: "Нэвтрэх арга, мэдэгдэл, бүртгэл устгах", en: "Sign-in methods, notifications, deleting" },
+  "profile.security.sub": { mn: "Бүртгэлийн тохиргоо ба устгах", en: "Account settings and deleting" },
   "profile.security.delete_row": { mn: "Бүртгэл, байгууллага устгах", en: "Delete account or organisation" },
   "profile.security.password_hint": {
     mn: "Дансныхаа нууц үгийг эндээс солино.",

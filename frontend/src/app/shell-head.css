@@ -40,3 +40,15 @@ html:not([data-contrast]) [data-slot="top-nav"] :is(button, a, input):focus-visi
   box-shadow: none;
   border-color: color-mix(in oklab, var(--color-on-accent) 70%, transparent);
 }
+
+/* The side menu's rows: no ring around the row a click focused (it stayed drawn round the current
+   page). A keyboard's focus still shows, as the row's hover fill. «Strong focus» keeps the ring. */
+html:not([data-focus="strong"]) [data-slot="sidebar"] :is(a, button):focus-visible {
+  outline: none;
+  box-shadow: none;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+}
+html:not([data-focus="strong"]) [data-slot="sidebar"] :is(a, button):not([aria-current]):focus-visible {
+  background-color: var(--color-surface-hover);
+}
