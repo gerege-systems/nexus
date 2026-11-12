@@ -145,7 +145,13 @@ export function WorkspacePhone({
       places={places}
       // The bar's right end is the account: who, notifications / settings / the workspace, sign out.
       bell={(switchWorkspace) => (
-        <PhoneAccountMenu user={user} settings={settings} onSwitchWorkspace={switchWorkspace} onLogout={onLogout} />
+        <PhoneAccountMenu
+          user={user}
+          workspace={{ name: tenant.name, role }}
+          settings={settings}
+          onSwitchWorkspace={switchWorkspace}
+          onLogout={onLogout}
+        />
       )}
       onLogout={onLogout}
       banners={banners}

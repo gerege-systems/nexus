@@ -56,6 +56,10 @@ export const web = {
   "web.phone.menu": { mn: "Цэс", en: "Menu" },
   "web.phone.open_menu": { mn: "Цэс нээх", en: "Open the menu" },
   "web.phone.close_menu": { mn: "Цэс хаах", en: "Close the menu" },
+  "web.phone.choose_workspace_hint": {
+    mn: "Хувийн эсвэл аль байгууллагынхаа нэрийн өмнөөс ажиллахаа сонгоно уу.",
+    en: "Choose whether you act for yourself or for one of your organisations.",
+  },
   "web.phone.switch_workspace": { mn: "Ажлын орчин солих", en: "Switch workspace" },
   "web.phone.choose_workspace": { mn: "Ажлын орчин сонгох", en: "Choose a workspace" },
   "web.phone.switch": { mn: "Солих", en: "Switch" },

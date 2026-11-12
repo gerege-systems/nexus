@@ -32,7 +32,7 @@ export function initialsOf(name: string | undefined | null): string {
   return (words[0] || "?").slice(0, 2).toUpperCase();
 }
 
-const MODES: { value: ColorMode; icon: typeof Sun; labelKey: TranslationKey }[] = [
+export const MODES: { value: ColorMode; icon: typeof Sun; labelKey: TranslationKey }[] = [
   { value: "light", icon: Sun, labelKey: "appearance.mode.light" },
   { value: "dark", icon: Moon, labelKey: "appearance.mode.dark" },
   { value: "system", icon: Monitor, labelKey: "appearance.mode.system" },
