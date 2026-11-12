@@ -178,7 +178,8 @@ type Guard struct {
 	// is the honest answer, since the console's tables are not there either.
 	operatorReady atomic.Bool
 	// loginPrivileged is true when DATABASE_URL signs in as a superuser, a
-	// role with BYPASSRLS, or a role that can SET ROLE to one. Everything
+	// role with BYPASSRLS, a role that can SET ROLE to one, or the owner of a
+	// table with row-level security. Everything
 	// above is then advisory: such a connection can RESET ROLE and turn the
 	// policies off. See checkLoginRole.
 	loginPrivileged atomic.Bool
@@ -190,7 +191,7 @@ type Guard struct {
 // reassuring 0, until checkLoginRole has actually run.
 var loginPrivilegedGauge = promauto.NewGaugeVec(prometheus.GaugeOpts{
 	Name: "db_login_role_privileged",
-	Help: "1 when the API's database login role is a superuser, has BYPASSRLS or can become one",
+	Help: "1 when the API's database login role is a superuser, has BYPASSRLS, can become one or owns a row-secured table",
 }, nil)
 
 // Install attaches the binding to a pool configuration. It must be called
@@ -367,11 +368,19 @@ func (g *Guard) probeOperator(ctx context.Context, conn *pgxpool.Conn) {
 // membership in any superuser or BYPASSRLS role: SET ROLE to it is one
 // statement away. A superuser is a member of every role, which only repeats
 // what rolsuper already says.
+//
+// The last column is ownership of a table with row-level security, directly
+// or through a role it is a member of. FORCE ROW LEVEL SECURITY holds an owner
+// to the policies, but ALTER TABLE … NO FORCE (or DISABLE) is the owner's to
+// run — one statement away, like the membership above. gerege_nexus_api owns
+// nothing; a login role that ran the migrations owns everything.
 const loginRoleStatement = `
 	SELECT session_user::text, r.rolsuper, r.rolbypassrls,
 	       EXISTS (SELECT 1 FROM pg_roles p
 	                WHERE (p.rolsuper OR p.rolbypassrls) AND p.oid <> r.oid
-	                  AND pg_has_role(r.oid, p.oid, 'MEMBER'))
+	                  AND pg_has_role(r.oid, p.oid, 'MEMBER')),
+	       EXISTS (SELECT 1 FROM pg_class c
+	                WHERE c.relrowsecurity AND pg_has_role(r.oid, c.relowner, 'MEMBER'))
 	  FROM pg_roles r WHERE r.rolname = session_user`
 
 // checkLoginRole reports a login role that is outside row-level security.
@@ -381,15 +390,15 @@ const loginRoleStatement = `
 // caused by the fix; the switch is the operator's (docs/OPERATIONS.md). What it
 // does instead is make the state impossible to miss: an ERROR on every start in
 // production, `db_login_role_privileged` = 1 for an alert, and
-// LoginPrivileged for a readiness surface.
+// LoginPrivileged for the console's configuration warnings.
 func (g *Guard) checkLoginRole(ctx context.Context, pool *pgxpool.Pool) {
 	var login string
-	var super, bypass, canBecome bool
-	if err := pool.QueryRow(ctx, loginRoleStatement).Scan(&login, &super, &bypass, &canBecome); err != nil {
+	var super, bypass, canBecome, owns bool
+	if err := pool.QueryRow(ctx, loginRoleStatement).Scan(&login, &super, &bypass, &canBecome, &owns); err != nil {
 		slog.Warn("dbguard: could not inspect the database login role", "error", err)
 		return
 	}
-	privileged := super || bypass || canBecome
+	privileged := super || bypass || canBecome || owns
 	g.loginPrivileged.Store(privileged)
 	value := 0.0
 	if privileged {
@@ -401,7 +410,7 @@ func (g *Guard) checkLoginRole(ctx context.Context, pool *pgxpool.Pool) {
 		return
 	}
 	attrs := []any{"role", login, "superuser", super, "bypassrls", bypass, "can_become_privileged", canBecome,
-		"remedy", "point DATABASE_URL at " + LoginRole + " (docs/OPERATIONS.md)"}
+		"owns_protected_table", owns, "remedy", "point DATABASE_URL at " + LoginRole + " (docs/OPERATIONS.md)"}
 	if config.IsProduction() {
 		slog.Error("dbguard: the API connects to the database as a privileged role; "+
 			"row-level security is advisory for this process", attrs...)
@@ -411,7 +420,8 @@ func (g *Guard) checkLoginRole(ctx context.Context, pool *pgxpool.Pool) {
 }
 
 // LoginPrivileged reports whether the last Probe found the login role to be a
-// superuser, BYPASSRLS, or able to become one. False before any Probe.
+// superuser, BYPASSRLS, able to become one, or the owner of a row-secured
+// table. False before any Probe.
 func (g *Guard) LoginPrivileged() bool { return g.loginPrivileged.Load() }
 
 // OperatorReady reports whether control-plane contexts can be bound. The

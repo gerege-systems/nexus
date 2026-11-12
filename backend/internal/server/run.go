@@ -105,6 +105,23 @@ const telemetryFlushTimeout = 3 * time.Second
 // file versions with the core table and keep /ready at 503.
 const defaultMigrationsDir = "db/migrations"
 
+// databaseURL is DATABASE_URL, which has no default.
+//
+// It used to fall back to the development compose file's postgres superuser,
+// so a deployment that lost the variable came up as the one role row-level
+// security cannot hold, against whatever answered on localhost. Production
+// already refuses to start without it (config.ValidateProduction); this makes
+// every other environment say so too rather than guess. The local stacks set
+// it themselves — docker-compose.yml, the Makefile, .env.example.
+func databaseURL(getenv func(string) string) (string, error) {
+	dsn := getenv("DATABASE_URL")
+	if dsn == "" {
+		return "", errors.New("DATABASE_URL is not set: point it at the API's login role, " +
+			dbguard.LoginRole + " (docs/OPERATIONS.md)")
+	}
+	return dsn, nil
+}
+
 // Options is what a distribution varies. Everything else is read from the
 // environment, because a deployment configures a platform the same way whoever
 // built it does.
@@ -178,9 +195,9 @@ func Run(opts Options) error {
 		port = "8080"
 	}
 
-	dbURL := os.Getenv("DATABASE_URL")
-	if dbURL == "" {
-		dbURL = "postgres://postgres:postgrespassword@localhost:5432/platform_db?sslmode=disable"
+	dbURL, err := databaseURL(os.Getenv)
+	if err != nil {
+		return err
 	}
 
 	catalogPath := resolveCatalogPath(os.Getenv("APP_CATALOG_PATH"))
@@ -350,6 +367,9 @@ func Run(opts Options) error {
 		migrationsDir = defaultMigrationsDir
 	}
 	srv.requireReadiness(guard, newSchemaGate(migrationsDir))
+	// A privileged login role (superuser, BYPASSRLS, an owner of a protected
+	// table) is a warning on the console's home screen, not a refusal to start.
+	srv.warnAboutLoginRole(guard)
 	if !guard.Enabled() {
 		// The probe above had nothing to talk to, or found the policies not yet
 		// installed. In the first case the process refuses every request until

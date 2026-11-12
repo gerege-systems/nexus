@@ -5,10 +5,13 @@ services:
     environment:
       POSTGRES_DB: platform_db
       POSTGRES_USER: postgres
-      # Matches .env.example and the Makefile DATABASE_URL default.
+      # Matches the Makefile DATABASE_URL default and the migrate service.
       POSTGRES_PASSWORD: postgrespassword
+    # Published on the loopback interface only: a superuser with a password
+    # written in this file is not for the rest of the network. The services
+    # below reach it by name, inside the compose network.
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -21,8 +24,9 @@ services:
     image: redis:7-alpine
     container_name: gerege_nexus_dev_redis
     command: ["redis-server", "--save", "", "--appendonly", "no"]
+    # Loopback only, like Postgres: this Redis has no password.
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -50,7 +54,12 @@ services:
       dockerfile: deploy/Dockerfile
     container_name: gerege_nexus_backend
     environment:
-      DATABASE_URL: postgres://postgres:postgrespassword@postgres:5432/platform_db?sslmode=disable
+      # The owner role by default, so `docker compose up` works on a fresh
+      # volume. The API's own role, gerege_nexus_api, has no password until one
+      # is set (.env.example says how); then put its DSN, with host `postgres`,
+      # in API_DATABASE_URL in .env and the API signs in as it. The console's
+      # home screen warns while it signs in as postgres.
+      DATABASE_URL: ${API_DATABASE_URL:-postgres://postgres:postgrespassword@postgres:5432/platform_db?sslmode=disable}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       PORT: 8080
       ENVIRONMENT: development
@@ -76,8 +85,10 @@ services:
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
       GEMINI_TTS_MODEL: ${GEMINI_TTS_MODEL:-gemini-2.5-flash-preview-tts}
       GEMINI_VOICE: ${GEMINI_VOICE:-Kore}
+    # Loopback only: a development API with the identity mocks on. The
+    # frontend container reaches it as backend:8080 inside the compose network.
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       postgres:
         condition: service_healthy
