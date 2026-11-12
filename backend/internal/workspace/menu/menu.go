@@ -87,6 +87,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Personal", Icon: "boxes", Order: 10, Labels: person}),
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/account/dashboard", Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
 			platform(messagesItem(platformGroup)),
+			platform(partnersItem(platformGroup)),
 			platform(servicesItem(platformGroup)),
 			// The profile and the e-ID record are the dashboard's «Профайл» tab.
 			// «Тохиргоо» is a group of its own, as an organisation's is: «Ерөнхий»
@@ -109,6 +110,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Organisation", Icon: "boxes", Order: 10, Labels: organisation}),
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/organisation/dashboard", Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
 			platform(messagesItem(platformGroup)),
+			platform(partnersItem(platformGroup)),
 			platform(servicesItem(platformGroup)),
 			// The members, under the services: the access screen with its members tab alone, an admin's.
 			platform(nexus.MenuDefinition{ID: MembersItemID, ParentID: platformGroup, Label: "Members", Path: "/settings/members", Icon: "users", Order: 6, Labels: membersLabel}),
@@ -410,6 +412,9 @@ const (
 	MembersItemID = "platform_members"
 	// MessagesItemID is «Харилцаа»: a citizen's and an organisation's conversations.
 	MessagesItemID = "platform_messages"
+	// PartnersItemID is «Түнш»: the workspace's partners, an organisation's to whoever holds PartnersPermission.
+	PartnersItemID     = "platform_partners"
+	PartnersPermission = "partners.read"
 	// ServicesItemID is «Үйлчилгээ»: the apps' services for a citizen.
 	ServicesItemID = "platform_services"
 )
@@ -419,6 +424,7 @@ const platformOrder = 1
 
 var (
 	messages       = map[string]string{"mn": "Харилцаа"}
+	partnersLabel  = map[string]string{"mn": "Түнш"}
 	services       = map[string]string{"mn": "Үйлчилгээ"}
 	profileEID     = map[string]string{"mn": "Профайл"}
 	signInSecurity = map[string]string{"mn": "Аюулгүй байдал"}
@@ -442,6 +448,12 @@ var (
 // notifications as its tabs (frontend app/(account)/account/messages).
 func messagesItem(group string) nexus.MenuDefinition {
 	return nexus.MenuDefinition{ID: MessagesItemID, ParentID: group, Label: "Communication", Path: "/account/messages", Icon: "message-circle", Order: 4, Labels: messages}
+}
+
+// partnersItem is «Түнш», in either workspace: the organisations and people this
+// one is partnered with, and the requests both ways (frontend app/(account)/account/partners).
+func partnersItem(group string) nexus.MenuDefinition {
+	return nexus.MenuDefinition{ID: PartnersItemID, ParentID: group, Label: "Partners", Path: "/account/partners", Icon: "handshake", Order: 4, Labels: partnersLabel}
 }
 
 // servicesItem is «Үйлчилгээ», in either workspace: every service the

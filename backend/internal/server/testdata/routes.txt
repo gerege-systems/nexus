@@ -28,6 +28,7 @@ DELETE /api/v1/me/tasks/{id}
 DELETE /api/v1/messages/conversations/{id}/block
 DELETE /api/v1/messages/conversations/{id}/members/me
 DELETE /api/v1/organisation/admins/{user}
+DELETE /api/v1/partners/{id}
 DELETE /api/v1/person/apps/{slug}
 DELETE /api/v1/profile/passkeys/{id}
 DELETE /api/v1/profile/phone
@@ -171,6 +172,9 @@ GET /api/v1/oauth2/consent
 GET /api/v1/organisation/admins/
 GET /api/v1/organisation/admins/invitations/{session}
 GET /api/v1/pages/{token}
+GET /api/v1/partners/
+GET /api/v1/partners/directory
+GET /api/v1/partners/{id}/contact
 GET /api/v1/person/apps
 GET /api/v1/person/apps/{slug}/history
 GET /api/v1/profile
@@ -330,6 +334,9 @@ POST /api/v1/messages/conversations/{id}/read
 POST /api/v1/miniapps/{slug}/launch
 POST /api/v1/oauth2/consent
 POST /api/v1/organisation/admins/
+POST /api/v1/partners/
+POST /api/v1/partners/{id}/accept
+POST /api/v1/partners/{id}/decline
 POST /api/v1/person/apps/{slug}/disable
 POST /api/v1/person/apps/{slug}/enable
 POST /api/v1/person/apps/{slug}/install
@@ -385,6 +392,8 @@ PUT /api/v1/esign/settings/policy
 PUT /api/v1/esign/signed/{id}/note
 PUT /api/v1/integrations/{id}
 PUT /api/v1/me/notifications/email-mutes/{kind}
+PUT /api/v1/partners/{id}/label
+PUT /api/v1/partners/{id}/share
 PUT /api/v1/profile/preferences
 PUT /api/v1/sso-clients/apps/{clientID}
 PUT /api/v1/tenant/profile

@@ -50,6 +50,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eidmongolia"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/integration"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/messages"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/partners"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/profile"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/pushtokens"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/reporting"
@@ -118,6 +119,8 @@ type Service struct {
 	// messages is the messenger: a citizen and an organisation, or one
 	// organisation's staff (migration 00197).
 	messages *messages.Store
+	// partners is «Түнш»: consented links between organisations and people (migration 00200).
+	partners *partners.Store
 	// profile is what a person and an organisation say about themselves.
 	profile *profile.Handlers
 	// pushTokens is the push token a person's phone registers.
@@ -343,6 +346,7 @@ func (s *Service) buildPackages(federatedSignIn, googleLogin *ssoclient.Client) 
 	})
 	s.access = access.New(db, bus, s.authn)
 	s.messages = messages.New(db, providedNotifier{}, s.authn)
+	s.partners = partners.New(db, providedNotifier{})
 	// The root invites administrators over the same e-ID rail modules sign
 	// with, and an approver's account is found or opened as e-ID sign-in does.
 	s.access.UseAdminInvites(access.AdminInviteRail{
