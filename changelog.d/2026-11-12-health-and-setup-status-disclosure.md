@@ -40,3 +40,9 @@
   (`TestThePublicStatusKeepsTheConsoleAddressFromAStranger`).
 - **Үлдсэн:** frontend-ийн `platformHealth`-ийг cookie-тэй болгох; `/metrics` (тусдаа, Medium олдвор)
   build-ийн мэдээллийг нэвтрэлтгүй өгсөөр байгаа.
+- **Review-ийн дараа:** frontend-ийн `api.platformHealth`-аас `credentials: "omit"`-ийг хассан
+  ([`client.ts`](../frontend/src/shared/api/client.ts)) — `request()` анхдагчаараа cookie илгээдэг тул
+  нэвтэрсэн хүнд хувилбарын мөр буцаж харагдана; нэвтрээгүй хүнд өмнөх шиг зөвхөн нэр. Прод-д `/health`
+  ижил origin; хөгжүүлэлтэд (`:3000` → `:8080`) router-ийн CORS (`AllowCredentials: true`,
+  `ALLOWED_ORIGINS`-ийн жагсаалт) `/health`-ийг мөн хамардаг. Дээрх «хувилбарын мөр алга болно» ба
+  «Үлдсэн»-ий эхний зүйл үүгээр хаагдсан.

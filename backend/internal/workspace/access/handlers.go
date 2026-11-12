@@ -157,6 +157,11 @@ func (h *Handlers) HandleSetMembershipRoles(w http.ResponseWriter, r *http.Reque
 	// commit and taken before anything below is read: two changes cannot each
 	// count the other's administrator as the one who remains. The console
 	// takes the same lock (console/tenants/members.go).
+	//
+	// Lock order, the same on both planes: this lock first, the organisation's
+	// registry.tenants row second — here that is the key writeAccessChange's
+	// row takes on it below, in the console a FOR UPDATE. Nothing above this
+	// line may lock the tenant row.
 	if _, err = tx.Exec(r.Context(), adminSetLockSQL, tenantID); err != nil {
 		httpx.ServerError(w, r, err, "failed to start role assignment")
 		return

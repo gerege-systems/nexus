@@ -47,6 +47,23 @@ func (s *Service) SetMemberRoles(ctx context.Context, sess operator.Session, ten
 		Before:     before,
 		After:      map[string]any{"user_id": userID, "roles": roleCodes},
 	}, func(ctx context.Context, tx pgx.Tx) error {
+		// Lock order, the same on both planes: the organisation's role
+		// assignments (this advisory lock) first, its registry.tenants row
+		// second. The organisation's own access screen takes this lock before
+		// it changes a member's roles (workspace/access/handlers.go,
+		// adminSetLockSQL — the key is spelled the same there) and only then
+		// touches the tenant row, through the key its access_change_events
+		// row holds on it. Taken the other way round here, an operator and an
+		// administrator changing roles in one organisation at the same moment
+		// each held what the other waited for.
+		if _, err := tx.Exec(ctx,
+			`SELECT pg_advisory_xact_lock(hashtextextended('access.admins:' || $1::uuid::text, 0))`,
+			tenantID); err != nil {
+			if operator.IsInvalidUUID(err) {
+				return operator.ErrTenantNotFound
+			}
+			return fmt.Errorf("lock the organisation's role assignments: %w", err)
+		}
 		// One console change to an organisation's roles at a time, so two of
 		// them cannot each see the other as the remaining administrator.
 		if _, err := tx.Exec(ctx,
@@ -55,16 +72,6 @@ func (s *Service) SetMemberRoles(ctx context.Context, sess operator.Session, ten
 				return operator.ErrTenantNotFound
 			}
 			return fmt.Errorf("lock the organisation: %w", err)
-		}
-		// The organisation's own access screen does not take that row lock; it
-		// takes this one before it changes a member's roles
-		// (workspace/access/handlers.go, adminSetLockSQL — the key is spelled
-		// the same there), so a demotion from here and one from there cannot
-		// each see the other as the remaining administrator.
-		if _, err := tx.Exec(ctx,
-			`SELECT pg_advisory_xact_lock(hashtextextended('access.admins:' || $1::uuid::text, 0))`,
-			tenantID); err != nil {
-			return fmt.Errorf("lock the organisation's role assignments: %w", err)
 		}
 		var membershipID string
 		err := tx.QueryRow(ctx,
