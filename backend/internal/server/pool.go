@@ -13,6 +13,9 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
+	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 )
 
 // How the API's connection pool is sized and bounded.
@@ -56,6 +59,20 @@ const maxPoolConns = 200
 // longer for a lock says so with SET LOCAL lock_timeout in its transaction.
 const poolLockTimeout = 10 * time.Second
 
+// defaultJobPoolConns is the ceiling of the job pool: the second, small pool
+// the background work that pins a connection for a whole run takes it from —
+// a module job's lock (modulejobs), the legacy e-ID password sweep and the
+// catalogue auto-update. On the request pool, a distribution with many module
+// jobs running at once held that many of its connections for as long as the
+// jobs ran, and the requests waiting behind them were what a user saw.
+//
+// With the jobs on their own pool they wait for each other instead: a sixth
+// job that wants a lock while five hold one starts when the first finishes.
+// DB_JOB_MAX_CONNS raises it for a deployment with more concurrent jobs than
+// that. The connections a job's own work opens still come from the request
+// pool; only the pinned one moves.
+const defaultJobPoolConns = 5
+
 func defaultPoolSettings() poolSettings {
 	return poolSettings{
 		maxConns:         25,
@@ -96,6 +113,47 @@ func poolSettingsFromEnv(getenv func(string) string) (poolSettings, error) {
 		return s, err
 	}
 	return s, nil
+}
+
+// forJobs is the job pool's settings: the same session bounds as s, sized by
+// DB_JOB_MAX_CONNS (defaultJobPoolConns when unset) and opening nothing until a
+// job asks — the jobs start after the guard's probe, and a connection made
+// before then would be one nobody needed.
+func (s poolSettings) forJobs(getenv func(string) string) (poolSettings, error) {
+	jobs := s
+	jobs.maxConns, jobs.minConns = defaultJobPoolConns, 0
+	if raw := strings.TrimSpace(getenv("DB_JOB_MAX_CONNS")); raw != "" {
+		n, err := strconv.ParseInt(raw, 10, 32)
+		if err != nil || n < 1 || n > maxPoolConns {
+			return jobs, fmt.Errorf("DB_JOB_MAX_CONNS must be an integer from 1 to %d, got %q", maxPoolConns, raw)
+		}
+		jobs.maxConns = int32(n)
+	}
+	return jobs, nil
+}
+
+// newPoolConfig is how each of the process's pools is configured: from one
+// DATABASE_URL, with the same session defaults, the same tenant binding — one
+// guard, so a probe that switches it on switches it on for both — and the same
+// tracing. Only the size differs between them, which is the point of building
+// both here: a job pool that missed lock_timeout or the binding would be a
+// connection outside the rules every other one keeps.
+func newPoolConfig(dbURL string, s poolSettings, guard *dbguard.Guard) (*pgxpool.Config, error) {
+	cfg, err := pgxpool.ParseConfig(dbURL)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse db url: %w", err)
+	}
+	s.apply(cfg)
+	cfg.MaxConnIdleTime = 15 * time.Minute
+	// Bind every pooled connection to the tenant its caller is acting for, so
+	// the row-level policies from migration 00029 apply. Installed before the
+	// pool exists because it is a property of how connections are handed out;
+	// it stays dormant until Probe confirms the database can enforce it.
+	guard.Install(cfg)
+	// A span per query, so a slow request shows which statement it waited on
+	// rather than a gap between two spans. Also dormant without tracing.
+	telemetry.InstrumentPool(cfg)
+	return cfg, nil
 }
 
 func durationFromEnv(getenv func(string) string, name string, fallback time.Duration) (time.Duration, error) {

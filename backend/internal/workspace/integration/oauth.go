@@ -125,9 +125,10 @@ func (m *Manager) BeginConnect(ctx context.Context, tenantID, userID, id string)
 
 // ConnectResult is what a completed grant leaves the caller to act on.
 //
-// The callback arrives from the provider with no session of its own, so
-// everything the platform knows about who this is comes out of the redeemed
-// state row: the tenant it belongs to, and the administrator who started it.
+// The callback is mounted outside the session middleware, so what the platform
+// records about who this is comes out of the redeemed state row: the tenant it
+// belongs to, and the administrator who started it (the callback has already
+// checked that its session is theirs, startedBySession).
 // UserID is the reason the row records one — binding an outside account to a
 // tenant is exactly the kind of act the audit log exists for, and without this
 // it was the one integration action that went unrecorded.
@@ -152,13 +153,29 @@ func (m *Manager) screenFor(ctx context.Context, state string) string {
 	return screenPath
 }
 
-// The two ways a connect fails that are the person's to read, and the only
+// The ways a connect fails that are the person's to read, and the only
 // failures whose words the callback carries back to the settings screen
 // (connectFailureReason in handlers.go).
 var (
-	errConnectIncomplete = errors.New("the provider did not return a state and code")
-	errConnectLinkSpent  = errors.New("this authorization link has expired or was already used")
+	errConnectIncomplete   = errors.New("the provider did not return a state and code")
+	errConnectLinkSpent    = errors.New("this authorization link has expired or was already used")
+	errConnectOtherSession = errors.New("this authorization link was started by another sign-in; sign in here as the person who started it, in the same organisation, or start the connection again")
 )
+
+// startedBy is who began the connect state names, and in which workspace;
+// found is false for a state that is unknown or expired.
+func (m *Manager) startedBy(ctx context.Context, state string) (tenantID, userID string, found bool, err error) {
+	err = m.store.db.QueryRow(ctx,
+		`SELECT tenant_id::text, user_id::text FROM workspace.integration_oauth_states
+		  WHERE state = $1 AND expires_at > NOW()`, state).Scan(&tenantID, &userID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", "", false, nil
+	}
+	if err != nil {
+		return "", "", false, fmt.Errorf("integration: read the oauth state's owner: %w", err)
+	}
+	return tenantID, userID, true, nil
+}
 
 func (m *Manager) CompleteConnect(ctx context.Context, state, code string) (*ConnectResult, error) {
 	if state == "" || code == "" {

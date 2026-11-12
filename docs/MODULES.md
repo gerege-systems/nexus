@@ -551,6 +551,11 @@ var migrations embed.FS
 хүснэгтгүй байх боломжтой — тэр нь суулгалт нь migration-аас өмнө бичигдсэн
 гэсэн үг.
 
+**Tenant role-ийн GRANT-ыг өөрөө бич.** Migration 00209-өөс хойш `workspace`, `public`-д
+шинээр үүссэн хүснэгт `gerege_nexus_tenant`-д ямар ч эрх автоматаар өгөхгүй: GRANT-гүй
+хүснэгтэд request «permission denied» (42501) авна. Кодын хэрэглэдэг эрхээ яг нэрлэ
+(доорх жишээ шиг); `gerege_nexus_api`-ийнх default privileges-ээр хэвээр ирнэ.
+
 ### Хүнд хамаарах хүснэгт (person path)
 
 `nexus.PersonApp`-ийн route дээр dbguard tenant ролийг байгууллагагүйгээр

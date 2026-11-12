@@ -429,15 +429,30 @@ func (h *Handlers) HandlePasskeyRegisterFinish(w http.ResponseWriter, r *http.Re
 		httpx.ServerError(w, r, err, "could not add the passkey")
 		return
 	}
+	// The passkey and its audit row in one transaction, the row last: a way in
+	// nobody can trace is not added.
+	tx, err := h.db.Begin(nexus.WithoutWorkspace(ctx))
+	if err != nil {
+		httpx.ServerError(w, r, err, "could not add the passkey")
+		return
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
 	var id string
-	if err := h.db.QueryRow(nexus.WithoutWorkspace(ctx),
+	if err := tx.QueryRow(ctx,
 		`INSERT INTO registry.user_passkeys (user_id, credential_id, credential, name)
 		 VALUES ($1::uuid, $2, $3, $4) RETURNING id::text`,
 		claims.UserID, credential.ID, data, name).Scan(&id); err != nil {
 		httpx.JSON(w, http.StatusConflict, map[string]string{"error": "that passkey is already registered", "code": PasskeyFailed})
 		return
 	}
-	audit.Record(ctx, claims.WorkspaceID, claims.UserID, "profile.passkey_added", "user", map[string]any{"passkey_id": id})
+	if err := audit.RecordTx(ctx, tx, claims.WorkspaceID, claims.UserID, "profile.passkey_added", "user", map[string]any{"passkey_id": id}); err != nil {
+		httpx.ServerError(w, r, err, "could not add the passkey")
+		return
+	}
+	if err := tx.Commit(ctx); err != nil {
+		httpx.ServerError(w, r, err, "could not add the passkey")
+		return
+	}
 	httpx.JSON(w, http.StatusCreated, map[string]string{"id": id, "name": name})
 }
 
@@ -449,7 +464,15 @@ func (h *Handlers) HandlePasskeyDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := chi.URLParam(r, "id")
-	tag, err := h.db.Exec(nexus.WithoutWorkspace(r.Context()),
+	ctx := nexus.WithoutWorkspace(r.Context())
+	// The removal and its audit row in one transaction, the row last.
+	tx, err := h.db.Begin(ctx)
+	if err != nil {
+		httpx.ServerError(w, r, err, "could not remove the passkey")
+		return
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	tag, err := tx.Exec(ctx,
 		`DELETE FROM registry.user_passkeys WHERE id::text = $1 AND user_id = $2::uuid`, id, claims.UserID)
 	if err != nil {
 		httpx.ServerError(w, r, err, "could not remove the passkey")
@@ -459,6 +482,13 @@ func (h *Handlers) HandlePasskeyDelete(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusNotFound, "no such passkey")
 		return
 	}
-	audit.Record(r.Context(), claims.WorkspaceID, claims.UserID, "profile.passkey_removed", "user", map[string]any{"passkey_id": id})
+	if err := audit.RecordTx(ctx, tx, claims.WorkspaceID, claims.UserID, "profile.passkey_removed", "user", map[string]any{"passkey_id": id}); err != nil {
+		httpx.ServerError(w, r, err, "could not remove the passkey")
+		return
+	}
+	if err := tx.Commit(ctx); err != nil {
+		httpx.ServerError(w, r, err, "could not remove the passkey")
+		return
+	}
 	w.WriteHeader(http.StatusNoContent)
 }

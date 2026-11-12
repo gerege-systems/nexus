@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	kerneleid "github.com/gerege-systems/nexus/backend/internal/platform/eid"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // The citizen's Gerege number, and the address it gives them.
@@ -66,6 +67,12 @@ func (a *Accounts) rememberGeID(ctx context.Context, userID string, identity *ke
 	if identity == nil || identity.GeID == 0 || userID == "" {
 		return
 	}
+	// On the platform path: the sign-in callers are there already, and the
+	// profile's "link my e-ID" (LinkEIDIdentityStrict) arrives bound to the
+	// tenant role, which since 00209 updates only the columns a person edits
+	// as text — not ge_id. The number comes from the verified identity and
+	// the row from the caller's own resolved account, never from a body.
+	ctx = nexus.WithoutWorkspace(ctx)
 	if _, err := a.db.Exec(ctx,
 		`UPDATE registry.users
 		    SET ge_id = $2,

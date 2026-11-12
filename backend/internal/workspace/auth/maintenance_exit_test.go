@@ -25,8 +25,11 @@ import (
 // somebody turned it off again.
 func TestMaintenanceLetsSomebodyLeave(t *testing.T) {
 	pool := testutil.DB(t)
+	// The settings are loaded, and the handlers run, as the API runs them: on
+	// the platform path, as gerege_nexus_api. pool is the superuser, for the row.
+	app := testutil.AppPool(t)
 
-	store := settings.NewStore(pool)
+	store := settings.NewStore(app)
 	settings.UseStore(store)
 	t.Cleanup(func() { settings.UseStore(nil) })
 	if _, err := pool.Exec(context.Background(),
@@ -42,7 +45,7 @@ func TestMaintenanceLetsSomebodyLeave(t *testing.T) {
 		t.Fatalf("load the settings: %v", err)
 	}
 
-	handlers := New(Deps{DB: pool})
+	handlers := New(Deps{DB: app})
 	for _, probe := range []struct {
 		path    string
 		refused bool

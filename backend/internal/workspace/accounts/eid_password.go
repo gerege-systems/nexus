@@ -220,10 +220,14 @@ func sweepKeyFingerprint(linkingKey string) string {
 // argon2id verifications (19 MiB, two passes — tens of milliseconds), and a
 // deployment with many thousand e-ID citizens must not hold its start-up for
 // minutes. The sign-in refusal covers the window until it is done.
-func (l *LegacyPasswords) StartLegacyEIDPasswordSweep(ctx context.Context) {
+//
+// locks is the pool the lock's connection is pinned from — the process's job
+// pool, so a sweep that lasts minutes does not hold a request connection for
+// all of them. The sweep's own queries still use l.db.
+func (l *LegacyPasswords) StartLegacyEIDPasswordSweep(ctx context.Context, locks *pgxpool.Pool) {
 	async.Go("legacy-eid-password-sweep", func() {
 		linkingKey := eidAccountKey()
-		if linkingKey == "" || l.db == nil {
+		if linkingKey == "" || l.db == nil || locks == nil {
 			// Nothing can be recomputed, so nothing is recorded as done: the
 			// sweep runs on the first start that has the key.
 			return
@@ -233,7 +237,7 @@ func (l *LegacyPasswords) StartLegacyEIDPasswordSweep(ctx context.Context) {
 		// A pinned connection, because pg_try_advisory_lock is session-scoped:
 		// taken on one connection and released on another it does nothing.
 		// A replica that cannot take it leaves the work to the one that did.
-		conn, err := l.db.Acquire(ctx)
+		conn, err := locks.Acquire(ctx)
 		if err != nil {
 			slog.Warn("auth: could not take a connection for the legacy e-ID password sweep", "error", err)
 			return

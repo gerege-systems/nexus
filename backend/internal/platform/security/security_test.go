@@ -184,12 +184,49 @@ func TestClientIPUsesTrustedProxyBoundary(t *testing.T) {
 		t.Fatalf("untrusted headers: got %q", got)
 	}
 	t.Setenv("TRUST_PROXY_HEADERS", "true")
-	if got := security.ClientIP(req); got != "192.0.2.9" {
-		t.Fatalf("X-Real-IP: got %q", got)
-	}
-	req.Header.Del("X-Real-IP")
 	if got := security.ClientIP(req); got != "203.0.113.7" {
-		t.Fatalf("right-most XFF: got %q", got)
+		t.Fatalf("both headers: got %q, want the right-most XFF", got)
+	}
+	req.Header.Del("X-Forwarded-For")
+	if got := security.ClientIP(req); got != "192.0.2.9" {
+		t.Fatalf("X-Real-IP without XFF: got %q", got)
+	}
+}
+
+// From a trusted peer the address is the X-Forwarded-For walk; X-Real-IP
+// stands in only when no X-Forwarded-For came, and never decides past it.
+func TestClientIPPrefersTheForwardedForWalkOverXRealIP(t *testing.T) {
+	t.Setenv("TRUST_PROXY_HEADERS", "true")
+	t.Setenv("TRUSTED_PROXY_CIDRS", "172.18.0.2, 10.0.0.5")
+
+	for _, c := range []struct {
+		name, peer, realIP string
+		xff                []string
+		want               string
+	}{
+		{"nothing forwarded", "172.18.0.2:1", "", nil, "172.18.0.2"},
+		{"X-Real-IP alone", "172.18.0.2:1", "203.0.113.7", nil, "203.0.113.7"},
+		{"X-Real-IP alone, not an address", "172.18.0.2:1", "nonsense", nil, "172.18.0.2"},
+		{"XFF alone", "172.18.0.2:1", "", []string{"203.0.113.7"}, "203.0.113.7"},
+		{"both, the caller's X-Real-IP passed through", "172.18.0.2:1", "198.51.100.9", []string{"203.0.113.7"}, "203.0.113.7"},
+		{"both, the caller wrote the left of XFF", "172.18.0.2:1", "198.51.100.9", []string{"198.51.100.9, 203.0.113.7"}, "203.0.113.7"},
+		{"both, a trusted hop on the right", "172.18.0.2:1", "198.51.100.9", []string{"203.0.113.7, 10.0.0.5"}, "203.0.113.7"},
+		{"XFF in two lines, the proxy's last", "172.18.0.2:1", "", []string{"198.51.100.9", "203.0.113.7"}, "203.0.113.7"},
+		{"XFF with nothing usable, X-Real-IP set", "172.18.0.2:1", "198.51.100.9", []string{"unknown"}, "172.18.0.2"},
+		{"untrusted peer, both set", "203.0.113.50:1", "198.51.100.9", []string{"198.51.100.9"}, "203.0.113.50"},
+		{"IPv6 client through XFF", "172.18.0.2:1", "198.51.100.9", []string{"2001:db8::1:2"}, "2001:db8::1:2"},
+	} {
+		req := httptest.NewRequest("GET", "/", nil)
+		req.RemoteAddr = c.peer
+		if c.realIP != "" {
+			req.Header.Set("X-Real-IP", c.realIP)
+		}
+		for _, line := range c.xff {
+			req.Header.Add("X-Forwarded-For", line)
+		}
+		if got := security.ClientIP(req); got != c.want {
+			t.Errorf("%s: got %q, want %q", c.name, got, c.want)
+		}
 	}
 }
 

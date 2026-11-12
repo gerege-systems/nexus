@@ -6,11 +6,13 @@ import (
 	"fmt"
 	"slices"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/appid"
+	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/google/uuid"
@@ -141,6 +143,24 @@ type AppInstaller struct {
 	// the list that decides what a tenant may install.
 	mu      sync.RWMutex
 	catalog []catalog.CatalogApp
+
+	// locks is where AutoUpdate pins the connection its advisory lock lives on
+	// for the whole sweep: the process's job pool, once UseLockPool is called.
+	// Unset — a test or tool that builds an installer directly — it is db.
+	locks atomic.Pointer[pgxpool.Pool]
+}
+
+// UseLockPool moves the connection AutoUpdate holds for a whole sweep onto
+// pool, the process's job pool, so the sweep does not keep a request-pool
+// connection while it works. The sweep's own queries stay on db.
+func (ai *AppInstaller) UseLockPool(pool *pgxpool.Pool) { ai.locks.Store(pool) }
+
+// lockPool is the pool AutoUpdate takes its lock connection from.
+func (ai *AppInstaller) lockPool() *pgxpool.Pool {
+	if pool := ai.locks.Load(); pool != nil {
+		return pool
+	}
+	return ai.db
 }
 
 func NewAppInstaller(db *pgxpool.Pool, apps []catalog.CatalogApp, platformVersion string) *AppInstaller {
@@ -287,6 +307,17 @@ func (ai *AppInstaller) installOrUpgradeMovingPin(ctx context.Context, tenantID,
 	// runModuleMigrations for why this is outside the transaction below.
 	for _, appID := range installOrderIDs {
 		if err := ai.runModuleMigrations(ctx, appID); err != nil {
+			return err
+		}
+	}
+
+	// The permissions every app in the order declares, into the registry every
+	// organisation shares — on the platform path and before the transaction,
+	// for the reason registerAppPermissions gives. The transaction below only
+	// hands them to this tenant's roles.
+	for _, appID := range installOrderIDs {
+		app, _ := ai.GetAppByID(appID)
+		if err := registerAppPermissions(dbguard.OnPlatformPath(ctx), ai.db, app); err != nil {
 			return err
 		}
 	}

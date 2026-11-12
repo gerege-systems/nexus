@@ -21,8 +21,11 @@ import (
 // them ends in IssueSession, and it refuses with 403.
 func TestNobodySignsInBeforeLaunch(t *testing.T) {
 	pool := testutil.DB(t)
+	// The settings are loaded, and the handlers run, as the API runs them: on
+	// the platform path, as gerege_nexus_api. pool is the superuser, for the row.
+	app := testutil.AppPool(t)
 
-	store := settings.NewStore(pool)
+	store := settings.NewStore(app)
 	settings.UseStore(store)
 	t.Cleanup(func() { settings.UseStore(nil) })
 	if _, err := pool.Exec(context.Background(),
@@ -37,7 +40,7 @@ func TestNobodySignsInBeforeLaunch(t *testing.T) {
 		t.Fatalf("load the settings: %v", err)
 	}
 
-	handlers := New(Deps{DB: pool})
+	handlers := New(Deps{DB: app})
 	req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/login", nil)
 	_, _, err := handlers.IssueSession(req, "00000000-0000-0000-0000-000000000001", "", "password")
 	if !errors.Is(err, ErrNotLaunched) {

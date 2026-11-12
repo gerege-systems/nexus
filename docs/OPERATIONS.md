@@ -275,15 +275,34 @@ CSV, Excel, файл байхгүй. Консол JSON ярьдаг бөгөөд
 хэн ч өөрийн хаягаа сонгож, login limiter болон консолын allowlist-ийг
 тойрч чаддаг байв.
 
+Хаяг нь `X-Forwarded-For`-ийг баруунаас зүүн тийш уншиж, итгэмжит hop-уудыг
+алгасаад анхны итгэмжит биш хаяг (header-ийн бүх мөрийг дарааллаар нь).
+`X-Real-IP`-г **зөвхөн `X-Forwarded-For` ирээгүй үед** уншина (2026-11-12-өөс;
+өмнө нь `X-Real-IP` түрүүлж итгэгддэг байсан). nginx-ийн ердийн тохиргоо
+(`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`) хангалттай —
+тэр нь хүсэлт ирсэн хаягийг баруун талд нь нэмдэг.
+
 **Docker-ийн урхи.** nginx нь хост дээр `127.0.0.1:<порт>` руу proxy хийдэг ч
 контейнер доторх API нь тэр холболтыг Docker bridge-ийн gateway хаягаас
 (`172.x.0.1`) ирсэн гэж хардаг — loopback биш. Тиймээс compose-оор ажилладаг
-суулгацад `TRUSTED_PROXY_CIDRS`-г тухайн compose сүлжээгээр (эсвэл
-`172.16.0.0/12`) тавих ёстой; эс бөгөөс бүх хэрэглэгч нэг хаяг болж, login
-limiter бүгдийг хамт хаана. Буруу үед API нэг удаа
+суулгацад `TRUSTED_PROXY_CIDRS`-г **proxy-ийн өөрийнх нь ганц хаягаар** тавина:
+хост дээрх nginx бол тухайн compose сүлжээний gateway
+(`docker network inspect <сүлжээ> --format '{{(index .IPAM.Config 0).Gateway}}'`),
+nginx контейнерт бол тэр контейнерийн хаяг. Эс бөгөөс бүх хэрэглэгч нэг хаяг
+болж, login limiter бүгдийг хамт хаана. Буруу үед API нэг удаа
 `ignoring forwarding headers from a peer outside TRUSTED_PROXY_CIDRS` гэж
-ERROR лог бичнэ. Хувьсагч контейнерт хүрэхийн тулд compose файлын backend
+ERROR лог бичнэ — түүний `peer` нь proxy-ийн хаяг. Хувьсагч контейнерт хүрэхийн тулд compose файлын backend
 `environment:`-д `TRUSTED_PROXY_CIDRS: ${TRUSTED_PROXY_CIDRS:-}` мөр байх ёстой.
+
+**Бүхэл сүлжээг (`172.16.0.0/12`, `/16`) бүү итгэ.** Багц аппын контейнерүүд
+API-тай нэг Docker сүлжээнд ажилладаг (`PACKAGE_NETWORK`, [PACKAGES.md](PACKAGES.md)) —
+API тэднийг нэрээр нь proxy хийдэг тул. Сүлжээ бүхэлдээ итгэмжит бол аль ч багц
+`X-Forwarded-For`/`X-Real-IP`-ээр өөрийн хүссэн клиентийн хаягийг rate limiter,
+аудит, консолын хаягийн жагсаалтад харуулж чадна. `TRUST_PROXY_HEADERS=true` үед
+жагсаалтад IPv4 `/24`-өөс, IPv6 `/64`-өөс өргөн муж (loopback-аас бусад) байвал
+API эхлэхдээ нэг удаа `TRUSTED_PROXY_CIDRS trusts a wide range` гэж WARN бичнэ.
+Багцуудыг API-ийн итгэмжит замаас тусдаа сүлжээнд гаргах нь compose-ийн бүтцийн
+өөрчлөлт (API хоёр сүлжээнд) — одоогоор хийгдээгүй.
 
 Консолын хаягийн жагсаалт (`CONTROL_PLANE_ALLOWED_CIDRS`) нь платформын
 access mode-оос **хамааралгүй** болсон: жагсаалт байвал public ч, private ч
@@ -295,9 +314,12 @@ access mode-оос **хамааралгүй** болсон: жагсаалт б�
 Суулгацын `.env`-д (proxmox-gerege-net):
 
 ```
-TRUSTED_PROXY_CIDRS=172.16.0.0/12
+TRUSTED_PROXY_CIDRS=<compose сүлжээний gateway, ж: 172.18.0.1>
 CONTROL_PLANE_ALLOWED_CIDRS=<операторуудын сүлжээ>   # эсвэл: open
 ```
+
+Өмнө нь энд `172.16.0.0/12` гэж зөвлөдөг байсан (2026-11-12 хүртэл); тийм утгатай
+суулгац proxy-ийн ганц хаяг руу нарийсгана.
 
 ## Операторын TOTP нууц
 
@@ -507,7 +529,9 @@ session `pending` үлдэнэ. `nexus.Signer.SignedDocument` ижил `Stamp`-�
 
 ## API-ийн өгөгдлийн сангийн role
 
-API нь анхдагчаар `postgres` superuser-ээр холбогддог. dbguard тенант ба
+API `DATABASE_URL`-ийн role-оор холбогддог; хувьсагч анхдагч утгагүй, тавиагүй бол API
+асахгүй. Хөгжүүлэлтийн `docker-compose.yml` анхдагчаар `postgres` superuser-ийг өгдөг
+(`API_DATABASE_URL`-ээр солино). dbguard тенант ба
 консолын хүсэлтэд эрхгүй role руу `SET ROLE` хийдэг ч session-гүй зам
 (нэвтрэх, e-ID/DAN, `/oauth2/*`, setup, sweep) login role
 дээрээ ажилладаг — тэр нь superuser бол процесс дотор код ажиллуулсан хэн ч
@@ -521,12 +545,14 @@ UPDATE/DELETE-гүй), RLS-тэй хүснэгт бүр дээр өөрийн `p
 Нууц үг migration-д байхгүй тул role үүссэн ч шилжүүлэх хүртэл юу ч
 өөрчлөгдөхгүй.
 
-API эхлэхэд dbguard login role-ыг шалгана. Superuser, BYPASSRLS, эсвэл
-тийм role болж чадах (`SET ROLE`) бол production-д эхлэл бүрт ERROR
+API эхлэхэд dbguard login role-ыг шалгана. Superuser, BYPASSRLS,
+тийм role болж чадах (`SET ROLE`), эсвэл RLS-тэй хүснэгтийн эзэмшигч (шууд эсвэл
+гишүүнчлэлээр — `ALTER TABLE … NO FORCE ROW LEVEL SECURITY` хийж чадна) бол production-д эхлэл бүрт ERROR
 `dbguard: the API connects to the database as a privileged role` бичиж,
 `db_login_role_privileged` хэмжүүрийг `1` болгоно (Prometheus-д
-`db_login_role_privileged == 1` сэрэмжлүүлэг тавих боломжтой). Эхлэлийг
-зогсоохгүй — шилжээгүй суулгац ажилласаар байна.
+`db_login_role_privileged == 1` сэрэмжлүүлэг тавих боломжтой), мөн консолын нүүр
+хуудасны тохиргооны анхааруулгад «API өгөгдлийн санд эрх ихтэй role-оор … холбогдож
+байна» гэж гарна (ямар ч орчинд). Эхлэлийг зогсоохгүй — шилжээгүй суулгац ажилласаар байна.
 
 ### Шилжүүлэх дараалал
 
@@ -579,8 +605,13 @@ compose-ийн анхдагч утга `postgres` руу буцна.
 
 - RLS идэвхжүүлсэн шинэ хүснэгт бүр `platform_path` бодлогоо нэмнэ:
   `CREATE POLICY platform_path ON <schema>.<table> TO gerege_nexus_api USING (true) WITH CHECK (true);`
-  Мартвал `db/migrations/api_role_test.go` CI дээр унана. Grant-ыг
-  `ALTER DEFAULT PRIVILEGES` шийднэ (migration `postgres`-ээр ажиллах үед).
+  Мартвал `db/migrations/api_role_test.go` CI дээр унана. `gerege_nexus_api`-ийн
+  grant-ыг `ALTER DEFAULT PRIVILEGES` шийднэ (migration `postgres`-ээр ажиллах үед).
+  `gerege_nexus_tenant`-д 00209-өөс хойш юу ч автоматаар олгогдохгүй (`workspace`,
+  `public` хоёуланд): migration (app-ийнх ч) хүснэгтээ үүсгэхдээ tenant role-д кодын
+  хэрэглэдэг эрхийг яг нэрлэж `GRANT` бичнэ, бичих эрх бүрд тэр командыг зөвшөөрөх
+  бодлого байна (платформын хүснэгтэд `db/migrations/tenant_role_privileges_test.go`
+  шалгана).
   App-ийн `tenant_id`-тай хүснэгтэд энэ бодлого дутуу бол консолын
   байгууллагын экспорт (`GET /api/platform/v1/tenants/{id}/export`) тэр
   хүснэгтийг нэрлэж унана — хоосон мэт алгасахгүй.
@@ -867,10 +898,12 @@ INVALID индекс үлдэж, `IF NOT EXISTS` түүнийг алгасна. 
 `DROP INDEX CONCURRENTLY <нэр>;` хийгээд migrate-ийг дахин ажиллуул. 00120 нь
 `pg_trgm` extension үүсгэнэ (migrate `postgres`-ээр ажилладаг тул болно).
 
-`gerege_nexus_api` нь goose-ийн хувилбарын хүснэгтэд (`goose_db_version`,
-`goose_db_version_<slug>`) бичих эрхгүй. 00115-ийн `ALTER DEFAULT PRIVILEGES`
-дараа үүссэн хүснэгтэд эрхийг дахин олгодог тул `cmd/migrate` ажил бүрийн
-төгсгөлд эзэмшигчээр REVOKE-г давтана; `api_role_test.go` эрх үлдсэн бол унана.
+API-ийн ажилладаг ямар ч роль (`gerege_nexus_api`, `gerege_nexus_tenant`,
+`gerege_nexus_operator`, `gerege_nexus_public`, `gerege_nexus_dwh_reader`) goose-ийн
+хувилбарын хүснэгтэд (`goose_db_version`, `goose_db_version_<slug>`) бичих эрхгүй.
+00115-ийн `ALTER DEFAULT PRIVILEGES` дараа үүссэн хүснэгтэд API-ийн роль руу эрхийг дахин
+олгодог тул `cmd/migrate` ажил бүрийн төгсгөлд эзэмшигчээр бүх runtime ролиос REVOKE-г
+давтана; `api_role_test.go` эрх үлдсэн бол унана.
 
 ## OIDC гарын үсгийн түлхүүр
 

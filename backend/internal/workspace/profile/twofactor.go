@@ -182,6 +182,11 @@ func (h *Handlers) HandleTwoFactorConfirm(w http.ResponseWriter, r *http.Request
 			return
 		}
 	}
+	// Last before the commit: a second factor nobody can trace is not switched on.
+	if err := audit.RecordTx(ctx, tx, claims.WorkspaceID, claims.UserID, "profile.second_factor_enabled", "user", nil); err != nil {
+		httpx.ServerError(w, r, err, "could not finish the setup")
+		return
+	}
 	if err := tx.Commit(ctx); err != nil {
 		httpx.ServerError(w, r, err, "could not finish the setup")
 		return
@@ -194,7 +199,6 @@ func (h *Handlers) HandleTwoFactorConfirm(w http.ResponseWriter, r *http.Request
 			slog.Error("could not revoke other sessions after enabling a second factor", "user_id", claims.UserID, "error", err)
 		}
 	}
-	audit.Record(r.Context(), claims.WorkspaceID, claims.UserID, "profile.second_factor_enabled", "user", nil)
 	httpx.JSON(w, http.StatusOK, map[string]any{"enabled": true, "recovery_codes": codes})
 }
 
@@ -226,13 +230,27 @@ func (h *Handlers) HandleTwoFactorDisable(w http.ResponseWriter, r *http.Request
 		return
 	}
 	ctx := nexus.WithoutWorkspace(r.Context())
-	if _, err := h.db.Exec(ctx,
+	// The factor and its audit row in one transaction, the row last.
+	tx, err := h.db.Begin(ctx)
+	if err != nil {
+		httpx.ServerError(w, r, err, "could not switch it off")
+		return
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	if _, err := tx.Exec(ctx,
 		`WITH t AS (DELETE FROM registry.user_totp WHERE user_id = $1::uuid)
 		 DELETE FROM registry.user_recovery_codes WHERE user_id = $1::uuid`, claims.UserID); err != nil {
 		httpx.ServerError(w, r, err, "could not switch it off")
 		return
 	}
-	audit.Record(r.Context(), claims.WorkspaceID, claims.UserID, "profile.second_factor_disabled", "user", nil)
+	if err := audit.RecordTx(ctx, tx, claims.WorkspaceID, claims.UserID, "profile.second_factor_disabled", "user", nil); err != nil {
+		httpx.ServerError(w, r, err, "could not switch it off")
+		return
+	}
+	if err := tx.Commit(ctx); err != nil {
+		httpx.ServerError(w, r, err, "could not switch it off")
+		return
+	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"enabled": false})
 }
 

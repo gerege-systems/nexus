@@ -36,6 +36,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // MinPasswordLength is what this plane holds an account's own password to —
@@ -149,27 +150,48 @@ func (h *Handlers) HandleChangePassword(w http.ResponseWriter, r *http.Request) 
 		httpx.ServerError(w, r, err, "could not save the password")
 		return
 	}
-	if _, err := h.db.Exec(ctx,
+	action := "profile.password_changed"
+	if !passwordSet {
+		action = "profile.password_set"
+	}
+	// On the platform path, the way the phone's verified write is: since 00209
+	// the tenant role updates only the columns a person edits as text (name,
+	// phone, locale, timezone, username, email), so a bound session cannot
+	// set its own hash or clear its own lockout without the check above.
+	// claims.UserID is the session's, never the body's. The password and its
+	// audit row in one transaction, the row last: a credential change nobody
+	// can trace does not happen.
+	platform := nexus.WithoutWorkspace(ctx)
+	tx, err := h.db.Begin(platform)
+	if err != nil {
+		httpx.ServerError(w, r, err, "could not save the password")
+		return
+	}
+	defer func() { _ = tx.Rollback(platform) }()
+	if _, err := tx.Exec(platform,
 		`UPDATE registry.users SET password_hash = $2, password_set_at = NOW(), failed_login_attempts = 0, locked_until = NULL
 		  WHERE id = $1`, claims.UserID, fresh); err != nil {
 		httpx.ServerError(w, r, err, "could not save the password")
 		return
 	}
+	if err := audit.RecordTx(platform, tx, claims.WorkspaceID, claims.UserID, action, "user", nil); err != nil {
+		httpx.ServerError(w, r, err, "could not save the password")
+		return
+	}
+	if err := tx.Commit(platform); err != nil {
+		httpx.ServerError(w, r, err, "could not save the password")
+		return
+	}
 
-	// Best-effort, like the audit row below: the password is already saved,
-	// and a hiccup here must not tell the caller their new password did not
-	// take. It is logged because it is the one place left where somebody
-	// else's session outlives a password meant to end it.
+	// Best-effort: the password is already saved, and a hiccup here must not
+	// tell the caller their new password did not take. It is logged because it
+	// is the one place left where somebody else's session outlives a password
+	// meant to end it.
 	if h.sessions != nil {
 		if _, err := h.sessions.RevokeOthersForUser(ctx, claims.UserID, auth.HashSessionToken(auth.TokenFromRequest(r))); err != nil {
 			slog.Error("could not revoke other sessions after a password change", "user_id", claims.UserID, "error", err)
 		}
 	}
 
-	action := "profile.password_changed"
-	if !passwordSet {
-		action = "profile.password_set"
-	}
-	audit.Record(ctx, claims.WorkspaceID, claims.UserID, action, "user", nil)
 	httpx.JSON(w, http.StatusOK, map[string]string{"status": "changed"})
 }

@@ -202,6 +202,24 @@ func (h *Handlers) HandleSetMembershipRoles(w http.ResponseWriter, r *http.Reque
 		httpx.Error(w, http.StatusForbidden, "the root role belongs to the director who founded the organisation and cannot be assigned or removed")
 		return
 	}
+	// The admin role is the root's to hand out and take back (root_admins.go):
+	// an administrator who is not root changes nobody's, the root's included.
+	var adminChanges, callerIsRoot bool
+	if err = tx.QueryRow(r.Context(), `
+		SELECT EXISTS(SELECT 1 FROM workspace.membership_roles mr JOIN workspace.roles r ON r.id=mr.role_id WHERE mr.membership_id=$1 AND r.code='admin')
+		    <> EXISTS(SELECT 1 FROM workspace.roles r WHERE r.id=ANY($2) AND r.tenant_id=$3 AND r.code='admin'),
+		       EXISTS(SELECT 1 FROM workspace.memberships m
+		                JOIN workspace.membership_roles mr ON mr.membership_id=m.id
+		                JOIN workspace.roles ro ON ro.id=mr.role_id AND ro.tenant_id=m.tenant_id
+		               WHERE m.tenant_id=$3 AND m.user_id=$4 AND m.active AND ro.code=$5)`,
+		id, clean, tenantID, claims.UserID, nexus.RoleRoot).Scan(&adminChanges, &callerIsRoot); err != nil {
+		httpx.ServerError(w, r, err, "failed to validate administrator assignment")
+		return
+	}
+	if adminChanges && !callerIsRoot {
+		httpx.Error(w, http.StatusForbidden, "forbidden: only the organisation's root may do this")
+		return
+	}
 	var removedAdmin bool
 	if err = tx.QueryRow(r.Context(), `
 		SELECT EXISTS(SELECT 1 FROM workspace.membership_roles mr JOIN workspace.roles r ON r.id=mr.role_id WHERE mr.membership_id=$1 AND r.code='admin')

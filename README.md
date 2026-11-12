@@ -95,11 +95,16 @@ DATABASE_URL="postgres://postgres:postgrespassword@localhost:5432/platform_db?ss
   go run ./cmd/migrate up
 
 ENVIRONMENT=development \
+DATABASE_URL="postgres://postgres:postgrespassword@localhost:5432/platform_db?sslmode=disable" \
 PUBLIC_ORIGIN=http://nexus.localhost:3000 \
 ALLOWED_ORIGINS=http://nexus.localhost:3000,http://admin.nexus.localhost:3000 \
 CONTROL_PLANE_HOST=admin.nexus.localhost \
   go run ./cmd/api
 ```
+
+API-д `DATABASE_URL`-ийн анхдагч утга байхгүй — тавиагүй бол асахгүй. Дээрх нь локал superuser;
+API-г эрхгүй `gerege_nexus_api` role-оор ажиллуулах алхмыг [`.env.example`](.env.example)-ээс
+үзнэ.
 
 `ENVIRONMENT=development` заавал: тавиагүй эсвэл танигдаагүй утгыг backend production
 гэж уншиж, HTTP `PUBLIC_ORIGIN`-тай асахаас татгалзана

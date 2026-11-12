@@ -127,7 +127,7 @@ func Main(opts Options) {
 // Run applies command to the database at dbURL: the platform's migrations in
 // opts.Dir under opts.Table, and — for `up` on the platform's own history —
 // the schema of every module the core carries and of opts.Modules, as the
-// owner this runs as. The API role's writes on every migration history are
+// owner this runs as. The runtime roles' writes on every migration history are
 // revoked afterwards, whether or not the modules succeeded.
 func Run(ctx context.Context, dbURL string, opts Options, command string, args ...string) error {
 	if err := validateArgs(command, args); err != nil {
@@ -200,7 +200,7 @@ func Run(ctx context.Context, dbURL string, opts Options, command string, args .
 			// The revoke still runs: a version table this run created must
 			// not be left writable by the API until the next deploy.
 			if rerr := revokeVersionTableWrites(ctx, db); rerr != nil {
-				slog.Error("could not revoke the API role's writes on the migration history", "error", rerr)
+				slog.Error("could not revoke the runtime roles' writes on the migration history", "error", rerr)
 			}
 			return fmt.Errorf("module migration: %w", err)
 		}
@@ -315,33 +315,44 @@ func migrateModules(ctx context.Context, db *sql.DB, modules map[string]fs.FS) e
 	return nil
 }
 
-// revokeVersionTableWrites takes DML on every goose version table away from the
-// API role, after every run.
+// revokeVersionTableWrites takes DML on every goose version table away from
+// every role the API runs as, after every run.
 //
 // 00115 revokes it once, but its ALTER DEFAULT PRIVILEGES grants DML on every
 // table this owner creates later — including the goose_db_version_<slug> a
 // distribution's first run creates. A history the API can rewrite is a history
 // an injection can make the next deploy re-run. Repeating the revoke here, as
 // the owner, covers every table that exists when a deploy finishes.
+//
+// Every runtime role, not only the login role: the login role is NOINHERIT, so
+// what it may do after dbguard's SET ROLE is what gerege_nexus_tenant (most
+// requests) or gerege_nexus_operator (the console) may do — and until 00209 the
+// tenant role held DML on public.goose_db_version and, through 00169's default
+// privileges on public, on every module history created after it.
 func revokeVersionTableWrites(ctx context.Context, db *sql.DB) error {
 	_, err := db.ExecContext(ctx, `
 		DO $revoke$
 		DECLARE
 		    v RECORD;
+		    runtime TEXT;
 		BEGIN
-		    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'gerege_nexus_api') THEN
+		    SELECT string_agg(quote_ident(rolname), ', ' ORDER BY rolname) INTO runtime
+		      FROM pg_roles
+		     WHERE rolname IN ('gerege_nexus_api', 'gerege_nexus_tenant', 'gerege_nexus_operator',
+		                       'gerege_nexus_public', 'gerege_nexus_dwh_reader');
+		    IF runtime IS NULL THEN
 		        RETURN;
 		    END IF;
 		    FOR v IN
 		        SELECT schemaname, tablename FROM pg_tables WHERE tablename LIKE 'goose\_db\_version%'
 		    LOOP
-		        EXECUTE format('REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON %I.%I FROM gerege_nexus_api',
-		                       v.schemaname, v.tablename);
+		        EXECUTE format('REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON %I.%I FROM %s',
+		                       v.schemaname, v.tablename, runtime);
 		    END LOOP;
 		END
 		$revoke$`)
 	if err != nil {
-		return fmt.Errorf("revoke the API role's writes on the migration history: %w", err)
+		return fmt.Errorf("revoke the runtime roles' writes on the migration history: %w", err)
 	}
 	return nil
 }

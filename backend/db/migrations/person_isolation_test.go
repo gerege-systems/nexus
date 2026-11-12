@@ -331,19 +331,54 @@ func TestAColleagueReadsButDoesNotRewriteAPerson(t *testing.T) {
 	}
 	_ = sp.Rollback(ctx)
 
-	// And the person's own rows stay theirs to write: profile, password, eID.
-	for what, statement := range map[string]string{
-		"rename themselves":         `UPDATE registry.users SET name = 'renamed by myself' WHERE id = $1::uuid`,
-		"change their own password": `UPDATE registry.users SET password_hash = 'chosen by myself' WHERE id = $1::uuid`,
-		"refresh their own eID":     `UPDATE registry.user_eid_identities SET last_seen_at = NOW() WHERE user_id = $1::uuid`,
+	// And the person's own rows stay theirs to write: the text they edit on
+	// their profile, and their eID link.
+	for what, write := range map[string]struct {
+		sql  string
+		args []any
+	}{
+		"rename themselves": {`UPDATE registry.users SET name = 'renamed by myself' WHERE id = $1::uuid`, nil},
+		"change their own username": {`UPDATE registry.users SET username = $2 WHERE id = $1::uuid`,
+			[]any{fmt.Sprintf("me%d", stamp%1_000_000_000)}},
+		"change their own settings": {`UPDATE registry.users SET phone = '', locale = 'en', timezone = 'Asia/Ulaanbaatar' WHERE id = $1::uuid`, nil},
+		"change their proven e-mail": {`UPDATE registry.users SET email = $2 WHERE id = $1::uuid`,
+			[]any{fmt.Sprintf("person-%d@moved.test", stamp)}},
+		"refresh their own eID": {`UPDATE registry.user_eid_identities SET last_seen_at = NOW() WHERE user_id = $1::uuid`, nil},
 	} {
-		tag, err := tx.Exec(ctx, statement, person)
+		tag, err := tx.Exec(ctx, write.sql, append([]any{person}, write.args...)...)
 		if err != nil {
 			t.Fatalf("a person cannot %s: %v", what, err)
 		}
 		if tag.RowsAffected() != 1 {
 			t.Errorf("a person could not %s (%d rows)", what, tag.RowsAffected())
 		}
+	}
+
+	// 00209: not the rest of their own row. Until then person_updates_self let
+	// a bound session set its own password_hash, clear its own lockout, make
+	// itself is_admin or move its own deletion date — past own_password, the
+	// lockout and schedule_account_deletion. Those columns are the platform
+	// path's (the password change, sign-in, the e-ID link) and the definer
+	// functions'; a session neither inserts a person nor deletes one.
+	for what, statement := range map[string]string{
+		"set their own password hash":     `UPDATE registry.users SET password_hash = 'chosen by myself' WHERE id = $1::uuid`,
+		"clear their own lockout":         `UPDATE registry.users SET locked_until = NULL, failed_login_attempts = 0 WHERE id = $1::uuid`,
+		"make themselves an admin":        `UPDATE registry.users SET is_admin = TRUE WHERE id = $1::uuid`,
+		"switch their own account on":     `UPDATE registry.users SET active = TRUE WHERE id = $1::uuid`,
+		"set their own Gerege number":     `UPDATE registry.users SET ge_id = 1 WHERE id = $1::uuid`,
+		"mark their password as set":      `UPDATE registry.users SET password_set_at = NOW() WHERE id = $1::uuid`,
+		"cancel their own deletion":       `UPDATE registry.users SET deletion_scheduled_at = NULL WHERE id = $1::uuid`,
+		"delete themselves":               `DELETE FROM registry.users WHERE id = $1::uuid`,
+		"insert an account with their id": `INSERT INTO registry.users (id, email, password_hash, name) VALUES ($1::uuid, 'again@rewrite.test', 'x', 'Again')`,
+	} {
+		sp, err := tx.Begin(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := sp.Exec(ctx, statement, person); !isInsufficientPrivilege(err) {
+			t.Errorf("a person could %s on the tenant role: want 42501, got %v", what, err)
+		}
+		_ = sp.Rollback(ctx)
 	}
 	if _, err := tx.Exec(ctx,
 		`INSERT INTO registry.user_sso_identities (user_id, issuer, subject, email)
