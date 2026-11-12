@@ -9,8 +9,10 @@ package signing
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
+	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -123,12 +125,60 @@ func (s *store) claimStampAttempt(ctx context.Context, tenantID, id string, base
 	return true, nil
 }
 
-// completeSession stores the signed PDF. The WHERE clause pins state to
-// 'pending' or 'stamping' so two concurrent pollers cannot both complete the
-// same ceremony and double-write the document; the caller checks RowsAffected
-// to learn whether it was the one that won.
-func (s *store) completeSession(ctx context.Context, tenantID, id string, in sessionCompletion) (bool, error) {
-	tag, err := s.db.Exec(ctx,
+// completionOutcome is what completing a ceremony came to.
+type completionOutcome int
+
+const (
+	// completionLost: the ceremony was no longer pending or stamping — another
+	// attempt completed it first, or it was closed. Nothing was written.
+	completionLost completionOutcome = iota
+	// completionSigned: the ceremony is completed and, when it signs a stored
+	// document, that document is marked signed by it.
+	completionSigned
+	// completionSuperseded: the ceremony is completed, but another signature
+	// reached its document first; the document is left as that one signed it.
+	completionSuperseded
+	// completionDocumentGone: the ceremony is completed, but its document was
+	// archived or removed while it ran. The signed PDF is kept on the ceremony.
+	completionDocumentGone
+)
+
+// completeSigned stores the signed PDF on the ceremony and marks the document
+// it signed (documentID; "" for an upload that is not stored) in one
+// transaction: both are written or neither is, so a ceremony is never
+// 'completed' beside a document still waiting for its signature. A failure
+// leaves the ceremony as it was — stamping, for the next attempt its claim
+// allows.
+//
+// The ceremony's UPDATE pins state to 'pending' or 'stamping' and holds the
+// row's lock until commit, so of two attempts — a poll and the sweep, two
+// backend slots — the second waits, finds the ceremony completed and reports
+// completionLost without touching the document. The document's UPDATE is
+// pinned to status <> 'SIGNED' (signDocument), so a second ceremony on the
+// same document completes as superseded and leaves the first signature in
+// place. The lock order is always ceremony, then document.
+//
+// Only these statements run inside: the signed PDF is already in hand.
+func (s *store) completeSigned(ctx context.Context, tenantID, id string, in sessionCompletion, documentID string, doc signedDocument) (completionOutcome, error) {
+	outcome, err := s.completeSignedTx(ctx, tenantID, id, in, documentID, doc)
+	// Counted as markSigned counts the other rail: a signature that reached
+	// the document, or one that could not be recorded. A lost race, a
+	// superseded signature and a document that is gone are not this
+	// document's to count either way.
+	if documentID != "" && (err != nil || outcome == completionSigned) {
+		telemetry.RecordDocumentSigned(doc.Provider, err == nil)
+	}
+	return outcome, err
+}
+
+func (s *store) completeSignedTx(ctx context.Context, tenantID, id string, in sessionCompletion, documentID string, doc signedDocument) (completionOutcome, error) {
+	tx, err := s.db.Begin(ctx)
+	if err != nil {
+		return completionLost, fmt.Errorf("esign: begin completing the ceremony: %w", err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	tag, err := tx.Exec(ctx,
 		`UPDATE workspace.esign_sign_sessions SET
 		     state = 'completed', signed_pdf = $1, certificate_level = $2,
 		     signature_algorithm = $3, on_behalf_of_etsi = COALESCE($4, on_behalf_of_etsi),
@@ -137,9 +187,49 @@ func (s *store) completeSession(ctx context.Context, tenantID, id string, in ses
 		in.SignedPDF, nullable(in.CertificateLevel), nullable(in.SignatureAlgorithm),
 		nullable(in.OnBehalfOfEtsi), nullable(in.OnBehalfOfName), id, tenantID, in.VerifyURL)
 	if err != nil {
-		return false, err
+		return completionLost, fmt.Errorf("esign: complete the ceremony: %w", err)
 	}
-	return tag.RowsAffected() > 0, nil
+	if tag.RowsAffected() == 0 {
+		return completionLost, nil
+	}
+
+	outcome := completionSigned
+	if documentID != "" {
+		if outcome, err = signInCeremony(ctx, tx, tenantID, documentID, doc); err != nil {
+			return completionLost, err
+		}
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return completionLost, fmt.Errorf("esign: commit the completed ceremony: %w", err)
+	}
+	return outcome, nil
+}
+
+// signInCeremony marks the ceremony's document signed inside the ceremony's
+// transaction and, when nothing moved, says what became of the document.
+func signInCeremony(ctx context.Context, tx pgx.Tx, tenantID, documentID string, doc signedDocument) (completionOutcome, error) {
+	_, written, err := signDocument(ctx, tx, tenantID, documentID, doc)
+	if err != nil {
+		return completionLost, err
+	}
+	if written {
+		return completionSigned, nil
+	}
+	var status string
+	err = tx.QueryRow(ctx,
+		`SELECT status FROM workspace.esign_documents
+		  WHERE id = $1 AND tenant_id = $2 AND deleted_at IS NULL`, documentID, tenantID).Scan(&status)
+	switch {
+	case errors.Is(err, pgx.ErrNoRows):
+		return completionDocumentGone, nil
+	case err != nil:
+		return completionLost, fmt.Errorf("esign: read the document a ceremony signed: %w", err)
+	case status == StatusSigned:
+		return completionSuperseded, nil
+	}
+	// Live and unsigned, yet not written: no state of the row explains it, so
+	// nothing is committed and the next attempt asks again.
+	return completionLost, fmt.Errorf("esign: document %s is %s but could not be marked signed", documentID, status)
 }
 
 func (s *store) failSession(ctx context.Context, tenantID, id, state, reason string) error {

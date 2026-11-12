@@ -94,7 +94,8 @@ func retryableStamp(err error) bool {
 // timestamp or revocation services (ErrStampUnavailable) leaves the ceremony
 // stamping for the next attempt;
 // anything else — the signing state gone — cannot come right by retrying,
-// and closes it.
+// and closes it. The result is kept by completeSigned: the ceremony and the
+// document it signed, in one transaction.
 func (m *Rails) stamp(ctx context.Context, tenantID, actorUserID string, session *SignSession) (*SignSession, error) {
 	claimed, err := m.store.claimStampAttempt(ctx, tenantID, session.ID, stampRetryBase, stampRetryCap)
 	if err != nil {
@@ -130,16 +131,12 @@ func (m *Rails) stamp(ctx context.Context, tenantID, actorUserID string, session
 		return m.store.getSession(ctx, tenantID, session.ID)
 	}
 
-	// Pinned to 'pending'/'stamping' so two concurrent pollers cannot both
-	// complete the same ceremony and double-write the document.
-	won, err := m.store.completeSession(ctx, tenantID, session.ID, sessionCompletion{
-		SignedPDF: signed.PDF, VerifyURL: signed.VerifyURL,
-	})
-	if err != nil {
-		return nil, err
-	}
-	if won && session.DocumentID != "" {
-		if _, err := m.store.markSigned(ctx, tenantID, session.DocumentID, signedDocument{
+	// The ceremony and its document are written together or not at all: an
+	// error here leaves the ceremony stamping, and the next due attempt is
+	// handed the same signed bytes (eidsign keeps them) and writes both.
+	outcome, err := m.store.completeSigned(ctx, tenantID, session.ID,
+		sessionCompletion{SignedPDF: signed.PDF, VerifyURL: signed.VerifyURL},
+		session.DocumentID, signedDocument{
 			Provider:       ProviderEID,
 			SignedPDF:      signed.PDF,
 			SignerName:     session.SignerName,
@@ -147,37 +144,50 @@ func (m *Rails) stamp(ctx context.Context, tenantID, actorUserID string, session
 			SignerEtsi:     session.SignerEtsi,
 			OnBehalfOfEtsi: session.OnBehalfOfEtsi,
 			OnBehalfOfName: session.OnBehalfOfName,
-		}); err != nil {
-			var superseded *AlreadySignedError
-			if !errors.As(err, &superseded) {
-				return nil, err
-			}
-			// The ceremony completed but the document was signed by another
-			// ceremony first. Both signatures exist at the provider; this one
-			// is recorded as superseded and the poll answers with the settled
-			// session instead of pretending it is still pending.
-			m.logContext(ctx, logEntry{
-				TenantID: tenantID, DocumentID: session.DocumentID, SessionID: session.ID,
-				Provider: ProviderEID, Action: ActionSign, Outcome: OutcomeFailed,
-				RegNo: session.SignerEtsi, FirstName: session.SignerName,
-				ActorUserID: actorUserID, Detail: supersededDetail,
-			})
-			nexus.Audit(ctx, tenantID, actorUserID, "esign.signature_superseded", "esign", map[string]any{
-				"session_id": session.ID, "document_id": session.DocumentID, "provider": ProviderEID,
-			})
-			return m.store.getSession(ctx, tenantID, session.ID)
-		}
+		})
+	if err != nil {
+		return nil, err
 	}
-	if won {
+	switch outcome {
+	case completionLost:
+		// Another attempt completed the ceremony, or it was closed; that one
+		// wrote the log.
+	case completionSuperseded:
+		// The ceremony completed but the document was signed by another
+		// ceremony first. Both signatures exist at the provider; this one
+		// is recorded as superseded and the poll answers with the settled
+		// session instead of pretending it is still pending.
 		m.logContext(ctx, logEntry{
+			TenantID: tenantID, DocumentID: session.DocumentID, SessionID: session.ID,
+			Provider: ProviderEID, Action: ActionSign, Outcome: OutcomeFailed,
+			RegNo: session.SignerEtsi, FirstName: session.SignerName,
+			ActorUserID: actorUserID, Detail: supersededDetail,
+		})
+		nexus.Audit(ctx, tenantID, actorUserID, "esign.signature_superseded", "esign", map[string]any{
+			"session_id": session.ID, "document_id": session.DocumentID, "provider": ProviderEID,
+		})
+	case completionSigned, completionDocumentGone:
+		entry := logEntry{
 			TenantID: tenantID, DocumentID: session.DocumentID, SessionID: session.ID,
 			Provider: ProviderEID, Action: ActionSign, Outcome: OutcomeOK,
 			RegNo: session.SignerEtsi, FirstName: session.SignerName,
 			ActorUserID: actorUserID,
-		})
-		nexus.Audit(ctx, tenantID, actorUserID, "esign.document_signed", "esign", map[string]any{
+		}
+		details := map[string]any{
 			"session_id": session.ID, "document_id": session.DocumentID, "provider": ProviderEID,
-		})
+		}
+		if outcome == completionDocumentGone {
+			// The signature was given and is kept on the ceremony; the log and
+			// the audit say that no document carries it.
+			entry.Detail = archivedDetail
+			details["document_archived"] = true
+		}
+		m.logContext(ctx, entry)
+		nexus.Audit(ctx, tenantID, actorUserID, "esign.document_signed", "esign", details)
 	}
 	return m.store.getSession(ctx, tenantID, session.ID)
 }
+
+// archivedDetail is the log line of a signature whose document was archived or
+// removed while the ceremony ran.
+const archivedDetail = "document archived: the signed PDF is kept on the ceremony"

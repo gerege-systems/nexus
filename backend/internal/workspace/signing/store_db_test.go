@@ -252,12 +252,12 @@ func TestOnlyAbandonedCeremoniesExpire(t *testing.T) {
 	}
 
 	// And an expired ceremony can no longer be completed, which is the point of
-	// expiring it: completeSession only moves a pending row.
-	done, err := s.completeSession(ctx, mine, stale.ID, sessionCompletion{SignedPDF: []byte("%PDF-1.4")})
+	// expiring it: completeSigned only moves a pending or stamping row.
+	done, err := s.completeSigned(ctx, mine, stale.ID, sessionCompletion{SignedPDF: []byte("%PDF-1.4")}, "", signedDocument{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if done {
+	if done != completionLost {
 		t.Error("an expired ceremony was completed anyway")
 	}
 }
@@ -452,9 +452,9 @@ func TestAStampingCeremonyOutlivesTheWaitingSweep(t *testing.T) {
 	}
 
 	// Once stamped it completes.
-	won, err := s.completeSession(ctx, mine, signed.ID, sessionCompletion{SignedPDF: []byte("%PDF-1.4 stamped")})
-	if err != nil || !won {
-		t.Fatalf("a stamping ceremony did not complete: %t, %v", won, err)
+	won, err := s.completeSigned(ctx, mine, signed.ID, sessionCompletion{SignedPDF: []byte("%PDF-1.4 stamped")}, "", signedDocument{})
+	if err != nil || won != completionSigned {
+		t.Fatalf("a stamping ceremony did not complete: %d, %v", won, err)
 	}
 
 	// A second, whose window ran out: closed as a lost stamp.
@@ -646,7 +646,7 @@ func TestTheLibraryIsAPersonsSignaturesOrAnOrganisations(t *testing.T) {
 			t.Fatal(err)
 		}
 		if finish {
-			if _, err := s.completeSession(ctx, tenantID, session.ID, sessionCompletion{SignedPDF: []byte("%PDF-1.4")}); err != nil {
+			if _, err := s.completeSigned(ctx, tenantID, session.ID, sessionCompletion{SignedPDF: []byte("%PDF-1.4")}, "", signedDocument{}); err != nil {
 				t.Fatal(err)
 			}
 		}
