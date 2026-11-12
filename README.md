@@ -94,11 +94,16 @@ go mod download
 DATABASE_URL="postgres://postgres:postgrespassword@localhost:5432/platform_db?sslmode=disable" \
   go run ./cmd/migrate up
 
+ENVIRONMENT=development \
 PUBLIC_ORIGIN=http://nexus.localhost:3000 \
 ALLOWED_ORIGINS=http://nexus.localhost:3000,http://admin.nexus.localhost:3000 \
 CONTROL_PLANE_HOST=admin.nexus.localhost \
   go run ./cmd/api
 ```
+
+`ENVIRONMENT=development` заавал: тавиагүй эсвэл танигдаагүй утгыг backend production
+гэж уншиж, HTTP `PUBLIC_ORIGIN`-тай асахаас татгалзана
+([`docs/OPERATIONS.md`](docs/OPERATIONS.md#environment-хувьсагч)).
 
 Өөр terminal-д:
 

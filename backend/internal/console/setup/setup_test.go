@@ -79,7 +79,7 @@ func TestTheSystemCheck(t *testing.T) {
 		return out
 	}
 
-	t.Setenv("ENVIRONMENT", "")
+	t.Setenv("ENVIRONMENT", "development")
 	t.Setenv("PUBLIC_ORIGIN", "https://nexus.test")
 	t.Setenv("CONTROL_PLANE_HOST", "admin.nexus.test")
 	t.Setenv("CONTROL_PLANE_ALLOWED_CIDRS", "")

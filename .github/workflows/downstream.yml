@@ -75,6 +75,8 @@ jobs:
         # than fail every Go update on a stale indirect line.
         env:
           GOFLAGS: -mod=mod
+          # Named, because unset is production (config.IsProduction); see ci.yml.
+          ENVIRONMENT: test
         run: go build ./... && go vet ./... && go test ./...
 
       - if: failure() && steps.minimal.outcome == 'failure'

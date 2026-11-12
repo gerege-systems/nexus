@@ -73,7 +73,7 @@ open NexusDesktop.xcodeproj    # ⌘R (build.sh үүсгэсний дараа)
 
 ⚠ `-scheme NexusDesktop` (`-target` биш) — local `GeregeShellKit` SPM resolve-д шаардлагатай.
 
-Локал туршилт: `backend` (`cd backend && go run ./cmd/api`) + `frontend`
+Локал туршилт: `backend` (`make dev-backend`, эсвэл `cd backend && ENVIRONMENT=development go run ./cmd/api`) + `frontend`
 (`cd frontend && npm run dev`, :3000) хоёуланг нь асаана, дараа нь клиентийг
 `API_BASE_URL=http://nexus.localhost:3000`-аар тийш заа
 (`localhost` биш: байгууллагыг хостоор таньдаг тул ажлын муж 401 өгнө).

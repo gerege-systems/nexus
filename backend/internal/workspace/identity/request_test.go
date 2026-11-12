@@ -10,6 +10,8 @@ import (
 )
 
 func TestEIDStartAcceptsOptionalBody(t *testing.T) {
+	// The mock rail runs only in a named non-production environment.
+	t.Setenv("ENVIRONMENT", "test")
 	t.Setenv("EID_MOCK_MODE", "true")
 	h := &Handlers{eidSvc: eid.NewEIDService(), flows: newFakeFlows()}
 	for _, body := range []string{"", "{}", "{} \n"} {
