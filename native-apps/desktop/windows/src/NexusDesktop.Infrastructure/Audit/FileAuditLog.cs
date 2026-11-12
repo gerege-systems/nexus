@@ -6,8 +6,13 @@ using Microsoft.Extensions.Logging;
 
 namespace NexusDesktop.Infrastructure.Audit;
 
-/// Append-only JSON-lines audit log under %LOCALAPPDATA%/NexusGeregeDesktop/audit/.
-/// Daily rotation, retained 90 days. NOT signed (M8 introduces signature).
+/// JSON-lines event file under %LOCALAPPDATA%/NexusGeregeDesktop/audit/, one
+/// file per day (audit-yyyyMMdd.log).
+///
+/// It is a plain file in the user's own profile: lines are appended, but the
+/// same user (or anything running as them) can edit or delete it. It is not
+/// signed, not hash-chained and not sent to a server, so it is not
+/// tamper-evident and proves nothing on its own. Nothing prunes old files.
 public sealed class FileAuditLog : IAuditLog
 {
     private static readonly JsonSerializerOptions JsonOptions = new()

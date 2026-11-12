@@ -142,10 +142,16 @@ $env:EIDMNG_NexusDesktop__Backend__BaseUrl = "http://localhost:3000"
   `%LOCALAPPDATA%/NexusGeregeDesktop/secrets.bin`. WinRT `PasswordVault` unpackaged
   горимд найдваргүй тул орлуулсан. Өгөгдлийн хавтас ба DPAPI entropy
   (`NexusGeregeDesktop.SecretVault.v1`) хуучин нэрээрээ — солибол хадгалсан нэвтрэлт алдагдана.
-- **Audit** (`FileAuditLog`): `%LOCALAPPDATA%/NexusGeregeDesktop/audit/`, JSON-lines,
-  өдөр бүр, 90 хоног; гарын үсэггүй.
-- **RASP** (`RaspService`): эхлэхэд exe-ийн SHA-256, хэмжээ, debugger төлөвийг audit-д
-  бичнэ — зөвхөн бүртгэнэ, аппыг зогсоохгүй.
+- **Локал үйл явдлын файл** (`FileAuditLog`): `%LOCALAPPDATA%/NexusGeregeDesktop/audit/`,
+  JSON-lines, өдөр бүр нэг файл (`audit-yyyyMMdd.log`). Гурван үйл явдал бичигдэнэ: апп эхэлсэн,
+  сул зогсолтоор түгжигдсэн, эхлэхэд debugger байсан. Хэрэглэгчийн өөрийн профайл дахь энгийн
+  файл — гарын үсэггүй, гинжлэгдээгүй, сервер рүү илгээгддэггүй тул өөрчлөгдсөнийг илрүүлэх
+  боломжгүй, дангаараа нотолгоо биш. Хуучин файлыг юу ч устгадаггүй (өмнө «90 хоног» гэж
+  бичсэн байсан нь кодод хэзээ ч байгаагүй).
+- **Эхлэлийн тэмдэглэл** (`StartupProbe`, 2026-11-12 хүртэл `RaspService`): эхлэхэд exe-ийн
+  SHA-256, хэмжээ, debugger төлөвийг дээрх файл ба логт бичнэ. Зөвхөн бүртгэнэ: аппыг
+  зогсоохгүй, debugger-ийг хаахгүй, hash-ийг юутай ч тулгахгүй, эхэлсний дараа юу ч шалгахгүй —
+  ажиллах үеийн хамгаалалт (RASP) биш.
 - **Idle lock**: `GetLastInputInfo`-оор системийн сул зогсолтыг хэмжиж session-ийг цэвэрлэнэ.
 
 ## USB токен
