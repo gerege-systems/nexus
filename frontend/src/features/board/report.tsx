@@ -11,7 +11,7 @@ import React from "react";
 import { Download } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 
-import { saveBlob } from "@/shared/save-blob";
+import { saveBlob } from "@/shell/save-blob";
 import { card } from "./frame";
 
 export function ReportHead<S extends string>({

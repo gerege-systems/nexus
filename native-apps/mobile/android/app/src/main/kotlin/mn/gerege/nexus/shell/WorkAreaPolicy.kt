@@ -74,6 +74,14 @@ class WorkAreaPolicy private constructor(
     fun acceptsBridgeMessage(isMainFrame: Boolean, origin: WebOrigin?): Boolean =
         isMainFrame && origin == ownOrigin
 
+    /**
+     * `<input type="file">` opens the system's file picker only while the page in
+     * the main frame is the own origin — never for an allowed identity-provider
+     * page. `pageOrigin` is the main frame's, whichever frame asked: WebView does
+     * not say which one did.
+     */
+    fun acceptsFileChooser(pageOrigin: WebOrigin?): Boolean = pageOrigin == ownOrigin
+
     private fun external(url: String) =
         if (canOpenExternally(url)) NavigationDecision.OPEN_EXTERNALLY else NavigationDecision.DROP
 

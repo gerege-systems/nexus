@@ -6,6 +6,9 @@ import android.net.Uri
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.webkit.MimeTypeMap
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -23,8 +26,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.fragment.app.FragmentActivity
 import mn.gerege.nexus.AppConfig
 import mn.gerege.nexus.AppState
+import mn.gerege.nexus.DocumentTools
 import mn.gerege.nexus.R
 import mn.gerege.nexus.shell.NavigationDecision
 import mn.gerege.nexus.shell.NavigationKind
@@ -90,6 +95,7 @@ fun PlatformScreen(
                     canGoBack = view.canGoBack()
                     if (isSignedOutPage(url, policy)) state.logout()
                 }
+                webChromeClient = WorkAreaChromeClient(policy)
                 // Скрипт ба listener нь ЭХНИЙ ачааллаас өмнө суух ёстой.
                 ShellBridge(policy, state).install(this)
                 loadUrl(linkUrl(state) ?: (AppConfig.baseUrl.trimEnd('/') + SignInIntent.takeWorkPath()))
@@ -149,6 +155,36 @@ private class WorkAreaWebViewClient(
     }
 }
 
+/**
+ * `<input type="file">`: WebView has no file picker of its own — without this
+ * the tap does nothing. The system's picker opens only while the work area
+ * shows the own origin (`WorkAreaPolicy.acceptsFileChooser`); WebView hands the
+ * chosen files to the page that asked and to nothing else.
+ */
+private class WorkAreaChromeClient(private val policy: WorkAreaPolicy) : WebChromeClient() {
+    override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+        val activity = view.context as? FragmentActivity
+        // `false`: WebView cancels the request itself, and the next tap can ask again.
+        if (activity == null || !policy.acceptsFileChooser(view.url?.let { WebOrigin.parse(it) })) return false
+        val types = acceptedMimeTypes(params.acceptTypes.asList(), MimeTypeMap.getSingleton()::getMimeTypeFromExtension)
+        DocumentTools.pickFiles(activity, types, params.mode == FileChooserParams.MODE_OPEN_MULTIPLE) { callback.onReceiveValue(it) }
+        return true
+    }
+}
+
+/**
+ * `<input accept>` → the MIME types the system's picker filters by. A token is
+ * a MIME type (`application/pdf`, or a wildcard one) or an extension (`.pdf`). No token,
+ * or one that names neither a type nor a known extension, leaves the picker
+ * open to any file rather than hiding what the page would have taken.
+ */
+internal fun acceptedMimeTypes(accept: List<String>, mimeOfExtension: (String) -> String?): Array<String> {
+    val tokens = accept.flatMap { it.split(',') }.map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+    val types = tokens.map { token ->
+        if (token.startsWith(".")) mimeOfExtension(token.drop(1)) else token.takeIf { '/' in it }
+    }
+    return if (types.isEmpty() || types.any { it == null }) arrayOf("*/*") else types.filterNotNull().distinct().toTypedArray()
+}
 
 /**
  * The app is Work: the web's `/login` is never shown inside it. Landing on it

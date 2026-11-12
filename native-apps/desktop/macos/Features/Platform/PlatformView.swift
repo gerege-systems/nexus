@@ -166,6 +166,16 @@ final class ShellBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
         case "auth.lock", "biometric.authenticate":
             authenticate(id)
 
+        case "fs.saveAs":
+            let data: Data?
+            if let b64 = params["base64"] as? String { data = Data(base64Encoded: b64) }
+            else if let text = params["text"] as? String { data = Data(text.utf8) }
+            else { data = nil }
+            guard let data, data.count <= 15 << 20 else {
+                resolve(id, ok: false, value: "Content missing or invalid"); return
+            }
+            saveAs(id, data: data, filename: params["filename"] as? String ?? "")
+
         case "device.identity":
             resolve(id, ok: true, value: [
                 "platform": "macos",
@@ -191,6 +201,33 @@ final class ShellBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
             self.resolve(id, ok: ok,
                          value: ok ? ["authenticated": true]
                                    : (failure?.localizedDescription ?? "Баталгаажуулалт цуцлагдсан"))
+        }
+    }
+
+    /// `fs.saveAs`: the person picks the place; the web only suggests a name, and
+    /// only its last component is used (SHELL_CONTRACT §8.7). The sandbox lets the
+    /// app write there because the panel chose it (`files.user-selected.read-write`).
+    private func saveAs(_ id: String, data: Data, filename: String) {
+        let name = (filename as NSString).lastPathComponent.trimmingCharacters(in: .whitespaces)
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = name.isEmpty ? "document" : name
+        panel.canCreateDirectories = true
+        let finish: (NSApplication.ModalResponse) -> Void = { response in
+            // "Cancelled" is what the web reads as «the person closed the dialog» (§5).
+            guard response == .OK, let url = panel.url else {
+                self.resolve(id, ok: false, value: "Cancelled"); return
+            }
+            do {
+                try data.write(to: url)
+                self.resolve(id, ok: true, value: ["path": url.lastPathComponent])
+            } catch {
+                self.resolve(id, ok: false, value: error.localizedDescription)
+            }
+        }
+        if let window = webView?.window {
+            panel.beginSheetModal(for: window, completionHandler: finish)
+        } else {
+            panel.begin(completionHandler: finish)
         }
     }
 
@@ -260,5 +297,31 @@ final class ShellBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
             NSWorkspace.shared.open(url)
         }
         return nil
+    }
+
+    // MARK: - Файл сонгох
+
+    /// `<input type="file">`: on macOS WKWebView shows no picker of its own —
+    /// without this the click does nothing (iOS presents the system's). Only
+    /// while the work area shows the own origin; WebKit hands the chosen files
+    /// to the page that asked and to nothing else.
+    func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters,
+                 initiatedByFrame frame: WKFrameInfo,
+                 completionHandler: @escaping @MainActor ([URL]?) -> Void) {
+        guard policy.acceptsFileChooser(pageOrigin: webView.url.flatMap(WebOrigin.init(url:))) else {
+            completionHandler(nil); return
+        }
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = parameters.allowsDirectories
+        panel.allowsMultipleSelection = parameters.allowsMultipleSelection
+        let finish: (NSApplication.ModalResponse) -> Void = { response in
+            completionHandler(response == .OK ? panel.urls : nil)
+        }
+        if let window = webView.window {
+            panel.beginSheetModal(for: window, completionHandler: finish)
+        } else {
+            panel.begin(completionHandler: finish)
+        }
     }
 }

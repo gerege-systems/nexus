@@ -76,6 +76,14 @@ final class WorkAreaPolicyTests: XCTestCase {
         XCTAssertFalse(policy.acceptsBridgeMessage(isMainFrame: true, origin: nil))
     }
 
+    func testFileChooserOpensOnlyOnTheOwnOrigin() {
+        XCTAssertTrue(policy.acceptsFileChooser(pageOrigin: WebOrigin(string: "https://nexus.gerege.net/signing")))
+        XCTAssertFalse(policy.acceptsFileChooser(pageOrigin: WebOrigin(string: "https://ca.gerege.mn/approve")))
+        XCTAssertFalse(policy.acceptsFileChooser(pageOrigin: WebOrigin(string: "https://nexus.gerege.net:8443/")))
+        XCTAssertFalse(policy.acceptsFileChooser(pageOrigin: WebOrigin(string: "about:blank")))
+        XCTAssertFalse(policy.acceptsFileChooser(pageOrigin: nil))
+    }
+
     func testOriginFromWebKitParts() {
         XCTAssertEqual(WebOrigin(scheme: "https", host: "nexus.gerege.net", port: 0),
                        WebOrigin(string: "https://nexus.gerege.net"))

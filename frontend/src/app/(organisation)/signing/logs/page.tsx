@@ -91,7 +91,7 @@ export default function EsignLogsPage() {
 
   const exportCsv = async () => {
     try {
-      saveBlob(await esign.exportLogs(filter), "esign-signature-log.csv");
+      await saveBlob(await esign.exportLogs(filter), "esign-signature-log.csv");
     } catch (err) {
       setError(describe(err, t("base.message.error")));
     }

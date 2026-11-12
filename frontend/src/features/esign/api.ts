@@ -246,7 +246,7 @@ const toQuery = (params: Record<string, string | number | boolean | undefined>) 
 
 const download = (path: string) => request<Blob>(path, { as: "blob" });
 
-export { saveBlob } from "@/shared/save-blob";
+export { saveBlob } from "@/shell/save-blob";
 
 export interface LogFilter {
   action?: string;
