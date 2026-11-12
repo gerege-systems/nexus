@@ -12,7 +12,7 @@
  *         draw a signature, the service stamps it.
  */
 
-import { ApiError, request as send } from "@/shared/api/request";
+import { ApiError, request as send, type RequestOptions } from "@/shared/api/request";
 
 export type Provider = "EID" | "HSM";
 export type DocumentStatus = "PENDING" | "SIGNED";
@@ -226,7 +226,7 @@ function apiError(body: { error?: string; code?: string } | null, status: number
 }
 
 /** Sends through the shared request(), refusals re-thrown as the esign screens' EsignApiError. */
-async function request<T>(path: string, init: RequestInit & { as?: "json" | "blob" } = {}): Promise<T> {
+async function request<T>(path: string, init: RequestOptions & { as?: "json" | "blob" } = {}): Promise<T> {
   try {
     return await send<T>(path, init);
   } catch (err) {
