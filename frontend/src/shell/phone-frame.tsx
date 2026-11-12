@@ -197,7 +197,7 @@ export function PhoneFrame({
               className="relative -ms-1 grid size-12 shrink-0 place-items-center rounded-[14px]"
             >
               {/* The workspace's letters, as its card in the account menu. */}
-              <span className="grid size-10 place-items-center rounded-[12px] bg-surface text-[13px] font-extrabold text-accent">
+              <span className="grid size-10 place-items-center rounded-full bg-surface text-[13px] font-extrabold text-accent">
                 {workspace.initials}
               </span>
               <span
@@ -261,7 +261,7 @@ export function PhoneFrame({
           <SheetTitle className="sr-only">{t("web.phone.menu")}</SheetTitle>
           <div className="flex flex-col gap-3.5 border-b border-line bg-accent-soft px-4 pt-[max(20px,env(safe-area-inset-top))] pb-4 dark:bg-background-subtle">
             <div className="flex items-start gap-3">
-              <span className="relative grid size-[52px] shrink-0 place-items-center rounded-[30%] border border-accent-border bg-surface text-[17px] font-extrabold text-accent-subtle-foreground dark:border-accent/40">
+              <span className="relative grid size-[52px] shrink-0 place-items-center rounded-full border border-accent-border bg-surface text-[17px] font-extrabold text-accent-subtle-foreground dark:border-accent/40">
                 {user.initials}
                 <span
                   aria-hidden
@@ -389,7 +389,7 @@ export function PhoneFrame({
                   item.on ? "border-accent-border bg-accent-soft dark:border-accent/40" : "border-line bg-surface",
                 )}
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-[30%] border border-accent-border bg-surface text-[13px] font-extrabold text-accent-subtle-foreground dark:border-accent/40">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full border border-accent-border bg-surface text-[13px] font-extrabold text-accent-subtle-foreground dark:border-accent/40">
                   {item.initials}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">

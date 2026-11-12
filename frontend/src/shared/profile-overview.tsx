@@ -76,7 +76,7 @@ export function ProfileOverview({
   return (
     <Card padding="none" className="flex flex-col gap-4 rounded-3xl p-5">
       <div className="flex flex-wrap items-center gap-4">
-        <span aria-hidden className="grid size-14 place-items-center rounded-2xl bg-accent-soft text-lg font-bold text-accent">
+        <span aria-hidden className="grid size-14 place-items-center rounded-full bg-accent-soft text-lg font-bold text-accent">
           {letters}
         </span>
         <div className="flex min-w-40 flex-1 flex-col gap-1">

@@ -118,7 +118,7 @@ export function BoardNotifications() {
                   !n.read_at && "bg-[color-mix(in_srgb,var(--board)_6%,transparent)]",
                 )}
               >
-                <span className="relative grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-surface text-[11px] font-extrabold text-[var(--board)]">
+                <span className="relative grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-[11px] font-extrabold text-[var(--board)]">
                   {initials(n.app) || "·"}
                   {!n.read_at ? <span aria-hidden className="absolute -top-1 -right-1 size-3 rounded-full bg-[var(--board)]" /> : null}
                 </span>
