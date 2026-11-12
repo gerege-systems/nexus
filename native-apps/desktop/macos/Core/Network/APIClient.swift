@@ -66,11 +66,28 @@ actor APIClient {
 
     // MARK: - Request
 
+    /// `session.data(for:)`, with a refused server certificate given a name.
+    ///
+    /// `PinnedSessionDelegate` refuses a connection by cancelling its
+    /// authentication challenge, which surfaces as `URLError.cancelled` — the same
+    /// error as a task somebody cancelled, and the sign-in widget rightly ignores
+    /// that one. So a pin mismatch used to end in nothing at all: no message, a
+    /// widget that never left its first frame. A cancellation nobody asked for is
+    /// the delegate's refusal, and is reported as one.
+    private func transfer(_ request: URLRequest) async throws -> (Data, URLResponse) {
+        do {
+            return try await session.data(for: request)
+        } catch let refused as URLError where refused.code == .cancelled && !Task.isCancelled {
+            logger.error("TLS refused: the server's certificate chain was not accepted (pinning)")
+            throw APIError.untrustedServer
+        }
+    }
+
     func request<T: Decodable>(_ endpoint: Endpoint) async throws -> T {
         let request = try buildRequest(endpoint)
 
         logger.info("→ \(endpoint.method) \(endpoint.path)")
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await transfer(request)
         guard let http = response as? HTTPURLResponse else {
             throw APIError.invalidResponse
         }
@@ -96,7 +113,7 @@ actor APIClient {
     func send(_ endpoint: Endpoint) async throws {
         let request = try buildRequest(endpoint)
         logger.info("→ \(endpoint.method) \(endpoint.path)")
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await transfer(request)
         guard let http = response as? HTTPURLResponse else { throw APIError.invalidResponse }
         logger.info("← \(http.statusCode) \(endpoint.path)")
         if http.statusCode >= 400 { throw Self.serverError(status: http.statusCode, data: data) }
@@ -213,12 +230,16 @@ enum APIError: LocalizedError {
     case invalidResponse
     case server(Int, String)
     case timeout
+    /// The server's certificate was refused (`PinnedSessionDelegate`): nothing was sent.
+    case untrustedServer
 
     var errorDescription: String? {
         switch self {
         case .invalidResponse:           return "Серверийн хариу буруу байна."
         case .server(let code, let msg): return "Сервер алдаа (\(code)): \(msg)"
         case .timeout:                   return "Хүлээх хугацаа дууслаа."
+        case .untrustedServer:
+            return "Серверийн гэрчилгээг баталгаажуулж чадсангүй. Сүлжээгээ шалгаад, аппаа шинэчилнэ үү."
         }
     }
 }

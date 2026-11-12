@@ -154,8 +154,18 @@ public static class DependencyInjection
             },
         };
 
-        if (opts.Security.RequireCertificatePinning && validator.HasPins)
+        if (opts.Security.RequireCertificatePinning)
         {
+            // Pinning asked for with nothing to pin against used to fall through
+            // to system trust without a word. It refuses instead, and says so:
+            // a build whose pin list was emptied is a misconfiguration to find
+            // at the first sign-in, not a client that quietly stopped pinning.
+            var logger = sp.GetRequiredService<ILogger<SpkiPinValidator>>();
+            if (!validator.HasPins)
+            {
+                logger.LogError("Security:RequireCertificatePinning is on but Backend:CertificateSpkiPins is empty; every backend call will be refused.");
+            }
+
             handler.SslOptions.RemoteCertificateValidationCallback =
                 (_, certificate, chain, sslErrors) =>
                 {
@@ -165,7 +175,15 @@ public static class DependencyInjection
                         not null => new System.Security.Cryptography.X509Certificates.X509Certificate2(certificate),
                         _ => null,
                     };
-                    return validator.Validate(leaf, chain, sslErrors);
+                    var accepted = validator.HasPins && validator.Validate(leaf, chain, sslErrors);
+                    if (!accepted)
+                    {
+                        logger.LogError(
+                            "Backend TLS connection refused (policy errors: {PolicyErrors}). With none, no certificate of the chain matches Backend:CertificateSpkiPins.",
+                            sslErrors);
+                    }
+
+                    return accepted;
                 };
         }
         else

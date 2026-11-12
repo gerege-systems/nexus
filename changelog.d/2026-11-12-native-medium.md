@@ -42,6 +42,23 @@
   - Кодын тайлбар: `Endpoints.swift` («Dev нэвтрэх»-ийг зөвхөн Debug санал болгодог гэсэн —
     серверийн `mock` туг шийддэг), `IdentityStore.kt` («Bearer session байхгүй»).
   **Шалгасан:** мөр бүрийг эх файлаас уншиж; холбоосыг PR-ийн `check-doc-links.mjs` шалгана.
-  **Үлдсэн:** `native-apps/desktop/macos/CLAUDE.md` (агент засах эрхгүй файл) `L10nCatalog`
+  **Үлдсэн:** `native-apps/desktop/macos/CLAUDE.md` (энэ ажлаар хөндөөгүй файл) `L10nCatalog`
   генератор ба `security.tlsPinning` унтраалгыг дурдсан хэвээр — доорх хоёр өөрчлөлтийн дараа
   хуучирсан, хүн засна.
+- **TLS pin таарахгүй бол чимээгүй биш, тодорхой; эргүүлэх журам бичигдсэн.** Pinning хэвээр
+  (гурван ISRG үндэс, зөвхөн native HTTP дуудлага). Гурван засвар: **macOS/iOS** — pin-ийн
+  татгалзал `URLError.cancelled` болж ирдэг, нэвтрэх widget түүнийг цуцлалт гэж үл тоодог байсан
+  тул хэрэглэгчид **юу ч гардаггүй** байв; `APIClient` одоо хэн ч цуцлаагүй цуцлалтыг
+  `APIError.untrustedServer` («Серверийн гэрчилгээг баталгаажуулж чадсангүй…») болгоно. **Android** —
+  OkHttp-ийн англи, гэрчилгээний гинжтэй мессежийн оронд мөн өгүүлбэр (`UntrustedServerException`,
+  `Widget_Untrusted`, mn + en). **Windows** — `RequireCertificatePinning=true` атал pin жагсаалт
+  хоосон бол чимээгүй системийн trust руу шилждэг байсан (fail open); одоо бүх дуудлагыг
+  татгалзаж логт бичнэ, pin таараагүй холболт бүр логт. [SHELL_CONTRACT §8a](../docs/SHELL_CONTRACT.md):
+  pinning юунаас хамгаалдаг/үгүй, pin амьдардаг зургаан файл, хэзээ эргүүлэх, дөрвөн алхамт дараалал,
+  яаралтай тохиолдол. Нөөц pin нэмээгүй: багц аль хэдийн гурван үндэстэй; LE-ээс гадуурх нөөц CA нь
+  эзний шийдвэр. **Хаана:** `desktop/macos/Core/Network/APIClient.swift`;
+  `mobile/android/…/net/ApiClient.kt`, `ui/EidLoginWidget.kt`, `res/values*/app_strings.xml`;
+  `desktop/windows/src/NexusDesktop.Infrastructure/DependencyInjection.cs`. **Шалгасан:** локалд юу
+  ч ажиллуулаагүй; гурвуулаа PR-ийн CI-д компайл хийгдэнэ (Swift нь `#if`-ийн гадна, Windows нь
+  Release салаа). Pin таарахгүй нөхцлийг аль ч клиент дээр бодитоор үүсгэж шалгаагүй — Debug build
+  pin шалгадаггүй. **Үлдсэн:** Windows хэрэглэгчид «сүлжээний алдаа» л харна (шалтгаан логт).

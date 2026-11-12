@@ -9,6 +9,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
+import javax.net.ssl.SSLPeerUnverifiedException
 
 /**
  * Web backend-ийн нийтийн `/api/…` route-ууд — ширээний `APIClient.swift`-ийн дүйцэл.
@@ -19,6 +20,9 @@ import java.util.concurrent.TimeUnit
 object ApiClient {
     class ApiException(message: String) : Exception(message)
 
+    /** The server's certificate was refused (`TlsPinning`): nothing was sent. */
+    class UntrustedServerException : Exception()
+
     private val json = "application/json; charset=utf-8".toMediaType()
     private val client = OkHttpClient.Builder()
         // `/api/v1/auth/eid/poll` is a long poll: the server holds the request for
@@ -27,7 +31,7 @@ object ApiClient {
         .readTimeout(90, TimeUnit.SECONDS)
         .build()
 
-    /** Opt-in SPKI pinning (`TlsPinning`) — pool-оо хуваалцсан хуулбар. */
+    /** SPKI pinning (`TlsPinning`, Release build бүрд) — pool-оо хуваалцсан хуулбар. */
     private fun clientFor(host: String): OkHttpClient =
         if (TlsPinning.enabled()) client.newBuilder().certificatePinner(TlsPinning.pinner(host)).build() else client
 
@@ -39,7 +43,15 @@ object ApiClient {
             // сонгодоггүй болсон тул илгээх нь худал баримт үлдээхтэй адил.
             .apply { if (body != null) post(body.toString().toRequestBody(json)) else get() }
             .build()
-        clientFor(request.url.host).newCall(request).execute().use { response ->
+        val answer = try {
+            clientFor(request.url.host).newCall(request).execute()
+        } catch (e: SSLPeerUnverifiedException) {
+            // OkHttp's CertificatePinner (or the host name check) refused the server.
+            // Its own message is the whole certificate chain in English — not
+            // something to show a person; the widget has a sentence for this.
+            throw UntrustedServerException()
+        }
+        answer.use { response ->
             // Нэвтрэлт амжилттай болоход энд `session_token` ирнэ — ажлын
             // мужийн цорын ганц нэвтрэлт. Дуудагч бүрт биш ЭНД байгаа нь
             // санаатай: аль route session өгөхийг клиент шийдэх ёсгүй.

@@ -139,7 +139,7 @@ $env:EIDMNG_NexusDesktop__Backend__BaseUrl = "http://localhost:3000"
 | `Backend:RequestTimeoutSeconds` | `BackendOptions` | `60` | 1–600 |
 | `Backend:LongPollTimeoutMs` | `BackendOptions` | `25000` | 1000–60000 |
 | `Backend:CertificateSpkiPins` | `SpkiPinValidator` | ISRG Root X2, X1, YE | `native-apps/shared/tls_pins.json`-тэй CI тулгана |
-| `Security:RequireCertificatePinning` | `BuildPrimaryHandler` | `true`; Development `false` | Pin байхгүй бол system trust |
+| `Security:RequireCertificatePinning` | `BuildPrimaryHandler` | `true`; Development (Debug build л) `false` | `true` атал pin жагсаалт хоосон бол бүх дуудлага татгалзагдана, логт бичигдэнэ (2026-11-12 хүртэл чимээгүй system trust руу шилждэг байв) |
 | `Security:IdleTimeoutSeconds` | `IdleLockService` | `900` | Сул зогсолтод Login руу |
 | `Localization:SupportedCultures` | `LocalizationOptions` | `appsettings.json` ба кодын анхдагч: 2 хэл (mn-MN, en-US) | `Strings/*/Resources.resw` 2 хэлтэй |
 | `Tokens:Pkcs11ModulePath` | `TokenOptions` | — | Заасан бол зөвхөн энэ DLL |
