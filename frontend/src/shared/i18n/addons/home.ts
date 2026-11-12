@@ -2,10 +2,8 @@
  * home — the person's home after sign-in (/account/dashboard, src/features/home).
  *
  * The platform's own screen, so these are core words, compiled into
- * TranslationKey like auth's. They are not in auth.ts on purpose: everything
- * there is exported to the native clients' sign-in catalogues
- * (scripts/export-native-auth-i18n.mjs), and a dashboard heading is not a
- * sign-in string.
+ * TranslationKey like auth's. They are not in auth.ts on purpose: that file is
+ * the sign-in's own words, and a dashboard heading is not a sign-in string.
  */
 export const home = {
   "home.received.title": { mn: "AI-аас ирсэн", en: "From AI" },
@@ -192,6 +190,10 @@ export const home = {
   "home.work.apps": { mn: "{n} апп", en: "{n} apps" },
   "home.work.audited": { mn: "Үйлдэл бүр Audit логт бичигдэнэ", en: "Every action goes to the audit log" },
   "home.work.waiting": { mn: "Таныг {n} зүйл хүлээж байна", en: "{n} things are waiting for you" },
+  "home.work.unkept": {
+    mn: "Яриаг хадгалж чадсангүй. Хуудсыг дахин ачаалбал энэ хэсэг харагдахгүй.",
+    en: "This conversation could not be saved. It will be gone after a reload.",
+  },
   "home.work.open": { mn: "Харах", en: "Open" },
   "home.work.ideas": { mn: "Санал болгох ажлууд", en: "Ideas" },
   "home.work.more_ideas": { mn: "Өөр санаа", en: "More ideas" },

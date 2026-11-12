@@ -71,13 +71,26 @@ function readCss(env: NodeJS.ProcessEnv): string {
   return env.BRAND_THEME_CSS ?? "";
 }
 
+/** Anything that reads as a closing style tag: in any case, with whitespace wherever a lenient reader would allow it. */
+const CLOSES_STYLE = /<\s*\/\s*style/i;
+
 /**
  * The pasted text is a stylesheet, not markup: a `</style>` inside it would
  * end the element early. It is the only sequence that can, so it is the only
- * one removed; everything else CSS can say is left to the browser.
+ * one looked for; everything else CSS can say is left to the browser.
+ *
+ * A theme that holds one is refused whole, not cleaned. Cutting the match out
+ * was a single pass, and `<</style/style>` comes out of one pass as
+ * `</style>`. A token block has no reason to hold the sequence at all, so
+ * there is nothing in such a paste worth rescuing: the deployment draws with
+ * the core's own look, and the server's log says why.
  */
 function sanitise(css: string): string {
-  return css.replace(/<\/style/gi, "").trim();
+  if (CLOSES_STYLE.test(css)) {
+    console.warn("The brand theme CSS (BRAND_THEME_CSS_FILE / BRAND_THEME_CSS) holds a closing style tag and was not applied.");
+    return "";
+  }
+  return css.trim();
 }
 
 function pick(value: string | undefined, allowed: Set<string>): string {

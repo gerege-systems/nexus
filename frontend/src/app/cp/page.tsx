@@ -41,6 +41,7 @@ import { useI18n } from "@/shared/i18n";
 import { jobDetail, jobName } from "@/features/console/cp-jobs";
 import HealthPhone from "@/features/console/phone/health-phone";
 import { usePhone } from "@/shared/hooks/use-phone";
+import { usePoll } from "@/shared/hooks/use-poll";
 
 export default function Health() {
   const { t } = useI18n();
@@ -63,12 +64,11 @@ export default function Health() {
 
   useEffect(() => {
     void load();
-    // A minute. The alerting stack is what wakes anybody up; this screen is
-    // what somebody watches while they work, and a page that re-renders every
-    // few seconds is one that cannot be read.
-    const timer = setInterval(() => void load(), 60_000);
-    return () => clearInterval(timer);
   }, [load]);
+  // A minute, and only while the tab is in front (usePoll). The alerting stack
+  // is what wakes anybody up; this screen is what somebody watches while they
+  // work, and a page that re-renders every few seconds is one that cannot be read.
+  usePoll(load, 60_000);
 
   if (failure) {
     return (

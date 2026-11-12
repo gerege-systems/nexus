@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Alert, Button, Dialog, DialogContent, DialogHeader, DialogTitle, Input } from "@gerege-systems/ui";
 
 import { api } from "@/shell/api";
@@ -44,22 +44,34 @@ export function PasswordDialog({
   const [next, setNext] = useState("");
   const [again, setAgain] = useState("");
   const [failure, setFailure] = useState("");
+  // What is wrong with one field is that field's own: the library's Input turns
+  // `error` into aria-invalid, aria-describedby and the words under the field,
+  // and the field is focused so the complaint is read where it applies. Only
+  // what the server refuses is the form's (the alert above the fields).
+  const [wrong, setWrong] = useState<{ field: string; text: string } | null>(null);
+  const inputs = useRef<Record<string, HTMLInputElement | null>>({});
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const title = hasPassword ? t("profile.password.title") : t("profile.password.set_title");
 
+  const refuse = (field: string, text: string) => {
+    setWrong({ field, text });
+    inputs.current[field]?.focus();
+  };
+
   async function submit(event: React.FormEvent) {
     event.preventDefault();
+    setFailure("");
     if (next.length < MIN_PASSWORD_LENGTH) {
-      setFailure(t("profile.password.too_short", { min: String(MIN_PASSWORD_LENGTH) }));
+      refuse("next", t("profile.password.too_short", { min: String(MIN_PASSWORD_LENGTH) }));
       return;
     }
     if (next !== again) {
-      setFailure(t("auth.message.password_mismatch"));
+      refuse("again", t("auth.message.password_mismatch"));
       return;
     }
+    setWrong(null);
     setBusy(true);
-    setFailure("");
     try {
       await api.changePassword(hasPassword ? current : "", next);
       setSaved(true);
@@ -81,6 +93,7 @@ export function PasswordDialog({
     ...(hasPassword
       ? [
           {
+            name: "current",
             label: t("profile.password.current"),
             value: current,
             set: setCurrent,
@@ -91,6 +104,7 @@ export function PasswordDialog({
         ]
       : []),
     {
+      name: "next",
       label: t("auth.field.new_password"),
       value: next,
       set: setNext,
@@ -99,6 +113,7 @@ export function PasswordDialog({
       maxLength: PASSWORD_MAX_LENGTH,
     },
     {
+      name: "again",
       label: t("auth.field.repeat_password"),
       value: again,
       set: setAgain,
@@ -143,6 +158,9 @@ export function PasswordDialog({
             {fields.map((field) => (
               <Input
                 key={field.label}
+                ref={(node) => {
+                  inputs.current[field.name] = node;
+                }}
                 type="password"
                 label={field.label}
                 required
@@ -150,7 +168,11 @@ export function PasswordDialog({
                 maxLength={field.maxLength}
                 autoComplete={field.autoComplete}
                 value={field.value}
-                onChange={(event) => field.set(event.target.value)}
+                error={wrong?.field === field.name ? wrong.text : undefined}
+                onChange={(event) => {
+                  field.set(event.target.value);
+                  setWrong(null);
+                }}
               />
             ))}
             <div className="flex justify-end gap-2">

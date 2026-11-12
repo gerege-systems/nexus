@@ -22,14 +22,11 @@ import { describeError } from "@/shared/api/error";
 import { request } from "@/shared/api/request";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
-import { asksSomething } from "@/shared/notification-asks";
+import { asksSomething, isSitePath } from "@/shared/notification-asks";
 import { useAccess } from "@/shell/access";
 import { api, type MyNotification } from "@/shell/api";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { RequestTable, appLabel, requestFilters, requestState, requestTitle, type RequestRow } from "@/shared/request-table";
-
-// A link on this site only: a notification's link is never somewhere else (nexus.Notification.Link).
-const isSitePath = (link: string) => link.startsWith("/") && !link.startsWith("//") && !link.includes("\\");
 
 export function Inbox() {
   const { t } = useI18n();

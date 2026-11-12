@@ -50,6 +50,7 @@ import { ConsoleSignIn } from "@/features/console/console-sign-in";
 import { DASHBOARD, DashboardSubItems, DashboardTabs, onDashboard } from "@/features/console/dashboard-tabs";
 import { ConsolePhone } from "@/features/console/console-phone";
 import { usePhone } from "@/shared/hooks/use-phone";
+import { usePoll } from "@/shared/hooks/use-poll";
 import { SystemStatus } from "@/shell/system-status";
 
 // Drawn once in a deployment's life, so its words and steps stay out of the
@@ -356,17 +357,18 @@ export default function Console({
   // health screen reads it, and only where that row exists (Ops installed).
   const hasAlerts =
     !apps && !session && served.some((entry) => entry.sections.some((section) => section.items.some((item) => item.href === ALERTS)));
+  const watchingAlerts = !!operator && hasAlerts;
+  const readAlerts = useCallback(() => {
+    cp.health().then(
+      (h) => setAlerting(h.alerts.filter((alert) => !alert.silenced).length),
+      () => {},
+    );
+  }, []);
   useEffect(() => {
-    if (!operator || !hasAlerts) return;
-    const read = () =>
-      cp.health().then(
-        (h) => setAlerting(h.alerts.filter((alert) => !alert.silenced).length),
-        () => {},
-      );
-    void read();
-    const timer = setInterval(read, 60_000);
-    return () => clearInterval(timer);
-  }, [operator, hasAlerts]);
+    if (watchingAlerts) readAlerts();
+  }, [watchingAlerts, readAlerts]);
+  // Not while the tab is hidden (src/shared/hooks/use-poll).
+  usePoll(readAlerts, 60_000, watchingAlerts);
   // Once, on arriving: after that the front page is the Platform tile's own
   // first screen, and an operator who picks it means it.
   const sentToStart = useRef(false);

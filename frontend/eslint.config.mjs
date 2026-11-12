@@ -9,13 +9,20 @@ export default defineConfig([
     // The existing UI predates React Compiler lint rules. Keep security and
     // correctness rules active while those broad refactors are migrated
     // incrementally instead of making lint permanently unusable.
+    //
+    // The four compiler rules below were "off", which hid them: nothing
+    // counted what was left, so nothing shrank. As warnings they are printed
+    // on every lint run (`npm run lint` ends with the total) and CI still
+    // passes. The count is a ratchet: new code adds none, a file being edited
+    // loses the ones it has, and a rule whose count reaches zero becomes
+    // "error" here — one at a time, never all four at once.
     rules: {
       "@typescript-eslint/no-unused-vars": "warn",
       "react-hooks/exhaustive-deps": "warn",
-      "react-hooks/set-state-in-effect": "off",
-      "react-hooks/immutability": "off",
-      "react-hooks/refs": "off",
-      "react-hooks/purity": "off",
+      "react-hooks/set-state-in-effect": "warn",
+      "react-hooks/immutability": "warn",
+      "react-hooks/refs": "warn",
+      "react-hooks/purity": "warn",
     },
   },
   {

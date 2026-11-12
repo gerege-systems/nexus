@@ -6,7 +6,7 @@
  * organisations. «Аюулгүй байдал» is ./me-security.
  */
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Building2, ShieldCheck } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
@@ -14,8 +14,10 @@ import { cn } from "@gerege-systems/ui";
 import { EmailRow } from "@/features/profile/email-row";
 import { PhoneRow } from "@/features/profile/phone-row";
 import type { Profile } from "@/features/profile/types";
+import { loadAdopted } from "@/shared/adopted-mark";
 import { relativeDate } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
+import { useAccess } from "@/shell/access";
 import { api } from "@/shell/api";
 import { initials } from "./frame";
 import { PanelRow } from "./report";
@@ -42,13 +44,9 @@ function Title({ children }: { children: React.ReactNode }) {
 export function BoardProfile() {
   const { t, locale } = useI18n();
   const [profile] = useProfile();
-  const [signature, setSignature] = useState("");
-  useEffect(() => {
-    // The signature the person adopted when signing (features/esign/adopt-mark: this browser's).
-    try {
-      setSignature((JSON.parse(localStorage.getItem("esign-adopted") || "{}") as { signature?: string }).signature || "");
-    } catch {}
-  }, []);
+  // The signature the person adopted when signing (features/esign/adopt-mark: this tab's session).
+  const owner = useAccess().me?.id;
+  const signature = useMemo(() => loadAdopted(owner).signature || "", [owner]);
   const eid = profile?.identities.find((i) => i.kind === "eid");
   const regNo = (eid?.claims?.reg_number as string | undefined) || "";
   const row = (label: string, value: React.ReactNode, action?: React.ReactNode) => (

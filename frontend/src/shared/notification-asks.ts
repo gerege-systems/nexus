@@ -16,3 +16,11 @@ export const asksSomething = (n: { app: string; kind: string }) =>
   n.kind === "ask" ||
   n.kind.startsWith("ask.") ||
   (!n.kind.endsWith(".decided") && /join|member|invit|request|sign|esign/i.test(`${n.app} ${n.kind}`));
+
+/**
+ * Whether a notification's link may be followed: a path on this site, never
+ * anywhere else. The server refuses anything else (nexus.Notification.Link);
+ * this is the same rule on the way out, in one place for every screen that
+ * opens one.
+ */
+export const isSitePath = (link: string) => link.startsWith("/") && !link.startsWith("//") && !link.includes("\\");

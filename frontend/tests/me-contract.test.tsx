@@ -124,7 +124,7 @@ test("a Maintenance window and the announcements are drawn above the shell, the 
     if (notice.body) {
       expect(banner?.textContent).toContain(notice.body);
     }
-    // The inverted bar is the Maintenance window's alone (PlatformNotices in src/shell/layout.tsx).
+    // The inverted bar is the Maintenance window's alone (src/shell/platform-notices.tsx).
     expect(banner?.classList.contains("bg-foreground"), `kind ${notice.kind}`).toBe(notice.kind === "maintenance");
   }
 });

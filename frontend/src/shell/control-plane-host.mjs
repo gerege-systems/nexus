@@ -57,6 +57,18 @@ function ownsControlPlanePath(pathname) {
   return isConsolePage(pathname) || pathname === "/api/platform/v1" || pathname.startsWith("/api/platform/v1/");
 }
 
+/**
+ * A host without its port ("nexus.localhost:3000" → "nexus.localhost"); the
+ * colons inside an IPv6 literal are not a port.
+ *
+ * @param {string} host
+ * @returns {string}
+ */
+export function stripPort(host) {
+  const colon = host.lastIndexOf(":");
+  return colon > -1 && !host.slice(colon).includes("]") ? host.slice(0, colon) : host;
+}
+
 /** @param {string | null | undefined} raw */
 function normaliseHost(raw) {
   let host = String(raw || "")

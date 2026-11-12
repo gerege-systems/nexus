@@ -29,12 +29,9 @@
 
 import type * as Sentry from "@sentry/nextjs";
 
-const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
+import { bareUrl } from "@/shared/bare-url";
 
-function stripQuery(url: string): string {
-  const cut = url.indexOf("?");
-  return cut === -1 ? url : url.slice(0, cut);
-}
+const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
 
 // Filled in when the SDK lands; until then, and forever in a build with no DSN,
 // the router hook below is a no-op.
@@ -68,14 +65,18 @@ if (dsn) {
         if (event.request) {
           // The query string is where single-use references live — the setup
           // token, an impersonation handover, an e-ID session id. `url` is the
-          // whole address and carries the same query, so it is cut too.
+          // whole address and carries the same query, so it is cut too — and
+          // the fragment with it, where an embedded launch keeps its token
+          // until the page has read it (src/shared/miniapp-guest.ts).
           delete event.request.query_string;
-          if (event.request.url) event.request.url = stripQuery(event.request.url);
+          if (event.request.url) event.request.url = bareUrl(event.request.url);
           delete event.request.cookies;
           delete event.request.data;
           if (event.request.headers) {
             delete event.request.headers.Authorization;
             delete event.request.headers.Cookie;
+            // The address the person came from is an address like any other.
+            if (event.request.headers.Referer) event.request.headers.Referer = bareUrl(event.request.headers.Referer);
           }
         }
         // Never a person. The tenant is enough to answer "how many
@@ -93,7 +94,7 @@ if (dsn) {
         const data = crumb.data as Record<string, unknown> | undefined;
         if (data) {
           for (const key of ["url", "from", "to"]) {
-            if (typeof data[key] === "string") data[key] = stripQuery(data[key] as string);
+            if (typeof data[key] === "string") data[key] = bareUrl(data[key] as string);
           }
         }
         return crumb;

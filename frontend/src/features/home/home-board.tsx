@@ -6,23 +6,10 @@
  * All rights reserved.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  ArrowDownLeft,
-  ArrowRight,
-  ArrowUpRight,
-  Building2,
-  CircleCheck,
-  FileText,
-  IdCard,
-  KeyRound,
-  PenLine,
-  ShieldCheck,
-  Sparkles,
-  Wallet,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, Building2, CircleCheck, FileText, IdCard, KeyRound, PenLine, ShieldCheck } from "lucide-react";
 import { Card, Tabs, TabsContent, TabsList, TabsTrigger, cn } from "@gerege-systems/ui";
 import { api } from "@/shell/api";
 import { useSay } from "@/shared/landing-kit";
@@ -57,7 +44,7 @@ const pill =
 /**
  * The home's «Нүүр»: what is waiting, what to do next, what is new, their
  * organisations and how safe the account is — the 2026-10 concept, drawn in the platform's own cards.
- * The wallet has no data on the platform yet: its card is an example, and says so.
+ * The platform holds no wallet figures, so the home shows none: a wallet app brings its own card.
  */
 export function HomeBoard({ home }: { home: PersonHomeData }) {
   const say = useSay();
@@ -222,8 +209,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
             })}
           </div>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <WalletCard />
+          <div className="grid grid-cols-1 gap-4">
             <Card asChild padding="none" className={card}>
               <section>
                 <HomeCardHead
@@ -318,90 +304,5 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
         </TabsContent>
       </Tabs>
     </div>
-  );
-}
-
-/** The wallet, as an example until a wallet app gives the platform its figures. */
-function WalletCard() {
-  const say = useSay();
-  const bars = [3, 5, 2, 4, 6, 3, 2, 4, 9, 4, 3, 2, 5, 3];
-  const money = (n: number) => `${n < 0 ? "-" : n > 0 ? "+" : ""}₮${Math.abs(n).toLocaleString("en-US")}`;
-  const moves = useMemo(
-    () => [
-      { title: say("Цалин", "Salary"), sub: "Гэрэгэ Системс · 10.25", amount: 1_200_000 },
-      { title: say("Болдод илгээсэн", "Sent to Bold"), sub: say("Шилжүүлэг · 10.24", "Transfer · 10.24"), amount: -80_000 },
-      { title: "Номин супермаркет", sub: say("Худалдан авалт · 10.23", "Purchase · 10.23"), amount: -54_300 },
-    ],
-    [say],
-  );
-  return (
-    <Card asChild padding="none" className={card}>
-      <section className="grid grid-cols-1 md:grid-cols-[1fr_1fr]">
-        <div className="flex flex-col gap-4 bg-accent p-5 text-on-accent">
-          <div className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-2 text-sm font-semibold opacity-90">
-              <Wallet className="size-4" aria-hidden /> {say("Нийт үлдэгдэл", "Total balance")}
-            </span>
-            <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-bold">{say("Жишээ", "Example")}</span>
-          </div>
-          <b className="font-mono text-[34px] leading-none tracking-tight">₮2,450,000</b>
-          <span className="flex h-12 items-end gap-1" aria-hidden>
-            {bars.map((h, i) => (
-              <i key={i} className="flex-1 rounded-sm bg-white/30" style={{ height: `${h * 10}%` }} />
-            ))}
-          </span>
-          <div className="grid grid-cols-3 gap-2">
-            {[
-              [<ArrowUpRight key="s" />, say("Илгээх", "Send")],
-              [<ArrowDownLeft key="r" />, say("Хүлээн авах", "Receive")],
-              [<FileText key="q" />, say("Нэхэх", "Request")],
-            ].map(([icon, label]) => (
-              <button
-                key={String(label)}
-                type="button"
-                disabled
-                className="flex cursor-not-allowed flex-col items-center gap-1 rounded-xl bg-white/15 py-2 text-xs font-semibold [&>svg]:size-4"
-              >
-                {icon}
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="flex flex-col">
-          <div className="grid grid-cols-3 divide-x divide-line border-b border-line text-xs">
-            {[
-              [say("Орлого", "Income"), 1_200_000],
-              [say("Зарлага", "Spent"), -640_000],
-              [say("Цэвэр", "Net"), 560_000],
-            ].map(([label, n]) => (
-              <span key={String(label)} className="flex min-w-0 flex-col gap-0.5 px-3 py-3">
-                <span className="text-subtle">{label}</span>
-                <b className={cn("truncate font-mono", Number(n) < 0 ? "text-foreground" : "text-success-text")}>{money(Number(n))}</b>
-              </span>
-            ))}
-          </div>
-          <p className="flex items-center gap-2 px-4 pt-3 pb-1 text-sm font-bold text-foreground">
-            <Sparkles className="size-3.5 text-subtle" aria-hidden /> {say("Сүүлийн гүйлгээ", "Recent")}
-          </p>
-          <ul className="divide-y divide-line">
-            {moves.map((move) => (
-              <li key={move.title} className="flex items-center gap-3 px-4 py-2.5">
-                <Mark tone={move.amount > 0 ? "teal" : "blue"} size="size-8">
-                  {move.amount > 0 ? <ArrowDownLeft /> : <ArrowUpRight />}
-                </Mark>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <b className="truncate text-sm text-foreground">{move.title}</b>
-                  <span className="truncate text-xs text-subtle">{move.sub}</span>
-                </span>
-                <b className={cn("shrink-0 font-mono text-xs", move.amount > 0 ? "text-success-text" : "text-foreground")}>
-                  {money(move.amount)}
-                </b>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    </Card>
   );
 }

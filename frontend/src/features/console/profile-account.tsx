@@ -234,16 +234,20 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
   const [next, setNext] = useState("");
   const [again, setAgain] = useState("");
   const [failure, setFailure] = useState("");
+  // A repeat that differs is the repeat field's own error (Input's `error`:
+  // aria-invalid, aria-describedby and the words under it), not the form's.
+  const [differs, setDiffers] = useState(false);
+  const differ = differs ? t("cp.message.passwords_differ") : undefined;
   const [busy, setBusy] = useState(false);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
+    setFailure("");
     if (next !== again) {
-      setFailure(t("cp.message.passwords_differ"));
+      setDiffers(true);
       return;
     }
     setBusy(true);
-    setFailure("");
     try {
       await cp.changePassword(current, next);
       onClose();
@@ -274,7 +278,7 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
           {[
             { label: t("cp.field.current_password"), value: current, set: setCurrent, autoComplete: "current-password" },
             { label: t("cp.field.new_password"), value: next, set: setNext, autoComplete: "new-password" },
-            { label: t("cp.field.repeat_password"), value: again, set: setAgain, autoComplete: "new-password" },
+            { label: t("cp.field.repeat_password"), value: again, set: setAgain, autoComplete: "new-password", error: differ },
           ].map((field) => (
             <Input
               key={field.label}
@@ -283,7 +287,11 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
               required
               autoComplete={field.autoComplete}
               value={field.value}
-              onChange={(event) => field.set(event.target.value)}
+              error={field.error}
+              onChange={(event) => {
+                field.set(event.target.value);
+                setDiffers(false);
+              }}
             />
           ))}
           <div className="flex justify-end gap-2">

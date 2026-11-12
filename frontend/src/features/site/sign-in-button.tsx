@@ -21,7 +21,7 @@ export default function SignInButton() {
     api
       .ssoConfig()
       .then(
-        // The home page's rule (src/features/auth/sign-in.ts); an unreadable config counts as local.
+        // Local unless this deployment signs people in somewhere else (an SSO client); an unreadable config counts as local.
         (sso) => !(sso.enabled && sso.local_login === false),
         () => true,
       )
