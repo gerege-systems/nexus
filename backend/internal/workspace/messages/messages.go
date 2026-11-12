@@ -80,6 +80,12 @@ type Conversation struct {
 	Unread        int      `json:"unread"`
 	Blocked       bool     `json:"blocked"`
 	LastMessageAt string   `json:"last_message_at"`
+	// PartyName and PartyKind are a partner conversation's other side, as this
+	// workspace sees it ("organisation" or "personal"); Closed is set once the
+	// partnership has ended, when it is read but not written.
+	PartyName string `json:"party_name,omitempty"`
+	PartyKind string `json:"party_kind,omitempty"`
+	Closed    bool   `json:"closed,omitempty"`
 }
 
 // listLimit bounds the list and the unread count alike.
@@ -90,7 +96,20 @@ const listLimit = 200
 // and its sender_id is blank (staff_name says who typed it). The citizen's own
 // name comes from conversation_citizen_name, because staff share no membership
 // with them and person_isolation hides them in registry.users.
-func present(m *Message, userName, me, citizenID, citizenName, tenantName string) {
+//
+// With a partner conversation's sides (partyName set): a message written
+// for the other side is that side's (its name, the typist as staff_name when
+// it is an organisation, no account id); one written for this workspace is
+// the colleague's or mine, by name.
+func present(m *Message, userName, me, citizenID, citizenName, tenantName, senderTenant, myTenant, partyName string) {
+	if partyName != "" {
+		if senderTenant != "" && senderTenant != myTenant {
+			m.SenderName, m.SenderID = partyName, ""
+			return
+		}
+		m.SenderName, m.StaffName = userName, ""
+		return
+	}
 	switch {
 	case m.AsTenant && me == citizenID:
 		m.SenderName, m.SenderID = tenantName, ""
@@ -102,6 +121,14 @@ func present(m *Message, userName, me, citizenID, citizenName, tenantName string
 }
 
 func stamp(t time.Time) string { return t.UTC().Format(time.RFC3339Nano) }
+
+// nullable is a uuid argument that may be absent.
+func nullable(id string) any {
+	if id == "" {
+		return nil
+	}
+	return id
+}
 
 // home reports whether the workspace is a citizen's own (or none): there the
 // list is the citizen's threads with organisations, not a tenant's.
@@ -131,9 +158,11 @@ func (s *Store) scope(ctx context.Context, claims auth.UserClaims) (string, []an
 	}
 	// Both forms name $1 and $2, so the argument list is the same either way.
 	if home {
-		return `c.kind = 'org' AND c.citizen_id = $1::uuid AND $2::uuid IS NULL`, []any{claims.UserID, nil}, nil
+		return `((c.kind = 'org' AND c.citizen_id = $1::uuid)
+		         OR (c.kind = 'partner' AND NULLIF(current_setting('app.current_tenant', true), '')::uuid IN (c.tenant_id, c.peer_tenant_id)))
+		        AND $2::uuid IS NULL`, []any{claims.UserID, nil}, nil
 	}
-	where := `c.tenant_id = $2::uuid AND c.citizen_id IS DISTINCT FROM $1::uuid`
+	where := `(c.tenant_id = $2::uuid OR c.peer_tenant_id = $2::uuid) AND c.citizen_id IS DISTINCT FROM $1::uuid`
 	replies := claims.IsAdmin
 	if !replies {
 		granted, err := s.authn.Permissions().GetUserPermissions(ctx, claims.WorkspaceID, claims.UserID)
@@ -169,9 +198,12 @@ func (s *Store) Conversations(ctx context.Context, claims auth.UserClaims, only 
 		                               WHERE m.conversation_id = c.id AND m.created_at > coalesce(p.last_read_at, 'epoch')
 		                                 AND m.sender_id IS DISTINCT FROM $1::uuid LIMIT 100) n),
 		       lm.id::text, coalesce(lm.sender_id::text, ''), coalesce(u.name, ''), lm.as_tenant, lm.body, lm.created_at,
-		       CASE WHEN lm.as_tenant THEN coalesce(registry.message_staff_name(lm.id), '') ELSE '' END
+		       CASE WHEN lm.as_tenant THEN coalesce(registry.message_staff_name(lm.id), '') ELSE '' END,
+		       coalesce(lm.sender_tenant_id::text, ''), coalesce(pp.party_name, ''), coalesce(pp.party_kind, ''),
+		       c.kind = 'partner' AND NOT coalesce(pp.open, false)
 		  FROM registry.conversations c
 		  JOIN registry.tenants t ON t.id = c.tenant_id
+		  LEFT JOIN LATERAL registry.conversation_party(c.id) pp ON c.kind = 'partner'
 		  LEFT JOIN registry.conversation_participants p ON p.conversation_id = c.id AND p.user_id = $1::uuid
 		  LEFT JOIN LATERAL (SELECT * FROM registry.messages m WHERE m.conversation_id = c.id
 		                      ORDER BY m.created_at DESC, m.id DESC LIMIT 1) lm ON true
@@ -191,15 +223,16 @@ func (s *Store) Conversations(ctx context.Context, claims auth.UserClaims, only 
 		var msgID, body *string
 		var asTenant *bool
 		var created *time.Time
-		var senderID, userName, staff string
+		var senderID, userName, staff, senderTenant string
 		if err := rows.Scan(&c.ID, &c.Kind, &c.Title, &c.TenantID, &c.TenantName, &c.CitizenID, &c.CitizenName,
-			&c.Blocked, &last, &c.Unread, &msgID, &senderID, &userName, &asTenant, &body, &created, &staff); err != nil {
+			&c.Blocked, &last, &c.Unread, &msgID, &senderID, &userName, &asTenant, &body, &created, &staff,
+			&senderTenant, &c.PartyName, &c.PartyKind, &c.Closed); err != nil {
 			return nil, fmt.Errorf("read a conversation: %w", err)
 		}
 		c.LastMessageAt = stamp(last)
 		if msgID != nil {
 			m := &Message{ID: *msgID, SenderID: senderID, AsTenant: *asTenant, Body: *body, CreatedAt: stamp(*created), StaffName: staff}
-			present(m, userName, claims.UserID, c.CitizenID, c.CitizenName, c.TenantName)
+			present(m, userName, claims.UserID, c.CitizenID, c.CitizenName, c.TenantName, senderTenant, claims.WorkspaceID, c.PartyName)
 			c.LastMessage = m
 		}
 		if c.Kind == "staff" {
@@ -245,7 +278,7 @@ func (s *Store) Conversations(ctx context.Context, claims auth.UserClaims, only 
 }
 
 // Open opens (or finds) a conversation and reports whether it is new.
-func (s *Store) Open(ctx context.Context, kind, slug string, memberIDs []string, title string) (string, bool, error) {
+func (s *Store) Open(ctx context.Context, kind, slug string, memberIDs []string, title, partnership string) (string, bool, error) {
 	var id string
 	var created bool
 	var err error
@@ -255,6 +288,10 @@ func (s *Store) Open(ctx context.Context, kind, slug string, memberIDs []string,
 	case "staff":
 		err = s.db.QueryRow(ctx, `SELECT conversation_id::text, created FROM registry.open_staff_conversation($1::uuid[], $2)`,
 			memberIDs, title).Scan(&id, &created)
+	case "partner":
+		// A partner organisation and person share their citizen thread; two organisations or two people a partner one.
+		err = s.db.QueryRow(ctx, `SELECT conversation_id::text, created FROM registry.open_partner_conversation($1::uuid)`,
+			partnership).Scan(&id, &created)
 	default:
 		return "", false, errBadRequest
 	}
@@ -314,11 +351,12 @@ func (s *Store) Messages(ctx context.Context, claims auth.UserClaims, conversati
 		limit = 50
 	}
 
-	var citizenID, citizenName, tenantName string
+	var citizenID, citizenName, tenantName, partyName string
 	err = s.db.QueryRow(ctx, `
-		SELECT coalesce(c.citizen_id::text, ''), coalesce(registry.conversation_citizen_name(c.id), ''), t.name
+		SELECT coalesce(c.citizen_id::text, ''), coalesce(registry.conversation_citizen_name(c.id), ''), t.name,
+		       coalesce((SELECT party_name FROM registry.conversation_party(c.id)), '')
 		  FROM registry.conversations c JOIN registry.tenants t ON t.id = c.tenant_id
-		 WHERE c.id = $1::uuid`, conversation).Scan(&citizenID, &citizenName, &tenantName)
+		 WHERE c.id = $1::uuid`, conversation).Scan(&citizenID, &citizenName, &tenantName, &partyName)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, "", errNotFound
 	}
@@ -327,7 +365,8 @@ func (s *Store) Messages(ctx context.Context, claims auth.UserClaims, conversati
 	}
 
 	const cols = `SELECT m.id::text, coalesce(m.sender_id::text, ''), coalesce(u.name, ''), m.as_tenant, m.body, m.created_at,
-		       CASE WHEN m.as_tenant THEN coalesce(registry.message_staff_name(m.id), '') ELSE '' END
+		       CASE WHEN m.as_tenant THEN coalesce(registry.message_staff_name(m.id), '') ELSE '' END,
+		       coalesce(m.sender_tenant_id::text, '')
 		  FROM registry.messages m LEFT JOIN registry.users u ON u.id = m.sender_id
 		 WHERE m.conversation_id = $1::uuid `
 	var rows pgx.Rows
@@ -349,13 +388,13 @@ func (s *Store) Messages(ctx context.Context, claims auth.UserClaims, conversati
 	var times []time.Time
 	for rows.Next() {
 		var m Message
-		var userName string
+		var userName, senderTenant string
 		var at time.Time
-		if err := rows.Scan(&m.ID, &m.SenderID, &userName, &m.AsTenant, &m.Body, &at, &m.StaffName); err != nil {
+		if err := rows.Scan(&m.ID, &m.SenderID, &userName, &m.AsTenant, &m.Body, &at, &m.StaffName, &senderTenant); err != nil {
 			return nil, "", fmt.Errorf("read a message: %w", err)
 		}
 		m.CreatedAt = stamp(at)
-		present(&m, userName, claims.UserID, citizenID, citizenName, tenantName)
+		present(&m, userName, claims.UserID, citizenID, citizenName, tenantName, senderTenant, claims.WorkspaceID, partyName)
 		out = append(out, m)
 		times = append(times, at)
 	}
@@ -391,21 +430,29 @@ func (s *Store) Post(ctx context.Context, claims auth.UserClaims, conversation, 
 	}
 	m.CreatedAt = stamp(at)
 
-	var kind, citizenID, tenantName, myName string
+	var kind, citizenID, tenantName, myName, mySide string
 	var where workspaces
 	if err := s.db.QueryRow(ctx, `
 		SELECT c.kind, coalesce(c.citizen_id::text, ''), t.name, coalesce((SELECT name FROM registry.users WHERE id = $2::uuid), ''),
 		       c.tenant_id::text,
-		       coalesce((SELECT h.id::text FROM registry.tenants h WHERE h.owner_user_id = c.citizen_id AND h.kind = 'personal'), '')
+		       coalesce((SELECT h.id::text FROM registry.tenants h WHERE h.owner_user_id = c.citizen_id AND h.kind = 'personal'), ''),
+		       coalesce(CASE WHEN c.tenant_id = $3::uuid THEN c.peer_tenant_id ELSE c.tenant_id END::text, ''),
+		       coalesce((SELECT w.name FROM registry.tenants w WHERE w.id = $3::uuid AND w.kind = 'organisation'), '')
 		  FROM registry.conversations c JOIN registry.tenants t ON t.id = c.tenant_id
-		 WHERE c.id = $1::uuid`, conversation, claims.UserID).Scan(&kind, &citizenID, &tenantName, &myName,
-		&where.org, &where.home); err != nil {
+		 WHERE c.id = $1::uuid`, conversation, claims.UserID, nullable(claims.WorkspaceID)).Scan(&kind, &citizenID, &tenantName, &myName,
+		&where.org, &where.home, &where.other, &mySide); err != nil {
 		slog.WarnContext(ctx, "messages: could not read the conversation to ring", "conversation", conversation, "error", err)
 		return m, nil
 	}
 	m.SenderName = myName
-	if m.AsTenant {
+	if m.AsTenant && kind != "partner" {
 		m.StaffName = myName
+	}
+	if kind == "partner" {
+		// Rung as the side written for: an organisation by its name, a person by theirs.
+		// tenantName is c.tenant_id's, which may be the other side: a person is rung by their own name.
+		where.partner = true
+		tenantName = mySide
 	}
 	s.ring(ctx, conversation, m, kind, citizenID, tenantName, myName, claims.UserID, where)
 	return m, nil
@@ -413,13 +460,20 @@ func (s *Store) Post(ctx context.Context, claims auth.UserClaims, conversation, 
 
 // workspaces are where a conversation is read: the organisation by its staff,
 // the citizen's home by the citizen.
-type workspaces struct{ org, home string }
+type workspaces struct {
+	org, home string
+	// other is a partner conversation's side the recipients read it from.
+	other   string
+	partner bool
+}
 
 // link opens the conversation in the workspace the recipient reads it from,
 // so a notification followed from elsewhere can offer to switch there.
 func (w workspaces) link(conversation, recipient, citizenID string) string {
 	ws := w.org
-	if recipient == citizenID {
+	if w.partner {
+		ws = w.other
+	} else if recipient == citizenID {
 		ws = w.home
 	}
 	if ws == "" {
@@ -455,7 +509,7 @@ func (s *Store) ring(ctx context.Context, conversation string, m Message, kind, 
 	rows.Close()
 
 	name := myName
-	if kind == "org" && me != citizenID {
+	if (kind == "org" && me != citizenID) || (kind == "partner" && tenantName != "") {
 		name = tenantName
 	}
 	title := map[string]string{"mn": name, "en": name}

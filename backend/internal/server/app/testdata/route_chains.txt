@@ -70,6 +70,7 @@ GET /api/v1/oauth2/consent | internal/workspace/auth.(*Handlers).Middleware-fm |
 GET /api/v1/organisation/admins/ | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/access.(*Handlers).requireRoot-fm | internal/workspace/access.(*Handlers).HandleListAdmins-fm
 GET /api/v1/organisation/admins/invitations/{session} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/access.(*Handlers).requireRoot-fm | internal/workspace/access.(*Handlers).HandleAdminInvitation-fm
 GET /api/v1/partners/ | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleList-fm
+GET /api/v1/partners/developer | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleDeveloper-fm
 GET /api/v1/partners/directory | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleDirectory-fm
 GET /api/v1/partners/{id}/contact | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleContact-fm
 GET /api/v1/person/apps | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleListPersonApps-fm

@@ -173,6 +173,7 @@ GET /api/v1/organisation/admins/
 GET /api/v1/organisation/admins/invitations/{session}
 GET /api/v1/pages/{token}
 GET /api/v1/partners/
+GET /api/v1/partners/developer
 GET /api/v1/partners/directory
 GET /api/v1/partners/{id}/contact
 GET /api/v1/person/apps

@@ -12,8 +12,8 @@
 // organisation's partner. A notification names its workspace with ?w=.
 
 import { useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { Handshake, Plus } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Handshake, MessageCircle, Plus } from "lucide-react";
 
 import { Alert, Badge, Button, EmptyState, Skeleton, Tabs, TabsList, TabsTrigger } from "@gerege-systems/ui";
 import { useResource } from "@/shared/hooks/use-resource";
@@ -38,6 +38,9 @@ export function Partners() {
   const home = isHome({ kind: me?.workspace_kind });
   // At home the person decides for themselves; in an organisation, whoever holds partners.manage.
   const manage = home || can("partners.manage");
+  // Writing to a partner is answering for the workspace, as «Харилцаа» has it (messages.reply).
+  const write = home || can("messages.reply");
+  const router = useRouter();
   const wanted = useSearchParams().get("w") ?? "";
   const { switchTo, switching } = useTenants(false);
   const [failure, setFailure] = useState("");
@@ -50,6 +53,10 @@ export function Partners() {
     onError: (error) => setFailure(partnerError(error, t)),
   });
   const list = partners.data;
+  const developer = useResource(() => partnersApi.developer(), { initial: null as { id: string; slug: string; name: string } | null });
+  const dev = developer.data;
+  // Offered until there is a request either way or a partnership with it.
+  const offerDeveloper = manage && !!dev && !!list && !list.some((p) => p.party_id === dev.id);
   const [tab, setTab] = useState<Tab>("active");
   const count = (which: Tab) => list?.filter((p) => inTab(p, which)).length ?? 0;
 
@@ -97,6 +104,31 @@ export function Partners() {
       ) : null}
       {failure ? <Alert variant="danger">{failure}</Alert> : null}
       {notice ? <Alert variant="success">{notice}</Alert> : null}
+
+      {offerDeveloper && dev ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-accent-soft p-4">
+          <Initials name={dev.name} square />
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="text-xs font-semibold text-accent-subtle-foreground">{t("partners.developer.title")}</span>
+            <b className="truncate text-sm text-foreground">{dev.name}</b>
+            <span className="text-xs text-subtle">{t("partners.developer.text")}</span>
+          </div>
+          <Button
+            size="sm"
+            loading={busy === "developer"}
+            onClick={() =>
+              void act("developer", async () => {
+                const r = await partnersApi.request({ slug: dev.slug, note: "" });
+                setNotice(t(r.status === "active" ? "partners.message.now_partners" : "partners.message.sent"));
+                setTab(r.status === "active" ? "active" : "outgoing");
+              })
+            }
+          >
+            <Handshake aria-hidden className="size-4" />
+            {t("partners.developer.ask")}
+          </Button>
+        </div>
+      ) : null}
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
         <TabsList variant="pills" aria-label={t("partners.view.title")}>
@@ -167,6 +199,25 @@ export function Partners() {
                     </>
                   ) : (
                     <>
+                      {tab === "active" && write ? (
+                        <Button
+                          size="sm"
+                          loading={busy === `m:${p.id}`}
+                          onClick={async () => {
+                            setBusy(`m:${p.id}`);
+                            try {
+                              const c = await partnersApi.message(p.id);
+                              router.push(`/account/messages?c=${encodeURIComponent(c.id)}`);
+                            } catch (error) {
+                              setFailure(partnerError(error, t));
+                              setBusy("");
+                            }
+                          }}
+                        >
+                          <MessageCircle aria-hidden className="size-4" />
+                          {t("partners.action.message")}
+                        </Button>
+                      ) : null}
                       {tab === "active" ? (
                         <Button size="sm" variant="secondary" onClick={() => setLabelling(p)}>
                           {t("partners.field.label")}

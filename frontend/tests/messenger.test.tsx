@@ -216,3 +216,29 @@ test("the list is asked again every 30 seconds", async () => {
   await act(() => vi.advanceTimersByTimeAsync(30_000));
   expect(messagesApi.conversations).toHaveBeenCalledTimes(2);
 });
+
+const partner: Conversation = {
+  ...org,
+  id: "c9",
+  kind: "partner",
+  citizen_id: undefined,
+  citizen_name: undefined,
+  party_name: "Demo Trade LLC",
+  party_kind: "organisation",
+};
+
+test("a partner conversation is named for the other side, its typist small, from an organisation too", async () => {
+  identity.kind = "organisation";
+  openThread(partner, [
+    msg({ id: "m3", sender_id: "", sender_name: "Demo Trade LLC", staff_name: "Болд", as_tenant: true, body: "Уулзъя" }),
+  ]);
+  expect(await screen.findByText("Уулзъя")).toBeTruthy();
+  expect(screen.getByText("Болд")).toBeTruthy();
+  expect(screen.getByText("messages.view.partner · partners.kind.organisation")).toBeTruthy();
+});
+
+test("an ended partnership's conversation is read, not written", async () => {
+  openThread({ ...partner, closed: true });
+  expect(await screen.findByText("messages.message.partner_ended")).toBeTruthy();
+  expect(screen.queryByLabelText("messages.field.compose")).toBeNull();
+});
