@@ -335,18 +335,26 @@ export default function UserMenu({
               <span aria-hidden className="absolute right-1 bottom-1 size-[9px] rounded-full border-2 border-surface bg-[#0f9e8a]" />
             </button>
           ) : (
-            // The account as a tile beside the bell, the bell's height and square corners (as the phone's
-            // bar): a round face, then the whole name — "Цэнддорж Эрдэнэбат" is one name in two parts.
             <button
               type="button"
               className={cn(
-                "flex h-[42px] max-w-72 items-center gap-2 rounded-[12px]! border border-line bg-surface ps-1 pe-3 text-sm font-bold text-foreground outline-none",
+                // A faint blue outline, so the account reads as one control.
+                "group flex items-center gap-2.5 rounded-[14px] border border-[#dce5ff] py-1 ps-1 pe-2.5 outline-none dark:border-accent/40",
                 "transition-colors duration-[var(--duration-fast)] hover:bg-background-muted data-[state=open]:bg-background-muted",
                 "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
               )}
             >
-              {avatar("size-8 rounded-full! text-[11px]", "-right-0.5 -bottom-0.5 size-[10px] border-2 border-surface")}
-              <span className="truncate">{user?.name || user?.email}</span>
+              {avatar("size-9 text-xs", "-right-0.5 -bottom-0.5 size-[11px] border-2 border-surface")}
+              {/* The whole name, not the first word of it: "Цэнддорж Эрдэнэбат" is
+                one name in two parts and cutting it at 9rem said the wrong one. */}
+              <span className="hidden min-w-0 flex-col text-start leading-[1.2] md:flex">
+                <b className="max-w-60 truncate text-sm text-foreground">{user?.name}</b>
+                {role ? <span className="truncate text-xs text-subtle">{role}</span> : null}
+              </span>
+              <ChevronDown
+                className="size-3.5 text-foreground-subtle transition-transform group-data-[state=open]:rotate-180"
+                aria-hidden
+              />
             </button>
           )}
         </DropdownMenuTrigger>
