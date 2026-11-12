@@ -34,6 +34,8 @@ import (
 	"time"
 
 	"github.com/Masterminds/semver/v3"
+
+	"github.com/gerege-systems/nexus/backend/internal/platform/async"
 )
 
 // Release is one core version as the registry lists it.
@@ -88,7 +90,7 @@ func (w *Watcher) Start(ctx context.Context) {
 	if !w.Configured() {
 		return
 	}
-	go func() {
+	async.Go("core-release-watch", func() {
 		for {
 			if err := w.Refresh(ctx); err != nil && !errors.Is(err, context.Canceled) {
 				slog.Warn("core releases: could not refresh from the registry; keeping the last list", "error", err)
@@ -99,7 +101,7 @@ func (w *Watcher) Start(ctx context.Context) {
 			case <-time.After(w.interval):
 			}
 		}
-	}()
+	})
 }
 
 // Refresh asks the registry once. A 304 or a failure keeps what is held.

@@ -21,6 +21,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"github.com/gerege-systems/nexus/backend/internal/platform/async"
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
@@ -248,7 +249,7 @@ func (s *Store) runSchedule(ctx context.Context, userID string, k Schedule, due 
 // API processes may run it: a due row is taken with SKIP LOCKED, so each is
 // started once.
 func (s *Store) StartSchedules(ctx context.Context) {
-	go func() {
+	async.Go("work-schedules", func() {
 		ticker := time.NewTicker(time.Minute)
 		defer ticker.Stop()
 		for {
@@ -259,7 +260,7 @@ func (s *Store) StartSchedules(ctx context.Context) {
 				s.runDueSchedules(ctx)
 			}
 		}
-	}()
+	})
 }
 
 func (s *Store) runDueSchedules(ctx context.Context) {

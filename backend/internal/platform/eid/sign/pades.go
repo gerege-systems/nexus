@@ -350,7 +350,17 @@ func (u *usecase) Stamp(ctx context.Context, ownerRegNo, sessionID string) (Down
 	return DownloadResult{PDF: signed, Filename: signedName(st.Filename), VerifyURL: st.VerifyURL}, nil
 }
 
+// completeWorkTimeout is the backstop for one pades.Complete. Unlike Prepare it
+// waits on the timestamp and revocation services, and its callers bring the
+// deadline that matters (the signing stamp's 25 s); this only ends an attempt
+// whose caller brought none.
+const completeWorkTimeout = time.Minute
+
 // complete builds the PAdES-BASELINE-LT document and keeps it in st.
+//
+// A panic in the PDF library comes back as an ordinary error — not
+// ErrStampUnavailable, so a caller that retries closes the ceremony rather than
+// running the same state into the same panic until StampWindow ends.
 func (u *usecase) complete(ctx context.Context, sessionID string, st *signState) error {
 	var sig struct {
 		Value string `json:"value"`
@@ -363,10 +373,22 @@ func (u *usecase) complete(ctx context.Context, sessionID string, st *signState)
 		return fmt.Errorf("eidsign: the stored signature is not base64: %w", err)
 	}
 	started := time.Now()
-	done, err := u.completePAdES(ctx, st.Prepared, raw, pades.CompleteOptions{HTTPClient: timedClient})
+	// Bounded like Prepare, and for the recover above all: the first stamp
+	// attempt and the retry sweep run outside any HTTP recoverer, where a panic
+	// in the PDF library would take the process down. Only the library call is
+	// inside, so an attempt that is given up on never writes st.
+	done, err := boundedPDFWork(ctx, completeWorkTimeout, func() (*pades.Completed, error) {
+		return u.completePAdES(ctx, st.Prepared, raw, pades.CompleteOptions{HTTPClient: timedClient})
+	})
 	slog.InfoContext(ctx, "eidsign: completed the signed document", "session_id", sessionID,
 		"took_ms", time.Since(started).Milliseconds(), "ok", err == nil)
 	if err != nil {
+		if errors.Is(err, ErrPDFTooSlow) {
+			// Out of time is what a slow timestamp or revocation service looks
+			// like from here (Complete itself reports it as one of the two
+			// codes below). The prepared state is kept; asking again completes.
+			return fmt.Errorf("%w: %w", ErrStampUnavailable, err)
+		}
 		switch pades.ErrorCode(err) {
 		case pades.CodeTSAUnavailable, pades.CodeLTVUnavailable:
 			return fmt.Errorf("%w: %w", ErrStampUnavailable, err)
