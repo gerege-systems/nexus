@@ -69,6 +69,34 @@ Release хийх, deploy-ийн хугацаа, унавал юу хийх дү�
 бүр өөрийн хувилбарыг мэдэхгүй болно — каталог `"platform": ">=1.1.0"`
 шаардахад хариулах зүйлгүй.
 
+### Deploy-ийн runner-ийг хэн ашиглаж болох
+
+Deploy-ийн self-hosted runner app host руу өөрийн түлхүүрээр нэвтэрдэг: түлхүүр нь GitHub-ийн secret
+биш, runner дээр байдаг. Тиймээс хамгаалах зүйл нь «тэр runner дээр хэний job буух вэ». Дүрэм:
+**зөвхөн `deploy-dev.yml`-ийн rollout job, зөвхөн `main`-аас.**
+
+Репо дотор (файлаар илэрхийлж болох хэсэг):
+
+- Runner-ийн шошгыг ганц [`deploy-dev.yml`](../.github/workflows/deploy-dev.yml) нэрлэнэ. Өөр workflow
+  нэрлэвэл `ci.yml`-ийн Lint job PR-ийг унагана («Only the rollout asks for the app host's runner»).
+- Rollout job `pull_request` / `pull_request_target`-ээр эхэлдэггүй; зөвхөн `main` руу түлхсэн CI
+  амжилттай дууссаны дараа, эсвэл гараар эхэлнэ (fork-ийн PR-ийн CI нь push биш тул тооцогдохгүй).
+- Job `production` орчныг нэрлэдэг. Орчны дүрмийг GitHub job-ыг runner-т өгөхөөс **өмнө** шалгадаг тул
+  түлхүүр хэрэглэх алхам бүрийн өмнө байна.
+
+Тохиргоонд (репо/байгууллагын админ). Салбар дээрх workflow PR-гүйгээр ажилладаг тул доорхыг файл
+орлож чадахгүй:
+
+1. Runner нь анхдагч бүлэгт биш, тусдаа runner group-д; бүлэг зөвхөн энэ репод нээлттэй
+   (Organization → Settings → Actions → Runner groups → Repository access: Selected repositories).
+   «Workflow access: Selected workflows» сонголт байвал зөвхөн
+   `<org>/<repo>/.github/workflows/deploy-dev.yml@main`.
+2. `production` орчны Deployment branches and tags = Selected → зөвхөн `main` (2026-11-12-нд ийм
+   байсан). Өөр салбараас гараар эхлүүлсэн rollout татгалзагдана.
+3. Runner group-ийг workflow-оор хязгаарлах сонголт төлөвлөгөөнд байхгүй бол түлхүүрийг runner дээр
+   биш, `production` орчны secret болгож хадгална (`deploy-dev.yml`-ийн өөрчлөлттэй хамт) — тэгвэл
+   түлхүүрийг зөвхөн 2-ын дүрмийг давсан job авна.
+
 ### Миграцын дүрэм: нэг хувилбарын турш хойш нийцтэй
 
 Migrate-ийн дараа шинэ backend бэлэн болох хүртэл **хуучин binary шинэ схем
