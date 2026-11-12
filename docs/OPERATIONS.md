@@ -746,14 +746,19 @@ Production гэж уншигдсан ямар ч суулгац (`ENVIRONMENT=pr
   гарын үсгийг хуурамчаар «баталгаажуулна»). Mock зөвхөн `ENVIRONMENT=development`
   эсвэл `test` үед ажиллана; интернэтэд нээлттэй staging-д mock тавихгүй.
 - `EID_VERIFY_RESPONSE` нь `enforce` биш (дээрх e-ID хэсгийг үз).
-- `SEED_DEMO_DATA` = `true`/`1`/`yes` — нийтэд ил нууц үгтэй demo бүртгэлийг
-  (`admin@example.com`) админ, үүсгэн байгуулагч болгож үүсгэдэг. `.env.example`
-  үүнийг унтраалттай өгдөг; зөвхөн `docker-compose.yml` (локал хөгжүүлэлт) асаана.
+
+`SEED_DEMO_DATA` энэ жагсаалтад **ороогүй**: production-д `true`/`1`/`yes` байсан ч
+backend хэвийн асна, гэхдээ туг үл хэрэгсэгдэнэ — нийтэд ил нууц үгтэй demo бүртгэл
+(`admin@example.com`) үүсэхгүй, асах үед лог-д нэг `ERROR` мөр гарна
+(`SEED_DEMO_DATA refused in production; the demo account is not created`). Засах нь:
+мөрийг суулгацын `.env`-ээс хасах, эсвэл `false` болгох. Өмнө нь үүссэн demo бүртгэл
+өөрөө устахгүй. `.env.example` тугийг унтраалттай өгдөг; зөвхөн `docker-compose.yml`
+(локал хөгжүүлэлт) асаана.
 
 Танигдаагүй утга өөрөө асахгүй байх шалтгаан биш: `ENVIRONMENT=prod` гэж бичсэн
 суулгац тохиргоо нь production-ынх бол хатуу горимд асна, зөвхөн лог-д дээрх `ERROR`
-мөр гарна. Mock (`*_MOCK_MODE`) болон `SEED_DEMO_DATA` нь ямар ч орчинд зөвхөн
-explicit `true` үед асна.
+мөр гарна. Mock (`*_MOCK_MODE`) болон `SEED_DEMO_DATA` нь зөвхөн explicit `true` үед,
+зөвхөн `ENVIRONMENT=development` эсвэл `test` орчинд асна.
 
 `INTEGRATION_ENCRYPTION_KEY` **хэзээ ч солигдохгүй**: операторын TOTP нууц ба
 OIDC гарын үсгийн түлхүүр түүгээр битүүмжлэгддэг. Солих шаардлагатай бол:

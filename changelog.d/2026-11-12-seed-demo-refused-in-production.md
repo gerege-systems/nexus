@@ -21,6 +21,5 @@
 - **Хэрхэн шалгасан:** PR-ийн CI. Тестүүд `TestProductionStartsWithoutTheDemoAccountItAskedFor`
   (production-д `true`/`1`/`YES` үед асна, `ERROR` бичнэ, seed хийхгүй) ба
   `TestTheDemoAccountIsSeededOnlyOutsideProduction` (development/test-д туг асаалттай үед л seed).
-- **Үлдсэн:** [`OPERATIONS.md`](../docs/OPERATIONS.md) «Production орчны асахгүй тохиргоонууд»
-  жагсаалтад `SEED_DEMO_DATA` «асахгүй» гэж бичигдсэн хэвээр — мэдлэгийн багцыг дахин үүсгэхтэй хамт
-  засна.
+- **Үлдсэн:** байхгүй. [`OPERATIONS.md`](../docs/OPERATIONS.md) «Production орчны асахгүй тохиргоонууд»
+  хэсгийг `2026-11-12-knowledge-pack-in-ci.md` фрагментын өөрчлөлттэй хамт зассан.
