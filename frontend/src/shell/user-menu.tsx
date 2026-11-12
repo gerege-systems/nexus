@@ -15,6 +15,7 @@ import {
 import { api } from "@/shell/api";
 import { LOCALES, TranslationKey, useI18n } from "@/shared/i18n";
 import { ColorMode, useTheme } from "@/shell/theme";
+import { WorkspaceDialog } from "@/shell/workspace-dialog";
 import { LOGOUT_CARD, LogoutCardBody } from "@/shell/logout-card";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { chooseDashboard, useDashboard } from "@/shared/dashboard-choice";
@@ -70,7 +71,15 @@ export default function UserMenu({
   workspace,
   compact = false,
 }: {
-  user: { name?: string; email?: string; is_admin?: boolean; tenant_name?: string; workspace_kind?: string; dashboard?: string } | null;
+  user: {
+    name?: string;
+    email?: string;
+    is_admin?: boolean;
+    tenant_id?: string;
+    tenant_name?: string;
+    workspace_kind?: string;
+    dashboard?: string;
+  } | null;
   onLogout: () => void;
   /** Rows above the preferences; defaults to the workspace's own pair. */
   links?: UserMenuLink[];
@@ -91,6 +100,8 @@ export default function UserMenu({
   };
   const theme = useTheme();
   const [open, setOpen] = useState(false);
+  const [switching, setSwitching] = useState(false);
+  const workspaceName = isHome({ kind: user?.workspace_kind }) ? t("web.label.my_home") : user?.tenant_name || "";
 
   const initials = initialsOf(user?.name || user?.email || "G");
   const role =
@@ -311,153 +322,164 @@ export default function UserMenu({
   }
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger asChild>
-        {compact ? (
-          <button
-            type="button"
-            aria-label={user?.name || user?.email || undefined}
-            className="initials relative grid size-12 shrink-0 place-items-center rounded-2xl! text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {initials}
-            <span aria-hidden className="absolute right-1 bottom-1 size-[9px] rounded-full border-2 border-surface bg-[#0f9e8a]" />
-          </button>
-        ) : (
-          <button
-            type="button"
-            className={cn(
-              // A faint blue outline, so the account reads as one control.
-              "group flex items-center gap-2.5 rounded-[14px] border border-[#dce5ff] py-1 ps-1 pe-2.5 outline-none dark:border-accent/40",
-              "transition-colors duration-[var(--duration-fast)] hover:bg-background-muted data-[state=open]:bg-background-muted",
-              "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-            )}
-          >
-            {avatar("size-9 text-xs", "-right-0.5 -bottom-0.5 size-[11px] border-2 border-surface")}
-            {/* The whole name, not the first word of it: "Цэнддорж Эрдэнэбат" is
-              one name in two parts and cutting it at 9rem said the wrong one. */}
-            <span className="hidden min-w-0 flex-col text-start leading-[1.2] md:flex">
-              <b className="max-w-60 truncate text-sm text-foreground">{user?.name}</b>
-              {role ? <span className="truncate text-xs text-subtle">{role}</span> : null}
-            </span>
-            <ChevronDown className="size-3.5 text-foreground-subtle transition-transform group-data-[state=open]:rotate-180" aria-hidden />
-          </button>
-        )}
-      </DropdownMenuTrigger>
+    <>
+      <DropdownMenu open={open} onOpenChange={setOpen}>
+        <DropdownMenuTrigger asChild>
+          {compact ? (
+            <button
+              type="button"
+              aria-label={user?.name || user?.email || undefined}
+              className="initials relative grid size-12 shrink-0 place-items-center rounded-2xl! text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {initials}
+              <span aria-hidden className="absolute right-1 bottom-1 size-[9px] rounded-full border-2 border-surface bg-[#0f9e8a]" />
+            </button>
+          ) : (
+            // The account as a square tile beside the bell, its initials only (as the phone's bar and
+            // contract.mn's): the name, the address and the workspace are the menu's head.
+            <button
+              type="button"
+              aria-label={user?.name || user?.email || undefined}
+              className={cn(
+                "grid size-[42px] place-items-center rounded-xl border border-line bg-surface text-[13px] font-extrabold text-accent-subtle-foreground outline-none",
+                "transition-colors duration-[var(--duration-fast)] hover:bg-background-muted data-[state=open]:bg-background-muted",
+                "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+              )}
+            >
+              {initials}
+            </button>
+          )}
+        </DropdownMenuTrigger>
 
-      <DropdownMenuContent
-        align="end"
-        className="w-80 max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-[22px] border-[#e3e8f2] p-2 dark:border-line"
-      >
-        <div className="flex flex-col gap-3 rounded-2xl bg-background-subtle p-3">
-          <span className="flex min-w-0 items-center gap-3">
-            {avatar("size-[46px] text-[15px]", "-right-[3px] -bottom-[3px] size-[13px] border-[2.5px] border-background-subtle")}
-            <span className="flex min-w-0 flex-col gap-0.5">
-              <b className="truncate text-[15px] text-foreground">{user?.name}</b>
-              {/* Without a workspace card, the role stands under the name. */}
-              {role && !user?.tenant_name ? <span className="truncate text-[13px] text-subtle">{role}</span> : null}
-            </span>
-          </span>
-          {user?.tenant_name ? (
-            <span className="flex min-w-0 items-center gap-2 rounded-[12px] border border-line bg-surface px-2.5 py-2">
-              <span aria-hidden className="initials grid size-6 shrink-0 place-items-center text-[10px]">
-                {initialsOf(user.tenant_name)}
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <b className="truncate text-[13px] text-foreground">{user.tenant_name}</b>
-                {role ? <span className="truncate text-[11px] text-subtle">{role}</span> : null}
+        <DropdownMenuContent
+          align="end"
+          className="w-80 max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-[22px] border-[#e3e8f2] p-2 dark:border-line"
+        >
+          <div className="flex flex-col gap-3 rounded-2xl bg-background-subtle p-3">
+            <span className="flex min-w-0 items-center gap-3">
+              {avatar("size-[46px] text-[15px]", "-right-[3px] -bottom-[3px] size-[13px] border-[2.5px] border-background-subtle")}
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <b className="truncate text-[15px] text-foreground">{user?.name}</b>
+                {/* Without a workspace card, the role stands under the name. */}
+                {role && !user?.tenant_name ? <span className="truncate text-[13px] text-subtle">{role}</span> : null}
               </span>
             </span>
-          ) : null}
-        </div>
-
-        {rows.length > 0 && (
-          <div className="flex flex-col py-1.5">
-            {rows.map((row) => (
-              <DropdownMenuItem key={row.href} asChild className="h-[42px] gap-3 rounded-[12px] px-2.5 text-sm font-semibold">
-                <Link href={row.href}>
-                  <span
-                    aria-hidden
-                    className="grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-[#f4f6fa] text-muted dark:bg-background-muted [&_svg]:size-4"
-                  >
-                    {row.icon}
-                  </span>
-                  {row.label}
-                </Link>
-              </DropdownMenuItem>
-            ))}
-          </div>
-        )}
-
-        <DropdownMenuSeparator className="mx-1.5" />
-        <div className="flex flex-col gap-2 px-1.5 py-2.5">
-          <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
-            {t("base.field.language")}
-          </DropdownMenuLabel>
-          <div className={"flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1"}>
-            {LOCALES.map((option) => (
+            {user?.tenant_name ? (
+              // The workspace as a card that changes it (the phone's account menu draws it the same way).
               <DropdownMenuItem
-                key={option.code}
-                role="menuitemradio"
-                aria-checked={locale === option.code}
-                onSelect={(event) => {
-                  keepOpen(event);
-                  chooseLocale(option.code as typeof locale);
-                }}
-                className={segment(locale === option.code)}
+                onSelect={() => setSwitching(true)}
+                aria-label={`${workspaceName} — ${t("web.phone.switch_workspace")}`}
+                className="flex min-w-0 items-center gap-2.5 rounded-[14px]! border border-accent/30 bg-accent-soft p-[6px] pe-3 data-[highlighted]:border-accent"
               >
-                <span className="truncate">{option.label}</span>
+                <span
+                  aria-hidden
+                  className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-surface text-xs font-extrabold text-accent"
+                >
+                  {initialsOf(workspaceName)}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <b className="truncate text-[13px] text-foreground">{workspaceName}</b>
+                  {role ? (
+                    <span className="self-start rounded-[5px] bg-surface px-1.5 py-px text-[11px] font-bold text-accent-subtle-foreground">
+                      {role}
+                    </span>
+                  ) : null}
+                </span>
+                <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle" />
               </DropdownMenuItem>
-            ))}
+            ) : null}
           </div>
-        </div>
-        <div className="flex flex-col gap-2 px-1.5 pt-1 pb-2.5">
-          <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
-            {t("web.field.theme")}
-          </DropdownMenuLabel>
-          <div className="flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1">
-            {MODES.map(({ value, icon: Icon, labelKey }) => (
-              <DropdownMenuItem
-                key={value}
-                role="menuitemradio"
-                aria-checked={theme.mode === value}
-                onSelect={(event) => {
-                  keepOpen(event);
-                  theme.updateTheme({ mode: value });
-                }}
-                className={segment(theme.mode === value)}
-              >
-                <Icon aria-hidden />
-                <span className="truncate">{t(labelKey)}</span>
-              </DropdownMenuItem>
-            ))}
-          </div>
-        </div>
-        <div className="flex flex-col gap-2 px-1.5 pt-1 pb-2.5">
-          <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
-            {t("web.field.dashboard")}
-          </DropdownMenuLabel>
-          <div className="flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1">
-            {(["classic", "custom"] as const).map((value) => (
-              <DropdownMenuItem
-                key={value}
-                role="menuitemradio"
-                aria-checked={dashboard === value}
-                onSelect={(event) => {
-                  keepOpen(event);
-                  pickDashboard(value);
-                }}
-                className={segment(dashboard === value)}
-              >
-                <span className="truncate">{value === "classic" ? "Classic" : "Easy"}</span>
-              </DropdownMenuItem>
-            ))}
-          </div>
-        </div>
 
-        <DropdownMenuSeparator className="mx-1.5" />
-        {/* Signing out has one place, the last row, in the colour of leaving. */}
-        {logout}
-      </DropdownMenuContent>
-    </DropdownMenu>
+          {rows.length > 0 && (
+            <div className="flex flex-col py-1.5">
+              {rows.map((row) => (
+                <DropdownMenuItem key={row.href} asChild className="h-[42px] gap-3 rounded-[12px] px-2.5 text-sm font-semibold">
+                  <Link href={row.href}>
+                    <span
+                      aria-hidden
+                      className="grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-[#f4f6fa] text-muted dark:bg-background-muted [&_svg]:size-4"
+                    >
+                      {row.icon}
+                    </span>
+                    {row.label}
+                  </Link>
+                </DropdownMenuItem>
+              ))}
+            </div>
+          )}
+
+          <DropdownMenuSeparator className="mx-1.5" />
+          <div className="flex flex-col gap-2 px-1.5 py-2.5">
+            <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
+              {t("base.field.language")}
+            </DropdownMenuLabel>
+            <div className={"flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1"}>
+              {LOCALES.map((option) => (
+                <DropdownMenuItem
+                  key={option.code}
+                  role="menuitemradio"
+                  aria-checked={locale === option.code}
+                  onSelect={(event) => {
+                    keepOpen(event);
+                    chooseLocale(option.code as typeof locale);
+                  }}
+                  className={segment(locale === option.code)}
+                >
+                  <span className="truncate">{option.label}</span>
+                </DropdownMenuItem>
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-col gap-2 px-1.5 pt-1 pb-2.5">
+            <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
+              {t("web.field.theme")}
+            </DropdownMenuLabel>
+            <div className="flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1">
+              {MODES.map(({ value, icon: Icon, labelKey }) => (
+                <DropdownMenuItem
+                  key={value}
+                  role="menuitemradio"
+                  aria-checked={theme.mode === value}
+                  onSelect={(event) => {
+                    keepOpen(event);
+                    theme.updateTheme({ mode: value });
+                  }}
+                  className={segment(theme.mode === value)}
+                >
+                  <Icon aria-hidden />
+                  <span className="truncate">{t(labelKey)}</span>
+                </DropdownMenuItem>
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-col gap-2 px-1.5 pt-1 pb-2.5">
+            <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
+              {t("web.field.dashboard")}
+            </DropdownMenuLabel>
+            <div className="flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1">
+              {(["classic", "custom"] as const).map((value) => (
+                <DropdownMenuItem
+                  key={value}
+                  role="menuitemradio"
+                  aria-checked={dashboard === value}
+                  onSelect={(event) => {
+                    keepOpen(event);
+                    pickDashboard(value);
+                  }}
+                  className={segment(dashboard === value)}
+                >
+                  <span className="truncate">{value === "classic" ? "Classic" : "Easy"}</span>
+                </DropdownMenuItem>
+              ))}
+            </div>
+          </div>
+
+          <DropdownMenuSeparator className="mx-1.5" />
+          {/* Signing out has one place, the last row, in the colour of leaving. */}
+          {logout}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <WorkspaceDialog open={switching} onOpenChange={setSwitching} current={user?.tenant_id} />
+    </>
   );
 }

@@ -689,15 +689,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <Building2 className="size-4" aria-hidden />
     </span>
   );
-  // The panel's organisation card: its initials on the brand colour.
-  const tenantTile = (
-    <span
-      aria-hidden
-      className="initials grid size-9 shrink-0 place-items-center border-[#c9d6ff]! bg-surface! text-[13px] dark:border-line!"
-    >
-      {initialsOf(tenantLabel)}
-    </span>
-  );
   const role = user
     ? [
         t(homeKind ? "web.role.owner" : user.is_admin ? "web.role.admin" : "web.role.member"),
@@ -996,15 +987,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             label={t("web.label.apps")}
             edge={<IconButton size="sm" aria-label={t("web.action.toggle_rail")} aria-pressed icon={<LayoutGrid />} onClick={toggleRail} />}
             brand={
-              <TenantSwitcher variant="mark" current={user?.tenant_id} currentName={tenantLabel}>
-                <span className="relative">
-                  <img src={brand.logoUrl} width={40} height={40} alt="" className="size-10 shrink-0 rounded-[12px]" />
-                  <ChevronsUpDown
-                    aria-hidden
-                    className="absolute -right-1.5 -bottom-1.5 size-[22px] rounded-full border border-line-strong bg-surface p-[3px] text-foreground shadow-sm"
-                  />
-                </span>
-              </TenantSwitcher>
+              // The brand's mark only: the workspace changes from the profile dropdown's card (UserMenu).
+              // eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime
+              <img src={brand.logoUrl} width={40} height={40} alt="" className="size-10 shrink-0 rounded-[12px]" />
             }
           />
         )}
@@ -1015,10 +1000,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Sidebar
           aria-label={t("web.label.app_menu")}
           header={
-            // With the rail the organisation switches from the rail's mark: the card only says where you are.
-            <TenantSwitcher variant="panel" sub={role} still={showRail} current={user?.tenant_id} currentName={tenantLabel}>
-              {tenantTile}
-            </TenantSwitcher>
+            // The platform's logo and name, the workspace under it (as the phone's bar); changing it is the
+            // profile dropdown's card (UserMenu, WorkspaceDialog).
+            <div className="flex min-w-0 items-center gap-2.5">
+              {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime */}
+              <img src={brand.logoUrl} width={36} height={36} alt="" className="size-9 shrink-0 rounded-[10px]" />
+              <span className="flex min-w-0 flex-col leading-tight">
+                <b className="truncate text-[15px] font-extrabold text-foreground">{brand.name}</b>
+                <span className="truncate text-xs text-subtle">{[tenantLabel, role].filter(Boolean).join(" · ")}</span>
+              </span>
+            </div>
           }
           // Always a foot, so its hairline stays level with the rail's.
           footer={<div className="h-9">{groupSwitch("panel", foldButton, showRail ? undefined : railButton)}</div>}
@@ -1036,11 +1027,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             tree={menuTree(panelMenus, pathname)}
             label={t("web.label.app_menu")}
             mark={
-              <TenantSwitcher variant="mark" current={user?.tenant_id} currentName={tenantLabel}>
-                <span aria-hidden className="initials grid size-10 place-items-center text-xs">
-                  {initialsOf(tenantLabel)}
-                </span>
-              </TenantSwitcher>
+              <span aria-hidden className="initials grid size-10 place-items-center text-xs">
+                {initialsOf(tenantLabel)}
+              </span>
             }
           />
         )}
@@ -1058,13 +1047,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   className={cn(BOXED, "lg:hidden")}
                   onClick={togglePanel}
                 />
-                {/* Below lg the panel — and the organisation in its header — is off
-            screen, so the switcher stands in the bar. */}
-                <span className="lg:hidden">
-                  <TenantSwitcher current={user?.tenant_id} currentName={tenantLabel}>
-                    {tenantMark}
-                  </TenantSwitcher>
-                </span>
                 {/* Which app the panel shows: the trail the dual shell's bar carries.
             Named here once — the panel below it lists only the screens. */}
                 <nav aria-label={t("web.label.breadcrumb")} className="ms-1 hidden min-w-0 items-center gap-2 text-sm sm:flex">

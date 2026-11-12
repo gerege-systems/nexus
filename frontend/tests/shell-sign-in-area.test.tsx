@@ -191,8 +191,10 @@ test("a home's Platform has no tile — the brand mark and the phone's home tab 
   shellAt("/account/dashboard");
 
   // Platform is a built-in app: the rail's first tile, its panel the workspace's own menu.
-  // The rail's mark is the organisation switcher (a button); Platform's tile is the way to the dashboard.
-  await waitFor(() => expect(document.querySelector("button[data-brand]")).toBeTruthy());
+  // The rail's mark is the brand's logo, no longer a switcher (the profile dropdown's card changes the
+  // workspace); Platform's tile is the way to the dashboard.
+  await waitFor(() => expect(railTiles().length).toBeGreaterThan(0));
+  expect(document.querySelector("button[data-brand]")).toBeNull();
   // Platform's tile only.
   expect(railTiles().map((a) => a.getAttribute("href"))).toEqual(["/account/dashboard"]);
   expect(screen.getByRole("link", { name: /Нүүр|web\.label\.home/ }).getAttribute("href")).toBe("/account/dashboard");
@@ -276,8 +278,10 @@ test("an organisation's Platform carries the chrome app without a tile of its ow
 
   shellAt("/organisation/dashboard");
 
-  // The rail's mark is the organisation switcher (a button); Platform's tile is the way to the dashboard.
-  await waitFor(() => expect(document.querySelector("button[data-brand]")).toBeTruthy());
+  // The rail's mark is the brand's logo, no longer a switcher (the profile dropdown's card changes the
+  // workspace); Platform's tile is the way to the dashboard.
+  await waitFor(() => expect(railTiles().length).toBeGreaterThan(0));
+  expect(document.querySelector("button[data-brand]")).toBeNull();
   expect(railTiles().map((a) => a.getAttribute("aria-label"))[0]).toBe("Платформ");
   // The top bar has no settings
   // button. The store is the phone's bottom bar (and an administrator's rail tile).
