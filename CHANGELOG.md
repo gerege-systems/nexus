@@ -6,6 +6,60 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.141.0] - 2026-11-12
+
+### Added — footer-т YouTube суваг (2026-11-12)
+
+- `BRAND_YOUTUBE_URL`: өгвөл нүүр хуудасны footer-ийн «НӨӨЦ» хэсэгт YouTube сувгийн холбоос гарна, хоосон бол
+  юу ч гарахгүй (`frontend/src/features/site/site-footer.tsx`, [DISTRIBUTION.md](docs/DISTRIBUTION.md)).
+  nexus.gerege.net-д `https://www.youtube.com/@gerege-nexus`.
+- Шалгасан: локал дээр утга өгч footer-т холбоос гарахыг; frontend брэнд тестүүд.
+
+### Added — «Түнш»: байгууллага ба хүмүүсийн харилцан зөвшөөрсөн холбоо (2026-11-12)
+
+- **Юу:** хоёр ажлын орчинд «Харилцаа»-ны дараа «Түнш» цэс (`/account/partners`). Тал нь байгууллага эсвэл хувь
+  хүн: org↔org, org↔хүн, хүн↔хүн. LinkedIn-ий холболт шиг хүсэлт → зөвшөөрөх/татгалзах → дуусгах; хоёр тал зэрэг
+  хүсвэл шууд түнш болно. Дагагч (follow) байхгүй. Тал бүрийн хувийн шошго.
+- **Ажилтан ба түнш:** ажилтан хананы дотор (гишүүнчлэл, эрх), түнш гадна (эрх, өгөгдөлгүй). Хүн өөрийн
+  байгууллагын түнш болохгүй (409).
+- **Холбоо барих мэдээлэл:** идэвхтэй түншлэлд л, тал бүр хуваалцахаа сонгоно. Байгууллага профайлаа анхдагчаар
+  хуваалцана, хүн өөрөө асаана; хуурамч имэйл хэзээ ч гарахгүй.
+- **Хайлт:** байгууллагыг нэрээр (`GET /partners/directory`), хүнийг зөвхөн `@username` эсвэл баталгаажсан утсаар.
+- **Хаана:** migration 00200 (`registry.partnerships`, definer функцүүд, `partners.read`, `partners.manage`),
+  `backend/internal/workspace/partners`, `frontend/src/features/partners`. Дүрэм: [PARTNERS.md](docs/PARTNERS.md).
+- Шалгасан: шинэ DB-д migrate (down/up), partners DB тест 8, backend бүх тест, frontend 558/558; локал хөтөч дээр
+  хүн→байгууллага, байгууллага↔байгууллага хүсэлт, мэдэгдэл, ажлын орчин солих, зөвшөөрөх, шошго, холбоо барих карт.
+
+### Changed — AI туслахын хуудас ба MCP сервер суулгацын нэрээр ярина (2026-11-12)
+
+- **Юу.** `/assistants` (MCP хостын нүүр) хуудас «Nexus», «Gerege Nexus» гэж кодод бичсэн 44 газраа
+  брэндээс уншдаг болов: холбогчийн нэр нь `brand.name`, хүний чатад хэлэх үг («… руу явуул») нь
+  `spokenName(brand)`, терминалын заавар дахь серверийн нэр нь тэр үгийн нэг үгт хэлбэр
+  (`nexus`, `vending-mn`). API-ийн MCP сервер ч мөн: `serverInfo.title`, `instructions`,
+  `resource_name` нь `config.BrandName()`; хэрэгслийн `title`, `description`, хариуны мөрүүд
+  («Saved in …») нь `config.BrandShortName()`.
+- **Яагаад.** Distribution (vending.mn) дээр энэ хуудас «Nexus руу явуул» гэж зааж, холбогчийг
+  «Gerege Nexus» гэж нэрлүүлж байв. Хуудасны үгийг дангаар нь солих нь заавар худал болгоно:
+  хуудас «нэрийг дурдвал туслах хэрэгслээ сонгоно» гэдэг, туслах харин хэрэгслийг тайлбараар нь
+  сонгодог. Тиймээс хоёр талыг хамт өөрчлөв.
+- **Хэвээр үлдсэн.** Хэрэгслийн нэр `send_to_nexus`, scope `nexus.send`, `serverInfo.name`
+  (`gerege-nexus`): аль хэдийн холбосон connector тэр нэрээр дууддаг. Анхдагч брэндийн хуудас ба
+  хэрэгслийн тайлбар үг үсгээр хэвээр — nexus.gerege.net нь `BRAND_NAME="Gerege Nexus"`-тэй,
+  товч нэргүй (launcher-ийн `shortName` нь бүтэн нэр) тул хуудас `shortName`-ийг шууд биш,
+  `spokenName`-ээр уншина: анхдагч брэнд «Nexus», бусад нь өөрийн товч нэр.
+- **Хаана.** `frontend/src/features/received/mcp-landing.tsx`, `mcp-guides.tsx`,
+  `frontend/src/shared/brand.ts` (`spokenName`), `frontend/src/app/(public)/assistants/page.tsx`
+  (табын гарчиг); `backend/internal/workspace/person/received.go`,
+  `backend/internal/platform/config/brand.go` (`BrandShortName`);
+  [AI_CONNECTORS.md](docs/systems/AI_CONNECTORS.md) «Нэр суулгацынх».
+- **Хэрхэн шалгасан.** `frontend/tests/mcp-landing-brand.test.tsx` (анхдагч брэнд, Vending.mn),
+  `backend/internal/workspace/person/received_test.go` (анхдагч тайлбар үг үсгээр, Vending.mn-д
+  нэр солигдож хэрэгслийн нэр хэвээр). Өөрчлөлтийн өмнөх ба дараах хуудасны бичвэрийг анхдагч
+  брэндээр монгол, англи хоёр хэлээр render хийж харьцуулахад байт байтаараа ижил.
+- **Үлдсэн.** API товч нэрийг мэдэхгүй (`BRAND_SHORT_NAME` зөвхөн frontend-д очдог) тул
+  `BRAND_NAME` ба `BRAND_SHORT_NAME` нь өөр distribution дээр хуудас товч нэрээр, хэрэгслийн
+  тайлбар бүтэн нэрээр ярина. Distribution-д шинэ core tag-аар хүрнэ.
+
 ## [1.140.0] - 2026-11-11
 
 ### Added — Teams: олон байгууллагын апп (2026-11-11)
