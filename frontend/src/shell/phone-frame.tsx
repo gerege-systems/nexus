@@ -73,7 +73,8 @@ export function PhoneFrame({
   banners,
   children,
 }: {
-  workspace: { initials: string; name: string; role: string };
+  /** title/sub: the bar's two lines when not the platform's name over the workspace (an organisation's). */
+  workspace: { initials: string; name: string; role: string; title?: string; sub?: string };
   workspaces: PhoneWorkspace[];
   user: { initials: string; name: string; sub: string };
   menu: PhoneMenuGroup[];
@@ -208,8 +209,9 @@ export function PhoneFrame({
             </button>
             {/* The brand's name and, under it, the workspace (as contract.mn's bar); changing it is the account menu's card. */}
             <span className="flex min-w-0 flex-1 flex-col leading-tight text-on-accent">
-              <b className="truncate text-[17px] font-extrabold tracking-[-0.01em]">{brand.name}</b>
-              <span className="truncate text-xs font-semibold opacity-85">{workspace.name}</span>
+              {/* A person's own: the platform's name over the workspace; an organisation: its name over the rest. */}
+              <b className="truncate text-[17px] font-extrabold tracking-[-0.01em]">{workspace.title ?? brand.name}</b>
+              <span className="truncate text-xs font-semibold opacity-85">{workspace.sub ?? workspace.name}</span>
             </span>
           </>
         )}

@@ -1016,8 +1016,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 {initialsOf(homeKind ? user?.name : tenantLabel)}
               </span>
               <span className="flex min-w-0 flex-col leading-tight">
-                <b className="truncate text-[15px] font-extrabold text-foreground">{brand.name}</b>
-                <span className="truncate text-xs text-subtle">{[tenantLabel, role].filter(Boolean).join(" · ")}</span>
+                {/* A person's own: the platform's name over «Хувь хүн · role»; an organisation: its name over the rest. */}
+                <b className="truncate text-[15px] font-extrabold text-foreground">{homeKind ? brand.name : tenantLabel}</b>
+                <span className="truncate text-xs text-subtle">
+                  {(homeKind ? [tenantLabel, role] : [role]).filter(Boolean).join(" · ")}
+                </span>
               </span>
             </div>
           }
