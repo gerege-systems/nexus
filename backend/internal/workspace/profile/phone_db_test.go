@@ -20,6 +20,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 // smsGateway stands in for the SMS gateway and keeps what it was asked to send.
@@ -126,6 +127,36 @@ func TestAPhoneCodeIsRefusedWithoutAGateway(t *testing.T) {
 	t.Setenv("GEREGE_API_KEY", "")
 	wantCode(t, f.doWithSession(t, f.freshSession(t), http.MethodPost, "/api/v1/profile/phone/start", `{"phone":"99112233"}`),
 		http.StatusServiceUnavailable, "sms_unavailable", "a deployment with no SMS key")
+}
+
+// A code's expiry is its lifetime added to the database's clock, the one
+// confirming compares it with. created_at defaults to NOW() in the same
+// transaction, so an expiry from the same clock is that instant plus the
+// lifetime to the microsecond; one computed in this process never is.
+func TestAPhoneCodeExpiresOnTheDatabasesClock(t *testing.T) {
+	f := newProfileFixture(t)
+	smsGateway(t)
+	res := f.doWithSession(t, f.freshSession(t), http.MethodPost, "/api/v1/profile/phone/start", `{"phone":"99112244"}`)
+	if res.Code != http.StatusOK {
+		t.Fatalf("start answered %d: %s", res.Code, res.Body.String())
+	}
+	var pending pendingPhone
+	if err := json.Unmarshal(res.Body.Bytes(), &pending); err != nil {
+		t.Fatalf("start answered %s (%v)", res.Body.String(), err)
+	}
+	var exact bool
+	var stored time.Time
+	if err := f.pool.QueryRow(context.Background(),
+		`SELECT expires_at = created_at + $2::interval, expires_at FROM registry.phone_codes WHERE id = $1`,
+		pending.ID, phoneCodeTTL.String()).Scan(&exact, &stored); err != nil {
+		t.Fatal(err)
+	}
+	if !exact {
+		t.Error("the expiry is not the row's own created_at plus the lifetime: it came from another clock")
+	}
+	if !pending.ExpiresAt.Equal(stored) {
+		t.Errorf("the answer says the code expires at %v, the row holds %v", pending.ExpiresAt, stored)
+	}
 }
 
 func TestTheAccountsOwnAddressCanBeProven(t *testing.T) {
