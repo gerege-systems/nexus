@@ -39,6 +39,12 @@
      тодорхой шалгах.
    - Frontend: Next.js 16 App Router, TypeScript strict горим, Tailwind CSS.
 3. **Тест бичих** — backend-д нэмэгдсэн логик бүрт `*_test.go` тест дагалдана.
+   Өгөгдлийн сантай тест шалгаж буй кодоо production-ий role-оор ажиллуулна:
+   `testutil.AppPool(t)` (session user нь `gerege_nexus_api`, dbguard холбоостой) эсвэл
+   `ctx, pool := testutil.AsTenant(t, tenantID, userID)` (`gerege_nexus_tenant`, тухайн байгууллагад).
+   `testutil.DB(t)` (superuser) зөвхөн fixture бичих, буцааж уншихад — superuser-т ямар ч
+   policy, GRANT үйлчлэхгүй тул дутуу эрхийг тест харахгүй. `internal/db_role_tests_test.go` role
+   холбоогүй DB тестийн жагсаалтыг барьдаг; жагсаалт зөвхөн багасна, шинэ файл нэмэгдэхгүй.
 4. **Шалгалтуудыг ажиллуулах**:
 
    ```bash
