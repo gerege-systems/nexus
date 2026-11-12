@@ -41,10 +41,18 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
       <ProfileOverview
         party="person"
         name={profile.name}
+        // Everything e-ID says, in its order (registry.profile_of), then how to reach them, where and with whom.
         highlights={[
+          "person.surname",
+          "person.given_name",
+          "person.family_name",
           "person.name_latin",
           "person.reg_number",
           "person.birth_date",
+          "person.gender",
+          "person.civil_id",
+          "person.ge_id",
+          "person.eid_certificate",
           "person.phone",
           "person.email",
           "person.address.line",
