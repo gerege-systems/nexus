@@ -157,9 +157,8 @@ func proxy(r *http.Request) (*url.URL, error) {
 	return proxyFromEnvironment(r)
 }
 
-// Transport builds the guarded transport on its own, for a caller that wraps
-// it in a round tripper of its own or sets its own redirect policy
-// (internal/platform/eid/sign).
+// Transport builds the guarded transport on its own, for a caller that sets
+// its own redirect policy (internal/platform/eid/sign, the signer's images).
 //
 // The guard sits on the transport rather than on the callers, so a connector
 // added later cannot forget it, and so it covers the addresses no caller ever

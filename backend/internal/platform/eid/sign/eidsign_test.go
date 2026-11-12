@@ -221,13 +221,6 @@ func TestADocumentIsNotDownloadableBeforeItIsSigned(t *testing.T) {
 	}
 }
 
-// The timestamp and revocation addresses are read out of certificates. Wherever
-// one of them points, fetching it is not a way into this deployment's network.
-func TestRevocationAndTimestampFetchesCannotReachTheInternalNetwork(t *testing.T) {
-	t.Setenv(netguard.AllowPrivateEnv, "")
-	refusedByTheGuard(t, timedClient)
-}
-
 // refusedByTheGuard asks client for a server that listens on loopback, as
 // anything reachable only from inside the deployment would, and fails the test
 // unless the connection was refused before the request left.

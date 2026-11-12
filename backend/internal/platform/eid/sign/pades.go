@@ -22,7 +22,6 @@ import (
 
 	eid "github.com/gerege-systems/eid-mongolia-sdk-go"
 	"github.com/gerege-systems/eid-mongolia-sdk-go/pades"
-	"github.com/gerege-systems/nexus/backend/internal/platform/netguard"
 )
 
 // The PDF ceremony: client-side PAdES.
@@ -466,14 +465,18 @@ const eidVerifyPage = "https://ca.eidmongolia.mn/verify/"
 // signature before falling back to the CRL — twenty seconds the signer sat
 // through. The fallback is the same; it now comes at once.
 //
-// Its transport is the platform's guarded one (netguard): the revocation
-// addresses are read out of certificates, so where they point is not this
-// deployment's choice, and none of them is a reason to connect to its own
-// network.
+// Its transport is deliberately the plain one, not the platform's guarded one
+// (netguard), and it honours the environment's proxy. These addresses are not
+// a tenant's to choose: the timestamp service is the operator's configuration
+// and the revocation addresses come out of the national CA's certificates. A
+// deployment that runs beside that CA may resolve them to private addresses,
+// and refusing those would end every signature as stamp_unavailable. Guarding
+// this client needs an operator allow-list of these hosts first, and a check
+// of how the deployment resolves each of them. Redirects are not followed.
 var timedClient = &http.Client{
 	Timeout:       4 * time.Second,
 	CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
-	Transport:     &timedTransport{next: netguard.Transport(), dead: map[string]time.Time{}},
+	Transport:     &timedTransport{next: http.DefaultTransport, dead: map[string]time.Time{}},
 }
 
 // neverAsk are revocation responders named in certificates that do not exist:
