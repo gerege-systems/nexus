@@ -24,7 +24,6 @@
 | UI | WinUI 3, Windows App SDK `2.0.1`, MVVM (CommunityToolkit.Mvvm `8.4.2`) | `Directory.Packages.props` |
 | Host | `Microsoft.Extensions.Hosting` — DI, Configuration, Options | `Client/Hosting/AppHost.cs` |
 | HTTP | `HttpClient` + `Http.Resilience`, `SocketsHttpHandler` (TLS 1.2 + 1.3, pinning-тэй; Windows 10-д TLS 1.3 дутмаг тул 1.2-г зөвшөөрч, түүнээс доошийг татгалзана; cookie унтраалттай) | `Infrastructure/DependencyInjection.cs` |
-| Токен | `Pkcs11Interop 5.2.0` + Windows CNG | `Infrastructure/Tokens` |
 | Лог | Serilog → Console, Debug, `%LOCALAPPDATA%/NexusGeregeDesktop/logs/client-.log` (14 хоног) | `appsettings.json` |
 | TFM | Client `net8.0-windows10.0.26100.0` (min `10.0.17763.0`), Infrastructure/тест `net8.0-windows10.0.19041.0`, Domain/Application/Presentation `net8.0` | `*.csproj` |
 
@@ -37,7 +36,7 @@ NexusDesktop.sln
 src/
   NexusDesktop.Domain/          Entity, value object, Result/ApiError — гадаад хамааралгүй
   NexusDesktop.Application/     Abstractions (I*Service), Options, DI
-  NexusDesktop.Infrastructure/  HTTP, Auth, Tokens, Security, Audit
+  NexusDesktop.Infrastructure/  HTTP, Auth, Security, Audit
   NexusDesktop.Presentation/    ViewModel, навигаци, Shell (WorkAreaPolicy, GeneratedShell)
   NexusDesktop.Client/          WinUI: App.xaml, MainWindow, Views/Pages, Styles, Strings
 tests/
@@ -77,7 +76,7 @@ Secure, хугацаа, SameSite хэвээр) — macOS `WorkAreaSession.swift`
 вэбийн `frontend/public/eid-login.js`-ийн XAML хувилбар (macOS/iOS `EIDLoginWidget.swift`,
 Android `EidLoginWidget.kt`-тэй ижил; харагдац, урсгалыг өөрчилбөл бүгдийг нь дагуулна):
 QR + баталгаажуулах код + хугацааны мөр, хугацаа дуусвал «Шинэ QR»; доод хэсэгт регистрийн
-дугаар ба зөвхөн Windows-д байдаг USB токен. Мөрүүд нь `Resources.resw`-ээс
+дугаар (USB токеноор нэвтрэх Windows-д байхгүй). Мөрүүд нь `Resources.resw`-ээс
 `{services:Loc Key=…}`-ээр (`Services/Loc.cs`) — түлхүүрүүд `.Text` дагаваргүй тул `x:Uid` ажиллахгүй.
 
 **Dev нэвтрэлт.** Start-ийн хариу `mock: true` бол (сервер mock e-ID горимд; прод хэзээ ч
@@ -99,7 +98,7 @@ QR + баталгаажуулах код + хугацааны мөр, хугац
 Клиент **first-party**: RP secret, HMAC device secret, Bearer байхгүй. Backend-тэй ярих
 цорын ганц service нь `CitizenAuthService` — `POST /api/v1/auth/eid/start`, `…/start-id`,
 `…/poll`, `…/qr` (macOS-тэй ижил; `callbackUrl` хоосон, QR нь `device_link_url`,
-`qr_refresh` үед секунд тутам) ба USB токены web-login. Бусад бүх зүйл (самбар, гэрчилгээ,
+`qr_refresh` үед секунд тутам). Бусад бүх зүйл (самбар, гэрчилгээ,
 байгууллага, PDF гарын үсэг) вэбийн `/work`-д.
 
 Poll-ын хариуд bearer, `user_id` ирдэггүй: `CitizenAuthService.PollAsync` нь identity-г
@@ -142,7 +141,6 @@ $env:EIDMNG_NexusDesktop__Backend__BaseUrl = "http://localhost:3000"
 | `Security:RequireCertificatePinning` | `BuildPrimaryHandler` | `true`; Development (Debug build л) `false` | `true` атал pin жагсаалт хоосон бол бүх дуудлага татгалзагдана, логт бичигдэнэ (2026-11-12 хүртэл чимээгүй system trust руу шилждэг байв) |
 | `Security:IdleTimeoutSeconds` | `IdleLockService` | `900` | Сул зогсолтод Login руу |
 | `Localization:SupportedCultures` | `LocalizationOptions` | `appsettings.json` ба кодын анхдагч: 2 хэл (mn-MN, en-US) | `Strings/*/Resources.resw` 2 хэлтэй |
-| `Tokens:Pkcs11ModulePath` | `TokenOptions` | — | Заасан бол зөвхөн энэ DLL |
 
 ## Аюулгүй байдал
 
@@ -165,18 +163,14 @@ $env:EIDMNG_NexusDesktop__Backend__BaseUrl = "http://localhost:3000"
   ажиллах үеийн хамгаалалт (RASP) биш.
 - **Idle lock**: `GetLastInputInfo`-оор системийн сул зогсолтыг хэмжиж session-ийг цэвэрлэнэ.
 
+
 ## USB токен
 
-### Токен provider-ууд
-
-| Provider | Юу | Тэмдэглэл |
-|---|---|---|
-| `WindowsCngTokenProvider` | `CurrentUser\My` дахь смарт карт гэрчилгээ, CNG-ээр гарын үсэг | PIN-ийг Windows өөрөө асууна |
-| `Pkcs11TokenProvider` | `Pkcs11ModuleCandidates`: OpenSC, HyperPKI `HyperPKICsp11_2003.dll`, Feitian `eps2003csp11(v2).dll` | Ачаалагдсан модуль тутамд нэг provider |
-
-`Tokens:EnableWindowsCng`, `Tokens:EnablePkcs11` хоёулаа анхдагчаар `true`. Апп токеныг
-зөвхөн нэвтрэхэд хэрэглэнэ (жагсаах, гэрчилгээ унших, гарын үсэг зурах); токен эхлүүлэх,
-PIN солих, түлхүүр үүсгэх зэрэг удирдлага вендорын хэрэгслээр.
+USB токеноор (PKCS#11 / CNG) нэвтрэх нь Windows-д санал болгогдохгүй: нэвтрэх widget-д токены
+сонголт, PIN асуулт байхгүй; токены код, `Pkcs11Interop` хамаарал, `Tokens:*` тохиргоо устсан.
+Backend-д first-party токен challenge/verify зам байхгүй тул энэ урсгал ажиллаж байгаагүй
+(PIN-ийг challenge-ээс өмнө асууж, буруу PIN хоёр оролдлого зарцуулдаг байв). e-ID QR ба
+регистрийн дугаараар нэвтрэх урсгал хэвээр.
 
 ## Барих ба багцлах
 

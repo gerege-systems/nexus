@@ -264,24 +264,6 @@ public sealed class CitizenAuthService : ICitizenAuthService
         }
     }
 
-    // ── USB hardware-token web login (M9.B) ──────────────────────────────────
-    // No first-party `/api/*` equivalent exists (there is no `/token/challenge`
-    // or `/token/verify` on the web backend). Surfaced as an explicit, honest
-    // failure so the "Токен" login tab degrades cleanly instead of 404-ing.
-
-    public Task<Result<WebTokenChallenge>> InitiateTokenChallengeAsync(CancellationToken ct = default)
-        => Task.FromResult(Result<WebTokenChallenge>.Failure(
-            ApiError.Internal("token_login_not_available_on_first_party_backend")));
-
-    public Task<Result<WebTokenLoginResult>> VerifyTokenAsync(
-        Guid sessionId,
-        string certPem,
-        byte[] signature,
-        WebTokenSignatureAlg signatureAlg,
-        CancellationToken ct = default)
-        => Task.FromResult(Result<WebTokenLoginResult>.Failure(
-            ApiError.Internal("token_login_not_available_on_first_party_backend")));
-
     public async Task<Result> LogoutAsync(CancellationToken ct = default)
     {
         // The work area's `session_token` is a server session: end it there

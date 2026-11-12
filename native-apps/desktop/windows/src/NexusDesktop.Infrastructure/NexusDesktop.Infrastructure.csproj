@@ -22,7 +22,6 @@
     <PackageReference Include="Polly" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />
     <PackageReference Include="System.Text.Json" />
-    <PackageReference Include="Pkcs11Interop" />
   </ItemGroup>
 
 </Project>

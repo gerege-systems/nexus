@@ -51,9 +51,6 @@
     <!-- QR code rendering -->
     <PackageVersion Include="QRCoder" Version="1.6.0" />
 
-    <!-- PKCS#11 (used by OpenSC, Feitian, etc. for USB crypto tokens) -->
-    <PackageVersion Include="Pkcs11Interop" Version="5.2.0" />
-
     <!-- Analyzers -->
     <PackageVersion Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="9.0.0" />
 
