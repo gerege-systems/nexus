@@ -14,6 +14,7 @@ import { api, type MyNotification, type PersonApp, type ProfileDashboard } from 
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import { ActivityGlyph } from "@/shared/activity-glyph";
 import { activitySummary, organisationNames } from "@/shared/activity-summary";
+import { isSitePath } from "@/shared/notification-asks";
 import { dayKey, formatDay, formatMoment, formatTime, weekdayOf } from "@/shared/datetime";
 import { useTenants } from "@/shell/tenant-choices";
 import { auditAction, auditTarget } from "@/features/console/audit-action";
@@ -24,9 +25,6 @@ import { shownEmail } from "@/shared/shown-email";
 
 /** How many rows a card on the overview shows before "see all". */
 export const OVERVIEW_ROWS = 3;
-
-/** The server refuses anything else as a notification link; this is the same rule on the way out (NotificationBell). */
-const isSitePath = (link: string) => link.startsWith("/") && !link.startsWith("//") && !link.includes("\\");
 
 /**
  * «Шууд шинэчлэгдэнэ»: a quiet dot that says the page keeps itself current

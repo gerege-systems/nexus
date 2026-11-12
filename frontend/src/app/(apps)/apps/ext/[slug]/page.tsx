@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Alert, Button, Card, Spinner } from "@gerege-systems/ui";
+import { colorScheme } from "@/shared/color-scheme";
 import { useI18n } from "@/shared/i18n";
 import { launchMiniApp, type MiniAppConsent, type MiniAppLaunch } from "@/shared/miniapp-launch";
 import { eventMessage, frameURL, parseRequest, reply, safeExternalLink } from "@/shared/miniapp-protocol";
@@ -25,8 +26,6 @@ type State =
   | { kind: "consent"; consent: MiniAppConsent }
   | { kind: "open"; launch: MiniAppLaunch; src: string }
   | { kind: "error"; notFound: boolean };
-
-const colorScheme = () => (document.documentElement.classList.contains("dark") ? "dark" : "light");
 
 export default function MiniAppPage() {
   const { slug } = useParams<{ slug: string }>();

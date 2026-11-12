@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import DeveloperConsole from "@/features/dev/developer-console";
 import DeveloperDictionary from "@/shared/i18n/apps/DeveloperDictionary";
+import { stripPort } from "@/shell/control-plane-host.mjs";
 
 /**
  * developer.gerege.mn. Gated by DEVELOPER_HOST exactly as /cp is by
@@ -26,9 +27,4 @@ export default async function DeveloperLayout({ children }: { children: React.Re
       </DeveloperDictionary>
     </div>
   );
-}
-
-function stripPort(host: string): string {
-  const colon = host.lastIndexOf(":");
-  return colon > -1 && !host.slice(colon).includes("]") ? host.slice(0, colon) : host;
 }

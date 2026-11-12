@@ -20,6 +20,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Alert, Spinner } from "@gerege-systems/ui";
+import { colorScheme } from "@/shared/color-scheme";
 import { useI18n } from "@/shared/i18n";
 import { request } from "@/shared/api/request";
 import { Clock3, Construction, Sparkles } from "lucide-react";
@@ -39,8 +40,6 @@ export type PackageContext = {
 };
 
 type Entry = { mount?: (element: HTMLElement, context: PackageContext) => (() => void) | void };
-
-const colorScheme = () => (document.documentElement.classList.contains("dark") ? "dark" : "light");
 
 /**
  * A package's screen at `sub` (the path under /apps/<slug>, with its query),

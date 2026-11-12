@@ -192,6 +192,10 @@ export const home = {
   "home.work.apps": { mn: "{n} апп", en: "{n} apps" },
   "home.work.audited": { mn: "Үйлдэл бүр Audit логт бичигдэнэ", en: "Every action goes to the audit log" },
   "home.work.waiting": { mn: "Таныг {n} зүйл хүлээж байна", en: "{n} things are waiting for you" },
+  "home.work.unkept": {
+    mn: "Яриаг хадгалж чадсангүй. Хуудсыг дахин ачаалбал энэ хэсэг харагдахгүй.",
+    en: "This conversation could not be saved. It will be gone after a reload.",
+  },
   "home.work.open": { mn: "Харах", en: "Open" },
   "home.work.ideas": { mn: "Санал болгох ажлууд", en: "Ideas" },
   "home.work.more_ideas": { mn: "Өөр санаа", en: "More ideas" },

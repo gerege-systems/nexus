@@ -30,7 +30,7 @@ export default function Part2() {
         </Link>
         <Link
           className="[height:52px] [padding:0_22px] [border-radius:9999px] [background:#ffffff] [border:1px_solid_#e6eaf5] [color:#0f1a4a] [font-size:15px] [font-weight:700] [display:flex] [align-items:center]"
-          href="/subsystems#core"
+          href="/about#core"
         >
           {t("Цөмд бэлэн чадвар")}
         </Link>

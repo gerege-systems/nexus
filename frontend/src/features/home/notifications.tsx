@@ -19,13 +19,11 @@ import { ErrorState, RelativeTime, Skeleton, cn } from "@gerege-systems/ui";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { MessagesEmpty, MessagesHead, MessagesShell, rowClass, shortWhen } from "@/shared/messages-shell";
+import { isSitePath } from "@/shared/notification-asks";
 import { useAccess } from "@/shell/access";
 import { api, type MyNotification } from "@/shell/api";
 import { lookOf } from "@/shell/notification-bell";
 import { isHome } from "@/shell/workspace-kind.mjs";
-
-// A link on this site only: a notification's link is never somewhere else (nexus.Notification.Link).
-const isSitePath = (link: string) => link.startsWith("/") && !link.startsWith("//") && !link.includes("\\");
 
 function Mark({ item }: { item: MyNotification }) {
   const [Icon, tone] = lookOf(item);

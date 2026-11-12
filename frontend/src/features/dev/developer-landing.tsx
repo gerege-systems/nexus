@@ -53,7 +53,7 @@ export default function DeveloperLanding({ next }: { next: string }) {
     api
       .ssoConfig()
       .then(
-        // The home page's rule (src/features/auth/sign-in.ts).
+        // Local unless this deployment signs people in somewhere else (an SSO client).
         (sso) => !(sso.enabled && sso.local_login === false),
         () => true,
       )

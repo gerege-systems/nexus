@@ -13,12 +13,10 @@ import { cn } from "@gerege-systems/ui";
 import { api, type MyNotification } from "@/shell/api";
 import { useI18n } from "@/shared/i18n";
 import { formatMoment } from "@/shared/datetime";
-import { asksSomething } from "@/shared/notification-asks";
+import { asksSomething, isSitePath } from "@/shared/notification-asks";
 import { ui } from "./screen";
 
 type Filter = "mine" | "all" | "done";
-// A link on this site only: a notification's link is never somewhere else (nexus.Notification.Link).
-const isSitePath = (link: string) => link.startsWith("/") && !link.startsWith("//") && !link.includes("\\");
 
 /**
  * «Ирсэн хүсэлт» (/work/inbox): what asks something of the person — to join,

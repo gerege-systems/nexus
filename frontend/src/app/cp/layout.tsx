@@ -5,6 +5,7 @@ import Console from "@/features/console/console";
 import { ReturnToApp } from "@/app/cp/return-to-app";
 import { RootAdminPrompt } from "@/features/console/root-admin-prompt";
 import ControlPlaneDictionary from "@/shared/i18n/apps/ControlPlaneDictionary";
+import { stripPort } from "@/shell/control-plane-host.mjs";
 
 /**
  * The operator console's routes exist only on the console's hostname.
@@ -61,9 +62,4 @@ function appHosts(): string[] {
   return [process.env.MONITOR_HOST, process.env.REPORTS_HOST, process.env.BACKUPS_HOST]
     .map((h) => stripPort((h || "").trim().toLowerCase()))
     .filter(Boolean);
-}
-
-function stripPort(host: string): string {
-  const colon = host.lastIndexOf(":");
-  return colon > -1 && !host.slice(colon).includes("]") ? host.slice(0, colon) : host;
 }

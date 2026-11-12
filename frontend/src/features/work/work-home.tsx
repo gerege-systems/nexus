@@ -10,7 +10,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell, Check, Eye, FileText, FilePlus2, LayoutGrid, PanelRight, RefreshCw, ShieldCheck, SquarePen } from "lucide-react";
-import { cn } from "@gerege-systems/ui";
+import { cn, toast } from "@gerege-systems/ui";
 import { api, type WorkPageItem } from "@/shell/api";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import { useBrand } from "@/shared/brand-context";
@@ -124,6 +124,9 @@ export function WorkHome({
   const failed = !busy && !!turns.at(-1)?.degraded;
 
   const announce = () => window.dispatchEvent(new Event(WORK_TASKS_CHANGED));
+  // Keeping the conversation is best effort and never stops an answer — but one that was not kept
+  // is gone on the next load, so the person is told rather than left to find out.
+  const unkept = () => toast({ title: t("home.work.unkept"), variant: "warning" });
 
   /** The assistant's answer to `prompt`, after `prior`; shown, then kept. */
   async function answer(id: string | undefined, prompt: string, audio: Audio | undefined, prior: Turn[]) {
@@ -152,7 +155,7 @@ export function WorkHome({
       void api
         .keepWorkTurn(id, { role: "model", text: reply.text, tools: reply.tools || [], degraded: !!reply.degraded })
         .then(announce)
-        .catch(() => {});
+        .catch(unkept);
   }
 
   async function ask(words: string, audio?: Audio, skill?: ComposerSkill) {
@@ -173,7 +176,8 @@ export function WorkHome({
       } else await api.keepWorkTurn(id, { role: "user", text: shown, tools: [], degraded: false });
       announce();
     } catch {
-      /* the conversation goes on unkept */
+      // The conversation goes on unkept.
+      unkept();
     }
     await answer(id, text, audio, prior);
   }
