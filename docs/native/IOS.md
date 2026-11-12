@@ -55,7 +55,7 @@ target-д оруулна. Тиймээс endpoint, орчуулга, Keychain х
 | `Core/Network/` | `AppConfig`, `Endpoint`, `APIClient`, `WorkAreaSession` |
 | `Core/Keychain/` | `KeychainManager` |
 | `Design/` | Ширээний өнгө, хэв маяг (iOS target-д орсоор, утасны дэлгэц уншдаггүй) |
-| `Presentation/` | `LocalizationService`, `L10nCatalog` — 2 хэл (mn, en) |
+| `Presentation/` | `LocalizationService` — 2 хэл (mn, en) |
 | `Infrastructure/Security/Pinning/` | `PinnedSessionDelegate`, `SPKIHash` |
 | `Infrastructure/Security/Integrity/Obfuscated.swift` | XOR-оор далдалсан SPKI pin |
 
@@ -204,9 +204,8 @@ Runtime-д эдгээрийг Info.plist-ийн `BrandName`, `BrandHost`, `Brand
 ## Дизайны токенууд
 
 `Design/Theme.swift` — Gerege Wallet-ийн токен багцаас (Android талынх).
-Ширээний `Design/`-оос тусдаа байгаа нь санаатай: тэр файлаас Android-ын
-`EidColors.kt` үүсдэг тул утасны харагдацын өөрчлөлт ширээ рүү давлагаа явуулах
-ёсгүй. Android-ын `ui/theme/Gw.kt` нь 1:1 хос.
+Ширээний `Design/`-оос тусдаа байгаа нь санаатай: утасны харагдацын өөрчлөлт ширээ
+(macOS, Windows) рүү давлагаа явуулах ёсгүй. Android-ын `ui/theme/Gw.kt` нь 1:1 хос.
 
 - **Neutral:** `bg`, `surface1`, `surface3`, `fg1..4` — гэрэл/харанхуй хоёр утгатай.
 - **Brand:** `primary`, `deep`, `ring`, `onBrand`, `gradient`.

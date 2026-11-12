@@ -1,8 +1,8 @@
 # Энэ репогийн native клиентүүд компайл хийгдэж байгаа эсэх.
 #
-# Гурван клиент, нэг гэр бүл: macOS (SwiftUI), iOS/iPadOS (мак-тай эх кодоо
-# ХУВААЛЦДАГ), Android (Compose, өнгө/орчуулгаа мак-аас ҮҮСГЭДЭГ). Тиймээс
-# ширээний нэг файл эвдэрвэл утасны build ч улаан болно — тэр нь зөв дохио.
+# Дөрвөн клиент: macOS (SwiftUI), iOS/iPadOS (мак-тай эх кодоо ХУВААЛЦДАГ),
+# Android (Compose), Windows (WinUI 3). Тиймээс ширээний нэг Swift файл эвдэрвэл
+# утасны build ч улаан болно — тэр нь зөв дохио.
 #
 # Windows клиент НЭГ удаа компайлдана. 2026-11-12 хүртэл `Desktop`, `Kiosk`
 # гэсэн матрицтай байсан ч `-p:FormFactor=…`-ийг ямар ч төсөл уншдаггүй тул
@@ -150,14 +150,6 @@ jobs:
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         if: needs.changes.outputs.native == 'true'
       - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
-        if: needs.changes.outputs.native == 'true'
-      # Үүсгэсэн өнгө/орчуулга нь эх сурвалжтайгаа ТААРЧ байгаа эсэх: скриптийг
-      # дахин ажиллуулаад ялгаа гарвал хэн нэгэн гаралтыг гараар зассан эсвэл
-      # ширээний токен өөрчлөгдөөд энд дагаагүй гэсэн үг.
-      - run: python3 scripts/gen_from_swift.py
-        if: needs.changes.outputs.native == 'true'
-        working-directory: native-apps/mobile/android
-      - run: git diff --exit-code -- native-apps/mobile/android
         if: needs.changes.outputs.native == 'true'
       - run: ./gradlew test assembleDebug
         if: needs.changes.outputs.native == 'true'

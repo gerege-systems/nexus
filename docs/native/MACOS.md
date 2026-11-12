@@ -31,7 +31,7 @@ App/             GeregeApp (MenuBarExtra), AppDelegate, AppState, ContentView
 Core/Network/    AppConfig, Endpoints, APIClient (actor), WorkAreaSession
 Core/Keychain/   KeychainManager
 Infrastructure/  Security/Pinning, Security/Integrity, System (login item)
-Presentation/    Localization (L10nCatalog — үүсгэгддэг, LocalizationService)
+Presentation/    Localization (LocalizationService)
 Features/        Login, Main (ShellView), Platform, MenuBar
 Design/          Colors, Typography, Styles
 ```
@@ -193,9 +193,10 @@ job; `native-v*` tag дээр `native-release.yml` гарын үсэггүй `.a
 `macos-arm64-unsigned` артефакт болгоно. `ExportOptions.plist` (`developer-id`, team
 `CQTHTD6YJQ`) бий.
 
-Локализаци: 2 хэл (`mn`, `en`).
-`L10nCatalog.swift`-ийг гараар бүү зас — `python3 scripts/gen_l10n.py` нь Windows-ийн
-`Resources.resw`-ээс үүсгэж түлхүүрийн нийцлийг барина.
+Локализаци: 2 хэл (`mn`, `en`). Мөрүүд гараар: ихэнх нь `loc.pick("mn", "en")`, түлхүүртэй
+цөөн хэд нь `LocalizationService`-ийн хүснэгтэд. Windows-ийн `Resources.resw`-ээс
+`L10nCatalog.swift` үүсгэдэг `scripts/gen_l10n.py` 2026-11-12-нд каталогтойгоо хасагдсан —
+хуваалцсан түлхүүр үлдээгүй тул каталог хоосон байв.
 
 ## Тест
 

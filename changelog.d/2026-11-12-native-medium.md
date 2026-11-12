@@ -62,3 +62,18 @@
   ч ажиллуулаагүй; гурвуулаа PR-ийн CI-д компайл хийгдэнэ (Swift нь `#if`-ийн гадна, Windows нь
   Release салаа). Pin таарахгүй нөхцлийг аль ч клиент дээр бодитоор үүсгэж шалгаагүй — Debug build
   pin шалгадаггүй. **Үлдсэн:** Windows хэрэглэгчид «сүлжээний алдаа» л харна (шалтгаан логт).
+- **Хэн ч хэрэглэдэггүй гаралт хөтөлдөг орчуулгын үлдсэн хоёр генератор хасагдсан.** Өглөөний
+  өөрчлөлт (`generated-i18n/`, `sync-i18n.sh`, frontend-ийн экспортлогч) гурван механизмын нэгийг
+  хассан; үлдсэн хоёр нь хоосон гаралттай байв: `desktop/macos/scripts/gen_l10n.py` Windows-ийн
+  `.resw`-ээс `L10nCatalog.swift` үүсгэдэг — хоёр толь хоёулаа `[:]`; `mobile/android/scripts/gen_from_swift.py`
+  тэр каталогоос `eid_strings.xml` үүсгэдэг — файл үүсдэггүй, гэхдээ CI-ийн `android` job скриптийг
+  ажиллуулаад `git diff` хийсээр байв. Хоёр скрипт, `L10nCatalog.swift`, CI-ийн хоёр алхам хасагдсан;
+  `LocalizationService` каталогоос хайхаа больсон (өөрийн хүснэгт → монгол → түлхүүр — үр дүн ижил,
+  каталог хоосон байсан). Баримт, тайлбарт үлдсэн `EidColors.kt`, `eid_strings.xml`, `gen_*`-ийн
+  дурдлага зассан ([README](../native-apps/README.md), [MACOS.md](../docs/native/MACOS.md),
+  [IOS.md](../docs/native/IOS.md), [ANDROID.md](../docs/native/ANDROID.md), `Loc.cs`, `Theme.swift`,
+  `themes.xml`, workflow-ийн толгой). Path trigger-т үлдэгдэл байгаагүй. **Шалгасан:** `git grep`-ээр
+  `L10nCatalog`, `gen_l10n`, `gen_from_swift`, `generated-i18n`, `sync-i18n` — код, workflow, баримтад
+  үлдээгүй (түүхийг хэлсэн мөр ба `desktop/macos/CLAUDE.md`-аас бусад); Swift өөрчлөлтийг `macos` job
+  компайл хийнэ. **Үлдсэн:** мөрүүд гурван клиентэд гараар гурав хуулбартай хэвээр, хооронд нь
+  тулгах шалгалт байхгүй.

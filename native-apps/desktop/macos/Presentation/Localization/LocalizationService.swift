@@ -19,7 +19,7 @@ enum AppLanguage: String, CaseIterable, Sendable, Identifiable {
 }
 
 /// Windows `ILocalizationService` port — holds the current language, persists the
-/// selection, and resolves string keys against `L10nCatalog`. `@Published language`
+/// selection, and resolves string keys against its own table. `@Published language`
 /// drives live SwiftUI re-render when the user switches in Settings, so the whole
 /// UI updates in place without a relaunch (matching the Windows `CultureChanged`
 /// behaviour).
@@ -47,20 +47,12 @@ final class LocalizationService: ObservableObject {
         UserDefaults.standard.set(lang.rawValue, forKey: Self.defaultsKey)
     }
 
-    /// Resolve a localization key. Looks in the generated catalog, then the
-    /// macOS-only extras, then falls back to Mongolian, then the raw key.
+    /// Resolve a localization key: the table below in the current language,
+    /// then Mongolian, then the raw key.
     func string(_ key: String) -> String {
-        if let value = Self.catalog(for: language)[key] { return value }
         if let value = Self.extras(for: language)[key] { return value }
-        if let fallback = L10nCatalog.mn[key] ?? Self.extraMn[key] { return fallback }
+        if let fallback = Self.extraMn[key] { return fallback }
         return key
-    }
-
-    private static func catalog(for language: AppLanguage) -> [String: String] {
-        switch language {
-        case .mn: return L10nCatalog.mn
-        case .en: return L10nCatalog.en
-        }
     }
 
     private static func extras(for language: AppLanguage) -> [String: String] {
@@ -78,9 +70,10 @@ final class LocalizationService: ObservableObject {
         language == .mn ? mn : en
     }
 
-    // Strings with no Windows resw counterpart (macOS, iOS, and Android's
-    // scripts/gen_from_swift.py read these). Hand-maintained: the generated
-    // `L10nCatalog` is overwritten by scripts/gen_l10n.py.
+    // The keyed strings of the Apple clients, kept by hand; everything else is an
+    // inline `pick("mn", "en")`. Until 2026-11-12 a generated `L10nCatalog` (from
+    // the Windows .resw, by scripts/gen_l10n.py) was looked up first — it had been
+    // empty since the native pages were removed, so it and its generator are gone.
     private static let extraEn: [String: String] = [
         "Settings_Startup_LaunchAtLogin": "Open automatically at login",
         "Settings_Startup_BackgroundMode": "Menu bar mode (hide Dock icon)",

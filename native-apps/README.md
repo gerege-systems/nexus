@@ -100,17 +100,18 @@ desktop/macos/            macOS апп + ХУВААЛЦСАН давхаргуу
   Presentation/           локализаци (2 хэл: mn, en)
 mobile/ios/               iOS апп — дээрхийг `project.yml`-ээр ШУУД эх файлаар нь оруулна
   Design/                 ← УТАСНЫ дизайны токенууд + дүрсүүд (доор үзнэ үү)
-mobile/android/           Android апп — өнгө, орчуулгыг ҮҮСГЭНЭ (scripts/gen_from_swift.py)
-  ui/theme/Gw.kt          ← УТАСНЫ дизайны токенууд (үүсгэгддэггүй)
+mobile/android/           Android апп — Kotlin порт; мөр, өнгө нь өөрийнх (гараар)
+  ui/theme/Gw.kt          ← УТАСНЫ дизайны токенууд
 ```
 
 iOS нь ширээний файлуудыг хуулдаггүй, ШУУД эх файлаар нь компайл хийдэг тул
-endpoint, орчуулга хоёр дээр салбарлах боломжгүй. Android өөр хэл дээр
-тул тэр замыг явж чадахгүй — оронд нь `scripts/gen_from_swift.py` нь
-`Design/Colors.swift` → `EidColors.kt`, локализацийн каталогоос Android-ийн
-ашигладаг түлхүүрүүдийг → `res/values*/eid_strings.xml` болгож үүсгэнэ (одоо
-хуваалцсан түлхүүр байхгүй тул файл үүсгэгдэхгүй). CI нь скриптийг дахин ажиллуулж
-ялгаа гарвал улаан болно.
+endpoint, орчуулга хоёр дээр салбарлах боломжгүй. Android өөр хэл дээр тул тэр замыг
+явж чадахгүй: гүүрийн скрипт, allowlist, pin-ийг `shared/gen-shell.mjs` үүсгэнэ
+(`shell/Generated.kt`), бусад нь гараар бичсэн порт. Дэлгэцийн мөрийг клиент бүр өөрөө
+барина — Swift-д `loc.pick("mn", "en")` ба `LocalizationService`-ийн жижиг хүснэгт, Android-д
+`res/values*/app_strings.xml`, Windows-д `Strings/<culture>/Resources.resw`. Тэднийг
+хооронд нь үүсгэдэг скрипт байхгүй (2026-11-12 хүртэл `gen_l10n.py`, `gen_from_swift.py`
+байсан ч гаралт нь хоосон байв).
 
 ## Харагдац — ширээ, утас хоёр ӨӨР
 
@@ -131,8 +132,7 @@ endpoint, орчуулга хоёр дээр салбарлах боломжгү
 утга солиход нөгөөд нь механик — орчуулга биш, хуулбар.
 
 Ширээний `Design/` нь iOS target-д ОРСООР байна; гар дээрх дэлгэцүүд түүнийг
-уншихаа больсон. Android талд `EidColors.kt` ба `gen_from_swift.py` гинж ХЭВЭЭР —
-ширээ↔Android нийцлийн CI шалгалт утасны харагдацаас хамаарахгүй.
+уншихаа больсон. Android-д ширээний өнгөнөөс үүсгэсэн файл байхгүй — `Gw.kt` л.
 
 Montserrat нь `mobile/ios/Resources/Fonts/` (Info.plist `UIAppFonts`) ба
 `mobile/android/app/src/main/res/font/`-д — ЯГ ижил дөрвөн .ttf. Тоо (регистр,
@@ -151,7 +151,6 @@ DESTINATION='generic/platform=iOS' ./build.sh     # төхөөрөмжид
 
 # Android (ANDROID_HOME эсвэл local.properties шаардлагатай)
 cd mobile/android && ./gradlew assembleDebug
-python3 scripts/gen_from_swift.py                 # өнгө/орчуулгыг дахин үүсгэх
 ```
 
 `.xcodeproj` нь артефакт (`.gitignore`) — `project.yml`-ийг засаж `build.sh`
