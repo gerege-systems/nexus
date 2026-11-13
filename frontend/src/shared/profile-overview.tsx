@@ -118,7 +118,7 @@ export function ProfileOverview({
             const v = values.get(code);
             return (
               <div key={code} className="flex min-w-0 justify-between gap-3 border-b border-line pb-2">
-                <dt className="shrink-0 text-subtle">{locale === "en" ? f.label_en : f.label_mn}</dt>
+                <dt className="shrink-0 font-bold text-foreground">{locale === "en" ? f.label_en : f.label_mn}</dt>
                 <dd className={v?.value ? "m-0 flex min-w-0 items-center gap-1 text-foreground" : "m-0 text-subtle"}>
                   <span className="truncate">{v?.value || t("details.empty")}</span>
                   {v?.verified ? <BadgeCheck aria-label={t("details.verified")} className="size-3.5 shrink-0 text-success" /> : null}
