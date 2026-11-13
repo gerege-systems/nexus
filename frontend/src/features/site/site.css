@@ -269,9 +269,19 @@
     font-size: 12px !important;
   }
 }
+/* The scene's two drawings that move (subsystems/platform.tsx) are layers of
+   their own: a frame repaints their dots and lights, never the floor and the
+   buildings between them. Their box is a layer too, so all four drawings start
+   from the same whole pixel. */
+@media (min-width: 1001px) {
+  .nx-stage,
+  .nx-moving {
+    will-change: transform;
+  }
+}
 /* Phones: the 3D scene keeps only its turning mark (its own layer, cheap).
-   The packets, their glow and the blinking lights repaint the whole SVG every
-   frame — the stutter; the SVG's own <animate>s are paused in scene.tsx. */
+   The packets, their glow and the blinking lights stand still; the SVG's own
+   <animate>s are paused in subsystems/platform.tsx. */
 @media (max-width: 1000px) {
   .nx-pk {
     display: none;
