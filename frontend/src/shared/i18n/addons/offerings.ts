@@ -4,7 +4,7 @@
  */
 export const offerings = {
   "offerings.audience.staff": { mn: "Ажилтан", en: "Staff" },
-  "offerings.audience.partners": { mn: "Түнш", en: "Partners" },
+  "offerings.audience.partners": { mn: "Харилцагч", en: "Connections" },
   "offerings.audience.public": { mn: "Нийтийн", en: "Public" },
   "offerings.view.title": { mn: "Бусад байгууллагын үйлчилгээ", en: "Other organisations' services" },
   "offerings.action.ask": { mn: "Хүсэлт илгээх", en: "Send a request" },
@@ -28,8 +28,8 @@ export const offerings = {
     en: "Your installed apps offer no services. Install one from the App Store.",
   },
   "offerings.settings.hint": {
-    mn: "Ажилтан: зөвхөн танай ажилтан. Түнш: идэвхтэй түншүүд. Нийтийн: платформын бүх хүн, байгууллага. Гадныхан хүсэлт илгээж ашиглана; хүсэлт «Ирсэн хүсэлт»-д ирнэ.",
-    en: "Staff: your own people. Partners: active partners. Public: everyone on the platform. Outsiders use a service by sending a request, which arrives in «Received».",
+    mn: "Ажилтан: зөвхөн танай ажилтан. Харилцагч: идэвхтэй харилцагчид. Нийтийн: платформын бүх хүн, байгууллага. Гадныхан хүсэлт илгээж ашиглана; хүсэлт «Ирсэн хүсэлт»-д ирнэ.",
+    en: "Staff: your own people. Connections: active connections. Public: everyone on the platform. Outsiders use a service by sending a request, which arrives in «Received».",
   },
   "offerings.request.title": { mn: "Үйлчилгээний хүсэлт", en: "Service request" },
 } as const;

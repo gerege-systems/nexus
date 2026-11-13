@@ -434,7 +434,7 @@ const platformOrder = 1
 
 var (
 	messages       = map[string]string{"mn": "Харилцаа"}
-	partnersLabel  = map[string]string{"mn": "Түншлэл"}
+	partnersLabel  = map[string]string{"mn": "Харилцагчид"}
 	serviceAccess  = map[string]string{"mn": "Үйлчилгээний хүртээл"}
 	profileDetails = map[string]string{"mn": "Мэдээлэл ба хуваалцалт"}
 	services       = map[string]string{"mn": "Үйлчилгээ"}
@@ -463,7 +463,7 @@ func messagesItem(group string) nexus.MenuDefinition {
 // partnersItem is «Түншлэл», in either workspace: the organisations and people this
 // one is partnered with, and the requests both ways (frontend app/(account)/account/partners).
 func partnersItem(group string) nexus.MenuDefinition {
-	return nexus.MenuDefinition{ID: PartnersItemID, ParentID: group, Label: "Partnerships", Path: "/account/partners", Icon: "handshake", Order: 4, Labels: partnersLabel}
+	return nexus.MenuDefinition{ID: PartnersItemID, ParentID: group, Label: "Connections", Path: "/account/partners", Icon: "handshake", Order: 4, Labels: partnersLabel}
 }
 
 // servicesItem is «Үйлчилгээ», in either workspace: every service the

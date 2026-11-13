@@ -422,11 +422,11 @@ func (s *Store) ring(ctx context.Context, claims auth.UserClaims, id, what strin
 	}
 	rows.Close()
 
-	title := map[string]string{"mn": "Түншлэлийн хүсэлт", "en": "Partnership request"}
-	body := map[string]string{"mn": us + " танд түншлэлийн хүсэлт илгээлээ", "en": us + " asked to become your partner"}
+	title := map[string]string{"mn": "Холбогдох хүсэлт", "en": "Connection request"}
+	body := map[string]string{"mn": us + " танд холбогдох хүсэлт илгээлээ", "en": us + " asked to connect with you"}
 	if what == "accepted" {
-		title = map[string]string{"mn": "Түншлэл баталгаажлаа", "en": "Partnership accepted"}
-		body = map[string]string{"mn": us + " таны түнш боллоо", "en": us + " is now your partner"}
+		title = map[string]string{"mn": "Харилцагч боллоо", "en": "Connection accepted"}
+		body = map[string]string{"mn": us + " таны харилцагч боллоо", "en": us + " is now your connection"}
 	}
 	for _, rc := range to {
 		n := nexus.Notification{
