@@ -120,11 +120,15 @@ export function Messenger() {
   const openPartner = mode === "partners" ? partners.active.find((p) => p.id === picked) : undefined;
   // What waits on this workspace's answer, on the chip.
   const waiting = requests.rows.filter((row) => !row.sent && row.bucket === "pending").length;
+  const unreadCount = list?.filter((c) => c.unread > 0).length ?? 0;
+  const counted = (label: string, n: number) => (n ? `${label} ${n}` : label);
   const chip = (on: boolean) =>
     cn(
-      "h-8 flex-none rounded-full px-2.5 text-[13px] font-semibold whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
-      on ? "bg-accent-soft text-accent-subtle-foreground" : "text-foreground hover:bg-background-muted",
+      "h-9 flex-none rounded-full px-3.5 text-[14px] font-semibold whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      on ? "bg-accent-soft text-accent-subtle-foreground" : "bg-background-muted text-foreground hover:bg-line",
     );
+  const face =
+    "flex w-[84px] flex-none flex-col items-center gap-1.5 rounded-xl p-1.5 text-foreground outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <>
@@ -159,15 +163,34 @@ export function Messenger() {
             </button>
           )
         }
-        list={
+        top={
           <>
-            <div className="flex gap-0.5 overflow-x-auto px-2 pb-1">
+            {/* The partners' faces at the top, as Messenger's people: one tap opens them, the first adds one. */}
+            {!mode && (partners.active.length > 0 || partners.manage) ? (
+              <div className="flex gap-1 overflow-x-auto px-2 pt-1 pb-2">
+                {partners.manage ? (
+                  <button type="button" onClick={() => setAdding(true)} className={face}>
+                    <span className="grid size-16 place-items-center rounded-full border-2 border-dashed border-line text-subtle">
+                      <UserPlus className="size-6" aria-hidden />
+                    </span>
+                    <span className="w-full truncate text-center text-[13px]">{t("partners.action.add")}</span>
+                  </button>
+                ) : null}
+                {partners.active.map((p) => (
+                  <button key={p.id} type="button" onClick={() => pick("partners", p.id)} className={face}>
+                    <Face name={p.name} size={64} />
+                    <span className="w-full truncate text-center text-[13px]">{p.name.split(/\s+/)[0]}</span>
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            <div className="flex gap-2 overflow-x-auto px-4 pb-2">
               {(
                 [
                   ["all", !mode && !unreadOnly, t("messages.filter.all")],
-                  ["unread", !mode && unreadOnly, t("messages.state.unread")],
+                  ["unread", !mode && unreadOnly, counted(t("messages.state.unread"), unreadCount)],
                   ["partners", mode === "partners", t("partners.view.title")],
-                  ["requests", asking, waiting ? `${t("web.inbox.requests")} · ${waiting}` : t("web.inbox.requests")],
+                  ["requests", asking, counted(t("web.inbox.requests"), waiting)],
                 ] as const
               ).map(([key, on, label]) => (
                 <button
@@ -185,6 +208,10 @@ export function Messenger() {
                 </button>
               ))}
             </div>
+          </>
+        }
+        list={
+          <>
             {partners.notice ? (
               <Alert variant="success" className="m-2">
                 {partners.notice}
@@ -248,25 +275,34 @@ export function Messenger() {
                       onClick={() => select(c.id)}
                       aria-current={c.id === openId || undefined}
                       className={cn(
-                        "flex w-full items-center gap-3 rounded-xl px-2 py-2 text-start text-foreground outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring",
+                        "flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-start text-foreground outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring",
                         c.id === openId && "bg-accent-soft hover:bg-accent-soft",
                       )}
                     >
-                      <Face name={name} size={56} />
+                      <Face name={name} size={60} />
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <b className={cn("truncate text-[15px]", unread ? "font-bold" : "font-medium")}>{name}</b>
-                        <span className={cn("flex min-w-0 gap-1 text-[13px]", unread ? "font-semibold text-foreground" : "text-subtle")}>
-                          <span className="truncate">
+                        <span className="flex min-w-0 items-baseline gap-2">
+                          <b className={cn("min-w-0 flex-1 truncate text-[16px]", unread ? "font-bold" : "font-medium")}>{name}</b>
+                          <span className={cn("flex-none text-[13px]", unread ? "font-semibold text-accent" : "text-subtle")}>
+                            {shortWhen(c.last_message?.created_at ?? c.last_message_at)}
+                          </span>
+                        </span>
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span
+                            className={cn("min-w-0 flex-1 truncate text-[14px]", unread ? "font-semibold text-foreground" : "text-subtle")}
+                          >
                             {c.last_message
                               ? `${c.last_message.sender_id && c.last_message.sender_id === me?.id ? `${t("messages.view.you")}: ` : c.last_message.sender_name ? `${c.last_message.sender_name}: ` : ""}${c.last_message.body}`
                               : ""}
                           </span>
-                          <span className="flex-none">· {shortWhen(c.last_message?.created_at ?? c.last_message_at)}</span>
+                          {unread ? (
+                            <span
+                              aria-label={`${t("messages.state.unread")}: ${unread}`}
+                              className="size-3 flex-none rounded-full bg-accent"
+                            />
+                          ) : null}
                         </span>
                       </span>
-                      {unread ? (
-                        <span aria-label={`${t("messages.state.unread")}: ${unread}`} className="size-3 flex-none rounded-full bg-accent" />
-                      ) : null}
                     </button>
                   );
                 })}

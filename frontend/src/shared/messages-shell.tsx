@@ -6,9 +6,9 @@
  * All rights reserved.
  */
 
-// «Харилцагчид»'s one frame (the 2026-11 design): the title with the page's filters at its end, then a
-// card of two columns — on the left a search, the page's own button and the list; on the right what is
-// open. On a phone one column: the list, or what is open. No tabs: the partners and the requests are
+// «Харилцагчид»'s one frame, as Messenger's: the whole screen in two columns — on the left the title with
+// its buttons, a search, the partners' faces, the filters and the list; on the right what is open. On a
+// phone one column, edge to edge: the list, or what is open. No tabs: the partners and the requests are
 // filters of the messenger's list, the notifications and the AI's are on the head.
 
 import { createContext, type ReactNode } from "react";
@@ -39,27 +39,24 @@ export const segItem = (on: boolean) =>
 
 export function MessagesShell({
   label,
-  filters,
   search,
   onSearch,
   placeholder,
   action,
-  heading,
+  top,
   list,
   detail,
   showDetail,
 }: {
-  /** The list's own title over the search, its button beside it (a messenger's «Чат»). */
-  heading?: string;
   /** What the list is, for a screen reader. */
   label: string;
-  /** The tab's filters, at the end of the tabs' row (beside the title where the tabs are a side menu). */
-  filters?: ReactNode;
   search: string;
   onSearch: (value: string) => void;
   placeholder?: string;
-  /** The tab's own button beside the search (a new conversation, read them all). */
+  /** The list's own buttons at the end of its title (a new conversation, read them all). */
   action?: ReactNode;
+  /** What sits between the search and the list (the partners' faces, the filters). */
+  top?: ReactNode;
   list: ReactNode;
   detail: ReactNode;
   /** On a phone, the open item takes the list's place. */
@@ -68,43 +65,38 @@ export function MessagesShell({
   const { t } = useI18n();
   const pathname = usePathname();
   const open = PAGES[pathname];
+  // As Messenger: the whole screen, the title on the list itself — on a phone edge to edge, no card around it.
   return (
-    <div className="flex w-full flex-col gap-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex flex-col gap-1">
-          <h1 className="m-0 text-[28px] font-bold tracking-tight text-foreground">{t(open?.label ?? "messages.view.title")}</h1>
-          {open ? <span className="text-[13.5px] text-subtle">{t(open.sub)}</span> : null}
-        </div>
-        {filters ? <div className="ms-auto">{filters}</div> : null}
-      </div>
-      <div className="grid h-[calc(100dvh-16rem)] min-h-[28rem] overflow-hidden rounded-2xl border border-line bg-surface md:grid-cols-[360px_minmax(0,1fr)]">
-        <section aria-label={label} className={cn("min-h-0 flex-col border-line md:flex md:border-r", showDetail ? "hidden" : "flex")}>
-          <div className={cn("flex flex-col gap-3 px-[18px] pt-[18px] pb-3", !heading && "border-b border-line")}>
-            {heading ? (
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="m-0 text-2xl font-bold text-foreground">{heading}</h2>
-                {action}
-              </div>
-            ) : null}
-            <div className="flex gap-2">
-              <label className="relative flex-1">
-                <span className="sr-only">{placeholder ?? t("base.action.search")}</span>
-                <Search className="pointer-events-none absolute top-3 left-3 size-4 text-subtle" aria-hidden />
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(e) => onSearch(e.target.value)}
-                  placeholder={placeholder ?? t("base.action.search")}
-                  className="h-10 w-full rounded-full border-0 bg-background-muted pr-3 pl-9 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                />
-              </label>
-              {heading ? null : action}
+    <div className="-m-4 grid h-[calc(100dvh-8.25rem)] min-h-[28rem] overflow-hidden bg-surface sm:-m-6 md:grid-cols-[380px_minmax(0,1fr)] lg:-m-8 lg:h-[calc(100dvh-4.25rem)]">
+      <section aria-label={label} className={cn("min-h-0 flex-col border-line md:flex md:border-r", showDetail ? "hidden" : "flex")}>
+        <div className="flex flex-col gap-3 px-4 pt-4 pb-2">
+          <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <h1 className="m-0 truncate text-[28px] leading-tight font-extrabold tracking-tight text-accent">
+                {t(open?.label ?? "messages.view.title")}
+              </h1>
+              {open ? <span className="text-[13px] text-subtle">{t(open.sub)}</span> : null}
             </div>
+            {action}
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-2">{list}</div>
-        </section>
-        <section className={cn("min-h-0 min-w-0 flex-col", showDetail ? "flex" : "hidden md:flex")}>{detail}</section>
-      </div>
+          <label className="relative">
+            <span className="sr-only">{placeholder ?? t("base.action.search")}</span>
+            <Search className="pointer-events-none absolute top-3 left-4 size-[18px] text-subtle" aria-hidden />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => onSearch(e.target.value)}
+              placeholder={placeholder ?? t("base.action.search")}
+              className="h-11 w-full rounded-full border-0 bg-background-muted pr-4 pl-11 text-[15px] text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+          </label>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto pb-2">
+          {top}
+          <div className="px-2">{list}</div>
+        </div>
+      </section>
+      <section className={cn("min-h-0 min-w-0 flex-col", showDetail ? "flex" : "hidden md:flex")}>{detail}</section>
     </div>
   );
 }
