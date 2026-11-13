@@ -40,7 +40,8 @@ export type PhoneMenuItem = {
   children?: { href: string; label: string; on: boolean }[];
 };
 export type PhoneMenuGroup = { heading: string; items: PhoneMenuItem[] };
-export type PhonePlace = { href: string; label: string; full?: string; icon: ReactNode; on: boolean };
+/** A tab: a page (`href`), or a screen of the frame's own (`panel`, as iOS's «Тохиргоо») drawn in place of the page. */
+export type PhonePlace = { href: string; label: string; full?: string; icon: ReactNode; on: boolean; panel?: ReactNode };
 
 /**
  * A phone's work area: every button and tab at least 44px tall, so a finger
@@ -89,6 +90,9 @@ export function PhoneFrame({
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  // The tab whose own screen is open (a place's `panel`), over the page; a link followed closes it.
+  const [panel, setPanel] = useState<string | null>(null);
+  const open = places.find((place) => place.panel && place.href === panel);
   // A sub-screen's way back and title (shared/phone-ui PhoneBack), shown in place of the mark and the workspace.
   const [screenBar, setBar] = useState<{ current: PhoneBar } | null>(null);
   const router = useRouter();
@@ -120,6 +124,7 @@ export function PhoneFrame({
   useEffect(() => {
     setMenuOpen(false);
     setSheetOpen(false);
+    setPanel(null);
     scroller.current?.scrollTo(0, 0);
   }, [pathname]);
   const [health, setHealth] = useState<{ version?: string; ok: boolean } | null>(null);
@@ -140,7 +145,7 @@ export function PhoneFrame({
       {/* The phone's two bars: the header in the brand's blue, the sections a frosted pill floating over the foot. */}
       {/* No bar over the screens, as Messenger: each screen's own title is its head, the menu and the account are
           the «Цэс» tab's. A screen deeper than a tab keeps only its way back: its own heading names it. */}
-      {bar ? (
+      {bar && !open ? (
         <header className="flex shrink-0 items-center gap-2 border-b border-line bg-surface px-2 pt-[max(8px,env(safe-area-inset-top))] pb-2">
           {bar.current.href ? (
             <Link href={bar.current.href} aria-label={bar.current.label} className={back}>
@@ -161,39 +166,74 @@ export function PhoneFrame({
         tabIndex={-1}
         className={cn(
           "relative flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-[calc(7rem+env(safe-area-inset-bottom))]",
-          bar ? "pt-5" : "pt-[max(16px,env(safe-area-inset-top))]",
+          bar && !open ? "pt-5" : "pt-[max(16px,env(safe-area-inset-top))]",
           TAP_TARGETS,
         )}
       >
-        <PhoneBarProvider value={setBar}>{children}</PhoneBarProvider>
+        {open ? (
+          <div className="contents" onClickCapture={(event) => (event.target as Element).closest("a[href]") && setPanel(null)}>
+            {open.panel}
+          </div>
+        ) : null}
+        {/* The page stays mounted under a tab's own screen, so going back to it keeps where it was. */}
+        <div className={open ? "hidden" : "contents"}>
+          <PhoneBarProvider value={setBar}>{children}</PhoneBarProvider>
+        </div>
       </main>
 
       <nav aria-label={t("web.label.apps")} className={tabPill}>
-        {places.map((place) => (
-          <Link
-            key={place.href}
-            href={place.href}
-            aria-label={place.full}
-            aria-current={place.on ? "page" : undefined}
-            className={cn(tabPillItem, place.on ? cn(tabPillRaised, "bg-accent-soft text-accent-subtle-foreground") : tabPillOff)}
+        {places.map((place) => {
+          const on = open ? open === place : place.on;
+          const look = cn(tabPillItem, on ? cn(tabPillRaised, "bg-accent-soft text-accent-subtle-foreground") : tabPillOff);
+          const inside = (
+            <>
+              <span aria-hidden className="contents">
+                {place.icon}
+              </span>
+              <span className="max-w-full truncate">{place.label}</span>
+            </>
+          );
+          return place.panel ? (
+            <button
+              key={place.href}
+              type="button"
+              aria-label={place.full}
+              aria-pressed={on}
+              onClick={() => {
+                setPanel(place.href);
+                scroller.current?.scrollTo(0, 0);
+              }}
+              className={look}
+            >
+              {inside}
+            </button>
+          ) : (
+            <Link
+              key={place.href}
+              href={place.href}
+              aria-label={place.full}
+              aria-current={on ? "page" : undefined}
+              onClick={() => setPanel(null)}
+              className={look}
+            >
+              {inside}
+            </Link>
+          );
+        })}
+        {/* A frame with a menu of its own (the console's): the drawer, as the last tab. */}
+        {menu.length ? (
+          <button
+            ref={trigger}
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label={t("web.phone.open_menu")}
+            aria-expanded={menuOpen}
+            className={cn(tabPillItem, menuOpen ? cn(tabPillRaised, "bg-accent-soft text-accent-subtle-foreground") : tabPillOff)}
           >
-            <span aria-hidden className="contents">
-              {place.icon}
-            </span>
-            <span className="max-w-full truncate">{place.label}</span>
-          </Link>
-        ))}
-        <button
-          ref={trigger}
-          type="button"
-          onClick={() => setMenuOpen(true)}
-          aria-label={t("web.phone.open_menu")}
-          aria-expanded={menuOpen}
-          className={cn(tabPillItem, menuOpen ? cn(tabPillRaised, "bg-accent-soft text-accent-subtle-foreground") : tabPillOff)}
-        >
-          <Menu aria-hidden />
-          <span className="max-w-full truncate">{t("web.phone.menu")}</span>
-        </button>
+            <Menu aria-hidden />
+            <span className="max-w-full truncate">{t("web.phone.menu")}</span>
+          </button>
+        ) : null}
       </nav>
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>

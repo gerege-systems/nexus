@@ -27,16 +27,6 @@ const PAGES: Record<string, { label: TranslationKey; sub: TranslationKey }> = {
 /** Kept for the distributions that provide it (contract.mn's focus frame): «Мессеж» has no tabs to draw beside now. */
 export const MessagesTabsBeside = createContext(false);
 
-/** The tabs' and the filters' look, one for both: a white track, the one chosen a soft pill. */
-export const segTrack = "flex gap-1.5 rounded-2xl bg-background-muted p-1.5";
-export const segItem = (on: boolean) =>
-  cn(
-    "relative flex h-10 shrink-0 items-center justify-center gap-2 rounded-[12px] border px-3.5 text-[13px] whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
-    on
-      ? "border-accent/40 bg-accent-soft font-semibold text-accent-subtle-foreground"
-      : "border-line bg-surface font-medium text-foreground hover:bg-background-subtle",
-  );
-
 export function MessagesShell({
   label,
   search,
