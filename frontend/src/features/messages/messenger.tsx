@@ -15,16 +15,15 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { MessageCircle, Plus } from "lucide-react";
+import { MessageCircle, SquarePen } from "lucide-react";
 
-import { Alert, Avatar, Button, Skeleton, cn } from "@gerege-systems/ui";
+import { Alert, Button, Skeleton, cn } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
-import { MessagesEmpty, MessagesShell, rowClass, shortWhen } from "@/shared/messages-shell";
+import { Face, MessagesEmpty, MessagesShell, shortWhen } from "@/shared/messages-shell";
 import { useAccess } from "@/shell/access";
 import { useTenants } from "@/shell/tenant-choices";
-import { initialsOf } from "@/shell/user-menu";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { messagesApi, type Conversation } from "./api";
 import { NewConversation } from "./new-conversation";
@@ -93,7 +92,15 @@ export function Messenger() {
   const elsewhere = !!openId && !!list && !current && !!wanted && wanted !== me?.tenant_id;
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
-  const shown = list?.filter((c) => !needle || titleOf(c, home, me?.id).toLowerCase().includes(needle));
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const shown = list?.filter(
+    (c) => (!unreadOnly || c.unread > 0) && (!needle || titleOf(c, home, me?.id).toLowerCase().includes(needle)),
+  );
+  const chip = (on: boolean) =>
+    cn(
+      "h-9 rounded-full px-3 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      on ? "bg-accent-soft text-accent-subtle-foreground" : "text-foreground hover:bg-background-muted",
+    );
 
   return (
     <>
@@ -102,20 +109,30 @@ export function Messenger() {
         label={t("messages.view.title")}
         search={query}
         onSearch={setQuery}
+        placeholder={t("messages.field.search")}
         showDetail={!!openId}
+        heading={t("messages.view.chats")}
         action={
           <button
             type="button"
             onClick={() => setCreating(true)}
             aria-label={t("messages.action.new")}
             title={t("messages.action.new")}
-            className="grid size-11 flex-none place-items-center rounded-[10px] bg-accent text-on-accent hover:opacity-90"
+            className="grid size-9 flex-none place-items-center rounded-full bg-background-muted text-foreground hover:bg-line"
           >
-            <Plus className="size-[18px]" aria-hidden />
+            <SquarePen className="size-[18px]" aria-hidden />
           </button>
         }
         list={
           <>
+            <div className="flex gap-1 px-2 pb-1">
+              <button type="button" className={chip(!unreadOnly)} aria-pressed={!unreadOnly} onClick={() => setUnreadOnly(false)}>
+                {t("messages.filter.all")}
+              </button>
+              <button type="button" className={chip(unreadOnly)} aria-pressed={unreadOnly} onClick={() => setUnreadOnly(true)}>
+                {t("messages.state.unread")}
+              </button>
+            </div>
             {failure ? (
               <Alert variant="danger" className="m-2">
                 {failure}
@@ -132,30 +149,26 @@ export function Messenger() {
                   type="button"
                   onClick={() => select(c.id)}
                   aria-current={c.id === openId || undefined}
-                  className={rowClass(c.id === openId)}
+                  className={cn(
+                    "flex w-full items-center gap-3 rounded-xl px-2 py-2 text-start text-foreground outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring",
+                    c.id === openId && "bg-accent-soft hover:bg-accent-soft",
+                  )}
                 >
-                  <Avatar size="lg" fallback={initialsOf(name)} />
+                  <Face name={name} size={56} />
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="flex items-baseline justify-between gap-2">
-                      <b className={cn("truncate text-[15px]", unread ? "font-bold" : "font-semibold")}>{name}</b>
-                      <span className="flex-none text-xs text-subtle">{shortWhen(c.last_message?.created_at ?? c.last_message_at)}</span>
-                    </span>
-                    <span className="flex items-center justify-between gap-2">
-                      <span className={cn("truncate text-[13px]", unread ? "font-semibold text-foreground" : "text-subtle")}>
+                    <b className={cn("truncate text-[15px]", unread ? "font-bold" : "font-medium")}>{name}</b>
+                    <span className={cn("flex min-w-0 gap-1 text-[13px]", unread ? "font-semibold text-foreground" : "text-subtle")}>
+                      <span className="truncate">
                         {c.last_message
-                          ? `${c.last_message.sender_name ? `${c.last_message.sender_name}: ` : ""}${c.last_message.body}`
+                          ? `${c.last_message.sender_id && c.last_message.sender_id === me?.id ? `${t("messages.view.you")}: ` : c.last_message.sender_name ? `${c.last_message.sender_name}: ` : ""}${c.last_message.body}`
                           : ""}
                       </span>
-                      {unread ? (
-                        <span
-                          aria-label={t("messages.state.unread")}
-                          className="grid h-5 min-w-5 flex-none place-items-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-on-accent"
-                        >
-                          {unread}
-                        </span>
-                      ) : null}
+                      <span className="flex-none">· {shortWhen(c.last_message?.created_at ?? c.last_message_at)}</span>
                     </span>
                   </span>
+                  {unread ? (
+                    <span aria-label={`${t("messages.state.unread")}: ${unread}`} className="size-3 flex-none rounded-full bg-accent" />
+                  ) : null}
                 </button>
               );
             })}
