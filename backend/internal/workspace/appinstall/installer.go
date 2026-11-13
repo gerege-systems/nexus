@@ -259,15 +259,45 @@ func (ai *AppInstaller) InstallApp(ctx context.Context, tenantID, appSlug, userI
 // installation row in it, grant the permissions, record what happened — and
 // differ only in what they refuse beforehand and what they write to the audit
 // trail afterwards.
+//
+// This is the install run: every app in the order ends up switched on and
+// holding all of its permissions, which is what an administrator installing
+// an app (or the default sweep putting one in) asks for.
 func (ai *AppInstaller) installOrUpgrade(ctx context.Context, tenantID, appSlug, userID string) error {
-	return ai.installOrUpgradeMovingPin(ctx, tenantID, appSlug, userID, false)
+	return ai.installOrUpgradeWith(ctx, tenantID, appSlug, userID, installRun{})
 }
 
-// installOrUpgradeMovingPin is installOrUpgrade; with movePin, a version pin
-// on the app asked for moves to the version it is taken to, in the statement
-// that moves the version (UpgradeApp). The apps that come along as its
-// dependencies keep whatever pin they had.
-func (ai *AppInstaller) installOrUpgradeMovingPin(ctx context.Context, tenantID, appSlug, userID string, movePin bool) error {
+// upgradeInstallation is the upgrade run AutoUpdate makes: installOrUpgrade
+// without changing any of the organisation's choices (installRun.upgrade).
+func (ai *AppInstaller) upgradeInstallation(ctx context.Context, tenantID, appSlug, userID string) error {
+	return ai.installOrUpgradeWith(ctx, tenantID, appSlug, userID, installRun{upgrade: true})
+}
+
+// installRun is what one installOrUpgradeWith run does beyond the work every
+// run shares.
+type installRun struct {
+	// movePin: a version pin on the app asked for moves to the version it is
+	// taken to, in the statement that moves the version (UpgradeApp). The apps
+	// that come along as its dependencies keep whatever pin they had.
+	movePin bool
+
+	// upgrade: the run moves installations, it does not put anything in, so
+	// it changes none of the organisation's choices. An installation it finds
+	// switched off is moved to the new version and stays switched off (the
+	// app asked for or a dependency alike); only an app the organisation has
+	// no row for — a dependency the new version gained — is installed and
+	// switched on. And of an installed app's permissions, only the codes the
+	// version it leaves did not have are handed to the admin and default roles
+	// (newPermissionCodes): a grant an administrator took away stays away.
+	//
+	// Without it (an install, InstallApp and the default sweeps) every app in
+	// the order is switched on and every permission granted, as an
+	// administrator installing or reinstalling an app expects.
+	upgrade bool
+}
+
+// installOrUpgradeWith is installOrUpgrade, run as run says.
+func (ai *AppInstaller) installOrUpgradeWith(ctx context.Context, tenantID, appSlug, userID string, run installRun) error {
 	targetApp, ok := ai.GetAppBySlug(appSlug)
 	if !ok {
 		return fmt.Errorf("%w: %s", ErrAppNotFound, appSlug)
@@ -360,6 +390,9 @@ func (ai *AppInstaller) installOrUpgradeMovingPin(ctx context.Context, tenantID,
 		now := time.Now()
 		var installID string
 		upgradedFrom := ""
+		// nil grants every permission the app declares; an upgrade of an
+		// installation the organisation already has narrows it below.
+		var grantOnly map[string]bool
 
 		if err != nil {
 			// Not installed yet — insert installation
@@ -383,32 +416,62 @@ func (ai *AppInstaller) installOrUpgradeMovingPin(ctx context.Context, tenantID,
 			// transaction committed, as it used to be, a failure between the
 			// two left the installation on the new version and pinned to the
 			// old one.
+			//
+			// An upgrade leaves enabled and status as the organisation set
+			// them: it used to switch every app in the order back on, so an
+			// app an administrator had switched off came back the next time
+			// its publisher released a version.
 			_, err = tx.Exec(ctx,
-				`UPDATE workspace.app_installations SET status = 'installed', enabled = TRUE,
-				     installed_version = $1::varchar,
-				     pinned_version = CASE WHEN $4::boolean AND pinned_version IS NOT NULL
-				                           THEN $1::varchar ELSE pinned_version END,
-				     updated_at = $2
-				 WHERE id = $3`, app.Version, now, installID, movePin && app.ID == targetApp.ID)
+				`UPDATE workspace.app_installations
+				    SET status = CASE WHEN $5::boolean THEN status ELSE 'installed' END,
+				        enabled = CASE WHEN $5::boolean THEN enabled ELSE TRUE END,
+				        installed_version = $1::varchar,
+				        pinned_version = CASE WHEN $4::boolean AND pinned_version IS NOT NULL
+				                              THEN $1::varchar ELSE pinned_version END,
+				        updated_at = $2
+				  WHERE id = $3`, app.Version, now, installID, run.movePin && app.ID == targetApp.ID, run.upgrade)
 			if err != nil {
 				return fmt.Errorf("update app installation for %s: %w", app.ID, err)
 			}
 			if previousVersion != app.Version {
 				upgradedFrom = previousVersion
 			}
+			if run.upgrade {
+				// Read before this run's event is recorded below: the codes the
+				// installation's previous install or upgrade recorded are what
+				// it is leaving.
+				grantOnly, err = newPermissionCodes(ctx, tx, tenantID, installID, app, previousVersion)
+				if err != nil {
+					return err
+				}
+			}
 		}
 
-		if err := ai.grantAppPermissions(ctx, tx, tenantID, adminRoleID, app); err != nil {
+		if err := ai.grantAppPermissions(ctx, tx, tenantID, adminRoleID, app, grantOnly); err != nil {
 			return err
 		}
 
 		// Log installation event. A version that moved is recorded as an
 		// upgrade rather than as another install, so the trail answers "when did
 		// this tenant leave 1.0.0" without diffing timestamps.
-		eventType, details := "installed", map[string]string{"version": app.Version, "user_id": userID}
+		//
+		// Either carries permission_codes: every code the app has at this
+		// version, for this organisation. The next upgrade of this
+		// installation diffs against it (newPermissionCodes), so a code is new
+		// to an organisation by what that organisation had — not by what
+		// registry.permissions, which every organisation shares, already held.
+		codes, err := permissionCodes(app)
+		if err != nil {
+			return err
+		}
+		eventType, details := "installed", map[string]any{
+			"version": app.Version, "user_id": userID, "permission_codes": codes,
+		}
 		if upgradedFrom != "" {
 			eventType = "upgraded"
-			details = map[string]string{"from": upgradedFrom, "to": app.Version, "user_id": userID}
+			details = map[string]any{
+				"from": upgradedFrom, "to": app.Version, "user_id": userID, "permission_codes": codes,
+			}
 		}
 		if err := recordInstallationEvent(ctx, tx, installID, eventType, details, now); err != nil {
 			return err

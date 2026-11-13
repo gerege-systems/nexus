@@ -66,7 +66,7 @@ func TestARootOnlyPermissionIsGrantedOnlyToRoot(t *testing.T) {
 	if err := registerAppPermissions(ctx, tx, app); err != nil {
 		t.Fatal(err)
 	}
-	if err := (&AppInstaller{}).grantAppPermissions(ctx, tx, tenantID, adminRoleID, app); err != nil {
+	if err := (&AppInstaller{}).grantAppPermissions(ctx, tx, tenantID, adminRoleID, app, nil); err != nil {
 		t.Fatal(err)
 	}
 
