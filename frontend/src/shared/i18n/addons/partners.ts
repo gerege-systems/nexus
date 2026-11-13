@@ -55,12 +55,10 @@ export const partners = {
   "partners.developer.title": { mn: "Хөгжүүлэгч байгууллага", en: "Developer organisation" },
   "partners.action.message": { mn: "Мессеж бичих", en: "Message" },
   "partners.action.save": { mn: "Хадгалах", en: "Save" },
-  "partners.field.who": { mn: "Хэнтэй", en: "With whom" },
-  "partners.field.organisation_hint": { mn: "Нэр эсвэл хаягаар хайж Enter дарна уу", en: "Search by name or address, then press Enter" },
-  "partners.field.handle": { mn: "Хэрэглэгчийн нэр эсвэл утас", en: "Username or phone" },
-  "partners.field.handle_hint": {
-    mn: "@нэр эсвэл баталгаажсан утасны дугаар. Хүнийг нэрээр нь хайхгүй.",
-    en: "@username or a verified phone number. People are not searchable by name.",
+  "partners.field.find": { mn: "Регистр, нэр эсвэл @username", en: "Register number, name or @username" },
+  "partners.field.find_hint": {
+    mn: "Хүн, байгууллагын аль алиных нь регистрийг бичихэд автоматаар хайна. Хүнийг утас, @username-аар ч олно.",
+    en: "Type a person's or an organisation's register number and it searches as you type. A person is found by phone or @username too.",
   },
   "partners.field.note": { mn: "Зурвас (заавал биш)", en: "Note (optional)" },
   "partners.field.label": { mn: "Таны шошго", en: "Your label" },

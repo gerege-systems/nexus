@@ -171,7 +171,7 @@ type Organisation struct {
 	Name string `json:"name"`
 }
 
-// Directory finds organisations by name or slug: the listed ones (the rule
+// Directory finds organisations by name, slug or register number: the listed ones (the rule
 // request_partnership holds), not the caller's own workspace. Unlike
 // /me/directory/organisations it keeps the caller's other organisations: an
 // admin of one may partner it with another they also belong to.
@@ -181,7 +181,8 @@ func (s *Store) Directory(ctx context.Context, workspaceID, query string) ([]Org
 		 WHERE t.kind = 'organisation' AND t.suspended_at IS NULL AND t.deletion_scheduled_at IS NULL
 		   AND (t.join_policy <> 'closed' OR t.root) AND NOT t.sandbox
 		   AND t.id IS DISTINCT FROM NULLIF($2, '')::uuid
-		   AND (t.name ILIKE '%' || $1 || '%' OR t.slug ILIKE '%' || $1 || '%')
+		   AND (t.name ILIKE '%' || $1 || '%' OR t.slug ILIKE '%' || $1 || '%'
+		        OR t.id = registry.partner_by_registration($1))
 		 ORDER BY t.name
 		 LIMIT 50`, query, workspaceID)
 	if err != nil {
