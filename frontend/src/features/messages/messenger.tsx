@@ -169,11 +169,11 @@ export function Messenger() {
             {!mode && (partners.active.length > 0 || partners.manage) ? (
               <div className="flex gap-1 overflow-x-auto px-2 pt-1 pb-2">
                 {partners.manage ? (
-                  <button type="button" onClick={() => setAdding(true)} className={face}>
+                  <button type="button" onClick={() => setAdding(true)} aria-label={t("partners.action.add")} className={face}>
                     <span className="grid size-16 place-items-center rounded-full border-2 border-dashed border-line text-subtle">
                       <UserPlus className="size-6" aria-hidden />
                     </span>
-                    <span className="w-full truncate text-center text-[13px]">{t("partners.action.add")}</span>
+                    <span className="w-full truncate text-center text-[13px]">{t("partners.action.add_short")}</span>
                   </button>
                 ) : null}
                 {partners.active.map((p) => (
