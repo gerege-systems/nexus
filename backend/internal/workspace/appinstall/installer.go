@@ -344,23 +344,6 @@ func (ai *AppInstaller) installOrUpgradeWith(ctx context.Context, tenantID, appS
 		}
 	}
 
-	// On an upgrade, which of each app's codes the registry already held before
-	// this run adds to it: newPermissionCodes' answer when the version being
-	// left has no manifest that states its permissions. Read before the
-	// registration below, which would otherwise make every code look old.
-	var registeredBefore map[string]map[string]bool
-	if run.upgrade {
-		registeredBefore = make(map[string]map[string]bool, len(installOrderIDs))
-		for _, appID := range installOrderIDs {
-			app, _ := ai.GetAppByID(appID)
-			codes, err := ai.registeredPermissionCodes(ctx, app)
-			if err != nil {
-				return err
-			}
-			registeredBefore[app.ID] = codes
-		}
-	}
-
 	// The permissions every app in the order declares, into the registry every
 	// organisation shares — on the platform path and before the transaction,
 	// for the reason registerAppPermissions gives. The transaction below only
@@ -454,7 +437,10 @@ func (ai *AppInstaller) installOrUpgradeWith(ctx context.Context, tenantID, appS
 				upgradedFrom = previousVersion
 			}
 			if run.upgrade {
-				grantOnly, err = newPermissionCodes(ctx, tx, app, previousVersion, registeredBefore[app.ID])
+				// Read before this run's event is recorded below: the codes the
+				// installation's previous install or upgrade recorded are what
+				// it is leaving.
+				grantOnly, err = newPermissionCodes(ctx, tx, tenantID, installID, app, previousVersion)
 				if err != nil {
 					return err
 				}
@@ -468,10 +454,24 @@ func (ai *AppInstaller) installOrUpgradeWith(ctx context.Context, tenantID, appS
 		// Log installation event. A version that moved is recorded as an
 		// upgrade rather than as another install, so the trail answers "when did
 		// this tenant leave 1.0.0" without diffing timestamps.
-		eventType, details := "installed", map[string]string{"version": app.Version, "user_id": userID}
+		//
+		// Either carries permission_codes: every code the app has at this
+		// version, for this organisation. The next upgrade of this
+		// installation diffs against it (newPermissionCodes), so a code is new
+		// to an organisation by what that organisation had — not by what
+		// registry.permissions, which every organisation shares, already held.
+		codes, err := permissionCodes(app)
+		if err != nil {
+			return err
+		}
+		eventType, details := "installed", map[string]any{
+			"version": app.Version, "user_id": userID, "permission_codes": codes,
+		}
 		if upgradedFrom != "" {
 			eventType = "upgraded"
-			details = map[string]string{"from": upgradedFrom, "to": app.Version, "user_id": userID}
+			details = map[string]any{
+				"from": upgradedFrom, "to": app.Version, "user_id": userID, "permission_codes": codes,
+			}
 		}
 		if err := recordInstallationEvent(ctx, tx, installID, eventType, details, now); err != nil {
 			return err

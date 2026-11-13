@@ -2,6 +2,7 @@ package appinstall_test
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"slices"
@@ -278,16 +279,109 @@ func TestAnUpgradeGrantsOnlyWhatTheNewVersionAdds(t *testing.T) {
 	f.wantHolders(t, reports, "admin", "user")
 }
 
-// A module's permissions are its compiled code's, so the version it leaves is
-// read from the registry: a code the registry already held is not granted
-// again, one it did not hold is.
-func TestAModuleUpgradeGrantsOnlyCodesTheRegistryDidNotHave(t *testing.T) {
+// withTenant is the same fixture — the same codes and apps — for a second
+// organisation.
+func (f choiceFixture) withTenant(t *testing.T) choiceFixture {
+	t.Helper()
+	var tenantID string
+	if err := f.owner.QueryRow(context.Background(),
+		`INSERT INTO registry.tenants (slug, name) VALUES ($1, 'Upgrade choices too') RETURNING id::text`,
+		"upch-"+f.stamp+"-b").Scan(&tenantID); err != nil {
+		t.Fatalf("second tenant: %v", err)
+	}
+	t.Cleanup(func() {
+		_, _ = f.owner.Exec(context.Background(), `DELETE FROM registry.tenants WHERE id = $1::uuid`, tenantID)
+	})
+	g := f
+	g.tenantID = tenantID
+	return g
+}
+
+// recorded is the type and the permission_codes of the latest event on the
+// organisation's installation of appID; nil codes when it recorded none.
+func (f choiceFixture) recorded(t *testing.T, appID string) (string, []string) {
+	t.Helper()
+	var eventType string
+	var encoded []byte
+	if err := f.owner.QueryRow(context.Background(),
+		`SELECT e.event_type::text, e.details -> 'permission_codes'
+		   FROM workspace.installation_events e
+		   JOIN workspace.app_installations ai ON ai.id = e.installation_id
+		  WHERE ai.tenant_id = $1::uuid AND ai.app_id = $2
+		  ORDER BY e.created_at DESC, e.id DESC LIMIT 1`, f.tenantID, appID).Scan(&eventType, &encoded); err != nil {
+		t.Fatalf("read the latest event of %s: %v", appID, err)
+	}
+	var codes []string
+	if encoded != nil {
+		if err := json.Unmarshal(encoded, &codes); err != nil {
+			t.Fatalf("decode the recorded codes of %s: %v", appID, err)
+		}
+	}
+	return eventType, codes
+}
+
+// forgetRecords is an installation made before permission_codes was recorded.
+func (f choiceFixture) forgetRecords(t *testing.T, appID string) {
+	t.Helper()
+	if _, err := f.owner.Exec(context.Background(),
+		`UPDATE workspace.installation_events e SET details = e.details - 'permission_codes'
+		   FROM workspace.app_installations ai
+		  WHERE ai.id = e.installation_id AND ai.tenant_id = $1::uuid AND ai.app_id = $2`,
+		f.tenantID, appID); err != nil {
+		t.Fatalf("forget the recorded codes of %s: %v", appID, err)
+	}
+}
+
+// Every install and upgrade records the codes the app has at that version for
+// that organisation, on the event it writes.
+func TestInstallAndUpgradeRecordThePermissionCodes(t *testing.T) {
 	f := newChoiceFixture(t)
+	read, reports := f.code("rec.read"), f.code("rec.reports.read")
+	v1 := f.external("rec", "1.0.0", []string{read})
+	installer := appinstall.NewAppInstaller(f.app, nil, "1.0.0")
+	f.publish(t, installer, v1)
+
+	if err := installer.InstallApp(f.tenantCtx(), f.tenantID, v1.Slug, ""); err != nil {
+		t.Fatalf("install: %v", err)
+	}
+	if kind, codes := f.recorded(t, v1.ID); kind != "installed" || !slices.Equal(codes, []string{read}) {
+		t.Fatalf("the install recorded %s %v, want installed %v", kind, codes, []string{read})
+	}
+
+	f.publish(t, installer, f.external("rec", "1.1.0", []string{reports, read}))
+	if _, _, err := installer.UpgradeApp(f.tenantCtx(), f.tenantID, v1.Slug, ""); err != nil {
+		t.Fatalf("upgrade: %v", err)
+	}
+	want := slices.Sorted(slices.Values([]string{read, reports}))
+	if kind, codes := f.recorded(t, v1.ID); kind != "upgraded" || !slices.Equal(codes, want) {
+		t.Fatalf("the upgrade recorded %s %v, want upgraded %v", kind, codes, want)
+	}
+}
+
+// A module's permissions are its compiled code's, and registry.permissions is
+// every organisation's: the first organisation's upgrade registers the new
+// code. Whether a code is new is still answered per organisation, so the
+// second organisation's upgrade grants it too — and a code an organisation
+// took from a role is not handed back to it.
+func TestAModuleUpgradeGrantsItsNewCodeInEveryOrganisation(t *testing.T) {
+	testModuleUpgradeInTwoOrganisations(t, false)
+}
+
+// The same for installations made before permission_codes was recorded: the
+// codes some role of the organisation holds stand in for the record, once.
+func TestAModuleUpgradeWithoutARecordGrantsItsNewCodeInEveryOrganisation(t *testing.T) {
+	testModuleUpgradeInTwoOrganisations(t, true)
+}
+
+func testModuleUpgradeInTwoOrganisations(t *testing.T, beforeTheRecord bool) {
+	f := newChoiceFixture(t)
+	g := f.withTenant(t)
 	read, export := f.code("mod.read"), f.code("mod.export.read")
 	id := "io.test.upch" + f.stamp + ".mod"
+	slug := "upch-mod-" + f.stamp
 	moduleApp := func(version string) catalog.CatalogApp {
 		return catalog.CatalogApp{
-			ID: id, Slug: "upch-mod-" + f.stamp, Name: "Mod", Version: version, Visibility: "public",
+			ID: id, Slug: slug, Name: "Mod", Version: version, Visibility: "public",
 			Manifest: catalog.Manifest{ID: id, Name: "Mod", Version: version, Platform: ">=1.0.0"},
 		}
 	}
@@ -295,21 +389,40 @@ func TestAModuleUpgradeGrantsOnlyCodesTheRegistryDidNotHave(t *testing.T) {
 	nexus.Register(choiceModule{id: id, version: "1.0.0", permissions: []nexus.PermissionDefinition{{Code: read, Name: read}}})
 	installer := appinstall.NewAppInstaller(f.app, nil, "1.0.0")
 	f.publish(t, installer, moduleApp("1.0.0"))
-	if err := installer.InstallApp(f.tenantCtx(), f.tenantID, "upch-mod-"+f.stamp, ""); err != nil {
-		t.Fatalf("install: %v", err)
+	for _, org := range []choiceFixture{f, g} {
+		if err := installer.InstallApp(org.tenantCtx(), org.tenantID, slug, ""); err != nil {
+			t.Fatalf("install: %v", err)
+		}
+		org.wantHolders(t, read, "admin", "manager", "user")
+		if beforeTheRecord {
+			org.forgetRecords(t, id)
+		}
 	}
-	f.wantHolders(t, read, "admin", "manager", "user")
 	f.revoke(t, "user", read)
 
-	// The new binary's module, which adds a permission.
+	// The new binary's module, which adds a permission. The first
+	// organisation's administrator upgrades, registering the new code; the
+	// sweep then upgrades the second.
 	nexus.Register(choiceModule{id: id, version: "1.1.0", permissions: []nexus.PermissionDefinition{
 		{Code: read, Name: read}, {Code: export, Name: export},
 	}})
 	f.publish(t, installer, moduleApp("1.1.0"))
-	f.sweep(t, installer, id)
+	if _, _, err := installer.UpgradeApp(f.tenantCtx(), f.tenantID, slug, ""); err != nil {
+		t.Fatalf("upgrade the first organisation: %v", err)
+	}
+	g.sweep(t, installer, id)
 
 	f.wantHolders(t, read, "admin", "manager")
 	f.wantHolders(t, export, "admin", "manager", "user")
+	g.wantHolders(t, read, "admin", "manager", "user")
+	g.wantHolders(t, export, "admin", "manager", "user")
+
+	want := slices.Sorted(slices.Values([]string{read, export}))
+	for _, org := range []choiceFixture{f, g} {
+		if kind, codes := org.recorded(t, id); kind != "upgraded" || !slices.Equal(codes, want) {
+			t.Errorf("the upgrade recorded %s %v, want upgraded %v", kind, codes, want)
+		}
+	}
 }
 
 // choiceModule is a compiled module with nothing but permissions.
