@@ -16,6 +16,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -282,10 +283,14 @@ type installRun struct {
 	movePin bool
 
 	// upgrade: the run moves installations, it does not put anything in, so
-	// it changes none of the organisation's choices. An installation it finds
-	// switched off is moved to the new version and stays switched off (the
-	// app asked for or a dependency alike); only an app the organisation has
-	// no row for — a dependency the new version gained — is installed and
+	// it changes none of the organisation's choices. The choice is the app
+	// asked for's: switched off, it is moved to the new version and stays
+	// switched off, its dependencies are left as they are, and a dependency
+	// the new version gained that the organisation has no row for is put in
+	// switched off. Switched on, it stays on and so does what it needs: a
+	// dependency it finds switched off is switched on (and the event says
+	// so), because an app running on a base the gate closes is the state
+	// refuseWhileNeeded exists to forbid, and a gained dependency is put in
 	// switched on. And of an installed app's permissions, only the codes the
 	// version it leaves did not have are handed to the admin and default roles
 	// (newPermissionCodes): a grant an administrator took away stays away.
@@ -375,6 +380,20 @@ func (ai *AppInstaller) installOrUpgradeWith(ctx context.Context, tenantID, appS
 		adminRoleID = ""
 	}
 
+	// Whether the app asked for is switched on: on an upgrade, that is the
+	// organisation's choice for the whole order (installRun.upgrade). An
+	// install switches everything on, and an upgrade of an app with no row
+	// yet is an install of it.
+	targetOn := true
+	if run.upgrade {
+		err := tx.QueryRow(ctx,
+			`SELECT enabled FROM workspace.app_installations WHERE tenant_id = $1::uuid AND app_id = $2::varchar`,
+			tenantID, targetApp.ID).Scan(&targetOn)
+		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			return fmt.Errorf("read whether %s is switched on: %w", targetApp.ID, err)
+		}
+	}
+
 	// Install apps in topological order (dependencies first)
 	for _, appID := range installOrderIDs {
 		app, _ := ai.GetAppByID(appID)
@@ -383,9 +402,10 @@ func (ai *AppInstaller) installOrUpgradeWith(ctx context.Context, tenantID, appS
 		// that stays behind the catalogue is what "update" has to move, so the
 		// version it was on is read before it is overwritten.
 		var existingID, previousVersion string
+		var wasOn bool
 		err := tx.QueryRow(ctx,
-			`SELECT id, installed_version FROM workspace.app_installations WHERE tenant_id = $1 AND app_id = $2`,
-			tenantID, app.ID).Scan(&existingID, &previousVersion)
+			`SELECT id, installed_version, enabled FROM workspace.app_installations WHERE tenant_id = $1 AND app_id = $2`,
+			tenantID, app.ID).Scan(&existingID, &previousVersion, &wasOn)
 
 		now := time.Now()
 		var installID string
@@ -393,14 +413,25 @@ func (ai *AppInstaller) installOrUpgradeWith(ctx context.Context, tenantID, appS
 		// nil grants every permission the app declares; an upgrade of an
 		// installation the organisation already has narrows it below.
 		var grantOnly map[string]bool
+		// switchedOn: this run switched on an installation it found off.
+		switchedOn := false
 
 		if err != nil {
-			// Not installed yet — insert installation
+			// Not installed yet — insert installation. Switched on, unless
+			// this is an upgrade of an app the organisation switched off: the
+			// dependency its new version gained comes in switched off too.
+			// Its permissions are granted all the same, as every switched-off
+			// installation holds its grants (switching off revokes nothing,
+			// switching on grants nothing), so switching it on later works.
+			status := "installed"
+			if !targetOn {
+				status = "disabled"
+			}
 			installID = uuid.New().String()
 			_, err = tx.Exec(ctx,
 				`INSERT INTO workspace.app_installations (id, tenant_id, app_id, installed_version, status, enabled, installed_at, updated_at)
-				 VALUES ($1, $2, $3, $4, 'installed', TRUE, $5, $6)`,
-				installID, tenantID, app.ID, app.Version, now, now)
+				 VALUES ($1, $2, $3, $4, $7::varchar, $8::boolean, $5, $6)`,
+				installID, tenantID, app.ID, app.Version, now, now, status, targetOn)
 			if err != nil {
 				return fmt.Errorf("insert app installation for %s: %w", app.ID, err)
 			}
@@ -418,9 +449,13 @@ func (ai *AppInstaller) installOrUpgradeWith(ctx context.Context, tenantID, appS
 			// old one.
 			//
 			// An upgrade leaves enabled and status as the organisation set
-			// them: it used to switch every app in the order back on, so an
-			// app an administrator had switched off came back the next time
-			// its publisher released a version.
+			// them on the app asked for, and on its dependencies while that
+			// app is switched off: it used to switch every app in the order
+			// back on, so an app an administrator had switched off came back
+			// the next time its publisher released a version. A dependency of
+			// a switched-on app is switched on (installRun.upgrade).
+			keep := run.upgrade && (app.ID == targetApp.ID || !targetOn)
+			switchedOn = !keep && !wasOn
 			_, err = tx.Exec(ctx,
 				`UPDATE workspace.app_installations
 				    SET status = CASE WHEN $5::boolean THEN status ELSE 'installed' END,
@@ -429,7 +464,7 @@ func (ai *AppInstaller) installOrUpgradeWith(ctx context.Context, tenantID, appS
 				        pinned_version = CASE WHEN $4::boolean AND pinned_version IS NOT NULL
 				                              THEN $1::varchar ELSE pinned_version END,
 				        updated_at = $2
-				  WHERE id = $3`, app.Version, now, installID, run.movePin && app.ID == targetApp.ID, run.upgrade)
+				  WHERE id = $3`, app.Version, now, installID, run.movePin && app.ID == targetApp.ID, keep)
 			if err != nil {
 				return fmt.Errorf("update app installation for %s: %w", app.ID, err)
 			}
@@ -456,10 +491,12 @@ func (ai *AppInstaller) installOrUpgradeWith(ctx context.Context, tenantID, appS
 		// this tenant leave 1.0.0" without diffing timestamps.
 		//
 		// Either carries permission_codes: every code the app has at this
-		// version, for this organisation. The next upgrade of this
-		// installation diffs against it (newPermissionCodes), so a code is new
-		// to an organisation by what that organisation had — not by what
-		// registry.permissions, which every organisation shares, already held.
+		// version that is not root-only, for this organisation. The next
+		// upgrade of this installation diffs against it (newPermissionCodes),
+		// so a code is new to an organisation by what that organisation had —
+		// not by what registry.permissions, which every organisation shares,
+		// already held. An installation this run found switched off and
+		// switched on says so (switched_on).
 		codes, err := permissionCodes(app)
 		if err != nil {
 			return err
@@ -473,7 +510,10 @@ func (ai *AppInstaller) installOrUpgradeWith(ctx context.Context, tenantID, appS
 				"from": upgradedFrom, "to": app.Version, "user_id": userID, "permission_codes": codes,
 			}
 		}
-		if err := recordInstallationEvent(ctx, tx, installID, eventType, details, now); err != nil {
+		if switchedOn {
+			details["switched_on"] = true
+		}
+		if err := recordInstallationEvent(ctx, tx, installID, eventType, details); err != nil {
 			return err
 		}
 	}

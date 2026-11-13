@@ -276,7 +276,7 @@ func (ai *AppInstaller) holdForApproval(ctx context.Context, entry AutoUpdateEnt
 		"reason": entry.Reason,
 		"added":  fmt.Sprint(entry.Added),
 	}
-	if err := recordInstallationEvent(ctx, tx, installID, "held", details, time.Now()); err != nil {
+	if err := recordInstallationEvent(ctx, tx, installID, "held", details); err != nil {
 		return err
 	}
 	return tx.Commit(ctx)

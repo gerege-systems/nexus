@@ -202,12 +202,29 @@ func TestAnUpgradeLeavesASwitchedOffAppSwitchedOff(t *testing.T) {
 	}
 }
 
-// A dependency the organisation has switched off stays off when the app that
-// needs it is upgraded. Since 2026-11-13 the base of a switched-on app cannot
-// be switched off (refuseWhileNeeded), so the state is written the way older
-// data has it. Installing the app again — an administrator's act — still
-// switches both on.
-func TestAnUpgradeLeavesASwitchedOffDependencySwitchedOff(t *testing.T) {
+// switchedOn is whether the latest event on the organisation's installation of
+// appID says the run that wrote it switched the installation on.
+func (f choiceFixture) switchedOn(t *testing.T, appID string) bool {
+	t.Helper()
+	var on bool
+	if err := f.owner.QueryRow(context.Background(),
+		`SELECT COALESCE((e.details ->> 'switched_on')::boolean, FALSE)
+		   FROM workspace.installation_events e
+		   JOIN workspace.app_installations ai ON ai.id = e.installation_id
+		  WHERE ai.tenant_id = $1::uuid AND ai.app_id = $2
+		  ORDER BY e.created_at DESC, e.id DESC LIMIT 1`, f.tenantID, appID).Scan(&on); err != nil {
+		t.Fatalf("read the latest event of %s: %v", appID, err)
+	}
+	return on
+}
+
+// The organisation's choice is the switched-on app's: an upgrade of it
+// switches on a dependency it finds switched off, and says so on the
+// dependency's event — an app left running on a base the gate closes is the
+// state refuseWhileNeeded forbids. Since 2026-11-13 the base of a switched-on
+// app cannot be switched off, so the state is written the way older data has
+// it.
+func TestAnUpgradeOfASwitchedOnAppSwitchesItsDependencyOn(t *testing.T) {
 	f := newChoiceFixture(t)
 	base := f.external("base", "1.0.0", nil)
 	top := f.external("top", "1.0.0", nil, base.ID)
@@ -226,11 +243,47 @@ func TestAnUpgradeLeavesASwitchedOffDependencySwitchedOff(t *testing.T) {
 	f.publish(t, installer, base, f.external("top", "1.1.0", nil, base.ID))
 	f.sweep(t, installer, top.ID)
 
-	if got := f.installation(t, base.ID); got.enabled || got.status != "disabled" {
-		t.Fatalf("the upgrade switched the dependency back on: %+v", got)
+	if got := f.installation(t, base.ID); !got.enabled || got.status != "installed" {
+		t.Fatalf("the upgrade left the dependency of a switched-on app switched off: %+v", got)
+	}
+	if !f.switchedOn(t, base.ID) {
+		t.Errorf("the dependency's event does not say the upgrade switched it on")
 	}
 	if got := f.installation(t, top.ID); got.version != "1.1.0" || !got.enabled || got.status != "installed" {
 		t.Fatalf("the upgraded app is %+v, want 1.1.0 and still switched on", got)
+	}
+	if f.switchedOn(t, top.ID) {
+		t.Errorf("the upgraded app's event says it was switched on; it was on already")
+	}
+}
+
+// An upgrade of an app the organisation switched off leaves its dependencies
+// as they are. Installing the app again — an administrator's act — still
+// switches both on.
+func TestAnUpgradeOfASwitchedOffAppLeavesItsDependencySwitchedOff(t *testing.T) {
+	f := newChoiceFixture(t)
+	base := f.external("base", "1.0.0", nil)
+	top := f.external("top", "1.0.0", nil, base.ID)
+	installer := appinstall.NewAppInstaller(f.app, nil, "1.0.0")
+	f.publish(t, installer, base, top)
+
+	if err := installer.InstallApp(f.tenantCtx(), f.tenantID, top.Slug, ""); err != nil {
+		t.Fatalf("install top with its dependency: %v", err)
+	}
+	for _, app := range []catalog.CatalogApp{top, base} {
+		if err := installer.SetEnabled(f.tenantCtx(), f.tenantID, app.Slug, "", false); err != nil {
+			t.Fatalf("switch %s off: %v", app.ID, err)
+		}
+	}
+
+	f.publish(t, installer, base, f.external("top", "1.1.0", nil, base.ID))
+	f.sweep(t, installer, top.ID)
+
+	if got := f.installation(t, base.ID); got.enabled || got.status != "disabled" {
+		t.Fatalf("the upgrade of a switched-off app switched its dependency on: %+v", got)
+	}
+	if got := f.installation(t, top.ID); got.version != "1.1.0" || got.enabled || got.status != "disabled" {
+		t.Fatalf("the upgraded app is %+v, want 1.1.0 and still switched off", got)
 	}
 
 	if err := installer.InstallApp(f.tenantCtx(), f.tenantID, top.Slug, ""); err != nil {
@@ -238,6 +291,49 @@ func TestAnUpgradeLeavesASwitchedOffDependencySwitchedOff(t *testing.T) {
 	}
 	if got := f.installation(t, base.ID); !got.enabled || got.status != "installed" {
 		t.Fatalf("installing on purpose did not switch the dependency on: %+v", got)
+	}
+}
+
+// A dependency a new version gains, which the organisation never had, comes
+// in as the app that needs it is: switched on under a switched-on app,
+// switched off under a switched-off one. Its permissions are granted either
+// way, as every switched-off installation holds its grants — switching off
+// revokes nothing and switching on grants nothing — so switching it on later
+// gives it the roles it needs.
+func TestAGainedDependencyFollowsTheAppThatNeedsIt(t *testing.T) {
+	for _, on := range []bool{true, false} {
+		t.Run(fmt.Sprintf("switched on %v", on), func(t *testing.T) {
+			f := newChoiceFixture(t)
+			read := f.code("gain.read")
+			top := f.external("needs", "1.0.0", nil)
+			installer := appinstall.NewAppInstaller(f.app, nil, "1.0.0")
+			f.publish(t, installer, top)
+
+			if err := installer.InstallApp(f.tenantCtx(), f.tenantID, top.Slug, ""); err != nil {
+				t.Fatalf("install: %v", err)
+			}
+			if !on {
+				if err := installer.SetEnabled(f.tenantCtx(), f.tenantID, top.Slug, "", false); err != nil {
+					t.Fatalf("switch off: %v", err)
+				}
+			}
+
+			gained := f.external("gain", "1.0.0", []string{read})
+			f.publish(t, installer, gained, f.external("needs", "1.1.0", nil, gained.ID))
+			f.sweep(t, installer, top.ID)
+
+			status := "installed"
+			if !on {
+				status = "disabled"
+			}
+			if got := f.installation(t, gained.ID); got.enabled != on || got.status != status {
+				t.Fatalf("the gained dependency is %+v, want enabled %v and %s", got, on, status)
+			}
+			if got := f.installation(t, top.ID); got.version != "1.1.0" || got.enabled != on || got.status != status {
+				t.Fatalf("the upgraded app is %+v, want 1.1.0, enabled %v and %s", got, on, status)
+			}
+			f.wantHolders(t, read, "admin", "manager", "user")
+		})
 	}
 }
 
@@ -277,6 +373,57 @@ func TestAnUpgradeGrantsOnlyWhatTheNewVersionAdds(t *testing.T) {
 	f.wantHolders(t, read, "admin", "manager")
 	f.wantHolders(t, manage, "manager")
 	f.wantHolders(t, reports, "admin", "user")
+}
+
+// A code root-only on the version left and ordinary on the new one was
+// root's, never the organisation's roles': the upgrade hands it to the admin
+// and default roles, whichever of the three answers (newPermissionCodes) says
+// what the version left had.
+func TestAnUpgradeGrantsACodeThatStoppedBeingRootOnly(t *testing.T) {
+	for _, path := range []string{"recorded", "manifest", "held"} {
+		t.Run(path, func(t *testing.T) {
+			f := newChoiceFixture(t)
+			seal := f.code("seal.read")
+			v1 := f.external("seal", "1.0.0", []string{seal})
+			v1.Manifest.Permissions[0].RootOnly = true
+			installer := appinstall.NewAppInstaller(f.app, nil, "1.0.0")
+			f.publish(t, installer, v1)
+
+			if path == "held" {
+				// A root for root-only codes to reach, as the held answer
+				// reads the roles.
+				if _, err := f.owner.Exec(context.Background(),
+					`INSERT INTO workspace.roles (tenant_id, code, name, is_system) VALUES ($1::uuid, 'root', 'Root', TRUE)`,
+					f.tenantID); err != nil {
+					t.Fatalf("root role: %v", err)
+				}
+			}
+			if err := installer.InstallApp(f.tenantCtx(), f.tenantID, v1.Slug, ""); err != nil {
+				t.Fatalf("install: %v", err)
+			}
+			if path != "recorded" {
+				f.forgetRecords(t, v1.ID)
+			}
+
+			f.publish(t, installer, f.external("seal", "1.1.0", []string{seal}))
+			want := []string{"admin", "manager", "user"}
+			if path == "held" {
+				// No manifest of the version left, so the roles answer.
+				if _, err := f.owner.Exec(context.Background(),
+					`DELETE FROM registry.app_versions WHERE app_id = $1 AND version = '1.0.0'`, v1.ID); err != nil {
+					t.Fatalf("forget the manifest of 1.0.0: %v", err)
+				}
+				f.wantHolders(t, seal, "root")
+				want = []string{"admin", "manager", "root", "user"}
+			}
+			// An administrator's upgrade: the sweep would hold an external app
+			// whose installed manifest is not on record.
+			if _, _, err := installer.UpgradeApp(f.tenantCtx(), f.tenantID, v1.Slug, ""); err != nil {
+				t.Fatalf("upgrade: %v", err)
+			}
+			f.wantHolders(t, seal, want...)
+		})
+	}
 }
 
 // withTenant is the same fixture — the same codes and apps — for a second
@@ -386,6 +533,12 @@ func testModuleUpgradeInTwoOrganisations(t *testing.T, beforeTheRecord bool) {
 		}
 	}
 
+	// The SDK has no Unregister (the registry is the binary's, Register is
+	// last-writer-wins), so the module is isolated instead: its id carries
+	// this run's stamp, so no other test, and no other run of this one, names
+	// it; it declares no migrations, so MigrateModules over nexus.List() does
+	// nothing for it; and its tenant, app rows and permission codes are deleted
+	// by the fixture's cleanup.
 	nexus.Register(choiceModule{id: id, version: "1.0.0", permissions: []nexus.PermissionDefinition{{Code: read, Name: read}}})
 	installer := appinstall.NewAppInstaller(f.app, nil, "1.0.0")
 	f.publish(t, installer, moduleApp("1.0.0"))
