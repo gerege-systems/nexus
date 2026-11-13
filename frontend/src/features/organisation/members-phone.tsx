@@ -31,6 +31,7 @@ import {
 } from "@/shared/phone-ui";
 import type { Tone } from "@/shared/tones";
 import { joinPolicyFact } from "@/shared/org-profile";
+import { MemberInvitations } from "@/features/organisation/member-invitations";
 
 export type Role = { id: string; code: string; name: string; description: string; active: boolean; system: boolean; permissions: string[] };
 export type Permission = { code: string; name: string; description: string; app: string };
@@ -182,6 +183,7 @@ export function MembersPhone({
               ))
             )}
           </PhoneCard>
+          <MemberInvitations roles={roles} />
         </>
       ) : part === "requests" ? (
         queue.length === 0 ? (

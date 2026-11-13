@@ -45,6 +45,12 @@ export const join = {
     en: "Sign in with e-ID to ask to join. Your name and registration number come from e-ID.",
   },
   "join.action.signin": { mn: "e-ID-ээр нэвтэрч үргэлжлүүлэх", en: "Continue with e-ID" },
+  // A private platform opens no account at a first sign-in: an organisation takes new people by invitation.
+  "join.message.invite_only": {
+    mn: "Энэ байгууллагад зөвхөн урилгаар нэгдэнэ — админаас урилга авна уу.",
+    en: "This organisation takes new members by invitation only — ask its administrator for an invitation.",
+  },
+  "join.action.signin_existing": { mn: "Бүртгэлтэй бол нэвтрэх", en: "Sign in if you already have an account" },
   "join.view.you": { mn: "Таны мэдээлэл (e-ID)", en: "You (from e-ID)" },
   "join.field.message": { mn: "Нэмэлт тайлбар (заавал биш)", en: "Note (optional)" },
   "join.action.send": { mn: "Элсэх хүсэлт илгээх", en: "Ask to join" },

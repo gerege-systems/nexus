@@ -9,7 +9,6 @@ import { useAccess } from "@/shell/permissions";
 import {
   Alert,
   Button,
-  Checkbox,
   EmptyState,
   IconButton,
   Spinner,
@@ -26,6 +25,8 @@ import { initialsOf } from "@/shell/user-menu";
 import { toneFor, type Tone } from "@/shared/tones";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { RoleMatrix } from "@/features/organisation/role-matrix";
+import { MembersList } from "@/features/organisation/members-list";
+import { MemberInvitations } from "@/features/organisation/member-invitations";
 import { MembersPhone, roleLook, type JoinRequest, type Member, type Permission, type Role } from "@/features/organisation/members-phone";
 
 type Tab = "roles" | "matrix" | "members" | "requests";
@@ -503,54 +504,9 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
         </TabsContent>
       )}
       {isAdmin && (
-        <TabsContent value="members" className="mt-0">
-          <section className="overflow-hidden rounded-3xl border border-line bg-surface">
-            <div className="border-b border-line px-6 py-5">
-              <h2 className="text-base font-bold text-foreground">{t("access.view.members_title")}</h2>
-              <p className="text-sm text-subtle">{t("access.view.members_hint")}</p>
-            </div>
-            <div className="divide-y divide-line">
-              {members.map((member) => (
-                <div key={member.membership_id} className="grid items-center gap-3 px-6 py-4 lg:grid-cols-[minmax(200px,1fr)_2fr]">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span aria-hidden className="initials grid size-10 shrink-0 place-items-center text-xs">
-                      {initialsOf(member.name || member.email)}
-                    </span>
-                    <div className="min-w-0">
-                      <strong className="block truncate text-sm text-foreground">
-                        {member.name}
-                        {member.is_admin && (
-                          <span className="tone-violet ms-2 rounded-md bg-[var(--tone-soft)] px-1.5 py-px align-middle text-[11px] font-bold text-[var(--tone-ink)]">
-                            {t("web.role.admin")}
-                          </span>
-                        )}
-                      </strong>
-                      <span className="block truncate text-xs text-subtle">{member.email}</span>
-                    </div>
-                  </div>
-                  <fieldset className="flex flex-wrap gap-2">
-                    <legend className="sr-only">{t("access.view.tab_roles")}</legend>
-                    {roles
-                      .filter((r) => r.active)
-                      .map((role) => (
-                        <Checkbox
-                          key={role.id}
-                          className={cn(
-                            "rounded-full border px-3 py-1.5 text-sm font-semibold",
-                            member.roles.includes(role.id)
-                              ? "border-accent-border bg-accent-soft text-accent-subtle-foreground dark:border-accent/40"
-                              : "border-line text-muted",
-                          )}
-                          checked={member.roles.includes(role.id)}
-                          onCheckedChange={() => toggleMemberRole(member, role.id)}
-                          label={role.name}
-                        />
-                      ))}
-                  </fieldset>
-                </div>
-              ))}
-            </div>
-          </section>
+        <TabsContent value="members" className="mt-0 space-y-6">
+          <MembersList members={members} roles={roles} onToggleRole={toggleMemberRole} />
+          <MemberInvitations roles={roles} />
         </TabsContent>
       )}
       {dialogs}
