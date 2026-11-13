@@ -2,7 +2,7 @@
 
 import { Storage } from "@/features/integrations/storage";
 
-/** «Storage»: the files in the workspace's connected Google Drives (features/integrations/storage). */
+/** «Файлын сан»: the connected Drives, Dropbox and Meet, and the Drives' files (features/integrations/storage). */
 export default function StoragePage() {
-  return <Storage connections="/settings/integrations" />;
+  return <Storage />;
 }

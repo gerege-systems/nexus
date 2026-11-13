@@ -65,7 +65,6 @@ const TAP_TARGETS = [
 
 export function PhoneFrame({
   workspaces,
-  workspace,
   user,
   menu,
   places,
@@ -73,8 +72,6 @@ export function PhoneFrame({
   banners,
   children,
 }: {
-  /** title/sub: the bar's two lines when not the platform's name over the workspace (an organisation's). */
-  workspace: { initials: string; name: string; role: string; title?: string; sub?: string };
   workspaces: PhoneWorkspace[];
   user: { initials: string; name: string; sub: string };
   menu: PhoneMenuGroup[];
@@ -96,7 +93,7 @@ export function PhoneFrame({
   const [screenBar, setBar] = useState<{ current: PhoneBar } | null>(null);
   const router = useRouter();
   // A screen deeper than a place or a menu row (a record opened from a list, a card's own page) has a way
-  // back without asking for one: to where the person came from, its title read off its heading.
+  // back without asking for one: to where the person came from.
   const roots = [
     ...places.map((place) => place.href),
     ...menu.flatMap((group) => group.items.flatMap((item) => [item.href, ...(item.children ?? []).map((c) => c.href)])),
@@ -104,39 +101,20 @@ export function PhoneFrame({
   // "/" is a host's front page (the console's and the developer site's are
   // rewritten there, proxy.ts), never a screen below one.
   const deep = pathname !== "/" && !roots.includes(pathname);
-  const [heading, setHeading] = useState("");
-  useEffect(() => {
-    const main = scroller.current;
-    if (!deep || !main) return;
-    // The heading's own words, not a badge or count drawn inside it.
-    const read = () => {
-      // A screen without an h1 (a page of cards) is named by its first heading.
-      const h1 = main.querySelector("h1") ?? main.querySelector("h2");
-      const own = [...(h1?.childNodes ?? [])]
-        .filter((node) => node.nodeType === Node.TEXT_NODE)
-        .map((node) => node.textContent)
-        .join("")
-        .trim();
-      setHeading(own || (h1?.firstElementChild?.textContent ?? h1?.textContent ?? "").trim());
-    };
-    read();
-    const watch = new MutationObserver(read);
-    watch.observe(main, { childList: true, subtree: true, characterData: true });
-    return () => watch.disconnect();
-  }, [deep, pathname]);
   const up = pathname.slice(0, pathname.lastIndexOf("/")) || "/";
   const bar =
     screenBar ??
     (deep
       ? {
           current: {
-            title: heading,
+            title: "",
             label: t("web.phone.back"),
             onClick: () => (window.history.length > 1 ? router.back() : router.push(up)),
           },
         }
       : null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const back = "grid size-11 shrink-0 place-items-center rounded-xl text-foreground hover:bg-background-muted [&>svg]:size-6";
   const scroller = useRef<HTMLElement>(null);
   // A place chosen: the drawer and the sheet go, and the new page opens at its top.
   useEffect(() => {
@@ -160,65 +138,21 @@ export function PhoneFrame({
     <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
       {banners}
       {/* The phone's two bars: the header in the brand's blue, the sections a frosted pill floating over the foot. */}
-      <header className="flex shrink-0 items-center gap-2.5 border-b border-accent bg-accent px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3">
-        {bar ? (
-          <>
-            {bar.current.href ? (
-              <Link
-                href={bar.current.href}
-                aria-label={bar.current.label}
-                className="grid size-12 shrink-0 place-items-center rounded-xl border border-line bg-surface text-muted [&>svg]:size-5"
-              >
-                <ChevronLeft aria-hidden />
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={() => bar.current.onClick?.()}
-                aria-label={bar.current.label}
-                className="grid size-12 shrink-0 place-items-center rounded-xl border border-line bg-surface text-muted [&>svg]:size-5"
-              >
-                <ChevronLeft aria-hidden />
-              </button>
-            )}
-            <h1 className="m-0 min-w-0 flex-1 truncate text-[17px] font-extrabold tracking-[-0.01em] text-on-accent">
-              {bar.current.title}
-            </h1>
-          </>
-        ) : (
-          <>
-            {/* The brand's mark opens the menu, a drawer from the left (its ☰ badge says so). */}
-            <button
-              ref={trigger}
-              type="button"
-              onClick={() => setMenuOpen(true)}
-              aria-label={t("web.phone.open_menu")}
-              aria-expanded={menuOpen}
-              className="relative -ms-1 grid size-12 shrink-0 place-items-center rounded-[14px]"
-            >
-              {/* The workspace's letters, as its card in the account menu. */}
-              <span className="grid size-10 place-items-center rounded-full bg-surface text-[13px] font-extrabold text-accent">
-                {workspace.initials}
-              </span>
-              <span
-                aria-hidden
-                className="absolute right-0 bottom-0.5 grid size-[18px] place-items-center rounded-full border border-line-strong bg-surface text-foreground [&>svg]:size-2.5"
-              >
-                <Menu strokeWidth={3} />
-              </span>
+      {/* No bar over the screens, as Messenger: each screen's own title is its head, the menu and the account are
+          the «Цэс» tab's. A screen deeper than a tab keeps only its way back: its own heading names it. */}
+      {bar ? (
+        <header className="flex shrink-0 items-center gap-2 border-b border-line bg-surface px-2 pt-[max(8px,env(safe-area-inset-top))] pb-2">
+          {bar.current.href ? (
+            <Link href={bar.current.href} aria-label={bar.current.label} className={back}>
+              <ChevronLeft aria-hidden />
+            </Link>
+          ) : (
+            <button type="button" onClick={() => bar.current.onClick?.()} aria-label={bar.current.label} className={back}>
+              <ChevronLeft aria-hidden />
             </button>
-            {/* The brand's name and, under it, the workspace (as contract.mn's bar); changing it is the account menu's card. */}
-            <span className="flex min-w-0 flex-1 flex-col leading-tight text-on-accent">
-              {/* A person's own: the platform's name over the workspace; an organisation: its name over the rest. */}
-              <b className="truncate text-[17px] font-extrabold tracking-[-0.01em]">{workspace.title ?? brand.name}</b>
-              <span className="truncate text-xs font-semibold opacity-85">{workspace.sub ?? workspace.name}</span>
-            </span>
-          </>
-        )}
-        <span className="flex shrink-0 gap-2 [&>*]:size-11! [&>*]:rounded-[12px]! [&>*]:border! [&>*]:border-on-accent/30! [&>*]:bg-on-accent/15! [&>*]:text-on-accent! [&>*_svg]:size-5!">
-          {typeof bell === "function" ? bell(() => setSheetOpen(true)) : bell}
-        </span>
-      </header>
+          )}
+        </header>
+      ) : null}
 
       <main
         ref={scroller}
@@ -226,7 +160,8 @@ export function PhoneFrame({
         data-work-area
         tabIndex={-1}
         className={cn(
-          "relative flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-5 pb-[calc(7rem+env(safe-area-inset-bottom))]",
+          "relative flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-[calc(7rem+env(safe-area-inset-bottom))]",
+          bar ? "pt-5" : "pt-[max(16px,env(safe-area-inset-top))]",
           TAP_TARGETS,
         )}
       >
@@ -248,6 +183,17 @@ export function PhoneFrame({
             <span className="max-w-full truncate">{place.label}</span>
           </Link>
         ))}
+        <button
+          ref={trigger}
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          aria-label={t("web.phone.open_menu")}
+          aria-expanded={menuOpen}
+          className={cn(tabPillItem, menuOpen ? cn(tabPillRaised, "bg-accent-soft text-accent-subtle-foreground") : tabPillOff)}
+        >
+          <Menu aria-hidden />
+          <span className="max-w-full truncate">{t("web.phone.menu")}</span>
+        </button>
       </nav>
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
@@ -271,6 +217,10 @@ export function PhoneFrame({
               <span className="flex min-w-0 flex-1 flex-col gap-[3px] pt-0.5">
                 <b className="truncate text-base font-extrabold">{user.name}</b>
                 <span className="truncate text-xs text-subtle">{user.sub}</span>
+              </span>
+              {/* The bell and the account (workspace, settings, language, signing out), once the bar's. */}
+              <span className="flex shrink-0 gap-1.5 [&>*]:size-11! [&>*]:rounded-xl! [&>*]:bg-surface! [&>*]:text-muted! [&>*_svg]:size-5!">
+                {typeof bell === "function" ? bell(() => setSheetOpen(true)) : bell}
               </span>
               <button
                 type="button"

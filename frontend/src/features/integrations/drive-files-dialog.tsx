@@ -2,8 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Download, ExternalLink, FileText, Folder, Upload } from "lucide-react";
-import { Alert, Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@gerege-systems/ui";
-import { keepTypedInput } from "@/shared/dialog";
+import { Alert, Button } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
 import { saveBlob } from "@/shell/save-blob";
 import { integrationsApi, type DriveFile } from "./api";
@@ -14,23 +13,7 @@ function size(bytes?: string) {
   return n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`;
 }
 
-/** The connected Google Drive's files in a dialog (the connections screen's Drive card). */
-export function DriveFilesDialog({ integrationID, onClose }: { integrationID: string | null; onClose: () => void }) {
-  const { t } = useI18n();
-  return (
-    <Dialog open={!!integrationID} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent {...keepTypedInput()} className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{t("integrations.drive.title")}</DialogTitle>
-          <DialogDescription>{t("integrations.drive.lede")}</DialogDescription>
-        </DialogHeader>
-        <div className="mt-5">{integrationID ? <DriveFilesPanel integrationID={integrationID} /> : null}</div>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-/** A connected Google Drive's files: list, open, download, and save a new one (the dialog, «Storage»). */
+/** A connected Google Drive's files: list, open, download, and save a new one («Файлын сан»). */
 export function DriveFilesPanel({ integrationID }: { integrationID: string }) {
   const { t } = useI18n();
   const [files, setFiles] = useState<DriveFile[] | null>(null);

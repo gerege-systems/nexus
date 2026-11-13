@@ -7,7 +7,7 @@
  */
 
 import React, { useEffect, useState } from "react";
-import { CreditCard, DoorOpen, HardDrive, KeyRound, Landmark, Link2, Users } from "lucide-react";
+import { CreditCard, DoorOpen, HardDrive, KeyRound, Landmark, Users } from "lucide-react";
 import { Alert } from "@gerege-systems/ui";
 
 import { JoinDoor } from "@/features/organisation/join-door";
@@ -20,11 +20,11 @@ import { OrgFrame } from "./org";
 import { Panel } from "./report";
 import { SideMenu } from "./side-menu";
 
-export const ORG_PARTS = ["profile", "door", "access", "billing", "storage", "integrations", "api"] as const;
+export const ORG_PARTS = ["profile", "door", "access", "billing", "storage", "api"] as const;
 export type OrgPart = (typeof ORG_PARTS)[number];
 type Part = OrgPart;
 /** An administrator's alone: the core's screens refuse anybody else, so the menu does not offer them. */
-const ADMIN_ONLY: OrgPart[] = ["door", "access", "storage", "integrations", "api"];
+const ADMIN_ONLY: OrgPart[] = ["door", "access", "storage", "api"];
 /** The menu's groups: the organisation, what it pays for, and its storage and connections. */
 const GROUP_OF: Record<OrgPart, TranslationKey> = {
   profile: "board.org",
@@ -32,7 +32,6 @@ const GROUP_OF: Record<OrgPart, TranslationKey> = {
   door: "board.org",
   billing: "board.settings.g_billing",
   storage: "board.settings.g_dev",
-  integrations: "board.settings.g_dev",
   api: "board.settings.g_dev",
 };
 const partHref = (part: OrgPart) => (part === "profile" ? "/board/org/settings" : `/board/org/settings/${part}`);
@@ -64,7 +63,6 @@ function Settings({ part, children }: { part: OrgPart; children?: React.ReactNod
       ["door", <DoorOpen key="i" />, "board.settings.door"],
       ["billing", <CreditCard key="i" />, "board.billing.title"],
       ["storage", <HardDrive key="i" />, "storage.title"],
-      ["integrations", <Link2 key="i" />, "web.settings.tab.integrations"],
       ["api", <KeyRound key="i" />, "board.settings.api"],
     ] as [Part, React.ReactNode, TranslationKey][]
   ).filter(([key]) => isAdmin || !ADMIN_ONLY.includes(key));

@@ -80,7 +80,9 @@
     "src/features/site/site-shell.tsx → src/features/store/storefront.ts": "a store deployment's front page draws its catalogue (LANDING_STOREFRONT)",
     "src/features/site/sections/storefront.tsx → src/features/store/storefront.ts": "a store deployment's front page draws its catalogue (LANDING_STOREFRONT)",
     "src/features/profile-detail/verify-dialog.tsx → src/features/profile/phone-row.tsx": "the profile details prove the person's phone with the core's code-checked row",
-    "src/features/profile-detail/verify-dialog.tsx → src/features/profile/email-row.tsx": "the profile details prove the person's email with the core's code-checked row"
+    "src/features/profile-detail/verify-dialog.tsx → src/features/profile/email-row.tsx": "the profile details prove the person's email with the core's code-checked row",
+    "src/features/work/connectors.tsx → src/features/integrations/connections.tsx": "Token Hub, the AI's tokens, is the workspace's connector, drawn in the assistant's «Холболт»",
+    "src/features/work/connectors.tsx → src/features/integrations/api.ts": "the assistant's «Холболт» reads the workspace's connectors for Token Hub"
   },
   "long": {
     "src/app/(account)/account/settings/appearance/page.tsx": 871,
@@ -143,7 +145,6 @@
     "src/app/(organisation)/organisation/dashboard/page.tsx": 1425,
     "src/app/(organisation)/reports/page.tsx": 871,
     "src/app/(organisation)/settings/access/page.tsx": 797,
-    "src/app/(organisation)/settings/integrations/page.tsx": 764,
     "src/app/(public)/join/[slug]/page.tsx": 164,
     "src/app/cp/announcements/page.tsx": 261,
     "src/app/cp/operators/page.tsx": 380,

@@ -158,11 +158,9 @@ export const integrations = {
   "integrations.tokenhub.month": { mn: "Энэ сар {amount} · {n} хүсэлт", en: "This month {amount} · {n} requests" },
   "storage.title": { mn: "Файлын сан", en: "Storage" },
   "storage.subtitle": {
-    mn: "Холбогдсон Google Drive-ийн файлууд — нээх, татах, шинээр хадгалах.",
-    en: "The files in your connected Google Drives — open, download, save new ones.",
+    mn: "Google Drive, Dropbox, Meet-ээ холбож, Drive-ийн файлаа эндээс нээж, татаж, хадгална.",
+    en: "Connect Google Drive, Dropbox and Meet; open, download and save your Drive's files here.",
   },
-  "storage.empty": { mn: "Холбогдсон Google Drive алга", en: "No Google Drive connected" },
-  "storage.connect": { mn: "«Холболт»-оос Google Drive холбох", en: "Connect a Google Drive in «Connections»" },
   "apiwebhook.title": { mn: "API ба Webhook", en: "API and webhooks" },
   "apiwebhook.subtitle": {
     mn: "Бусад системээс API-аар хандах түлхүүр, үйл явдлыг хүлээн авах хаяг",

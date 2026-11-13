@@ -7,7 +7,7 @@
  * which the frame took for a screen below one and drew a back button over.
  */
 import { expect, test, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/",
@@ -60,8 +60,11 @@ test("a one-app console has places along the bottom, and its front page no back 
   const hrefs = [...document.querySelectorAll("a")].map((a) => a.getAttribute("href"));
   for (const href of ["/dev", "/dev/apps", "/dev/workspace", "/dev/docs"]) expect(hrefs).toContain(href);
   expect(document.querySelector('a[href="/dev"][aria-current="page"]')).not.toBeNull();
-  // The bell goes to the site's own inbox, not the console's /cp/inbox (not served on developer.*).
-  expect(hrefs).toContain("/dev/inbox");
-  expect(hrefs).not.toContain("/cp/inbox");
-  expect(screen.queryByText("Hello, Dev", { selector: "header *" })).toBeNull();
+  // No bar over the front page: no back button over it.
+  expect(document.querySelector("header")).toBeNull();
+  // The bell, in the «Цэс» tab's drawer, goes to the site's own inbox, not the console's /cp/inbox (not served on developer.*).
+  fireEvent.click(screen.getByRole("button", { name: "Цэс нээх" }));
+  const inMenu = [...document.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+  expect(inMenu).toContain("/dev/inbox");
+  expect(inMenu).not.toContain("/cp/inbox");
 });

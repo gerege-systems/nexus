@@ -51,7 +51,12 @@ const nextConfig: NextConfig = {
       { source: "/account/requests/:tab(notifications|received)", destination: "/account/messages/:tab", permanent: false },
       { source: "/account/messages/:box(inbox|outbox)", destination: "/account/messages?f=requests", permanent: false },
       // A person's «API ба Webhook» is gone (2026-11-14); an organisation's stays (/settings/api).
-      { source: "/account/settings/api", destination: "/account/settings/integrations", permanent: false },
+      { source: "/account/settings/api", destination: "/account/settings/storage", permanent: false },
+      // «Холболт» is part of «Файлын сан» (Drive, Dropbox, Meet) and the assistant's «Холболт» (Token Hub), 2026-11-14.
+      { source: "/account/settings/integrations", destination: "/account/settings/storage", permanent: false },
+      { source: "/settings/integrations", destination: "/settings/storage", permanent: false },
+      { source: "/board/settings/integrations", destination: "/board/settings/storage", permanent: false },
+      { source: "/board/org/settings/integrations", destination: "/board/org/settings/storage", permanent: false },
       // «Мэдээлэл ба хуваалцалт» is part of the board's profile (2026-11-14).
       { source: "/board/settings/details", destination: "/board/settings", permanent: false },
       { source: "/board/org/settings/details", destination: "/board/org/settings", permanent: false },

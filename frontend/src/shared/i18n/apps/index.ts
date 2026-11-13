@@ -24,7 +24,7 @@
  *   esign         app/(account)/account/sign, the board's
  *                 sign service (src/features/esign); /esign and /signing only redirect
  *   reports       app/reports
- *   integrations  app/settings/integrations
+ *   integrations  app/settings/storage, work/connectors
  *   kiosk         app/kiosk, app/kiosk-admin, app/kiosk-directory,
  *                 app/module/kiosk, app/module/kiosk-directory
  *   appstore      app/module/appstore (App Publishing)

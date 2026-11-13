@@ -17,6 +17,8 @@ const api = vi.hoisted(() => ({
   removeWorkConnector: vi.fn(),
 }));
 vi.mock("@/shell/api", () => ({ api }));
+// Token Hub's row is the workspace's connectors' (features/integrations), tested there.
+vi.mock("@/features/integrations/connections", () => ({ Connections: () => null, useMayConnect: () => false }));
 
 import { WorkConnectors } from "@/features/work/connectors";
 

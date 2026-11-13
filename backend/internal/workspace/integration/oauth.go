@@ -140,13 +140,20 @@ type ConnectResult struct {
 
 // CompleteConnect redeems an authorization code and stores the grant.
 // screenFor is where the callback returns the browser: a home's own connectors screen when the connect
-// began in a person's home, the organisation's otherwise (an unknown or expired state included).
+// began in a person's home, the organisation's otherwise (an unknown or expired state included); Token
+// Hub's is the assistant's screen in either.
 func (m *Manager) screenFor(ctx context.Context, state string) string {
 	var personal bool
+	var provider string
 	_ = m.store.db.QueryRow(ctx,
-		`SELECT EXISTS (SELECT 1 FROM workspace.integration_oauth_states s
-		                  JOIN registry.tenants t ON t.id = s.tenant_id
-		                 WHERE s.state = $1 AND t.kind = 'personal')`, state).Scan(&personal)
+		`SELECT t.kind = 'personal', COALESCE(i.provider::text, '')
+		   FROM workspace.integration_oauth_states s
+		   JOIN registry.tenants t ON t.id = s.tenant_id
+		   LEFT JOIN workspace.integrations i ON i.id = s.integration_id
+		  WHERE s.state = $1`, state).Scan(&personal, &provider)
+	if provider == "tokenhub" {
+		return aiScreenPath
+	}
 	if personal {
 		return homeScreenPath
 	}
