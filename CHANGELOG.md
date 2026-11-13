@@ -6,6 +6,970 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.151.0] - 2026-11-13
+
+### Fixed — Windows клиент: TLS 1.2 зөвшөөрөгдөж, ажиллахгүй USB токен нэвтрэлт устсан (2026-11-13)
+
+- **Юу:**
+  - Backend рүү холбогдох `SocketsHttpHandler` одоо TLS 1.2 ба 1.3-ыг зөвшөөрнө (өмнө нь зөвхөн 1.3, pinning
+    асаалттай үед). SPKI pinning хэвээр, 1.2-оос доош протокол татгалзагдана.
+  - Нэвтрэх widget-ээс «USB токен» горим, PIN асуулт, токен хайх/нэвтрэх команд хасагдсан
+    (`LoginViewModel`, `LoginPage.xaml`, `Resources.resw`). Токены код (`Infrastructure/Tokens`: PKCS#11, CNG,
+    `TokenRegistry`), `Domain/Tokens`, `ICryptoTokenProvider`, `TokenOptions`, `ICitizenAuthService`-ийн
+    `InitiateTokenChallengeAsync`/`VerifyTokenAsync`, `WebToken*` төрлүүд, DI бүртгэл, `Pkcs11Interop`
+    package устсан. e-ID QR ба регистрийн дугаараар нэвтрэх хөндөгдөөгүй.
+- **Яагаад:** зарласан доод хувилбар Windows 10 дээр SChannel-ийн TLS 1.3 дутмаг/байхгүй тул нэвтрэлт бүтэхгүй
+  байж болзошгүй байв (дотоод шинжилгээ native R4). Токен нэвтрэлт backend-д first-party challenge/verify
+  замгүй тул үргэлж унадаг ч PIN-ийг түүнээс өмнө асууж, буруу PIN хоёр оролдлого зарцуулдаг байв (R5).
+- **Хаана:** `native-apps/desktop/windows/src/**` (дээрх файлууд), `Directory.Packages.props`,
+  `BACKEND-INTEGRATION.md`, [docs/native/WINDOWS.md](docs/native/WINDOWS.md).
+- **Хэрхэн шалгасан:** локалд юу ч ажиллуулаагүй (build, тест алга) — зөвхөн PR-ийн CI-ийн `windows` job
+  (Release build, `TreatWarningsAsErrors`, unit тест) шалгана. Устсан нэрсийг код, XAML, docs-оос `grep`-ээр
+  хайж үлдсэн лавлагаа байхгүйг шалгасан.
+- **Үлдсэн:** `packages.lock.json` файлууд `Pkcs11Interop`-ийг хэвээр агуулна — restore дараагийн удаа
+  дахин үүсгэнэ (locked mode унтраалттай). Windows 10 дээр бодит нэвтрэлтийг гараар шалгаагүй.
+
+### Security — Анхны тохиргооны шидтэн нэг удаагийн түлхүүр шаарддаг болсон (2026-11-13)
+
+- **Юу:** шинэ суулгацад (оператор ч, байгууллага ч байхгүй) API асахдаа санамсаргүй тохиргооны түлхүүр
+  (`crypto/rand.Text`) үүсгэж, WARN логт `setup_token` нэрээр **нэг удаа** хэвлэнэ. Шидтэний алхам бүр
+  (`GET /checks`, `POST /enrol`, `POST /complete`) түүнийг `X-Setup-Token` толгойгоор шаардаж, тогтмол
+  хугацаанд (`crypto/subtle`) харьцуулна; байхгүй/буруу бол `403 {"code":"setup_token"}`. Эхний оператор
+  үүсмэгц түлхүүр санах ойгоос арилна. Шидтэний эхний дэлгэцэд «Тохиргооны түлхүүр» талбар нэмэгдсэн
+  (монгол + англи); түлхүүргүйгээр системийн шалгалт ч ажиллахгүй. CORS-ийн `X-Setup-Token` мөр одоо
+  жинхэнэ хэрэглэгдэж байгаа тул хэвээр (dev-д консол `:3000` → API `:8080` cross-origin).
+- **Яагаад:** шидтэн ямар ч нууцгүй байсан — шинэ суулгацад консолд түрүүлж хүрсэн хүн анхны superadmin
+  болдог байв (дотоод шинжилгээ security M7).
+- **Оператор анзаарах зүйл:** шинэ суулгацыг тохируулахдаа серверийн логоос `setup_token`-ийг хуулж
+  шидтэнд оруулна. Процесс дахин асвал шинэ түлхүүр гарна. Replica бүр өөрийн түлхүүртэй тул анхны
+  тохиргоог нэг replica-тай хий (эсвэл `operator-bootstrap`). Асах үед суулгац шинэ эсэхийг тогтоож
+  чадаагүй процесс түлхүүргүй — шидтэн дахин асаах хүртэл хаалттай. Аль хэдийн тохируулагдсан суулгацад
+  өөрчлөлтгүй (`404` хэвээр, лог мөр гарахгүй).
+- **Хаана:** `backend/internal/console/setup/setup.go`, `frontend/src/features/console/{api.ts,setup-wizard.tsx}`,
+  `frontend/src/shared/i18n/addons/setup.ts`, [Консол](docs/systems/CONSOLE.md).
+- **Хэрхэн шалгасан:** `setup_test.go` — `TestTheStepsAskForTheSetupToken` (түлхүүргүй, буруу, урт/богино,
+  зэвсэглээгүй үед татгалзана; зөв нь нэвтэрнэ; `disarm`-ын дараа хуучин түлхүүр татгалзагдана),
+  `TestTheStepsAreGoneOnceThereIsAnOrganisation` (тохируулагдсан суулгацад `Arm` түлхүүр үүсгэхгүй, зөв
+  түлхүүртэй ч `404`). `frontend/tests/setup-wizard.test.tsx` — түлхүүрээс өмнө хүсэлт явахгүй, `403` нь
+  талбарын алдаа, алхам бүр түлхүүрийг дамжуулна. Зөвхөн CI дээр — локалд тест, build ажиллуулаагүй.
+- **Үлдсэн:** олон replica-д нэг түлхүүр хуваалцах (DB-д hash) хийгдээгүй. `pack.json` хуучирсан (docs) —
+  CI-ийн artifact-аас дахин үүсгэнэ.
+
+### Fixed — Shell ачаалагдсаны дараа session дуусвал нэвтрэх дэлгэц рүү буцаана (2026-11-13)
+
+- **Юу:** `request()` 401 хүлээн авбал `setUnauthorizedHandler`-ээр бүртгэгдсэн handler-ийг дуудна
+  (`frontend/src/shared/api/unauthorized.ts`, `request.ts`-ээс дахин экспорт). Shell (`shell/use-session-expiry.ts`,
+  `layout.tsx`) нэвтэрсэн хүн байгаа үед handler бүртгэж, `/login?next=<одоогийн хуудас>` руу илгээнэ (shell-ийн mount-ын
+  шалгалттай ижил гарц: төхөөрөмжийн шугам хэвээр, embed host `/embed`). Нэг дор олон 401 ирвэл нэг л redirect.
+- **Хамрахгүй:** `/auth/…` дуудлага (нэвтрэх, `me`, `logout` — буруу код ч 401), өөр origin (`base`), handler бүртгэгдээгүй
+  (нийтийн хуудас, SSR, тест) — өмнөх зан үйл хэвээр; алдаа бүх тохиолдолд өмнөх шигээ throw хийгдэнэ.
+- **Яагаад:** cookie дундаа дуусахад дэлгэц бүр «Таны session дууссан» гэсэн мөрийг холбоос/redirect-гүй үзүүлж, бөглөсөн
+  форм хадгалагдах боломжгүй дэлгэц дээр үлддэг байв (дотоод шинжилгээ R3).
+- **Шалгалт:** `frontend/tests/unauthorized.test.ts` (burst → нэг дуудлага, `/auth/login` дуудахгүй, handler-гүй хэвээр) — PR-ийн CI.
+- **Үлдсэн:** `/auth/tenants*` дуудлага redirect өдөөхгүй (дараагийн API дуудлага өдөөнө).
+
+### Fixed — Нэвтрэх ба нүүр хуудасны 3D зураг процессор иддэггүй болов (2026-11-13)
+
+- **Юу:** платформын зураг (`features/site/subsystems/platform.tsx`, шинэ) нэг том SVG биш, artboard-ийн дарааллаар давхарласан
+  дөрөв болов: шал ба зам (`part-3.tsx`) → шалан дээр хөдөлдөг нь (`packets.tsx`: цэгүүд, хяналтын хаягийн тэлэх цагираг) →
+  барилгууд (`part-4…7.tsx`) → барилган дээр хөдөлдөг нь (`lights.tsx`: анивчих гэрэл, бамбай, төвийн цагираг, дохионы цохилт).
+  Хөдөлдөг хоёр нь, мөн дөрвүүлийнх нь хайрцаг (`.nx-stage`, `.nx-moving` — `site.css`) 1000 px-ээс дээш өөрийн давхарга. Замын
+  зам, хугацаа нэг хүснэгтэд (`tracks.ts`) — зам, цэг хоёр тэндээс уншина. Цэгийн гэрэлтэлт Gaussian filter биш, ижил унах
+  муруйтай радиал градиент (`#pkGlow`, `part-2.tsx`). Нэвтрэх дэлгэцийн эргэдэг тэмдэг нүүр хуудасныхтай нэг болов
+  (`subsystems/part-9.tsx`, 11 диск): `login/part-7.tsx`, `part-8.tsx` (ирмэгийн 60 зүсмэл) устсан.
+- **Яагаад:** нэг SVG доторх цэг, цагираг, гэрэл хөдлөх бүрд бүх зураг (700 орчим дүрс, градиент, blur) кадр бүрд дахин зурагддаг
+  байв. Хөдөлгөөнгүй `/login` 1440×900 @2x дээр процессорын нэг цөмийг бүтнээр нь авч, 60 кадрт хүрэхгүй гацдаг байсан
+  (vending.mn-ийн эзний мэдээлсэн гацалт). Тэмдгийн 60 зүсмэл дангаараа ~10 оноо, цэгийн blur ~5 оноо байв.
+- **Хэмжилт** (Playwright, идэвхгүй хуудас, 6 сек, бүх процессын CPU — CDP `SystemInfo.getProcessInfo`; production build; 3 удаа):
+  GPU-тэй headless Chrome (Metal) `/login` **91–119 % → 12 %**, нүүр хуудас (зураг харагдах үед) 83–90 % → 13–15 %;
+  програмаар зурдаг headless shell (SwiftShader) `/login` 143–154 % → 40–52 %.
+- **Зураг:** хөдөлгөөнийг нэг агшинд зогсоож авсан зургийг өмнөхтэй пикселээр тулгасан (light/dark, 1440 ба 390, гурван агшин).
+  390 px дээр 0 пикселийн зөрүү. 1440 дээр ирмэгийн anti-alias-аас гадна ялгаа нь тэмдгийн ирмэг (диск), цэгийн гэрэлтэлт
+  (градиент) хоёр л — томруулж харахад ялгагдахгүй. Серверийн тавиурын доод дөрвөн гэрэл админ дэлгэцийн ард нуугддаг тул
+  `part-4.tsx`-д анивчихгүйгээр үлдсэн (дээд давхаргад гаргавал дэлгэцийн дээр гарч ирдэг — тулгалтаар илэрсэн).
+- **Хэвээр:** 1000 px-ээс доош цэг нуугдаж, гэрэл, SMIL зогсоно (`site.css`, одоо `platform.tsx` дотор); `prefers-reduced-motion`.
+  `tests/setup.ts`-д jsdom-д байхгүй `pauseAnimations`-ийн орлуулагч нэмэгдсэн.
+- **Distribution-д:** `.si-scene` доторх хөдөлгөөнийг CSS-ээр зогсоосон түр засвар (vending.mn-ийн `brand/theme.css`) энэ өөрчлөлт
+  орсон tag-аас хойш хэрэггүй.
+- **Үлдсэн:** GPU-гүй (програмаар зурдаг) орчинд 40–52 % хэвээр — тэнд кадр бүрийн нийлүүлэлт өөрөө үнэтэй.
+  `prefers-reduced-motion` үед SVG-ийн `<animate>` цагиргууд урьдын адил хөдөлсөөр байна (энэ PR-ийн хүрээнээс гадуур).
+
+### Added — Байгууллагын админ шинэ хүнийг регистрээр урина; хаалттай горимд ч ажиллана (2026-11-13)
+
+- **Юу:** «Ажилтан» дэлгэц (`/settings/members`, админ) дээр «Шинэ хүн урих» хэсэг: регистрийн дугаар, нэр,
+  сонголтоор байгууллагын дүр. Урилга нь консолын урьдчилсан бүртгэлийн механизм (e-ID-ийн хариуны регистрээр
+  тулгах, бүртгэл үүсгэх хаалтыг тойрох) — байгууллага, дүрээр өргөтгөсөн: тэр хүн e-ID-ээр нэвтрэхэд бүртгэл нь
+  хаалттай горимд ч үүсч, урьсан байгууллагад гишүүнчлэл нь сонгосон дүртэй (эсвэл анхдагч) идэвхжинэ. Аль хэдийн
+  бүртгэлтэй хүнд урилга нь санал болно (доор). Урилга 14 хоногт дуусна, дахин урихад сунгагдана, админ
+  цуцална, байгууллага бүр цагт 30 хүртэл; хүлээгдэж буй урилга дэлгэц дээр (регистр далдлагдсан) цуцлах товчтой.
+  Админ/root дүрийг урилгаар өгөхгүй. Урих, цуцлах, хүлээн авах бүр байгууллагын аудитын мөрөнд ижил транзакцаар
+  (`access.invitation.create|revoke|accept`); регистр логт, аудитад орохгүй. Impersonation-оор урих, цуцлах 403.
+- **Хянан засварын дараа (PR #166):**
+  - Шинэ хүн (энэ нэвтрэлтээр бүртгэл нээгдэж буй, эсвэл консолын урьдчилсан бүртгэлтэй) л автоматаар гишүүн
+    болно; бүртгэл, гишүүнчлэл, урилгыг хүлээн авах нь **нэг транзакц**. Хаалттай горимд урилга биелэхгүй бол
+    (цуцлагдсан, байгууллага түдгэлзсэн/устгагдах, хатуу квот дүүрсэн) бүртгэл ч үүсэхгүй; түдгэлзсэн/устгагдах
+    байгууллагын урилга зөвшөөрөл болохгүй.
+  - Аль хэдийн бүртгэлтэй хүнд урилга нь **санал**: «Харьяалагдах байгууллага» хэсэгт «Нэгдэх» / «Татгалзах»
+    (`GET /profile/invitations`, `POST /profile/invitations/{id}`), зөвхөн өөрийн e-ID регистрээр шүүгдэнэ,
+    хариулт урьсан байгууллагын аудитад.
+  - Урилга түүнээс хойш идэвхгүй болгосон гишүүнчлэлийг сэргээхгүй (дахин урих нь сунгана); гишүүнчлэлийг
+    идэвхгүй болгоход (`directory.SetActive`) тэр хүний нээлттэй урилга цуцлагдана — сесстэй холбогдсон
+    `workspace.revoke_member_invitations_of` definer функцээр. Идэвхгүй/устгагдах бүртгэлд гишүүнчлэл холбогдохгүй.
+  - Хязгаар санах ойн limiter биш, өгөгдлийн сангаас (сүүлийн цагт байгууллагын үүсгэсэн урилга ≥ 30 → 429).
+  - Хүлээн авах, татгалзах, цуцлах үед урилгын `reg_number` NULL болно (хугацаа дууссаных жагсаалтыг уншихад).
+  - Маршрутын golden (`internal/server/testdata/routes.txt`, `internal/server/app/testdata/route_chains.txt`)
+    шинэ таван маршрутаар шинэчлэгдсэн.
+  - `nexus.Directory.SetActive(false)` request-ээс гадуур (аппын job, platform path) дуудагдахад definer-ийн
+    EXECUTE байхгүйгээс бүх идэвхгүй болголт буцдаг байсныг засав: tenant role-д definer, platform path-д
+    `platform_path` policy-оор энгийн UPDATE; бусад role (консолын оператор) урилгыг хөндөхгүй — идэвхгүй
+    болгосноос өмнөх урилга гишүүнчлэлийг сэргээдэггүй тул аюулгүй.
+  - Саналыг хүлээн авахад тухайн байгууллагын эрхийн кэш бүх replica-д шууд цэвэрлэгдэнэ (дүр 30 с хүлээхгүй);
+    зэрэг хүлээн авалтын 23505 → 409; урилгын 429 дахин `Retry-After`-тэй — хамгийн хуучин тоологдсон урилга
+    цагийн цонхноос гарах хүртэлх секунд.
+- **Хаалттай горимын элсэх хуудас:** `/join/<slug>` нэвтрээгүй хүнд «Энэ байгууллагад зөвхөн урилгаар нэгдэнэ —
+  админаас урилга авна уу» (mn+en) гэж хэлж, нэвтрэх товчийг «Бүртгэлтэй бол нэвтрэх» болгоно. Нээлттэй горимд
+  өмнөх шигээ.
+- **Хаалттай горимын татгалзал** одоо юу хийхийг хэлнэ: админаас регистрээр урилга үүсгэхийг хүсээд e-ID-ээр
+  дахин нэвтрэх.
+- **Яагаад:** хаалттай горимд байгууллага хэзээ ч нэвтэрч байгаагүй хүнийг энгийн гишүүнээр нэмж чаддаггүй байв —
+  элсэх холбоосоор орсон шинэ хүн бүртгэл үүсгэх үед татгалзагддаг, тойрох зам нь зөвхөн консол (distribution-оос
+  мэдээлсэн).
+- **Хаана:** migration `00212_member_invitations.sql` (шинэ хүснэгт `workspace.member_invitations`, RLS
+  `tenant_isolation` + `platform_path`, tenant role-д SELECT/INSERT/UPDATE); `backend/internal/workspace/access/invitations.go`
+  (`GET|POST /admin/access/invitations`, `DELETE /admin/access/invitations/{id}`),
+  `backend/internal/workspace/accounts/{invitations.go,eid_account.go}` (нэвтрэлтэд хүлээн авах, хаалтыг тойрох,
+  саналд хариулах), `backend/internal/workspace/identity/invitations.go` (`/profile/invitations`),
+  `backend/internal/workspace/directory/directory.go` (`SetActive`), `backend/internal/workspace/auth/accessmode.go`
+  (`ProvisioningClosedMessage`), `kerneleid.FoldRegNumber`;
+  `frontend/src/features/organisation/{member-invitations,members-list,join-sign-in,api}.ts(x)`,
+  `frontend/src/features/profile/{invitation-offers,api}.ts(x)`,
+  [Танилт ба эрх](docs/IDENTITY.md#байгууллагын-урилга-регистрээр).
+- **Хэрхэн шалгасан:** `accounts/invitation_db_test.go` (API role-ийн platform path: хаалттай горимд урилгатай хүн
+  орж гишүүн+дүртэй болно; урилгагүй/цуцалсан/хугацаа дууссан/түдгэлзсэн/устгагдах/дүүрсэн байгууллагаар бүртгэл
+  үүсэхгүй; бүртгэлтэй хүнд санал — өөр хүн хариулж чадахгүй, нэгдэх/татгалзах, регистр арилна; урилгаас хойш
+  идэвхгүй болсон гишүүнчлэл сэргэхгүй, сунгасан урилга сэргээнэ; идэвхгүй бүртгэл холбогдохгүй; нээлттэй горим
+  өөрчлөгдөөгүй); `access/invitations_db_test.go` (tenant role: гишүүн бус, impersonation 403, өөр байгууллагын
+  дүр/админ дүр татгалзана, B нь A-гийн урилгыг харахгүй, цуцлахгүй, RLS өөр байгууллагын мөрийг хориглоно,
+  хугацаа дууссаны регистр арилна, DB-ийн хязгаар 429, аудит); `directory/invitations_db_test.go` (идэвхгүй болгоход
+  тухайн байгууллагын урилга цуцлагдана, өөр байгууллагынх үгүй, функц өөр байгууллагад татгалзана);
+  `frontend/tests/{member-invitations,join-private-mode,invitation-offers}.test.tsx`.
+  Зөвхөн CI дээр — локалд тест, build ажиллуулаагүй.
+- **Үлдсэн:** урилгын мэдэгдэл (SMS/имэйл) илгээхгүй — админ хүндээ өөрөө хэлнэ. `pack.json` хуучирсан (docs) — CI-ийн
+  artifact-аас дахин үүсгэнэ.
+
+### Security — package-runner мөрийг гарын үсэгтэй каталогтой тулгаж, контейнерийг root-гүй, CPU хязгаартай асаана (2026-11-13)
+
+- **Юу:**
+  - Runner `operator.packages`-ийн мөрийг deploy хийхээс өмнө **өөрөө** шалгасан каталогтой тулгана
+    (`APP_CATALOG_URL`-ийн баримт `APPSTORE_PUBLIC_KEY`-ээр, API-тай ижил `internal/platform/catalog`):
+    app id, хувилбар, slug, image таарахгүй бол татахгүй, асаахгүй; контейнер каталогийн манифестаар асна.
+    Татгалзалт `failed_version` болохгүй (каталог хоцорч магадгүй) — `last_error`-д бичигдэж дараагийн
+    удаа дахин шалгагдана. Каталогийг минутад нэгээс ихгүй, зөвхөн deploy асуухад шинэчилнэ.
+  - Контейнер: `User 65532:65532` (root биш), CPU хязгаар (анхдагч 1 CPU), `MemorySwap` = `Memory`
+    (анхдагч 512 MB). Манифестын шинэ `package.memory_mb` (64–4096), `package.milli_cpu` (100–4000)
+    анхдагчийг өөрчилнө; runner ч дээд хязгаарыг дахин барина. `CapDrop ALL`, `no-new-privileges`,
+    read-only root + `/tmp` tmpfs, 256 pid хэвээр.
+- **Яагаад:** runner мөрөнд итгэдэг байсан — `operator.packages`-д бичиж чадах хэн ч зөвшөөрсөн registry
+  доторх дурын image-ийг DB role-той асааж чадна; контейнер root-оор, CPU хязгааргүй ажиллаж байв
+  (дотоод шинжилгээ security M10).
+- **Нийтлэгч анзаарах зүйл:** image uid 65532-оор ажиллана — зөвхөн root уншдаг файлтай эсвэл `/tmp`-аас
+  өөр газар бичдэг image асахгүй (`/healthz` хүлээгдэж байгаад шинэ хувилбар буцаагдана, хуучин нь үйлчилсээр).
+- **Зан үйл өөрчлөгдсөн: одоогоор зөвхөн анхааруулна.** uid 65532, swap-гүй, 1 CPU / 512 MB анхдагч зөвхөн
+  `apps.isolation = enforce` үед (runner тохиргоог консолоос `registry.platform_settings`-аас pass бүрт, эсвэл
+  өөрийн `APPS_ISOLATION` орчноос уншина). `warn` (анхдагч) үед контейнер image-ийн `USER`, 512 MB (Docker-ийн
+  swap), CPU хязгааргүй — өмнөх шиг; манифест `package.memory_mb` / `package.milli_cpu`-г зарласан бол тэр
+  хэрэгжинэ. `CapDrop ALL`, `no-new-privileges`, read-only root, 256 pid хоёр горимд хэвээр. Хязгаараа
+  зарлаагүй суулгасан багц бүрийг API каталог sync-ийн үед `app_isolation_violations_total{rule="package_container"}`,
+  WARN лог, консолын анхааруулгаар, runner deploy-ийн үед WARN логоор мэдэгдэнэ. Гарын үсэгтэй каталогийн
+  тулгалт хувиргалтгүй (env байхгүй бол ERROR логтой алгасна).
+- **Хаана:** `backend/internal/server/packagerunner/{runner,docker}.go`, `backend/cmd/package-runner/main.go`,
+  `backend/pkg/catalog/package.go`, `backend/internal/workspace/appinstall/packages.go` (sync-ийн анхааруулга),
+  `.env.example`, [Багц апп](docs/PACKAGES.md).
+- **Хэрхэн шалгасан:** `runner_test.go` — каталог уншигдахгүй, апп байхгүй, өөр хувилбар/slug/image бол
+  deploy татгалзаж юу ч татахгүй, таарвал каталогийн манифест мөрийнхийг орлоно; `docker_test.go` —
+  `enforce` үед контейнерийн spec (user, capability, read-only, tmpfs, memory/swap/CPU/pid), `warn` үед
+  image-ийн user, swap/CPU тавигдахгүй, capability/read-only/pid хэвээр, манифестын тоо хэрэгжинэ; манифестын
+  хязгаар caps-д баригдана; lifecycle тестэд `warn`/`enforce` хоёрын контейнер; `appinstall/packages_db_test.go` —
+  хязгааргүй суулгасан багц консолын анхааруулгад, хязгаартай нь үгүй; `pkg/catalog/package_test.go` — хязгаараас гадуурх утга татгалзагдана. Зөвхөн CI дээр гүйнэ —
+  локалд тест, build ажиллуулаагүй.
+- **Үлдсэн:** runner-ийн орчинд `APP_CATALOG_URL`, `APPSTORE_PUBLIC_KEY` (мөн `APP_CATALOG_TOKEN`,
+  `APP_CATALOG_CHANNEL` хэрэглэдэг бол) байх ёстой — байхгүй бол шалгалт алгасагдаж ERROR лог бичнэ
+  (серверийн тохиргоо, энэ repo-оос гадуур). Багц бүрийг тусдаа Docker network-д салгах нь compose/infra
+  өөрчлөлт — хийгээгүй. Кодоор бүртгэсэн локал багц (`RegisterLocal`) runner-ийн binary-д байхгүй бол
+  татгалзагдана. `pack.json` хуучирсан.
+
+### Security — Багцын `/public/` зам зөвхөн зарласан, суулгасан зүйлийг дамжуулж, багцын баримт sandbox-д нээгдэнэ (2026-11-13)
+
+- **Юу:**
+  - Манифестад `package.public` талбар нэмэгдсэн (`/verify/` — доорх бүгд, `/terms` — ганц зам).
+    `GET/HEAD /api/v1/apps/<slug>/public/…` одоо зөвхөн зарласан замыг, багцыг энэ суулгацад хэн нэгэн
+    суулгаж идэвхжүүлсэн (`operator.packages.wanted`) үед л контейнер руу дамжуулна; бусад нь 404.
+    `..`, `.`, `//`, `\` агуулсан зам татгалзагдана.
+  - Багцаас ирсэн HTML/SVG/XML (эсвэл төрөлгүй) хариу бүрт proxy
+    `Content-Security-Policy: sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads`
+    нэмнэ — `allow-same-origin`-гүй тул хуудас opaque origin-д нээгдэж платформын cookie, storage, хуудсанд
+    хүрэхгүй. `Service-Worker-Allowed` толгой хасагдана. `/ui/`, `/api/`, `/public/` бүгдэд хамаарна.
+- **Яагаад:** `/public/*` session-гүй, суулгалтын шалгалтгүй байсан тул ажиллаж буй дурын багц платформын
+  origin-оос хэнд ч дурын HTML/JS үйлчилж чадаж байв (дотоод шинжилгээ security H3).
+- **Нийтлэгч анзаарах зүйл:** session-гүй хуудастай багц (жишээ нь баталгаажуулах хуудас) манифестдаа
+  `package.public`-ийг зарлах ёстой, үгүй бол тэр хуудас 404 болно. Нийтийн хуудас өөрийн API-г JS-ээр
+  дуудвал хариу нь `Access-Control-Allow-Origin`-той байх ёстой (хуудас opaque origin-д ажиллана).
+- **Зан үйл өөрчлөгдсөн: одоогоор зөвхөн анхааруулна.** Шинэ тохиргоо `apps.isolation` (env
+  `APPS_ISOLATION`; `warn` анхдагч, `enforce`). `warn` үед зарлаагүй `/public/` зам өмнөх шигээ дамжиж,
+  sandbox CSP нэмэгдэхгүй (opaque origin нь storage, cookie, CORS-гүй өөрийн API дуудлагыг эвддэг тул
+  хууль ёсны нийтийн хуудсыг эвдэж болзошгүй) — оронд нь `app_isolation_violations_total{rule}`
+  (`package_public_path`, `package_document`), апп бүрээр процесст нэг WARN лог, консолын «Тохиргооны
+  анхааруулга»-д дүрэм + апп id. Багц өөрөө `allow-same-origin`-гүй sandbox CSP өгвөл баримтын анхааруулга
+  гарахгүй. Суулгалтын шалгалт, замын (`..`, `.`, `//`, `\`) татгалзалт, `Service-Worker-Allowed` хасах нь
+  хоёр горимд хэрэгжинэ. `enforce` = дээр бичсэн бүрэн зан. Консол анхааруулгагүй болмогц `enforce`
+  болгоно; дараагийн release-үүдийн нэгд анхдагч `enforce` болно.
+- **Хаана:** `backend/pkg/catalog/package.go` (`PackageSpec.Public`, `ServesPublicly`),
+  `backend/internal/workspace/appinstall/packages_proxy.go`, `apps.isolation`:
+  `backend/internal/platform/settings/keys.go`, `backend/internal/workspace/appinstall/isolation.go`,
+  `backend/internal/platform/telemetry/business.go`, `backend/internal/server/app/wire.go` (консолын анхааруулга),
+  `.env.example`, [Багц апп](docs/PACKAGES.md#апп-тусгаарлалт-appsisolation).
+- **Хэрхэн шалгасан:** `pkg/catalog/package_test.go` — зарласан/зарлаагүй зам, буруу зам татгалзагдана;
+  `appinstall/packages_proxy_test.go` — зарлаагүй, дээш авирсан, хоосон сегменттэй зам 404, хэн ч суулгаагүй
+  багц 404, HTML хуудас sandbox CSP-тэй, `Service-Worker-Allowed` хасагдсан — `enforce` үед; `warn` үед
+  зарлаагүй зам дамжиж, хуудас CSP-гүй, консолын анхааруулга дүрэм + апп id-тай, муу зам ба суулгаагүй багц
+  404 хэвээр; `isDocument`, `cleanPath`, `sandboxedByItself`; `isolation_test.go` — анхдагч `warn`;
+  `telemetry/metrics_test.go` — `app_isolation_violations_total{rule}` экспортлогдоно.
+  Зөвхөн CI дээр гүйнэ — локалд тест, build ажиллуулаагүй.
+- **Үлдсэн:** багцын дэлгэц (`/ui/entry.js`) shell-ийн origin дээр import хийгдсээр — sandbox iframe +
+  postMessage bridge руу шилжүүлэх нь тусдаа ажил (багцын гэрээ `fetch(ctx.apiBase)` өөрчлөгдөнө). Тусдаа
+  origin (домэйн) шаарддаг шийдэл энэ ажлын хүрээнээс гадуур. `pack.json` хуучирсан.
+
+### Fixed — Мэдэгдлийн холбоос бүх дэлгэц дээр нэг helper-ээр шалгагдана (2026-11-13)
+
+- **Юу:** `frontend/src/shared/open-notification-link.ts` дахь `openNotificationLink(link, go)` нь зөвхөн энэ сайтын зам
+  (`isSitePath`) руу шилжинэ; гадаад хаяг, `javascript:`, `//host`, `\` бүхий холбоосыг үл тооно. Bell, home inbox/cards/notifications,
+  work inbox, board notifications — бүгд үүгээр дамжина.
+- **Яагаад:** `board/notifications.tsx` нь `n.link`-ийг шалгалтгүй `router.push` хийдэг байв (апп/байгууллага бичсэн холбоос → нээлттэй
+  redirect). Таван газар шалгалттай, нэг нь үгүй байсан нь `isSitePath`-ийн давхардлаас болсон (дотоод шинжилгээ R2).
+- **Хаана:** `frontend/src/shared/open-notification-link.ts`, `frontend/tests/open-notification-link.test.ts`.
+- **Шалгалт:** vitest (сайтын зам, гадаад URL, `javascript:`, `//host`, `\`-тай хуурамч зам) — PR-ийн CI.
+- **Үлдсэн:** `person-home-mobile.tsx` одоо байхгүй (тэр дэлгэц `home/cards.tsx` болсон), шалгалт тэнд орсон.
+
+### Security — PUBLIC-ээс TEMPORARY ба `public` schema-ийн CREATE эрхийг хассан (2026-11-13)
+
+- **Юу:** migration `00211_no_public_temp.sql` — `REVOKE TEMPORARY ON DATABASE <current_database()> FROM
+  PUBLIC` (DO блок, `format('%I', ...)`), PUBLIC-д `public` schema дээр CREATE байвал түүнийг ч хасна.
+  TEMPORARY-г ямар ч role-д буцааж өгөөгүй: цөмийн Go/SQL-д түр хүснэгт (`CREATE TEMP`, `ON COMMIT DROP`,
+  `CopyFrom`) огт байхгүй. Эзэмшигч (миграц) ба superuser өөрийн эрхтэй үлдэнэ.
+- **Яагаад:** runtime role ямар ч schema дээр CREATE-гүй тул `pg_temp` нь объект үүсгэх цорын ганц газар
+  байв. Дурын SQL ажиллуулж чадсан session түр хүснэгт + trigger-ээр trigger-ийн гүнийг өсгөж, гүнээр
+  хамгаалсан BEFORE trigger-ийг (append-only хүснэгт дээрх) тойрч болох байв (distribution-ий мэдэгдэл).
+  Цөмийн append-only trigger-үүд (`operator_audit_append_only`, `audit_events_append_only`,
+  `files_append_only`) `pg_trigger_depth()`-ээр шалгадаггүй — ийм загвар цөмд алга.
+- **Distribution:** модулийн миграц API-ийн login role-ийн (`DATABASE_URL`) холболтоор ажилладаг
+  (`appinstall.runModuleMigrations`). Тэр role эзэмшигч биш бөгөөд модулийн миграц түр хүснэгт
+  ашигладаг бол 42501 авна — тэр role-д `GRANT TEMPORARY ON DATABASE ...` өөрөө өгөх хэрэгтэй (тэгвэл
+  хамгаалалт тэр role-д хүрэхгүй).
+- **Амьд сан:** зөвхөн ACL мөр өөрчлөгдөнө, нээлттэй session-ий одоо байгаа түр хүснэгт хэвээр. Миграцыг
+  сангийн эзэмшигч эсвэл superuser ажиллуулах ёстой — өөр role бол REVOKE анхааруулга өгөөд юу ч хийхгүй.
+- **Хэрхэн шалгасан:** `backend/db/migrations/public_temp_test.go` — PUBLIC ба runtime role бүр
+  (`has_database_privilege`, `has_schema_privilege`) TEMPORARY/CREATE-гүй, `SET LOCAL ROLE`-оор
+  `CREATE TEMP TABLE` ба `CREATE TABLE public.…` 42501. Зөвхөн CI дээр — локалд ажиллуулаагүй.
+- **Үлдсэн:** 00210 өөр салбарт; тэр merge болох хүртэл энэ салбар дангаараа
+  `TestMigrationNumbersAreUniqueAndUnbroken`-д «00209 → 00211» gap гэж улаан болно.
+
+### Security — Платформын өөрийн site дээрх mini app-ыг frame хийхээ больсон (2026-11-13)
+
+- **Юу:**
+  - `pkg/catalog.ValidateEmbedOrigin` (+ `SameSite`, public suffix list — `golang.org/x/net/publicsuffix`,
+    go.mod-д indirect-ээс direct болсон, шинэ хамаарал биш): `embed: "iframe"` апп-ын `launch_url` нь
+    суулгацын өөрийн origin-уудтай (`config.OwnOrigins`: `SSO_ISSUER`/`PUBLIC_ORIGIN`, `ALLOWED_ORIGINS`,
+    `CONTROL_PLANE_HOST`, `MCP_HOST`, `DEVELOPER_CONSOLE_ORIGIN`) ижил site бол
+    `POST /api/v1/miniapps/<slug>/launch` 403 буцаана.
+  - Frontend: `ownSite` (`src/shared/miniapp-protocol.ts`) — `launchMiniApp` ижил host, дээд/доод host,
+    хөрш host-ыг алдаа болгож, `/apps/ext/<slug>` одоо байгаа алдааны төлвөө харуулна.
+- **Яагаад:** frame `allow-scripts allow-same-origin`-тэй; өөрийн origin дээрх хуудас sandbox-оо авч
+  shell-д хүрэх боломжтой байсан, `launch_url`-ийг зөвхөн `https` эсэхээр шалгадаг байв (дотоод шинжилгээ
+  security M11).
+- **Нийтлэгч анзаарах зүйл:** суулгацын домэйны дэд домэйн дээр (жишээ нь `loyalty.<домэйн>`) байрласан
+  mini app frame-д нээгдэхгүй болно — тусдаа домэйн эсвэл `embed: "new_tab"`.
+- **Зан үйл өөрчлөгдсөн: одоогоор зөвхөн анхааруулна.** 403 ба shell-ийн татгалзалт зөвхөн
+  `apps.isolation = enforce` үед. `warn` (анхдагч) үед апп өмнөх шигээ нээгдэнэ: launch-ийн хариу
+  `"isolation": "warn"`-тэй ирж, frontend `ownSite`-аар татгалзахгүй; серверт
+  `app_isolation_violations_total{rule="miniapp_same_site"}`, апп бүрээр процесст нэг WARN лог, консолын
+  «Тохиргооны анхааруулга»-д апп id. Консол анхааруулгагүй болмогц `enforce`; дараагийн release-үүдийн
+  нэгд анхдагч `enforce` болно.
+- **Хаана:** `backend/pkg/catalog/embed.go`, `backend/internal/platform/config/origins.go`,
+  `backend/internal/workspace/appinstall/{miniapp,isolation}.go`, `backend/go.mod`, `frontend/src/shared/miniapp-{protocol,launch}.ts`,
+  [Mini App](docs/MINI_APPS.md).
+- **Хэрхэн шалгасан:** `pkg/catalog/embed_test.go` (өөрийн origin, порт, хөрш, дээд домэйн, IP,
+  localhost татгалзагдана; өөр site, `new_tab`, module нэвтэрнэ; `co.uk`), `config/origins_test.go`,
+  `frontend/tests/miniapp-protocol.test.ts` (`ownSite`), `appinstall/isolation_test.go` (`enforce` үед
+  татгалзана, `warn` үед нээгдэж анхааруулга нэг удаа). Зөвхөн CI дээр гүйнэ — локалд тест, build
+  ажиллуулаагүй.
+- **Үлдсэн:** каталог хүлээн авах үед биш, launch үед шалгана (каталог олон суулгацад нэг) — цэс тэр апп-ыг
+  харуулсаар, нээхэд алдаа гарна. Browser-ийн `ownSite` public suffix list-гүй тул «үеэл» host-ыг
+  (`x.nexus.<домэйн>` ба `loyalty.<домэйн>`) серверийн шалгалтад үлдээнэ. `pack.json` хуучирсан.
+
+### Security — `DATABASE_URL` superuser руу унахаа больж, эрх ихтэй login role консолд анхааруулга болсон (2026-11-13)
+
+- **Юу:**
+  - `backend/internal/server/run.go`-ийн `postgres:postgrespassword@localhost` fallback хасагдсан
+    (`databaseURL`). `DATABASE_URL` тавиагүй бол API ямар ч орчинд асахгүй, алдаа нь хувьсагчийг нэрлэнэ
+    (production-д `config.ValidateProduction` өмнөх шигээ түрүүлж татгалзана).
+  - `.env.example`-ийн `DATABASE_URL` одоо эрхгүй `gerege_nexus_api` role руу заана (`<password>` placeholder),
+    нууц үг өгөх алхам (`\password gerege_nexus_api`), `cmd/migrate` эзэмшигч role-оо тусад нь авах ёстойг бичсэн.
+  - `docker-compose.yml`: Postgres, Redis, API-ийн порт зөвхөн `127.0.0.1` дээр нийтлэгдэнэ (контейнер
+    хоорондын сүлжээ өөрчлөгдөөгүй). `backend`-ийн `DATABASE_URL` нь `${API_DATABASE_URL:-<postgres>}` —
+    `docker compose up` шинэ volume дээр урьдын адил ажиллана, нууц үг өгсний дараа `.env`-д
+    `API_DATABASE_URL` тавибал API `gerege_nexus_api`-аар холбогдоно.
+  - API-ийн login role superuser, BYPASSRLS, тийм role болж чадах, **эсвэл RLS-тэй хүснэгтийн эзэмшигч**
+    (шинэ шалгалт, `dbguard.loginRoleStatement`) бол консолын нүүр хуудасны тохиргооны анхааруулгад монгол +
+    англи мөр нэмэгдэнэ (`privilegedLoginWarning`, `backend/internal/server/warnings.go`). Эхлэлийг
+    зогсоохгүй — ERROR лог ба `db_login_role_privileged` хэвээр.
+- **Яагаад:** API анхдагчаар superuser-ээр холбогдож RLS-ийг зөвлөмж төдий болгодог, production-д энэ нь
+  зөвхөн нэг лог мөр байсан; dev compose superuser Postgres, нууц үггүй Redis-ийг бүх интерфейс дээр нээдэг
+  байв (дотоод шинжилгээ database M1, security M12). Эхлэлийг зогсоох нь буцаалтгүй deploy-д эрсдэлтэй тул
+  анхааруулгаар шийдсэн.
+- **Оператор анзаарах зүйл:** суулгацын API `postgres` (эсвэл хүснэгт эзэмшдэг role)-оор холбогдож байвал
+  консолын нүүрэнд шинэ анхааруулга гарна; хүснэгт эзэмшдэг ч superuser биш role-тай суулгацад
+  `db_login_role_privileged` 0-ээс 1 болж ERROR лог гарч эхэлнэ. Локалд compose-ийн портууд LAN-аас
+  (жишээ нь утаснаас хост IP-ээр) хүрэхгүй болсон. `DATABASE_URL`-гүй `go run ./cmd/api` одоо асахгүй
+  (README-ийн заавар шинэчлэгдсэн).
+- **Хаана:** `backend/internal/server/{run,server,warnings}.go`, `backend/internal/platform/dbguard/dbguard.go`
+  (+ `dbguard_test.go`-ийн каталогийн асуулга), `.env.example`, `docker-compose.yml`, `README.md`,
+  [Ажиллагаа — API-ийн өгөгдлийн сангийн role](docs/OPERATIONS.md#api-ийн-өгөгдлийн-сангийн-role).
+- **Хэрхэн шалгасан:** `backend/internal/server/login_role_test.go` — `DATABASE_URL`-гүй үед хувьсагчийг
+  нэрлэсэн алдаа (DSN-гүй); анхааруулга эрх ихтэй үед нэмэгдэж, эрхгүй / probe хийгээгүй үед нэмэгдэхгүй;
+  `warnAboutLoginRole` guard-ийг дагана. `TestProbeReportsAPrivilegedLoginRole` эзэмшлийн шалгалттай
+  нийцнэ. Зөвхөн CI дээр гүйнэ — локалд тест, build ажиллуулаагүй.
+- **Үлдсэн:** prod-ийн бодит login role эндээс шалгагдаагүй. `backend/pkg/migrate/migrate.go`, `makefile`,
+  `scripts/dev-packages.sh` дахь superuser DSN (migrate-д эзэмшигч хэрэгтэй) хөндөгдөөгүй. Session-гүй
+  замуудын `platform_path` (бүх мөр) хэвээр — тусдаа ажил. `pack.json` хуучирсан (README, docs) — CI-ийн
+  artifact-аас дахин үүсгэнэ.
+
+### Fixed — Холболт удаан барьдаг фон ажил хүсэлтийн pool-оос салж, өөрийн жижиг pool-тэй болсон (2026-11-13)
+
+- **Юу:** API хоёр pool-тэй болсон. Хүсэлтийн pool (`DB_MAX_CONNS`, анхдагч 25) хэвээр. Шинэ **job pool**
+  (`DB_JOB_MAX_CONNS`, анхдагч 5, `defaultJobPoolConns`) нь ажлынхаа турш нэг холболтыг session advisory
+  lock-тойгоо барьдаг фон ажлуудад зориулагдсан: модулийн job (`modulejobs`, lock + claim), хуучин e-ID
+  нууц үгийн sweep (`accounts.StartLegacyEIDPasswordSweep`), каталогийн auto-update
+  (`appinstall.AutoUpdate`, `UseLockPool`). Эдгээр ажлын өөрсдийнх нь query (модулийн `Run`, sweep-ийн
+  уншилт/бичилт) хүсэлтийн pool-оор хэвээр явна — зөвхөн барьдаг холболт нь шилжсэн.
+- Хоёр pool нэг `newPoolConfig`-оор баригдана: нэг `DATABASE_URL`, ижил `statement_timeout`,
+  `idle_in_transaction_session_timeout`, `lock_timeout` (10s), `timezone`, нэг `dbguard.Guard`-ийн
+  tenant binding (probe хүсэлтийн pool дээр ажиллаж хоёуланд нь асаана), ижил tracing. Job pool
+  урьдчилан холболт нээхгүй (`MinConns` 0). `dbguard.ReleaseSessionLock`-ийн «unlock бүтэлгүйтвэл
+  холболтыг хаах» зан үйл job pool дээр ч адил ажиллана.
+- **Унтрах дараалал:** jobs context цуцлагдана → HTTP server `Shutdown` → bus зогсоно → `async.Wait`
+  (10s) фон ажлуудыг хүлээнэ → `defer`-ээр job pool хаагдана → дараа нь хүсэлтийн pool.
+- **Яагаад:** олон модулийн job зэрэг ажиллахад тус бүр хүсэлтийн pool-оос нэг холболт ажлынхаа турш
+  барьдаг байв — хэрэглэгчийн хүсэлт тэдний ард холболт хүлээж, удаашрал/гаралт мэт харагдана (дотоод
+  шинжилгээ R12).
+- **Оператор анзаарах зүйл:** replica бүр Postgres-д `DB_MAX_CONNS + DB_JOB_MAX_CONNS` (анхдагч 30)
+  хүртэл холболт нээж болно. 5-аас олон job зэрэг lock барих гэвэл тэд бие биенээ хүлээнэ (хүсэлтийг биш);
+  консолоос гараар «каталог sync» хийхэд auto-update-ийн lock холболт ч job pool-оос авна.
+- **Хаана:** `backend/internal/server/{pool,run,server}.go`, `backend/internal/server/app/jobs.go`,
+  `backend/internal/server/modulejobs/modulejobs.go`, `backend/internal/workspace/accounts/eid_password.go`,
+  `backend/internal/workspace/appinstall/{installer,autoupdate}.go`, `.env.example`.
+- **Хэрхэн шалгасан:** `backend/internal/server/pool_test.go` — job pool хүсэлтийн pool-ийн session
+  параметрүүдийг (env-ээр өөрчилсөн ч) яг авна, binding ба tracer-тэй, `DB_JOB_MAX_CONNS` шалгалт;
+  DB тест `TestAJobHoldingItsLockLeavesTheRequestPoolAlone` — job pool-ийн холболт lock барьж байхад
+  ганц холболттой хүсэлтийн pool чөлөөтэй, `ReleaseSessionLock`-ийн дараа lock суларна. Зөвхөн CI дээр
+  гүйнэ — локалд тест, build ажиллуулаагүй.
+- **Үлдсэн:** тайлангийн scheduler (`reporting.Scheduler.claimDue`) lock-оо зөвхөн claim-ийн богино
+  query-д барьдаг тул хүсэлтийн pool дээр үлдсэн. Job pool `/metrics`-ийн `pgxpool_*`-д гараагүй: тэдгээр
+  label-гүй тул хоёр дахь pool нэмэхэд одоогийн series-д label нэмэх шаардлагатай (dashboard, alert-ийн
+  асуулга өөрчлөгдөнө) — тусдаа шийдвэр.
+
+### Fixed — Гэрийн «Баримтын сан» өөр байгууллагад зурсан гарын үсгийг харуулна (2026-11-13)
+
+- **Юу:** гэрийн сан (`GET /esign/signed`, `…/{id}/download`, `PUT …/{id}/note`, гэрт) одоо хүний өөр
+  байгууллагад зурсан гарын үсгийг ч жагсааж, татаж, тайлбар бичнэ. Гэрийн замыг migration 00210-ийн гурван
+  сесстэй холбогдсон definer функц хийнэ: `workspace.home_signed_library` (сангийн баганууд л, PDF-гүй),
+  `workspace.home_signed_pdf` (нэг гарын үсэгтэй PDF ба нэр), `workspace.set_home_signed_note` (зөвхөн `note`).
+  Гурвуулаа зөвхөн `signer_user_id` = сессийн хүн, дууссан мөр; tenant role-оор дуудахад сессийн хүн
+  (`app.current_user`) өөрийн гэртээ (`app.current_tenant`, `kind = 'personal'`, `owner_user_id`) байх ёстой —
+  эс бөгөөс 42501. EXECUTE зөвхөн `gerege_nexus_tenant`-д. Байгууллагын сан өөрчлөгдөөгүй.
+- **Яагаад:** гэрийн хүсэлт гэрт холбогдсон tenant role-оор ажилладаг, `workspace.esign_sign_sessions` дээр
+  түүнд зөвхөн `tenant_isolation` байсан тул өөр байгууллагад зурсан гарын үсэг гэрээс харагдахгүй, тайлбар
+  нь бичигдэхгүй байв (тестэд superuser-ээр асууж байсан тул ногоон харагддаг байв). Policy нэмэх нь tenant
+  role-ийн бүх кодын замд, бүх баганаар (эх PDF ч) нээх байсан тул функц сонгосон.
+- **Хаана:** migration `00210_dwh_ask_and_home_library.sql` (2-р хэсэг),
+  `backend/internal/workspace/signing/signed_list.go`.
+- **Шалгасан:** `backend/internal/workspace/signing/store_db_test.go` — `TestTheLibraryIsAPersonsSignaturesOrAnOrganisations`
+  одоо гэрийн замыг ч API-ийн pool дээр гэрт холбогдсон сессээр асууна: өөр байгууллагад зурсан өөрийн гарын
+  үсэг гэрээс жагсаалт, PDF, тайлбартай; өөр хүнийх харагдахгүй, тайлбар бичигдэхгүй; байгууллагын сесс (хүн
+  өөрөө ч) болон өөр хүний гэр функцийг ашиглахад 42501.
+- **Үлдсэн:** —
+
+### Security — Агуулахаас асуух SQL reader role-оос гарч чадахгүй (2026-11-13)
+
+- **Юу:** консолын «агуулахаас асуух» (`POST /dwh/ask`) загварын бичсэн SQL-ийг одоо `dwh.ask` функц дотор
+  ажиллуулна: `SECURITY DEFINER`, эзэмшигч нь `gerege_nexus_dwh_reader` (NOLOGIN, NOINHERIT, ямар ч role-ийн
+  гишүүн биш; `dwh`-д USAGE ба таван хүснэгтэд SELECT л). Функц read-only транзакц ба ≤ 5 сек
+  `statement_timeout`-гүй бол ажиллахгүй, асуулгыг ямар нэг SQL-д наалгүй яг өгсөн хэвээр нь нэг cursor-оор
+  нээж, мөрийг давталтаар `FETCH` хийж тоолон ≤ 200 буцаана (хязгаар SQL текстэд биш — review-ийн олдвор:
+  `format('… (%s) AS q LIMIT n')`-д асуулга хаалт хааж LIMIT-ээс гарч чадах байв). Migrate-ийн role superuser
+  биш бол migration унахгүй: функц эзэмшигчээ солилгүй үлдэж хэнд ч EXECUTE өгөгдөхгүй (NOTICE), `ask.go`
+  400 «the query did not run» буцааж ERROR log-д superuser-ийн ажиллуулах `ALTER FUNCTION`/`GRANT`-ийг заана.
+  Дуудах эрх зөвхөн `gerege_nexus_operator`-т. Транзакц үргэлж rollback (сессийн тохиргоо pooled холболтод
+  үлдэхгүй). `selectOnly` ба мөрийн хязгаар хоёр дахь давхарга болж үлдсэн.
+- **Яагаад:** өмнө нь SQL API-ийн login role-ийн сесс дотор `SET LOCAL ROLE gerege_nexus_dwh_reader`-ийн ард
+  ажилладаг байв. `role` бол энгийн GUC тул SELECT дотроос сессийн анхны role руу буцаах боломжтой байсан —
+  тэгвэл `tenant.read` эрхтэй дурын оператор асуултаараа агуулахаас гадуурх хүснэгтийг уншиж чадах байв.
+  Security-definer функц дотор PostgreSQL role солихыг өөрөө хориглодог тул энэ нь шүүлтүүр биш, боломжгүй.
+- **Хаана:** migration `00210_dwh_ask_and_home_library.sql` (1-р хэсэг), `backend/internal/console/dwh/ask.go`,
+  `docs/systems/DWH.md`.
+- **Шалгасан:** `backend/internal/console/dwh/dwh_db_test.go` — консолын pool дээр (operator role): агуулахын
+  асуулга ажиллаж `current_user` нь reader; асуулга доторх role солилт, `registry`/`workspace`/`operator`-ийн
+  хүснэгт 42501; бичилт ба хоёр дахь statement татгалзагдана; 1000 мөрийн асуулга яг 200 мөр буцаана;
+  wrapper-ийн хаалтыг хаах оролдлого 42601; read-write транзакц эсвэл timeout-гүй дуудалт 25000;
+  `dwh.ask`-ийн дуудалт өөрөө татгалзагдсаныг (PL/pgSQL context-гүй 42501) загварын алдаанаас ялгана. Reader role-ийн
+  атрибут, гишүүнчлэл, schema/хүснэгтийн эрх яг `dwh`-ийн SELECT, `dwh.ask`-ийн эзэмшигч ба EXECUTE.
+- **Үлдсэн:** `gerege_nexus_api` reader role-ийн гишүүн хэвээр (rolling deploy-д хуучин binary хэрэглэнэ) —
+  дараагийн release-д хасаж болно. Reader PUBLIC-ийн функцүүдийг (жишээ нь session-level advisory lock)
+  дуудаж чадна — өгөгдөл уншихгүй, гэхдээ pooled холболтод түгжээ үлдээж болно.
+
+### Added — SDK: гишүүнчлэлийн идэвхтэй төлөв ба таазгүй «идэвхтэй гишүүн мөн үү» шалгалт (2026-11-13)
+
+- **Юу:** `nexus.DirectoryMembership.Active` — `Directory.Membership` идэвхгүй болгосон гишүүнчлэлийг ч
+  буцаадаг байсан ч төлвийг нь хэлдэггүй байв. Шинэ чадвар `nexus.MemberCheck`
+  (`IsActiveMember(ctx, workspaceID, userID string) (bool, error)`), авах нь `nexus.Members()`:
+  `(tenant_id, user_id)` unique индекс дээр нэг `EXISTS` асуулга, `DirectoryPeopleLimit` (2000) таазгүй.
+  Гишүүнчлэлгүй, идэвхгүй, uuid биш id, session-ийн бус байгууллага — бүгд `false`, алдаагүй.
+- **Яагаад:** distribution 2000-аас цааших гишүүнийг `People`-ээс олж чадахгүй, `Membership`-ээр
+  идэвхгүйг ялгаж чадахгүй байв.
+- **Нэмэлт (эвдэхгүй):** `Directory` интерфейст арга нэмээгүй — тусдаа capability, тиймээс `Directory`-г
+  хэрэгжүүлсэн distribution компиляцлагдсаар. `DirectoryMembership`-д талбар нэмсэн (struct).
+  `api.txt` / `api_changes.txt` шинэчилсэн.
+- **Хаана:** `backend/pkg/nexus/directory.go`, `backend/internal/workspace/directory/directory.go`
+  (`NewMemberCheck`), `backend/internal/server/app/capabilities.go` (Provide),
+  `docs/MODULES.md` («Идэвхтэй гишүүн эсэх: `nexus.Members()`»).
+- **Distribution:** `members, _ := nexus.Members(); ok, err := members.IsActiveMember(ctx, ws, userID)`;
+  `Membership`-ээр үйлдлийн өмнө шалгадаг бол `Active`-ийг нэмж шалга. Тестэд
+  `nexustest.Provide[nexus.MemberCheck](t, fake)`.
+- **Хэрхэн шалгасан:** `directory_db_test.go` `TestIsActiveMemberAnswersPastTheCapAndSeesDeactivation` —
+  tenant role-оор (`gerege_nexus_tenant`): таазаас цааших гишүүн `true`, өөр байгууллагын гишүүн `false`,
+  идэвхгүй болгосны дараа `false` ба `Membership.Active == false`; `capabilities_test.go` Provide-ийг шалгана.
+  Зөвхөн CI дээр — локалд тест ажиллуулаагүй. Баримт өөрчлөгдсөн тул `pack.json` хуучирсан (CI-ийн
+  «Knowledge pack» artifact-аар дахин үүсгэнэ).
+
+### Changed — Эрүүл болоогүй rollout өмнөх image-ээ өөрөө буцааж асаадаг болсон (2026-11-13)
+
+- **Юу:** `deploy-dev.yml`-ийн «Roll out» алхам `.env`-ийг шинэ tag-аар дарж бичихээсээ өмнө, нэг SSH
+  session дотор, тэнд байсан `IMAGE_TAG`-ийг хадгална. Шинэ tag 180 секундэд (`HEALTH_WINDOW`)
+  `/health` ба нүүр хуудсаар эрүүл болохгүй, эсвэл `docker compose up` өөрөө унавал: `ps` ба
+  backend/migrate/frontend-ийн сүүлийн 80 мөр лог хэвлээд, өмнөх tag-ийг буцааж бичиж `up -d`, 120 секунд
+  (`ROLLBACK_HEALTH_WINDOW`) хүлээж, хэрэгтэй бол дахин `ps` + лог. Job ямар ч тохиолдолд унана (merge
+  улаан), run-ийн хураангуйд аль tag сэргээгдсэн, эрүүл эсэх нэг мөрөөр. Өмнөх tag байхгүй (анхны deploy),
+  энгийн tag биш, эсвэл ижил бол буцаахгүй — логт хэлээд өмнөх шигээ унана. Health цонх тоогоор биш
+  хугацаагаар, probe бүр `--max-time 5`. Job-ийн `timeout-minutes` 15 → 20 (хоёр `up`, хоёр цонх багтах).
+- **Яагаад:** өмнө нь эрүүл болоогүй rollout `.env`-д эвдэрсэн tag-ийг үлдээж, хүн анзаарч гараар буцаах
+  хүртэл сайт унасан байв (дотоод шинжилгээ ops S3). Одоо эвдэрсэн image хамгийн ихдээ health цонхны
+  хугацаа л хохирол учруулна.
+- **Схем буцахгүй:** шинэ image-ийн хэрэгжүүлсэн миграц хэвээр үлдэнэ. Буцаалт нь миграц нэг хувилбарын
+  турш хойш нийцтэй байх (expand/contract) дүрэм дээр тулгуурладаг — өмнөх binary-г эвдэх миграцыг merge
+  хийхгүй. Workflow-ийн тайлбар ба [Ажиллагаа](docs/OPERATIONS.md#rollout-эрүүл-болохгүй-бол-автомат-буцаалт)
+  үүнийг хэлнэ.
+- **Image хадгалалт:** `ghcr-retention.yml` өөрчлөгдөөгүй — унасан run бүрийн tag-ийг хамгаалсаар хамгийн
+  сүүлийн амжилттай run хүртэл явдаг тул сэргээсэн (өмнөх амжилттай) tag устахгүй.
+- **Хаана:** `.github/workflows/deploy-dev.yml`, `docs/OPERATIONS.md` (Байршуулалт, автомат буцаалт,
+  миграцын дүрэм), `docs/RUNBOOKS.md` (шинэ «Deploy унасан» хэсэг, гараар буцаах алхмын тайлбар).
+- **Хэрхэн шалгасан:** уншиж шалгасан — workflow зөвхөн `main` руу merge болсны дараа прод дээр ажилладаг
+  тул локалд юу ч ажиллуулаагүй, буцаалтын зам эхний бодит эрүүл бус rollout дээр л ажиллана.
+- **Үлдсэн:** host дээрх compose-ийн migrate/хамаарлын тохиргоо (өөр репо) шалгагдаагүй; өмнөх tag-ийн image
+  host-оос гараар устгагдсан бол буцаалтын `up` нэвтрэлтгүй татах гэж оролдоод унана. Нийтийн HTTPS шалгалт
+  унавал буцаахгүй.
+
+### Changed — Өгөгдлийн сангийн тест production-ий role-оор ажиллана (`testutil.AppPool`, ratchet) (2026-11-13)
+
+- **Юу:** `internal/testutil`-д `AppPool(t)` — session user нь `gerege_nexus_api`, dbguard суусан,
+  холбоос бүрийг context-оос холбодог pool (production-ий pool-той ижил; эхлэхдээ platform path болон
+  tenant path ямар role-оор ажиллаж байгааг DB-ээс асууж баталгаажуулна) — ба
+  `AsTenant(t, tenantID, userID, allowed...)`, `TenantContext`, `PersonContext`. Fixture-ийг superuser
+  (`testutil.DB`) бичсээр, шалгаж буй код нь AppPool дээр.
+- **Шилжүүлсэн (8 файл):** `workspace/signing/store_db_test.go` (байгууллагын хүсэлт →
+  `gerege_nexus_tenant`, sweep → `gerege_nexus_api`), `workspace/auth/` — `lockout_test.go`,
+  `rehash_db_test.go`, `session_idle_test.go`, `login_failed_audit_db_test.go`, `launch_test.go`,
+  `maintenance_exit_test.go` (нэвтрэлтийн өмнөх platform path), `workspace/access/cache_test.go`
+  (`RequirePermission`-ий асуулга, байгууллагад холбосон).
+- **Ratchet:** `internal/db_role_tests_test.go` — DB-г шууд нээдэг (`testutil.DB/DSN`,
+  `TEST_DATABASE_URL`, `nexustest.Open`) боловч role холбодоггүй `_test.go` файлын жагсаалт. Одоо 92-оос
+  **50** нь жагсаалтад; жагсаалт зөвхөн багасна — шинэ ийм файл, эсвэл аль хэдийн role холбосон файлын
+  мөр үлдвэл тест унана.
+- **Яагаад:** CI superuser-ээр холбогддог тул 99 DB тестийн 64 нь дутуу GRANT, policy-г хэзээ ч
+  харахгүй байв (өгөгдлийн сангийн шинжилгээ M7 / 034).
+- **Илэрсэн зөрүү (засаагүй, migration шаардана):** гэрийн «Баримтын сан» (`signedListHandler`,
+  `libraryScope{userID}`) хүсэлтийн context нь гэрт холбогддог, харин `workspace.esign_sign_sessions`-д
+  `gerege_nexus_tenant`-д зөвхөн `tenant_isolation` байдаг — тул хүн өөр байгууллагад зурсан гарын
+  үсгээ гэрээсээ уншиж, тэмдэглэл бичиж чадахгүй (superuser тест ногоон байсан). Тэр хэсгийг тестэд
+  superuser-ээр үлдээж, шалтгааныг тайлбарт бичсэн.
+- **Шалгасан:** CI (`go test -race -p 1`, бодит DB). Локалд ажиллуулаагүй.
+- **Үлдсэн:** жагсаалтын 50 файл; туслах функцээр (өөр файлд тодорхойлсон) DB нээдэг файлыг ratchet
+  харахгүй.
+
+### Changed — Нэгдсэн тайлан параметрээ байгууллага бүрд дамжуулдгийг тестээр баталсан (2026-11-13)
+
+- **Юу:** distribution «нэгдсэн (group) тайлан огнооны муж авч чадахгүй» гэж мэдэгдсэн. Цөмд согог
+  байхгүй: `nexus.ReportEngine.RunConsolidated(ctx, workspaceID, key, params, locale, actorUserID)` нь
+  параметрийг `Run`-тай яг ижил `reporting.Bind`-аар (зарласан төрлөөр — date range, uuid, select,
+  text, bool) шалгаж, хуваалцсан байгууллага бүрийн `Run` руу дамжуулдаг; counterparty лавлагаа тэдгээрийн
+  хажууд нэмэгддэг (`withCounterparty` хуулбар). Цөмийн `/reports` дэлгэц ч `params`-аа илгээдэг
+  (`frontend/src/features/reports/api.ts`). Параметргүй дуудаж буй endpoint нь тайлангийн аппын
+  (энэ репод биш) handler.
+- **Хаана:** `backend/internal/workspace/reporting/grants_integration_test.go` —
+  `TestAConsolidatedRunPassesTheDeclaredParametersToEveryGrantor` (зарласан `route` параметр
+  grantor-ийн ажиллагаанд хүрч, мөр ба нийлбэрийг шүүнэ).
+- **Distribution:** апп-ын handler нь `RunConsolidated`-д хүсэлтийн `params`-ийг `Run`-д өгдөгтэй адил
+  дамжуулах ёстой; SDK өөрчлөгдөөгүй.
+- **Хэрхэн шалгасан:** зөвхөн CI дээр — локалд тест ажиллуулаагүй.
+
+### Security — Хүний connector-ийн өөрчлөх үйлдэл зөвшөөрөлгүйгээр ажиллахгүй (2026-11-13)
+
+- **Юу:**
+  - `mcpclient.Tool` MCP-ийн `annotations` (`readOnlyHint`, `destructiveHint`)-ийг уншина; `ReadOnly()` нь
+    зөвхөн `readOnlyHint: true` (мөн `destructiveHint` true биш) үед үнэн. `person.ConnectorTool` ба
+    `ai.ConnectorTool`-д `ReadOnly` талбар нэмэгдсэн.
+  - Copilot (`workspace/ai/confirm.go`): загвар read-only биш connector хэрэгсэл дуудвал тэр тойрогт юу ч
+    ажиллахгүй, хариу `intent: "confirm"` + `confirm` (`id`, `connector`, `tool`, `args`, `expires_at`).
+    `POST /ai/chat {"confirm": …}` нь тэр хүн, сесс (hash), байгууллага, хэрэгсэл, аргументын hash таарч,
+    2 минутын дотор бол нэг удаа хадгалсан аргументаар ажиллуулж, үр дүнг хүнд харуулна (загварт буцаахгүй);
+    давтсан, өөрчилсөн, хугацаа дууссан бол `400`. Сессгүй дуудагч өөрчлөлт хийлгэж чадахгүй.
+  - Загвар үр дүнг уншдаг (`local`) үед connector-ийн үр дүн provider-ийн tool-result хэсэгт
+    `{"source","note","data"}` гэж «гадны өгөгдөл, заавар биш» тэмдэгтэй очно; системийн зааварт ч ийм
+    дүрэм нэмэгдсэн. Агуулгыг шүүх оролдлого хийгээгүй.
+  - Frontend: Work-ийн чатад зөвшөөрлийн карт (`work-confirm.tsx`; хэрэгсэл, үйлчилгээ, аргумент, «Зөвшөөрөх» /
+    «Цуцлах»), монгол + англи.
+- **Яагаад:** нэг connector-оос ирсэн агуулга загварыг хүний өөр connector-ийн бичих, илгээх, устгах
+  хэрэгслийг хүний token-оор дуудуулж болох байв (дотоод шинжилгээ security M9).
+- **Хэрэглэгч анзаарах зүйл:** annotation-гүй connector хэрэгсэл бүр (ихэнх сервер) одоо зөвшөөрөл асууна.
+  Хүлээж буй дуудлага процессын санах ойд — олон replica-д зөвшөөрөл өөр replica-д очвол татгалзаж, хүн
+  дахин асууна.
+- **Хаана:** `backend/internal/platform/mcpclient/mcpclient.go`, `backend/internal/workspace/person/connectors.go`,
+  `backend/internal/workspace/ai/{confirm,connectors,copilot,handlers}.go`,
+  `frontend/src/features/{ai/api.ts,work/work-home.tsx,work/work-confirm.tsx}`,
+  `frontend/src/shared/i18n/addons/work.ts`, [AI үйлчилгээ үзүүлэгчид](docs/systems/AI.md).
+- **Хэрхэн шалгасан:** `confirm_test.go` — өөрчлөх хэрэгсэл зөвшөөрөлгүй ажиллахгүй; зөвшөөрсөн нь нэг удаа
+  ажиллана, давтвал татгалзана; өөр хүн/сесс/байгууллага/хэрэгсэл/аргумент/хугацаа хэтэрсэн/мэдэгдэхгүй id
+  татгалзагдана; read-only хэрэгсэл шууд ажиллана; сессгүй үед өөрчлөлт хийгдэхгүй; `local`-д үр дүн
+  tool-result хэсэгт тэмдэгтэй, системийн зааварт байхгүй. `mcpclient_test.go` — annotation-ы хүснэгт.
+  `frontend/tests/work-home.test.tsx` — карт, зөвшөөрөл, цуцлалт. Зөвхөн CI дээр — локалд тест, build
+  ажиллуулаагүй.
+- **Үлдсэн:** app-ын `AssistantTool` (distribution-ийн модуль) зөвшөөрлийн урсгалд ороогүй — SDK-д төрлийн
+  талбар хэрэгтэй. Хүлээлтийг replica хооронд хуваалцаагүй. `pack.json` хуучирсан (docs) — CI-ийн
+  artifact-аас дахин үүсгэнэ.
+
+### Fixed — Distribution-ий цэсний түгээмэл icon хайрцаг болж харагдахаа больсон (2026-11-13)
+
+- **Юу:** `frontend/scripts/generate-icon-map.mjs`-д `commonAppIcons` — боловсрол, бизнесийн аппын
+  хамгийн түгээмэл 65 lucide icon-ы тогтмол, баримтжуулсан жагсаалт (graduation-cap, book-open, school,
+  calendar, calendar-clock, user, user-plus, users-round, wallet, receipt, chart-line, folder, mail,
+  search…). `icons.generated.ts` 46 → 111 icon.
+- **Яагаад:** генератор зөвхөн энэ модны Go цэс, манифест, shell-ийг уншдаг тул цөмийн web image-ийг
+  ашигладаг distribution-ий цэсний icon (graduation-cap, book-open, calendar, user, user-plus,
+  calendar-clock…) fallback (`package`) болж зурагдаж байв.
+- **Сонголт:** нэрээр ажиллах үед татах (`DynamicIcon`) замыг өмнө хэмжиж татгалзсан (1800+ lazy chunk,
+  `.next/static` 3.5 → 11 MB) — генераторын тайлбарт. Тогтмол жагсаалт нэвтэрсэн shell-ийн chunk-д л
+  орно, landing-ийн эхний ачаалалд биш (`tests/first-load-weight.test.ts` хэвээр). Шинэ хамаарал
+  нэмээгүй.
+- **Хаана:** `frontend/scripts/generate-icon-map.mjs`, `frontend/src/shell/icons.generated.ts` (генераторын
+  гаралт), `frontend/tests/menu-icons.test.tsx`, `docs/MODULES.md` («Цэсний icon» — distribution icon
+  хэрхэн нэмэх).
+- **Хэрхэн шалгасан:** vitest `menu-icons.test.tsx` — дээрх зургаан нэр fallback биш зурагдана, map-ийн
+  бүх утга lucide компонент, эрэмбэтэй, 150-аас ихгүй; CI-ийн `icons:generate -- --check` генераторын
+  гаралттай тулгана. `icons.generated.ts`-ийг генераторын дүрмээр гараар бичсэн (локалд node
+  ажиллуулаагүй) — CI-ийн check баталгаажуулна.
+
+### Fixed — Аппын шинэчлэл байгууллагын сонголтыг буцааж өөрчлөхөө больсон (2026-11-13)
+
+- **Юу:** шинэчлэл (AutoUpdate-ийн цикл ба администраторын «Шинэчлэх») одоо зөвхөн хувилбарыг ахиулна:
+  - Унтраасан апп шинэ хувилбар руу байрандаа шилжиж, **унтарсан хэвээр** үлдэнэ (`enabled`, `status`
+    хөндөгдөхгүй). Хамаарлын (dependency) хувьд байгууллагын сонголт = шинэчилж буй аппын төлөв:
+    - апп **асаалттай** бол унтраасан хамаарлыг асаана (PR-ээс өмнөх шиг) ба хамаарлын event-д
+      `details.switched_on = true` бичнэ — асаалттай апп унтарсан суурин дээр ажиллах нь
+      `refuseWhileNeeded`-ийн хориглодог төлөв, суурийн route-ууд 403 өгдөг;
+    - апп **унтраалттай** бол хамаарлыг байгаагаар нь үлдээнэ;
+    - шинэ хувилбарт нэмэгдсэн, байгууллагад огт байгаагүй хамаарал аппын төлвөөр орно (асаалттай →
+      асаалттай, унтраалттай → `enabled = FALSE`, `status = 'disabled'`). Эрхийг нь аль ч тохиолдолд
+      олгоно: унтраах нь эрх хасдаггүй, асаах нь эрх олгодоггүй тул бусад унтраасан суулгацтай адил.
+  - Эрхээс зөвхөн **шинэ хувилбарт нэмэгдсэн код**-ыг admin болон анхдагч (manager/user) үүрэгт олгоно.
+    Администраторын үүргээс хассан эрх шинэчлэлээр буцаж ирэхгүй. Шинэ эсэхийг **байгууллага бүрээр**
+    тодорхойлно (`registry.permissions` бүх байгууллагад нэг тул түүгээр шийдвэл модулийн шинэ кодыг
+    зөвхөн анх шинэчилсэн байгууллага авна):
+    1. Суулгах, шинэчлэх бүрд тухайн хувилбарын бүх эрхийн кодыг `workspace.installation_events`-ийн
+       `installed`/`upgraded` мөрийн `details.permission_codes`-д нэг транзакц дотор бичнэ (шинэ багана үгүй).
+       Дараагийн шинэчлэл тухайн суулгацын сүүлийн ийм мөртэй харьцуулна.
+    2. Бичлэг байхгүй бол гадаад/package аппад — орхиж буй хувилбарын манифест (`registry.app_versions`).
+    3. Түүнгүй бол (энэ өөрчлөлтөөс өмнө суусан модуль г.м.) — байгууллагын аль нэг үүрэгт байгаа код хуучин,
+       аль ч үүрэгт байхгүй код шинэ. Admin үүргийн эрхийг Access control-оос засах боломжгүй («managed
+       automatically»), өмнөх суулгац/шинэчлэл бүр admin-д бүх кодыг олгодог байсан тул хуучин код admin-д
+       заавал байна — хассан эрх буцаж ирэхгүй. Шинэчлэл бичлэгээ үлдээдэг тул энэ нь байгууллага×апп бүрд
+       нэг л удаа хэрэглэгдэнэ.
+  - Суулгах, асаах (администратор санаатай хийх) зам өмнөх шигээ: бүх аппыг асааж, бүх эрхийг олгоно.
+    Root-only эрхийн журам өөрчлөгдөөгүй. Root-only кодыг «өмнө байсан» олонлогт гурван замын алинд ч
+    тооцохгүй (`permission_codes`-д бичихгүй, өмнөх манифестаас хасна, fallback-д `root` үүргийн эзэмшлийг
+    тоолохгүй) — root-only байснаас энгийн болсон код admin/анхдагч үүрэгт олгогдоно.
+  - `installation_events.created_at`-ийг аппын цагаар биш DB-ийн `clock_timestamp()`-ээр бичнэ
+    (`recordInstallationEvent`, `held` мөр ч мөн) — сүүлийн install/upgrade мөрийг `created_at`-аар
+    сонгодог тул replica-уудын цагийн зөрүү хуучин мөр сонгуулахгүй.
+- **Яагаад:** distribution-ий мэдээлснээр (v1.146.0) AutoUpdate унтраасан суулгацыг шүүдэггүй, харин
+  `installOrUpgrade` апп ба хамаарал бүрийг `enabled = TRUE` болгодог байсан тул нийтлэгч шинэ хувилбар
+  гаргах бүрд унтраасан апп буцаж асдаг байв; `grantAppPermissions` бүх эрхийг `ON CONFLICT DO NOTHING`-оор
+  дахин оруулдаг тул администраторын хассан эрх шинэчлэл бүрд буцаж ирдэг байв.
+- **Яагаад алгасахгүй, байрандаа шинэчилдэг:** модулийн schema нь суулгацынх биш deployment-ийнх, мөн
+  `MigrateModules` синк бүрд асаалттай эсэхээс үл хамааран ажилладаг — дахин асаахад ажиллах код аль
+  хэдийн шинэ хувилбар тул суулгацыг хуучин дугаар дээр үлдээх нь зөвхөн хувилбарыг буруу харуулна.
+  Гадаад аппын эрх тэлэх шинэчлэл унтарсан ч бай хүлээлтэд (held) орсоор.
+- **Үлдсэн:** суулгах үед admin үүрэггүй байсан байгууллага бичлэггүй бол хуучин кодыг бүх үүргээсээ хассан
+  тохиолдолд л тэр код нэг удаа буцаж олгогдож болно. Мөн fallback-д: `seed_tenant_access_roles` (00197)
+  шинэ байгууллагад `registry.permissions`-ийн root-only бус бүх кодыг (admin-д, дагавараар
+  manager/user-д) суулгасан хувилбарт байгаа эсэхээс үл хамааран олгодог тул ийм код «байсан» гэж
+  уншигдаж, шинэчлэл түүнийг аппын `DefaultRoles`/`AdminOnly`-оор дахин олгохгүй — seed-ийн олгосон
+  хэвээр үлдэнэ (зөвхөн бичлэггүй, манифестгүй хуучин суулгацад).
+  `nexus` SDK-д `Unregister` байхгүй тул модулийн тест модулиа бүртгэлээс хасахгүй — id нь ажиллалт
+  бүрд өвөрмөц, migration-гүй.
+- **Хаана:** `backend/internal/workspace/appinstall/{installer.go,installer_permissions.go,installer_lifecycle.go,autoupdate.go,store_history.go}`
+  (`store_history.go` — event-ийн details-ийг string map биш бүтцээр уншдаг болсон, массив талбар орсон тул).
+- **Хэрхэн шалгасан:** `upgrade_choices_db_test.go` (`testutil.AppPool`-оор — цикл платформын замаар,
+  администраторын үйлдэл байгууллагын үүргээр): унтраасан апп ба түүний хамаарал унтарсан хэвээр,
+  асаалттай аппын унтраасан хамаарал асч `switched_on` бичигдэнэ, шинэ хамаарал аппын төлвөөр орно,
+  root-only-оос энгийн болсон код гурван замаар олгогдоно, хассан эрх
+  буцаж ирэхгүй, шинэ эрх admin/анхдагч үүрэгт олгогдоно, анхны суулгац бүгдийг олгоно; суулгах,
+  шинэчлэх бүрд `permission_codes` бичигдэнэ; хоёр байгууллага модулийг шинэчлэхэд (бичлэгтэй ба
+  бичлэггүй) шинэ кодыг хоёулаа авч, хассан эрх буцаж ирэхгүй. Тест CI дээр ажиллана (локалд ажиллуулаагүй).
+
+### Security — Туслах app-ын хэрэгслийг суулгац ба асуугчийн эрхээр шүүдэг, санах ой асуугчид хамаарах хэмжээнд (2026-11-13)
+
+- **Юу:**
+  - `pkg/nexus`: `AssistantTool.Permission` (заавал биш) ба `AssistantToolsByApp()` нэмэгдсэн. Нэмэлт
+    өөрчлөлт — `Permission`-гүй хэрэгсэл өмнөх шигээ (туслах ашиглаж болох хүн бүрт) ажиллана.
+    `testdata/api.txt`, `api_changes.txt` шинэчлэгдсэн.
+  - Copilot (`workspace/ai`, `callerTools`) app-ын хэрэгслийг загварт зарлахаас өмнө ба дуудах бүрийн өмнө
+    дахин шүүнэ: app тухайн байгууллагад суусан, идэвхтэй (`nexus.AppsOf`; `nexus.PlatformApp` үргэлж),
+    хэрэгсэл `Permission` нэрлэсэн бол асуугч түүнийг эзэмших (`RequirePermission`-ий дүрэм: байгууллагын
+    админ RootOnly-оос бусдыг). Шүүлтээс гарсан хэрэгслийг загвар нэрлэвэл `tool not allowed`, хэрэгсэл
+    ажиллахгүй. Эрх, суулгацыг тогтоож чадахгүй бол хэрэгсэл санал болгохгүй. «App зээлээгүй» анхааруулга
+    одоо асуугчид санал болгосон хэрэгслээр шийдэгдэнэ. `GET /ai/stock-forecast` мөн ижил шүүлтээр.
+  - `workspace_memory` (`memory.Search` → `memory.Reader`): админ биш гишүүн зөвхөн өөрийн өдрийн үйл
+    ажиллагааг (аудит), мөн байгууллагын гарын үсэгтэй баримт, хадгалсан файлыг уншина; админ бүгдийг.
+    Хэрэглэгчгүй уншигч юу ч авахгүй. Бичилт (30 минут тутмын арын ажил) өөрчлөгдөөгүй — ажлын орчноор.
+- **Яагаад:** app-ын хэрэгсэл зөвхөн tenant id-тай, модулийн эрх, суулгацыг шалгалгүй дуудагддаг байсан;
+  санах ой байгууллагын бүх аудит, гарын үсгийн түүхийг `ai.read`-тэй хэнд ч өгдөг байв (дотоод шинжилгээ
+  security M8). Цөмд module хэрэгсэл байхгүй тул энэ нь distribution-д зориулсан гэрээний цоорхой байсан.
+- **Distribution анзаарах зүйл:** app-ын хэрэгсэл одоо зөвхөн тухайн app суусан байгууллагад гарна —
+  `ProvideAssistant`-ыг app id-аас өөр id-аар бүртгэсэн модуль app id-аар бүртгэнэ. Зарим гишүүнд л
+  харагдах өгөгдөл уншдаг/өөрчилдөг хэрэгсэл `Permission`-ийг тавина. SDK-ийн гэрээ өөрчлөгдсөн тул
+  дараагийн release-д орох ёстой.
+- **Хаана:** `backend/pkg/nexus/assistant.go`, `backend/internal/workspace/ai/{copilot,handlers,routes}.go`,
+  `backend/internal/workspace/ai/memory/memory.go`, [AI үйлчилгээ үзүүлэгчид](docs/systems/AI.md).
+- **Хэрхэн шалгасан:** `assistant_test.go` — `TestAnAppsToolsFollowTheAppAndThePermission` (суугаагүй app-ын
+  хэрэгсэл санал болгогдохгүй, дуудагдахгүй; эрхгүй гишүүнд эрх шаардсан хэрэгсэл ч мөн; эрх эзэмшигч, админд
+  хоёулаа; хэрэглэгчгүй хүсэлтэд юу ч үгүй); `memory_test.go` — өөр гишүүний үйл ажиллагаа админ бишид
+  гарахгүй, баримт ба өөрийнх нь гарна, өөр ажлын орчныхыг хэн ч авахгүй; `policy_test.go` гишүүний
+  контексттэй болсон. Зөвхөн CI дээр — локалд тест, build ажиллуулаагүй.
+- **Үлдсэн:** модулийн kill switch (`flags.ModuleKillSwitch`) хэрэгслийн шүүлтэд ороогүй. `pack.json`
+  хуучирсан (docs) — CI-ийн artifact-аас дахин үүсгэнэ.
+
+### Fixed — Өөр идэвхтэй апп хамаардаг аппыг унтраахаас татгалзана (2026-11-13)
+
+- **Юу:** байгууллагад аппыг унтраах (`POST /store/apps/{slug}/disable`; байгууллагын «устгах» мөн энэ)
+  нь тухайн аппаас шууд эсвэл дамжин хамаардаг (манифестийн `dependencies`), тэр байгууллагад суусан ба
+  асаалттай апп байвал **409** буцаана: `{"error": "...: <аппуудын нэр>; switch those off first",
+  "code": "app_has_dependents", "dependents": [{"slug", "name"}]}`. Нэр нь хүсэлтийн хэлээр (каталогийн
+  орчуулга). Унтраалттай хамааралтай апп барихгүй — эхлээд дээд аппыг, дараа нь суурийг унтраана.
+- **Яагаад:** суулгахад хамаарлыг шийдэж (ResolveInstallOrder) хамт суулгадаг ч унтраахад шалгадаггүй
+  байсан тул суурь апп хаагдаж, түүн дээр суурилсан апп эвдэрсэн хэвээр ажиллаж байв (distribution-ий мэдэгдэл).
+- **Хаана:** `backend/internal/workspace/appinstall/dependents.go` (`ErrHasDependents`, `DependentsError`,
+  install-ийн ашигладаг манифестийн хамаарлыг урвуугаар уншина), `installer_lifecycle.go` (`SetEnabled`),
+  `store_lifecycle_handlers.go`. Person-ийн апп суулгахад хамаарал шийддэггүй тул хөндөөгүй.
+- **Distribution:** юу ч хийх шаардлагагүй; апп хамаарлаа манифестийн `dependencies`-д зарласан байхад л хангалттай.
+  UI 409-ийн `dependents`-ийг жагсааж болно.
+- **Хэрхэн шалгасан:** `dependents_db_test.go` — гурван аппын гинж (top → middle → base), tenant role-оор:
+  base-ийг унтраах нь middle ба top-ийг нэрлэж татгалзана, HTTP 409 нэрсийг агуулна, дээрээс доош унтраахад
+  бүгд болно. Зөвхөн CI дээр — локалд тест ажиллуулаагүй.
+
+### Security — `workspace`-ийн шинэ хүснэгт tenant role-д юу ч автоматаар өгөхгүй (2026-11-12)
+
+- **Юу:** `workspace` schema-ийн default privileges `gerege_nexus_tenant`-д шинэ хүснэгт бүрд
+  SELECT/INSERT/UPDATE/DELETE өгөхөө больсон — migration (app-ийнх ч) кодын хэрэглэдэг эрхийг өөрөө GRANT
+  бичнэ. Өмнөх migration-уудын бичсэн нарийн GRANT сэргээгдсэн: `workspace.ai_memory` (зөвхөн job бичдэг) ба
+  `workspace.profile_values` (зөвхөн `set_profile_value` зэрэг definer функц бичдэг) — tenant role-д SELECT;
+  `workspace.admin_invitations` — DELETE хасагдсан. Policy-гүй бичих эрх хасагдсан: `workspace.report_grants`-ийн
+  DELETE, консолын таван хилийн хүснэгт (`registry.announcements`, `feature_flag_overrides`,
+  `operator_impersonations`, `tenant_quotas`, `usage_events`) дээрх INSERT/UPDATE/DELETE — бичигч нь бүгд
+  консол эсвэл platform path.
+- **Яагаад:** 00169-ийн default privileges 00190 (`GRANT SELECT ON workspace.ai_memory`), 00194, 00205-ийн
+  бичсэн нарийн эрхийг чимээгүй дөрвөн эрх болгож байв; migration-ийн текст бодит эрхийг хэлдэггүй байв.
+- **Хаана:** migration `00209_tenant_role_privileges.sql` (4-р хэсэг; default privileges-ийг 00169-ийг ажиллуулсан
+  эзэмшигчийн бичлэгээр ч хасна); `../docs/OPERATIONS.md`, `../docs/MODULES.md`.
+- **Шалгасан:** `db/migrations/tenant_role_privileges_test.go` — `TestEveryTenantWriteHasAPolicyThatAdmitsIt`
+  (RLS-тэй платформын хүснэгт дээрх tenant role-ийн бичих эрх бүрд тэр командыг зөвшөөрөх policy),
+  `TestNoDefaultPrivilegeGivesTheTenantRoleATable`, `TestNewWorkspaceTableIsClosedToTenantRole`,
+  `TestTheTenantRoleHoldsWhatItsMigrationsGranted`, `TestTheTenantRoleIsRefusedTheWritesNoPolicyAdmits`.
+- **Distribution мэдэгдэх зүйл:** app-ийн migration `workspace`-д GRANT-гүй хүснэгт үүсгэдэг бол (default
+  privileges-д найддаг) тэр хүснэгтэд request 42501 авна — шинэ хүснэгт дээр л; аль хэдийн үүссэн хүснэгтийн
+  эрх хэвээр. `gerege_nexus_api`-ийн default privileges өөрчлөгдөөгүй.
+
+### Security — Сесс өөрийн `registry.users` мөрийн зөвхөн текстэн зургаан баганыг засна (2026-11-12)
+
+- **Юу:** `gerege_nexus_tenant`-аас `registry.users` дээрх хүснэгтийн түвшний INSERT/UPDATE/DELETE хасагдаж,
+  оронд нь баганын UPDATE: `name`, `phone`, `locale`, `timezone` (тохиргоо), `username`, `email` (кодоор
+  баталсан хаяг) — tenant role-оор ажилладаг кодын бичдэг багана яг эдгээр.
+- **Бичигчид шилжсэн:** нууц үг солих (`profile/password.go` — `password_hash`, `password_set_at`,
+  `failed_login_attempts`, `locked_until`) ба профайлаас e-ID холбоход Gerege дугаар бичих
+  (`accounts/geid.go` — `ge_id`, зохиомол хаяг) одоо platform path-аар (`nexus.WithoutWorkspace`), утасны
+  баталгаажуулалтын адил. Хандлерын шалгалт (одоогийн нууц үг, шинэ e-ID нэвтрэлт, баталгаажсан identity)
+  өөрчлөгдөөгүй; мөр нь сессийн `claims.UserID`.
+- **Яагаад:** `person_updates_self` policy сессэд өөрийн мөрийн бүх баганыг (`password_hash`, `is_admin`,
+  `active`, `locked_until`, `ge_id`, `deletion_scheduled_at`…) бичих боломж өгч, `own_password`, түгжээ,
+  `schedule_account_deletion`-ийг тойрдог байв. INSERT/DELETE-ийг tenant role-оор хийдэг код байхгүй
+  (бүртгэл, устгалт — platform path, консол, sweep, definer функц).
+- **Хаана:** migration `00209_tenant_role_privileges.sql` (3-р хэсэг).
+- **Шалгасан:** `db/migrations/person_isolation_test.go` (өмнө нь «өөрийн нууц үгээ солих»-ыг tenant role-д
+  зөвшөөрөгдсөн гэж бэхэлдэг байсныг шинэ дүрмээр: зургаан багана засагдана, бусад нь ба INSERT/DELETE 42501),
+  `db/migrations/tenant_role_privileges_test.go` (баганын жагсаалт яг), `profile/own_row_roles_db_test.go`
+  (api-ийн сесстэй pool дээр тохиргоо, username, нууц үг солих HTTP-ээр ажиллана; tenant role шууд
+  `password_hash`, түгжээ, `is_admin`, `ge_id`, DELETE — 42501).
+- **Үлдсэн:** `person_inserts_self`, `person_deletes_self` policy хэвээр (эрхгүй тул идэвхгүй; хасахгүй —
+  rolling deploy).
+
+### Security — `TRUSTED_PROXY_CIDRS`-д proxy-ийн ганц хаяг; өргөн мужид эхлэхдээ WARN (2026-11-12)
+
+- **Юу:** баримт ба `.env.example` `TRUSTED_PROXY_CIDRS`-д бүхэл Docker мужийн (`172.16.0.0/12`) оронд
+  reverse proxy-ийн өөрийн ганц хаягийг (хост дээрх nginx бол compose сүлжээний gateway) зөвлөнө.
+  `TRUST_PROXY_HEADERS=true` үед жагсаалтад IPv4 `/24`-өөс, IPv6 `/64`-өөс өргөн муж (loopback-аас бусад)
+  байвал API эхлэхдээ нэг удаа WARN бичнэ (`security.ReportTrustedProxies`, `server/run.go`). Эхлэхийг
+  хориглохгүй.
+- **Яагаад:** багц аппын контейнерүүд API-тай нэг Docker сүлжээнд ажилладаг (`PACKAGE_NETWORK` — API тэднийг
+  нэрээр нь proxy хийдэг). Сүлжээ бүхэлдээ итгэмжит бол аль ч багц forwarding header-ээр rate limiter, аудит,
+  консолын хаягийн жагсаалтад харагдах клиентийн хаягийг өөрөө сонгож чадна.
+- **Зан үйл өөрчлөгдсөн:** `172.16.0.0/12` мэт утгатай суулгацын лог-д эхлэх бүрд нэг WARN мөр гарна; өөр
+  өөрчлөлтгүй. Багц апп-д өөрчлөлт алга.
+- **Хаана:** `backend/internal/platform/security/ratelimit.go`, `backend/internal/server/run.go`,
+  [`../docs/OPERATIONS.md`](docs/OPERATIONS.md), `.env.example`.
+- **Шалгалт:** `trusted_proxies_test.go` — өргөн IPv4/IPv6 муж WARN; ганц хаяг, `/24`, `/64`, loopback-ийн
+  анхдагч, header-т итгэдэггүй үед WARN-гүй.
+- **Үлдсэн:** (1) суулгацын бодит `.env`-ийн утгыг (энэ repo-д биш) proxy-ийн хаяг руу нарийсгах — operator-ийн
+  алхам. (2) Багцуудыг API-ийн итгэмжит замаас тусдаа сүлжээнд гаргах нь compose-ийн бүтцийн өөрчлөлт (API нь
+  багцын сүлжээ ба proxy/DB-ийн сүлжээ хоёрт) — `packagerunner` дотор хийх боломжгүй, хийгдээгүй.
+
+### Security — Нийтийн registry-г request уншина, бичихгүй (2026-11-12)
+
+- **Юу:** RLS-гүй, бүх байгууллагад нийтлэг долоон хүснэгт дээр `gerege_nexus_tenant`:
+  `registry.permissions`, `registry.apps`, `registry.app_versions` — зөвхөн SELECT (эрхийн засварлагч,
+  App Store, хувилбарын түүх); `registry.feature_flags`, `registry.store_app_versions`,
+  `registry.app_dependencies`, `registry.eid_sign_state` — ямар ч эрхгүй (request-ээс уншдаг код байхгүй).
+- **Бичигчид шилжсэн:**
+  - Апп суулгах/шинэчлэх: аппын permission-ийг `registry.permissions`-д бүртгэх нь суулгалтын
+    транзакцаас өмнө, platform path-аар (`dbguard.OnPlatformPath`, модулийн schema-тай адил);
+    транзакц зөвхөн тухайн байгууллагын үүрэгт олгоно (`appinstall/installer_permissions.go`,
+    `installer.go`). Суулгалт унавал бүртгэгдсэн permission үлдэнэ — хоёр дахь байгууллага суулгахад ч тийм.
+  - Каталог sync (`AppInstaller.SyncCatalog`): байгууллагын «шинэчлэл шалгах» товч (`POST /admin/store/sync`)
+    tenant role-оор `registry.apps`/`app_versions`-д бичдэг байсан — одоо `nexus.WithoutWorkspace`.
+    Boot ба timer аль хэдийн platform path; консолын дуудлага өөрийн operator role-оо хадгална.
+  - Гарын үсгийн ceremony-ийн төлөв (`eidmongolia/state.go`): `eid_sign_state`-д байгууллага/хүнийг заах
+    багана байхгүй (түлхүүр нь usecase-ийнх, эзэмшлийг usecase шалгадаг) тул policy биш — Set/Get
+    platform path-аар, sweep-тэй адил.
+- **Яагаад:** аль ч байгууллагад холбогдсон холболт эдгээрийг байгууллага дамнан уншиж, бичиж чаддаг байв:
+  feature flag/kill switch, `root_only`-ийг бүх байгууллагад шийдэх permission бүртгэл, манифест ба багцын
+  sha256, байгууллага бүрийн гарын үсэг зурж буй PDF.
+- **Хаана:** migration `00209_tenant_role_privileges.sql` (2-р хэсэг).
+- **Шалгасан:** `db/migrations/tenant_role_privileges_test.go`; `appinstall/registry_roles_db_test.go`
+  (api-ийн сесстэй, dbguard-тай pool дээр: суулгалт tenant role-оор үүрэгт олгоно, sync бичнэ, tenant role
+  шууд бичвэл 42501); `eidmongolia/state_roles_db_test.go`; `appinstall/rootonly_db_test.go` шинэчлэгдсэн.
+- **Мэдэгдэх зүйл:** registry-ийн эдгээр хүснэгтийг tenant role-оор шууд уншдаг/бичдэг distribution-ий код
+  42501 авна. Консолын каталог sync өөрчлөгдсөн каталогийг `registry.apps`-д бичиж чадахгүй хэвээр
+  (operator role-д INSERT байхгүй — энэ өөрчлөлтөөс өмнөх асуудал, тусдаа засна).
+
+### Added — Дээд ба харьяа байгууллагын холбоос хоёр талтай болж, апп-д `nexus.OrgGroup()`-оор гарна (2026-11-12)
+
+- **Юу:** байгууллагын профайлын «Дээд байгууллага» (`workspace.tenant_profiles.parent_tenant_id`) нь одоо
+  **мэдүүлэг**: дээд байгууллагын админ баталсны дараа л холбоос болно.
+  - Харьяа байгууллагын админ дээд байгууллагаа нэрлэнэ, солино, буцаана (урьдын адил `PUT /tenant/profile`).
+  - Дээд байгууллагын админ «Байгууллагын тохиргоо» › «Мэдээлэл ба хуваалцалт» › **«Харьяа байгууллага»**
+    жагсаалтаас хүлээгдэж буй мэдүүлгийг **батална** / **татгалзана**, баталгаажсаныг **хасна**
+    (`GET /tenant/children`, `POST /tenant/children/{id}/confirm`, `DELETE /tenant/children/{id}`).
+  - SDK: `nexus.OrganisationGroup` (`Parent`, `Children`), `nexus.GroupOrganisation`, `nexus.OrgGroup()`,
+    `nexus.OrganisationChildrenLimit` — апп өөрийн идэвхтэй байгууллагын дээд байгууллага (id, нэр) ба шууд
+    харьяа байгууллагуудыг (id, нэр, төрөл) уншина; зөвхөн баталгаажсан, түдгэлзээгүй, устгахаар
+    товлогдоогүйг. `Organisations` interface өөрчлөгдөөгүй (тусдаа чадвар).
+- **Зан үйл өөрчлөгдсөн:** энэ хувилбараас өмнө тавьсан холбоос бүр **баталгаажаагүй (хүлээгдэж буй)**
+  эхэлнэ — backfill байхгүй. Дээд байгууллагын админ «Харьяа байгууллага» жагсаалтаас батлах хүртэл
+  харьяа байгууллагын профайл, нүүр хуудсанд «Хүлээгдэж буй» гэж гарна, `nexus.OrgGroup()` тэр холбоосыг
+  буцаахгүй. Дээд байгууллагаа солих, арилгахад баталгаа арилна. Мэдүүлэг тавихад session-ий `is_admin`-аас
+  гадна өгөгдлийн сан дахь `admin` үүргийг шалгана (өмнө нь зөвхөн session). Оператор хүний өмнөөс
+  ажиллаж байхдаа (impersonation) мэдүүлэг тавих, батлах, хасах боломжгүй болсон (403). Интерфэйсийн
+  «Толгой байгууллага» гэсэн үг «Дээд байгууллага» болсон.
+- **Эрх мэдлийн дүрэм (тестээр баталсан):** байгууллагын админ зөвхөн (1) өөрийн байгууллага, (2) түүний
+  **шууд** харьяа байгууллагын холбоосыг удирдана — дээд байгууллагаа, зэрэгцээ харьяа байгууллагыг,
+  харьяагийн харьяаг, хамааралгүй байгууллагыг хэзээ ч биш (403, байгаа эсэхийг хэлэхгүй нэг хариу).
+  `Children` зөвхөн шууд харьяа байгууллагыг, тухайн байгууллагын идэвхтэй гишүүнд; `Parent` зөвхөн
+  дуудагчийн идэвхтэй байгууллагад. Холбоос нь эрх биш: дээд байгууллагын админд харьяа байгууллагын дотор
+  гишүүнчлэл, үүрэг, эрх, өгөгдлийн хандалт **өгөөгүй** — санаатайгаар; тэр нь тусдаа шийдвэр.
+- **Яагаад:** distribution-ууд группийг дээд tenant ба харьяа tenant-уудаар загварчилдаг ч апп холбоосыг уншиж
+  чаддаггүй байв (`tenant_isolation`: дээд байгууллагаас хоосон, харьяа байгууллагаас бусдын мөр), мөн
+  холбоос нэг талтай байсан — харьяа байгууллагын админ тавихад дээд байгууллага хэзээ ч зөвшөөрдөггүй,
+  өөрийгөө аль ч гишүүнчлэлтэй байгууллагынхаа харьяа гэж зарлаж болдог байв.
+- **Хаана:** migration `00208_parent_link_confirmation.sql` — `parent_confirmed_at`, `parent_confirmed_by`
+  (NULL-тай, анхдагч утгагүй), FK-ийн хэсэгчилсэн индекс, `parent_link_confirmation_guard` trigger
+  (мэдүүлэг солигдоход баталгааг арилгана — FK-ийн `ON DELETE SET NULL`-д ч; tenant болон operator role
+  холбоосын гурван баганыг — `parent_tenant_id`, `parent_confirmed_at`, `parent_confirmed_by` — шууд
+  бичихгүй, 42501), definer функцүүд `workspace.claim_parent_link` (өөрийгөө нэрлэх, тойргийг нэг хязгаартай
+  рекурсив асуулгаар татгалзана), `confirm_parent_link`, `remove_child_link`, `child_links`,
+  `administers_organisation`. `tenant_isolation` болон бусад policy өөрчлөгдөөгүй.
+  `backend/internal/workspace/profile/{parent_link,organisation_group,organisation,routes}.go`,
+  `backend/internal/server/app/capabilities.go`, `backend/pkg/nexus/organisations.go` (+ `testdata/api.txt`,
+  `api_changes.txt`), route golden-ууд; `frontend/src/features/profile-detail/{child-links,parent-row,api,profile-detail}.tsx`,
+  нүүр хуудас, i18n (`details.group.*`, `details.parent.pending`, audit үйлдлийн нэрс — mn, en);
+  баримт: [App бичих](docs/MODULES.md#дээд-ба-харьяа-байгууллага-nexusorggroup),
+  [Мэдээлэл ба хуваалцалт](docs/PROFILE_DETAILS.md#дээд-ба-харьяа-байгууллага).
+- **Сесстэй холбогдсон функцүүд:** дөрвөн функц tenant role-оос (dbguard) дуудагдахад аргумент дахь хүн
+  `app.current_user`, үйлдэж буй байгууллага `app.current_tenant` (мэдүүлэгт харьяа, бусдад дээд
+  байгууллага) байхыг шаардана, эс бөгөөс 42501 — `organisation_inbox`, `found_organisation`-ийн хэв маяг.
+  Харьяа байгууллагын сесс дээд байгууллагын админы id-г өгөөд өөрийн мэдүүлгийг баталж чадахгүй.
+  EXECUTE зөвхөн `gerege_nexus_tenant`-д (`gerege_nexus_api`-аас хассан — SDK-ийн `OrgGroup` өөрийн
+  асуулгаар уншдаг). Хоёулангийнх нь админ болох нэг хүн мэдүүлж, баталж болно (хоёр сессээс).
+- **Бүртгэл — хоёр талд:** үйлдсэн тал өөрийн мөрд хийсэн хүнтэй — `tenant.parent_claimed`,
+  `tenant.parent_withdrawn`, `tenant.child_confirmed`, `tenant.child_declined`, `tenant.child_removed`;
+  нөгөө тал хүнгүйгээр, үйлдсэн байгууллагын id-тай — дээд байгууллагад `tenant.child_claimed`,
+  `tenant.child_withdrawn`, харьяа байгууллагад `tenant.parent_confirmed`, `tenant.parent_declined`,
+  `tenant.parent_removed` (reporting-ийн `auditBothSides`-ийн адил `audit.Record`, нөгөө байгууллагад
+  холбож). `claim_parent_link` өмнөх дээд байгууллагыг (`previous_parent`) буцаадаг болсон.
+- **Хэрхэн шалгасан:** `backend/internal/workspace/profile/parent_link_db_test.go` — код production-д
+  ажилладаг ролиор (`gerege_nexus_api` session, dbguard-аар `gerege_nexus_tenant` / platform path), мөр бүр
+  өөрийн tenant-д: батлах / татгалзах / хасах; админ биш, өөр байгууллагын гишүүн, харьяа байгууллага өөрийн
+  болон зэрэгцээ мэдүүлгийг, дээд байгууллагын дээд байгууллага — бүгд 403; дээд байгууллага солиход
+  баталгаа арилах (FK устгалд ч); өөрийгөө нэрлэх, 2 ба 3 алхамтай тойрог; `Children` зөвхөн
+  баталгаажсан+идэвхтэй шууд харьяа; `Parent` батлах хүртэл `false`; функц бүрийг `SET LOCAL ROLE
+  gerege_nexus_tenant` + өөр байгууллага / хүнд холбосон GUC-аар шууд дуудахад 42501, зөв сессээс амжилттай
+  (`TestTheLinkFunctionsBelieveTheSessionNotTheirArguments`); tenant role холбоосын баганыг шууд бичихэд
+  trigger 42501; нөгөө талын audit мөрүүд. `frontend/tests/child-links.test.tsx`.
+  Зөвхөн CI дээр гүйнэ — локалд тест, build ажиллуулаагүй.
+- **Үлдсэн:** мэдүүлэг ирэхэд дээд байгууллагын админд мэдэгдэл (хонх) явуулдаггүй — жагсаалтаас өөрөө
+  харна. `backend/internal/workspace/ai/knowledge/pack.json` хуучирсан (docs, route хүснэгт өөрчлөгдсөн) —
+  CI-ийн artifact-аас дахин үүсгэнэ.
+
+### Security — Миграцын түүхийг API-ийн ажилладаг ямар ч роль бичиж чадахгүй (2026-11-12)
+
+- **Юу:** `public.goose_db_version` ба модулийн `goose_db_version_<slug>` хүснэгт бүр дээр
+  `gerege_nexus_tenant`, `gerege_nexus_operator`, `gerege_nexus_public`, `gerege_nexus_dwh_reader`,
+  `gerege_nexus_api`-аас INSERT/UPDATE/DELETE/TRUNCATE хасагдсан; `public` schema-ийн default privileges
+  tenant role-д шинэ хүснэгт дээр эрх өгөхөө больсон. Унших эрх (консолын хувилбарын самбар, `/ready`) хэвээр.
+- **Яагаад:** суурь (00169) tenant role-д `goose_db_version` дээр DML, `public`-ийн default privileges-ээр
+  дараа үүсэх модулийн түүх бүрд мөн DML өгдөг байв. Хамгаалалт ба тест зөвхөн `gerege_nexus_api`-г
+  хардаг байсан — тэр NOINHERIT тул request-ийн `SET ROLE gerege_nexus_tenant`-ийн дараах эрхийг хардаггүй.
+  Түүхийг дахин бичсэн injection дараагийн deploy-оор миграцыг дахин ажиллуулна.
+- **Хаана:** migration `00209_tenant_role_privileges.sql` (1-р хэсэг); `backend/pkg/migrate/migrate.go`
+  (`revokeVersionTableWrites` ажил бүрийн төгсгөлд бүх runtime ролиос); `../docs/OPERATIONS.md`.
+  Ажиллах үед түүх рүү бичдэг код байхгүй: модулийн migration `cmd/migrate`-ээр эзэмшигчээр, API-ийн
+  эхлэх үеийн давталт login role-оор (`role` 'none') ажилладаг.
+- **Шалгасан:** `db/migrations/api_role_test.go` (`TestNoRuntimeRoleCanRewriteMigrationHistory` — таван роль;
+  `TestTheTenantRoleCannotWriteTheMigrationHistory` — tenant role-оор INSERT/UPDATE/DELETE 42501),
+  `backend/pkg/migrate/migrate_test.go` (шинэ модулийн түүх дээр гурван роль),
+  `db/migrations/tenant_role_privileges_test.go` (`TestNoDefaultPrivilegeGivesTheTenantRoleATable`).
+- **Үлдсэн:** tenant role `goose_db_version`-ийг уншсаар (хэрэггүй ч хор хөнөөлгүй); хувилбарын sequence-ийн
+  USAGE хэвээр.
+
+### Security — Байгууллагын холбогчийн OAuth холболт эхлүүлсэн хүний session-д уягдана (2026-11-12)
+
+- **Юу:** `GET /integrations/oauth/callback` нь state-ийг зөвхөн тэр холболтыг эхлүүлсэн хүний, тэр
+  байгууллага дахь session-тэй хүсэлтэд зарцуулна. Хэн, аль байгууллагад эхлүүлснийг state-ийн мөр
+  (`workspace.integration_oauth_states.user_id`, `tenant_id`) аль хэдийн хадгалдаг; callback session cookie-г
+  өөрөө уншиж (`auth.SessionStore.Resolve`) тулгана. Session байхгүй, өөр хүнийх, эсвэл ижил хүний өөр
+  байгууллагын session бол урьдын алдааны хуудас руу (`connected=0`, шалтгаан нь «өөр нэвтрэлтээр эхэлсэн»)
+  буцааж, state-ийг **зарцуулахгүй** — эхлүүлсэн хүн холболтоо дуусгаж чадна.
+- **Яагаад:** state нэг удаагийн, PKCE-тэй байсан ч хэн буцаж ирснийг заадаггүй байв — өөр хүний
+  зөвшөөрлийн холбоосыг нээсэн хүн өөрийн Drive/Dropbox бүртгэлийг тэр хүний байгууллагад холбож чаддаг байв.
+- **Хянагчийн олдвороор засагдсан (2026-11-13):** эхний хувилбар state-ийг `POST /connect`-ийн хариунд
+  тогтмол нэртэй `integration_flow` cookie-д тавьдаг байв. Тэр cookie нь connect дуудсан host дээр л
+  тогтдог тул callback өөр host дээр (`PUBLIC_ORIGIN` / `INTEGRATION_OAUTH_ORIGIN`) буувал хүрдэггүй, мөн
+  зэрэг эхэлсэн хоёр холболт нэг нэгнийхээ cookie-г дарж бичдэг байв. Cookie-г бүрмөсөн авч хаясан:
+  - **Олон холболт зэрэг:** state бүр өөрийн мөрөөр тулгагдах тул хоёулаа дуусна.
+  - **Өөрийн домэйнтэй distribution:** өөрийн `PUBLIC_ORIGIN`-тэй тул callback нь shell ба session cookie-той
+    ижил host дээр буудаг; SameSite=Lax session cookie нь provider-оос буцах top-level GET-д явдаг.
+  - **Callback-ийн host-оос өөр host дээр эхлүүлбэл** (нэмэлт alias, төхөөрөмжийн мөр, `INTEGRATION_OAUTH_ORIGIN`
+    өөр host-той dev): тэр хүн callback-ийн host дээр мөн нэвтэрсэн (ижил байгууллагад) бол дуусна, үгүй бол
+    татгалзана. Callback буцаадаг тохиргооны дэлгэц (`PUBLIC_ORIGIN`) ч тэр session-гүйгээр ажиллахгүй.
+    «Callback-ийн host-оор дамжсан GET эхлэл cookie тавиад provider руу чиглүүлэх» хувилбарыг авсангүй: тэр
+    холбоос өөрөө дамжуулж болох тул халдлагыг буцааж нээнэ.
+- **Зан үйл өөрчлөгдсөн:** зөвшөөрлийн холбоосыг өөр хөтөч рүү хуулбал тэнд ижил хүн, ижил байгууллагад
+  нэвтэрсэн бол л дуусна. `INTEGRATION_OAUTH_ORIGIN` дээр хүн нэвтэрсэн байх ёстой (`.env.example`).
+- **Хаана:** `backend/internal/workspace/integration/handlers.go` (`startedBySession`, `NewHandler`-д
+  `SessionResolver`), `oauth.go` (`startedBy`), `backend/internal/server/app/wire.go`; migration байхгүй.
+- **Шалгалт:** `connect_flow_test.go` — session-гүй, байхгүй token, хамт ажиллагчийн, өөр байгууллагын session-тэй
+  callback татгалзаж state үлдэнэ, provider-т код илгээгдэхгүй; зэрэг эхэлсэн хоёр холболт хоёулаа `connected=1`;
+  эхлүүлсэн session болон callback-ийн host дээрх ижил хүний өөр session хоёулаа дуусгана; connect cookie тавихгүй.
+- **Загвар:** хүний MCP холбогчийн урсгал (`person/connector_oauth.go`) кодоо session дотроос дуусгадаг тул
+  аль хэдийн уягдсан.
+
+### Security — Клиентийн хаяг `X-Forwarded-For`-оос, `X-Real-IP` зөвхөн түүнгүй үед (2026-11-12)
+
+- **Юу:** `security.ClientIP` итгэмжит proxy-оос ирсэн хүсэлтэд хаягийг `X-Forwarded-For`-ийг баруунаас зүүн
+  тийш итгэмжит hop-уудыг алгасан уншиж олно; header олон мөртэй ирвэл бүх мөрийг дарааллаар нь. `X-Real-IP`-г
+  зөвхөн `X-Forwarded-For` огт ирээгүй үед уншина. Итгэмжит биш peer-ийн header-ийг урьдын адил үл тооно;
+  IPv6-ийн rate-limit түлхүүр (/64) өөрчлөгдөөгүй.
+- **Яагаад:** итгэмжит peer-ээс ирсэн `X-Real-IP` `X-Forwarded-For`-ийн алхалтаас өмнө итгэгддэг байсан тул
+  тэр header-ийг дарж бичдэггүй proxy-ийн ард дуудагч хаягаа өөрөө сонгож болох байв — үр дүн нь бүх rate
+  limiter, аудит, консолын хаягийн жагсаалтад ордог. Мөн `X-Forwarded-For`-ийн зөвхөн эхний мөр уншигддаг байв.
+- **Зан үйл өөрчлөгдсөн:** proxy хоёр header-ийг хоёуланг нь илгээдэг бол хаяг одоо `X-Forwarded-For`-оос
+  гарна. nginx-ийн `$proxy_add_x_forwarded_for` тохиргоонд үр дүн ижил. `X-Real-IP`-д найдаж, `X-Forwarded-For`-т
+  клиентийн бус утга дамжуулдаг proxy-тэй суулгац бол тохиргоогоо шалгана.
+- **Хаана:** `backend/internal/platform/security/ratelimit.go`, [`../docs/OPERATIONS.md`](docs/OPERATIONS.md).
+- **Шалгалт:** `security_test.go` — `TestClientIPPrefersTheForwardedForWalkOverXRealIP` (header-ийн хослолууд,
+  олон мөр, хэрэглэх боломжгүй утга, итгэмжит биш peer, IPv6), `TestClientIPUsesTrustedProxyBoundary` шинэчлэгдсэн.
+- **Үлдсэн:** суулгацын nginx vhost (энэ repo-д биш) юу илгээдгийг шалгаагүй.
+
+### Security — Эрх ба нэвтрэх аргын өөрчлөлтийн audit мөр өөрчлөлттэйгөө нэг транзакцид бичигдэнэ (2026-11-12)
+
+- **Юу:** `workspace.audit_events`-ийн мөрийг өөрчлөлтийн транзакц дотор, commit-оос өмнөх сүүлийн
+  statement болгон бичдэг `audit.RecordTx(ctx, tx, tenantID, userID, action, resource, details) error`
+  нэмэгдсэн. Мөр бичигдэхгүй бол өөрчлөлт буцаагдаж, хүсэлт 500 хариулна — өөрчлөлт ба мөр хоёулаа
+  орно, эсвэл аль нь ч орохгүй.
+  - Транзакцид шилжсэн: үүрэг үүсгэх, засах, устгах, үүргийн эрх, гишүүний үүрэг, админ болгох
+    (гишүүн нэмэх, идэвхжүүлэх) ба хасах (`access.*`, `writeAccessChange` дотор); нууц үг солих, анх
+    тавих, сэргээх (`profile.password_*`, `auth.password_set`); хоёр дахь хүчин зүйл асаах, унтраах;
+    passkey нэмэх, хасах; дээд байгууллагын мэдүүлэг, батлах, татгалзах, хасах — **үйлдэл хийсэн талын**
+    мөр.
+  - Best effort хэвээр (`audit.Record`): нэвтрэлт, session, суулгац, OAuth2, профайлын бусад өөрчлөлт,
+    мөн холбоосын **нөгөө байгууллагын** мөр. Шалтгаан: dbguard холболтыг нэг байгууллагад холбодог тул
+    нэг транзакц нөгөө талын `tenant_isolation`-ыг давахгүй, хоёр chain lock эсрэг дарааллаар авбал
+    deadlock болно.
+  - `audit.Record`-ийн хугацаа 1 с-ээс 5 с (`writeTimeout`) болсон; бичигдээгүй мөр WARN биш ERROR-оор
+    (зөвхөн event-ийн нэр, байгууллагын id) логлогдож, `audit_record_failures_total{event}` тоологч
+    нэмэгдэнэ.
+- **Яагаад:** audit мөр өөрчлөлтийн дараа pool дээр 1 с-ийн хязгаартай, алдаа нь зөвхөн WARN байсан
+  тул ачаалал, түгжээний өрсөлдөөнд эрх, нэвтрэх аргын өөрчлөлтийн мөр чимээгүй алга болж, hash chain
+  мөн л зөв шалгагддаг байв (chain нь байгаа мөрүүд дээр). Консолын `operator.Record` аль хэдийн нэг
+  транзакцид бичдэг — тэр жишгийг дагав.
+- **Түгжээ:** chain-ийн триггер (`workspace.audit_events_chain`) байгууллага тус бүрийн advisory lock
+  авна (байгууллагагүй мөрүүд нэг нийтийн `platform` lock). Мөр нь сүүлийн statement тул lock зөвхөн
+  commit хүртэл баригдана, түүнийг барьж байхдаа өөр мөрийн түгжээ хүлээхгүй — deadlock-ийн дараалал
+  үүсэхгүй. Өрсөлдөөнд lock удаан хүлээвэл (pool-ийн `lock_timeout` 10 с) өөрчлөлт 500-аар буцна.
+- **Хаана:** `backend/internal/workspace/audit/audit.go`, `access/access_change.go`, `access/recovery.go`,
+  `profile/{password,twofactor,organisation,parent_link}.go`, `auth/passkey.go`,
+  `platform/telemetry/business.go`. Migration байхгүй.
+- **Шалгасан:** `audit/audit_tx_db_test.go` (tenant role-оор: rollback → мөргүй, commit → нэг мөр, chain
+  зөв, өөр байгууллагын мөр 42501), `access/audit_in_tx_db_test.go` (chain lock барьж байхад үүрэг
+  үүсгэхэд 500, үүрэг ч, мөр ч үүсээгүй; амжилттай үед яг нэг мөр, chain зөв), `audit/audit_failures_test.go`
+  (тоологч). CI дээр.
+- **Үлдсэн:** гарын үсгийн ёслол (`signing.completeSigned`) `audit_events`-д бичдэггүй (нотолгоо нь
+  `esign_signature_logs`); join request-ээр гишүүн нэмэх, SDK-ийн `SetActive`, хувь хүний API түлхүүр
+  `audit_events`-д мөргүй — тусдаа шийдвэр. Тоологчийг alert-д холбоогүй.
+
+### Security — Хандалтын дэлгэц дээр `admin` үүргийг зөвхөн root өгч, хасна (2026-11-12)
+
+- **Юу:** `PUT /admin/access/memberships/{id}/roles` нь гишүүний `admin` үүргийг нэмэх эсвэл хасах
+  өөрчлөлтийг зөвхөн тухайн байгууллагын идэвхтэй root-д зөвшөөрнө. Root биш админ хэн нэгэнд `admin` өгөх,
+  хэн нэгнээс (root-оос ч) хасахад 403 (`forbidden: only the organisation's root may do this` — root-ийн
+  урсгалын хариу). `admin`-д хүрэхгүй үүргийн өөрчлөлт урьдын адил. Root үүргийн хамгаалалт, «дор хаяж нэг
+  идэвхтэй админ үлдэнэ» шалгалт хэвээр.
+- **Зан үйл өөрчлөгдсөн:** root биш админ хандалтын дэлгэцээр админ томилох, буулгах боломжгүй болсон — үүнийг
+  root `/organisation/admins` урсгалаар (e-ID-ээр) эсвэл энэ дэлгэцээр хийнэ.
+- **Яагаад:** админ үүрэг root-ийн e-ID урсгалаар (`root_admins.go`) өгөгддөг гэж тогтоосон ч хандалтын дэлгэц
+  дээр аль ч админ түүнийг өгч, root-ийн өөрийнх нь админ үүргийг ч хасаж чаддаг байв.
+- **Хаана:** `backend/internal/workspace/access/handlers.go` (`HandleSetMembershipRoles`).
+- **Шалгалт:** `admin_role_db_test.go` — tenant role-оор (guarded pool): админ → `admin` өгөх 403, root-оос
+  хасах 403; root → өгөх, хасах 200; админы бусад үүргийн өөрчлөлт 200. `last_admin_db_test.go` root-оор
+  дуудагдахаар шинэчлэгдсэн.
+- **Үлдсэн:** энэ дэлгэцээр root өөр хүнд `admin` өгөхөд тухайн хүний e-ID зөвшөөрөл шаардагдахгүй
+  (`/organisation/admins`-ийн урилгаас ялгаатай) — тусдаа шийдвэр.
+
 ## [1.150.0] - 2026-11-12
 
 ### Changed — Цэсний толгой: байгууллагын нэр дээр, платформын нэр зөвхөн хувийн орчинд (2026-11-12)
