@@ -42,13 +42,16 @@ export function EdgeViews() {
 
   return (
     <>
-      <IconButton
-        size="sm"
+      {/* Drawn as the bar's other tiles (search, «Work», the bell). */}
+      <button
+        type="button"
         onClick={() => setPicking(true)}
         aria-label={t("line.edge.open")}
         title={t("line.edge.open")}
-        icon={<MonitorSmartphone />}
-      />
+        className="grid size-[42px] place-items-center rounded-[12px]! border border-line bg-surface text-muted outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"
+      >
+        <MonitorSmartphone aria-hidden />
+      </button>
 
       {picking &&
         !line &&

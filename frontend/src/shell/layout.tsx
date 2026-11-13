@@ -27,6 +27,7 @@ import { httpUrl } from "@/shared/external-url";
 import { useI18n } from "@/shared/i18n";
 import { RouteSubTabs } from "@/shell/route-sub-tabs";
 import { useBrand } from "@/shared/brand-context";
+import { EdgeViews } from "@/features/line/edge-views";
 import UserMenu, { initialsOf } from "@/shell/user-menu";
 import NotificationBell from "@/shell/notification-bell";
 import { signOut } from "@/shell/sign-out";
@@ -1096,6 +1097,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             авав: нэвтэрсний дараа хүн профайл дээрээ бууж ирдэг болсон тул тэр
             нь өөрөө хаана байгааг заасан хэрэг — хажууд нь бас байнга шахагдаж
             зогсох товч илүү. */}
+                {/* The device lines' screens (the kiosk's, …): the console's platform.edge_views in production,
+                    always outside it (backend auth/me.go edgeViews). */}
+                {user?.edge_views && <EdgeViews />}
                 {/* «Work», the assistant's dashboard of its own (/work, src/features/work): beside the bell, as the bell is drawn. */}
                 <Link
                   href="/work"
