@@ -112,4 +112,5 @@ export const access = {
   "access.message.invite_error": { mn: "Урилга үүсгэж чадсангүй.", en: "Could not create the invitation." },
   "access.message.invites_failed": { mn: "Урилгуудыг ачаалж чадсангүй.", en: "Could not load the invitations." },
   "access.message.no_invites": { mn: "Хүлээгдэж буй урилга алга.", en: "No pending invitations." },
-  "access.message.invite_until": { mn: "{date} хүртэл", en: "Until {date}" },} as const;
+  "access.message.invite_until": { mn: "{date} хүртэл", en: "Until {date}" },
+} as const;
