@@ -164,12 +164,6 @@ export function WorkspacePhone({
 
   return (
     <PhoneFrame
-      workspace={{
-        initials: initialsOf(person ? user.name || user.email : tenant.name),
-        name: tenant.name,
-        role,
-        ...(person ? {} : { title: tenant.name, sub: role }),
-      }}
       workspaces={workspaces.length ? workspaces : [here]}
       user={{ initials: initialsOf(name), name, sub: user.email || "" }}
       menu={menu}

@@ -132,7 +132,6 @@ export function ConsolePhone({
 
   return (
     <PhoneFrame
-      workspace={{ initials: initialsOf(brand.name), name: title, role }}
       workspaces={[{ key: "console", initials: initialsOf(brand.name), name: title, role, on: true, onPick: () => {} }]}
       user={{ initials: initialsOf(name), name, sub: operator.email }}
       menu={menu}
