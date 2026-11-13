@@ -3,9 +3,10 @@ package appinstall
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"slices"
 	"strings"
-	"time"
 
 	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 
@@ -89,7 +90,16 @@ func registerAppPermissions(ctx context.Context, db permissionWriter, app catalo
 // tenant could finish an installation with none of the app's permissions
 // granted and be told it had succeeded — the app then appeared installed and
 // refused every request behind it.
-func (ai *AppInstaller) grantAppPermissions(ctx context.Context, tx pgx.Tx, tenantID, adminRoleID string, app catalog.CatalogApp) error {
+//
+// only nil grants every permission (an install). Non-nil — an upgrade, from
+// newPermissionCodes — grants the admin and default roles only the codes it
+// holds: every other code the organisation already had before this version,
+// and whether a role still has it is the organisation's decision, which an
+// upgrade used to undo by putting back every grant an administrator had taken
+// away. A root-only
+// permission is handled the same either way: it is the platform's to place,
+// not an administrator's (access refuses granting or revoking one by hand).
+func (ai *AppInstaller) grantAppPermissions(ctx context.Context, tx pgx.Tx, tenantID, adminRoleID string, app catalog.CatalogApp, only map[string]bool) error {
 	permissions, err := appPermissions(app)
 	if err != nil {
 		return err
@@ -114,6 +124,10 @@ func (ai *AppInstaller) grantAppPermissions(ctx context.Context, tx pgx.Tx, tena
 				tenantID, nexus.RoleRoot, perm.Code); err != nil {
 				return fmt.Errorf("grant %s to the root role: %w", perm.Code, err)
 			}
+			continue
+		}
+
+		if only != nil && !only[perm.Code] {
 			continue
 		}
 
@@ -147,6 +161,197 @@ func (ai *AppInstaller) grantAppPermissions(ctx context.Context, tx pgx.Tx, tena
 	return nil
 }
 
+// newPermissionCodes is which of app's permission codes this organisation's
+// installation (installID) did not have on the version it is leaving
+// (fromVersion) — what an upgrade hands to the organisation's admin and
+// default roles. Never nil.
+//
+// It is answered per organisation, never from what the deployment as a whole
+// has seen: registry.permissions is shared, so a code the first organisation's
+// upgrade registered would look old to every organisation upgraded after it,
+// and a new feature would reach only the first. In order:
+//
+//  1. The codes recorded on the installation's latest install or upgrade
+//     event (permission_codes, which installOrUpgradeWith writes on both):
+//     exactly what this organisation had, whatever kind of app it is.
+//  2. For an external or package app, the manifest of the version being left
+//     in registry.app_versions (SyncCatalog). Its permissions are its
+//     manifest's, so that is exact too.
+//  3. Otherwise — an installation made before permission_codes was recorded,
+//     of a module (whose permissions are compiled code, and the code of the
+//     version being left is no longer in this binary) or of an external app
+//     older than the version history — the codes some role of this
+//     organisation holds (heldPermissionCodes): a code no role of the
+//     organisation holds is new to it. That never puts back a grant an
+//     administrator took away. The admin role's permissions cannot be edited
+//     in Access control ("managed automatically"), and every install and
+//     upgrade before permission_codes was recorded granted the admin role
+//     every code of its version that is not root-only — so a code of the
+//     version being left is still held by the admin role at least, and one
+//     that no role holds was never granted to this organisation. Only an
+//     organisation that had no admin role when it installed could be handed
+//     a code its version already had, and then only one its administrators
+//     had taken from every role it reached. This upgrade records
+//     permission_codes, so the answer is used at most once per organisation
+//     and app.
+//
+// The third has one more edge, narrow: seed_tenant_access_roles (00197) hands
+// an organisation created after a code was registered — by any
+// organisation's install — every code in registry.permissions that is not
+// root-only, to admin and by suffix to manager and user, whether or not its
+// installed version has it. Such a code reads as held there, so an upgrade
+// that brings it does not grant it by the app's own answer (DefaultRoles,
+// AdminOnly): the organisation keeps what the seed gave.
+//
+// A root-only code is never in the before set, on any of the three paths
+// (permissionCodes, manifestPermissionCodes, heldPermissionCodes leave it
+// out): it was root's, not the organisation's roles', so a code a new version
+// makes ordinary is new to those roles and reaches the admin and default ones.
+func newPermissionCodes(ctx context.Context, tx pgx.Tx, tenantID, installID string, app catalog.CatalogApp, fromVersion string) (map[string]bool, error) {
+	codes, err := permissionCodes(app)
+	if err != nil {
+		return nil, err
+	}
+
+	before, err := recordedPermissionCodes(ctx, tx, installID)
+	if err != nil {
+		return nil, err
+	}
+	if before == nil && !app.Manifest.IsCompiled() {
+		if before, err = manifestPermissionCodes(ctx, tx, app.ID, fromVersion); err != nil {
+			return nil, err
+		}
+	}
+	if before == nil {
+		if before, err = heldPermissionCodes(ctx, tx, tenantID, codes); err != nil {
+			return nil, err
+		}
+	}
+
+	fresh := make(map[string]bool)
+	for _, code := range codes {
+		if !before[code] {
+			fresh[code] = true
+		}
+	}
+	return fresh, nil
+}
+
+// permissionCodes is the codes of app's permissions that are not root-only,
+// sorted: the ones the admin and default roles are handed, which is what an
+// upgrade diffs. A root-only one is grantAppPermissions' to place whatever
+// the diff says. Never nil, so an app with none is recorded as [] rather than
+// as no record.
+func permissionCodes(app catalog.CatalogApp) ([]string, error) {
+	permissions, err := appPermissions(app)
+	if err != nil {
+		return nil, err
+	}
+	codes := make([]string, 0, len(permissions))
+	for _, perm := range permissions {
+		if perm.RootOnly {
+			continue
+		}
+		codes = append(codes, perm.Code)
+	}
+	slices.Sort(codes)
+	return slices.Compact(codes), nil
+}
+
+// recordedPermissionCodes is the permission_codes the installation's latest
+// install or upgrade event recorded, or nil when that event predates the
+// record (or there is none).
+func recordedPermissionCodes(ctx context.Context, tx pgx.Tx, installID string) (map[string]bool, error) {
+	var encoded []byte
+	err := tx.QueryRow(ctx,
+		`SELECT details -> 'permission_codes'
+		   FROM workspace.installation_events
+		  WHERE installation_id = $1::uuid AND event_type IN ('installed', 'upgraded')
+		  ORDER BY created_at DESC, id DESC
+		  LIMIT 1`, installID).Scan(&encoded)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("read the permission codes recorded for installation %s: %w", installID, err)
+	}
+	if encoded == nil {
+		return nil, nil
+	}
+	var recorded []string
+	if err := json.Unmarshal(encoded, &recorded); err != nil {
+		return nil, fmt.Errorf("decode the permission codes recorded for installation %s: %w", installID, err)
+	}
+	if recorded == nil {
+		// A JSON null is no record; [] is a record of none.
+		return nil, nil
+	}
+	set := make(map[string]bool, len(recorded))
+	for _, code := range recorded {
+		set[code] = true
+	}
+	return set, nil
+}
+
+// manifestPermissionCodes is the permission codes the manifest of appID at
+// version states that are not root-only there, or nil when
+// registry.app_versions has no such version.
+func manifestPermissionCodes(ctx context.Context, tx pgx.Tx, appID, version string) (map[string]bool, error) {
+	var encoded []byte
+	err := tx.QueryRow(ctx,
+		`SELECT manifest FROM registry.app_versions WHERE app_id = $1::varchar AND version = $2::varchar`,
+		appID, version).Scan(&encoded)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("read the manifest of %s %s: %w", appID, version, err)
+	}
+	var previous catalog.Manifest
+	if err := json.Unmarshal(encoded, &previous); err != nil {
+		return nil, fmt.Errorf("decode the manifest of %s %s: %w", appID, version, err)
+	}
+	set := make(map[string]bool, len(previous.Permissions))
+	for _, perm := range previous.Permissions {
+		if perm.RootOnly {
+			continue
+		}
+		set[perm.Code] = true
+	}
+	return set, nil
+}
+
+// heldPermissionCodes is which of codes any role of the organisation other
+// than root holds. Root's are left out: a root-only code is held by root
+// alone (grantAppPermissions), and registry.permissions.root_only already
+// says what the new version declares (registerAppPermissions runs first), so
+// root holding a code is how a code that was root-only on the version being
+// left still shows.
+func heldPermissionCodes(ctx context.Context, tx pgx.Tx, tenantID string, codes []string) (map[string]bool, error) {
+	held := make(map[string]bool, len(codes))
+	if len(codes) == 0 {
+		return held, nil
+	}
+	rows, err := tx.Query(ctx,
+		`SELECT DISTINCT p.code::text
+		   FROM workspace.role_permissions rp
+		   JOIN workspace.roles r ON r.id = rp.role_id
+		   JOIN registry.permissions p ON p.id = rp.permission_id
+		  WHERE r.tenant_id = $1::uuid AND r.code <> $3::varchar AND p.code = ANY ($2::text[])`,
+		tenantID, codes, nexus.RoleRoot)
+	if err != nil {
+		return nil, fmt.Errorf("read the permissions the organisation's roles hold: %w", err)
+	}
+	found, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		return nil, fmt.Errorf("read the permissions the organisation's roles hold: %w", err)
+	}
+	for _, code := range found {
+		held[code] = true
+	}
+	return held, nil
+}
+
 // defaultRolesFor is who gets this permission when the app is installed.
 //
 // The app's own answer, when it gave one. When it did not, the suffix rule the
@@ -174,15 +379,21 @@ func defaultRolesFor(perm nexus.PermissionDefinition) []string {
 }
 
 // recordInstallationEvent appends one line to an installation's history.
-func recordInstallationEvent(ctx context.Context, tx pgx.Tx, installID, eventType string, details map[string]string, at time.Time) error {
+// details is encoded as the event's jsonb details.
+//
+// created_at is the database's clock (clock_timestamp()), never this
+// replica's: the latest event is picked by it (recordedPermissionCodes, the
+// held queries), and two replicas whose clocks disagree would otherwise order
+// one installation's events by whichever wrote them.
+func recordInstallationEvent(ctx context.Context, tx pgx.Tx, installID, eventType string, details any) error {
 	encoded, err := json.Marshal(details)
 	if err != nil {
 		return fmt.Errorf("encode %s event details: %w", eventType, err)
 	}
 	if _, err := tx.Exec(ctx,
 		`INSERT INTO workspace.installation_events (id, installation_id, event_type, details, created_at)
-		 VALUES ($1, $2, $3, $4, $5)`,
-		uuid.New().String(), installID, eventType, encoded, at); err != nil {
+		 VALUES ($1::uuid, $2::uuid, $3::varchar, $4::jsonb, clock_timestamp())`,
+		uuid.New().String(), installID, eventType, encoded); err != nil {
 		return fmt.Errorf("record %s event: %w", eventType, err)
 	}
 	return nil

@@ -195,21 +195,31 @@ func (h *Handlers) appInstallationHistory(r *http.Request, tenantID, appID strin
 		if err := rows.Scan(&eventType, &raw, &at, &installedVersion, &actorName); err != nil {
 			return nil, "", err
 		}
-		details := map[string]string{}
+		// The fields a history line shows. Not a map of strings: an install
+		// or upgrade also records permission_codes, an array, which is the
+		// next upgrade's business and not the history's.
+		var details struct {
+			UserID  string `json:"user_id"`
+			To      string `json:"to"`
+			Version string `json:"version"`
+			From    string `json:"from"`
+			Reason  string `json:"reason"`
+			Added   string `json:"added"`
+		}
 		_ = json.Unmarshal(raw, &details)
 
-		actor := details["user_id"]
+		actor := details.UserID
 		out = append(out, historyEntry{
 			At: at, Type: eventType,
-			Version:   cmp.Or(details["to"], details["version"]),
-			From:      details["from"],
+			Version:   cmp.Or(details.To, details.Version),
+			From:      details.From,
 			ActorID:   actor,
 			ActorName: actorName,
 			// The sweep records itself as "system" so a version that moved on
 			// its own is distinguishable from one somebody chose to move.
 			System: actor == "system",
-			Reason: details["reason"],
-			Added:  details["added"],
+			Reason: details.Reason,
+			Added:  details.Added,
 		})
 	}
 	return out, installedVersion, rows.Err()
