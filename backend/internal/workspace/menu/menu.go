@@ -392,10 +392,10 @@ var (
 // JoinItemID, StorageItemID, APIItemID, StoreItemID and MembersItemID — the connectors, the API keys
 // and webhook, the App Store, the members and the roles, the door — are shown to admins only: their APIs are RequireAdmin.
 const (
-	SettingsGroupID   = "settings_modules"
-	ProfileItemID     = "settings_profile"
-	AccessItemID      = "access_settings"
-	AccessPermission  = "join_requests.manage"
+	SettingsGroupID  = "settings_modules"
+	ProfileItemID    = "settings_profile"
+	AccessItemID     = "access_settings"
+	AccessPermission = "join_requests.manage"
 	// StorageItemID is «Файлын сан» (Storage): the connectors and the files in the connected Drives, an admin's.
 	StorageItemID = "settings_storage"
 	APIItemID     = "settings_api"
