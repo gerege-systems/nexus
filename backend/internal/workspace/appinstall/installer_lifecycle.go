@@ -48,7 +48,10 @@ func (ai *AppInstaller) UpgradeApp(ctx context.Context, tenantID, appSlug, userI
 	// would turn one deliberate upgrade into consent for every future one,
 	// which is the opposite of what pinning was asked for. The pin moves in the
 	// upgrade's own transaction, with the version.
-	if err := ai.installOrUpgradeMovingPin(ctx, tenantID, appSlug, userID, true); err != nil {
+	//
+	// An upgrade, not an install: an app switched off stays off, and only the
+	// permissions the new version adds are granted (installRun.upgrade).
+	if err := ai.installOrUpgradeWith(ctx, tenantID, appSlug, userID, installRun{movePin: true, upgrade: true}); err != nil {
 		return installed, targetApp.Version, err
 	}
 

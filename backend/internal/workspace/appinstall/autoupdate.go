@@ -165,7 +165,15 @@ func (ai *AppInstaller) AutoUpdate(ctx context.Context) (AutoUpdateResult, error
 			continue
 		}
 
-		if err := ai.installOrUpgrade(ctx, c.tenantID, app.Slug, SystemActor); err != nil {
+		// An installation the organisation switched off is moved too, and stays
+		// switched off (installRun.upgrade). Moved rather than skipped: a
+		// module's schema is the deployment's and is applied for every module
+		// this binary carries on every sweep (MigrateModules), switched off or
+		// not, so the code an organisation would switch back on is already the
+		// new version — an installation left behind would only misstate which
+		// version that is, and an external app's widened grant is held above
+		// whether it is switched on or not.
+		if err := ai.upgradeInstallation(ctx, c.tenantID, app.Slug, SystemActor); err != nil {
 			// One tenant's failure is not the sweep's. A missing module or a
 			// dependency that no longer resolves stops that installation, and
 			// the rest still move.

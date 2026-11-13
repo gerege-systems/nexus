@@ -127,7 +127,7 @@ func TestAnInstallRegistersPermissionsOffTheTenantsRole(t *testing.T) {
 		`SELECT id::text FROM workspace.roles WHERE tenant_id = $1 AND code = 'admin'`, tenantID).Scan(&adminRoleID); err != nil {
 		t.Fatal(err)
 	}
-	if err := (&AppInstaller{}).grantAppPermissions(request, tx, tenantID, adminRoleID, probe); err != nil {
+	if err := (&AppInstaller{}).grantAppPermissions(request, tx, tenantID, adminRoleID, probe, nil); err != nil {
 		t.Fatalf("the tenant role could not hand the permissions to its roles: %v", err)
 	}
 	if err := tx.Commit(request); err != nil {

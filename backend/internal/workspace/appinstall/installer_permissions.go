@@ -3,6 +3,7 @@ package appinstall
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -89,7 +90,15 @@ func registerAppPermissions(ctx context.Context, db permissionWriter, app catalo
 // tenant could finish an installation with none of the app's permissions
 // granted and be told it had succeeded — the app then appeared installed and
 // refused every request behind it.
-func (ai *AppInstaller) grantAppPermissions(ctx context.Context, tx pgx.Tx, tenantID, adminRoleID string, app catalog.CatalogApp) error {
+//
+// only nil grants every permission (an install). Non-nil — an upgrade, from
+// newPermissionCodes — grants the admin and default roles only the codes it
+// holds: every other code existed before this version, and whether a role
+// still has it is the organisation's decision, which an upgrade used to undo
+// by putting back every grant an administrator had taken away. A root-only
+// permission is handled the same either way: it is the platform's to place,
+// not an administrator's (access refuses granting or revoking one by hand).
+func (ai *AppInstaller) grantAppPermissions(ctx context.Context, tx pgx.Tx, tenantID, adminRoleID string, app catalog.CatalogApp, only map[string]bool) error {
 	permissions, err := appPermissions(app)
 	if err != nil {
 		return err
@@ -114,6 +123,10 @@ func (ai *AppInstaller) grantAppPermissions(ctx context.Context, tx pgx.Tx, tena
 				tenantID, nexus.RoleRoot, perm.Code); err != nil {
 				return fmt.Errorf("grant %s to the root role: %w", perm.Code, err)
 			}
+			continue
+		}
+
+		if only != nil && !only[perm.Code] {
 			continue
 		}
 
@@ -145,6 +158,94 @@ func (ai *AppInstaller) grantAppPermissions(ctx context.Context, tx pgx.Tx, tena
 		}
 	}
 	return nil
+}
+
+// newPermissionCodes is which of app's permission codes the version an
+// installation is leaving (fromVersion) did not have — what an upgrade hands
+// to the organisation's admin and default roles. Never nil.
+//
+// What the version being left had is read from the same source the platform
+// reads an app's permissions from (appPermissions):
+//
+//   - An external or package app's permissions are its manifest's, and the
+//     manifest of every version this deployment has carried is in
+//     registry.app_versions (SyncCatalog). That is compared with exactly.
+//   - A module's permissions are its compiled code's, and the code of the
+//     version being left is no longer in this binary; its manifest is not a
+//     statement of them (the platform never reads it for one). So — and for
+//     an external app installed before the version history existed — the
+//     answer is registeredBefore: the codes registry.permissions held before
+//     this run registered the app's (registeredPermissionCodes). That errs
+//     towards granting less: the registry is the deployment's, so a code that
+//     a first organisation's upgrade (or install) has registered is old to
+//     every organisation upgraded after it, and their administrators grant it
+//     themselves in Access control. It never puts back a code that existed.
+func newPermissionCodes(ctx context.Context, tx pgx.Tx, app catalog.CatalogApp, fromVersion string, registeredBefore map[string]bool) (map[string]bool, error) {
+	permissions, err := appPermissions(app)
+	if err != nil {
+		return nil, err
+	}
+
+	before := registeredBefore
+	if !app.Manifest.IsCompiled() {
+		var encoded []byte
+		err := tx.QueryRow(ctx,
+			`SELECT manifest FROM registry.app_versions WHERE app_id = $1 AND version = $2`,
+			app.ID, fromVersion).Scan(&encoded)
+		switch {
+		case err == nil:
+			var previous catalog.Manifest
+			if err := json.Unmarshal(encoded, &previous); err != nil {
+				return nil, fmt.Errorf("decode the manifest of %s %s: %w", app.ID, fromVersion, err)
+			}
+			before = make(map[string]bool, len(previous.Permissions))
+			for _, perm := range previous.Permissions {
+				before[perm.Code] = true
+			}
+		case errors.Is(err, pgx.ErrNoRows):
+			// Older than the version history: the registry answers.
+		default:
+			return nil, fmt.Errorf("read the manifest of %s %s: %w", app.ID, fromVersion, err)
+		}
+	}
+
+	fresh := make(map[string]bool)
+	for _, perm := range permissions {
+		if !before[perm.Code] {
+			fresh[perm.Code] = true
+		}
+	}
+	return fresh, nil
+}
+
+// registeredPermissionCodes is which of app's permission codes
+// registry.permissions already holds.
+func (ai *AppInstaller) registeredPermissionCodes(ctx context.Context, app catalog.CatalogApp) (map[string]bool, error) {
+	permissions, err := appPermissions(app)
+	if err != nil {
+		return nil, err
+	}
+	registered := make(map[string]bool, len(permissions))
+	if len(permissions) == 0 {
+		return registered, nil
+	}
+	codes := make([]string, 0, len(permissions))
+	for _, perm := range permissions {
+		codes = append(codes, perm.Code)
+	}
+	rows, err := ai.db.Query(ctx,
+		`SELECT code::text FROM registry.permissions WHERE code = ANY ($1::text[])`, codes)
+	if err != nil {
+		return nil, fmt.Errorf("read the registered permissions of %s: %w", app.ID, err)
+	}
+	found, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		return nil, fmt.Errorf("read the registered permissions of %s: %w", app.ID, err)
+	}
+	for _, code := range found {
+		registered[code] = true
+	}
+	return registered, nil
 }
 
 // defaultRolesFor is who gets this permission when the app is installed.
