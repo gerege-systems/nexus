@@ -13,20 +13,22 @@
 // loads what came before.
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowLeft, Send } from "lucide-react";
+import { ArrowLeft, Info, SendHorizontal, X } from "lucide-react";
 
-import { Alert, Avatar, Button, IconButton, Textarea, cn } from "@gerege-systems/ui";
+import { Alert, Button, IconButton, cn } from "@gerege-systems/ui";
 import { ApiError } from "@/shared/api/request";
 import { describeError } from "@/shared/api/error";
 import { MESSAGES_READ } from "@/shared/api/messages";
 import { formatDay, formatMoment, formatTime } from "@/shared/datetime";
 import { startPoll } from "@/shared/hooks/use-poll";
 import { useI18n } from "@/shared/i18n";
-import { initialsOf } from "@/shell/user-menu";
+import { Face } from "@/shared/messages-shell";
 import { cursorOf, messagesApi, type Conversation, type Message } from "./api";
 
 const POLL_MS = 4000;
 const GROUP_MS = 5 * 60 * 1000;
+// A quiet hour, or a new day, puts the time in the middle of the thread, as a messenger does.
+const GAP_MS = 60 * 60 * 1000;
 const MAX = 4000;
 
 /** A message on screen: the server's, or one of mine still on its way (pending) or refused (failed). */
@@ -74,6 +76,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
   const [blocked, setBlocked] = useState(conversation.blocked);
   const [closed, setClosed] = useState(!!conversation.closed);
   const [draft, setDraft] = useState("");
+  const [info, setInfo] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   // Where polling resumes: only the server's pages move it. A message I sent
   // must not, or whatever others wrote since the last poll would be skipped.
@@ -201,7 +204,6 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
 
   const leave = () => messagesApi.leave(id).then(onLeft, (error) => setFailure(describeError(error, t)));
 
-  // A line between days, as the design reads a long thread.
   const dayOf = (at: string) => new Date(at).toDateString();
   const sub =
     conversation.kind === "staff"
@@ -211,131 +213,166 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
         : home
           ? t("messages.view.organisation")
           : conversation.tenant_name;
+  // A bubble's corners: round, but flat where it touches its neighbour of the same burst.
+  const corners = (mine: boolean, first: boolean, last: boolean) => {
+    const side = mine ? ["rounded-tr-[4px]", "rounded-br-[4px]"] : ["rounded-tl-[4px]", "rounded-bl-[4px]"];
+    return cn("rounded-[18px]", !first && side[0], !last && side[1]);
+  };
 
   return (
-    <>
-      <header className="flex h-[72px] flex-none items-center gap-3 border-b border-line px-5">
-        <IconButton
-          className="md:hidden"
-          variant="ghost"
-          size="sm"
-          aria-label={t("messages.action.back")}
-          icon={<ArrowLeft className="size-4" />}
-          onClick={onBack}
-        />
-        <Avatar size="md" fallback={initialsOf(title)} />
-        <div className="min-w-0 flex-1">
-          <h2 className="m-0 truncate text-base font-semibold text-foreground">{title}</h2>
-          {sub ? <p className="m-0 truncate text-xs text-subtle">{sub}</p> : null}
-        </div>
-        {mayBlock ? (
-          <Button size="sm" variant="outline" onClick={() => void toggleBlock()}>
-            {t(blocked ? "messages.action.unblock" : "messages.action.block")}
-          </Button>
-        ) : null}
-        {conversation.kind === "staff" ? (
-          <Button size="sm" variant="outline" onClick={() => void leave()}>
-            {t("messages.action.leave")}
-          </Button>
-        ) : null}
-      </header>
-      {failure ? (
-        <Alert variant="danger" className="m-4">
-          {failure}
-        </Alert>
-      ) : null}
-      <div
-        ref={scroller}
-        onScroll={loadOlder}
-        className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto bg-background-subtle px-6 py-6"
-      >
-        {items.map((m, i) => {
-          const mine = m.sender_id === me;
-          const first = !together(items[i - 1], m);
-          const last = !together(m, items[i + 1]);
-          const newDay = !items[i - 1] || dayOf(items[i - 1].created_at) !== dayOf(m.created_at);
-          return (
-            <div key={m.id} className="flex flex-col">
-              {newDay ? (
-                <div className="my-3 flex items-center gap-3 text-xs font-medium text-subtle">
-                  <span className="h-px flex-1 bg-line" />
-                  {formatDay(m.created_at)}
-                  <span className="h-px flex-1 bg-line" />
-                </div>
-              ) : null}
-              <div className={cn("flex flex-col gap-1", mine ? "items-end" : "items-start", first && !newDay && "mt-4")}>
-                {first && !mine && m.sender_name ? (
-                  <span className="px-1 text-xs text-subtle">
-                    <b className="font-semibold text-muted">{m.sender_name}</b>
-                    {(home || conversation.kind === "partner") && m.staff_name ? (
-                      <>
-                        {" · "}
-                        <span>{m.staff_name}</span>
-                      </>
-                    ) : null}
-                  </span>
-                ) : null}
-                <div
-                  title={formatMoment(m.created_at)}
-                  className={cn(
-                    "max-w-[70%] px-3.5 py-2.5 text-sm leading-normal break-words whitespace-pre-wrap",
-                    mine
-                      ? "rounded-[16px_16px_4px_16px] bg-accent text-on-accent"
-                      : "rounded-[16px_16px_16px_4px] border border-line bg-surface text-foreground",
-                    m.pending && "opacity-60",
-                  )}
-                >
-                  {m.body}
-                </div>
-                {last ? <span className="px-1 text-xs text-subtle">{formatTime(m.created_at)}</span> : null}
-                {m.failed ? (
-                  <span className="flex items-center gap-1 px-1 text-xs text-danger">
-                    {m.failed}
-                    <button type="button" className="font-semibold underline" onClick={() => retry(m)}>
-                      {t("messages.action.retry")}
-                    </button>
-                  </span>
-                ) : null}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      {closed ? (
-        <p className="m-0 border-t border-line px-5 py-4 text-sm text-muted">{t("messages.message.partner_ended")}</p>
-      ) : home && blocked ? (
-        <p className="m-0 border-t border-line px-5 py-4 text-sm text-muted">{t("messages.message.blocked")}</p>
-      ) : (
-        <form
-          className="flex flex-none items-end gap-2.5 border-t border-line px-5 pt-3.5 pb-[18px]"
-          onSubmit={(e) => {
-            e.preventDefault();
-            send();
-          }}
-        >
-          <Textarea
-            className="flex-1"
-            label={t("messages.field.compose")}
-            hideLabel
-            placeholder={t("messages.field.compose")}
-            autoResize
-            minRows={1}
-            maxRows={6}
-            maxLength={MAX}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault();
-                send();
-              }
-            }}
+    <div className="flex min-h-0 flex-1">
+      <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", info && "max-md:hidden")}>
+        <header className="flex h-[64px] flex-none items-center gap-3 border-b border-line px-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+          <IconButton
+            className="md:hidden"
+            variant="ghost"
+            size="sm"
+            aria-label={t("messages.action.back")}
+            icon={<ArrowLeft className="size-4" />}
+            onClick={onBack}
           />
-          <Button type="submit" size="lg" className="rounded-xl" disabled={!draft.trim()} trailingIcon={<Send className="size-4" />}>
-            {t("messages.action.send")}
-          </Button>
-        </form>
-      )}
-    </>
+          <Face name={title} size={40} />
+          <div className="min-w-0 flex-1">
+            <h2 className="m-0 truncate text-[15px] font-semibold text-foreground">{title}</h2>
+            {sub ? <p className="m-0 truncate text-xs text-subtle">{sub}</p> : null}
+          </div>
+          <button
+            type="button"
+            aria-label={t("messages.action.info")}
+            aria-pressed={info}
+            title={t("messages.action.info")}
+            onClick={() => setInfo(!info)}
+            className={cn(
+              "grid size-9 place-items-center rounded-full text-accent outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring",
+              info && "bg-accent-soft",
+            )}
+          >
+            <Info className="size-5" aria-hidden />
+          </button>
+        </header>
+        {failure ? (
+          <Alert variant="danger" className="m-4">
+            {failure}
+          </Alert>
+        ) : null}
+        <div ref={scroller} onScroll={loadOlder} className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface px-4 py-4">
+          {items.map((m, i) => {
+            const mine = m.sender_id === me;
+            const prev = items[i - 1];
+            const first = !together(prev, m);
+            const last = !together(m, items[i + 1]);
+            const newDay = !prev || dayOf(prev.created_at) !== dayOf(m.created_at);
+            const gap = newDay || Date.parse(m.created_at) - Date.parse(prev.created_at) > GAP_MS;
+            return (
+              <div key={m.id} className="flex flex-col">
+                {gap ? (
+                  <div className="my-4 text-center text-xs font-medium text-subtle">
+                    {newDay ? `${formatDay(m.created_at)} ${formatTime(m.created_at)}` : formatTime(m.created_at)}
+                  </div>
+                ) : null}
+                <div className={cn("flex flex-col", mine ? "items-end" : "items-start", first && !gap ? "mt-2" : "mt-0.5")}>
+                  {first && !mine && m.sender_name && conversation.kind === "staff" ? (
+                    <span className="ms-11 mb-0.5 text-xs text-subtle">{m.sender_name}</span>
+                  ) : null}
+                  {first && !mine && (home || conversation.kind === "partner") && m.staff_name ? (
+                    <span className="ms-11 mb-0.5 text-xs text-subtle">{m.staff_name}</span>
+                  ) : null}
+                  <div className={cn("flex max-w-[75%] items-end gap-2", mine && "flex-row-reverse")}>
+                    {mine ? null : last ? <Face name={m.sender_name || title} size={28} /> : <span aria-hidden className="w-7 flex-none" />}
+                    <div
+                      title={formatMoment(m.created_at)}
+                      className={cn(
+                        "px-3 py-2 text-[15px] leading-snug break-words whitespace-pre-wrap",
+                        corners(mine, first, last),
+                        mine ? "bg-accent text-on-accent" : "bg-background-muted text-foreground",
+                        m.pending && "opacity-60",
+                      )}
+                    >
+                      {m.body}
+                    </div>
+                  </div>
+                  {m.failed ? (
+                    <span className="mt-1 flex items-center gap-1 px-1 text-xs text-danger">
+                      {m.failed}
+                      <button type="button" className="font-semibold underline" onClick={() => retry(m)}>
+                        {t("messages.action.retry")}
+                      </button>
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        {closed ? (
+          <p className="m-0 border-t border-line px-5 py-4 text-center text-sm text-muted">{t("messages.message.partner_ended")}</p>
+        ) : home && blocked ? (
+          <p className="m-0 border-t border-line px-5 py-4 text-center text-sm text-muted">{t("messages.message.blocked")}</p>
+        ) : (
+          <form
+            className="flex flex-none items-end gap-2 px-4 pt-2 pb-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              send();
+            }}
+          >
+            <textarea
+              aria-label={t("messages.field.compose")}
+              placeholder={t("messages.field.compose")}
+              rows={1}
+              maxLength={MAX}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  send();
+                }
+              }}
+              className="max-h-36 min-h-10 flex-1 resize-none rounded-[20px] border-0 bg-background-muted px-4 py-2.5 text-[15px] leading-5 text-foreground outline-none [field-sizing:content] focus-visible:ring-2 focus-visible:ring-ring"
+            />
+            <button
+              type="submit"
+              disabled={!draft.trim()}
+              aria-label={t("messages.action.send")}
+              title={t("messages.action.send")}
+              className="grid size-10 flex-none place-items-center rounded-full text-accent outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+            >
+              <SendHorizontal className="size-5" aria-hidden />
+            </button>
+          </form>
+        )}
+      </div>
+      {info ? (
+        <aside
+          aria-label={t("messages.action.info")}
+          className="flex min-h-0 w-full flex-col items-center gap-2 overflow-y-auto border-line px-4 py-6 text-center md:w-[300px] md:flex-none md:border-l"
+        >
+          <button
+            type="button"
+            aria-label={t("messages.action.back")}
+            onClick={() => setInfo(false)}
+            className="grid size-9 self-end place-items-center rounded-full text-subtle hover:bg-background-muted md:hidden"
+          >
+            <X className="size-5" aria-hidden />
+          </button>
+          <Face name={title} size={80} />
+          <b className="mt-2 text-lg text-foreground">{title}</b>
+          {sub ? <span className="text-[13px] text-subtle">{sub}</span> : null}
+          <div className="mt-4 flex w-full flex-col gap-2">
+            {mayBlock ? (
+              <Button variant="secondary" onClick={() => void toggleBlock()}>
+                {t(blocked ? "messages.action.unblock" : "messages.action.block")}
+              </Button>
+            ) : null}
+            {conversation.kind === "staff" ? (
+              <Button variant="secondary" onClick={() => void leave()}>
+                {t("messages.action.leave")}
+              </Button>
+            ) : null}
+          </div>
+        </aside>
+      ) : null}
+    </div>
   );
 }

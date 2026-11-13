@@ -107,10 +107,13 @@ export function MessagesShell({
   onSearch,
   placeholder,
   action,
+  heading,
   list,
   detail,
   showDetail,
 }: {
+  /** The list's own title over the search, its button beside it (a messenger's «Чат»). */
+  heading?: string;
   /** The person's own home: the AI tab is theirs. */
   home: boolean;
   /** What the list is, for a screen reader. */
@@ -150,20 +153,26 @@ export function MessagesShell({
       )}
       <div className="grid h-[calc(100dvh-16rem)] min-h-[28rem] overflow-hidden rounded-2xl border border-line bg-surface md:grid-cols-[360px_minmax(0,1fr)]">
         <section aria-label={label} className={cn("min-h-0 flex-col border-line md:flex md:border-r", showDetail ? "hidden" : "flex")}>
-          <div className="flex flex-col gap-3 border-b border-line px-[18px] pt-[18px] pb-3">
+          <div className={cn("flex flex-col gap-3 px-[18px] pt-[18px] pb-3", !heading && "border-b border-line")}>
+            {heading ? (
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="m-0 text-2xl font-bold text-foreground">{heading}</h2>
+                {action}
+              </div>
+            ) : null}
             <div className="flex gap-2">
               <label className="relative flex-1">
                 <span className="sr-only">{placeholder ?? t("base.action.search")}</span>
-                <Search className="pointer-events-none absolute top-3.5 left-3 size-4 text-subtle" aria-hidden />
+                <Search className="pointer-events-none absolute top-3 left-3 size-4 text-subtle" aria-hidden />
                 <input
                   type="search"
                   value={search}
                   onChange={(e) => onSearch(e.target.value)}
                   placeholder={placeholder ?? t("base.action.search")}
-                  className="h-11 w-full rounded-[10px] border border-line bg-background-subtle pr-3 pl-9 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="h-10 w-full rounded-full border-0 bg-background-muted pr-3 pl-9 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </label>
-              {action}
+              {heading ? null : action}
             </div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-2">{list}</div>
@@ -238,8 +247,8 @@ export function MessagesHead({
   );
 }
 
-/** Initials on a round mark, as the design names a party. */
-export function Initials({ name }: { name: string }) {
+/** A round face for a party with no picture: its initials on a colour its name always gets. */
+export function Face({ name, size = 40, className }: { name: string; size?: number; className?: string }) {
   const letters =
     name
       .split(/\s+/)
@@ -247,9 +256,20 @@ export function Initials({ name }: { name: string }) {
       .slice(0, 2)
       .map((w) => w[0]!.toUpperCase())
       .join("") || "?";
+  let hash = 0;
+  for (const ch of name) hash = (hash * 31 + ch.codePointAt(0)!) | 0;
   return (
-    <span aria-hidden className="grid size-10 flex-none place-items-center rounded-full bg-accent-soft text-[13px] font-bold text-accent">
+    <span
+      aria-hidden
+      className={cn("grid flex-none place-items-center rounded-full font-bold text-white select-none", className)}
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.36), background: `hsl(${Math.abs(hash) % 360} 52% 46%)` }}
+    >
       {letters}
     </span>
   );
+}
+
+/** Initials on a round mark, as the design names a party. */
+export function Initials({ name }: { name: string }) {
+  return <Face name={name} />;
 }

@@ -126,7 +126,8 @@ test("the organisation's reply shows the organisation and, small, the staff name
     msg({ id: "m2", sender_id: "staff-1", sender_name: "Хаан банк", staff_name: "Батаа", as_tenant: true, body: "Тусалъя" }),
   ]);
   expect(await screen.findByText("Тусалъя")).toBeTruthy();
-  expect(screen.getAllByText("Хаан банк").length).toBe(3); // the list row, the thread's header, under the reply
+  // The list row and the thread's header; under the reply, as a messenger has it, only its face and who typed it.
+  expect(screen.getAllByText("Хаан банк").length).toBe(2);
   expect(screen.getByText("Батаа")).toBeTruthy();
 });
 
@@ -182,6 +183,8 @@ test("staff with the reply right can block a citizen's thread", async () => {
   identity.permissions = ["messages.reply"];
   messagesApi.block.mockResolvedValue(undefined);
   openThread({ ...org, citizen_id: "cz", citizen_name: "Дорж" });
+  // Blocking lives in the conversation's info panel.
+  fireEvent.click(await screen.findByRole("button", { name: "messages.action.info" }));
   fireEvent.click(await screen.findByRole("button", { name: "messages.action.block" }));
   await waitFor(() => expect(messagesApi.block).toHaveBeenCalledWith("c1", true));
 });

@@ -44,6 +44,10 @@ export const messages = {
   "messages.action.leave": { mn: "Гарах", en: "Leave" },
   "messages.action.switch": { mn: "Шилжих", en: "Switch" },
   "messages.state.unread": { mn: "Уншаагүй", en: "Unread" },
+  "messages.filter.all": { mn: "Бүгд", en: "All" },
+  "messages.field.search": { mn: "Мессежээс хайх", en: "Search messages" },
+  "messages.view.you": { mn: "Та", en: "You" },
+  "messages.action.info": { mn: "Ярианы мэдээлэл", en: "Conversation info" },
   "messages.message.not_sent": { mn: "Илгээгдсэнгүй —", en: "Not sent —" },
   "messages.message.rate": { mn: "Хэт олон мессеж, түр хүлээнэ үү —", en: "Too many messages, wait a moment —" },
   "messages.message.blocked": {
