@@ -9,20 +9,20 @@
 // A phone's «Тохиргоо» tab, drawn as iOS's Settings: a large title, then inset groups of rows,
 // each a coloured square icon, its name, a count and a chevron. «Тохиргоо» is every place of the workspace
 // but the chats — «Самбар», «Үйлчилгээ», the settings' screens and the apps (the desktop sidebar's rows);
-// under them the account: the workspace, notifications, the language, the colour mode, signing out.
+// under them the account: the workspace, notifications, signing out. The language is a row of the person's
+// own settings; the colour mode is «Харагдах байдал»'s.
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Bell, ChevronRight, CircleHelp, LogOut, Search } from "lucide-react";
+import { ArrowUpRight, Bell, ChevronRight, CircleHelp, Languages, LogOut, Search } from "lucide-react";
 
 import { cn } from "@gerege-systems/ui";
 import { useBrand } from "@/shared/brand-context";
 import { LOCALES, useI18n } from "@/shared/i18n";
 import { api } from "@/shell/api";
 import type { PhoneMenuGroup } from "@/shell/phone-frame";
-import { useOptionalTheme } from "@/shell/theme";
-import { initialsOf, MODES } from "@/shell/user-menu";
+import { initialsOf } from "@/shell/user-menu";
 
 export const NOTIFICATIONS_HREF = "/account/messages/notifications";
 const TONES = ["blue", "teal", "violet", "amber", "sky", "red"];
@@ -67,12 +67,46 @@ function Title({ children }: { children: ReactNode }) {
 
 /** «Тохиргоо»: the workspace's places and settings, grouped as the sidebar groups them and searched, then the account. */
 export function PhoneSettings({ groups, account }: { groups: PhoneMenuGroup[]; account: AccountProps }) {
-  const { t } = useI18n();
+  const { t, locale, setLocale } = useI18n();
+  const languageLabel = t("base.field.language");
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
   const shown = groups
     .map((g) => ({ ...g, items: g.items.filter((item) => !needle || item.label.toLowerCase().includes(needle)) }))
     .filter((g) => g.items.length);
+  // The language is a row of the person's own settings, beside «Харагдах байдал» (the last group without it).
+  const own = groups.find((g) => g.items.some((item) => item.href.endsWith("/settings/appearance"))) ?? groups[groups.length - 1];
+  const showLanguage = !needle || languageLabel.toLowerCase().includes(needle);
+  const languageRow = (
+    <li className="group/row relative">
+      <span className={rowLook}>
+        <Icon tone="sky">
+          <Languages />
+        </Icon>
+        <Line
+          label={languageLabel}
+          end={<span className="text-[15px] text-subtle">{LOCALES.find((l) => l.code === locale)?.label}</span>}
+        />
+      </span>
+      {/* The phone's own picker (iOS's wheel), over the whole row. */}
+      <select
+        aria-label={languageLabel}
+        value={locale}
+        onChange={(e) => {
+          setLocale(e.target.value as typeof locale);
+          // The account keeps it too, for e-mails and notifications.
+          void api.updatePreferences({ locale: e.target.value }).catch(() => undefined);
+        }}
+        className="absolute inset-0 cursor-pointer opacity-0"
+      >
+        {LOCALES.map((option) => (
+          <option key={option.code} value={option.code}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </li>
+  );
   let tone = 0;
   return (
     <div className="flex flex-col gap-5 pb-4">
@@ -100,11 +134,15 @@ export function PhoneSettings({ groups, account }: { groups: PhoneMenuGroup[]; a
                 </Link>
               </li>
             ))}
+            {g.heading === own?.heading && showLanguage ? languageRow : null}
           </ul>
         </section>
       ))}
-      {shown.length === 0 ? <p className="m-0 py-10 text-center text-sm text-subtle">{t("web.message.search_empty")}</p> : null}
-      {/* The account last, as iOS's: the workspace, notifications, language, mode, signing out. */}
+      {shown.length === 0 && showLanguage ? <ul className={group}>{languageRow}</ul> : null}
+      {shown.length === 0 && !showLanguage ? (
+        <p className="m-0 py-10 text-center text-sm text-subtle">{t("web.message.search_empty")}</p>
+      ) : null}
+      {/* The account last, as iOS's: the workspace, notifications, signing out. */}
       {needle ? null : <PhoneAccount {...account} />}
     </div>
   );
@@ -118,11 +156,10 @@ type AccountProps = {
   onLogout: () => void;
 };
 
-/** The account: the workspace (changed in the frame's dialog), notifications, help, language, mode, signing out. */
+/** The account: the workspace (changed in the frame's dialog), notifications, help, signing out. */
 function PhoneAccount({ workspace, onSwitchWorkspace, onLogout }: AccountProps) {
-  const { t, locale, setLocale } = useI18n();
+  const { t } = useI18n();
   const brand = useBrand();
-  const theme = useOptionalTheme();
   const pathname = usePathname();
   const [unread, setUnread] = useState(0);
   // Asked again on every page, as the bell did: reading a notification elsewhere lowers it.
@@ -136,11 +173,6 @@ function PhoneAccount({ workspace, onSwitchWorkspace, onLogout }: AccountProps) 
       live = false;
     };
   }, [pathname]);
-  const segment = (on: boolean) =>
-    cn(
-      "flex h-8 min-w-0 flex-1 basis-0 items-center justify-center gap-1 rounded-[7px] text-[13px] [&_svg]:size-3.5",
-      on ? "bg-surface font-semibold text-foreground shadow-sm" : "text-subtle",
-    );
 
   return (
     <div className="flex flex-col gap-5 pb-4">
@@ -183,49 +215,6 @@ function PhoneAccount({ workspace, onSwitchWorkspace, onLogout }: AccountProps) 
           ) : null}
         </ul>
       </section>
-
-      <section className="flex flex-col">
-        <h2 className={heading}>{t("base.field.language")}</h2>
-        <div role="radiogroup" aria-label={t("base.field.language")} className="flex gap-0.5 rounded-[9px] bg-background-muted p-0.5">
-          {LOCALES.map((option) => (
-            <button
-              key={option.code}
-              type="button"
-              role="radio"
-              aria-checked={locale === option.code}
-              onClick={() => {
-                setLocale(option.code as typeof locale);
-                // The account keeps it too, for e-mails and notifications.
-                void api.updatePreferences({ locale: option.code }).catch(() => undefined);
-              }}
-              className={segment(locale === option.code)}
-            >
-              <span className="truncate">{option.label}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {theme ? (
-        <section className="flex flex-col">
-          <h2 className={heading}>{t("web.field.theme")}</h2>
-          <div role="radiogroup" aria-label={t("web.field.theme")} className="flex gap-0.5 rounded-[9px] bg-background-muted p-0.5">
-            {MODES.map(({ value, icon: ModeIcon, labelKey }) => (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={theme.mode === value}
-                onClick={() => theme.updateTheme({ mode: value })}
-                className={segment(theme.mode === value)}
-              >
-                <ModeIcon aria-hidden />
-                <span className="truncate">{t(labelKey)}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-      ) : null}
 
       <ul className={group}>
         <li>
