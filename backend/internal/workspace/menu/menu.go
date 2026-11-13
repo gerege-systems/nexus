@@ -94,9 +94,8 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "My settings", Icon: "settings", Order: 20, Labels: mySettings}),
 			platform(nexus.MenuDefinition{ID: "platform_profile", ParentID: SettingsGroupID, Label: "Personal info", Path: "/account/profile", Icon: "user-round", Order: 5, Labels: profileEID}),
 			platform(nexus.MenuDefinition{ID: "platform_appearance", ParentID: SettingsGroupID, Label: "Appearance", Path: "/account/settings/appearance", Icon: "contrast", Order: 20, Labels: lookLanguage}),
-			// The person's own connectors: their Drive, Dropbox, Meet (internal/workspace/integration).
-			platform(nexus.MenuDefinition{ID: "platform_integrations", ParentID: SettingsGroupID, Label: "Connections", Path: "/account/settings/integrations", Icon: "link", Order: 25, Labels: connections}),
-			// The files in the person's connected Drives (frontend features/integrations/storage).
+			// The person's own Drive, Dropbox and Meet, connected and their files, on one screen (frontend
+			// features/integrations/storage); Token Hub is the assistant's (/work/connectors).
 			platform(nexus.MenuDefinition{ID: "platform_storage", ParentID: SettingsGroupID, Label: "Storage", Path: "/account/settings/storage", Icon: "hard-drive", Order: 26, Labels: storage}),
 		)
 	} else {
@@ -116,7 +115,6 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: JoinItemID, ParentID: SettingsGroupID, Label: "Join QR and form", Path: "/settings/join", Icon: "qr-code", Order: 12, Labels: joinDoor}),
 			platform(nexus.MenuDefinition{ID: ServicesSettingsItemID, ParentID: SettingsGroupID, Label: "Service access", Path: "/settings/services", Icon: "layout-grid", Order: 14, Labels: serviceAccess}),
 			platform(nexus.MenuDefinition{ID: AccessItemID, ParentID: SettingsGroupID, Label: "Roles and access", Path: "/settings/access", Icon: "users", Order: 15, Labels: membersAccess}),
-			platform(nexus.MenuDefinition{ID: ConnectionsItemID, ParentID: SettingsGroupID, Label: "Connections", Path: "/settings/integrations", Icon: "link", Order: 20, Labels: connections}),
 			platform(nexus.MenuDefinition{ID: StorageItemID, ParentID: SettingsGroupID, Label: "Storage", Path: "/settings/storage", Icon: "hard-drive", Order: 21, Labels: storage}),
 			platform(nexus.MenuDefinition{ID: APIItemID, ParentID: SettingsGroupID, Label: "API and webhooks", Path: "/settings/api", Icon: "code", Order: 25, Labels: apiWebhook}),
 			platform(nexus.MenuDefinition{ID: StoreItemID, ParentID: SettingsGroupID, Label: "App Store", Path: "/apps", Icon: "store", Order: 30, Labels: storeApp}),
@@ -391,15 +389,14 @@ var (
 // SettingsGroupID is the organisation's «Тохиргоо» group. ProfileItemID (the
 // record) is shown only to a member who may manage the organisation's access
 // (AccessPermission): admin and manager. AccessItemID (roles and access),
-// JoinItemID, ConnectionsItemID, APIItemID, StoreItemID and MembersItemID — the connectors, the API keys
+// JoinItemID, StorageItemID, APIItemID, StoreItemID and MembersItemID — the connectors, the API keys
 // and webhook, the App Store, the members and the roles, the door — are shown to admins only: their APIs are RequireAdmin.
 const (
 	SettingsGroupID   = "settings_modules"
 	ProfileItemID     = "settings_profile"
 	AccessItemID      = "access_settings"
 	AccessPermission  = "join_requests.manage"
-	ConnectionsItemID = "settings_integrations"
-	// StorageItemID is «Файлын сан» (Storage), the files in the connected Drives — an admin's, as the connectors are.
+	// StorageItemID is «Файлын сан» (Storage): the connectors and the files in the connected Drives, an admin's.
 	StorageItemID = "settings_storage"
 	APIItemID     = "settings_api"
 	StoreItemID   = "store_apps"
@@ -425,7 +422,6 @@ var (
 	services      = map[string]string{"mn": "Үйлчилгээ"}
 	profileEID    = map[string]string{"mn": "Миний мэдээлэл"}
 	lookLanguage  = map[string]string{"mn": "Харагдах байдал"}
-	connections   = map[string]string{"mn": "Холболт"}
 	storage       = map[string]string{"mn": "Файлын сан"}
 	apiWebhook    = map[string]string{"mn": "API ба Webhook"}
 	orgProfile    = map[string]string{"mn": "Байгууллагын мэдээлэл"}

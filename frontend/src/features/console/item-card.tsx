@@ -4,7 +4,7 @@ import { Card } from "@gerege-systems/ui";
 
 /**
  * One setting, key or entry, drawn as the organisation's connector cards are
- * (app/settings/integrations): an icon and its name with the state at the top
+ * (features/integrations/connections): an icon and its name with the state at the top
  * right, what it does beneath, the small facts, and its verbs along the bottom.
  */
 export default function ItemCard({

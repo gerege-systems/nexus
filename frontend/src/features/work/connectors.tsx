@@ -12,6 +12,9 @@ import { Check, Plug, Plus, Trash2 } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 import { api, type WorkConnector } from "@/shell/api";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
+import { Connections, useMayConnect } from "@/features/integrations/connections";
+import { integrationsApi, type Integration } from "@/features/integrations/api";
+import { useResource } from "@/shared/hooks/use-resource";
 import { Failure, Switch, WorkScreen, ui } from "./screen";
 
 type Tab = "market" | "installed";
@@ -31,6 +34,15 @@ export function WorkConnectors() {
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState({ name: "", url: "", token: "" });
   const [failure, setFailure] = useState("");
+  // Token Hub, the AI's tokens: the workspace's connector (features/integrations), shown to whoever may connect it.
+  const mayConnect = useMayConnect();
+  const linked = useResource(() => (mayConnect ? integrationsApi.getIntegrations() : Promise.resolve([])), {
+    initial: null as Integration[] | null,
+  });
+  useEffect(() => {
+    if (mayConnect) void linked.reload();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload is stable; read again once the session says who this is
+  }, [mayConnect]);
 
   const read = () =>
     api
@@ -124,6 +136,8 @@ export function WorkConnectors() {
         </div>
         <Plug aria-hidden className="size-14 shrink-0 text-accent max-sm:hidden" />
       </section>
+
+      {mayConnect ? <Connections providers={["tokenhub"]} list={linked.data} onChanged={() => void linked.reload()} /> : null}
 
       {adding && (
         <form

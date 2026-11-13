@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import "@/shared/i18n/apps/integrations";
 import ApiPage from "@/app/(organisation)/settings/api/page";
 import GeneralPage from "@/app/(organisation)/settings/general/page";
-import IntegrationsPage from "@/app/(organisation)/settings/integrations/page";
 import StoragePage from "@/app/(organisation)/settings/storage/page";
 import { BoardBilling } from "@/features/board/billing";
 import { BoardPeople } from "@/features/board/people";
@@ -16,7 +15,6 @@ const CORE: Partial<Record<OrgPart, () => React.ReactNode>> = {
   access: BoardPeople,
   billing: BoardBilling,
   storage: StoragePage,
-  integrations: IntegrationsPage,
   api: ApiPage,
 };
 

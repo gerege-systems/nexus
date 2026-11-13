@@ -116,7 +116,7 @@ func TestHandleMenusForAnOrgCallerStillFiltersByPermission(t *testing.T) {
 			t.Fatalf("a member with no grant should not see the gated app's menu entry, got %+v", m)
 		}
 		// Installing and the connectors are an admin's; a member is shown neither.
-		if m.ID == menu.StoreItemID || m.ID == menu.ConnectionsItemID {
+		if m.ID == menu.StoreItemID || m.ID == menu.StorageItemID {
 			t.Fatalf("a member who is not an admin should not see the App Store or the connectors, got %+v", m)
 		}
 		// «Ерөнхий» is for whoever may manage access; a member with no grant is not,
