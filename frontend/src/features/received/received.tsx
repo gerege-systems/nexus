@@ -159,7 +159,6 @@ export function ReceivedList() {
   const open = items.find((item) => item.id === picked);
   return (
     <MessagesShell
-      home
       label={t("home.received.title")}
       search={query}
       onSearch={setQuery}

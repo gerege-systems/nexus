@@ -62,6 +62,7 @@ import {
   Building2,
   Search,
   Sparkles,
+  BotMessageSquare,
   ShieldCheck,
   RefreshCw,
   ChevronRight,
@@ -1105,6 +1106,17 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 >
                   <Sparkles aria-hidden />
                 </Link>
+                {/* What the person's AI assistants sent («Мессеж» › «AI-аас ирсэн»): theirs alone, beside the bell. */}
+                {homeKind ? (
+                  <Link
+                    href="/account/messages/received"
+                    aria-label={t("home.received.title")}
+                    title={t("home.received.title")}
+                    className="grid size-[42px] place-items-center rounded-[12px]! border border-line bg-surface text-muted outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"
+                  >
+                    <BotMessageSquare aria-hidden />
+                  </Link>
+                ) : null}
                 <NotificationBell appName={(id) => apps.find((app) => app.id === id)?.name} />
                 <span aria-hidden className="mx-1.5 hidden h-7 w-px bg-line sm:block" />
                 <UserMenu user={user} onLogout={logout} />

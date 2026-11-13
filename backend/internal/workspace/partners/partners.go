@@ -428,12 +428,17 @@ func (s *Store) ring(ctx context.Context, claims auth.UserClaims, id, what strin
 		title = map[string]string{"mn": "Харилцагч боллоо", "en": "Connection accepted"}
 		body = map[string]string{"mn": us + " таны харилцагч боллоо", "en": us + " is now your connection"}
 	}
+	// «Харилцагчид» (frontend features/messages): a request under its «Хүсэлт», a new partner under its «Харилцагчид».
+	link := "/account/messages?f=requests&w="
+	if what == "accepted" {
+		link = "/account/messages?f=partners&w="
+	}
 	for _, rc := range to {
 		n := nexus.Notification{
 			UserID: rc.user, App: "io.gerege.nexus.core", Kind: "partner",
 			Key:   "partner:" + id + ":" + what,
 			Title: title, Body: body,
-			Link: "/account/partners?w=" + rc.workspace,
+			Link: link + rc.workspace,
 		}
 		if err := s.notify.Notify(ctx, n); err != nil {
 			slog.WarnContext(ctx, "partners: could not ring", "partnership", id, "user", rc.user, "error", err)

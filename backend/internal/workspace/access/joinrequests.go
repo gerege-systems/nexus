@@ -261,7 +261,7 @@ func (h *Handlers) Decide(ctx context.Context, tenantID, requestID, actorUserID 
 func joinDecided(userID, requestID, organisation string, accept bool) nexus.Notification {
 	n := nexus.Notification{
 		UserID: userID, App: "io.gerege.nexus.core", Key: "join_request:" + requestID, Kind: "join.decided",
-		Link:  "/account/messages/outbox",
+		Link:  "/account/messages?f=requests",
 		Title: map[string]string{"mn": organisation + " таны хүсэлтийг татгалзлаа", "en": organisation + " declined your request"},
 		Body:  map[string]string{"mn": "Байгууллагад нэгдэх хүсэлт", "en": "Request to join"},
 	}

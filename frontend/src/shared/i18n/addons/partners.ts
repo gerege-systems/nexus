@@ -1,5 +1,5 @@
 /**
- * partners — «Түнш» (/account/partners, src/features/partners): consented
+ * partners — «Харилцагчид», a filter of «Мессеж» (src/features/partners, features/messages): consented
  * links between organisations and people.
  */
 export const partners = {
@@ -39,8 +39,8 @@ export const partners = {
   "partners.policy.title": { mn: "Холбогдох хүсэлтийг зөвшөөрөх", en: "Approving connection requests" },
   "partners.policy.manual": { mn: "Админ, менежер бүгдийг зөвшөөрнө", en: "Admins and managers approve each one" },
   "partners.policy.manual_hint": {
-    mn: "Хүсэлт бүр «Харилцагчид» › «Холбогдох хүсэлт»-д хүлээгдэнэ. Анхдагч.",
-    en: "Each request waits under «Connections» › «Connection requests». The default.",
+    mn: "Хүсэлт бүр «Харилцагчид» › «Хүсэлт»-д хүлээгдэнэ. Анхдагч.",
+    en: "Each request waits under «Contacts» › «Requests». The default.",
   },
   "partners.policy.organisations": { mn: "Байгууллагаас ирснийг автоматаар", en: "Organisations automatically" },
   "partners.policy.organisations_hint": {

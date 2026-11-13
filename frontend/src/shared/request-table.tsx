@@ -6,15 +6,13 @@
  * All rights reserved.
  */
 
-// «Хүсэлт»'s one list, Inbox and Outbox alike: every row says where it came
-// from and went (docs/REQUESTS.md); there is no tab per app.
-
-import { useState } from "react";
+// A request's row and its page in «Мессеж» › «Хүсэлт» (features/messages/requests): asked of the workspace
+// and asked by it alike, every row saying where it came from and went (docs/REQUESTS.md); no tab per app.
 
 import { CircleCheck } from "lucide-react";
 
 import { RelativeTime, cn } from "@gerege-systems/ui";
-import { Initials, MessagesEmpty, MessagesHead, MessagesShell, rowClass, segItem, segTrack, shortWhen } from "@/shared/messages-shell";
+import { Initials, MessagesHead, rowClass, shortWhen } from "@/shared/messages-shell";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 
 // A request's state, as text, tone and the filter it falls under: the states
@@ -46,8 +44,13 @@ const CODE_TITLES: Record<string, TranslationKey> = {
   service_request: "offerings.request.title",
 };
 
-/** What a request's code reads as: the platform's own, or the app's word. */
-export const requestTitle = (code: string, t: (key: TranslationKey) => string) => (CODE_TITLES[code] ? t(CODE_TITLES[code]) : code);
+/**
+ * What a request's code reads as: the platform's own word, the app's (its request kind of that id, from
+ * /menus/requests), else plainly «Хүсэлт» — never the code itself («demo.complaint»), which is an app's
+ * identifier, not a word anybody reads.
+ */
+export const requestTitle = (code: string, t: (key: TranslationKey) => string, kinds: { id: string; label: string }[] = []) =>
+  CODE_TITLES[code] ? t(CODE_TITLES[code]) : kinds.find((k) => k.id === code)?.label || t("web.inbox.requests");
 
 /**
  * The app a request came through, by name: the core's by its own, an
@@ -58,181 +61,110 @@ export function appLabel(id: string, menus: { app_id?: string; app_name?: string
   return menus.find((m) => m.app_id === id && m.app_name)?.app_name || t("web.services.platform");
 }
 
-/** The filters every list offers. */
-export const requestFilters = (t: (key: TranslationKey) => string) => [
-  { key: "pending", label: t("web.inbox.state.pending") },
-  { key: "done", label: t("web.requests.state.done") },
-  { key: "declined", label: t("web.inbox.state.declined") },
-  { key: "all", label: t("web.services.all") },
-];
-
 export type RequestRow = {
   key: string;
   at: string;
   title: string;
   detail?: string;
-  /** Who it is from (Inbox) or to (Outbox): an organisation, a person. */
+  /** Who it is from (asked of you) or to (sent): an organisation, a person. */
   party: string;
   /** The app it came through, or the platform. */
   app: string;
   /** Its state as text, in a tone (tone-amber, tone-teal…). */
   state: { label: string; tone: string };
-  /** The filter it belongs to. */
+  /** pending, done or declined. */
   bucket: string;
   open?: () => void;
   actions?: React.ReactNode;
+  /** A page of its own for the row (a details share's card): drawn under the head instead of the facts. */
+  panel?: React.ReactNode;
 };
 
-export type RequestFilter = { key: string; label: string };
+/** A request in «Мессеж»'s list: what, who and which way («Ирсэн», «Илгээсэн»), when, and its state. */
+export function RequestEntry({ row, sent, on, onPick }: { row: RequestRow; sent: boolean; on: boolean; onPick: () => void }) {
+  const { t } = useI18n();
+  return (
+    <button type="button" onClick={onPick} aria-current={on || undefined} className={rowClass(on)}>
+      <Initials name={row.party} />
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="flex items-baseline justify-between gap-2">
+          <b className="truncate text-sm font-semibold">{row.title}</b>
+          <span className="flex-none text-xs text-subtle">{shortWhen(row.at)}</span>
+        </span>
+        <span className="flex items-center justify-between gap-2">
+          {/* Which way, who, and the app only when it is one: «Платформ» on every row tells nothing. */}
+          <span className="truncate text-[13px] text-subtle">
+            {[t(sent ? "messages.request.sent" : "messages.request.received"), row.party, row.app !== t("web.services.platform") && row.app]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+          <State state={row.state} />
+        </span>
+      </span>
+    </button>
+  );
+}
 
 /**
- * The requests in «Харилцаа»'s frame (shared/messages-shell): the state filters at the end of the tabs' row, the list on
- * the left, the one picked on the right — who it is from (or to), the app, when and its state, what was
- * answered, and what can be done with it here.
+ * The request picked, on the right: who it is from (or to), the app, when and its state, how far it has come
+ * when it was sent, what was answered, and what can be done with it here.
  */
-export function RequestTable({
-  rows,
-  filters,
-  partyLabel,
-  empty,
-  home,
-  progress,
-}: {
-  rows: RequestRow[];
-  /** The state chips, the first one chosen at the start; "all" lists every row. */
-  filters: RequestFilter[];
-  partyLabel: string;
-  empty: string;
-  home: boolean;
-  /** The sender's side: how far each request has come (sent, being handled, decided). */
-  progress?: boolean;
-}) {
+export function RequestDetail({ row, sent, onBack }: { row: RequestRow; sent: boolean; onBack: () => void }) {
   const { t } = useI18n();
-  const [filter, setFilter] = useState(filters[0].key);
-  const [query, setQuery] = useState("");
-  const [picked, setPicked] = useState("");
-  const needle = query.trim().toLowerCase();
-  const count = (key: string) => rows.filter((row) => key === "all" || row.bucket === key).length;
-  const shown = rows.filter(
-    (row) =>
-      (filter === "all" || row.bucket === filter) &&
-      (!needle || `${row.title} ${row.detail ?? ""} ${row.party} ${row.app}`.toLowerCase().includes(needle)),
-  );
-  const open = shown.find((row) => row.key === picked);
-
   return (
-    <MessagesShell
-      home={home}
-      label={partyLabel}
-      search={query}
-      onSearch={setQuery}
-      placeholder={t("web.requests.search")}
-      showDetail={!!open}
-      filters={
-        <div role="radiogroup" aria-label={t("web.requests.state")} className={cn(segTrack, "flex-wrap")}>
-          {filters.map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              role="radio"
-              aria-checked={filter === f.key}
-              onClick={() => setFilter(f.key)}
-              className={segItem(filter === f.key)}
-            >
-              {f.label}
-              {f.key === filters[0].key ? ` · ${count(f.key)}` : ""}
-            </button>
-          ))}
-        </div>
-      }
-      list={
-        shown.length === 0 ? (
-          <p className="m-0 px-4 py-10 text-center text-sm text-subtle">{empty}</p>
-        ) : (
-          shown.map((row) => (
-            <button
-              key={row.key}
-              type="button"
-              onClick={() => setPicked(row.key)}
-              aria-current={row.key === picked || undefined}
-              className={rowClass(row.key === picked)}
-            >
-              <Initials name={row.party} />
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="flex items-baseline justify-between gap-2">
-                  <b className="truncate text-sm font-semibold">{row.title}</b>
-                  <span className="flex-none text-xs text-subtle">{shortWhen(row.at)}</span>
-                </span>
-                <span className="flex items-center justify-between gap-2">
-                  <span className="truncate text-[13px] text-subtle">
-                    {row.party} · {row.app}
-                  </span>
-                  <State state={row.state} />
-                </span>
-              </span>
-            </button>
-          ))
-        )
-      }
-      detail={
-        open ? (
+    <>
+      <MessagesHead
+        mark={<Initials name={row.party} />}
+        title={row.title}
+        sub={
           <>
-            <MessagesHead
-              mark={<Initials name={open.party} />}
-              title={open.title}
-              sub={
-                <>
-                  {open.party} · <RelativeTime date={open.at} />
-                </>
-              }
-              end={<State state={open.state} />}
-              onBack={() => setPicked("")}
-            />
-            <div className="min-h-0 flex-1 overflow-y-auto bg-background-subtle p-7">
-              <div className="flex max-w-[640px] flex-col gap-5">
-                <dl className="m-0 grid gap-5 rounded-[14px] border border-line bg-surface p-6 sm:grid-cols-2">
-                  {(
-                    [
-                      [partyLabel, open.party],
-                      [t("web.requests.col.app"), open.app],
-                      [t("web.requests.col.when"), <RelativeTime key="at" date={open.at} />],
-                      [t("web.requests.col.state"), open.state.label],
-                    ] as const
-                  ).map(([label, value]) => (
-                    <div key={String(label)}>
-                      <dt className="mb-1 text-xs text-subtle">{label}</dt>
-                      <dd className="m-0 text-[15px] font-semibold text-foreground">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                {progress ? <Progress row={open} /> : null}
-                {open.detail ? (
-                  <p className="m-0 rounded-[14px] border border-line bg-surface p-6 text-sm leading-relaxed whitespace-pre-wrap text-foreground">
-                    {open.detail}
-                  </p>
-                ) : null}
-                {open.actions || open.open ? (
-                  <div className="flex flex-wrap gap-2.5">
-                    {open.actions}
-                    {open.open ? (
-                      <button
-                        type="button"
-                        onClick={open.open}
-                        className="h-11 rounded-xl border border-line bg-surface px-5 text-sm font-semibold text-foreground hover:bg-background-muted"
-                      >
-                        {t("web.requests.open")}
-                      </button>
-                    ) : null}
-                  </div>
-                ) : null}
-              </div>
-            </div>
+            {row.party} · <RelativeTime date={row.at} />
           </>
-        ) : (
-          <MessagesEmpty icon={<CircleCheck />} title={rows.length ? t("web.requests.pick") : empty} />
-        )
-      }
-    />
+        }
+        end={<State state={row.state} />}
+        onBack={onBack}
+      />
+      <div className="min-h-0 flex-1 overflow-y-auto bg-background-subtle p-7">
+        {row.panel ? <div className="max-w-[640px]">{row.panel}</div> : null}
+        <div className={cn("flex max-w-[640px] flex-col gap-5", row.panel && "hidden")}>
+          <dl className="m-0 grid gap-5 rounded-[14px] border border-line bg-surface p-6 sm:grid-cols-2">
+            {(
+              [
+                [t(sent ? "web.requests.col.to" : "web.requests.col.from"), row.party],
+                [t("web.requests.col.app"), row.app],
+                [t("web.requests.col.when"), <RelativeTime key="at" date={row.at} />],
+                [t("web.requests.col.state"), row.state.label],
+              ] as const
+            ).map(([label, value]) => (
+              <div key={String(label)}>
+                <dt className="mb-1 text-xs text-subtle">{label}</dt>
+                <dd className="m-0 text-[15px] font-semibold text-foreground">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {sent ? <Progress row={row} /> : null}
+          {row.detail ? (
+            <p className="m-0 rounded-[14px] border border-line bg-surface p-6 text-sm leading-relaxed whitespace-pre-wrap text-foreground">
+              {row.detail}
+            </p>
+          ) : null}
+          {row.actions || row.open ? (
+            <div className="flex flex-wrap gap-2.5">
+              {row.actions}
+              {row.open ? (
+                <button
+                  type="button"
+                  onClick={row.open}
+                  className="h-11 rounded-xl border border-line bg-surface px-5 text-sm font-semibold text-foreground hover:bg-background-muted"
+                >
+                  {t("web.requests.open")}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </>
   );
 }
 

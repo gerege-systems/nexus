@@ -115,10 +115,11 @@ export function DetailsForm({
               ) : null}
               {repeatable ? (
                 <>
+                  {/* The entries' switch only once there is more than one: «1-р хувилбар · Идэвхтэй» alone says nothing. */}
                   <div
                     role="tablist"
                     aria-label={t(`details.category.${category}`)}
-                    className="flex gap-1 rounded-xl border border-line p-1"
+                    className={count < 2 ? "hidden" : "flex gap-1 rounded-xl border border-line p-1"}
                   >
                     {Array.from({ length: count }, (_, i) => i + 1).map((n) => (
                       <button

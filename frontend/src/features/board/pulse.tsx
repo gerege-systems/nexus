@@ -85,7 +85,7 @@ export function OrgPulse({
               title={a.title}
               line={`${a.app} · ${relativeDate(a.created_at, "", locale)}`}
               end={
-                <Link href={a.link || "/account/messages/inbox"} className="text-[13px] font-bold text-[var(--board)]">
+                <Link href={a.link || "/account/messages?f=requests"} className="text-[13px] font-bold text-[var(--board)]">
                   {t("board.org.open")}
                 </Link>
               }

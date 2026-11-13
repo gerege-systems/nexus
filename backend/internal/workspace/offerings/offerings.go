@@ -232,7 +232,7 @@ func (s *Store) handleDecide(w http.ResponseWriter, r *http.Request) {
 	if err := s.notify.Notify(ctx, nexus.Notification{
 		UserID: requester, App: "io.gerege.nexus.core", Kind: "service_request",
 		Key: "service:" + id + ":" + body.Status, Title: title, Body: title,
-		Link: "/account/messages/outbox",
+		Link: "/account/messages?f=requests",
 	}); err != nil {
 		slog.WarnContext(ctx, "offerings: could not tell the requester", "request", id, "error", err)
 	}

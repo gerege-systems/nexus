@@ -7,7 +7,7 @@
  */
 
 import React, { useEffect, useState } from "react";
-import { CreditCard, DoorOpen, HardDrive, IdCard, KeyRound, Landmark, Link2, Users } from "lucide-react";
+import { CreditCard, DoorOpen, HardDrive, KeyRound, Landmark, Link2, Users } from "lucide-react";
 import { Alert } from "@gerege-systems/ui";
 
 import { JoinDoor } from "@/features/organisation/join-door";
@@ -20,7 +20,7 @@ import { OrgFrame } from "./org";
 import { Panel } from "./report";
 import { SideMenu } from "./side-menu";
 
-export const ORG_PARTS = ["profile", "details", "door", "access", "billing", "storage", "integrations", "api"] as const;
+export const ORG_PARTS = ["profile", "door", "access", "billing", "storage", "integrations", "api"] as const;
 export type OrgPart = (typeof ORG_PARTS)[number];
 type Part = OrgPart;
 /** An administrator's alone: the core's screens refuse anybody else, so the menu does not offer them. */
@@ -28,7 +28,6 @@ const ADMIN_ONLY: OrgPart[] = ["door", "access", "storage", "integrations", "api
 /** The menu's groups: the organisation, what it pays for, and its storage and connections. */
 const GROUP_OF: Record<OrgPart, TranslationKey> = {
   profile: "board.org",
-  details: "board.org",
   access: "board.org",
   door: "board.org",
   billing: "board.settings.g_billing",
@@ -61,7 +60,6 @@ function Settings({ part, children }: { part: OrgPart; children?: React.ReactNod
   const parts: [Part, React.ReactNode, TranslationKey][] = (
     [
       ["profile", <Landmark key="i" />, "board.settings.profile"],
-      ["details", <IdCard key="i" />, "details.view.title"],
       ["access", <Users key="i" />, "board.people.title"],
       ["door", <DoorOpen key="i" />, "board.settings.door"],
       ["billing", <CreditCard key="i" />, "board.billing.title"],

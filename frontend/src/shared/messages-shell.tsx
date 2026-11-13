@@ -6,51 +6,28 @@
  * All rights reserved.
  */
 
-// «Харилцаа»'s one frame, every tab drawn in it (the 2026-11 design): the title,
-// the five tabs under it with the open tab's filters at the row's end, then a card of two
-// columns — on the left a search, the tab's own button and the list; on the
-// right what is open. On a phone one column: the list, or what is open.
+// «Харилцагчид»'s one frame (the 2026-11 design): the title with the page's filters at its end, then a
+// card of two columns — on the left a search, the page's own button and the list; on the right what is
+// open. On a phone one column: the list, or what is open. No tabs: the partners and the requests are
+// filters of the messenger's list, the notifications and the AI's are on the head.
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import Link from "next/link";
+import { createContext, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { Bell, Inbox, MessageCircle, Search, Send, Sparkles, type LucideIcon } from "lucide-react";
+import { Search } from "lucide-react";
 
 import { cn } from "@gerege-systems/ui";
-import { MESSAGES_READ, getUnreadMessages } from "@/shared/api/messages";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 
-export const TABS: { href: string; label: TranslationKey; sub: TranslationKey; icon: LucideIcon; home?: boolean }[] = [
-  { href: "/account/messages", label: "messages.view.chats", sub: "messages.sub.chats", icon: MessageCircle },
-  { href: "/account/messages/inbox", label: "web.inbox.title", sub: "messages.sub.inbox", icon: Inbox },
-  { href: "/account/messages/outbox", label: "web.inbox.sent", sub: "messages.sub.outbox", icon: Send },
-  { href: "/account/messages/notifications", label: "web.notifications.title", sub: "messages.sub.notifications", icon: Bell },
-  // A home's only: what the person's AI assistants sent.
-  { href: "/account/messages/received", label: "home.received.title", sub: "messages.sub.received", icon: Sparkles, home: true },
-];
+// The pages reached from the frame's head (the bell, the AI's mark): each names itself; the rest is «Харилцагчид».
+const PAGES: Record<string, { label: TranslationKey; sub: TranslationKey }> = {
+  "/account/messages/notifications": { label: "web.notifications.title", sub: "messages.sub.notifications" },
+  "/account/messages/received": { label: "home.received.title", sub: "messages.sub.received" },
+};
 
-/** A frame that draws the tabs as its own menu (the board's, features/board/board-shell): the card leaves them out. */
+/** Kept for the distributions that provide it (contract.mn's focus frame): «Мессеж» has no tabs to draw beside now. */
 export const MessagesTabsBeside = createContext(false);
 
-/** The conversations not read yet: asked again when one is read. */
-export function useUnread() {
-  const [unread, setUnread] = useState(0);
-  useEffect(() => {
-    const ask = () =>
-      getUnreadMessages().then(
-        (r) => setUnread(r.count),
-        () => undefined,
-      );
-    ask();
-    window.addEventListener(MESSAGES_READ, ask);
-    return () => window.removeEventListener(MESSAGES_READ, ask);
-  }, []);
-  return unread;
-}
-
 /** The tabs' and the filters' look, one for both: a white track, the one chosen a soft pill. */
-// Tabs as square tiles in a pale track: the chosen one on the accent's wash with its name, the rest
-// white (an icon-only tile where the tab has an icon — MessagesTabs).
 export const segTrack = "flex gap-1.5 rounded-2xl bg-background-muted p-1.5";
 export const segItem = (on: boolean) =>
   cn(
@@ -60,47 +37,7 @@ export const segItem = (on: boolean) =>
       : "border-line bg-surface font-medium text-foreground hover:bg-background-subtle",
   );
 
-/** The five tabs over the card, each its icon and name; the conversations' with their unread count. */
-function MessagesTabs({ home }: { home: boolean }) {
-  const { t } = useI18n();
-  const pathname = usePathname();
-  const unread = useUnread();
-  return (
-    <nav aria-label={t("messages.view.title")} className={cn(segTrack, "max-w-full self-start")}>
-      {TABS.filter((tab) => home || !tab.home).map((tab) => {
-        const on = pathname === tab.href;
-        const count = tab.href === "/account/messages" ? unread : 0;
-        return (
-          <Link
-            key={tab.href}
-            href={tab.href}
-            aria-current={on ? "page" : undefined}
-            aria-label={on ? undefined : t(tab.label)}
-            title={on ? undefined : t(tab.label)}
-            className={cn(segItem(on), "[&>svg]:size-[18px]", !on && "w-10 px-0")}
-          >
-            <tab.icon aria-hidden />
-            {/* The chosen tab says its name; the others are their icon (the name is their label). */}
-            {on ? t(tab.label) : null}
-            {count > 0 ? (
-              <span
-                className={cn(
-                  "grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold text-on-accent",
-                  !on && "absolute -top-1.5 -right-1.5",
-                )}
-              >
-                {count > 99 ? "99+" : count}
-              </span>
-            ) : null}
-          </Link>
-        );
-      })}
-    </nav>
-  );
-}
-
 export function MessagesShell({
-  home,
   label,
   filters,
   search,
@@ -114,8 +51,6 @@ export function MessagesShell({
 }: {
   /** The list's own title over the search, its button beside it (a messenger's «Чат»). */
   heading?: string;
-  /** The person's own home: the AI tab is theirs. */
-  home: boolean;
   /** What the list is, for a screen reader. */
   label: string;
   /** The tab's filters, at the end of the tabs' row (beside the title where the tabs are a side menu). */
@@ -131,26 +66,17 @@ export function MessagesShell({
   showDetail: boolean;
 }) {
   const { t } = useI18n();
-  const beside = useContext(MessagesTabsBeside);
   const pathname = usePathname();
-  // Where the tabs are a side menu, the title is the tab that is open and what it holds, as a settings screen names its part.
-  const open = beside ? TABS.find((tab) => tab.href === pathname) : undefined;
+  const open = PAGES[pathname];
   return (
     <div className="flex w-full flex-col gap-5">
-      {/* The open tab's filters at the end of the tabs' row; where the tabs are a side menu (the board's), beside the title. */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex flex-col gap-1">
           <h1 className="m-0 text-[28px] font-bold tracking-tight text-foreground">{t(open?.label ?? "messages.view.title")}</h1>
           {open ? <span className="text-[13.5px] text-subtle">{t(open.sub)}</span> : null}
         </div>
-        {beside && filters ? <div className="ms-auto">{filters}</div> : null}
+        {filters ? <div className="ms-auto">{filters}</div> : null}
       </div>
-      {beside ? null : (
-        <div className="flex flex-wrap items-center gap-3">
-          <MessagesTabs home={home} />
-          {filters ? <div className="ms-auto">{filters}</div> : null}
-        </div>
-      )}
       <div className="grid h-[calc(100dvh-16rem)] min-h-[28rem] overflow-hidden rounded-2xl border border-line bg-surface md:grid-cols-[360px_minmax(0,1fr)]">
         <section aria-label={label} className={cn("min-h-0 flex-col border-line md:flex md:border-r", showDetail ? "hidden" : "flex")}>
           <div className={cn("flex flex-col gap-3 px-[18px] pt-[18px] pb-3", !heading && "border-b border-line")}>

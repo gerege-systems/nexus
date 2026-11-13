@@ -6,15 +6,13 @@ import { notFound } from "next/navigation";
 import "@/shared/i18n/apps/integrations";
 import IntegrationsPage from "@/app/(account)/account/settings/integrations/page";
 import ProfilePage from "@/app/(account)/account/(home)/profile/page";
-import ProfileDetailsPage from "@/app/(account)/account/profile-details/page";
 import { InstallApp } from "@/features/board/me-install";
 import { BoardVerify } from "@/features/board/me-profile";
 import { ME_PARTS, MeSettingsFrame, type MePart } from "@/features/board/me-settings";
 
 const SCREENS: Record<MePart, () => React.ReactNode> = {
-  // The core's own «Профайл» and «Мэдээлэл ба хуваалцалт», as they are.
+  // The core's own «Миний мэдээлэл», as it is.
   profile: ProfilePage,
-  details: ProfileDetailsPage,
   verify: BoardVerify,
   integrations: IntegrationsPage,
   install: InstallApp,

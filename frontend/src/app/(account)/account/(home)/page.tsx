@@ -4,5 +4,5 @@ import { redirect } from "next/navigation";
 // redirect so a bookmark or a rail tile that points at the bare path still
 // lands somewhere real.
 export default function MeIndex() {
-  redirect("/account/messages/inbox");
+  redirect("/account/messages?f=requests");
 }

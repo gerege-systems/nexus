@@ -3,7 +3,6 @@
 import { createElement, use } from "react";
 import { notFound } from "next/navigation";
 import "@/shared/i18n/apps/integrations";
-import ProfileDetailsPage from "@/app/(account)/account/profile-details/page";
 import ApiPage from "@/app/(organisation)/settings/api/page";
 import GeneralPage from "@/app/(organisation)/settings/general/page";
 import IntegrationsPage from "@/app/(organisation)/settings/integrations/page";
@@ -14,7 +13,6 @@ import { ORG_PARTS, SettingsBoard, type OrgPart } from "@/features/board/setting
 
 const CORE: Partial<Record<OrgPart, () => React.ReactNode>> = {
   profile: GeneralPage,
-  details: ProfileDetailsPage,
   access: BoardPeople,
   billing: BoardBilling,
   storage: StoragePage,

@@ -1,13 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { Check, Pencil } from "lucide-react";
-
-import { Button, Skeleton, cn } from "@gerege-systems/ui";
-import { useI18n } from "@/shared/i18n";
-import { profileCompleteness } from "@/shared/org-profile";
+import { ProfileDetails } from "@/features/profile-detail/profile-detail";
 import { useResource } from "@/shared/hooks/use-resource";
-import { ProfileOverview } from "@/shared/profile-overview";
 import { api } from "@/shell/api";
 import { useAccess } from "@/shell/permissions";
 import { CoreSync } from "./core-sync";
@@ -54,69 +48,16 @@ export const GROUPS: Array<{ title: string; fields: Array<{ key: keyof Organisat
 ];
 
 /**
- * «Байгууллагын профайл»: every detail of the organisation on one card — its record and what
- * «Мэдээлэл ба хуваалцалт» holds. Shown here, edited there (features/profile-detail), the one place.
+ * «Байгууллагын мэдээлэл»: the organisation's record from the state register (./core-sync), then every
+ * detail of it, how complete, edited in place by its administrators (features/profile-detail).
  */
 export default function OrganisationPage() {
-  const { t } = useI18n();
   const { isAdmin: canManage } = useAccess();
   const org = useResource(() => api.getOrganisation(), { initial: null as Organisation | null });
-  if (!org.data) return <Skeleton variant="card" className="h-64" />;
-  const progress = profileCompleteness(org.data);
-
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-      {canManage ? (
-        <div className="lg:col-span-2">
-          <CoreSync registered={!!org.data.registration_number} onSynced={() => void org.reload()} />
-        </div>
-      ) : null}
-      <ProfileOverview party="organisation" name={org.data.legal_name || org.data.name} highlights="all" owns={canManage} />
-      <aside className="flex flex-col gap-4 lg:sticky lg:top-4">
-        <section className="flex flex-col gap-3.5 rounded-[22px] border border-line bg-surface p-5">
-          <div className="flex items-center gap-3.5">
-            <span
-              className="grid size-16 shrink-0 place-items-center rounded-full"
-              style={{
-                background: `conic-gradient(${progress.filled === progress.total ? "var(--color-success-solid)" : "var(--color-warning-solid)"} 0 ${progress.percent}%, var(--background-muted) ${progress.percent}% 100%)`,
-              }}
-            >
-              <span className="grid size-12 place-items-center rounded-full bg-surface text-sm font-extrabold text-foreground">
-                {progress.percent}%
-              </span>
-            </span>
-            <span className="flex flex-col gap-0.5">
-              <b className="text-[15px] text-foreground">{t("core.profile.completeness")}</b>
-              <span className="text-xs text-subtle">{t("core.profile.filled", { total: progress.total, n: progress.filled })}</span>
-            </span>
-          </div>
-          <ul className="flex flex-col gap-0.5">
-            {progress.items.map((item) => (
-              <li
-                key={item.id}
-                className={cn("flex items-center gap-2.5 px-1 py-[7px] text-[13px]", item.done ? "org-faint" : "text-foreground")}
-              >
-                <span
-                  aria-hidden
-                  className={cn(
-                    "grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] text-white",
-                    item.done ? "border-success-solid bg-success-solid" : "border-warning-border bg-surface dark:border-line-strong",
-                  )}
-                >
-                  {item.done ? <Check className="size-2.5" strokeWidth={3.5} /> : null}
-                </span>
-                {t(item.label)}
-              </li>
-            ))}
-          </ul>
-        </section>
-        {/* Edited in one place: «Мэдээлэл ба хуваалцалт» (features/profile-detail). */}
-        {canManage && (
-          <Button asChild className="h-11 w-full rounded-full" leadingIcon={<Pencil />}>
-            <Link href="/account/profile-details">{t("details.action.edit")}</Link>
-          </Button>
-        )}
-      </aside>
+    <div className="flex flex-col gap-4">
+      {canManage && org.data ? <CoreSync registered={!!org.data.registration_number} onSynced={() => void org.reload()} /> : null}
+      <ProfileDetails />
     </div>
   );
 }

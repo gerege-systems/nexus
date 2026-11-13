@@ -6,87 +6,48 @@
  * All rights reserved.
  */
 
-// «Мэдээлэл ба хуваалцалт» (/account/profile-details), a person's or an organisation's: the
-// details under one platform-wide code each, filled in once (migration 00205), how complete
-// they are, and the requests for them from partners, either way. ?tab= and ?w= are a
-// notification's.
+// A person's or an organisation's details, under one platform-wide code each, filled in once (migration
+// 00205): «Миний мэдээлэл» (features/home/profile-screen) and «Байгууллагын мэдээлэл»
+// (features/organisation/organisation-profile) draw them, how complete they are, edited in place.
+// The requests for them from partners, either way, are rows of «Харилцагчид» › «Хүсэлт» (useShareRequests).
 
 import { useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { IdCard } from "lucide-react";
 
-import { Alert, Button, Skeleton, Tabs, TabsList, TabsTrigger } from "@gerege-systems/ui";
+import { Alert, Skeleton } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
+import { requestState, type RequestRow } from "@/shared/request-table";
 import { useAccess } from "@/shell/access";
-import { ScreenTitle } from "@/shell/page-header";
-import { useTenants } from "@/shell/tenant-choices";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { detailsApi, type Entry, type Field, type Share, type Value } from "./api";
 import { ChildLinks } from "./child-links";
 import { DetailsForm } from "./details-form";
 import { Shares } from "./shares";
 
-type Tab = "details" | "requests" | "shared" | "received";
-const TABS: Tab[] = ["details", "requests", "shared", "received"];
-
-export function ProfileDetail() {
+/** The details: how complete, then every one, edited in place by whoever owns them. */
+export function ProfileDetails() {
   const { t } = useI18n();
   const { me, isAdmin } = useAccess();
   const home = isHome({ kind: me?.workspace_kind });
   // At home the person, in an organisation its administrators (registry.manages_profile).
   const owns = home || isAdmin;
-  const search = useSearchParams();
-  const wanted = search.get("w") ?? "";
-  const { switchTo, switching } = useTenants(false);
-  const asked = search.get("tab") as Tab;
-  const [chosen, setTab] = useState<Tab>(TABS.includes(asked) ? asked : "details");
-  // Somebody who reads only what partners shared has that tab alone (and access may still be loading).
-  const tab: Tab = owns ? chosen : "received";
   const [failure, setFailure] = useState("");
   const onError = (error: unknown) => setFailure(describeError(error, t));
 
   const catalog = useResource(() => detailsApi.catalog(), { initial: null as { fields: Field[] } | null, onError });
-  // Asked whoever reads: registry.my_profile answers nothing to somebody who does not manage the details.
   const mine = useResource(() => detailsApi.mine(), { initial: null as Value[] | null, onError });
   const entries = useResource(() => detailsApi.entries(), { initial: [] as Entry[], onError });
-  const shares = useResource(() => detailsApi.shares(), { initial: [] as Share[], onError });
 
   const party = home ? "person" : "organisation";
   const fields = (catalog.data?.fields ?? []).filter((f) => f.party === party);
-  const byCode = new Map((catalog.data?.fields ?? []).map((f) => [f.code, f]));
   const values = new Map((mine.data ?? []).map((v) => [v.code, v]));
   const filled = fields.filter((f) => values.get(f.code)?.value).length;
   const percent = fields.length ? Math.round((filled * 100) / fields.length) : 0;
-  const incoming = shares.data.filter((s) => s.incoming);
-  const lists: Record<Exclude<Tab, "details">, Share[]> = {
-    requests: incoming.filter((s) => s.status === "pending"),
-    shared: incoming.filter((s) => s.status !== "pending"),
-    received: shares.data.filter((s) => !s.incoming),
-  };
-  const shown = TABS.filter((x) => owns || x === "received");
 
   return (
     <div className="flex flex-col gap-5">
-      <ScreenTitle
-        icon={<IdCard />}
-        title={t("details.view.title")}
-        subtitle={t(home ? "details.view.subtitle_person" : "details.view.subtitle_org")}
-      />
-
-      {wanted && me && wanted !== me.tenant_id ? (
-        <Alert variant="info">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            {t("details.view.elsewhere")}
-            <Button size="sm" loading={switching} onClick={() => void switchTo(wanted, true)}>
-              {t("partners.action.switch")}
-            </Button>
-          </div>
-        </Alert>
-      ) : null}
       {failure ? <Alert variant="danger">{failure}</Alert> : null}
-
       {owns ? (
         <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surface p-4">
           <div className="flex min-w-0 basis-full flex-col gap-1 sm:basis-auto sm:flex-1">
@@ -106,21 +67,9 @@ export function ProfileDetail() {
           <b className="w-10 text-end text-sm text-foreground">{percent}%</b>
         </div>
       ) : null}
-
-      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
-        <TabsList variant="pills" aria-label={t("details.view.title")}>
-          {shown.map((x) => (
-            <TabsTrigger key={x} value={x}>
-              {t(`details.tab.${x}`)}
-              {x !== "details" && lists[x].length ? <span className="ms-1.5 text-xs text-subtle">{lists[x].length}</span> : null}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
-
       {catalog.data === null ? (
         <Skeleton className="h-64" />
-      ) : tab === "details" ? (
+      ) : (
         <DetailsForm
           fields={fields}
           values={values}
@@ -132,18 +81,43 @@ export function ProfileDetail() {
             void entries.reload();
           }}
         />
-      ) : (
-        <Shares
-          key={tab}
-          shares={lists[tab]}
-          fields={byCode}
-          incoming={tab !== "received"}
-          canAnswer={owns}
-          onChanged={() => void shares.reload()}
-        />
       )}
       {/* The other end of the «Дээд байгууллага» row above: an organisation's administrator answers its direct children. */}
-      {catalog.data !== null && tab === "details" && !home && isAdmin ? <ChildLinks /> : null}
+      {catalog.data !== null && !home && isAdmin ? <ChildLinks /> : null}
     </div>
   );
+}
+
+const STATE: Record<Share["status"], string> = {
+  pending: "PENDING",
+  approved: "ACCEPTED",
+  declined: "DECLINED",
+  revoked: "CANCELLED",
+  expired: "CANCELLED",
+};
+
+/**
+ * The requests for details, as «Хүсэлт»'s rows: asked of this workspace (approved or declined, once
+ * shared revoked, every read listed) or asked by it (where it stands, what was shared). The share's own
+ * card (./shares) is the row's page.
+ */
+export function useShareRequests(): (RequestRow & { sent: boolean })[] {
+  const { t } = useI18n();
+  const { me, isAdmin } = useAccess();
+  const owns = isHome({ kind: me?.workspace_kind }) || isAdmin;
+  const shares = useResource(() => detailsApi.shares().catch(() => [] as Share[]), { initial: [] as Share[] });
+  const catalog = useResource(() => detailsApi.catalog().catch(() => null), { initial: null as { fields: Field[] } | null });
+  const fields = new Map((catalog.data?.fields ?? []).map((f) => [f.code, f]));
+  return shares.data.map((s) => ({
+    key: `share:${s.id}`,
+    sent: !s.incoming,
+    at: s.created_at,
+    title: t("details.view.request"),
+    detail: s.purpose,
+    party: s.party_name,
+    // The platform's own: the row names no app; the card lists what was asked.
+    app: t("web.services.platform"),
+    ...requestState(STATE[s.status], t),
+    panel: <Shares shares={[s]} fields={fields} incoming={s.incoming} canAnswer={owns} onChanged={() => void shares.reload()} />,
+  }));
 }

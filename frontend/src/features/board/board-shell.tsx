@@ -9,15 +9,12 @@
 
 import React from "react";
 import Link from "next/link";
-import { Handshake } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 
 import { useI18n } from "@/shared/i18n";
-import { TABS as MESSAGES_TABS, MessagesTabsBeside, useUnread } from "@/shared/messages-shell";
 import { useAccess } from "@/shell/access";
 import { isHome } from "@/shell/workspace-kind.mjs";
-import { AccountContext, BoardFrame, PARTNERS, PARTNERS_READ, useAsks, type Account } from "./frame";
-import { SideMenu, WithMenu } from "./side-menu";
+import { AccountContext, BoardFrame, useAsks, type Account } from "./frame";
 
 /** The shell hands Custom the person and signing out (frame.tsx, the account menu). */
 export function BoardAccount({ user, onLogout, children }: { user: Account["user"]; onLogout: () => void; children: React.ReactNode }) {
@@ -85,41 +82,14 @@ function WithSide({
   );
 }
 
-/**
- * «Түншлэл», as contract.mn has it: the partners and the conversations with them in one section of the bar,
- * one side menu (./side-menu) — the partners first, then «Харилцаа»'s tabs.
- */
-function PartnersMenu({ home, pathname, children }: { home: boolean; pathname: string; children: React.ReactNode }) {
-  const { t } = useI18n();
-  const { can } = useAccess();
-  const unread = useUnread();
-  const items = [
-    ...(home || can(PARTNERS_READ)
-      ? [{ key: PARTNERS, href: PARTNERS, icon: <Handshake aria-hidden />, label: t("partners.view.title"), count: 0 }]
-      : []),
-    ...MESSAGES_TABS.filter((tab) => home || !tab.home).map((tab) => ({
-      key: tab.href,
-      href: tab.href,
-      icon: <tab.icon aria-hidden />,
-      label: t(tab.label),
-      count: tab.href === "/account/messages" ? unread : 0,
-    })),
-  ];
-  return (
-    <MessagesTabsBeside.Provider value>
-      <WithMenu menu={<SideMenu label={t("partners.view.title")} items={items} current={pathname} />}>{children}</WithMenu>
-    </MessagesTabsBeside.Provider>
-  );
-}
-
 export function BoardShell({ pathname, menus, children }: { pathname: string; menus: BoardMenu[]; children: React.ReactNode }) {
   const { me } = useAccess();
   const { t } = useI18n();
   const asks = useAsks();
   // The person's own screens, framed on the side the session really stands on: never a switch.
   const home = !me || isHome({ kind: me.workspace_kind });
-  // «Түншлэл» is a section of the bar: the partners and «Харилцаа»'s tabs are its side menu, not the person's.
-  const messages = [PARTNERS, "/account/messages"].some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  // «Харилцагчид» is a section of the bar, the messenger the whole width: its partners and requests are its own filters.
+  const messages = pathname === "/account/messages" || pathname.startsWith("/account/messages/");
   if (pathname.startsWith("/account"))
     return (
       <BoardFrame
@@ -130,9 +100,7 @@ export function BoardShell({ pathname, menus, children }: { pathname: string; me
         messages={messages}
       >
         {messages ? (
-          <PartnersMenu home={home} pathname={pathname}>
-            {children}
-          </PartnersMenu>
+          children
         ) : (
           <WithSide label={t("board.person")} pathname={pathname} menus={menus}>
             {children}

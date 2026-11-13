@@ -10,7 +10,7 @@
 // right here when it is filled in here, proven by a code (phone, email), or changed where it lives.
 
 import { useState } from "react";
-import { BadgeCheck, Lock, Pencil, ShieldCheck, Trash2 } from "lucide-react";
+import { BadgeCheck, Lock, Pencil, Trash2 } from "lucide-react";
 
 import { Badge, Button, Input, Select, SelectContent, SelectItem, SelectTrigger } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
@@ -120,11 +120,12 @@ export function DetailRow({
           >
             {v?.value || t("details.empty")}
           </span>
-          {v?.verified ? (
+          {/* e-ID's own rows say it once, in their card's head («e-ID-ээр баталгаажсан»); a badge is for one verified here. */}
+          {v?.verified && f.source !== "eid" ? (
             <Badge tone="success">
-              {f.source === "eid" ? <ShieldCheck aria-hidden className="size-3" /> : <BadgeCheck aria-hidden className="size-3" />}
-              {/* On a phone the badge is its icon alone: e-ID's shield, a check for one verified here. */}
-              <span className="sr-only sm:not-sr-only">{t(f.source === "eid" ? "details.verified_eid" : "details.verified")}</span>
+              <BadgeCheck aria-hidden className="size-3" />
+              {/* On a phone the badge is its icon alone. */}
+              <span className="sr-only sm:not-sr-only">{t("details.verified")}</span>
             </Badge>
           ) : null}
           {/* Everything but e-ID's (and an organisation's name) can go, cleared right on its row. */}
