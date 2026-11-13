@@ -176,7 +176,12 @@ export function Partners() {
                     >
                       {t("partners.action.accept")}
                     </Button>
-                    <Button size="sm" variant="secondary" disabled={busy === p.id} onClick={() => void act(p.id, () => partnersApi.decline(p.id))}>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={busy === p.id}
+                      onClick={() => void act(p.id, () => partnersApi.decline(p.id))}
+                    >
                       {t("partners.action.decline")}
                     </Button>
                   </>

@@ -93,9 +93,7 @@ export function Messenger() {
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
   const [unreadOnly, setUnreadOnly] = useState(false);
-  const shown = list?.filter(
-    (c) => (!unreadOnly || c.unread > 0) && (!needle || titleOf(c, home, me?.id).toLowerCase().includes(needle)),
-  );
+  const shown = list?.filter((c) => (!unreadOnly || c.unread > 0) && (!needle || titleOf(c, home, me?.id).toLowerCase().includes(needle)));
   const chip = (on: boolean) =>
     cn(
       "h-9 rounded-full px-3 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring",

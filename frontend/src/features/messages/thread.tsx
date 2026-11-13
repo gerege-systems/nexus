@@ -278,11 +278,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
                     <span className="ms-11 mb-0.5 text-xs text-subtle">{m.staff_name}</span>
                   ) : null}
                   <div className={cn("flex max-w-[75%] items-end gap-2", mine && "flex-row-reverse")}>
-                    {mine ? null : last ? (
-                      <Face name={m.sender_name || title} size={28} />
-                    ) : (
-                      <span aria-hidden className="w-7 flex-none" />
-                    )}
+                    {mine ? null : last ? <Face name={m.sender_name || title} size={28} /> : <span aria-hidden className="w-7 flex-none" />}
                     <div
                       title={formatMoment(m.created_at)}
                       className={cn(
