@@ -67,7 +67,7 @@ export function MessagesShell({
   const open = PAGES[pathname];
   // As Messenger: the whole screen, the title on the list itself — on a phone edge to edge, no card around it.
   return (
-    <div className="-m-4 grid h-[calc(100dvh-8.25rem)] min-h-[28rem] overflow-hidden bg-surface sm:-m-6 md:grid-cols-[380px_minmax(0,1fr)] lg:-m-8 lg:h-[calc(100dvh-4.25rem)]">
+    <div className="-m-4 grid h-[calc(100dvh-8.25rem)] max-md:m-0 max-md:h-[calc(100dvh-7rem-env(safe-area-inset-bottom))] min-h-[28rem] overflow-hidden bg-surface sm:-m-6 md:grid-cols-[380px_minmax(0,1fr)] lg:-m-8 lg:h-[calc(100dvh-4.25rem)]">
       <section aria-label={label} className={cn("min-h-0 flex-col border-line md:flex md:border-r", showDetail ? "hidden" : "flex")}>
         <div className="flex flex-col gap-3 px-4 pt-4 pb-2">
           <div className="flex items-center gap-2">

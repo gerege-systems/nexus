@@ -104,6 +104,8 @@ export function PhoneFrame({
   // "/" is a host's front page (the console's and the developer site's are
   // rewritten there, proxy.ts), never a screen below one.
   const deep = pathname !== "/" && !roots.includes(pathname);
+  // «Харилцагчид» is the whole screen, as Messenger: its own title is the bar; the menu and the account are the tabs'.
+  const bare = pathname === "/account/messages";
   const [heading, setHeading] = useState("");
   useEffect(() => {
     const main = scroller.current;
@@ -160,7 +162,12 @@ export function PhoneFrame({
     <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
       {banners}
       {/* The phone's two bars: the header in the brand's blue, the sections a frosted pill floating over the foot. */}
-      <header className="flex shrink-0 items-center gap-2.5 border-b border-accent bg-accent px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3">
+      <header
+        className={cn(
+          "flex shrink-0 items-center gap-2.5 border-b border-accent bg-accent px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3",
+          bare && "hidden",
+        )}
+      >
         {bar ? (
           <>
             {bar.current.href ? (
@@ -226,7 +233,8 @@ export function PhoneFrame({
         data-work-area
         tabIndex={-1}
         className={cn(
-          "relative flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-5 pb-[calc(7rem+env(safe-area-inset-bottom))]",
+          "relative flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto pb-[calc(7rem+env(safe-area-inset-bottom))]",
+          bare ? "pt-[env(safe-area-inset-top)]" : "px-4 pt-5",
           TAP_TARGETS,
         )}
       >
