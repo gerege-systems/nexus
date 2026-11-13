@@ -69,6 +69,13 @@ if (hasDocument) {
     Element.prototype.scrollIntoView = () => {};
   }
 
+  // jsdom has no SMIL either. The site's scene pauses its <animate>s on a phone
+  // (features/site/subsystems/platform.tsx), and the matchMedia above answers
+  // yes to that too.
+  if (!SVGSVGElement.prototype.pauseAnimations) {
+    SVGSVGElement.prototype.pauseAnimations = () => {};
+  }
+
   // Recharts measures its container before it draws. jsdom reports every
   // element as 0×0 and never observes a resize, so charts render empty — which
   // is what a test asserting on the numbers beside them wants.

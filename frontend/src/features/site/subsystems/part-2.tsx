@@ -38,11 +38,21 @@ export default function Part2() {
         <stop offset="0" stopColor="#4f7cf7" />
         <stop offset="1" stopColor="var(--site-accent)" />
       </linearGradient>
+      {/* A packet's glow: the fall-off of an 8-unit disc blurred by 3, drawn as a
+          gradient. As a Gaussian filter it was blurred anew on every frame. */}
+      <radialGradient id="pkGlow">
+        <stop offset="0" stopColor="#3d8bff" stopOpacity="0.97" />
+        <stop offset="0.125" stopColor="#3d8bff" stopOpacity="0.95" />
+        <stop offset="0.25" stopColor="#3d8bff" stopOpacity="0.86" />
+        <stop offset="0.375" stopColor="#3d8bff" stopOpacity="0.67" />
+        <stop offset="0.5" stopColor="#3d8bff" stopOpacity="0.42" />
+        <stop offset="0.625" stopColor="#3d8bff" stopOpacity="0.2" />
+        <stop offset="0.75" stopColor="#3d8bff" stopOpacity="0.07" />
+        <stop offset="0.875" stopColor="#3d8bff" stopOpacity="0.016" />
+        <stop offset="1" stopColor="#3d8bff" stopOpacity="0" />
+      </radialGradient>
       <filter id="sh" x="-30%" y="-30%" width="160%" height="170%">
         <feDropShadow dx="0" dy="4" stdDeviation="5" floodColor="#0f1a4a" floodOpacity="0.12" />
-      </filter>
-      <filter id="fGlow" x="-100%" y="-100%" width="300%" height="300%">
-        <feGaussianBlur stdDeviation="3" />
       </filter>
       <filter id="blur">
         <feGaussianBlur stdDeviation="6" />

@@ -374,7 +374,6 @@ export default function Part5() {
         strokeLinejoin="round"
       />
       <polygon points="1097.9,300.0 1106.5,305.0 1106.5,303.0 1097.9,298.0" fill="#ffffff" />
-      <circle className="nx-led" cx="1122.982" cy="238.5" r="4" fill="#22c55e" stroke="#ffffff" strokeWidth="2" />
       <ellipse cx="1045.908" cy="321" rx="45.639799999999994" ry="26.5414" fill="rgba(15,26,74,0.10)" filter="url(#blur)" />
       <path
         d="M1004.2681999999999,295 L1004.2681999999999,319 A41.639799999999994,24.0414 0 0 0 1087.5477999999998,319 L1087.5477999999998,295 Z"
@@ -408,9 +407,6 @@ export default function Part5() {
         d="M1004.2681999999999,281.4 A41.639799999999994,24.0414 0 0 0 1087.5477999999998,281.4 L1087.5477999999998,276.6 A41.639799999999994,24.0414 0 0 1 1004.2681999999999,276.6 Z"
         fill="url(#bandG)"
       />
-      <circle className="nx-led" cx="1023.0061099999999" cy="299.07852752288125" r="2.2" fill="#22c55e" />
-      <circle className="nx-led" cx="1029.25208" cy="301.03430706254227" r="2.2" fill="#5d86f5" />
-      <circle className="nx-led" cx="1035.49805" cy="302.27798545487775" r="2.2" fill="#5d86f5" />
       <path
         d="M1004.2681999999999,291 A41.639799999999994,24.0414 0 0 0 1087.5477999999998,291"
         fill="none"
@@ -455,37 +451,7 @@ export default function Part5() {
       <polygon points="580.0,206.0 732.4,294.0 580.0,382.0 427.6,294.0" fill="#f5f8ff" />
       <ellipse cx="580" cy="294" rx="85.729" ry="49.497" fill="none" stroke="#a9c4f5" strokeWidth="1.5" />
       <ellipse cx="580" cy="294" rx="63.6844" ry="36.7692" fill="rgba(93,134,245,0.12)" stroke="#5d86f5" strokeWidth="3" />
-      <ellipse cx="580" cy="294" rx="60" ry="35" fill="none" stroke="#3d8bff" strokeWidth="2.5">
-        <animate attributeName="rx" values="60;120" dur="2.4s" repeatCount="indefinite" />
-        <animate attributeName="ry" values="35;70" dur="2.4s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0.7;0" dur="2.4s" repeatCount="indefinite" />
-      </ellipse>
-      <ellipse cx="580" cy="294" rx="60" ry="35" fill="none" stroke="#3d8bff" strokeWidth="2">
-        <animate attributeName="rx" values="60;120" dur="2.4s" begin="-1.2s" repeatCount="indefinite" />
-        <animate attributeName="ry" values="35;70" dur="2.4s" begin="-1.2s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0.7;0" dur="2.4s" begin="-1.2s" repeatCount="indefinite" />
-      </ellipse>
       <ellipse cx="580" cy="290" rx="44" ry="10" fill="rgba(24,105,235,0.25)" filter="url(#blur)" />
-      <ellipse
-        cx="276.9"
-        cy="468"
-        rx="116.34649999999999"
-        ry="67.1745"
-        fill="none"
-        stroke="#a9c4f5"
-        strokeWidth="1"
-        strokeDasharray="3 5"
-      />
-      <ellipse cx="276.9" cy="468" rx="85.729" ry="49.497" fill="none" stroke="#a9c4f5" strokeWidth="1" />
-      <ellipse
-        cx="276.9"
-        cy="468"
-        rx="55.11149999999999"
-        ry="31.819499999999998"
-        fill="rgba(93,134,245,0.10)"
-        stroke="#a9c4f5"
-        strokeWidth="1.5"
-      />
     </>
   );
 }

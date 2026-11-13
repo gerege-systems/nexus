@@ -2,11 +2,6 @@
 export default function Part6() {
   return (
     <>
-      <ellipse cx="276.9" cy="468" rx="55" ry="32" fill="none" stroke="#5d86f5" strokeWidth="2">
-        <animate attributeName="rx" values="55;116" dur="3s" repeatCount="indefinite" />
-        <animate attributeName="ry" values="32;67" dur="3s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0.8;0" dur="3s" repeatCount="indefinite" />
-      </ellipse>
       <polygon
         points="231.9,449.0 311.5,495.0 311.5,490.0 231.9,444.0"
         fill="#dfe6f5"
@@ -57,7 +52,6 @@ export default function Part6() {
       />
       <polygon points="227.5,409.5 321.1,463.5 321.1,401.5 227.5,347.5" fill="#f8faff" stroke="#dfe6f5" strokeWidth="0.6" />
       <polygon points="227.5,355.5 321.1,409.5 321.1,401.5 227.5,347.5" fill="#e8f0fd" />
-      <polygon className="nx-led" points="231.0,354.5 233.6,356.0 233.6,353.0 231.0,351.5" fill="#22c55e" />
       <polygon points="236.2,357.0 255.3,368.0 255.3,366.0 236.2,355.0" fill="#a9c4f5" />
       <polygon points="303.7,397.0 317.6,405.0 317.6,401.0 303.7,393.0" fill="#ffffff" />
       <polygon points="231.0,394.5 291.6,429.5 291.6,428.9 231.0,393.9" fill="#e3e9f6" />
@@ -75,10 +69,6 @@ export default function Part6() {
         strokeLinejoin="round"
       />
       <circle cx="274.302" cy="396.5" r="4" fill="#ef4444" stroke="#ffffff" strokeWidth="2" />
-      <circle cx="274.302" cy="396.5" r="4" fill="none" stroke="#ef4444" strokeWidth="2">
-        <animate attributeName="r" values="4;12" dur="1.6s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0.8;0" dur="1.6s" repeatCount="indefinite" />
-      </circle>
       <polygon points="296.8,445.5 301.1,448.0 301.1,418.0 296.8,415.5" fill="var(--site-accent)" />
       <polygon points="302.9,449.0 307.2,451.5 307.2,407.5 302.9,405.0" fill="#a9c4f5" />
       <polygon points="308.9,452.5 313.3,455.0 313.3,433.0 308.9,430.5" fill="#a9c4f5" />
@@ -94,7 +84,6 @@ export default function Part6() {
       <ellipse cx="368.696" cy="454" rx="11.0223" ry="6.363899999999999" fill="url(#topG)" stroke="#c4d0ea" strokeWidth="1" />
       <ellipse cx="368.696" cy="454" rx="9.479178" ry="5.472954" fill="none" stroke="#e3e9f6" strokeWidth="1" />
       <path d="M360.696,454 Q368.696,432 376.696,454 Z" fill="#ef4444" />
-      <ellipse className="nx-led" cx="368.696" cy="446" rx="16" ry="10" fill="rgba(239,68,68,0.25)" filter="url(#blur)" />
       <polygon points="675.3,493.0 813.8,573.0 675.3,653.0 536.7,573.0" fill="rgba(255,255,255,0.75)" stroke="#a9c4f5" strokeWidth="1.5" />
       <polygon
         points="675.3,503.0 796.5,573.0 675.3,643.0 554.0,573.0"
@@ -189,7 +178,6 @@ export default function Part6() {
       <polygon points="659.7,616.0 680.5,628.0 680.5,606.0 659.7,594.0" fill="#f5f8ff" stroke="#d3def7" strokeWidth="0.8" />
       <polygon points="665.7,615.5 674.4,620.5 674.4,612.5 665.7,607.5" fill="var(--site-accent)" />
       <path d="M667.5,608.5 C667.5,602.5 672.7,605.5 672.7,611.5" fill="none" stroke="var(--site-accent)" strokeWidth="1.8" />
-      <polygon className="nx-led" points="706.4,599.0 703.0,601.0 703.0,598.0 706.4,596.0" fill="#22c55e" />
       <polygon points="699.5,603.0 696.0,605.0 696.0,602.0 699.5,600.0" fill="#a9c4f5" />
       <polygon points="692.6,607.0 689.1,609.0 689.1,606.0 692.6,604.0" fill="#a9c4f5" />
     </>

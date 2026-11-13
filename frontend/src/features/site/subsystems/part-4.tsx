@@ -1,7 +1,69 @@
-// Part 4 of the Subsystems design artboard (landing/Subsystems.dc.html).
+// Part 4 of the Subsystems design artboard (landing/Subsystems.dc.html), led by
+// what Part 3 drew after its tracks: the packets pass under all of this. Its
+// lights and the shield that bobs are in lights.tsx.
 export default function Part4() {
   return (
     <>
+      <polygon points="580.0,-92.0 709.9,-17.0 580.0,58.0 450.1,-17.0" fill="rgba(255,255,255,0.75)" stroke="#a9c4f5" strokeWidth="1.5" />
+      <polygon points="580.0,-82.0 692.6,-17.0 580.0,48.0 467.4,-17.0" fill="none" stroke="#cfe1fb" strokeWidth="1" strokeDasharray="4 4" />
+      <polygon
+        points="505.5,-19.0 578.3,23.0 578.3,18.0 505.5,-24.0"
+        fill="#dfe6f5"
+        stroke="#c4d0ea"
+        strokeWidth="1"
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="628.5,-6.0 578.3,23.0 578.3,18.0 628.5,-11.0"
+        fill="#c4d0ea"
+        stroke="#c4d0ea"
+        strokeWidth="1"
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="555.8,-53.0 628.5,-11.0 578.3,18.0 505.5,-24.0"
+        fill="#f5f8ff"
+        stroke="#c4d0ea"
+        strokeWidth="1"
+        strokeLinejoin="round"
+      />
+      <polygon points="554.0,-46.0 558.4,-43.5 554.9,-41.5 550.6,-44.0" fill="#e3e9f6" />
+      <polygon points="559.7,-42.7 564.1,-40.2 560.6,-38.2 556.3,-40.7" fill="#e3e9f6" />
+      <polygon points="565.5,-39.4 569.8,-36.9 566.3,-34.9 562.0,-37.4" fill="#e3e9f6" />
+      <polygon points="571.2,-36.1 575.5,-33.6 572.0,-31.6 567.7,-34.1" fill="#e3e9f6" />
+      <polygon points="576.9,-32.8 581.2,-30.3 577.7,-28.3 573.4,-30.8" fill="#e3e9f6" />
+      <polygon points="582.6,-29.5 586.9,-27.0 583.5,-25.0 579.1,-27.5" fill="#e3e9f6" />
+      <polygon points="588.3,-26.2 592.6,-23.7 589.2,-21.7 584.8,-24.2" fill="#e3e9f6" />
+      <polygon points="594.0,-22.9 598.4,-20.4 594.9,-18.4 590.6,-20.9" fill="#e3e9f6" />
+      <polygon points="599.7,-19.6 604.1,-17.1 600.6,-15.1 596.3,-17.6" fill="#e3e9f6" />
+      <polygon points="605.5,-16.3 609.8,-13.8 606.3,-11.8 602.0,-14.3" fill="#e3e9f6" />
+      <polygon points="611.2,-13.0 615.5,-10.5 612.0,-8.5 607.7,-11.0" fill="#e3e9f6" />
+      <polygon points="548.8,-43.0 553.2,-40.5 549.7,-38.5 545.4,-41.0" fill="#e3e9f6" />
+      <polygon points="554.5,-39.7 558.9,-37.2 555.4,-35.2 551.1,-37.7" fill="#e3e9f6" />
+      <polygon points="560.3,-36.4 564.6,-33.9 561.1,-31.9 556.8,-34.4" fill="#e3e9f6" />
+      <polygon points="566.0,-33.1 570.3,-30.6 566.8,-28.6 562.5,-31.1" fill="#e3e9f6" />
+      <polygon points="571.7,-29.8 576.0,-27.3 572.6,-25.3 568.2,-27.8" fill="#e3e9f6" />
+      <polygon points="577.4,-26.5 581.7,-24.0 578.3,-22.0 573.9,-24.5" fill="#e3e9f6" />
+      <polygon points="583.1,-23.2 587.4,-20.7 584.0,-18.7 579.7,-21.2" fill="#e3e9f6" />
+      <polygon points="588.8,-19.9 593.2,-17.4 589.7,-15.4 585.4,-17.9" fill="#e3e9f6" />
+      <polygon points="594.5,-16.6 598.9,-14.1 595.4,-12.1 591.1,-14.6" fill="#e3e9f6" />
+      <polygon points="600.3,-13.3 604.6,-10.8 601.1,-8.8 596.8,-11.3" fill="#e3e9f6" />
+      <polygon points="606.0,-10.0 610.3,-7.5 606.8,-5.5 602.5,-8.0" fill="#e3e9f6" />
+      <polygon points="543.6,-40.0 548.0,-37.5 544.5,-35.5 540.2,-38.0" fill="#e3e9f6" />
+      <polygon points="549.3,-36.7 553.7,-34.2 550.2,-32.2 545.9,-34.7" fill="#e3e9f6" />
+      <polygon points="555.1,-33.4 559.4,-30.9 555.9,-28.9 551.6,-31.4" fill="#e3e9f6" />
+      <polygon points="560.8,-30.1 565.1,-27.6 561.6,-25.6 557.3,-28.1" fill="#e3e9f6" />
+      <polygon points="566.5,-26.8 570.8,-24.3 567.4,-22.3 563.0,-24.8" fill="#e3e9f6" />
+      <polygon points="572.2,-23.5 576.5,-21.0 573.1,-19.0 568.7,-21.5" fill="#e3e9f6" />
+      <polygon points="577.9,-20.2 582.3,-17.7 578.8,-15.7 574.5,-18.2" fill="#e3e9f6" />
+      <polygon points="583.6,-16.9 588.0,-14.4 584.5,-12.4 580.2,-14.9" fill="#e3e9f6" />
+      <polygon points="589.4,-13.6 593.7,-11.1 590.2,-9.1 585.9,-11.6" fill="#e3e9f6" />
+      <polygon points="595.1,-10.3 599.4,-7.8 595.9,-5.8 591.6,-8.3" fill="#e3e9f6" />
+      <polygon points="600.8,-7.0 605.1,-4.5 601.6,-2.5 597.3,-5.0" fill="#e3e9f6" />
+      <polygon points="538.4,-37.0 542.8,-34.5 539.3,-32.5 535.0,-35.0" fill="#e3e9f6" />
+      <polygon points="544.1,-33.7 548.5,-31.2 545.0,-29.2 540.7,-31.7" fill="#e3e9f6" />
+      <polygon points="549.9,-30.4 554.2,-27.9 550.7,-25.9 546.4,-28.4" fill="#e3e9f6" />
+      <polygon points="555.6,-27.1 559.9,-24.6 556.4,-22.6 552.1,-25.1" fill="#e3e9f6" />
       <polygon points="561.3,-23.8 565.6,-21.3 562.2,-19.3 557.8,-21.8" fill="#e3e9f6" />
       <polygon points="567.0,-20.5 571.3,-18.0 567.9,-16.0 563.5,-18.5" fill="#e3e9f6" />
       <polygon points="572.7,-17.2 577.1,-14.7 573.6,-12.7 569.3,-15.2" fill="#e3e9f6" />
@@ -44,7 +106,6 @@ export default function Part4() {
       <polygon points="566.1,-73.0 597.3,-55.0 597.3,-57.6 566.1,-75.6" fill="#a9c4f5" />
       <polygon points="562.7,-69.0 571.3,-64.0 571.3,-66.6 562.7,-71.6" fill="#a9c4f5" />
       <polygon points="562.7,-61.0 602.5,-38.0 602.5,-40.6 562.7,-63.6" fill="#5d86f5" />
-      <polygon className="nx-led" points="604.2,-37.0 606.0,-36.0 606.0,-40.0 604.2,-41.0" fill="#ffffff" />
       <polygon points="578.3,29.0 600.8,42.0 600.8,18.0 578.3,5.0" fill="#cfe1fb" stroke="#a9c4f5" strokeWidth="1" strokeLinejoin="round" />
       <polygon points="623.3,29.0 600.8,42.0 600.8,18.0 623.3,5.0" fill="#a9c4f5" stroke="#a9c4f5" strokeWidth="1" strokeLinejoin="round" />
       <polygon points="600.8,-8.0 623.3,5.0 600.8,18.0 578.3,5.0" fill="#e8f0fd" stroke="#a9c4f5" strokeWidth="1" strokeLinejoin="round" />
@@ -152,22 +213,6 @@ export default function Part4() {
       <polygon points="363.5,71.0 379.1,80.0 379.1,78.0 363.5,69.0" fill="#ffffff" />
       <polygon points="397.3,25.5 393.8,27.5 393.8,17.5 397.3,15.5" fill="#3a4f9a" />
       <polygon points="397.3,39.5 393.8,41.5 393.8,33.5 397.3,31.5" fill="#3a4f9a" />
-      <g className="nx-bob">
-        <path
-          d="M386.01599999999996 -56 l12 4 v8 c0 9 -7 14 -12 16 c-5 -2 -12 -7 -12 -16 v-8 z"
-          fill="#22c55e"
-          stroke="#ffffff"
-          strokeWidth="2"
-        />
-        <path
-          d="M381.01599999999996 -41 l4 4 l7 -8"
-          fill="none"
-          stroke="#ffffff"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </g>
       <polygon points="831.1,23.0 969.7,103.0 839.8,178.0 701.2,98.0" fill="rgba(255,255,255,0.75)" stroke="#a9c4f5" strokeWidth="1.5" />
       <polygon points="831.1,33.0 952.4,103.0 839.8,168.0 718.6,98.0" fill="none" stroke="#cfe1fb" strokeWidth="1" strokeDasharray="4 4" />
       <polygon
@@ -201,49 +246,47 @@ export default function Part4() {
       <polygon points="796.0,59.7 797.7,60.7 797.7,55.7 796.0,54.7" fill="#e3e9f6" />
       <polygon points="798.9,61.4 800.7,62.4 800.7,57.4 798.9,56.4" fill="#e3e9f6" />
       <polygon points="801.9,63.1 803.6,64.1 803.6,59.1 801.9,58.1" fill="#e3e9f6" />
-      <polygon className="nx-led [animation-delay:0.00s]" points="806.9,65.0 809.1,66.3 809.1,63.7 806.9,62.4" fill="#22c55e" />
+      {/* The rack's four lower lights are behind the admin screen: drawn, never seen, so they do not blink. */}
+      <polygon points="806.9,65.0 809.1,66.3 809.1,63.7 806.9,62.4" fill="#22c55e" />
       <polygon points="810.4,67.0 812.6,68.3 812.6,65.7 810.4,64.4" fill="#dfe6f5" />
       <polygon points="790.4,46.0 814.7,60.0 814.7,49.0 790.4,35.0" fill="#ffffff" stroke="#d3def7" strokeWidth="0.8" />
       <polygon points="793.0,44.5 794.8,45.5 794.8,40.5 793.0,39.5" fill="#e3e9f6" />
       <polygon points="796.0,46.2 797.7,47.2 797.7,42.2 796.0,41.2" fill="#e3e9f6" />
       <polygon points="798.9,47.9 800.7,48.9 800.7,43.9 798.9,42.9" fill="#e3e9f6" />
       <polygon points="801.9,49.6 803.6,50.6 803.6,45.6 801.9,44.6" fill="#e3e9f6" />
-      <polygon className="nx-led [animation-delay:0.31s]" points="806.9,51.5 809.1,52.8 809.1,50.2 806.9,48.9" fill="#5d86f5" />
+      <polygon points="806.9,51.5 809.1,52.8 809.1,50.2 806.9,48.9" fill="#5d86f5" />
       <polygon points="810.4,53.5 812.6,54.8 812.6,52.2 810.4,50.9" fill="#dfe6f5" />
       <polygon points="790.4,32.5 814.7,46.5 814.7,35.5 790.4,21.5" fill="#ffffff" stroke="#d3def7" strokeWidth="0.8" />
       <polygon points="793.0,31.0 794.8,32.0 794.8,27.0 793.0,26.0" fill="#e3e9f6" />
       <polygon points="796.0,32.7 797.7,33.7 797.7,28.7 796.0,27.7" fill="#e3e9f6" />
       <polygon points="798.9,34.4 800.7,35.4 800.7,30.4 798.9,29.4" fill="#e3e9f6" />
       <polygon points="801.9,36.1 803.6,37.1 803.6,32.1 801.9,31.1" fill="#e3e9f6" />
-      <polygon className="nx-led [animation-delay:0.62s]" points="806.9,38.0 809.1,39.3 809.1,36.7 806.9,35.4" fill="#5d86f5" />
+      <polygon points="806.9,38.0 809.1,39.3 809.1,36.7 806.9,35.4" fill="#5d86f5" />
       <polygon points="810.4,40.0 812.6,41.3 812.6,38.7 810.4,37.4" fill="#dfe6f5" />
       <polygon points="790.4,19.0 814.7,33.0 814.7,22.0 790.4,8.0" fill="#ffffff" stroke="#d3def7" strokeWidth="0.8" />
       <polygon points="793.0,17.5 794.8,18.5 794.8,13.5 793.0,12.5" fill="#e3e9f6" />
       <polygon points="796.0,19.2 797.7,20.2 797.7,15.2 796.0,14.2" fill="#e3e9f6" />
       <polygon points="798.9,20.9 800.7,21.9 800.7,16.9 798.9,15.9" fill="#e3e9f6" />
       <polygon points="801.9,22.6 803.6,23.6 803.6,18.6 801.9,17.6" fill="#e3e9f6" />
-      <polygon className="nx-led [animation-delay:0.93s]" points="806.9,24.5 809.1,25.8 809.1,23.2 806.9,21.9" fill="#22c55e" />
+      <polygon points="806.9,24.5 809.1,25.8 809.1,23.2 806.9,21.9" fill="#22c55e" />
       <polygon points="810.4,26.5 812.6,27.8 812.6,25.2 810.4,23.9" fill="#dfe6f5" />
       <polygon points="790.4,5.5 814.7,19.5 814.7,8.5 790.4,-5.5" fill="#ffffff" stroke="#d3def7" strokeWidth="0.8" />
       <polygon points="793.0,4.0 794.8,5.0 794.8,0.0 793.0,-1.0" fill="#e3e9f6" />
       <polygon points="796.0,5.7 797.7,6.7 797.7,1.7 796.0,0.7" fill="#e3e9f6" />
       <polygon points="798.9,7.4 800.7,8.4 800.7,3.4 798.9,2.4" fill="#e3e9f6" />
       <polygon points="801.9,9.1 803.6,10.1 803.6,5.1 801.9,4.1" fill="#e3e9f6" />
-      <polygon className="nx-led [animation-delay:1.24s]" points="806.9,11.0 809.1,12.3 809.1,9.7 806.9,8.4" fill="#5d86f5" />
       <polygon points="810.4,13.0 812.6,14.3 812.6,11.7 810.4,10.4" fill="#dfe6f5" />
       <polygon points="790.4,-8.0 814.7,6.0 814.7,-5.0 790.4,-19.0" fill="#ffffff" stroke="#d3def7" strokeWidth="0.8" />
       <polygon points="793.0,-9.5 794.8,-8.5 794.8,-13.5 793.0,-14.5" fill="#e3e9f6" />
       <polygon points="796.0,-7.8 797.7,-6.8 797.7,-11.8 796.0,-12.8" fill="#e3e9f6" />
       <polygon points="798.9,-6.1 800.7,-5.1 800.7,-10.1 798.9,-11.1" fill="#e3e9f6" />
       <polygon points="801.9,-4.4 803.6,-3.4 803.6,-8.4 801.9,-9.4" fill="#e3e9f6" />
-      <polygon className="nx-led [animation-delay:1.55s]" points="806.9,-2.5 809.1,-1.2 809.1,-3.8 806.9,-5.1" fill="#5d86f5" />
       <polygon points="810.4,-0.5 812.6,0.8 812.6,-1.8 810.4,-3.1" fill="#dfe6f5" />
       <polygon points="790.4,-21.5 814.7,-7.5 814.7,-18.5 790.4,-32.5" fill="#ffffff" stroke="#d3def7" strokeWidth="0.8" />
       <polygon points="793.0,-23.0 794.8,-22.0 794.8,-27.0 793.0,-28.0" fill="#e3e9f6" />
       <polygon points="796.0,-21.3 797.7,-20.3 797.7,-25.3 796.0,-26.3" fill="#e3e9f6" />
       <polygon points="798.9,-19.6 800.7,-18.6 800.7,-23.6 798.9,-24.6" fill="#e3e9f6" />
       <polygon points="801.9,-17.9 803.6,-16.9 803.6,-21.9 801.9,-22.9" fill="#e3e9f6" />
-      <polygon className="nx-led [animation-delay:1.86s]" points="806.9,-16.0 809.1,-14.7 809.1,-17.3 806.9,-18.6" fill="#22c55e" />
       <polygon points="810.4,-14.0 812.6,-12.7 812.6,-15.3 810.4,-16.6" fill="#dfe6f5" />
       <polygon
         points="806.9,123.0 838.1,141.0 838.1,137.0 806.9,119.0"
