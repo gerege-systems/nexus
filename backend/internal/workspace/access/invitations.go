@@ -23,6 +23,7 @@ package access
 import (
 	"errors"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -175,6 +176,7 @@ func (h *Handlers) HandleInvite(w http.ResponseWriter, r *http.Request) {
 	}
 	var id string
 	var expiresAt time.Time
+	var retryAfter int
 	err := h.inAccessChange(r, func(tx pgx.Tx) error {
 		ctx := r.Context()
 		// A personal workspace is one person by construction; only an
@@ -189,10 +191,13 @@ func (h *Handlers) HandleInvite(w http.ResponseWriter, r *http.Request) {
 		if _, err := tx.Exec(ctx, inviteLockSQL, tenantID); err != nil {
 			return err
 		}
+		// How many this hour, and in how many seconds the oldest of them
+		// leaves the hour: what a refused administrator is told to wait.
 		var lastHour int
-		if err := tx.QueryRow(ctx,
-			`SELECT count(*) FROM workspace.member_invitations WHERE tenant_id = $1 AND created_at > now() - interval '1 hour'`,
-			tenantID).Scan(&lastHour); err != nil {
+		if err := tx.QueryRow(ctx, `
+			SELECT count(*), COALESCE(ceil(EXTRACT(EPOCH FROM min(created_at) + interval '1 hour' - now()))::int, 0)
+			  FROM workspace.member_invitations WHERE tenant_id = $1 AND created_at > now() - interval '1 hour'`,
+			tenantID).Scan(&lastHour, &retryAfter); err != nil {
 			return err
 		}
 		if lastHour >= maxInvitationsPerHour {
@@ -232,6 +237,9 @@ func (h *Handlers) HandleInvite(w http.ResponseWriter, r *http.Request) {
 	})
 	var refused errInvitationRefused
 	if errors.As(err, &refused) {
+		if refused.status == http.StatusTooManyRequests {
+			w.Header().Set("Retry-After", strconv.Itoa(max(retryAfter, 1)))
+		}
 		httpx.Error(w, refused.status, refused.msg)
 		return
 	}

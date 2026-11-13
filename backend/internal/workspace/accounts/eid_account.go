@@ -44,6 +44,10 @@ import (
 type Accounts struct {
 	db    *pgxpool.Pool
 	authn *auth.Handlers
+	// forgetGrants drops an organisation's cached grants everywhere once an
+	// invitation has changed who holds what there (invitations.go); nil until
+	// the composition root hands it over (UseGrantInvalidation).
+	forgetGrants func(tenantID string)
 }
 
 // New builds them. authn answers which workspace a resolved account opens in.

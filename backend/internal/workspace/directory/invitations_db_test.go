@@ -23,7 +23,8 @@ import (
 // organisation (workspace.revoke_member_invitations_of, 00212), so that an
 // invitation written before cannot bring them back; another organisation's
 // invitation for the same person is not that organisation's to revoke. Run as
-// the request runs: testutil.AppPool bound to the organisation.
+// the request runs (testutil.AppPool bound to the organisation) and as an
+// app's job runs (the same pool on the platform path).
 func TestDeactivatingAMembershipRevokesThePersonsInvitationsThere(t *testing.T) {
 	ctx := context.Background()
 	owner := testutil.DB(t)
@@ -85,5 +86,21 @@ func TestDeactivatingAMembershipRevokesThePersonsInvitationsThere(t *testing.T) 
 	if _, err := app.Exec(testutil.TenantContext(orgs[1], userID),
 		`SELECT workspace.revoke_member_invitations_of($1::uuid)`, membershipID); err == nil {
 		t.Fatal("a session revoked invitations in another organisation")
+	}
+
+	// Off the request path — an app's job on the platform path, which holds no
+	// EXECUTE on the function — the deactivation still happens and still
+	// revokes, through the login role's platform_path policy.
+	var second string
+	if err := owner.QueryRow(ctx, `INSERT INTO workspace.memberships (tenant_id, user_id) VALUES ($1, $2) RETURNING id::text`,
+		orgs[1], userID).Scan(&second); err != nil {
+		t.Fatal(err)
+	}
+	changed, err = directory.New(app).SetActive(context.Background(), orgs[1], second, false)
+	if err != nil || !changed {
+		t.Fatalf("SetActive on the platform path changed=%v err=%v", changed, err)
+	}
+	if revoked, kept := state(invitations[1]); !revoked || kept {
+		t.Fatalf("on the platform path the invitation: revoked %v, register number kept %v", revoked, kept)
 	}
 }

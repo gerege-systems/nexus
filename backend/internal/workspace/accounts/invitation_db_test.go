@@ -318,8 +318,13 @@ func TestAnInvitationToAnExistingAccountIsAnOffer(t *testing.T) {
 	if err := w.server.AnswerInvitation(ctx, userID, "not-a-uuid", true); !errors.Is(err, ErrNoSuchInvitation) {
 		t.Fatalf("a malformed id answered %v", err)
 	}
+	var forgotten []string
+	w.server.UseGrantInvalidation(func(tenantID string) { forgotten = append(forgotten, tenantID) })
 	if err := w.server.AnswerInvitation(ctx, userID, id, true); err != nil {
 		t.Fatalf("accept: %v", err)
+	}
+	if len(forgotten) != 1 || forgotten[0] != w.orgID {
+		t.Fatalf("the organisation's cached grants were not dropped on accepting: %v", forgotten)
 	}
 	if active, clerk := w.member(t, userID); !active || !clerk {
 		t.Fatalf("after accepting: membership active %v, role %v", active, clerk)

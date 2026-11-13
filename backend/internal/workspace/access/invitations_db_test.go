@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -245,6 +246,12 @@ func TestAnAdministratorInvitesOnlyIntoTheirOwnOrganisation(t *testing.T) {
 		SELECT $1, 'ТТ' || lpad(g::text, 8, '0'), 'x', now() + interval '1 day' FROM generate_series(1, 28) g`, orgA); err != nil {
 		t.Fatal(err)
 	}
-	expect(call(asAdminA, http.MethodPost, "/admin/access/invitations", invite(clerkA)), http.StatusTooManyRequests, "")
+	limited := call(asAdminA, http.MethodPost, "/admin/access/invitations", invite(clerkA))
+	expect(limited, http.StatusTooManyRequests, "")
+	// Until the oldest of the thirty leaves the hour: written moments ago, so
+	// close to an hour, and never nothing.
+	if wait, err := strconv.Atoi(limited.Header().Get("Retry-After")); err != nil || wait < 3000 || wait > 3600 {
+		t.Fatalf("Retry-After %q", limited.Header().Get("Retry-After"))
+	}
 	expect(call(asAdminB, http.MethodPost, "/admin/access/invitations", invite(clerkB)), http.StatusCreated, "")
 }

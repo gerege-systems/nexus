@@ -326,6 +326,12 @@ func (s *Service) buildPackages(federatedSignIn, googleLogin *ssoclient.Client) 
 	})
 	// After the sign-in package: an account opens in the workspace it picks.
 	s.accounts = accounts.New(db, s.authn)
+	// A membership or role an accepted invitation adds applies at once: the
+	// organisation's cached grants are dropped everywhere, as access's own
+	// role and membership writes do.
+	s.accounts.UseGrantInvalidation(func(tenantID string) {
+		bus.Invalidate(access.GrantCacheName, access.TenantPrefix(tenantID))
+	})
 
 	s.pushTokens = pushtokens.New(db)
 	s.integrationMgr = integration.NewManager(db)

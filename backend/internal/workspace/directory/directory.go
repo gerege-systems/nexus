@@ -25,6 +25,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
@@ -160,7 +161,7 @@ func (s store) SetActive(ctx context.Context, tenantID, membershipID string, act
 		return false, fmt.Errorf("change the membership: %w", err)
 	}
 	if !active {
-		if _, err := tx.Exec(ctx, `SELECT workspace.revoke_member_invitations_of($1::uuid)`, membershipID); err != nil {
+		if err := revokeInvitationsOf(ctx, tx, membershipID); err != nil {
 			return false, fmt.Errorf("revoke the person's invitations: %w", err)
 		}
 	}
@@ -168,6 +169,39 @@ func (s store) SetActive(ctx context.Context, tenantID, membershipID string, act
 		return false, fmt.Errorf("change the membership: %w", err)
 	}
 	return true, nil
+}
+
+// revokeOnPlatformPath is revoke_member_invitations_of's statement for a
+// caller on the platform path (an app's job, a sweep), which the login role's
+// platform_path policy admits and the function's grant does not.
+const revokeOnPlatformPath = `
+	UPDATE workspace.member_invitations i SET revoked_at = NOW(), reg_number = NULL
+	  FROM workspace.memberships m
+	 WHERE m.id = $1::uuid AND NOT m.active AND i.tenant_id = m.tenant_id
+	   AND i.revoked_at IS NULL AND i.accepted_at IS NULL AND i.declined_at IS NULL
+	   AND i.reg_number IN (SELECT translate(upper(btrim(e.reg_number)), 'ABCEHKMOPTXY', 'АВСЕНКМОРТХУ')
+	                          FROM registry.user_eid_identities e
+	                         WHERE e.user_id = m.user_id AND e.reg_number IS NOT NULL)`
+
+// revokeInvitationsOf revokes a switched-off member's open invitations in
+// that organisation, inside tx, by the role tx is bound to (dbguard): a
+// request in the organisation through the session-bound definer, the platform
+// path with a plain update. Any other role (the console's operator) holds
+// neither, and the deactivation stands without it — an invitation never brings
+// back a membership switched off after it was written (accounts.admit).
+func revokeInvitationsOf(ctx context.Context, tx pgx.Tx, membershipID string) error {
+	var role string
+	if err := tx.QueryRow(ctx, `SELECT coalesce(current_setting('role', true), 'none')`).Scan(&role); err != nil {
+		return err
+	}
+	var err error
+	switch role {
+	case dbguard.TenantRole:
+		_, err = tx.Exec(ctx, `SELECT workspace.revoke_member_invitations_of($1::uuid)`, membershipID)
+	case "none":
+		_, err = tx.Exec(ctx, revokeOnPlatformPath, membershipID)
+	}
+	return err
 }
 
 // ErrNoSuchMembership is what a caller gets when the organisation has no such

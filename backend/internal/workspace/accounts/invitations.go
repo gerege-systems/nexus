@@ -18,6 +18,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	kerneleid "github.com/gerege-systems/nexus/backend/internal/platform/eid"
+	"github.com/gerege-systems/nexus/backend/internal/platform/pgerr"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
@@ -80,6 +81,12 @@ type PendingInvitation struct {
 	Role         string    `json:"role"`
 	ExpiresAt    time.Time `json:"expires_at"`
 }
+
+// UseGrantInvalidation hands over how an organisation's cached grants are
+// dropped (the access package's cache, on the invalidation bus): this package
+// does not import access. A membership or role an invitation adds then applies
+// at once rather than when the cache next expires.
+func (a *Accounts) UseGrantInvalidation(forget func(tenantID string)) { a.forgetGrants = forget }
 
 // invitationRegNumber is the register number an invitation is filed under
 // (access folds it the same way), as e-ID answered it.
@@ -330,6 +337,11 @@ func (a *Accounts) AnswerInvitation(ctx context.Context, userID, invitationID st
 		ok := false
 		if may {
 			if ok, err = a.admit(ctx, tx, userID, inv); err != nil {
+				// The membership written by another request at the same
+				// moment (a second tab): this answer is the one that lost.
+				if pgerr.IsUniqueViolation(err) {
+					return ErrInvitationNotAccepted
+				}
 				return err
 			}
 		}
@@ -345,5 +357,11 @@ func (a *Accounts) AnswerInvitation(ctx context.Context, userID, invitationID st
 	if err := audit.RecordTx(ctx, tx, inv.tenantID, userID, action, "invitation", map[string]any{"invitation_id": inv.id}); err != nil {
 		return err
 	}
-	return tx.Commit(ctx)
+	if err := tx.Commit(ctx); err != nil {
+		return err
+	}
+	if accept && a.forgetGrants != nil {
+		a.forgetGrants(inv.tenantID)
+	}
+	return nil
 }
