@@ -17,10 +17,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
-	"golang.org/x/time/rate"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/cache"
-	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
@@ -47,11 +45,15 @@ func TestAnAdministratorInvitesOnlyIntoTheirOwnOrganisation(t *testing.T) {
 			t.Fatal(err)
 		}
 		t.Cleanup(func() { _, _ = owner.Exec(context.Background(), `DELETE FROM registry.tenants WHERE id = $1`, orgID) })
-		if err := owner.QueryRow(ctx, `INSERT INTO workspace.roles (tenant_id, code, name) VALUES ($1, 'clerk', 'Clerk') RETURNING id::text`,
-			orgID).Scan(&clerkID); err != nil {
+		// A new organisation is seeded with the platform's roles (admin among
+		// them); the fixture's own role has a code of its own.
+		if err := owner.QueryRow(ctx, `INSERT INTO workspace.roles (tenant_id, code, name) VALUES ($1, $2, 'Clerk') RETURNING id::text`,
+			orgID, "clerk_"+suffix).Scan(&clerkID); err != nil {
 			t.Fatal(err)
 		}
-		if err := owner.QueryRow(ctx, `INSERT INTO workspace.roles (tenant_id, code, name, is_system) VALUES ($1, 'admin', 'Admin', TRUE) RETURNING id::text`,
+		if err := owner.QueryRow(ctx, `
+			INSERT INTO workspace.roles (tenant_id, code, name, is_system) VALUES ($1, 'admin', 'Admin', TRUE)
+			ON CONFLICT (tenant_id, code) DO UPDATE SET active = TRUE RETURNING id::text`,
 			orgID).Scan(&adminRoleID); err != nil {
 			t.Fatal(err)
 		}
@@ -119,6 +121,14 @@ func TestAnAdministratorInvitesOnlyIntoTheirOwnOrganisation(t *testing.T) {
 			t.Fatal(err)
 		}
 		return ids
+	}
+	regOf := func(id string) *string {
+		t.Helper()
+		var stored *string
+		if err := owner.QueryRow(ctx, `SELECT reg_number FROM workspace.member_invitations WHERE id = $1`, id).Scan(&stored); err != nil {
+			t.Fatal(err)
+		}
+		return stored
 	}
 	audited := func(orgID, action string) bool {
 		t.Helper()
@@ -188,6 +198,19 @@ func TestAnAdministratorInvitesOnlyIntoTheirOwnOrganisation(t *testing.T) {
 	if rec := call(asAdminB, http.MethodGet, "/admin/access/invitations", ""); strings.Contains(rec.Body.String(), first[0]) {
 		t.Fatal("organisation B lists A's invitation")
 	}
+	// An expired invitation is not listed, and reading the list clears its
+	// register number.
+	var expired string
+	if err := owner.QueryRow(ctx, `INSERT INTO workspace.member_invitations (tenant_id, reg_number, name, expires_at)
+		VALUES ($1, $2, 'Хуучин', now() - interval '1 minute') RETURNING id::text`, orgA, "ХУ"+digits).Scan(&expired); err != nil {
+		t.Fatal(err)
+	}
+	if rec := call(asAdminA, http.MethodGet, "/admin/access/invitations", ""); strings.Contains(rec.Body.String(), expired) {
+		t.Fatal("an expired invitation is listed as pending")
+	}
+	if regOf(expired) != nil {
+		t.Fatal("the expired invitation kept the register number")
+	}
 
 	// The database refuses the tenant role a row for another organisation,
 	// whatever a handler might ask.
@@ -211,10 +234,17 @@ func TestAnAdministratorInvitesOnlyIntoTheirOwnOrganisation(t *testing.T) {
 	if len(open(orgA)) != 0 || !audited(orgA, "access.invitation.revoke") {
 		t.Fatal("the revocation did not close the invitation, or is not on the trail")
 	}
+	if regOf(first[0]) != nil {
+		t.Fatal("the revoked invitation kept the register number")
+	}
 
-	// The organisation's budget.
-	h.inviteLimit = security.NewIPRateLimiter(rate.Every(time.Hour), 1)
-	expect(call(asAdminA, http.MethodPost, "/admin/access/invitations", invite(clerkA)), http.StatusCreated, "")
+	// The organisation's budget, counted in the database: two written this
+	// hour above (the expired fixture and the revoked one), twenty-eight more
+	// make thirty, and the next is refused. B's budget is its own.
+	if _, err := owner.Exec(ctx, `INSERT INTO workspace.member_invitations (tenant_id, reg_number, name, expires_at)
+		SELECT $1, 'ТТ' || lpad(g::text, 8, '0'), 'x', now() + interval '1 day' FROM generate_series(1, 28) g`, orgA); err != nil {
+		t.Fatal(err)
+	}
 	expect(call(asAdminA, http.MethodPost, "/admin/access/invitations", invite(clerkA)), http.StatusTooManyRequests, "")
 	expect(call(asAdminB, http.MethodPost, "/admin/access/invitations", invite(clerkB)), http.StatusCreated, "")
 }

@@ -13,6 +13,7 @@ import { useI18n, type DictionaryKey } from "@/shared/i18n";
 import { formatDay } from "@/shared/datetime";
 import type { Profile } from "./types";
 import { AskToJoinDialog } from "./join-dialog";
+import { InvitationOffers } from "./invitation-offers";
 
 function when(iso: string) {
   const at = new Date(iso);
@@ -144,6 +145,7 @@ export function OrganisationsSection({
             {organisations.length === 0 && <li className="text-sm text-muted">{t("profile.message.no_organisations")}</li>}
           </ul>
         </div>
+        <InvitationOffers />
 
         {/* A sandbox for somebody without a legal entity: test mode in an
             organisation of their own. Offered until they have one; afterwards

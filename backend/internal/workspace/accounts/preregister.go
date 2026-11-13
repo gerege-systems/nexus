@@ -9,8 +9,6 @@ package accounts
 import (
 	"context"
 	"errors"
-	"fmt"
-	"log/slog"
 	"regexp"
 	"strings"
 
@@ -18,8 +16,6 @@ import (
 
 	kerneleid "github.com/gerege-systems/nexus/backend/internal/platform/eid"
 	"github.com/gerege-systems/nexus/backend/internal/platform/security"
-	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
-	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // Pre-registration: a person a console operator files by register number
@@ -146,157 +142,4 @@ func (a *Accounts) ProvisionForOperator(ctx context.Context, identity *kerneleid
 		return "", err
 	}
 	return userID, a.LinkEIDIdentityStrict(ctx, userID, identity)
-}
-
-// An organisation's member invitation (access/invitations.go, migration
-// 00212) is this same pre-registration, filed by an organisation's
-// administrator for that organisation and carrying the role it gives. It is
-// matched the way preRegistered matches — by the register number the e-ID
-// answer carries — and it is what the access mode leaves open: on a private
-// platform a first sign-in it matches opens the account, and the person
-// becomes a member of the organisation that invited them. It never files a
-// person ahead of the sign-in, so an invitation that is revoked or runs out
-// leaves nothing behind that could still sign in.
-
-// maxInvitationsAccepted bounds how many organisations one sign-in joins.
-const maxInvitationsAccepted = 20
-
-// openInvitationsSQL are the invitations a register number may accept: not
-// revoked, not accepted, not expired, from an organisation.
-const openInvitationsSQL = `
-	SELECT i.id::text, i.tenant_id::text
-	  FROM workspace.member_invitations i
-	  JOIN registry.tenants t ON t.id = i.tenant_id AND t.kind = 'organisation'
-	 WHERE i.reg_number = $1 AND i.revoked_at IS NULL AND i.accepted_at IS NULL AND i.expires_at > now()`
-
-// invitationRegNumber is the register number an invitation is filed under
-// (access folds it the same way), as e-ID answered it.
-func invitationRegNumber(identity *kerneleid.EIDIdentity) string {
-	if identity == nil {
-		return ""
-	}
-	return kerneleid.FoldRegNumber(identity.RegNumber)
-}
-
-// invited reports whether an organisation holds an open invitation for this
-// identity's register number.
-func (a *Accounts) invited(ctx context.Context, identity *kerneleid.EIDIdentity) (bool, error) {
-	reg := invitationRegNumber(identity)
-	if reg == "" {
-		return false, nil
-	}
-	var open bool
-	if err := a.db.QueryRow(ctx, `SELECT EXISTS (`+openInvitationsSQL+`)`, reg).Scan(&open); err != nil {
-		return false, fmt.Errorf("look for an invitation: %w", err)
-	}
-	return open, nil
-}
-
-// acceptInvitations makes the person a member of every organisation that
-// invited their register number, each in a transaction of its own that ends
-// with the organisation's audit row.
-//
-// Best effort, as LinkEIDIdentity is: the sign-in has already succeeded, and an
-// invitation that cannot be accepted now — the organisation is full, the
-// database hiccuped — stays open for the next sign-in rather than costing the
-// person this one. Nothing logged names the register number.
-func (a *Accounts) acceptInvitations(ctx context.Context, userID string, identity *kerneleid.EIDIdentity) {
-	reg := invitationRegNumber(identity)
-	if reg == "" {
-		return
-	}
-	rows, err := a.db.Query(ctx, openInvitationsSQL+` ORDER BY i.created_at LIMIT $2`, reg, maxInvitationsAccepted)
-	if err != nil {
-		slog.Error("could not read the person's invitations", "user_id", userID, "error", err)
-		return
-	}
-	type invitation struct{ id, tenantID string }
-	open, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (invitation, error) {
-		var v invitation
-		err := row.Scan(&v.id, &v.tenantID)
-		return v, err
-	})
-	if err != nil {
-		slog.Error("could not read the person's invitations", "user_id", userID, "error", err)
-		return
-	}
-	for _, inv := range open {
-		if err := a.acceptInvitation(ctx, userID, inv.id); err != nil {
-			slog.Warn("could not accept an invitation; it stays open",
-				"user_id", userID, "tenant_id", inv.tenantID, "invitation_id", inv.id, "error", err)
-		}
-	}
-}
-
-// acceptInvitation is one of them: the membership (added, or reactivated,
-// within the organisation's quota), the invited role when it is still one of
-// the organisation's active roles and not one only the root gives, and the
-// invitation marked accepted — or none of it.
-func (a *Accounts) acceptInvitation(ctx context.Context, userID, invitationID string) error {
-	tx, err := a.db.Begin(ctx)
-	if err != nil {
-		return fmt.Errorf("begin: %w", err)
-	}
-	defer func() { _ = tx.Rollback(ctx) }()
-
-	// Read again under a lock: revoked, accepted or expired since the list
-	// was read is not accepted.
-	var tenantID string
-	var roleID *string
-	err = tx.QueryRow(ctx, `
-		SELECT tenant_id::text, role_id::text FROM workspace.member_invitations
-		 WHERE id = $1::uuid AND revoked_at IS NULL AND accepted_at IS NULL AND expires_at > now()
-		 FOR UPDATE`, invitationID).Scan(&tenantID, &roleID)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return nil
-	}
-	if err != nil {
-		return fmt.Errorf("read the invitation: %w", err)
-	}
-
-	var membershipID string
-	var active bool
-	err = tx.QueryRow(ctx, `SELECT id::text, active FROM workspace.memberships WHERE tenant_id = $1::uuid AND user_id = $2::uuid`,
-		tenantID, userID).Scan(&membershipID, &active)
-	switch {
-	case errors.Is(err, pgx.ErrNoRows):
-		if err := a.authn.CheckUserQuota(ctx, tx, tenantID); err != nil {
-			return err
-		}
-		if err := tx.QueryRow(ctx,
-			`INSERT INTO workspace.memberships (tenant_id, user_id) VALUES ($1::uuid, $2::uuid) RETURNING id::text`,
-			tenantID, userID).Scan(&membershipID); err != nil {
-			return fmt.Errorf("add the member: %w", err)
-		}
-	case err != nil:
-		return fmt.Errorf("read the membership: %w", err)
-	case !active:
-		if err := a.authn.CheckUserQuota(ctx, tx, tenantID); err != nil {
-			return err
-		}
-		if _, err := tx.Exec(ctx,
-			`UPDATE workspace.memberships SET active = TRUE, deactivated_at = NULL WHERE id = $1::uuid`, membershipID); err != nil {
-			return fmt.Errorf("reactivate the member: %w", err)
-		}
-	}
-	if roleID != nil {
-		if _, err := tx.Exec(ctx, `
-			INSERT INTO workspace.membership_roles (membership_id, role_id)
-			SELECT $1::uuid, ro.id FROM workspace.roles ro
-			 WHERE ro.id = $2::uuid AND ro.tenant_id = $3::uuid AND ro.active AND ro.code NOT IN ('admin', $4::varchar)
-			ON CONFLICT DO NOTHING`, membershipID, *roleID, tenantID, nexus.RoleRoot); err != nil {
-			return fmt.Errorf("grant the invited role: %w", err)
-		}
-	}
-	if _, err := tx.Exec(ctx,
-		`UPDATE workspace.member_invitations SET accepted_at = now(), user_id = $2::uuid WHERE id = $1::uuid`,
-		invitationID, userID); err != nil {
-		return fmt.Errorf("mark the invitation accepted: %w", err)
-	}
-	// Last before the commit: it takes the organisation's chain lock.
-	if err := audit.RecordTx(ctx, tx, tenantID, userID, "access.invitation.accept", "invitation",
-		map[string]any{"invitation_id": invitationID, "membership_id": membershipID}); err != nil {
-		return err
-	}
-	return tx.Commit(ctx)
 }

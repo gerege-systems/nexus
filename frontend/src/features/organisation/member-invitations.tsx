@@ -12,7 +12,7 @@
 
 import { useState, type FormEvent } from "react";
 import { MailPlus, Trash2 } from "lucide-react";
-import { Alert, Badge, Button, Input, Select, SelectContent, SelectItem, SelectTrigger, Spinner, toast } from "@gerege-systems/ui";
+import { Alert, Button, Input, Select, SelectContent, SelectItem, SelectTrigger, Spinner, toast } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
 import { formatDay } from "@/shared/datetime";
 import { useResource } from "@/shared/hooks/use-resource";
@@ -129,12 +129,9 @@ export function MemberInvitations({ roles }: { roles: Role[] }) {
                 <strong className="block truncate text-sm text-foreground">{invitation.name}</strong>
                 <span className="block text-xs text-subtle">{detail(invitation)}</span>
               </div>
-              <div className="flex items-center gap-2">
-                {invitation.expired && <Badge tone="warning">{t("access.state.invite_expired")}</Badge>}
-                <Button size="sm" variant="outline" leadingIcon={<Trash2 />} onClick={() => void revoke(invitation.id)}>
-                  {t("access.action.revoke_invite")}
-                </Button>
-              </div>
+              <Button size="sm" variant="outline" leadingIcon={<Trash2 />} onClick={() => void revoke(invitation.id)}>
+                {t("access.action.revoke_invite")}
+              </Button>
             </li>
           ))}
         </ul>

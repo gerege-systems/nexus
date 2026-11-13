@@ -27,7 +27,6 @@ const pending = {
   role_name: "Clerk",
   created_at: "2026-11-13T00:00:00Z",
   expires_at: "2026-11-27T00:00:00Z",
-  expired: false,
 };
 
 beforeEach(() => {

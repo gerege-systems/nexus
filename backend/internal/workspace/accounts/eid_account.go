@@ -241,14 +241,13 @@ var ErrEIDGeIDBelongsToSomebodyElse = errors.New("resolve e-ID account: the Gere
 // identifier. JIT provisioning is opt-in per tenant and always receives the
 // standard user role through the membership_default_role database trigger.
 //
-// The organisations that invited this register number (preregister.go) take
-// the person in before the workspace they land in is chosen, so that a
-// deployment landing people in their organisation lands them in this one.
+// The organisations that invited a person this sign-in admits (invitations.go)
+// have taken them in before the workspace they land in is chosen, so that a
+// deployment landing people in their organisation lands them in that one.
 func (a *Accounts) ResolveOrProvisionEIDUser(ctx context.Context, identity *kerneleid.EIDIdentity) (userID, tenantID string, err error) {
 	if userID, err = a.resolveOrProvision(ctx, identity); err != nil {
 		return "", "", err
 	}
-	a.acceptInvitations(ctx, userID, identity)
 	if tenantID, err = a.authn.FirstTenantFor(ctx, userID); err != nil {
 		return "", "", err
 	}
@@ -280,7 +279,10 @@ func (a *Accounts) resolveOrProvision(ctx context.Context, identity *kerneleid.E
 	}
 	// Somebody a console operator filed by register number before they
 	// signed in (preregister.go). The caller's e-ID link then fills the row in.
+	// It is their first sign-in, so the organisations that invited them take
+	// them in now (invitations.go).
 	if userID, err = a.preRegistered(ctx, identity); err == nil {
+		a.acceptForPreRegistered(ctx, userID, identity)
 		return userID, nil
 	} else if !errors.Is(err, pgx.ErrNoRows) {
 		return "", err
@@ -386,10 +388,12 @@ func (a *Accounts) resolveOrProvision(ctx context.Context, identity *kerneleid.E
 	// second one, answered by EID_JIT_TENANT_SLUG, and migration 00085 removed
 	// the need to ask it.
 	//
-	// An organisation's open invitation for this register number answers it
-	// too (preregister.go): an administrator chose this person, which is the
-	// pre-registration the mode leaves open.
-	if ctx.Value(preRegistrationKey{}) == nil {
+	// An organisation's invitation for this register number answers it too
+	// (invitations.go): an administrator chose this person, which is the
+	// pre-registration the mode leaves open. The account is then opened only
+	// together with the membership it was admitted for, further down.
+	admittedByInvitation := false
+	if ctx.Value(preRegistrationKey{}) == nil && !auth.PlatformIsPublic() {
 		invited, err := a.invited(ctx, identity)
 		if err != nil {
 			return "", err
@@ -399,6 +403,7 @@ func (a *Accounts) resolveOrProvision(ctx context.Context, identity *kerneleid.E
 				return "", err
 			}
 		}
+		admittedByInvitation = invited
 	}
 	name := strings.TrimSpace(identity.LastName + " " + identity.FirstName)
 	if name == "" {
@@ -492,6 +497,20 @@ func (a *Accounts) resolveOrProvision(ctx context.Context, identity *kerneleid.E
 	// is still what writes it there.
 	if err = writeEIDLink(ctx, tx, userID, identity); err != nil {
 		return "", err
+	}
+	// A person this sign-in opens the account for joins the organisations
+	// that invited them in the same transaction. On a private platform that
+	// admitted them only for an invitation, an invitation that can no longer
+	// be honoured — revoked meanwhile, the organisation full or suspended —
+	// means no account: the mode's refusal, and nothing written.
+	joined, err := a.acceptAll(ctx, tx, userID, invitationRegNumber(identity))
+	if err != nil {
+		return "", err
+	}
+	if admittedByInvitation && joined == 0 {
+		if err := auth.MayProvisionAccount("eid"); err != nil {
+			return "", err
+		}
 	}
 	if err = tx.Commit(ctx); err != nil {
 		return "", err

@@ -158,6 +158,11 @@ func (h *Handlers) Routes(r chi.Router, poll func(http.Handler) http.Handler) {
 	// Nothing that changes who the person is may be done by an operator
 	// acting as them — see auth.RefuseImpersonated.
 	r.With(auth.RefuseImpersonated).Post("/profile/identities/unlink", h.HandleUnlinkIdentity)
+	// An organisation's invitation to this account (invitations.go): the
+	// person's own e-ID's offers, joined or declined by them, never by an
+	// operator acting as them.
+	r.Get("/profile/invitations", h.HandlePendingInvitations)
+	r.With(auth.RefuseImpersonated).Post("/profile/invitations/{id}", h.HandleAnswerInvitation)
 	// The account's passkeys (auth/passkey.go). Adding one needs a recent
 	// sign-in and passkey sign-in on; none of it is for an operator acting as the person.
 	r.Get("/profile/passkeys", h.authn.HandlePasskeyList)

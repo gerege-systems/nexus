@@ -18,7 +18,6 @@ export type MemberInvitation = {
   role_name: string;
   created_at: string;
   expires_at: string;
-  expired: boolean;
 };
 
 export const invitationsApi = {

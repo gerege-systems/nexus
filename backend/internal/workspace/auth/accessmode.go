@@ -48,7 +48,7 @@ import (
 //     somebody *is* the pre-registration, so an account created that way is
 //     not just-in-time provisioning and is unaffected. An organisation's
 //     open member invitation for the register number e-ID answers with is
-//     such a pre-registration (accounts/preregister.go).
+//     such a pre-registration (accounts/invitations.go).
 //   - The console. Operators are a separate table and a separate world.
 
 // ErrProvisioningClosed is what the account-creating paths get in private mode.

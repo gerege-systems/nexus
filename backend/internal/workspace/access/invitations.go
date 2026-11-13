@@ -40,14 +40,19 @@ import (
 // first sign-in. Inviting the same register number again renews it.
 const invitationLifetimeDays = 14
 
-// An organisation's invitations are budgeted per organisation, not per
-// address: the act lands on a person who has not agreed to anything yet, and
-// an administrator (or a stolen administrator session) filing hundreds of
-// register numbers is the thing to slow down.
-const (
-	inviteBurst  = 30
-	inviteWindow = time.Hour
-)
+// maxInvitationsPerHour is an organisation's budget of invitations, counted
+// in the database so that it holds across replicas and restarts. Per
+// organisation, not per address: the act lands on a person who has not agreed
+// to anything yet, and an administrator (or a stolen administrator session)
+// filing hundreds of register numbers is the thing to slow down.
+const maxInvitationsPerHour = 30
+
+// inviteLockSQL serialises one organisation's invitations until the
+// transaction ends, so that two requests cannot both count 29.
+const inviteLockSQL = `SELECT pg_advisory_xact_lock(hashtextextended('access.invitations:' || $1::uuid::text, 0))`
+
+// openInvitation is an invitation neither answered nor revoked.
+const openInvitation = `i.revoked_at IS NULL AND i.accepted_at IS NULL AND i.declined_at IS NULL`
 
 // maxInvitationRows bounds the staff screen's list of open invitations.
 const maxInvitationRows = 200
@@ -65,7 +70,6 @@ type memberInvitation struct {
 	RoleName  string    `json:"role_name"`
 	CreatedAt time.Time `json:"created_at"`
 	ExpiresAt time.Time `json:"expires_at"`
-	Expired   bool      `json:"expired"`
 }
 
 // maskRegNumber keeps the two letters and the last two digits.
@@ -78,18 +82,27 @@ func maskRegNumber(reg string) string {
 }
 
 // HandleListInvitations: GET /admin/access/invitations → {"invitations":[…]},
-// the open ones (neither accepted nor revoked), expired ones marked.
+// the pending ones (open and not expired). Reading the list is the touch that
+// clears the register number from this organisation's expired invitations:
+// nothing can match them any more.
 func (h *Handlers) HandleListInvitations(w http.ResponseWriter, r *http.Request) {
 	tenantID, ok := nexus.RequireWorkspace(w, r)
 	if !ok {
 		return
 	}
+	if _, err := h.db.Exec(r.Context(), `
+		UPDATE workspace.member_invitations i SET reg_number = NULL
+		 WHERE i.tenant_id = $1 AND `+openInvitation+` AND i.expires_at <= now() AND i.reg_number IS NOT NULL`,
+		tenantID); err != nil {
+		httpx.ServerError(w, r, err, "failed to clear the expired invitations")
+		return
+	}
 	rows, err := h.db.Query(r.Context(), `
 		SELECT i.id::text, i.reg_number, i.name, COALESCE(i.role_id::text, ''), COALESCE(ro.name, ''),
-		       i.created_at, i.expires_at, i.expires_at <= now()
+		       i.created_at, i.expires_at
 		  FROM workspace.member_invitations i
 		  LEFT JOIN workspace.roles ro ON ro.id = i.role_id AND ro.tenant_id = i.tenant_id
-		 WHERE i.tenant_id = $1 AND i.revoked_at IS NULL AND i.accepted_at IS NULL
+		 WHERE i.tenant_id = $1 AND `+openInvitation+` AND i.expires_at > now() AND i.reg_number IS NOT NULL
 		 ORDER BY i.created_at DESC
 		 LIMIT $2`, tenantID, maxInvitationRows)
 	if err != nil {
@@ -98,7 +111,7 @@ func (h *Handlers) HandleListInvitations(w http.ResponseWriter, r *http.Request)
 	}
 	invitations, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (memberInvitation, error) {
 		var v memberInvitation
-		err := row.Scan(&v.ID, &v.RegNumber, &v.Name, &v.RoleID, &v.RoleName, &v.CreatedAt, &v.ExpiresAt, &v.Expired)
+		err := row.Scan(&v.ID, &v.RegNumber, &v.Name, &v.RoleID, &v.RoleName, &v.CreatedAt, &v.ExpiresAt)
 		v.RegNumber = maskRegNumber(v.RegNumber)
 		return v, err
 	})
@@ -160,12 +173,6 @@ func (h *Handlers) HandleInvite(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if !h.inviteLimit.GetLimiter(tenantID).Allow() {
-		w.Header().Set("Retry-After", "600")
-		httpx.Error(w, http.StatusTooManyRequests, "too many invitations from this organisation; try again later")
-		return
-	}
-
 	var id string
 	var expiresAt time.Time
 	err := h.inAccessChange(r, func(tx pgx.Tx) error {
@@ -178,6 +185,18 @@ func (h *Handlers) HandleInvite(w http.ResponseWriter, r *http.Request) {
 		}
 		if kind != "organisation" {
 			return errInvitationRefused{http.StatusForbidden, "only an organisation invites members"}
+		}
+		if _, err := tx.Exec(ctx, inviteLockSQL, tenantID); err != nil {
+			return err
+		}
+		var lastHour int
+		if err := tx.QueryRow(ctx,
+			`SELECT count(*) FROM workspace.member_invitations WHERE tenant_id = $1 AND created_at > now() - interval '1 hour'`,
+			tenantID).Scan(&lastHour); err != nil {
+			return err
+		}
+		if lastHour >= maxInvitationsPerHour {
+			return errInvitationRefused{http.StatusTooManyRequests, "too many invitations from this organisation; try again later"}
 		}
 		var role *string
 		if roleID != "" {
@@ -199,7 +218,7 @@ func (h *Handlers) HandleInvite(w http.ResponseWriter, r *http.Request) {
 		if err := tx.QueryRow(ctx, `
 			INSERT INTO workspace.member_invitations (tenant_id, reg_number, name, role_id, invited_by, expires_at)
 			VALUES ($1, $2, $3, $4::uuid, $5::uuid, now() + make_interval(days => $6::int))
-			ON CONFLICT (tenant_id, reg_number) WHERE revoked_at IS NULL AND accepted_at IS NULL
+			ON CONFLICT (tenant_id, reg_number) WHERE revoked_at IS NULL AND accepted_at IS NULL AND declined_at IS NULL
 			DO UPDATE SET name = EXCLUDED.name, role_id = EXCLUDED.role_id, invited_by = EXCLUDED.invited_by,
 			              created_at = now(), expires_at = EXCLUDED.expires_at
 			RETURNING id::text, expires_at`,
@@ -243,8 +262,8 @@ func (h *Handlers) HandleRevokeInvitation(w http.ResponseWriter, r *http.Request
 	var revoked bool
 	err := h.inAccessChange(r, func(tx pgx.Tx) error {
 		tag, err := tx.Exec(r.Context(), `
-			UPDATE workspace.member_invitations SET revoked_at = now(), revoked_by = $3::uuid
-			 WHERE id = $1::uuid AND tenant_id = $2 AND revoked_at IS NULL AND accepted_at IS NULL`,
+			UPDATE workspace.member_invitations i SET revoked_at = now(), revoked_by = $3::uuid, reg_number = NULL
+			 WHERE i.id = $1::uuid AND i.tenant_id = $2 AND `+openInvitation,
 			id, tenantID, claims.UserID)
 		if err != nil {
 			return err

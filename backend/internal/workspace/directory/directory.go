@@ -18,6 +18,7 @@ package directory
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/google/uuid"
@@ -124,9 +125,22 @@ func (s store) CountAdmins(ctx context.Context, tenantID, exceptMembershipID str
 // working for up to twelve hours. Sessions elsewhere are untouched — the
 // organisation's say reaches only its own — and session.Resolve drops the
 // organisation from any wider read set on the next request.
+//
+// Switching it off also revokes the organisation's open invitations for that
+// person (workspace.member_invitations, 00212), in the same transaction: an
+// invitation written before the deactivation must not bring them back at their
+// next sign-in. The match is by the register number of the person's e-ID, which
+// the organisation's session may not read, so it is
+// workspace.revoke_member_invitations_of's — bound to the session's own
+// organisation and to a membership that is switched off.
 func (s store) SetActive(ctx context.Context, tenantID, membershipID string, active bool) (bool, error) {
-	var changed int
-	err := s.db.QueryRow(ctx,
+	tx, err := s.db.Begin(ctx)
+	if err != nil {
+		return false, fmt.Errorf("begin: %w", err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	var userID string
+	err = tx.QueryRow(ctx,
 		`WITH changed AS (
 		    UPDATE workspace.memberships SET active = $3::boolean,
 		           deactivated_at = CASE WHEN $3::boolean THEN NULL ELSE NOW() END
@@ -138,11 +152,22 @@ func (s store) SetActive(ctx context.Context, tenantID, membershipID string, act
 		     WHERE NOT $3::boolean AND s.user_id = c.user_id AND s.tenant_id = c.tenant_id
 		       AND s.revoked_at IS NULL
 		)
-		SELECT count(*) FROM changed`, membershipID, tenantID, active).Scan(&changed)
+		SELECT user_id::text FROM changed`, membershipID, tenantID, active).Scan(&userID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return false, nil
+	}
 	if err != nil {
 		return false, fmt.Errorf("change the membership: %w", err)
 	}
-	return changed > 0, nil
+	if !active {
+		if _, err := tx.Exec(ctx, `SELECT workspace.revoke_member_invitations_of($1::uuid)`, membershipID); err != nil {
+			return false, fmt.Errorf("revoke the person's invitations: %w", err)
+		}
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return false, fmt.Errorf("change the membership: %w", err)
+	}
+	return true, nil
 }
 
 // ErrNoSuchMembership is what a caller gets when the organisation has no such
