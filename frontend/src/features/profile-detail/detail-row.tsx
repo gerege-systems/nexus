@@ -10,7 +10,7 @@
 // right here when it is filled in here, proven by a code (phone, email), or changed where it lives.
 
 import { useState } from "react";
-import { BadgeCheck, Lock, Pencil, Trash2 } from "lucide-react";
+import { BadgeCheck, Lock, Pencil, ShieldCheck, Trash2 } from "lucide-react";
 
 import { Badge, Button, Input, Select, SelectContent, SelectItem, SelectTrigger } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
@@ -65,7 +65,7 @@ export function DetailRow({
 
   return (
     <li className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3 last:border-b-0">
-      <span className="w-48 shrink-0 text-[13px] text-subtle">
+      <span className="w-full shrink-0 text-[13px] font-bold text-foreground sm:w-48">
         {label}
         {f.sensitive ? <Lock aria-label={t("details.sensitive")} className="ms-1 inline size-3" /> : null}
       </span>
@@ -122,8 +122,9 @@ export function DetailRow({
           </span>
           {v?.verified ? (
             <Badge tone="success">
-              <BadgeCheck aria-hidden className="size-3" />
-              {t(f.source === "eid" ? "details.verified_eid" : "details.verified")}
+              {f.source === "eid" ? <ShieldCheck aria-hidden className="size-3" /> : <BadgeCheck aria-hidden className="size-3" />}
+              {/* On a phone the badge is its icon alone: e-ID's shield, a check for one verified here. */}
+              <span className="sr-only sm:not-sr-only">{t(f.source === "eid" ? "details.verified_eid" : "details.verified")}</span>
             </Badge>
           ) : null}
           {/* Everything but e-ID's (and an organisation's name) can go, cleared right on its row. */}
@@ -165,7 +166,14 @@ export function DetailRow({
             </Button>
           ) : VERIFIED_HERE.includes(f.code) && canEdit ? (
             <Button size="sm" variant={v?.verified ? "ghost" : "secondary"} onClick={() => onVerify(f.code as Verifying)}>
-              {t(v?.verified ? "details.action.change" : "details.action.verify")}
+              {v?.verified ? (
+                <>
+                  <Pencil aria-hidden className="size-4 sm:hidden" />
+                  <span className="sr-only sm:not-sr-only">{t("details.action.change")}</span>
+                </>
+              ) : (
+                t("details.action.verify")
+              )}
             </Button>
           ) : null}
         </>

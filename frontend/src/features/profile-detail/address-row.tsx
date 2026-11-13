@@ -64,7 +64,7 @@ export function AddressRow({
 
   return (
     <li className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3 last:border-b-0">
-      <span className="w-48 shrink-0 self-start text-[13px] text-subtle">{t("details.place")}</span>
+      <span className="w-full shrink-0 text-[13px] font-bold text-foreground sm:w-48 self-start">{t("details.place")}</span>
       {draft ? (
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <AdminUnitPicker value={draft} onChange={setDraft} />

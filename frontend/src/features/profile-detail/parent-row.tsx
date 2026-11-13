@@ -51,7 +51,7 @@ export function ParentRow({ canEdit }: { canEdit: boolean }) {
 
   return (
     <li className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3 last:border-b-0">
-      <span className="w-48 shrink-0 text-[13px] text-subtle">{t("core.field.parent_organisation")}</span>
+      <span className="w-full shrink-0 text-[13px] font-bold text-foreground sm:w-48">{t("core.field.parent_organisation")}</span>
       <Select value={data.data?.parent ?? NONE} disabled={!canEdit || !data.data} onValueChange={(v) => void choose(v)}>
         <SelectTrigger className="w-64" aria-label={t("core.field.parent_organisation")} />
         <SelectContent>

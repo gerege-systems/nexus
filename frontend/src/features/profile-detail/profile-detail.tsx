@@ -89,7 +89,7 @@ export function ProfileDetail() {
 
       {owns ? (
         <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surface p-4">
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex min-w-0 basis-full flex-col gap-1 sm:basis-auto sm:flex-1">
             <b className="text-sm text-foreground">{t("details.view.completeness", { filled, total: fields.length })}</b>
             <span className="text-xs text-subtle">{t("details.view.once")}</span>
           </div>
@@ -99,7 +99,7 @@ export function ProfileDetail() {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label={t("details.view.completeness_label")}
-            className="h-2 w-48 overflow-hidden rounded-full bg-background-muted"
+            className="h-2 flex-1 overflow-hidden rounded-full bg-background-muted sm:w-48 sm:flex-none"
           >
             <div className="h-full bg-accent" style={{ width: `${percent}%` }} />
           </div>
