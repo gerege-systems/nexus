@@ -286,7 +286,7 @@ export function WorkHome({
 
         {unread.length > 0 && (
           <Link
-            href={unread[0].link || "/account/messages/inbox"}
+            href={unread[0].link || "/account/messages?f=requests"}
             className="flex items-center gap-3 rounded-[14px] border border-warning-border bg-warning-soft px-3.5 py-3 text-foreground no-underline outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-[9px] bg-surface text-warning [&_svg]:size-4">

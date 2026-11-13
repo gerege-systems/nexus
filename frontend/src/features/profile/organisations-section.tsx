@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Building2, FlaskConical, House, Plus } from "lucide-react";
+import { Building2, FlaskConical, Plus } from "lucide-react";
 import { Alert, Button, Card, Input, Dialog, DialogContent, DialogTitle, DialogDescription } from "@gerege-systems/ui";
 import { HomeCardHead } from "@/features/home/cards";
 import { keepTypedInput } from "@/shared/dialog";
@@ -10,43 +10,22 @@ import { api } from "@/shell/api";
 import type { MySandbox } from "@/shared/api/client";
 import { describeError } from "@/shared/api/error";
 import { useI18n, type DictionaryKey } from "@/shared/i18n";
-import { formatDay } from "@/shared/datetime";
 import type { Profile } from "./types";
 import { AskToJoinDialog } from "./join-dialog";
 import { InvitationOffers } from "./invitation-offers";
-
-function when(iso: string) {
-  const at = new Date(iso);
-  return Number.isNaN(at.getTime()) ? "—" : formatDay(at);
-}
-
-type MyItem = {
-  id: string;
-  code: string;
-  provider: string;
-  status: string;
-  answer: string;
-  updated_at: string;
-};
 
 /**
  * «Харьяалагдах байгууллага» — /profile-оос гарсан, өөрчлөлтгүй.
  *
  * `askToJoin` нь зөвхөн /me дээр, гэрийн хэрэглэгчид үнэн: байгууллагын
  * гишүүн өөрийн байгууллагаараа асуудаг тул энэ товч тэдэнд утгагүй. Форм
- * болон жагсаалт нь устсан «Миний хүсэлтүүд» дэлгэцээс сэргээгдсэн логик —
- * `api.askToJoin`, `api.searchDirectory`, `api.getMyItems` өөрчлөлтгүй.
+ * нь `api.askToJoin`, `api.searchDirectory`. Хүний гэр жагсаалтад орохгүй (энэ нь байгууллага биш), нэгдэх
+ * хүсэлтүүд энд биш «Харилцагчид» › «Хүсэлт»-д (features/messages).
  */
-export function OrganisationsSection({
-  home,
-  organisations,
-  askToJoin,
-}: Pick<Profile, "home" | "organisations"> & { askToJoin?: boolean }) {
+export function OrganisationsSection({ organisations, askToJoin }: Pick<Profile, "organisations"> & { askToJoin?: boolean }) {
   const { t } = useI18n();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [foundOpen, setFoundOpen] = useState(false);
-  const [items, setItems] = useState<MyItem[] | null>(null);
-  const [round, setRound] = useState(0);
   // The person's sandbox (backend/internal/workspace/person/sandbox.go): undefined while
   // asked, null when they have none. A failed read is "none" — the button then
   // opens or answers the existing one, so nothing is lost by guessing.
@@ -80,20 +59,6 @@ export function OrganisationsSection({
     }
   }
 
-  useEffect(() => {
-    if (!askToJoin) return;
-    let alive = true;
-    // The organisations this person asked to join, still waiting: every other request is «Үйл явдал»'s.
-    void api
-      .getMyItems()
-      .then(
-        (answer) => alive && setItems((answer.items || []).filter((item) => item.code === "join_request" && item.status === "PENDING")),
-      );
-    return () => {
-      alive = false;
-    };
-  }, [askToJoin, round]);
-
   return (
     <Card asChild padding="none" className="overflow-hidden rounded-3xl border-line shadow-none">
       <section>
@@ -111,21 +76,6 @@ export function OrganisationsSection({
             </div>
           )}
           <ul className="profile__list md:grid-cols-2">
-            {/* Гэр эхэнд, тусдаа тэмдэгтэйгээ. Slug нь хэрэглэгчийн id-аас гардаг
-                тул уншигчид юу ч хэлэхгүй — доод мөрөнд юу болохыг нь бичнэ. */}
-            {home && (
-              <li key={home.id}>
-                <div className="profile__row">
-                  <span className="profile__icon">
-                    <House />
-                  </span>
-                  <div className="profile__grow">
-                    <b>{home.name}</b>
-                    <span>{t("web.label.my_home")}</span>
-                  </div>
-                </div>
-              </li>
-            )}
             {organisations.map((o) => (
               <li key={o.id}>
                 <div className="profile__row">
@@ -175,28 +125,9 @@ export function OrganisationsSection({
           </div>
         )}
 
-        {/* Гуйсан хүсэлтүүд — товч, зөвхөн гэрийн хэрэглэгчид. Хоосон бол юу ч
-            зурахгүй: хэн ч хүсээгүй энгийн байдал, алдаа биш. */}
-        {askToJoin && items && items.length > 0 && (
-          <div className="border-t border-line px-4 py-3 space-y-2">
-            <p className="text-xs font-semibold text-muted">{t("me.view.requests_title")}</p>
-            <ul className="divide-y divide-line">
-              {items.map((item) => (
-                <li key={item.id} className="flex items-center justify-between gap-3 py-1.5 text-sm">
-                  <span className="min-w-0 truncate">
-                    <b className="text-foreground">{item.provider}</b>
-                    <span className="text-warning"> · {t("web.message.join_pending")}</span>
-                  </span>
-                  <span className="shrink-0 text-xs text-muted">{when(item.updated_at)}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
         {foundOpen && <FoundOrganisationDialog onClose={() => setFoundOpen(false)} />}
 
-        {dialogOpen && <AskToJoinDialog onClose={() => setDialogOpen(false)} onAsked={() => setRound((n) => n + 1)} />}
+        {dialogOpen && <AskToJoinDialog onClose={() => setDialogOpen(false)} onAsked={() => undefined} />}
       </section>
     </Card>
   );

@@ -35,8 +35,9 @@ import (
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
-// Path is the screen, in either workspace.
-const Path = "/account/profile-details"
+// Path is where a request to share details opens, in either workspace: «Харилцагчид» › «Хүсэлт»
+// (frontend features/messages), the share picked by its key.
+const Path = "/account/messages?f=requests&r=share:"
 
 // Store is the profile details over the pool dbguard binds.
 type Store struct {
@@ -503,22 +504,19 @@ func (s *Store) ring(ctx context.Context, claims auth.UserClaims, id, what strin
 	rows.Close()
 	title := map[string]string{"mn": "Мэдээлэл хүсэлт", "en": "Details requested"}
 	body := map[string]string{"mn": us + " таны мэдээллийг хүсэж байна", "en": us + " asks for your details"}
-	tab := "requests"
 	switch what {
 	case "approved":
 		title = map[string]string{"mn": "Мэдээлэл хуваалцлаа", "en": "Details shared"}
 		body = map[string]string{"mn": us + " мэдээллээ хуваалцлаа", "en": us + " shared their details"}
-		tab = "received"
 	case "declined":
 		title = map[string]string{"mn": "Мэдээлэл хүсэлт татгалзагдлаа", "en": "Details request declined"}
 		body = map[string]string{"mn": us + " татгалзлаа", "en": us + " declined"}
-		tab = "received"
 	}
 	for _, rc := range to {
 		if err := s.notify.Notify(ctx, nexus.Notification{
 			UserID: rc.user, App: "io.gerege.nexus.core", Kind: "profile_share",
 			Key: "profile:" + id + ":" + what, Title: title, Body: body,
-			Link: Path + "?tab=" + tab + "&w=" + rc.workspace,
+			Link: Path + id + "&w=" + rc.workspace,
 		}); err != nil {
 			slog.WarnContext(ctx, "profile details: could not ring", "share", id, "user", rc.user, "error", err)
 		}

@@ -153,22 +153,13 @@ export const web = {
   "web.requests.title": { mn: "Үйл явдал", en: "Activity" },
   "web.requests.sub": { mn: "Танд ирсэн, таны илгээсэн бүхэн нэг дор.", en: "What came to you and what you sent, in one place." },
   // The Inbox (src/features/home/inbox, /account/messages/inbox; the console's /cp/inbox).
-  "web.inbox.title": { mn: "Ирсэн хүсэлт", en: "Incoming requests" },
   "web.inbox.requests": { mn: "Хүсэлт", en: "Requests" },
   "web.inbox.join_requests": { mn: "Нэгдэх хүсэлт", en: "Requests to join" },
-  "web.inbox.sent": { mn: "Илгээсэн хүсэлт", en: "Sent requests" },
   "web.inbox.sent_sub": { mn: "Таны бусдаас хүссэн зүйл, түүний хариу.", en: "What you asked of others, and their answers." },
-  "web.inbox.no_sent": {
-    mn: "Илгээсэн хүсэлт алга. Байгууллагад нэгдэх хүсэлтээ эндээс гаргана.",
-    en: "Nothing sent yet. Ask to join an organisation from here.",
-  },
   "web.inbox.join_ask": { mn: "Байгууллагад нэгдэх хүсэлт", en: "Request to join" },
   "web.inbox.state.seen": { mn: "Харсан", en: "Seen" },
   "web.inbox.none": { mn: "Хүсэлт алга.", en: "No requests." },
   // «Хүсэлт»'s table (src/shared/request-table).
-  "web.requests.state": { mn: "Төлөв", en: "State" },
-  "web.requests.state.done": { mn: "Шийдэгдсэн", en: "Done" },
-  "web.requests.search": { mn: "Хүсэлт хайх", en: "Search requests" },
   "web.requests.col.request": { mn: "Хүсэлт", en: "Request" },
   "web.requests.col.from": { mn: "Илгээгч", en: "From" },
   "web.requests.col.to": { mn: "Хүлээн авагч", en: "To" },
@@ -407,10 +398,10 @@ export const web = {
   "web.field.dashboard": { mn: "Самбар", en: "Dashboard" },
   // The «багангүй» v2 sidebar's sections and the bar's search.
   "web.action.new_organisation": { mn: "Байгууллага", en: "Organisation" },
-  "web.settings.profile.title": { mn: "Профайл", en: "Profile" },
+  "web.settings.profile.title": { mn: "Байгууллагын мэдээлэл", en: "Organisation info" },
   "web.settings.profile.sub": {
-    mn: "Байгууллагын бүртгэлийн мэдээлэл",
-    en: "The organisation's record",
+    mn: "Байгууллагын гэрээ, албан бичиг, бүртгэлд хэрэгтэй мэдээлэл — нэг удаа бөглөнө",
+    en: "What the organisation's contracts, letters and registers ask for — filled in once",
   },
   "web.settings.security.title": { mn: "Аюулгүй байдал", en: "Security" },
   "web.settings.security.sub": { mn: "Таны мэдээлэл, нэвтрэх арга, мэдэгдэл", en: "Your details, how you sign in, what you hear about" },

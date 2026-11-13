@@ -70,7 +70,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
       icon: <PenLine />,
       title: say(`${unread} шинэ зүйл хүлээж байна`, `${unread} new things waiting`),
       sub: say("Үйл явдал дээр хариулна", "Answer them in Activity"),
-      href: "/account/messages/inbox",
+      href: "/account/messages?f=requests",
       action: say("Харах", "Open"),
     },
     !eid && {
@@ -210,7 +210,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
           </div>
 
           {/* The person's organisations; their apps are the menu's. */}
-          <OrganisationsSection home={profile.home} organisations={profile.organisations} askToJoin />
+          <OrganisationsSection organisations={profile.organisations} askToJoin />
         </TabsContent>
 
         <TabsContent value="activity" className="motion-tab mt-5">

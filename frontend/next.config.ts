@@ -45,9 +45,18 @@ const nextConfig: NextConfig = {
       { source: "/board/settings/security", destination: "/board/settings", permanent: false },
       // «AI-аас ирсэн» is a tab of «Мессеж» now; one item still opens at /account/received/<id>.
       { source: "/account/received", destination: "/account/messages/received", permanent: false },
-      // «Үйл явдал» became «Мессеж»'s tabs (Ирсэн, Илгээсэн, Мэдэгдэл, AI-аас ирсэн).
-      { source: "/account/requests", destination: "/account/messages/inbox", permanent: false },
-      { source: "/account/requests/:tab(outbox|notifications|received)", destination: "/account/messages/:tab", permanent: false },
+      // «Үйл явдал» became «Мессеж»'s tabs; its «Ирсэн», «Илгээсэн» tabs are «Мессеж» › «Хүсэлт» now (2026-11-14).
+      { source: "/account/requests", destination: "/account/messages?f=requests", permanent: false },
+      { source: "/account/requests/outbox", destination: "/account/messages?f=requests", permanent: false },
+      { source: "/account/requests/:tab(notifications|received)", destination: "/account/messages/:tab", permanent: false },
+      { source: "/account/messages/:box(inbox|outbox)", destination: "/account/messages?f=requests", permanent: false },
+      // A person's «API ба Webhook» is gone (2026-11-14); an organisation's stays (/settings/api).
+      { source: "/account/settings/api", destination: "/account/settings/integrations", permanent: false },
+      // «Мэдээлэл ба хуваалцалт» is part of the board's profile (2026-11-14).
+      { source: "/board/settings/details", destination: "/board/settings", permanent: false },
+      { source: "/board/org/settings/details", destination: "/board/org/settings", permanent: false },
+      // «Харилцагчид» is a filter of «Мессеж» (2026-11-14); a notification's ?w= goes along.
+      { source: "/account/partners", destination: "/account/messages?f=partners", permanent: false },
       { source: "/me", destination: "/account", permanent: false },
       { source: "/me/:path*", destination: "/account/:path*", permanent: false },
       { source: "/my", destination: "/account", permanent: false },

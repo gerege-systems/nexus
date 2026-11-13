@@ -107,7 +107,7 @@ export const board = {
     mn: "Нууц үг, passkey солиход одоогийн нууц үг эсвэл шинэ нэвтрэлт асууна.",
     en: "Changing a password or passkey asks for the current password or a fresh sign-in.",
   },
-  "board.me.settings.profile": { mn: "Профайл", en: "Profile" },
+  "board.me.settings.profile": { mn: "Миний мэдээлэл", en: "Personal info" },
   "board.me.settings.security": { mn: "Аюулгүй байдал", en: "Security" },
   "board.me.settings.verify": { mn: "Баталгаажуулалт", en: "Verification" },
   "board.me.settings.api": { mn: "API ба Webhook", en: "API and webhooks" },
@@ -136,7 +136,7 @@ export const board = {
   "board.settings.title": { mn: "Байгууллагын тохиргоо", en: "Organisation settings" },
   "board.settings.save_n": { mn: "Хадгалах ({n})", en: "Save ({n})" },
   "board.settings.api": { mn: "API", en: "API" },
-  "board.settings.profile": { mn: "Профайл", en: "Profile" },
+  "board.settings.profile": { mn: "Байгууллагын мэдээлэл", en: "Organisation info" },
   "board.settings.door": { mn: "Нэгдэх хаалга", en: "Joining" },
   "board.settings.registered": { mn: "Регистрээр бүртгэлтэй", en: "Registered" },
   "board.settings.aside": {

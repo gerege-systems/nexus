@@ -132,12 +132,6 @@ func (h *Handlers) visibleMenus(w http.ResponseWriter, r *http.Request) ([]nexus
 			if item.ID == menu.ProfileItemID {
 				permission = menu.AccessPermission
 			}
-			if item.ID == menu.PartnersItemID && !personal {
-				permission = menu.PartnersPermission
-			}
-			if item.ID == menu.ProfileDetailsItemID && !personal {
-				permission = "partners.manage"
-			}
 			// An external app in a personal menu is there because it is
 			// installed for the person (DefaultPersonApps); its manifest's ".read" is
 			// an organisation role's permission, which nobody holds here, and

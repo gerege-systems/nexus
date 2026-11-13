@@ -4,6 +4,8 @@
  */
 export const details = {
   "details.view.title": { mn: "Мэдээлэл ба хуваалцалт", en: "Details & sharing" },
+  "details.view.request": { mn: "Мэдээлэл хуваалцах хүсэлт", en: "Request to share details" },
+  "details.view.person": { mn: "Миний мэдээлэл", en: "Personal info" },
   "details.view.subtitle_person": {
     mn: "Гэрээ, албан бичиг, бүртгэлд хэрэгтэй мэдээллээ нэг удаа бөглөөд хаа сайгүй ашиглаарай",
     en: "Fill in what contracts, letters and registers ask for once, and use it everywhere",

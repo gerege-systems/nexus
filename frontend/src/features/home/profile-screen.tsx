@@ -12,15 +12,15 @@ import { Button, Card } from "@gerege-systems/ui";
 import EIDLogin from "@/features/auth/eid-login";
 import { MyApps } from "@/features/profile/my-apps";
 import { OrganisationsSection } from "@/features/profile/organisations-section";
+import { ProfileDetails } from "@/features/profile-detail/profile-detail";
 import { SecurityCard } from "@/features/profile/security-card";
 import { useSay } from "@/shared/landing-kit";
-import { ProfileOverview } from "@/shared/profile-overview";
 import { HomeCardHead } from "./cards";
 import type { PersonHomeData } from "./use-person-home";
 
 /**
- * «Профайл ба e-ID»: who the person is (their details), their e-ID, and the organisations they belong
- * to, and how they sign in (features/profile/security-card).
+ * «Миний мэдээлэл» (Google's «Personal info»): every detail of the person, edited in place, their e-ID, the
+ * organisations they belong to, and how they sign in (features/profile/security-card).
  */
 export function ProfileScreen({ home }: { home: PersonHomeData }) {
   const say = useSay();
@@ -30,38 +30,13 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
   return (
     <div className="w-full space-y-5">
       <header className="space-y-1.5">
-        <h1 className="text-[28px] leading-[1.1] tracking-[-0.03em] text-foreground">{say("Профайл", "Profile")}</h1>
+        <h1 className="text-[28px] leading-[1.1] tracking-[-0.03em] text-foreground">{say("Миний мэдээлэл", "Personal info")}</h1>
         <p className="text-sm text-subtle">
-          {say(
-            "Таны хувийн мэдээлэл, таних тэмдэг, харьяалагдах байгууллагууд.",
-            "Your details, your identity and the organisations you belong to.",
-          )}
+          {say("Таны мэдээлэл, харьяалагдах байгууллага, нэвтрэх арга.", "Your details, your organisations and how you sign in.")}
         </p>
       </header>
-      {/* Who, how complete, what matters most — from the profile details every form draws on. */}
-      <ProfileOverview
-        party="person"
-        name={profile.name}
-        // Everything e-ID says, in its order (registry.profile_of), then how to reach them, where and with whom.
-        highlights={[
-          "person.surname",
-          "person.given_name",
-          "person.family_name",
-          "person.name_latin",
-          "person.reg_number",
-          "person.birth_date",
-          "person.gender",
-          "person.nationality",
-          "person.civil_id",
-          "person.ge_id",
-          "person.eid_certificate",
-          "person.phone",
-          "person.email",
-          "person.address.line",
-          "person.employer",
-        ]}
-        owns
-      />
+      {/* Every detail, how complete, edited in place (features/profile-detail): one screen, not a profile and a details page. */}
+      <ProfileDetails />
       {/* One column, full width: the e-ID's own record left for the e-ID platform, the organisations in two. */}
       <div className="flex flex-col gap-4">
         <div className="space-y-4">
@@ -110,7 +85,7 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
             </Card>
           )}
         </div>
-        <OrganisationsSection home={profile.home} organisations={profile.organisations} askToJoin />
+        <OrganisationsSection organisations={profile.organisations} askToJoin />
         <SecurityCard username={profile.username ?? ""} hasPassword={!!profile.has_password} onChange={() => void home.load()} />
         <MyApps />
       </div>

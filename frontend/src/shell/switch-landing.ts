@@ -20,8 +20,8 @@ const TWINS: [string, string][] = [
 // The board's own screens (not in the menu): the parts each side has.
 const BOARD_PERSON = ["/board", "/board/services", "/board/report", "/board/notifications", "/board/settings"];
 const BOARD_PARTS = {
-  person: ["details", "verify", "integrations", "install"],
-  org: ["details", "access", "door", "billing", "storage", "integrations", "api"],
+  person: ["verify", "integrations", "install"],
+  org: ["access", "door", "billing", "storage", "integrations", "api"],
 };
 
 const under = (path: string, root: string) => path === root || path.startsWith(`${root}/`);

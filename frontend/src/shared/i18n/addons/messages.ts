@@ -3,11 +3,9 @@
  * between a citizen and an organisation, and among an organisation's staff.
  */
 export const messages = {
-  "messages.view.title": { mn: "Харилцаа", en: "Communication" },
+  "messages.view.title": { mn: "Харилцагчид", en: "Contacts" },
   "messages.view.chats": { mn: "Мессеж", en: "Messages" },
   "messages.sub.chats": { mn: "Байгууллага, хүмүүстэй хийсэн яриа", en: "Your conversations with organisations and people" },
-  "messages.sub.inbox": { mn: "Танаас хариу хүлээж буй хүсэлт", en: "Requests waiting for your answer" },
-  "messages.sub.outbox": { mn: "Таны илгээсэн хүсэлт, тэдгээрийн явц", en: "Requests you sent, and how they stand" },
   "messages.sub.notifications": { mn: "Апп, байгууллагаас ирсэн мэдэгдэл", en: "Notices from apps and organisations" },
   "messages.sub.received": { mn: "AI туслахуудын тань илгээсэн зүйл", en: "What your AI assistants sent you" },
   "messages.view.empty": { mn: "Одоогоор мессеж алга", en: "No messages yet" },
@@ -45,6 +43,9 @@ export const messages = {
   "messages.action.switch": { mn: "Шилжих", en: "Switch" },
   "messages.state.unread": { mn: "Уншаагүй", en: "Unread" },
   "messages.filter.all": { mn: "Бүгд", en: "All" },
+  // «Хүсэлт»: which way a request went.
+  "messages.request.received": { mn: "Ирсэн", en: "Received" },
+  "messages.request.sent": { mn: "Илгээсэн", en: "Sent" },
   "messages.field.search": { mn: "Мессежээс хайх", en: "Search messages" },
   "messages.view.you": { mn: "Та", en: "You" },
   "messages.action.info": { mn: "Ярианы мэдээлэл", en: "Conversation info" },

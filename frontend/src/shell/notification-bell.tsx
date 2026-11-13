@@ -84,7 +84,7 @@ export default function NotificationBell({
     // A request (an ask) opens on «Ирсэн хүсэлт», where every one of them is answered; the rest on their link.
     if (asksSomething(item)) {
       setOpen(false);
-      router.push("/account/messages/inbox");
+      router.push("/account/messages?f=requests");
     } else if (openNotificationLink(item.link, router.push)) {
       setOpen(false);
     }

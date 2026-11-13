@@ -78,7 +78,6 @@ export function Notifications() {
 
   return (
     <MessagesShell
-      home={home}
       label={t("web.notifications.title")}
       search={query}
       onSearch={setQuery}
