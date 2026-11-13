@@ -10,13 +10,13 @@
 // names and the deepest unit's code are saved together, so they never disagree.
 
 import { useState } from "react";
-import { Pencil } from "lucide-react";
 
 import { Button } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
 import { AdminUnitPicker, type Place } from "@/shared/admin-units";
 import { useI18n } from "@/shared/i18n";
 import { detailsApi } from "./api";
+import { SummaryRow } from "./summary-row";
 
 /** The codes this row stands for, a person's or an organisation's, in the order they are saved. */
 export const placeCodes = (side: "person" | "org") => ({
@@ -40,7 +40,8 @@ export function AddressRow({
   onSaved: () => void;
 }) {
   const { t } = useI18n();
-  const [draft, setDraft] = useState<Place | null>(null);
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState<Place>(value);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
   const shown = [value.province, value.district, value.khoroo].filter(Boolean).join(", ");
@@ -53,7 +54,7 @@ export function AddressRow({
       for (const key of Object.keys(codes) as (keyof Place)[]) {
         if (place[key] !== value[key]) await detailsApi.set(codes[key], place[key], entry);
       }
-      setDraft(null);
+      setOpen(false);
       onSaved();
     } catch (error) {
       setFailure(describeError(error, t));
@@ -63,39 +64,35 @@ export function AddressRow({
   };
 
   return (
-    <li className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3 last:border-b-0">
-      <span className="w-full shrink-0 text-[13px] font-bold text-foreground sm:w-48 self-start">{t("details.place")}</span>
-      {draft ? (
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
+    <SummaryRow
+      label={t("details.place")}
+      filled={!!shown}
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        setDraft(value);
+        setFailure("");
+      }}
+    >
+      {canEdit ? (
+        <>
           <AdminUnitPicker value={draft} onChange={setDraft} />
+          {failure ? <span className="text-xs text-danger">{failure}</span> : null}
           <div className="flex gap-2">
-            <Button size="sm" loading={busy} onClick={() => void save(draft)}>
+            <Button loading={busy} onClick={() => void save(draft)}>
               {t("details.action.save")}
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => setDraft(null)}>
+            <Button variant="ghost" onClick={() => setOpen(false)}>
               {t("details.action.cancel")}
             </Button>
           </div>
-        </div>
-      ) : (
-        <>
-          <span className={shown ? "min-w-0 flex-1 text-sm text-foreground" : "min-w-0 flex-1 text-sm text-subtle"}>
-            {shown || t("details.empty")}
-            {value.code ? <span className="ms-2 font-mono text-xs text-subtle">{value.code}</span> : null}
-          </span>
-          {canEdit ? (
-            <Button
-              size="sm"
-              variant="ghost"
-              aria-label={`${t("details.place")}: ${t("details.action.edit")}`}
-              onClick={() => setDraft(value)}
-            >
-              <Pencil aria-hidden className="size-4" />
-            </Button>
-          ) : null}
         </>
+      ) : (
+        <p className={shown ? "m-0 text-sm text-foreground" : "m-0 text-sm text-subtle"}>
+          {shown || t("details.empty")}
+          {value.code ? <span className="ms-2 font-mono text-xs text-subtle">{value.code}</span> : null}
+        </p>
       )}
-      {failure ? <span className="basis-full text-xs text-danger">{failure}</span> : null}
-    </li>
+    </SummaryRow>
   );
 }
