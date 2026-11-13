@@ -1,5 +1,6 @@
 CONNECT /api/v1/core/me/preferences | internal/workspace/auth.(*Handlers).Middleware-fm | movedTo
 CONNECT /api/v1/core/organisation | internal/workspace/auth.(*Handlers).Middleware-fm | movedTo
+DELETE /api/v1/admin/access/invitations/{id} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/access.(*Handlers).HandleRevokeInvitation-fm
 DELETE /api/v1/admin/access/roles/{id} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/access.(*Handlers).HandleDeleteRole-fm
 DELETE /api/v1/apps/{slug}/* | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandlePackage-fm
 DELETE /api/v1/core/me/preferences | internal/workspace/auth.(*Handlers).Middleware-fm | movedTo
@@ -21,6 +22,7 @@ DELETE /api/v1/tenant/children/{id} | internal/workspace/auth.(*Handlers).Middle
 DELETE /api/v1/tenant/services/{id} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/profile.(*Handlers).HandleWithdrawService-fm
 GET /.well-known/jwks.json |  | internal/workspace/ssoprovider.(*SSOProvider).HandleJWKS-fm
 GET /.well-known/openid-configuration |  | internal/workspace/ssoprovider.(*SSOProvider).HandleOIDCDiscovery-fm
+GET /api/v1/admin/access/invitations | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/access.(*Handlers).HandleListInvitations-fm
 GET /api/v1/admin/access/join-requests | internal/workspace/auth.(*Handlers).Middleware-fm > (*Handlers).RequirePermission | internal/workspace/access.(*Handlers).HandleJoinRequests-fm
 GET /api/v1/admin/access/overview | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/access.(*Handlers).HandleAccessOverview-fm
 GET /api/v1/admin/access/requests/inbox | internal/workspace/auth.(*Handlers).Middleware-fm > (*Handlers).RequirePermission | internal/workspace/access.(*Handlers).HandleOrgInbox-fm
@@ -92,6 +94,7 @@ GET /api/v1/profile/2fa | internal/workspace/auth.(*Handlers).Middleware-fm | in
 GET /api/v1/profile/dashboard | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleDashboard-fm
 GET /api/v1/profile/eid/{resource} | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[eid-record] > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleEIDPerson-fm
 GET /api/v1/profile/email | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleGetEmail-fm
+GET /api/v1/profile/invitations | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/identity.(*Handlers).HandlePendingInvitations-fm
 GET /api/v1/profile/passkeys | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/auth.(*Handlers).HandlePasskeyList-fm
 GET /api/v1/profile/phone | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleGetPhone-fm
 GET /api/v1/profile/preferences | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleGetPreferences-fm
@@ -121,6 +124,7 @@ OPTIONS /api/v1/core/organisation | internal/workspace/auth.(*Handlers).Middlewa
 PATCH /api/v1/apps/{slug}/* | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandlePackage-fm
 PATCH /api/v1/core/me/preferences | internal/workspace/auth.(*Handlers).Middleware-fm | movedTo
 PATCH /api/v1/core/organisation | internal/workspace/auth.(*Handlers).Middleware-fm | movedTo
+POST /api/v1/admin/access/invitations | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/access.(*Handlers).HandleInvite-fm
 POST /api/v1/admin/access/join-requests/{id} | internal/workspace/auth.(*Handlers).Middleware-fm > (*Handlers).RequirePermission | internal/workspace/access.(*Handlers).HandleDecideJoinRequest-fm
 POST /api/v1/admin/access/roles | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/access.(*Handlers).HandleCreateRole-fm
 POST /api/v1/admin/store/sync | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/appinstall.(*Handlers).HandleSyncCatalog-fm
@@ -190,6 +194,7 @@ POST /api/v1/profile/email/start | internal/workspace/auth.(*Handlers).Middlewar
 POST /api/v1/profile/identities/eid | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated > SharedRateLimitMiddleware[poll] | internal/workspace/identity.(*Handlers).HandleLinkEID-fm
 POST /api/v1/profile/identities/eid/start | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated > SharedRateLimitMiddleware[poll] | internal/workspace/identity.(*Handlers).HandleLinkEIDStart-fm
 POST /api/v1/profile/identities/unlink | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/identity.(*Handlers).HandleUnlinkIdentity-fm
+POST /api/v1/profile/invitations/{id} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/identity.(*Handlers).HandleAnswerInvitation-fm
 POST /api/v1/profile/passkeys | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | RequireSignInMethod
 POST /api/v1/profile/passkeys/begin | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | RequireSignInMethod
 POST /api/v1/profile/password | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[login] > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleChangePassword-fm

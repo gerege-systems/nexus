@@ -241,6 +241,7 @@ var platformTables = map[string]table{
 	"integration_deliveries":     {"workspace", "integrations"},
 	"integration_oauth_states":   {"workspace", "integrations"},
 	"integrations":               {"workspace", "integrations"},
+	"member_invitations":         {"workspace", "access control: an administrator's invitation by register number (00212)"},
 	"membership_roles":           {"workspace", "access control"},
 	"memberships":                {"workspace", "access control"},
 	"oauth2_access_tokens":       {"workspace", "OAuth2 provider"},

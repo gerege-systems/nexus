@@ -46,7 +46,9 @@ import (
 //     signs in exactly as before.
 //   - The invitation flow. An operator or a tenant administrator inviting
 //     somebody *is* the pre-registration, so an account created that way is
-//     not just-in-time provisioning and is unaffected.
+//     not just-in-time provisioning and is unaffected. An organisation's
+//     open member invitation for the register number e-ID answers with is
+//     such a pre-registration (accounts/invitations.go).
 //   - The console. Operators are a separate table and a separate world.
 
 // ErrProvisioningClosed is what the account-creating paths get in private mode.
@@ -74,9 +76,15 @@ func MayProvisionAccount(method string) error {
 	// the support call that follows — "it says I have no access" — which is
 	// answered by this line naming the method they used.
 	slog.Info("refused to provision an account: the platform is private", "method", method)
-	return SignInError{"Энэ платформ хаалттай горимд байна. Танд эрх нээгдээгүй байна — " +
-		"байгууллагынхаа админаас урилга хүсэн үү."}
+	return SignInError{ProvisioningClosedMessage}
 }
+
+// ProvisioningClosedMessage is what a person refused by the mode reads: what
+// to do, not only that they may not. An organisation's administrator invites
+// them by register number from the organisation's staff screen
+// (access/invitations.go), and their next e-ID sign-in opens the account.
+const ProvisioningClosedMessage = "Энэ платформ хаалттай горимд байна: шинэ хүн зөвхөн байгууллагын урилгаар нэвтэрнэ. " +
+	"Байгууллагынхаа админаас таны регистрийн дугаараар урилга үүсгэхийг хүсээд, дараа нь e-ID-ээр дахин нэвтэрнэ үү."
 
 // Maintenance.
 //

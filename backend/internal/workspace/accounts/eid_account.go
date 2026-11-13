@@ -44,6 +44,10 @@ import (
 type Accounts struct {
 	db    *pgxpool.Pool
 	authn *auth.Handlers
+	// forgetGrants drops an organisation's cached grants everywhere once an
+	// invitation has changed who holds what there (invitations.go); nil until
+	// the composition root hands it over (UseGrantInvalidation).
+	forgetGrants func(tenantID string)
 }
 
 // New builds them. authn answers which workspace a resolved account opens in.
@@ -240,13 +244,29 @@ var ErrEIDGeIDBelongsToSomebodyElse = errors.New("resolve e-ID account: the Gere
 // ResolveOrProvisionEIDUser links an e-ID subject to a stable, non-PII local
 // identifier. JIT provisioning is opt-in per tenant and always receives the
 // standard user role through the membership_default_role database trigger.
+//
+// The organisations that invited a person this sign-in admits (invitations.go)
+// have taken them in before the workspace they land in is chosen, so that a
+// deployment landing people in their organisation lands them in that one.
 func (a *Accounts) ResolveOrProvisionEIDUser(ctx context.Context, identity *kerneleid.EIDIdentity) (userID, tenantID string, err error) {
+	if userID, err = a.resolveOrProvision(ctx, identity); err != nil {
+		return "", "", err
+	}
+	if tenantID, err = a.authn.FirstTenantFor(ctx, userID); err != nil {
+		return "", "", err
+	}
+	return userID, tenantID, nil
+}
+
+// resolveOrProvision is the account behind an e-ID identity: found, or opened
+// when this deployment opens accounts to it.
+func (a *Accounts) resolveOrProvision(ctx context.Context, identity *kerneleid.EIDIdentity) (userID string, err error) {
 	subject := strings.TrimSpace(identity.CivilID)
 	if subject == "" {
 		subject = strings.TrimSpace(identity.RegNumber)
 	}
 	if subject == "" {
-		return "", "", errors.New("e-ID identity carries neither a civil ID nor a registration number")
+		return "", errors.New("e-ID identity carries neither a civil ID nor a registration number")
 	}
 	personEtsi := kerneleid.PersonEtsi(subject)
 	// Asked without joining memberships, for the reason firstTenantFor
@@ -256,29 +276,24 @@ func (a *Accounts) ResolveOrProvisionEIDUser(ctx context.Context, identity *kern
 	err = a.db.QueryRow(ctx,
 		`SELECT user_id::text FROM registry.user_eid_identities WHERE person_etsi=$1`, personEtsi).Scan(&userID)
 	if err == nil {
-		tenantID, err = a.authn.FirstTenantFor(ctx, userID)
-		if err != nil {
-			return "", "", err
-		}
-		return userID, tenantID, nil
+		return userID, nil
 	}
 	if !errors.Is(err, pgx.ErrNoRows) {
-		return "", "", err
+		return "", err
 	}
 	// Somebody a console operator filed by register number before they
 	// signed in (preregister.go). The caller's e-ID link then fills the row in.
+	// It is their first sign-in, so the organisations that invited them take
+	// them in now (invitations.go).
 	if userID, err = a.preRegistered(ctx, identity); err == nil {
-		tenantID, err = a.authn.FirstTenantFor(ctx, userID)
-		if err != nil {
-			return "", "", err
-		}
-		return userID, tenantID, nil
+		a.acceptForPreRegistered(ctx, userID, identity)
+		return userID, nil
 	} else if !errors.Is(err, pgx.ErrNoRows) {
-		return "", "", err
+		return "", err
 	}
 	linkingKey := eidAccountKey()
 	if linkingKey == "" {
-		return "", "", errors.New("EID_ACCOUNT_KEY and EID_RP_SECRET are unset, so no account-linking key is available")
+		return "", errors.New("EID_ACCOUNT_KEY and EID_RP_SECRET are unset, so no account-linking key is available")
 	}
 	digest := eidLinkingDigest(linkingKey, subject)
 	// The address this account is known by.
@@ -346,15 +361,11 @@ func (a *Accounts) ResolveOrProvisionEIDUser(ctx context.Context, identity *kern
 				(reg != "" && (*linkedEtsi == kerneleid.PersonEtsi(reg) ||
 					(linkedReg != nil && *linkedReg == reg))))
 			if !sameCitizen {
-				return "", "", ErrEIDGeIDBelongsToSomebodyElse
+				return "", ErrEIDGeIDBelongsToSomebodyElse
 			}
-			tenantID, err = a.authn.FirstTenantFor(ctx, userID)
-			if err != nil {
-				return "", "", err
-			}
-			return userID, tenantID, nil
+			return userID, nil
 		} else if !errors.Is(err, pgx.ErrNoRows) {
-			return "", "", err
+			return "", err
 		}
 	}
 
@@ -371,23 +382,32 @@ func (a *Accounts) ResolveOrProvisionEIDUser(ctx context.Context, identity *kern
 	if err = a.db.QueryRow(ctx,
 		`SELECT id::text FROM registry.users WHERE email = $1`,
 		syntheticEmail).Scan(&userID); err == nil {
-		tenantID, err = a.authn.FirstTenantFor(ctx, userID)
-		if err != nil {
-			return "", "", err
-		}
-		return userID, tenantID, nil
+		return userID, nil
 	} else if !errors.Is(err, pgx.ErrNoRows) {
-		return "", "", err
+		return "", err
 	}
 
 	// Whether this deployment opens accounts to strangers at all. It is the
 	// only question left here: where the account then lives used to be the
 	// second one, answered by EID_JIT_TENANT_SLUG, and migration 00085 removed
 	// the need to ask it.
-	if ctx.Value(preRegistrationKey{}) == nil {
-		if err := auth.MayProvisionAccount("eid"); err != nil {
-			return "", "", err
+	//
+	// An organisation's invitation for this register number answers it too
+	// (invitations.go): an administrator chose this person, which is the
+	// pre-registration the mode leaves open. The account is then opened only
+	// together with the membership it was admitted for, further down.
+	admittedByInvitation := false
+	if ctx.Value(preRegistrationKey{}) == nil && !auth.PlatformIsPublic() {
+		invited, err := a.invited(ctx, identity)
+		if err != nil {
+			return "", err
 		}
+		if !invited {
+			if err := auth.MayProvisionAccount("eid"); err != nil {
+				return "", err
+			}
+		}
+		admittedByInvitation = invited
 	}
 	name := strings.TrimSpace(identity.LastName + " " + identity.FirstName)
 	if name == "" {
@@ -436,11 +456,11 @@ func (a *Accounts) ResolveOrProvisionEIDUser(ctx context.Context, identity *kern
 	// and swept once at start-up — see eid_password.go.
 	passwordHash, err := security.UnusablePasswordHash()
 	if err != nil {
-		return "", "", err
+		return "", err
 	}
 	tx, err := a.db.Begin(ctx)
 	if err != nil {
-		return "", "", err
+		return "", err
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 	// The conflict arm exists for two first sign-ins of the same citizen
@@ -466,9 +486,9 @@ func (a *Accounts) ResolveOrProvisionEIDUser(ctx context.Context, identity *kern
 		accountEmail, passwordHash, name, identity.Phone, identity.GeID, syntheticEmail).Scan(&userID); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			// Not the address itself: ReportSignInFailure logs this error.
-			return "", "", ErrEIDAddressTaken
+			return "", ErrEIDAddressTaken
 		}
-		return "", "", err
+		return "", err
 	}
 	// The link goes in with the account, not after it. Written after the
 	// commit by the caller's best-effort LinkEIDIdentity, a failure there
@@ -480,10 +500,24 @@ func (a *Accounts) ResolveOrProvisionEIDUser(ctx context.Context, identity *kern
 	// conflict arm does not, and the callers' LinkEIDIdentity (rememberGeID)
 	// is still what writes it there.
 	if err = writeEIDLink(ctx, tx, userID, identity); err != nil {
-		return "", "", err
+		return "", err
+	}
+	// A person this sign-in opens the account for joins the organisations
+	// that invited them in the same transaction. On a private platform that
+	// admitted them only for an invitation, an invitation that can no longer
+	// be honoured — revoked meanwhile, the organisation full or suspended —
+	// means no account: the mode's refusal, and nothing written.
+	joined, err := a.acceptAll(ctx, tx, userID, invitationRegNumber(identity))
+	if err != nil {
+		return "", err
+	}
+	if admittedByInvitation && joined == 0 {
+		if err := auth.MayProvisionAccount("eid"); err != nil {
+			return "", err
+		}
 	}
 	if err = tx.Commit(ctx); err != nil {
-		return "", "", err
+		return "", err
 	}
 
 	// The citizen lands in a workspace of their own, and there is no
@@ -497,9 +531,5 @@ func (a *Accounts) ResolveOrProvisionEIDUser(ctx context.Context, identity *kern
 	// The path is gone rather than guarded. A personal workspace is one person
 	// by construction — registry.tenants.owner_user_id, one row per person — so
 	// there is nothing there for it to grow.
-	tenantID, err = a.authn.FirstTenantFor(ctx, userID)
-	if err != nil {
-		return "", "", err
-	}
-	return userID, tenantID, nil
+	return userID, nil
 }

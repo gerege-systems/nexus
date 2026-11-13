@@ -3,20 +3,21 @@
 /**
  * /join/<slug> — an organisation's door, the page its QR opens. Public: it says whose door this is and what it asks before anybody signs in.
  * Asking needs a person, so the button is «continue with e-ID», which comes
- * back here (`next`); then the organisation's form (migration 00153), filled in from the profile where
- * a question names a detail, and the join request carries the answers to the administrators' queue.
+ * back here (`next`) — on a private platform offered only to people who already have an account (join-sign-in.tsx);
+ * then the organisation's form (migration 00153), filled in from the profile where a question names a detail,
+ * and the join request carries the answers to the administrators' queue.
  */
 
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { DoorOpen, LogIn, Send } from "lucide-react";
+import { DoorOpen, Send } from "lucide-react";
 import { Alert, Button, Card, Input, Select, SelectContent, SelectItem, SelectTrigger, Spinner, Textarea } from "@gerege-systems/ui";
 import { api } from "@/shell/api";
 import type { JoinDoor, JoinField } from "@/shared/api/client";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { useProfilePrefill } from "@/shared/profile-prefill";
+import { JoinSignIn } from "@/features/organisation/join-sign-in";
 const INPUT_TYPE: Partial<Record<JoinField["type"], string>> = { phone: "tel", email: "email", date: "date", number: "number" };
 
 export default function JoinPage() {
@@ -94,12 +95,7 @@ export default function JoinPage() {
                 {done.joined && <Button onClick={() => void openWorkspace()}>{t("join.action.open_workspace")}</Button>}
               </div>
             ) : me === null ? (
-              <div className="space-y-4">
-                <p className="text-sm text-muted">{t("join.view.signin_hint")}</p>
-                <Button asChild size="lg" leadingIcon={<LogIn />}>
-                  <Link href={`/login?next=${encodeURIComponent(`/join/${slug}`)}`}>{t("join.action.signin")}</Link>
-                </Button>
-              </div>
+              <JoinSignIn slug={slug} />
             ) : (
               <form onSubmit={send} className="space-y-4">
                 <div className="rounded-lg border border-line p-3 text-sm">

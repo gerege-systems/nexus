@@ -10,6 +10,8 @@ import (
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
+
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 )
 
 // RecoveryRoutes are the two journeys that begin in the operator console and
@@ -42,6 +44,12 @@ func (h *Handlers) Routes(r chi.Router) {
 			ar.Delete("/roles/{id}", h.HandleDeleteRole)
 			ar.Put("/roles/{id}/permissions", h.HandleSetRolePermissions)
 			ar.Put("/memberships/{id}/roles", h.HandleSetMembershipRoles)
+			// Inviting a person by register number (invitations.go). An
+			// operator acting as the administrator may look, not invite: an
+			// invitation outlives the impersonation and lets a person in.
+			ar.Get("/invitations", h.HandleListInvitations)
+			ar.With(auth.RefuseImpersonated).Post("/invitations", h.HandleInvite)
+			ar.With(auth.RefuseImpersonated).Delete("/invitations/{id}", h.HandleRevokeInvitation)
 		})
 		// People asking to join, and the answer. Not under the admin
 		// guard the roles have: accepting somebody grants the default

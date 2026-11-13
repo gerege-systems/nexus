@@ -10,6 +10,7 @@ DELETE /api/platform/v1/flags/{key}
 DELETE /api/platform/v1/me/eid
 DELETE /api/platform/v1/session
 DELETE /api/platform/v1/tenants/{id}/deletion
+DELETE /api/v1/admin/access/invitations/{id}
 DELETE /api/v1/admin/access/roles/{id}
 DELETE /api/v1/apps/{slug}/*
 DELETE /api/v1/esign/documents/{id}
@@ -87,6 +88,7 @@ GET /api/platform/v1/tenants/{id}/usage
 GET /api/platform/v1/tenants/{id}/usage.csv
 GET /api/platform/v1/updates
 GET /api/platform/v1/usage
+GET /api/v1/admin/access/invitations
 GET /api/v1/admin/access/join-requests
 GET /api/v1/admin/access/overview
 GET /api/v1/admin/access/requests/inbox
@@ -195,6 +197,7 @@ GET /api/v1/profile/2fa
 GET /api/v1/profile/dashboard
 GET /api/v1/profile/eid/{resource}
 GET /api/v1/profile/email
+GET /api/v1/profile/invitations
 GET /api/v1/profile/passkeys
 GET /api/v1/profile/phone
 GET /api/v1/profile/preferences
@@ -272,6 +275,7 @@ POST /api/platform/v1/tenants/{id}/resume
 POST /api/platform/v1/tenants/{id}/suspend
 POST /api/platform/v1/updates/apply
 POST /api/platform/v1/updates/prepare
+POST /api/v1/admin/access/invitations
 POST /api/v1/admin/access/join-requests/{id}
 POST /api/v1/admin/access/roles
 POST /api/v1/admin/store/sync
@@ -373,6 +377,7 @@ POST /api/v1/profile/email/start
 POST /api/v1/profile/identities/eid
 POST /api/v1/profile/identities/eid/start
 POST /api/v1/profile/identities/unlink
+POST /api/v1/profile/invitations/{id}
 POST /api/v1/profile/passkeys
 POST /api/v1/profile/passkeys/begin
 POST /api/v1/profile/password

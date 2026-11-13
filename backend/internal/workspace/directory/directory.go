@@ -18,12 +18,14 @@ package directory
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
@@ -124,9 +126,22 @@ func (s store) CountAdmins(ctx context.Context, tenantID, exceptMembershipID str
 // working for up to twelve hours. Sessions elsewhere are untouched — the
 // organisation's say reaches only its own — and session.Resolve drops the
 // organisation from any wider read set on the next request.
+//
+// Switching it off also revokes the organisation's open invitations for that
+// person (workspace.member_invitations, 00212), in the same transaction: an
+// invitation written before the deactivation must not bring them back at their
+// next sign-in. The match is by the register number of the person's e-ID, which
+// the organisation's session may not read, so it is
+// workspace.revoke_member_invitations_of's — bound to the session's own
+// organisation and to a membership that is switched off.
 func (s store) SetActive(ctx context.Context, tenantID, membershipID string, active bool) (bool, error) {
-	var changed int
-	err := s.db.QueryRow(ctx,
+	tx, err := s.db.Begin(ctx)
+	if err != nil {
+		return false, fmt.Errorf("begin: %w", err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	var userID string
+	err = tx.QueryRow(ctx,
 		`WITH changed AS (
 		    UPDATE workspace.memberships SET active = $3::boolean,
 		           deactivated_at = CASE WHEN $3::boolean THEN NULL ELSE NOW() END
@@ -138,11 +153,55 @@ func (s store) SetActive(ctx context.Context, tenantID, membershipID string, act
 		     WHERE NOT $3::boolean AND s.user_id = c.user_id AND s.tenant_id = c.tenant_id
 		       AND s.revoked_at IS NULL
 		)
-		SELECT count(*) FROM changed`, membershipID, tenantID, active).Scan(&changed)
+		SELECT user_id::text FROM changed`, membershipID, tenantID, active).Scan(&userID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return false, nil
+	}
 	if err != nil {
 		return false, fmt.Errorf("change the membership: %w", err)
 	}
-	return changed > 0, nil
+	if !active {
+		if err := revokeInvitationsOf(ctx, tx, membershipID); err != nil {
+			return false, fmt.Errorf("revoke the person's invitations: %w", err)
+		}
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return false, fmt.Errorf("change the membership: %w", err)
+	}
+	return true, nil
+}
+
+// revokeOnPlatformPath is revoke_member_invitations_of's statement for a
+// caller on the platform path (an app's job, a sweep), which the login role's
+// platform_path policy admits and the function's grant does not.
+const revokeOnPlatformPath = `
+	UPDATE workspace.member_invitations i SET revoked_at = NOW(), reg_number = NULL
+	  FROM workspace.memberships m
+	 WHERE m.id = $1::uuid AND NOT m.active AND i.tenant_id = m.tenant_id
+	   AND i.revoked_at IS NULL AND i.accepted_at IS NULL AND i.declined_at IS NULL
+	   AND i.reg_number IN (SELECT translate(upper(btrim(e.reg_number)), 'ABCEHKMOPTXY', 'АВСЕНКМОРТХУ')
+	                          FROM registry.user_eid_identities e
+	                         WHERE e.user_id = m.user_id AND e.reg_number IS NOT NULL)`
+
+// revokeInvitationsOf revokes a switched-off member's open invitations in
+// that organisation, inside tx, by the role tx is bound to (dbguard): a
+// request in the organisation through the session-bound definer, the platform
+// path with a plain update. Any other role (the console's operator) holds
+// neither, and the deactivation stands without it — an invitation never brings
+// back a membership switched off after it was written (accounts.admit).
+func revokeInvitationsOf(ctx context.Context, tx pgx.Tx, membershipID string) error {
+	var role string
+	if err := tx.QueryRow(ctx, `SELECT coalesce(current_setting('role', true), 'none')`).Scan(&role); err != nil {
+		return err
+	}
+	var err error
+	switch role {
+	case dbguard.TenantRole:
+		_, err = tx.Exec(ctx, `SELECT workspace.revoke_member_invitations_of($1::uuid)`, membershipID)
+	case "none":
+		_, err = tx.Exec(ctx, revokeOnPlatformPath, membershipID)
+	}
+	return err
 }
 
 // ErrNoSuchMembership is what a caller gets when the organisation has no such

@@ -25,6 +25,9 @@ vi.mock("@/shell/api", () => ({
   },
 }));
 
+// The members tab's invitations (member-invitations.test.tsx covers them).
+vi.mock("@/features/organisation/api", () => ({ invitationsApi: { list: vi.fn(async () => ({ invitations: [] })) } }));
+
 import AccessSettingsPage from "@/app/(organisation)/settings/access/page";
 import { resetAccess } from "@/shell/access";
 
