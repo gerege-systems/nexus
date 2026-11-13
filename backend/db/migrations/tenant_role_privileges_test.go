@@ -208,6 +208,9 @@ func TestTheTenantRoleHoldsWhatItsMigrationsGranted(t *testing.T) {
 		{"workspace.profile_values", []string{"SELECT"}},
 		// Invited and completed by the tenant role; deleted only by cascade.
 		{"workspace.admin_invitations", []string{"SELECT", "INSERT", "UPDATE"}},
+		// Invited and revoked (an UPDATE) by the tenant role; accepted on the
+		// platform path; deleted only by cascade (00212).
+		{"workspace.member_invitations", []string{"SELECT", "INSERT", "UPDATE"}},
 		// Requested and answered through report_grant_request and
 		// report_grant_answer; no policy lets a session delete one.
 		{"workspace.report_grants", []string{"SELECT", "INSERT", "UPDATE"}},
@@ -247,6 +250,7 @@ func TestTheTenantRoleIsRefusedTheWritesNoPolicyAdmits(t *testing.T) {
 		`DELETE FROM workspace.ai_memory WHERE false`,
 		`UPDATE workspace.profile_values SET value = value WHERE false`,
 		`DELETE FROM workspace.admin_invitations WHERE false`,
+		`DELETE FROM workspace.member_invitations WHERE false`,
 		`DELETE FROM workspace.report_grants WHERE false`,
 		`DELETE FROM registry.tenant_quotas WHERE false`,
 		`UPDATE registry.operator_impersonations SET ended_at = NOW() WHERE false`,

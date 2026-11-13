@@ -361,15 +361,6 @@ func (h *Handlers) grantFailed(w http.ResponseWriter, err error, tenantID string
 
 var regNumberPattern = regexp.MustCompile(`^[А-ЯЁӨҮ]{2}[0-9]{8}$`)
 
-// latinLookalikes are the Latin capitals a register number is often typed
-// with in place of the Cyrillic letter they look like.
-var latinLookalikes = strings.NewReplacer(
-	"A", "А", "B", "В", "C", "С", "E", "Е", "H", "Н", "K", "К", "M", "М",
-	"O", "О", "P", "Р", "T", "Т", "X", "Х", "Y", "У",
-)
-
-// foldRegNumber is a register number as compared: trimmed, upper case, Latin
-// lookalikes read as the Cyrillic letters they stand for.
-func foldRegNumber(s string) string {
-	return latinLookalikes.Replace(strings.ToUpper(strings.TrimSpace(s)))
-}
+// foldRegNumber is a register number as compared (kerneleid.FoldRegNumber):
+// the same fold a member invitation is filed and accepted under.
+func foldRegNumber(s string) string { return kerneleid.FoldRegNumber(s) }

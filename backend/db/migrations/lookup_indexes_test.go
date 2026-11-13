@@ -19,6 +19,8 @@ import (
 var lookupColumns = []struct{ table, column, why string }{
 	{"registry.user_eid_identities", "reg_number",
 		"accounts/preregister.go finds a person by register number, on pre-registration and on a first e-ID sign-in"},
+	{"workspace.member_invitations", "reg_number",
+		"accounts/preregister.go finds an organisation's open invitations by the register number e-ID answered with"},
 	{"registry.person_channels", "external_id",
 		"person/channels.go finds the owner of a Telegram chat on every message that arrives from it"},
 }

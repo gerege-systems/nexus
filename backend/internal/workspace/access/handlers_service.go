@@ -18,8 +18,10 @@ import (
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/cache"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"golang.org/x/time/rate"
 )
 
 // Handlers serve the access-control screens and the recovery links.
@@ -42,6 +44,9 @@ type Handlers struct {
 	// invites is the e-ID rail the root invites administrators with
 	// (root_admins.go); nil until UseAdminInvites.
 	invites *AdminInviteRail
+	// inviteLimit is each organisation's budget of member invitations
+	// (invitations.go), keyed by the organisation rather than an address.
+	inviteLimit *security.IPRateLimiter
 }
 
 // UseCodeChecker hands the handlers the verification rail's code check.
@@ -51,7 +56,10 @@ func (h *Handlers) UseCodeChecker(check func(ctx context.Context, verificationID
 
 // New builds them. It performs no I/O.
 func New(db *pgxpool.Pool, bus *cache.Bus, authn *auth.Handlers) *Handlers {
-	return &Handlers{db: db, bus: bus, authn: authn, refusalFloor: redeemRefusalFloor}
+	return &Handlers{
+		db: db, bus: bus, authn: authn, refusalFloor: redeemRefusalFloor,
+		inviteLimit: security.NewIPRateLimiter(rate.Every(inviteWindow/inviteBurst), inviteBurst),
+	}
 }
 
 // forgetGrants drops one organisation's cached permissions everywhere.
