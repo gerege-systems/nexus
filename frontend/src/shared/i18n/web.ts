@@ -353,6 +353,16 @@ export const web = {
   "web.settings.tab.general": { mn: "Бүртгэл", en: "Record" },
   "web.settings.tab.access": { mn: "Эрхийн тохиргоо", en: "Roles and access" },
   "web.settings.tab.integrations": { mn: "Холболт", en: "Connections" },
+  "web.settings.organisations": { mn: "Харьяалагдах байгууллага", en: "My organisations" },
+  "web.settings.organisations_sub": {
+    mn: "Таны харьяалагдах байгууллагууд: шинээр бүртгүүлэх, нэгдэх, нээх.",
+    en: "The organisations you belong to: register one, join one, open one.",
+  },
+  "web.settings.security": { mn: "Аюулгүй байдал", en: "Security" },
+  "web.settings.security_sub": {
+    mn: "Нэвтрэх нэр, нууц үг, passkey, и-мэйлээр ирэх мэдэгдэл.",
+    en: "Your username, password, passkeys and e-mail notifications.",
+  },
   // The person's own «Тохиргоо» (app/(account)/account/settings/layout.tsx).
   "web.settings.tab.appearance": { mn: "Харагдах байдал", en: "Appearance" },
   "web.settings.tab.account": { mn: "Бүртгэл", en: "Account" },
