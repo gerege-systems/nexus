@@ -163,19 +163,25 @@ export function Messenger() {
             </button>
           )
         }
+        // Adding a partner floats at the list's foot, a round button as a phone's «+».
+        fab={
+          partners.manage ? (
+            <button
+              type="button"
+              onClick={() => setAdding(true)}
+              aria-label={t("partners.action.add")}
+              title={t("partners.action.add")}
+              className="grid size-14 place-items-center rounded-full bg-accent text-on-accent shadow-lg outline-none hover:bg-accent/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              <UserPlus className="size-6" aria-hidden />
+            </button>
+          ) : null
+        }
         top={
           <>
-            {/* The partners' faces at the top, as Messenger's people: one tap opens them, the first adds one. */}
-            {!mode && (partners.active.length > 0 || partners.manage) ? (
+            {/* The partners' faces at the top, as Messenger's people: one tap opens them. */}
+            {!mode && partners.active.length > 0 ? (
               <div className="flex gap-1 overflow-x-auto px-2 pt-1 pb-2">
-                {partners.manage ? (
-                  <button type="button" onClick={() => setAdding(true)} aria-label={t("partners.action.add")} className={face}>
-                    <span className="grid size-16 place-items-center rounded-full border-2 border-dashed border-line text-subtle">
-                      <UserPlus className="size-6" aria-hidden />
-                    </span>
-                    <span className="w-full truncate text-center text-[13px]">{t("partners.action.add_short")}</span>
-                  </button>
-                ) : null}
                 {partners.active.map((p) => (
                   <button key={p.id} type="button" onClick={() => pick("partners", p.id)} className={face}>
                     <Face name={p.name} size={64} />

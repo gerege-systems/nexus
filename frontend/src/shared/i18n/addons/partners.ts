@@ -17,7 +17,6 @@ export const partners = {
     en: "Send a connection request to an organisation or a person. Once they accept, they show here.",
   },
   "partners.action.add": { mn: "Харилцагч нэмэх", en: "Add a connection" },
-  "partners.action.add_short": { mn: "Нэмэх", en: "Add" },
   "partners.section.all": { mn: "Бүх харилцагч", en: "All connections" },
   "partners.section.sent": { mn: "Илгээсэн хүсэлт", en: "Requests sent" },
   "partners.section.suggested": { mn: "Санал болгох", en: "Suggestions" },
