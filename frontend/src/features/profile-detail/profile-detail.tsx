@@ -118,6 +118,8 @@ export function useShareRequests(): (RequestRow & { sent: boolean })[] {
     // The platform's own: the row names no app; the card lists what was asked.
     app: t("web.services.platform"),
     ...requestState(STATE[s.status], t),
+    // Read in that partner's conversation, where it is a card (./share-card).
+    partner: async () => s.party_id,
     panel: <Shares shares={[s]} fields={fields} incoming={s.incoming} canAnswer={owns} onChanged={() => void shares.reload()} />,
   }));
 }

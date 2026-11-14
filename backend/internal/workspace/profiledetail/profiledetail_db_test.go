@@ -226,6 +226,7 @@ type share struct {
 	Fields []string `json:"fields"`
 	Status string   `json:"status"`
 	Reads  int      `json:"reads"`
+	Shared []string `json:"shared"`
 }
 
 func TestAPartnerReadsWhatWasSharedAndTheOwnerSeesIt(t *testing.T) {
@@ -514,5 +515,62 @@ func TestWhoAsksGivesTheirOwnBack(t *testing.T) {
 	}
 	if code, _ := w.values(admin, org, "/profile-details/shares/"+req.ID+"/values"); code != http.StatusForbidden {
 		t.Errorf("reading the person's after giving theirs up: %d, want 403", code)
+	}
+}
+
+// The chat's card: the owner shares field by field, the asker reads only those, all shared is approved.
+func TestARequestIsAnsweredFieldByField(t *testing.T) {
+	w := newWorld(t)
+	org := w.org()
+	admin := w.staff(org, "admin")
+	user, home := w.person()
+	w.exec(`INSERT INTO registry.partnerships (requester_id, addressee_id, status) VALUES ($1::uuid, $2::uuid, 'active')`, org, home)
+	for code, v := range map[string]string{"person.bank.account": "123", "person.profession": "Инженер"} {
+		if c := w.do(user, home, http.MethodPut, "/profile-details/mine", map[string]string{"code": code, "value": v}, nil); c != http.StatusNoContent {
+			t.Fatalf("fill %s: %d", code, c)
+		}
+	}
+	var req struct {
+		ID string `json:"id"`
+	}
+	if c := w.do(admin, org, http.MethodPost, "/profile-details/shares",
+		map[string]any{"owner_id": home, "fields": []string{"person.bank.account", "person.profession"}, "purpose": "Ажлын гэрээ"}, &req); c != http.StatusCreated {
+		t.Fatalf("request: %d", c)
+	}
+	if c, _ := w.values(admin, org, "/profile-details/shares/"+req.ID+"/values"); c != http.StatusForbidden {
+		t.Errorf("read before anything is shared: %d, want 403", c)
+	}
+	// The asker cannot share the owner's.
+	if c := w.do(admin, org, http.MethodPost, "/profile-details/shares/"+req.ID+"/share", map[string]any{"codes": []string{"person.bank.account"}}, nil); c == http.StatusNoContent {
+		t.Fatal("the asker shared the owner's details")
+	}
+	if c := w.do(user, home, http.MethodPost, "/profile-details/shares/"+req.ID+"/share", map[string]any{"codes": []string{"person.bank.account", "person.phone"}}, nil); c != http.StatusNoContent {
+		t.Fatalf("share one: %d", c)
+	}
+	c, got := w.values(admin, org, "/profile-details/shares/"+req.ID+"/values")
+	if c != http.StatusOK || got["person.bank.account"].Value != "123" || len(got) != 1 {
+		t.Fatalf("one shared: %d %v, want the account alone (not what was not asked)", c, got)
+	}
+	var theirs struct {
+		Shares []share `json:"shares"`
+	}
+	w.do(admin, org, http.MethodGet, "/profile-details/shares", nil, &theirs)
+	if len(theirs.Shares) != 1 || theirs.Shares[0].Status != "pending" || len(theirs.Shares[0].Shared) != 1 {
+		t.Fatalf("after one: %+v, want pending with one shared", theirs.Shares)
+	}
+	if c := w.do(admin, org, http.MethodPost, "/profile-details/shares/"+req.ID+"/remind", nil, nil); c != http.StatusNoContent {
+		t.Errorf("remind a waiting request: %d", c)
+	}
+	if c := w.do(user, home, http.MethodPost, "/profile-details/shares/"+req.ID+"/share", map[string]any{"codes": []string{"person.profession"}}, nil); c != http.StatusNoContent {
+		t.Fatalf("share the rest: %d", c)
+	}
+	w.do(admin, org, http.MethodGet, "/profile-details/shares", nil, &theirs)
+	for _, s := range theirs.Shares {
+		if s.ID == req.ID && (s.Status != "approved" || len(s.Shared) != 2) {
+			t.Fatalf("all shared: %+v, want approved with both", s)
+		}
+	}
+	if c := w.do(admin, org, http.MethodPost, "/profile-details/shares/"+req.ID+"/remind", nil, nil); c != http.StatusNotFound {
+		t.Errorf("remind an answered request: %d, want 404", c)
 	}
 }

@@ -369,6 +369,8 @@ POST /api/v1/profile-details/fields
 POST /api/v1/profile-details/shares
 POST /api/v1/profile-details/shares/{id}/approve
 POST /api/v1/profile-details/shares/{id}/decline
+POST /api/v1/profile-details/shares/{id}/remind
+POST /api/v1/profile-details/shares/{id}/share
 POST /api/v1/profile/2fa/confirm
 POST /api/v1/profile/2fa/disable
 POST /api/v1/profile/2fa/setup
