@@ -39,9 +39,29 @@ CREATE FUNCTION registry.show_conversation(p_conversation uuid) RETURNS void
 $$;
 -- +goose StatementEnd
 
+-- An app's open work between two workspaces (contract.mn: a contract in draft or signing) keeps their conversation
+-- listed the same way. The app writes a row while it is open and deletes it when done; the core reads only the
+-- pair. tenant_a < tenant_b, so a pair is one row however it is named.
+CREATE TABLE registry.conversation_keeps (
+    app        VARCHAR(200) NOT NULL,
+    ref        VARCHAR(200) NOT NULL,
+    tenant_a   UUID NOT NULL REFERENCES registry.tenants(id) ON DELETE CASCADE,
+    tenant_b   UUID NOT NULL REFERENCES registry.tenants(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (app, ref, tenant_a, tenant_b),
+    CHECK (tenant_a < tenant_b)
+);
+CREATE INDEX idx_conversation_keeps_pair ON registry.conversation_keeps (tenant_a, tenant_b);
+CREATE INDEX idx_conversation_keeps_tenant_b ON registry.conversation_keeps (tenant_b);
+ALTER TABLE registry.conversation_keeps ENABLE ROW LEVEL SECURITY;
+ALTER TABLE registry.conversation_keeps FORCE ROW LEVEL SECURITY;
+CREATE POLICY platform_path ON registry.conversation_keeps TO gerege_nexus_api USING (true) WITH CHECK (true);
+GRANT SELECT, INSERT, DELETE ON registry.conversation_keeps TO gerege_nexus_api;
+
 -- +goose StatementBegin
 -- What is not finished is never deleted (the user's rule): a request for details still waiting on either side
--- keeps its conversation on the list, its card in it (share cards are not messages; deleting leaves them).
+-- or an app's open work (conversation_keeps) keeps its conversation on the list; share cards are not messages,
+-- deleting leaves them.
 CREATE FUNCTION registry.conversation_waits(p_conversation uuid) RETURNS boolean
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path = pg_catalog, registry, workspace, pg_temp
@@ -55,11 +75,14 @@ CREATE FUNCTION registry.conversation_waits(p_conversation uuid) RETURNS boolean
                                     WHERE m.user_id = c.citizen_id) x(id)
          WHERE c.id = p_conversation AND x.id IS NOT NULL
     )
-    SELECT registry.may_read_conversation(p_conversation) AND EXISTS (
+    SELECT registry.may_read_conversation(p_conversation) AND (EXISTS (
         SELECT 1 FROM registry.profile_shares s CROSS JOIN me
          WHERE s.status = 'pending' AND s.reciprocal_of IS NULL
            AND ((s.requester_id = me.t AND s.owner_id IN (SELECT id FROM others) AND s.owner_id <> me.t)
-             OR (s.owner_id = me.t AND s.requester_id IN (SELECT id FROM others) AND s.requester_id <> me.t)));
+             OR (s.owner_id = me.t AND s.requester_id IN (SELECT id FROM others) AND s.requester_id <> me.t)))
+     OR EXISTS (
+        SELECT 1 FROM registry.conversation_keeps k CROSS JOIN me JOIN others o ON o.id <> me.t
+         WHERE k.tenant_a = least(me.t, o.id) AND k.tenant_b = greatest(me.t, o.id)));
 $$;
 -- +goose StatementEnd
 
@@ -70,6 +93,7 @@ GRANT EXECUTE ON FUNCTION registry.clear_conversation(uuid), registry.show_conve
 
 -- +goose Down
 DROP FUNCTION registry.conversation_waits(uuid);
+DROP TABLE registry.conversation_keeps;
 DROP FUNCTION registry.show_conversation(uuid);
 DROP FUNCTION registry.clear_conversation(uuid);
 ALTER TABLE registry.conversation_participants DROP COLUMN hidden, DROP COLUMN cleared_at;

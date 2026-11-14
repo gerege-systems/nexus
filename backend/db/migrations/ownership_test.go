@@ -185,6 +185,7 @@ var platformTables = map[string]table{
 	// nor one person. In registry, read through registry.may_read_conversation.
 	"conversations":             {"operator", "messenger"},
 	"conversation_participants": {"operator", "messenger"},
+	"conversation_keeps":        {"operator", "messenger: an app's open work keeps two workspaces' conversation listed"},
 	"messages":                  {"operator", "messenger"},
 	"partnerships":              {"operator", "partners: a link between two tenants, so neither one's"},
 	"service_audience":          {"operator", "who an organisation's services are for; read across tenants by offered_services"},

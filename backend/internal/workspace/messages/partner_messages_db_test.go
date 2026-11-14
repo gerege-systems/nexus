@@ -231,4 +231,23 @@ func TestDeletingAChatIsTheReadersOnly(t *testing.T) {
 	if !listed(aAdmin, a) {
 		t.Fatal("a chat with a request waiting on an answer left the list")
 	}
+
+	// An app's open work between the two (conversation_keeps) keeps it too, until the app deletes the row.
+	if _, err := w.plain.Exec(context.Background(), `UPDATE registry.profile_shares SET status = 'declined', decided_at = now()`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.plain.Exec(context.Background(), `INSERT INTO registry.conversation_keeps (app, ref, tenant_a, tenant_b)
+		VALUES ('mn.contract.contracts', 'c1', least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid))`, a, b); err != nil {
+		t.Fatal(err)
+	}
+	w.do(aAdmin, a, http.MethodDelete, "/messages/conversations/"+c.ID, nil, nil)
+	if !listed(aAdmin, a) {
+		t.Fatal("a chat with an app's open work left the list")
+	}
+	if _, err := w.plain.Exec(context.Background(), `DELETE FROM registry.conversation_keeps`); err != nil {
+		t.Fatal(err)
+	}
+	if listed(aAdmin, a) {
+		t.Fatal("the work done, the deleted chat is still listed")
+	}
 }
