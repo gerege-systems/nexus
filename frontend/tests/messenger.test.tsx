@@ -49,6 +49,7 @@ vi.mock("@/features/messages/api", async (original) => ({
 
 import { ApiError } from "@/shared/api/request";
 import { Messenger } from "@/features/messages/messenger";
+import { MessengerFilters } from "@/shared/messages-shell";
 import type { Conversation, Message } from "@/features/messages/api";
 
 const org: Conversation = {
@@ -256,4 +257,34 @@ test("a computer opens on the first conversation; with none, it says there are n
   render(<Messenger />);
   expect(await screen.findAllByText("messages.view.empty")).not.toHaveLength(0);
   expect(replace).not.toHaveBeenCalled();
+});
+
+test("a distribution's filters: the core's it hides are gone, its own chip lists and opens its own", async () => {
+  params.value = new URLSearchParams("f=deals&r=d2");
+  messagesApi.conversations.mockResolvedValue([org]);
+  render(
+    <MessengerFilters.Provider
+      value={{
+        hide: ["unread"],
+        filters: [
+          {
+            key: "deals",
+            label: "Гэрээ",
+            useCount: () => 2,
+            List: ({ picked }) => <p>жагсаалт {picked}</p>,
+            Detail: ({ picked }) => <p>нээлттэй {picked}</p>,
+          },
+        ],
+      }}
+    >
+      <Messenger />
+    </MessengerFilters.Provider>,
+  );
+  expect((await screen.findByRole("button", { name: "Гэрээ 2" })).getAttribute("aria-pressed")).toBe("true");
+  screen.getByRole("button", { name: "partners.view.title" });
+  expect(screen.queryByRole("button", { name: /^messages\.state\.unread/ })).toBeNull();
+  screen.getByText("жагсаалт d2");
+  screen.getByText("нээлттэй d2");
+  // Nothing of its own was opened for it: the core's first conversation is not picked over the distribution's filter.
+  expect(replace).not.toHaveBeenCalledWith(expect.stringContaining("c=c1"));
 });

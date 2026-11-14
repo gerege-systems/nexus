@@ -15,7 +15,7 @@
 // The list is asked again every 30 seconds while the tab is visible; what the
 // open thread does (read, send, block) is patched into it in place.
 
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CircleCheck, MessageCircle, UserPlus, Users } from "lucide-react";
 
@@ -23,7 +23,7 @@ import { Alert, Button, Skeleton, cn } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
-import { Face, MessagesEmpty, MessagesShell, shortWhen } from "@/shared/messages-shell";
+import { Face, MessagesEmpty, MessagesShell, MessengerFilters, shortWhen, type MessengerFilter } from "@/shared/messages-shell";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { RequestDetail, RequestEntry } from "@/shared/request-table";
 import { useAccess } from "@/shell/access";
@@ -98,6 +98,10 @@ export function Messenger() {
   const picked = search.get("r") ?? "";
   const pick = (f: string, key = "") => router.replace(`${PATH}?f=${f}${key ? `&r=${encodeURIComponent(key)}` : ""}`);
   const pickRequest = (key: string) => pick("requests", key);
+  // A distribution's own filter (MessengerFilters), picked as the core's are; the core's it leaves out.
+  const extension = useContext(MessengerFilters);
+  const own = extension.filters?.find((f) => f.key === search.get("f"));
+  const shows = (key: "unread" | "partners" | "requests") => !extension.hide?.includes(key);
   const pickedRequest = asking ? picked : "";
   const partners = usePartners();
   const asked = useRequests();
@@ -123,7 +127,7 @@ export function Messenger() {
   const first = mode === "partners" ? shownPartners[0]?.id : asking ? shownRequests[0]?.key : shown?.[0]?.id;
   const open = mode ? picked : openId;
   useEffect(() => {
-    if (phone || elsewhere || open || !first) return;
+    if (phone || elsewhere || open || !first || own) return;
     if (mode) pick(mode, first);
     else select(first);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once the list has a first and nothing is open
@@ -145,7 +149,7 @@ export function Messenger() {
         search={query}
         onSearch={setQuery}
         placeholder={t(mode ? "base.action.search" : "messages.field.search")}
-        showDetail={asking ? !!openRequest : mode === "partners" ? !!openPartner : !!openId}
+        showDetail={own ? !!picked : asking ? !!openRequest : mode === "partners" ? !!openPartner : !!openId}
         action={
           mode === "partners" ? (
             partners.manage ? (
@@ -180,25 +184,30 @@ export function Messenger() {
             <div className="flex gap-2 overflow-x-auto px-4 pb-2">
               {(
                 [
-                  ["all", !mode && !unreadOnly, t("messages.filter.all")],
-                  ["unread", !mode && unreadOnly, counted(t("messages.state.unread"), unreadCount)],
+                  ["all", !mode && !own && !unreadOnly, t("messages.filter.all")],
+                  ["unread", !mode && !own && unreadOnly, counted(t("messages.state.unread"), unreadCount)],
                   ["partners", mode === "partners", t("partners.view.title")],
                   ["requests", asking, counted(t("web.inbox.requests"), waiting)],
                 ] as const
-              ).map(([key, on, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  className={chip(on)}
-                  aria-pressed={on}
-                  onClick={() => {
-                    setUnreadOnly(key === "unread");
-                    if (key === "requests" || key === "partners") pick(key);
-                    else if (mode) select("");
-                  }}
-                >
-                  {label}
-                </button>
+              )
+                .filter(([key]) => key === "all" || shows(key))
+                .map(([key, on, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={chip(on)}
+                    aria-pressed={on}
+                    onClick={() => {
+                      setUnreadOnly(key === "unread");
+                      if (key === "requests" || key === "partners") pick(key);
+                      else if (mode || own) select("");
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              {extension.filters?.map((f) => (
+                <OwnChip key={f.key} filter={f} on={f === own} className={chip(f === own)} onPick={() => pick(f.key)} />
               ))}
             </div>
           </>
@@ -210,7 +219,9 @@ export function Messenger() {
                 {partners.notice}
               </Alert>
             ) : null}
-            {mode === "partners" ? (
+            {own ? (
+              <own.List query={query} picked={picked} onPick={(key) => pick(own.key, key)} />
+            ) : mode === "partners" ? (
               <>
                 {partners.failure ? (
                   <Alert variant="danger" className="m-2">
@@ -314,6 +325,12 @@ export function Messenger() {
                 </Button>
               }
             />
+          ) : own ? (
+            picked ? (
+              <own.Detail key={picked} picked={picked} onBack={() => pick(own.key)} />
+            ) : (
+              <MessagesEmpty icon={<MessageCircle />} title={own.label} />
+            )
           ) : mode === "partners" ? (
             openPartner ? (
               <PartnerDetail key={openPartner.id} partner={openPartner} state={partners} onBack={() => pick("partners")} />
@@ -365,5 +382,15 @@ export function Messenger() {
       />
       <AddPartnerDialog open={adding} state={partners} onClose={() => setAdding(false)} />
     </>
+  );
+}
+
+/** A distribution's filter chip: its count is its own hook's. */
+function OwnChip({ filter, on, className, onPick }: { filter: MessengerFilter; on: boolean; className: string; onPick: () => void }) {
+  const n = filter.useCount?.() ?? 0;
+  return (
+    <button type="button" className={className} aria-pressed={on} onClick={onPick}>
+      {n ? `${filter.label} ${n}` : filter.label}
+    </button>
   );
 }

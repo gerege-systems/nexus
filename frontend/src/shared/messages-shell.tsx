@@ -11,7 +11,7 @@
 // phone one column, edge to edge: the list, or what is open. No tabs: the partners and the requests are
 // filters of the messenger's list, the notifications and the AI's are on the head.
 
-import { createContext, type ReactNode } from "react";
+import { createContext, type ComponentType, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Search } from "lucide-react";
 
@@ -42,6 +42,24 @@ export const PartnerAction = createContext<((side: PartnerSide) => ReactNode) | 
 /** A distribution's own card on a partner, in a partner thread's ⓘ panel under their name (contract.mn's
  * «Талуудын мэдээлэл»: what they shared, what a contract lacks). */
 export const PartnerInfo = createContext<((side: PartnerSide) => ReactNode) | null>(null);
+
+/** A distribution's own filter of the list: its chip after the core's, its list in the column, the one picked beside it. */
+export type MessengerFilter = {
+  /** In the address (?f=key, the one picked ?r=); not one of the core's. */
+  key: string;
+  label: string;
+  /** A number on the chip (what waits), read as a hook: it may ask the API. */
+  useCount?: () => number;
+  List: ComponentType<{ query: string; picked: string; onPick: (key: string) => void }>;
+  /** Drawn when one is picked; on a phone it takes the list's place, `onBack` returns. */
+  Detail: ComponentType<{ picked: string; onBack: () => void }>;
+};
+/**
+ * The list's filters as a distribution has them (contract.mn's «Гэрээ»): the core's it leaves out (`hide`), and
+ * its own after them. The core's messenger stays messages, partners, shared details and requests; a business
+ * (contracts, orders …) comes in only through this and PartnerAction / PartnerInfo.
+ */
+export const MessengerFilters = createContext<{ hide?: ("unread" | "partners" | "requests")[]; filters?: MessengerFilter[] }>({});
 
 export function MessagesShell({
   label,
