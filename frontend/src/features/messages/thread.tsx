@@ -356,21 +356,26 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
       {info ? (
         <aside
           aria-label={t("messages.action.info")}
-          className="flex min-h-0 w-full flex-col items-center gap-2 overflow-y-auto border-line px-4 py-6 text-center md:w-[300px] md:flex-none md:border-l"
+          className="flex min-h-0 w-full flex-col gap-2 overflow-y-auto border-line px-4 py-4 md:w-[300px] md:flex-none md:border-l"
         >
           <button
             type="button"
             aria-label={t("messages.action.back")}
             onClick={() => setInfo(false)}
-            className="grid size-9 self-end place-items-center rounded-full text-subtle hover:bg-background-muted md:hidden"
+            className="-mb-2 grid size-9 self-end place-items-center rounded-full text-subtle hover:bg-background-muted md:hidden"
           >
             <X className="size-5" aria-hidden />
           </button>
-          <Face name={title} size={80} />
-          <b className="mt-2 text-lg text-foreground">{title}</b>
-          {sub ? <span className="text-[13px] text-subtle">{sub}</span> : null}
+          {/* Who it is, on one compact line: the face, the name and what they are. */}
+          <div className="flex items-center gap-3">
+            <Face name={title} size={40} />
+            <div className="min-w-0 flex-1">
+              <b className="block truncate text-[15px] text-foreground">{title}</b>
+              {sub ? <span className="block truncate text-[13px] text-subtle">{sub}</span> : null}
+            </div>
+          </div>
           {partnerInfo && conversation.kind === "partner" ? (
-            <div className="mt-4 w-full text-start">
+            <div className="mt-2 w-full">
               {partnerInfo({ name: conversation.party_name ?? conversation.title, kind: conversation.party_kind })}
             </div>
           ) : null}
