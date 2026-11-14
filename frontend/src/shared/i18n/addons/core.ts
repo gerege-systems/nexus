@@ -40,7 +40,7 @@ export const core = {
   "core.dashboard.kind.app": { mn: "Апп", en: "Apps" },
   "core.dashboard.kind.members": { mn: "Гишүүд", en: "Members" },
   "core.dashboard.kind.access": { mn: "Эрх", en: "Access" },
-  "core.dashboard.kind.profile": { mn: "Профайл", en: "Profile" },
+  "core.dashboard.kind.profile": { mn: "Мэдээлэл", en: "Details" },
   "core.dashboard.kind.auth": { mn: "Нэвтрэлт", en: "Sign-in" },
   "core.dashboard.kind.other": { mn: "Бусад", en: "Other" },
   "core.dashboard.search": { mn: "Хэн, юу гэж хайх…", en: "Search who or what…" },
@@ -122,7 +122,7 @@ export const core = {
   "core.dashboard.note.apps": { mn: "Суулгасан апп", en: "Installed" },
   "core.dashboard.note.missing": { mn: "{n} талбар дутуу", en: "{n} fields missing" },
   "core.dashboard.note.complete": { mn: "Бүрэн бөглөгдсөн", en: "All filled in" },
-  "core.dashboard.profile": { mn: "Профайл", en: "Profile" },
+  "core.dashboard.profile": { mn: "Мэдээлэл", en: "Details" },
   "core.dashboard.overview": { mn: "Тойм", en: "Overview" },
   "core.dashboard.week": { mn: "Сүүлийн 7 хоног", en: "The last 7 days" },
   "core.dashboard.week_note": {

@@ -81,39 +81,6 @@ export function PinButton({ pinned, onToggle, className }: { pinned: boolean; on
   );
 }
 
-/** A service as a tile of the grid. */
-export function ServiceTile({
-  service,
-  pinned,
-  onPin,
-  onOpen,
-}: {
-  service: Service;
-  pinned: boolean;
-  onPin: () => void;
-  onOpen: () => void;
-}) {
-  return (
-    <div className="relative flex flex-col rounded-3xl border border-line bg-surface transition-[border-color,box-shadow] hover:border-accent/30 hover:shadow-[0_6px_18px_rgb(15_26_74/6%)]">
-      <button
-        type="button"
-        onClick={onOpen}
-        className="flex flex-1 flex-col gap-3 rounded-3xl px-[18px] pt-[18px] pb-3.5 text-start text-foreground"
-      >
-        <ServiceGlyph service={service} size="md" />
-        <span className="flex flex-col gap-1 pe-7">
-          <b className="text-[15px] leading-[1.3] font-bold">{service.label}</b>
-          {service.description ? <span className="text-[13px] leading-[1.45] text-muted">{service.description}</span> : null}
-        </span>
-        <span className="mt-auto flex flex-wrap items-center gap-1.5">
-          <TypePill service={service} />
-        </span>
-      </button>
-      <PinButton pinned={pinned} onToggle={onPin} className="absolute top-2.5 right-2.5" />
-    </div>
-  );
-}
-
 /** A service as a row of the list. */
 export function ServiceRow({
   service,

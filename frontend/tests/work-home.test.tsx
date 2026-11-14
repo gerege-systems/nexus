@@ -45,7 +45,6 @@ function data(over: Partial<PersonHomeData> = {}): PersonHomeData {
     setProfile: vi.fn(),
     setNotifications: vi.fn(),
     load: vi.fn(),
-    refresh: vi.fn(),
     ...over,
   };
 }

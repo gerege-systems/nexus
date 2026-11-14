@@ -366,11 +366,23 @@
 }
 
 /*
- * A phone reads at one size (2026-11-14): every small word but a description is the
- * standard 16px of iOS's Settings rows (shell/phone-settings). A description is the
- * muted text — text-subtle / text-muted — and reads at 15px below; the badges keep theirs.
+ * Every screen reads at one size (2026-11-14; a phone's first, then a computer's, its menu, header, menus and dialogs too):
+ * every small word but a description is the standard 16px of a detail's row and iOS's Settings rows
+ * (shell/phone-settings). A description is the muted text — text-subtle / text-muted — and reads at
+ * 15px below; the badges keep theirs.
  */
-[data-phone]
+:is(
+    [data-work-area],
+    [data-board-area],
+    [data-slot="sidebar"],
+    [data-slot="top-nav"],
+    [data-work-menu],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="popover-content"],
+    [data-slot="dialog-content"],
+    [data-slot="sheet-content"],
+    [data-slot="drawer-content"]
+  )
   :is(.text-xs, .text-sm, .text-\[11px\], .text-\[12px\], .text-\[13px\], .text-\[13\.5px\], .text-\[14px\], .text-\[15px\]):not(
     .text-subtle,
     .text-muted,
@@ -382,7 +394,18 @@
 }
 
 /* …and a description (the muted text) a step under it, 15px as iOS's subheadline, never smaller. */
-[data-phone]
+:is(
+    [data-work-area],
+    [data-board-area],
+    [data-slot="sidebar"],
+    [data-slot="top-nav"],
+    [data-work-menu],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="popover-content"],
+    [data-slot="dialog-content"],
+    [data-slot="sheet-content"],
+    [data-slot="drawer-content"]
+  )
   :is(.text-xs, .text-sm, .text-\[11px\], .text-\[12px\], .text-\[13px\], .text-\[13\.5px\], .text-\[14px\]):is(
     .text-subtle,
     .text-muted
@@ -403,7 +426,9 @@
   letter-spacing: -0.025em;
 }
 
-/* …with no icon in a tile before it: the title is the words alone (2026-11-14). */
-:is([data-work-area], [data-board-area]) h1 > [aria-hidden]:first-child:has(> svg) {
+/* …with no icon in a tile before it, anywhere: the title is the words alone (2026-11-14) — the screen titles'
+   own tile (shell/page-header's data-slot), an aria-hidden mark, or a bare icon. */
+:is([data-work-area], [data-board-area]) h1 :is([data-slot="screen-title-icon"], [aria-hidden]:first-child:has(> svg)),
+:is([data-work-area], [data-board-area]) h1 > svg:first-child {
   display: none;
 }

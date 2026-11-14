@@ -1130,7 +1130,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             id="main"
             data-work-area
             tabIndex={-1}
-            className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 max-lg:pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
+            className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 pt-4 sm:p-6 sm:pt-4 lg:p-8 lg:pt-4 max-lg:pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
           >
             {children}
           </main>
