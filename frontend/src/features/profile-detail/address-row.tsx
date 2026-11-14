@@ -16,6 +16,7 @@ import { describeError } from "@/shared/api/error";
 import { AdminUnitPicker, type Place } from "@/shared/admin-units";
 import { useI18n } from "@/shared/i18n";
 import { detailsApi } from "./api";
+import { useEditFromLink } from "./edit-link";
 import { SummaryRow } from "./summary-row";
 
 /** The codes this row stands for, a person's or an organisation's, in the order they are saved. */
@@ -45,6 +46,11 @@ export function AddressRow({
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
   const shown = [value.province, value.district, value.khoroo].filter(Boolean).join(", ");
+  useEditFromLink(Object.values(placeCodes(side)), () => {
+    if (!canEdit) return;
+    setDraft(value);
+    setOpen(true);
+  });
 
   const save = async (place: Place) => {
     setBusy(true);

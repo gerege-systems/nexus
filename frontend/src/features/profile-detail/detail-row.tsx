@@ -11,6 +11,7 @@
 // (phone, email), or read only where it lives elsewhere (e-ID).
 
 import { useState } from "react";
+import { useEditFromLink } from "./edit-link";
 import { BadgeCheck, Trash2 } from "lucide-react";
 
 import { Badge, Button, Input, Select, SelectContent, SelectItem, SelectTrigger, Textarea } from "@gerege-systems/ui";
@@ -50,6 +51,13 @@ export function DetailRow({
   // Filled in here, or the organisation's own record: both are edited on this row, nowhere else.
   // What e-ID vouched for (a person's identity, an organisation's legal name and register) stays as it came.
   const editable = canEdit && !VERIFIED_HERE.includes(f.code) && (f.source === "self" || (f.code in ORG_RECORD && !v?.verified));
+  // Asked for by a link (?edit=<code>): its editor opens, a phone or email its proof.
+  useEditFromLink([f.code], () => {
+    if (!canEdit) return;
+    if (VERIFIED_HERE.includes(f.code)) return onVerify(f.code as Verifying);
+    setDraft(v?.value ?? "");
+    setOpen(true);
+  });
 
   const save = async () => {
     setBusy(true);
