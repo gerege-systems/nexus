@@ -87,7 +87,7 @@ type Conversation struct {
 	PartyKind string `json:"party_kind,omitempty"`
 	// PartyID is that side's workspace: the partner it is (GET /partners' party_id), for an app's cards in it.
 	PartyID string `json:"party_id,omitempty"`
-	Closed    bool   `json:"closed,omitempty"`
+	Closed  bool   `json:"closed,omitempty"`
 }
 
 // listLimit bounds the list and the unread count alike.
