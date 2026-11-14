@@ -330,6 +330,11 @@
   "source": "docs/DISTRIBUTION.md"
  },
  {
+  "title": "Distribution › «Харилцагчид»-ыг өргөтгөх",
+  "content": "Мессеж, харилцагч, мэдээлэл хуваалцах, хүсэлт зэрэг ерөнхий зүйл цөмд үлдэнэ. Гэрээ байгуулах гэх мэт\nбизнесийн үйлдэл зөвхөн доорх гурван React context-оор орно. Distribution эдгээрийг өөрийн хүрээнээс\n(contract.mn: `focus.tsx`) `Provider`-оор өгнө (`src/shared/messages-shell.tsx`):\n\n| Context | Юу |\n| --- | --- |\n| `PartnerAction` | харилцагчтай чатын бичих мөрийн зүүн талд, харилцагчийн карт дээр өөрийн товч |\n| `PartnerInfo` | харилцагчтай чатын ⓘ самбарт өөрийн карт |\n| `MessengerFilters` | `hide`: цөмийн шүүлтүүрээс (`unread`, `partners`, `requests`) нуух; `filters`: өөрийн шүүлтүүр — чип нь цөмийнхийн дараа (`?f=\u003ckey\u003e`), `List` жагсаалт, `Detail` сонгосон зүйл (`?r=`), `useCount` чип дээрх тоо |\n\nӨгөөгүй бол дэлгэц цөмийнхөөрөө үлдэнэ.",
+  "source": "docs/DISTRIBUTION.md"
+ },
+ {
   "title": "Distribution › Easy горим (`/board`)",
   "content": "Цөм хоёр горимтой:\n\n- **Classic** — цөмийн самбар (`/account/dashboard`, `/organisation/dashboard`), ажлын орчны цэс (shell) дотор.\n- **Easy** — `/board` дээрх, shell ороохгүй горим (`shell/layout.tsx`, `/work` шиг): нэг дээд мөр\n  «Нүүр · Үйлчилгээ · Тайлан · Тохиргоо», хонх, бүртгэлийн цэс; утсан дээр доод таб мөр.",
   "source": "docs/DISTRIBUTION.md"
