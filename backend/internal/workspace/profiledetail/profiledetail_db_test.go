@@ -243,7 +243,7 @@ func TestAPartnerReadsWhatWasSharedAndTheOwnerSeesIt(t *testing.T) {
 		ID string `json:"id"`
 	}
 	if code := w.do(admin, org, http.MethodPost, "/profile-details/shares",
-		map[string]any{"owner_id": home, "bundle": "contract", "purpose": "Ажлын гэрээ", "days": 30}, &req); code != http.StatusCreated {
+		map[string]any{"owner_id": home, "fields": []string{"person.reg_number", "person.bank.account", "person.profession"}, "purpose": "Ажлын гэрээ", "days": 30}, &req); code != http.StatusCreated {
 		t.Fatalf("request: %d", code)
 	}
 	var theirs struct {
@@ -260,6 +260,13 @@ func TestAPartnerReadsWhatWasSharedAndTheOwnerSeesIt(t *testing.T) {
 	}
 	if code, _ := w.values(admin, org, "/profile-details/shares/"+req.ID+"/values"); code != http.StatusForbidden {
 		t.Errorf("reading before the owner answers: %d, want 403", code)
+	}
+	// Nothing is approved while something asked is empty (the profession): filled in, it is.
+	if code := w.do(user, home, http.MethodPost, "/profile-details/shares/"+req.ID+"/approve", nil, nil); code != http.StatusBadRequest {
+		t.Fatalf("approve with the profession empty: %d, want 400", code)
+	}
+	if code := w.do(user, home, http.MethodPut, "/profile-details/mine", map[string]string{"code": "person.profession", "value": "Инженер"}, nil); code != http.StatusNoContent {
+		t.Fatalf("fill the profession: %d", code)
 	}
 	if code := w.do(user, home, http.MethodPost, "/profile-details/shares/"+req.ID+"/approve", nil, nil); code != http.StatusNoContent {
 		t.Fatalf("approve: %d", code)
@@ -470,7 +477,7 @@ func TestWhoAsksGivesTheirOwnBack(t *testing.T) {
 	admin := w.staff(org, "admin")
 	user, home := w.person()
 	w.exec(`INSERT INTO registry.partnerships (requester_id, addressee_id, status) VALUES ($1::uuid, $2::uuid, 'active')`, org, home)
-	// The organisation has its register and account filled in, not its phone: the phone is not given back.
+	// The organisation has its register and account filled in, not its bank's name: that is not given back.
 	w.exec(`UPDATE workspace.tenant_profiles SET registration_number = '6235972', phone = '' WHERE tenant_id = $1::uuid`, org)
 	if c := w.do(admin, org, http.MethodPut, "/profile-details/mine", map[string]string{"code": "org.bank.account", "value": "5001234567"}, nil); c != http.StatusNoContent {
 		t.Fatalf("fill the account: %d", c)
@@ -480,7 +487,7 @@ func TestWhoAsksGivesTheirOwnBack(t *testing.T) {
 		ID string `json:"id"`
 	}
 	if code := w.do(admin, org, http.MethodPost, "/profile-details/shares",
-		map[string]any{"owner_id": home, "fields": []string{"person.reg_number", "person.phone", "person.bank.account"}, "purpose": "Ажлын гэрээ", "days": 30}, &req); code != http.StatusCreated {
+		map[string]any{"owner_id": home, "fields": []string{"person.reg_number", "person.bank.name", "person.bank.account"}, "purpose": "Ажлын гэрээ", "days": 30}, &req); code != http.StatusCreated {
 		t.Fatalf("request: %d", code)
 	}
 	var mine struct {
@@ -490,6 +497,11 @@ func TestWhoAsksGivesTheirOwnBack(t *testing.T) {
 	w.do(user, home, http.MethodGet, "/profile-details/shares", nil, &mine)
 	if len(mine.Shares) != 1 {
 		t.Fatalf("before an answer: %+v, want the request alone", mine.Shares)
+	}
+	for code, v := range map[string]string{"person.bank.name": "Хаан банк", "person.bank.account": "123"} {
+		if c := w.do(user, home, http.MethodPut, "/profile-details/mine", map[string]string{"code": code, "value": v}, nil); c != http.StatusNoContent {
+			t.Fatalf("fill %s: %d", code, c)
+		}
 	}
 	if code := w.do(user, home, http.MethodPost, "/profile-details/shares/"+req.ID+"/approve", nil, nil); code != http.StatusNoContent {
 		t.Fatalf("approve: %d", code)

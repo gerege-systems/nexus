@@ -126,7 +126,6 @@ function ShareCard({
   const tiles = tilesOf(s, fields, locale, t("details.card.address"));
   const shared = new Set(s.shared);
   const isShared = (x: Tile) => x.codes.every((c) => shared.has(c));
-  const done = tiles.filter(isShared).length;
   const all = s.status === "approved";
   const [editing, setEditing] = useState("");
   const [busy, setBusy] = useState("");
@@ -155,6 +154,11 @@ function ShareCard({
       .filter(Boolean)
       .join(", ");
   };
+
+  // The owner's tile is complete when every code of it has a value: nothing empty is shared, nor counted.
+  const complete = (x: Tile) => x.codes.every((c) => (mine.get(c) ?? "").trim() !== "");
+  const done = all ? tiles.length : owner ? tiles.filter(complete).length : tiles.filter(isShared).length;
+  const ready = owner && done === tiles.length;
 
   const run = async (key: string, work: () => Promise<void>) => {
     setBusy(key);
@@ -226,24 +230,25 @@ function ShareCard({
                   onSave={(set) =>
                     void run(x.key, async () => {
                       for (const [code, v] of set) if (v !== (mine.get(code) ?? "")) await detailsApi.set(code, v);
-                      await detailsApi.share(s.id, x.codes);
                     })
                   }
                 />
               );
             const editable =
               canAnswer && !!x.codes.length && !ELSEWHERE.includes(x.key) && (!x.field || x.field.source === "self" || x.key in ORG_RECORD);
-            // Owner: shared, ready to share (has a value), or missing (filled in here, or on the details page).
-            // Shared but never filled in (a detail given back): said so, not ticked.
-            const state = on ? (value || (!owner && !theirs) ? "on" : "blank") : owner ? (value ? "has" : "missing") : "waiting";
-            const press =
-              canAnswer && !on
-                ? value
-                  ? () => void run(x.key, () => detailsApi.share(s.id, x.codes))
-                  : editable
-                    ? () => setEditing(x.key)
-                    : undefined
-                : undefined;
+            // Owner: filled in (pressed, changed) or missing (filled in here, or on the details page); all of it
+            // approved at once (the footer). Shared but never filled in (an old one given back): said so, not ticked.
+            const state =
+              on || (all && owner)
+                ? value || (!owner && !theirs)
+                  ? "on"
+                  : "blank"
+                : owner
+                  ? complete(x)
+                    ? "has"
+                    : "missing"
+                  : "waiting";
+            const press = canAnswer && editable ? () => setEditing(x.key) : undefined;
             const body = (
               <>
                 <span className="flex items-center gap-1 text-[14px] font-bold">
@@ -315,11 +320,6 @@ function ShareCard({
           <div className="flex items-start gap-2">
             <Lock className="mt-0.5 size-3.5 flex-none text-subtle" aria-hidden />
             <span className="flex-1 text-[13px] text-subtle">{t("details.card.note_owner", { name: s.party_name })}</span>
-            {canAnswer ? (
-              <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => void run("decline", () => detailsApi.decline(s.id))}>
-                {t("details.action.decline")}
-              </Button>
-            ) : null}
           </div>
         ) : (
           <div className="flex items-center gap-3">
@@ -334,6 +334,23 @@ function ShareCard({
             </Button>
           </div>
         )}
+        {/* Approved only once everything asked is filled in (the server holds it too). */}
+        {canAnswer && !s.reciprocal ? (
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              className="flex-1"
+              disabled={!ready || !!busy}
+              loading={busy === "approve"}
+              onClick={() => void run("approve", () => detailsApi.approve(s.id))}
+            >
+              {t("details.action.approve")}
+            </Button>
+            <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => void run("decline", () => detailsApi.decline(s.id))}>
+              {t("details.action.decline")}
+            </Button>
+          </div>
+        ) : null}
         {/* The owner's: who read it, and taking it back; the asker's while it waits: withdrawing it. */}
         {mayEnd ? (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-2 text-[13px] font-semibold">
@@ -403,7 +420,8 @@ function Editor({
   const [line, setLine] = useState(mine.get(lineCode) ?? "");
   const [draft, setDraft] = useState(mine.get(tile.key) ?? "");
   const f = tile.field;
-  const ready = place ? !!where.province : !!draft.trim();
+  // Saved whole: a place to its bag (and street when asked), so the tile is complete.
+  const ready = place ? !!(where.province && where.district && where.khoroo && (!asksLine || line.trim())) : !!draft.trim();
 
   return (
     <form
@@ -461,7 +479,7 @@ function Editor({
           {t("details.action.cancel")}
         </Button>
         <Button type="submit" loading={busy} disabled={!ready}>
-          {t("details.card.save_share")}
+          {t("details.action.save")}
         </Button>
       </div>
     </form>

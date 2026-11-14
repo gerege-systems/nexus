@@ -47,6 +47,22 @@ export function DetailsRequest({ partner, onClose, onSent }: { partner: Partner 
   const catalog = useResource(() => request<{ bundles: Bundle[]; fields: Field[] }>("/profile-details/catalog"), {
     initial: { bundles: [] as Bundle[], fields: [] as Field[] },
   });
+  // What this partner has already shared with this side (approved or partly): not asked again, said so on top.
+  const given = useResource(
+    () =>
+      request<{ shares: { incoming: boolean; party_id: string; shared: string[]; status: string }[] | null }>(
+        "/profile-details/shares",
+      ).then(
+        (r) => r.shares ?? [],
+        () => [],
+      ),
+    { initial: [] as { incoming: boolean; party_id: string; shared: string[]; status: string }[] },
+  );
+  const have = new Set(
+    given.data
+      .filter((g) => !g.incoming && g.party_id === partner?.party_id && (g.status === "approved" || g.status === "pending"))
+      .flatMap((g) => g.shared ?? []),
+  );
   const side = partner?.kind === "personal" ? "person" : "organisation";
   const fields = new Map(catalog.data.fields.filter((f) => f.party === side).map((f) => [f.code, f]));
   const label = (f: { label_mn: string; label_en: string }) => (locale === "en" ? f.label_en : f.label_mn);
@@ -67,8 +83,11 @@ export function DetailsRequest({ partner, onClose, onSent }: { partner: Partner 
     }
     choices.push({ key: place || code, codes: [code], label: place ? t("details.card.address") : label(f), extra });
   };
-  for (const code of picked?.fields ?? []) add(code, false);
-  for (const f of fields.values()) if (f.category === "work") add(f.code, true);
+  for (const code of picked?.fields ?? []) if (!have.has(code)) add(code, false);
+  for (const f of fields.values()) if (f.category === "work" && !have.has(f.code)) add(f.code, true);
+  const already = [
+    ...new Set([...have].filter((c) => fields.has(c)).map((c) => (placeOf(c) ? t("details.card.address") : label(fields.get(c)!)))),
+  ];
   const [toggled, setToggled] = useState<string[]>([]);
   const isOn = (c: (typeof choices)[number]) => !c.extra !== toggled.includes(c.key);
   const wanted = choices.filter(isOn);
@@ -104,6 +123,14 @@ export function DetailsRequest({ partner, onClose, onSent }: { partner: Partner 
           <p className="m-0 text-sm text-subtle">{t("details.ask.sub")}</p>
         </DialogHeader>
         {failure ? <Alert variant="danger">{failure}</Alert> : null}
+        {already.length ? (
+          <p className="m-0 flex gap-2 rounded-xl bg-background-muted p-3 text-[13px] text-foreground">
+            <Check className="mt-0.5 size-4 flex-none text-success" aria-hidden />
+            <span>
+              <b>{t("details.ask.already")}:</b> {already.join(", ")}
+            </span>
+          </p>
+        ) : null}
 
         <p className={group}>{t("details.ask.bundle")}</p>
         <div role="radiogroup" aria-label={t("details.ask.bundle")} className="flex flex-col gap-2">
