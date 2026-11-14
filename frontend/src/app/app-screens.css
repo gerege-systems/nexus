@@ -425,7 +425,9 @@ html[data-fs="lg"] {
     .text-\[13\.5px\],
     .text-\[14px\],
     .text-\[14\.5px\],
-    .text-\[15px\]
+    .text-\[15px\],
+    .text-\[16px\],
+    .text-base
   ):not(.text-subtle, .text-muted, small, .uppercase, [data-slot="badge"], [data-slot="badge"] *) {
   font-size: var(--fs-text);
   line-height: var(--lh-text);
@@ -455,7 +457,10 @@ html[data-fs="lg"] {
     .text-\[12\.5px\],
     .text-\[13px\],
     .text-\[13\.5px\],
-    .text-\[14px\]
+    .text-\[14px\],
+    .text-\[15px\],
+    .text-\[16px\],
+    .text-base
   ):is(.text-subtle, .text-muted, small):not(.uppercase, [data-slot="badge"], [data-slot="badge"] *) {
   font-size: var(--fs-desc);
   line-height: var(--lh-desc);
