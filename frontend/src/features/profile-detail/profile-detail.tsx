@@ -17,6 +17,7 @@ import { Alert, Skeleton } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
+import { useLive } from "@/shared/live";
 import { requestState, type RequestRow } from "@/shared/request-table";
 import { useAccess } from "@/shell/access";
 import { isHome } from "@/shell/workspace-kind.mjs";
@@ -106,6 +107,7 @@ export function useShareRequests(): (RequestRow & { sent: boolean })[] {
   const { me, isAdmin } = useAccess();
   const owns = isHome({ kind: me?.workspace_kind }) || isAdmin;
   const shares = useResource(() => detailsApi.shares().catch(() => [] as Share[]), { initial: [] as Share[] });
+  useLive(["partners"], () => void shares.reload());
   const catalog = useResource(() => detailsApi.catalog().catch(() => null), { initial: null as { fields: Field[] } | null });
   const fields = new Map((catalog.data?.fields ?? []).map((f) => [f.code, f]));
   return shares.data.map((s) => ({

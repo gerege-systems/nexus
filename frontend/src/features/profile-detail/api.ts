@@ -64,6 +64,8 @@ export interface Share {
   /** When it was answered: approved, the moment all of it was shared. */
   decided_at?: string;
   reads: number;
+  /** Shared back to who asked (who asks gives theirs, migration 00215), not asked for. */
+  reciprocal?: boolean;
 }
 
 const values = async (path: string) => (await request<{ values: Value[] | null }>(path)).values ?? [];

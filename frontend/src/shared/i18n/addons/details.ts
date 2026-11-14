@@ -142,6 +142,8 @@ export const details = {
   "details.card.line_theirs": { mn: "{name} {n} мэдээллээ хуваалцлаа", en: "{name} shared {n} details" },
   "details.card.line_mine": { mn: "Та {n} мэдээллээ хуваалцлаа", en: "You shared {n} details" },
   "details.card.line": { mn: "Гудамж, байр, тоот", en: "Street, building, unit" },
+  "details.card.given_back": { mn: "{name} хариуд нь хуваалцсан", en: "{name} shared back" },
+  "details.card.gave_back": { mn: "Хариуд нь таны мэдээлэл", en: "Yours, shared back" },
   "details.card.you": { mn: "Та", en: "You" },
   "details.ask.button": { mn: "Мэдээлэл", en: "Details" },
   "details.ask.title": { mn: "Мэдээлэл хүсэх · {name}", en: "Ask {name} for details" },

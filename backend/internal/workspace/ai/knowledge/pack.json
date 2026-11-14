@@ -1246,7 +1246,7 @@
  },
  {
   "title": "Мэдээлэл ба хуваалцалт: нэг удаа бөглөөд хаа сайгүй ашиглах › Багц ба хүсэлт",
-  "content": "**Зарчим: бусдын мэдээллийг авах бол өөрийнхөө мэдээллийг өгнө** (migration 00215). Эзэн зөвшөөрөхөд хүсэгчийн\nижил төрлийн мэдээлэл эзэнд хариу хуваалцагдана, хүсэлттэй ижил хугацаатай: адилхан код, нөгөө төрлийн ижил нэртэй\nнь (`person.address.line` ↔ `org.address.line`, `person.bank.account` ↔ `org.bank.account`), нэр ба регистр\n(`person.surname`, `person.given_name` ↔ `org.legal_name`; `person.reg_number` ↔ `org.registration_number`) —\n`registry.profile_counterparts`. Хариу хуваалцалт `reciprocal_of`-оор хүсэлттэйгээ холбоотой; аль нэгийг нь\nцуцлахад нөгөө нь хамт цуцлагдана. Хүсэх цонх ба зөвшөөрөх карт үүнийг урьдчилан хэлнэ.",
+  "content": "**Зарчим: бусдын мэдээллийг авах бол өөрийнхөө мэдээллийг өгнө** (migration 00215). Эзэн зөвшөөрөхөд хүсэгчийн\nижил төрлийн, **бөглөсөн** мэдээлэл эзэнд хариу хуваалцагдана (хоосныг хуваалцахгүй; migration 00218), хүсэлттэй ижил хугацаатай: адилхан код, нөгөө төрлийн ижил нэртэй\nнь (`person.address.line` ↔ `org.address.line`, `person.bank.account` ↔ `org.bank.account`), нэр ба регистр\n(`person.surname`, `person.given_name` ↔ `org.legal_name`; `person.reg_number` ↔ `org.registration_number`) —\n`registry.profile_counterparts`. Хариу хуваалцалт `reciprocal_of`-оор хүсэлттэйгээ холбоотой; аль нэгийг нь\nцуцлахад нөгөө нь хамт цуцлагдана. Хүсэх цонх ба зөвшөөрөх карт үүнийг урьдчилан хэлнэ.",
   "source": "docs/PROFILE_DETAILS.md"
  },
  {

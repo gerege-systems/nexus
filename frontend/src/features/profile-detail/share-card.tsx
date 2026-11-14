@@ -89,7 +89,8 @@ export function useShareCards(party: string | undefined): ThreadCard[] {
   }));
   // All of it shared: a line in the chat at that moment (an app may add to it, ShareFoot's `chip`).
   for (const s of mineOnes) {
-    if (s.status !== "approved" || !s.decided_at) continue;
+    // One line for the two: what was shared back comes with what was asked.
+    if (s.status !== "approved" || !s.decided_at || s.reciprocal) continue;
     const n = tilesOf(s, fields, locale, "").length;
     const chip = foot?.({ party_id: s.party_id, codes: s.fields, done: true, mine: !s.incoming })?.chip;
     const line = s.incoming ? t("details.card.line_mine", { n }) : t("details.card.line_theirs", { name: s.party_name, n });
@@ -133,7 +134,7 @@ function ShareCard({
   const [reminded, setReminded] = useState(false);
 
   // The asker reads what was shared once it changes (each read is logged for the owner).
-  const [theirs, setTheirs] = useState<Map<string, string>>(new Map());
+  const [theirs, setTheirs] = useState<Map<string, string> | null>(null);
   const sharedKey = s.shared.join(",");
   useEffect(() => {
     if (owner || !sharedKey) return;
@@ -144,7 +145,7 @@ function ShareCard({
   }, [owner, s.id, sharedKey]);
 
   const valueOf = (x: Tile) => {
-    const from = owner ? mine : theirs;
+    const from = owner ? mine : (theirs ?? new Map<string, string>());
     return x.codes
       .filter((c) => !c.endsWith(".admin_code"))
       .map((c) => from.get(c) ?? "")
@@ -167,11 +168,13 @@ function ShareCard({
   };
 
   const slot = useContext(ShareFoot)?.({ party_id: s.party_id, codes: s.fields, done: all, mine: !owner });
+  // Whose move it was, on its side: a request is the asker's; one given back, the giver's.
+  const theirMove = s.reciprocal ? !owner : owner;
   const tone = all ? "border-success-border" : owner ? "border-foreground/70" : "border-warning-border";
   const profile = home ? "/account/profile" : "/settings/general";
 
   return (
-    <div className={cn("flex max-w-[360px] flex-col gap-1", owner ? "self-start" : "self-end")}>
+    <div className={cn("flex max-w-[360px] flex-col gap-1", theirMove ? "self-start" : "self-end")}>
       <div className={cn("flex flex-col gap-3 rounded-2xl border bg-surface p-3", tone)}>
         <div className="flex items-start gap-2.5">
           <span
@@ -184,7 +187,13 @@ function ShareCard({
           </span>
           <div className="min-w-0 flex-1">
             <b className="block text-[15px] leading-tight text-foreground">
-              {owner ? t("details.card.asked_by", { name: s.party_name }) : t("details.card.asked")}
+              {s.reciprocal
+                ? owner
+                  ? t("details.card.gave_back")
+                  : t("details.card.given_back", { name: s.party_name })
+                : owner
+                  ? t("details.card.asked_by", { name: s.party_name })
+                  : t("details.card.asked")}
             </b>
             <span className="block truncate text-[13px] text-subtle">{s.purpose}</span>
           </div>
@@ -222,7 +231,8 @@ function ShareCard({
             const editable =
               canAnswer && !!x.codes.length && !ELSEWHERE.includes(x.key) && (!x.field || x.field.source === "self" || x.key in ORG_RECORD);
             // Owner: shared, ready to share (has a value), or missing (filled in here, or on the details page).
-            const state = on ? "on" : owner ? (value ? "has" : "missing") : "waiting";
+            // Shared but never filled in (a detail given back): said so, not ticked.
+            const state = on ? (value || (!owner && !theirs) ? "on" : "blank") : owner ? (value ? "has" : "missing") : "waiting";
             const press =
               canAnswer && !on
                 ? value
@@ -243,12 +253,14 @@ function ShareCard({
                 </span>
                 <span className={cn("truncate text-[13px]", state === "missing" ? "font-semibold text-warning" : "font-semibold")}>
                   {state === "on" || state === "has"
-                    ? value || "—"
-                    : state === "waiting"
-                      ? t("details.card.waiting")
-                      : editable
-                        ? t("details.card.fill")
-                        : t("details.card.in_profile")}
+                    ? value || "…"
+                    : state === "blank"
+                      ? t("details.empty")
+                      : state === "waiting"
+                        ? t("details.card.waiting")
+                        : editable
+                          ? t("details.card.fill")
+                          : t("details.card.in_profile")}
                 </span>
                 <span className="truncate font-mono text-[11px] text-subtle">{x.key}</span>
               </>
@@ -258,7 +270,7 @@ function ShareCard({
               state === "on" && "border-success-border bg-success-soft text-success",
               state === "has" && "border-foreground/70",
               state === "missing" && "border-dashed border-warning-border",
-              state === "waiting" && "border-dashed border-line bg-background-muted",
+              (state === "waiting" || state === "blank") && "border-dashed border-line bg-background-muted",
               busy === x.key && "opacity-60",
             );
             if (press)
@@ -282,7 +294,7 @@ function ShareCard({
         </div>
 
         {failure ? <span className="text-[13px] text-danger">{failure}</span> : null}
-        {all ? (
+        {s.reciprocal ? null : all ? (
           owner ? (
             <div className="flex items-center gap-3">
               <span className="flex-1 text-[13px] font-semibold text-success">{t("details.card.saved")}</span>
@@ -320,8 +332,8 @@ function ShareCard({
           </div>
         )}
       </div>
-      <span className={cn("text-[12px] text-subtle", owner ? "" : "text-end")}>
-        {owner ? s.party_name : t("details.card.you")} · {formatTime(s.created_at)}
+      <span className={cn("text-[12px] text-subtle", theirMove ? "" : "text-end")}>
+        {theirMove ? s.party_name : t("details.card.you")} · {formatTime(s.created_at)}
       </span>
     </div>
   );
