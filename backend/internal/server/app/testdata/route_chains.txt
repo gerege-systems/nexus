@@ -6,6 +6,7 @@ DELETE /api/v1/apps/{slug}/* | internal/workspace/auth.(*Handlers).Middleware-fm
 DELETE /api/v1/core/me/preferences | internal/workspace/auth.(*Handlers).Middleware-fm | movedTo
 DELETE /api/v1/core/organisation | internal/workspace/auth.(*Handlers).Middleware-fm | movedTo
 DELETE /api/v1/integrations/{id} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdminOrOwnHome-fm | internal/workspace/integration.(*Handler).HandleDelete-fm
+DELETE /api/v1/messages/conversations/{id} | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleClear-fm
 DELETE /api/v1/messages/conversations/{id}/block | internal/workspace/auth.(*Handlers).Middleware-fm > (*Handlers).RequirePermission | (*Store).handleBlock
 DELETE /api/v1/messages/conversations/{id}/members/me | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleLeave-fm
 DELETE /api/v1/organisation/admins/{user} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/access.(*Handlers).requireRoot-fm | internal/workspace/access.(*Handlers).HandleRemoveAdmin-fm

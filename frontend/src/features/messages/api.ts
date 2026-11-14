@@ -80,6 +80,8 @@ export const messagesApi = {
   partners: async () =>
     ((await request<{ partners: ActivePartner[] | null }>("/partners")).partners ?? []).filter((p) => p.status === "active"),
   leave: (id: string) => request<void>(`${base}/${id}/members/me`, { method: "DELETE" }),
+  /** «Чат устгах»: for this reader only; the other side keeps it, a request still waiting stays (migration 00223). */
+  clear: (id: string) => request<void>(`${base}/${id}`, { method: "DELETE" }),
   block: (id: string, on: boolean) => request<void>(`${base}/${id}/block`, { method: on ? "POST" : "DELETE" }),
 };
 

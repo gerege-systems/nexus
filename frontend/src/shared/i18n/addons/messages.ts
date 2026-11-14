@@ -44,6 +44,11 @@ export const messages = {
   "messages.action.block": { mn: "Блоклох", en: "Block" },
   "messages.action.unblock": { mn: "Блок цуцлах", en: "Unblock" },
   "messages.action.leave": { mn: "Гарах", en: "Leave" },
+  "messages.clear.action": { mn: "Чат устгах", en: "Delete chat" },
+  "messages.clear.confirm": {
+    mn: "Энэ чатыг устгах уу? Зөвхөн танд устгагдана, нөгөө тал хадгална. Шийдэгдээгүй хүсэлт устахгүй.",
+    en: "Delete this chat? It is deleted for you only; the other side keeps it. Requests not yet answered stay.",
+  },
   "messages.action.switch": { mn: "Шилжих", en: "Switch" },
   "messages.state.unread": { mn: "Уншаагүй", en: "Unread" },
   "messages.filter.all": { mn: "Бүгд", en: "All" },

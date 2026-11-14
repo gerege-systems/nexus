@@ -213,12 +213,16 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
     );
 
   const leave = () => messagesApi.leave(id).then(onLeft, (error) => setFailure(describeError(error, t)));
+  // «Чат устгах», asked once in the panel itself (no browser confirm).
+  const [clearing, setClearing] = useState(false);
+  const clear = () => messagesApi.clear(id).then(onLeft, (error) => setFailure(describeError(error, t)));
 
   // Nothing written under the floating buttons (top right), however few the messages.
   const party = partyOf(conversation, home);
   const floats = !!party && !!(partnerAction || ask);
   // The «i» panel only when it holds more than the name the head already shows.
-  const hasInfo = !!(partnerInfo && party) || !!aside || mayBlock || conversation.kind === "staff";
+  // Always: «Чат устгах» is there for every conversation.
+  const hasInfo = true;
   const dayOf = (at: string) => new Date(at).toDateString();
   // An app's cards with this partner (ThreadCards), each at its moment among the messages.
   const partyConv = {
@@ -318,6 +322,23 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
                       {t("messages.action.leave")}
                     </Button>
                   ) : null}
+                  {clearing ? (
+                    <div className="flex flex-col gap-2 rounded-xl border border-line p-3">
+                      <p className="m-0 text-[13px] text-foreground">{t("messages.clear.confirm")}</p>
+                      <div className="flex gap-2">
+                        <Button size="sm" variant="destructive" onClick={() => void clear()}>
+                          {t("messages.clear.action")}
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => setClearing(false)}>
+                          {t("base.action.cancel")}
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <Button variant="outline" className="text-danger" onClick={() => setClearing(true)}>
+                      {t("messages.clear.action")}
+                    </Button>
+                  )}
                 </div>
               </PopoverContent>
             </Popover>
