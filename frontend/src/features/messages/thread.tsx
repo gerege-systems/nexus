@@ -22,7 +22,7 @@ import { MESSAGES_READ } from "@/shared/api/messages";
 import { formatDay, formatMoment, formatTime } from "@/shared/datetime";
 import { startPoll } from "@/shared/hooks/use-poll";
 import { useI18n } from "@/shared/i18n";
-import { Face, PartnerAction } from "@/shared/messages-shell";
+import { Face, PartnerAction, PartnerInfo } from "@/shared/messages-shell";
 import { cursorOf, messagesApi, type Conversation, type Message } from "./api";
 
 const POLL_MS = 4000;
@@ -220,6 +220,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
   };
 
   const partnerAction = useContext(PartnerAction);
+  const partnerInfo = useContext(PartnerInfo);
   return (
     <div className="flex min-h-0 flex-1">
       <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", info && "max-md:hidden")}>
@@ -368,6 +369,11 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
           <Face name={title} size={80} />
           <b className="mt-2 text-lg text-foreground">{title}</b>
           {sub ? <span className="text-[13px] text-subtle">{sub}</span> : null}
+          {partnerInfo && conversation.kind === "partner" ? (
+            <div className="mt-4 w-full text-start">
+              {partnerInfo({ name: conversation.party_name ?? conversation.title, kind: conversation.party_kind })}
+            </div>
+          ) : null}
           <div className="mt-4 flex w-full flex-col gap-2">
             {mayBlock ? (
               <Button variant="secondary" onClick={() => void toggleBlock()}>

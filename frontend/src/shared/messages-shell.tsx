@@ -34,6 +34,9 @@ export type PartnerSide = { name: string; kind?: "organisation" | "personal" };
  * button over the thread's foot, above the composer. Nothing is drawn where no distribution provides it.
  */
 export const PartnerAction = createContext<((side: PartnerSide) => ReactNode) | null>(null);
+/** A distribution's own card on a partner, in a partner thread's ⓘ panel under their name (contract.mn's
+ * «Талуудын мэдээлэл»: what they shared, what a contract lacks). */
+export const PartnerInfo = createContext<((side: PartnerSide) => ReactNode) | null>(null);
 
 export function MessagesShell({
   label,
