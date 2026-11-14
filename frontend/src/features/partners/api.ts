@@ -51,8 +51,6 @@ export const partnersApi = {
   directory: async (q: string) =>
     (await request<{ organisations: Array<{ slug: string; name: string }> | null }>(`/partners/directory?q=${encodeURIComponent(q)}`))
       .organisations ?? [],
-  /** The developer organisation (the root tenant): anyone may ask it to be partners. Null when there is none or this is it. */
-  developer: () => request<{ id: string; slug: string; name: string }>("/partners/developer").catch(() => null),
   policy: async () => (await request<{ policy: PartnerPolicy }>("/partners/policy")).policy,
   setPolicy: (policy: PartnerPolicy) => request<void>("/partners/policy", { method: "PUT", body: JSON.stringify({ policy }) }),
   list: async () => (await request<{ partners: Partner[] | null }>("/partners")).partners ?? [],

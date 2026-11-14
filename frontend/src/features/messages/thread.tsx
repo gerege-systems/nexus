@@ -12,7 +12,7 @@
 // four once one succeeds (src/shared/hooks/use-poll); scrolling to the top
 // loads what came before.
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, Info, SendHorizontal, X } from "lucide-react";
 
 import { Alert, Button, IconButton, cn } from "@gerege-systems/ui";
@@ -22,7 +22,7 @@ import { MESSAGES_READ } from "@/shared/api/messages";
 import { formatDay, formatMoment, formatTime } from "@/shared/datetime";
 import { startPoll } from "@/shared/hooks/use-poll";
 import { useI18n } from "@/shared/i18n";
-import { Face } from "@/shared/messages-shell";
+import { Face, PartnerAction, PartnerInfo } from "@/shared/messages-shell";
 import { cursorOf, messagesApi, type Conversation, type Message } from "./api";
 
 const POLL_MS = 4000;
@@ -76,7 +76,14 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
   const [blocked, setBlocked] = useState(conversation.blocked);
   const [closed, setClosed] = useState(!!conversation.closed);
   const [draft, setDraft] = useState("");
-  const [info, setInfo] = useState(false);
+  const partnerAction = useContext(PartnerAction);
+  const partnerInfo = useContext(PartnerInfo);
+  // A partner the distribution has a card for: on a computer (md and up, as usePhone) that card stands open
+  // beside the thread; asked once, as the thread opens, so a phone never starts on it.
+  const [info, setInfo] = useState(
+    () =>
+      !!partnerInfo && conversation.kind === "partner" && typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches,
+  );
   const scroller = useRef<HTMLDivElement>(null);
   // Where polling resumes: only the server's pages move it. A message I sent
   // must not, or whatever others wrote since the last poll would be skipped.
@@ -316,6 +323,10 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
               send();
             }}
           >
+            {/* The distribution's own action on this partner (PartnerAction), left of what is written. */}
+            {partnerAction && conversation.kind === "partner"
+              ? partnerAction({ name: conversation.party_name ?? conversation.title, kind: conversation.party_kind, where: "composer" })
+              : null}
             <textarea
               aria-label={t("messages.field.compose")}
               placeholder={t("messages.field.compose")}
@@ -346,19 +357,29 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
       {info ? (
         <aside
           aria-label={t("messages.action.info")}
-          className="flex min-h-0 w-full flex-col items-center gap-2 overflow-y-auto border-line px-4 py-6 text-center md:w-[300px] md:flex-none md:border-l"
+          className="flex min-h-0 w-full flex-col gap-2 overflow-y-auto border-line px-4 py-4 md:w-[300px] md:flex-none md:border-l"
         >
           <button
             type="button"
             aria-label={t("messages.action.back")}
             onClick={() => setInfo(false)}
-            className="grid size-9 self-end place-items-center rounded-full text-subtle hover:bg-background-muted md:hidden"
+            className="-mb-2 grid size-9 self-end place-items-center rounded-full text-subtle hover:bg-background-muted md:hidden"
           >
             <X className="size-5" aria-hidden />
           </button>
-          <Face name={title} size={80} />
-          <b className="mt-2 text-lg text-foreground">{title}</b>
-          {sub ? <span className="text-[13px] text-subtle">{sub}</span> : null}
+          {/* Who it is, on one compact line: the face, the name and what they are. */}
+          <div className="flex items-center gap-3">
+            <Face name={title} size={40} />
+            <div className="min-w-0 flex-1">
+              <b className="block truncate text-[15px] text-foreground">{title}</b>
+              {sub ? <span className="block truncate text-[13px] text-subtle">{sub}</span> : null}
+            </div>
+          </div>
+          {partnerInfo && conversation.kind === "partner" ? (
+            <div className="mt-2 w-full">
+              {partnerInfo({ name: conversation.party_name ?? conversation.title, kind: conversation.party_kind })}
+            </div>
+          ) : null}
           <div className="mt-4 flex w-full flex-col gap-2">
             {mayBlock ? (
               <Button variant="secondary" onClick={() => void toggleBlock()}>

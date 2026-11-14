@@ -27,6 +27,22 @@ const PAGES: Record<string, { label: TranslationKey; sub: TranslationKey }> = {
 /** Kept for the distributions that provide it (contract.mn's focus frame): «Мессеж» has no tabs to draw beside now. */
 export const MessagesTabsBeside = createContext(false);
 
+/** A partner conversation's other side, for a distribution's own action on them. */
+export type PartnerSide = {
+  name: string;
+  kind?: "organisation" | "personal";
+  /** Where it is drawn: the thread's composer (left of what is written) or the partner's card (floating). */
+  where?: "composer" | "card";
+};
+/**
+ * A distribution's own action on a partner (contract.mn's «Гэрээ»): in the thread's composer, left of what is
+ * written, and floating over the partner's card. Nothing is drawn where no distribution provides it.
+ */
+export const PartnerAction = createContext<((side: PartnerSide) => ReactNode) | null>(null);
+/** A distribution's own card on a partner, in a partner thread's ⓘ panel under their name (contract.mn's
+ * «Талуудын мэдээлэл»: what they shared, what a contract lacks). */
+export const PartnerInfo = createContext<((side: PartnerSide) => ReactNode) | null>(null);
+
 export function MessagesShell({
   label,
   search,

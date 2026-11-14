@@ -217,16 +217,27 @@ func TestAnOrganisationAndAPersonBecomePartners(t *testing.T) {
 	}
 }
 
-func TestAMemberIsStaffNotAPartner(t *testing.T) {
+// A member may be their organisation's partner too: a labour contract is made between them (00214).
+func TestAMemberMayBeTheirOrganisationsPartner(t *testing.T) {
 	w := newWorld(t)
 	org, slug := w.org()
+	admin := w.staff(org, "admin")
 	employee, home := w.person("")
 	if _, err := w.plain.Exec(context.Background(),
 		`INSERT INTO workspace.memberships (tenant_id, user_id) VALUES ($1::uuid,$2::uuid)`, org, employee); err != nil {
 		t.Fatal(err)
 	}
-	if code := w.do(employee, home, http.MethodPost, "/partners/", map[string]string{"slug": slug}, nil); code != http.StatusConflict {
-		t.Errorf("an employee asking their own organisation: %d, want 409", code)
+	var req sent
+	if code := w.do(employee, home, http.MethodPost, "/partners/", map[string]string{"slug": slug}, &req); code != http.StatusCreated {
+		t.Fatalf("an employee asking their own organisation: %d, want 201", code)
+	}
+	if req.Status == "pending" {
+		if code := w.do(admin, org, http.MethodPost, "/partners/"+req.ID+"/accept", nil, nil); code != http.StatusNoContent {
+			t.Fatalf("the organisation accepting its employee: %d, want 204", code)
+		}
+	}
+	if mine := w.list(employee, home); len(mine) != 1 || mine[0].Status != "active" || mine[0].PartyID != org {
+		t.Fatalf("the employee's list: %+v, want the organisation, active", mine)
 	}
 }
 

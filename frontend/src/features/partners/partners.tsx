@@ -11,14 +11,14 @@
 // it; a connection request either way is a row of «Хүсэлт». A partner is outside the wall — the staff are
 // the members (/settings/members); a member cannot be their own organisation's partner.
 
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 
 import { Alert, Badge, Button } from "@gerege-systems/ui";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
-import { Face, MessagesHead, rowClass } from "@/shared/messages-shell";
+import { Face, MessagesHead, PartnerAction, rowClass } from "@/shared/messages-shell";
 import { requestState, type RequestRow } from "@/shared/request-table";
 import { useAccess } from "@/shell/access";
 import { isHome } from "@/shell/workspace-kind.mjs";
@@ -26,9 +26,6 @@ import { partnersApi, type Partner } from "./api";
 import { ContactCard } from "./contact-card";
 import { DetailsRequest } from "./details-request";
 import { AddPartner, LabelDialog, partnerError } from "./partner-dialogs";
-
-/** The developer organisation, offered as a partner until there is a request either way or a partnership. */
-type Developer = { id: string; slug: string; name: string };
 
 export function usePartners() {
   const { t } = useI18n();
@@ -39,15 +36,11 @@ export function usePartners() {
   const [failure, setFailure] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState("");
-  const [hideDeveloper, setHideDeveloper] = useState(false);
   const partners = useResource(() => partnersApi.list(), {
     initial: null as Partner[] | null,
     onError: (error) => setFailure(partnerError(error, t)),
   });
   const list = partners.data;
-  const developer = useResource(() => partnersApi.developer(), { initial: null as Developer | null });
-  const dev = developer.data;
-  const suggested = manage && !hideDeveloper && !!dev && !!list && !list.some((p) => p.party_id === dev.id) ? dev : null;
 
   const act = async (id: string, run: () => Promise<void>) => {
     setBusy(id);
@@ -106,8 +99,6 @@ export function usePartners() {
     list,
     active: list?.filter((p) => p.status === "active") ?? [],
     requests,
-    suggested,
-    hideSuggested: () => setHideDeveloper(true),
     failure,
     notice,
     setNotice,
@@ -137,46 +128,12 @@ export function PartnerEntry({ partner, state, on, onPick }: { partner: Partner;
   );
 }
 
-/** The developer organisation, offered at the top of the partners: one may connect or put it away. */
-export function SuggestedEntry({ dev, state }: { dev: Developer; state: PartnersState }) {
-  const { t } = useI18n();
-  return (
-    <div className="m-2 flex flex-col gap-3 rounded-xl border border-dashed border-line p-3">
-      <div className="flex items-center gap-3">
-        <Face name={dev.name} size={40} />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <b className="truncate text-sm">{dev.name}</b>
-          <span className="text-xs text-subtle">
-            {t("partners.section.suggested")} · {t("partners.developer.title")}
-          </span>
-        </span>
-      </div>
-      <div className="flex gap-2">
-        <Button
-          size="sm"
-          loading={state.busy === "developer"}
-          onClick={() =>
-            void state.act("developer", async () => {
-              const r = await partnersApi.request({ slug: dev.slug, note: "" });
-              state.setNotice(t(r.status === "active" ? "partners.message.now_partners" : "partners.message.sent"));
-            })
-          }
-        >
-          {t("partners.action.become")}
-        </Button>
-        <Button size="sm" variant="ghost" onClick={state.hideSuggested}>
-          {t("partners.action.remove")}
-        </Button>
-      </div>
-    </div>
-  );
-}
-
 /** The partner picked: who they are, their contact info as they share it, and what this side can do. */
 export function PartnerDetail({ partner, state, onBack }: { partner: Partner; state: PartnersState; onBack: () => void }) {
   const { t } = useI18n();
   const router = useRouter();
   const { can } = useAccess();
+  const partnerAction = useContext(PartnerAction);
   // Writing to a partner is answering for the workspace (messages.reply).
   const write = state.home || can("messages.reply");
   const [asking, setAsking] = useState(false);
@@ -244,6 +201,12 @@ export function PartnerDetail({ partner, state, onBack }: { partner: Partner; st
           </div>
         </div>
       </div>
+      {/* The distribution's own action on this partner (PartnerAction), floating over the card's foot. */}
+      {partnerAction && partner.status === "active" ? (
+        <div className="relative h-0">
+          <div className="absolute end-4 bottom-4">{partnerAction({ name: partner.name, kind: partner.kind, where: "card" })}</div>
+        </div>
+      ) : null}
       <DetailsRequest
         partner={asking ? partner : null}
         onClose={() => setAsking(false)}

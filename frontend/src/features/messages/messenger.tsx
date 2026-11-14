@@ -17,20 +17,20 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CircleCheck, MessageCircle, SquarePen, UserPlus, Users } from "lucide-react";
+import { CircleCheck, MessageCircle, UserPlus, Users } from "lucide-react";
 
 import { Alert, Button, Skeleton, cn } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { Face, MessagesEmpty, MessagesShell, shortWhen } from "@/shared/messages-shell";
+import { usePhone } from "@/shared/hooks/use-phone";
 import { RequestDetail, RequestEntry } from "@/shared/request-table";
 import { useAccess } from "@/shell/access";
 import { useTenants } from "@/shell/tenant-choices";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { messagesApi, type Conversation } from "./api";
-import { NewConversation } from "./new-conversation";
-import { AddPartnerDialog, PartnerDetail, PartnerEntry, SuggestedEntry, usePartners } from "@/features/partners/partners";
+import { AddPartnerDialog, PartnerDetail, PartnerEntry, usePartners } from "@/features/partners/partners";
 import { useShareRequests } from "@/features/profile-detail/profile-detail";
 import { useRequests } from "./requests";
 import { Thread } from "./thread";
@@ -62,7 +62,6 @@ export function Messenger() {
   const { switchTo, switching, failed: switchFailed } = useTenants(false);
   const home = isHome({ kind: me?.workspace_kind });
   const [failure, setFailure] = useState("");
-  const [creating, setCreating] = useState(false);
   const conversations = useResource(() => messagesApi.conversations(), {
     initial: null as Conversation[] | null,
     onError: (error) => setFailure(describeError(error, t)),
@@ -118,6 +117,17 @@ export function Messenger() {
   const openRequest = requests.rows.find((row) => row.key === pickedRequest);
   const shownPartners = partners.active.filter((p) => !needle || `${p.name} ${p.label}`.toLowerCase().includes(needle));
   const openPartner = mode === "partners" ? partners.active.find((p) => p.id === picked) : undefined;
+  // A computer opens on the first one (as Messenger does): the list's first conversation, partner or request.
+  // A phone's list is its own screen, so nothing opens there by itself.
+  const phone = usePhone();
+  const first = mode === "partners" ? shownPartners[0]?.id : asking ? shownRequests[0]?.key : shown?.[0]?.id;
+  const open = mode ? picked : openId;
+  useEffect(() => {
+    if (phone || elsewhere || open || !first) return;
+    if (mode) pick(mode, first);
+    else select(first);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once the list has a first and nothing is open
+  }, [phone, elsewhere, open, first, mode]);
   // What waits on this workspace's answer, on the chip.
   const waiting = requests.rows.filter((row) => !row.sent && row.bucket === "pending").length;
   const unreadCount = list?.filter((c) => c.unread > 0).length ?? 0;
@@ -127,8 +137,6 @@ export function Messenger() {
       "h-9 flex-none rounded-full px-3.5 text-[14px] font-semibold whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
       on ? "bg-accent-soft text-accent-subtle-foreground" : "bg-background-muted text-foreground hover:bg-line",
     );
-  const face =
-    "flex w-[84px] flex-none flex-col items-center gap-1.5 rounded-xl p-1.5 text-foreground outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <>
@@ -151,17 +159,7 @@ export function Messenger() {
                 <UserPlus className="size-[18px]" aria-hidden />
               </button>
             ) : null
-          ) : (
-            <button
-              type="button"
-              onClick={() => setCreating(true)}
-              aria-label={t("messages.action.new")}
-              title={t("messages.action.new")}
-              className="grid size-9 flex-none place-items-center rounded-full bg-background-muted text-foreground hover:bg-line"
-            >
-              <SquarePen className="size-[18px]" aria-hidden />
-            </button>
-          )
+          ) : null
         }
         // Adding a partner floats at the list's foot, a round button as a phone's «+».
         fab={
@@ -179,17 +177,6 @@ export function Messenger() {
         }
         top={
           <>
-            {/* The partners' faces at the top, as Messenger's people: one tap opens them. */}
-            {!mode && partners.active.length > 0 ? (
-              <div className="flex gap-1 overflow-x-auto px-2 pt-1 pb-2">
-                {partners.active.map((p) => (
-                  <button key={p.id} type="button" onClick={() => pick("partners", p.id)} className={face}>
-                    <Face name={p.name} size={64} />
-                    <span className="w-full truncate text-center text-[13px]">{p.name.split(/\s+/)[0]}</span>
-                  </button>
-                ))}
-              </div>
-            ) : null}
             <div className="flex gap-2 overflow-x-auto px-4 pb-2">
               {(
                 [
@@ -230,7 +217,6 @@ export function Messenger() {
                     {partners.failure}
                   </Alert>
                 ) : null}
-                {partners.suggested ? <SuggestedEntry dev={partners.suggested} state={partners} /> : null}
                 {partners.list === null && !partners.failure ? [0, 1, 2].map((i) => <Skeleton key={i} className="m-2 h-12" />) : null}
                 {partners.list && shownPartners.length === 0 ? (
                   <p className="m-0 px-4 py-10 text-center text-sm text-subtle">
@@ -358,7 +344,7 @@ export function Messenger() {
           ) : (
             <MessagesEmpty
               icon={<MessageCircle />}
-              title={t(openId && list ? "messages.view.not_found" : "messages.view.pick")}
+              title={t(openId && list ? "messages.view.not_found" : list?.length === 0 ? "messages.view.empty" : "messages.view.pick")}
               // On a phone this column is the whole screen: the way back is needed when nothing opened too.
               action={
                 openId ? (
@@ -378,16 +364,6 @@ export function Messenger() {
         }
       />
       <AddPartnerDialog open={adding} state={partners} onClose={() => setAdding(false)} />
-      <NewConversation
-        open={creating}
-        home={home}
-        onClose={() => setCreating(false)}
-        onOpened={(c) => {
-          setCreating(false);
-          setList((rows) => [c, ...(rows ?? []).filter((r) => r.id !== c.id)]);
-          select(c.id);
-        }}
-      />
     </>
   );
 }
