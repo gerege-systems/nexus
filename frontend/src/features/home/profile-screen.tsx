@@ -10,7 +10,6 @@ import { useState } from "react";
 import { IdCard } from "lucide-react";
 import { Button, Card } from "@gerege-systems/ui";
 import EIDLogin from "@/features/auth/eid-login";
-import { MyApps } from "@/features/profile/my-apps";
 import { ProfileDetails } from "@/features/profile-detail/profile-detail";
 import { useSay } from "@/shared/landing-kit";
 import { HomeCardHead } from "./cards";
@@ -81,7 +80,6 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
             </Card>
           )}
         </div>
-        <MyApps />
       </div>
     </div>
   );

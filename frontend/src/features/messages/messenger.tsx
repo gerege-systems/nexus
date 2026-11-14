@@ -17,7 +17,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CircleCheck, MessageCircle, SquarePen, UserPlus, Users } from "lucide-react";
+import { CircleCheck, MessageCircle, UserPlus, Users } from "lucide-react";
 
 import { Alert, Button, Skeleton, cn } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
@@ -29,7 +29,6 @@ import { useAccess } from "@/shell/access";
 import { useTenants } from "@/shell/tenant-choices";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { messagesApi, type Conversation } from "./api";
-import { NewConversation } from "./new-conversation";
 import { AddPartnerDialog, PartnerDetail, PartnerEntry, SuggestedEntry, usePartners } from "@/features/partners/partners";
 import { useShareRequests } from "@/features/profile-detail/profile-detail";
 import { useRequests } from "./requests";
@@ -62,7 +61,6 @@ export function Messenger() {
   const { switchTo, switching, failed: switchFailed } = useTenants(false);
   const home = isHome({ kind: me?.workspace_kind });
   const [failure, setFailure] = useState("");
-  const [creating, setCreating] = useState(false);
   const conversations = useResource(() => messagesApi.conversations(), {
     initial: null as Conversation[] | null,
     onError: (error) => setFailure(describeError(error, t)),
@@ -127,8 +125,6 @@ export function Messenger() {
       "h-9 flex-none rounded-full px-3.5 text-[14px] font-semibold whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
       on ? "bg-accent-soft text-accent-subtle-foreground" : "bg-background-muted text-foreground hover:bg-line",
     );
-  const face =
-    "flex w-[84px] flex-none flex-col items-center gap-1.5 rounded-xl p-1.5 text-foreground outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <>
@@ -151,17 +147,7 @@ export function Messenger() {
                 <UserPlus className="size-[18px]" aria-hidden />
               </button>
             ) : null
-          ) : (
-            <button
-              type="button"
-              onClick={() => setCreating(true)}
-              aria-label={t("messages.action.new")}
-              title={t("messages.action.new")}
-              className="grid size-9 flex-none place-items-center rounded-full bg-background-muted text-foreground hover:bg-line"
-            >
-              <SquarePen className="size-[18px]" aria-hidden />
-            </button>
-          )
+          ) : null
         }
         // Adding a partner floats at the list's foot, a round button as a phone's «+».
         fab={
@@ -179,17 +165,6 @@ export function Messenger() {
         }
         top={
           <>
-            {/* The partners' faces at the top, as Messenger's people: one tap opens them. */}
-            {!mode && partners.active.length > 0 ? (
-              <div className="flex gap-1 overflow-x-auto px-2 pt-1 pb-2">
-                {partners.active.map((p) => (
-                  <button key={p.id} type="button" onClick={() => pick("partners", p.id)} className={face}>
-                    <Face name={p.name} size={64} />
-                    <span className="w-full truncate text-center text-[13px]">{p.name.split(/\s+/)[0]}</span>
-                  </button>
-                ))}
-              </div>
-            ) : null}
             <div className="flex gap-2 overflow-x-auto px-4 pb-2">
               {(
                 [
@@ -378,16 +353,6 @@ export function Messenger() {
         }
       />
       <AddPartnerDialog open={adding} state={partners} onClose={() => setAdding(false)} />
-      <NewConversation
-        open={creating}
-        home={home}
-        onClose={() => setCreating(false)}
-        onOpened={(c) => {
-          setCreating(false);
-          setList((rows) => [c, ...(rows ?? []).filter((r) => r.id !== c.id)]);
-          select(c.id);
-        }}
-      />
     </>
   );
 }
