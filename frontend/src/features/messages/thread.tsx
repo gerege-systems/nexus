@@ -12,7 +12,7 @@
 // four once one succeeds (src/shared/hooks/use-poll); scrolling to the top
 // loads what came before.
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, Info, SendHorizontal, X } from "lucide-react";
 
 import { Alert, Button, IconButton, cn } from "@gerege-systems/ui";
@@ -22,7 +22,7 @@ import { MESSAGES_READ } from "@/shared/api/messages";
 import { formatDay, formatMoment, formatTime } from "@/shared/datetime";
 import { startPoll } from "@/shared/hooks/use-poll";
 import { useI18n } from "@/shared/i18n";
-import { Face } from "@/shared/messages-shell";
+import { Face, PartnerAction } from "@/shared/messages-shell";
 import { cursorOf, messagesApi, type Conversation, type Message } from "./api";
 
 const POLL_MS = 4000;
@@ -219,6 +219,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
     return cn("rounded-[18px]", !first && side[0], !last && side[1]);
   };
 
+  const partnerAction = useContext(PartnerAction);
   return (
     <div className="flex min-h-0 flex-1">
       <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", info && "max-md:hidden")}>
@@ -236,6 +237,10 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
             <h2 className="m-0 truncate text-[15px] font-semibold text-foreground">{title}</h2>
             {sub ? <p className="m-0 truncate text-xs text-subtle">{sub}</p> : null}
           </div>
+          {/* The distribution's own action on this partner (PartnerAction), beside ⓘ. */}
+          {partnerAction && conversation.kind === "partner" && !closed
+            ? partnerAction({ name: conversation.party_name ?? conversation.title, kind: conversation.party_kind })
+            : null}
           <button
             type="button"
             aria-label={t("messages.action.info")}
