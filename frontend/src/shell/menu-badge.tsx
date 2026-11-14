@@ -6,16 +6,15 @@
  * All rights reserved.
  *
  * An app's count on its menu row and rail tile (MenuDefinition.Badge): an API
- * path on this site that answers {count}. Only rows the server sent are polled,
+ * path on this site that answers {count}. Only rows the server sent are read,
  * so an app that is not installed never is. docs/MODULES.md, «Цэсний badge».
  */
 
 import { useEffect, useState } from "react";
 import { request } from "@/shared/api/request";
+import { onLive } from "@/shared/live";
 
-const TICK = 30_000;
-
-/** Each distinct badge path's count, read now and every 30 s while the page is visible. */
+/** Each distinct badge path's count, read now and again as what it counts changes (shared/live). */
 export function useBadgeCounts(badges: readonly (string | undefined)[]): Record<string, number> {
   const key = [...new Set(badges.filter(Boolean))].sort().join("\n");
   const [counts, setCounts] = useState<Record<string, number>>({});
@@ -34,13 +33,11 @@ export function useBadgeCounts(badges: readonly (string | undefined)[]): Record<
       }
     };
     tick();
-    const timer = setInterval(tick, TICK);
-    // Refresh at once when the tab comes back; polls skip while it is hidden.
-    document.addEventListener("visibilitychange", tick);
+    // Read again the moment anything a count is made of changes (shared/live), and on coming back into view.
+    const stop = onLive(["notifications", "messages", "partners", "contracts"], tick);
     return () => {
       alive = false;
-      document.removeEventListener("visibilitychange", tick);
-      clearInterval(timer);
+      stop();
     };
   }, [key]);
   return counts;

@@ -12,7 +12,6 @@ import { useI18n } from "@/shared/i18n";
 import type { Tone } from "@/shared/tones";
 
 /** How often the badge asks again while the page is open and in front of the person. */
-const POLL_MS = 60_000;
 
 // What a message is about, read from its app and kind (the module's own
 // words): the icon and colour of its square. First match wins.
@@ -63,9 +62,8 @@ export default function NotificationBell({
   useEffect(() => {
     refreshCount();
   }, [refreshCount]);
-  // A new one, or one read on another device, the moment it happens (shared/live); the timer only while
-  // the live stream is down.
-  useLive(["notifications"], refreshCount, POLL_MS);
+  // A new one, or one read on another device, the moment it happens (shared/live).
+  useLive(["notifications"], refreshCount);
 
   useEffect(() => {
     if (!open) return;

@@ -43,9 +43,9 @@ export function usePartners() {
   });
   const list = partners.data;
   // Read again the moment a partnership is asked, answered or ended — on either side, on any device
-  // (shared/live); a minute's timer only while the live stream is down.
+  // (shared/live).
   const setList = partners.setData;
-  useLive(["partners"], () => void partnersApi.list().then(setList, () => undefined), 60_000);
+  useLive(["partners"], () => void partnersApi.list().then(setList, () => undefined));
 
   const act = async (id: string, run: () => Promise<void>) => {
     setBusy(id);

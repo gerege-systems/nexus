@@ -46,8 +46,6 @@ import { useRequests } from "./requests";
 import { Thread } from "./thread";
 
 const PATH = "/account/messages";
-/** The conversations' timer while the live stream is down (shared/live). */
-const LIST_POLL_MS = 60_000;
 
 /** What a conversation is called, to this reader. */
 export function titleOf(c: Conversation, home: boolean, me: string | undefined): string {
@@ -80,20 +78,16 @@ export function Messenger() {
   const list = conversations.data;
   const setList = conversations.setData;
   // Read again the moment a message comes, or one is read on another device (shared/live); quietly — a read
-  // that fails waits for the next. A slow timer only while the live stream is down.
-  useLive(
-    ["messages", "partners"],
-    () => {
-      messagesApi.conversations().then(
-        (rows) => {
-          setFailure("");
-          setList(rows);
-        },
-        () => undefined,
-      );
-    },
-    LIST_POLL_MS,
-  );
+  // that fails waits for the next.
+  useLive(["messages", "partners"], () => {
+    messagesApi.conversations().then(
+      (rows) => {
+        setFailure("");
+        setList(rows);
+      },
+      () => undefined,
+    );
+  });
   /** Applies what the open thread changed to its row; a new message moves it to the top. */
   const patch = (id: string, change: Partial<Conversation>) =>
     setList((rows) => {

@@ -20,13 +20,11 @@ import { ApiError } from "@/shared/api/request";
 import { describeError } from "@/shared/api/error";
 import { MESSAGES_READ } from "@/shared/api/messages";
 import { formatDay, formatMoment, formatTime } from "@/shared/datetime";
-import { startPoll } from "@/shared/hooks/use-poll";
-import { liveUp, onLive } from "@/shared/live";
+import { onLive } from "@/shared/live";
 import { useI18n } from "@/shared/i18n";
 import { Face, PartnerAction, PartnerInfo, ThreadCards, ThreadSlots, type ThreadCard } from "@/shared/messages-shell";
 import { cursorOf, messagesApi, partyOf, type Conversation, type Message } from "./api";
 
-const POLL_MS = 4000;
 const GROUP_MS = 5 * 60 * 1000;
 // A quiet hour, or a new day, puts the time in the middle of the thread, as a messenger does.
 const GAP_MS = 60 * 60 * 1000;
@@ -124,7 +122,6 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
       },
       (error) => alive && setFailure(describeError(error, t)),
     );
-    // A refusal is thrown to the poll, which waits longer before it asks again.
     const fetchNew = async () => {
       const page = await messagesApi.messages(id, cursor.current ? { after: cursor.current } : {});
       const fresh = page.messages ?? [];
@@ -134,13 +131,8 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
       setItems((now) => merge(now, fresh));
       if (fresh.some((m) => m.sender_id !== me)) void markRead();
     };
-    // A new message comes the moment it is sent (shared/live); the poll only while the live stream is down.
-    const unlisten = onLive(["messages"], () => void fetchNew().catch(() => undefined));
-    const polled = startPoll(() => (liveUp() ? undefined : fetchNew()), POLL_MS);
-    const stop = () => {
-      unlisten();
-      polled();
-    };
+    // A new message comes the moment it is sent (shared/live).
+    const stop = onLive(["messages"], () => void fetchNew().catch(() => undefined));
     return () => {
       alive = false;
       stop();
