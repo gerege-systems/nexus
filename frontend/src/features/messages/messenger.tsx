@@ -139,6 +139,7 @@ export function Messenger() {
     <>
       <MessagesShell
         label={t("messages.view.title")}
+        hint={partners.manage ? t("messages.view.add_hint") : undefined}
         search={query}
         onSearch={setQuery}
         placeholder={t(mode ? "base.action.search" : "messages.field.search")}
