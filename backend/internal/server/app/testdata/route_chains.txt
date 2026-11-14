@@ -185,6 +185,8 @@ POST /api/v1/profile-details/fields | internal/workspace/auth.(*Handlers).Middle
 POST /api/v1/profile-details/shares | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profiledetail.(*Store).handleRequest-fm
 POST /api/v1/profile-details/shares/{id}/approve | internal/workspace/auth.(*Handlers).Middleware-fm | (*Store).handleRespond
 POST /api/v1/profile-details/shares/{id}/decline | internal/workspace/auth.(*Handlers).Middleware-fm | (*Store).handleRespond
+POST /api/v1/profile-details/shares/{id}/remind | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profiledetail.(*Store).handleRemind-fm
+POST /api/v1/profile-details/shares/{id}/share | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profiledetail.(*Store).handleShare-fm
 POST /api/v1/profile/2fa/confirm | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[login] > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleTwoFactorConfirm-fm
 POST /api/v1/profile/2fa/disable | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[login] > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleTwoFactorDisable-fm
 POST /api/v1/profile/2fa/setup | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[login] > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleTwoFactorSetup-fm
