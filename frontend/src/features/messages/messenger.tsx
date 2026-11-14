@@ -25,13 +25,14 @@ import { useResource } from "@/shared/hooks/use-resource";
 import { useLive } from "@/shared/live";
 import { useI18n } from "@/shared/i18n";
 import { Face, MessagesEmpty, MessagesShell, MessengerFilters, shortWhen, type MessengerFilter } from "@/shared/messages-shell";
+import { partnersApi } from "@/features/partners/api";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { RequestDetail, RequestEntry } from "@/shared/request-table";
 import { useAccess } from "@/shell/access";
 import { useTenants } from "@/shell/tenant-choices";
 import { isHome } from "@/shell/workspace-kind.mjs";
-import { messagesApi, type Conversation } from "./api";
-import { AddPartnerDialog, PartnerDetail, PartnerEntry, usePartners } from "@/features/partners/partners";
+import { messagesApi, partyOf, type Conversation } from "./api";
+import { AddPartnerDialog, PartnerEntry, PartnerTools, usePartners } from "@/features/partners/partners";
 import { useShareRequests } from "@/features/profile-detail/profile-detail";
 import { useRequests } from "./requests";
 import { Thread } from "./thread";
@@ -118,6 +119,43 @@ export function Messenger() {
     (row) => !needle || `${row.title} ${row.detail ?? ""} ${row.party} ${row.app}`.toLowerCase().includes(needle),
   );
   const openRequest = requests.rows.find((row) => row.key === pickedRequest);
+  // A partner, or a request about one, is read in that partner's conversation: everything between the two in
+  // one place (the app's cards among the messages, ThreadCards). Opened for them when there is none yet.
+  const [partyOfRequest, setPartyOfRequest] = useState<Record<string, string | null>>({});
+  const threadParty = (() => {
+    if (mode === "partners") return partners.active.find((p) => p.id === picked)?.party_id ?? null;
+    if (asking && picked) return partyOfRequest[picked] ?? null;
+    return null;
+  })();
+  const partyThread = threadParty ? list?.find((c) => partyOf(c, home) === threadParty) : undefined;
+  useEffect(() => {
+    if (!asking || !picked || picked in partyOfRequest) return;
+    const row = requests.rows.find((r) => r.key === picked) as { partner?: () => Promise<string | null> } | undefined;
+    if (!row) return;
+    if (!row.partner) return setPartyOfRequest((m) => ({ ...m, [picked]: null }));
+    row.partner().then(
+      (party) => setPartyOfRequest((m) => ({ ...m, [picked]: party && partners.active.some((p) => p.party_id === party) ? party : null })),
+      () => setPartyOfRequest((m) => ({ ...m, [picked]: null })),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- asked once a request
+  }, [asking, picked, requests.rows.length, partners.active.length]);
+  // A request read in its partner's conversation is read.
+  useEffect(() => {
+    if (!asking || !picked || !partyThread) return;
+    (requests.rows.find((r) => r.key === picked) as { seen?: () => void } | undefined)?.seen?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once a request opened there
+  }, [asking, picked, partyThread?.id]);
+  const [opening, setOpening] = useState("");
+  useEffect(() => {
+    if (!threadParty || partyThread || !list || opening === threadParty) return;
+    const partner = partners.active.find((p) => p.party_id === threadParty);
+    if (!partner) return;
+    setOpening(threadParty);
+    partnersApi.message(partner.id).then(
+      () => void conversations.reload(),
+      () => undefined,
+    );
+  }, [threadParty, partyThread, list, opening, partners.active, conversations]);
   const shownPartners = partners.active.filter((p) => !needle || `${p.name} ${p.label}`.toLowerCase().includes(needle));
   const openPartner = mode === "partners" ? partners.active.find((p) => p.id === picked) : undefined;
   // A computer opens on the first one (as Messenger does): the list's first conversation, partner or request.
@@ -134,6 +172,28 @@ export function Messenger() {
   // What waits on this workspace's answer, on the chip.
   const waiting = requests.rows.filter((row) => !row.sent && row.bucket === "pending").length;
   const unreadCount = list?.filter((c) => c.unread > 0).length ?? 0;
+  const threadOf = (c: Conversation, back: () => void) => (
+    <Thread
+      key={c.id}
+      conversation={c}
+      title={titleOf(c, home, me?.id)}
+      me={me!.id}
+      home={home}
+      mayBlock={!home && c.kind === "org" && can("messages.reply")}
+      onBack={back}
+      onChange={(change) => patch(c.id, change)}
+      onLeft={() => {
+        back();
+        setList((rows) => rows?.filter((r) => r.id !== c.id) ?? rows);
+      }}
+      aside={(() => {
+        const party = partyOf(c, home);
+        const partner = party ? partners.active.find((p) => p.party_id === party) : undefined;
+        return partner ? <PartnerTools partner={partner} state={partners} onEnded={back} /> : undefined;
+      })()}
+    />
+  );
+
   return (
     <>
       <MessagesShell
@@ -328,31 +388,26 @@ export function Messenger() {
             )
           ) : mode === "partners" ? (
             openPartner ? (
-              <PartnerDetail key={openPartner.id} partner={openPartner} state={partners} onBack={() => pick("partners")} />
+              partyThread && me ? (
+                threadOf(partyThread, () => pick("partners"))
+              ) : (
+                <MessagesEmpty icon={<MessageCircle />} title={t("messages.view.pick")} />
+              )
             ) : (
               <MessagesEmpty icon={<Users />} title={t(partners.active.length ? "partners.field.search" : "partners.empty.active")} />
             )
           ) : asking ? (
             openRequest ? (
-              <RequestDetail row={openRequest} sent={openRequest.sent} onBack={() => pickRequest("")} />
+              partyThread && me ? (
+                threadOf(partyThread, () => pickRequest(""))
+              ) : (
+                <RequestDetail row={openRequest} sent={openRequest.sent} onBack={() => pickRequest("")} />
+              )
             ) : (
               <MessagesEmpty icon={<CircleCheck />} title={t(requests.rows.length ? "web.requests.pick" : "web.inbox.none")} />
             )
           ) : current && me ? (
-            <Thread
-              key={current.id}
-              conversation={current}
-              title={titleOf(current, home, me?.id)}
-              me={me.id}
-              home={home}
-              mayBlock={!home && current.kind === "org" && can("messages.reply")}
-              onBack={() => select("")}
-              onChange={(change) => patch(current.id, change)}
-              onLeft={() => {
-                select("");
-                setList((rows) => rows?.filter((r) => r.id !== current.id) ?? rows);
-              }}
-            />
+            threadOf(current, () => select(""))
           ) : (
             <MessagesEmpty
               icon={<MessageCircle />}

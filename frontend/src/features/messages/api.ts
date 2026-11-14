@@ -43,6 +43,8 @@ export interface Conversation {
   /** A partner conversation's other side, as this workspace sees it. */
   party_name?: string;
   party_kind?: "organisation" | "personal";
+  /** That side's workspace (GET /partners' party_id): an app's cards in the conversation are with it. */
+  party_id?: string;
   /** The partnership has ended: read, not written. */
   closed?: boolean;
 }
@@ -89,3 +91,11 @@ export const messagesApi = {
 export function cursorOf(m: Message): string {
   return btoa(`${m.created_at}|${m.id}`).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
+
+/**
+ * The partner a conversation is with (their workspace, as GET /partners' party_id): a partner conversation's
+ * other side; at home, an organisation's own conversation with the person (how a person talks to an
+ * organisation partner). Undefined for the rest.
+ */
+export const partyOf = (c: Pick<Conversation, "kind" | "party_id" | "tenant_id">, home: boolean) =>
+  c.kind === "partner" ? c.party_id : c.kind === "org" && home ? c.tenant_id : undefined;

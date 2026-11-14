@@ -12,7 +12,7 @@
 // four once one succeeds (src/shared/hooks/use-poll); scrolling to the top
 // loads what came before.
 
-import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, Info, SendHorizontal, X } from "lucide-react";
 
 import { Alert, Button, IconButton, cn } from "@gerege-systems/ui";
@@ -23,13 +23,14 @@ import { formatDay, formatMoment, formatTime } from "@/shared/datetime";
 import { startPoll } from "@/shared/hooks/use-poll";
 import { liveUp, onLive } from "@/shared/live";
 import { useI18n } from "@/shared/i18n";
-import { Face, PartnerAction, PartnerInfo } from "@/shared/messages-shell";
-import { cursorOf, messagesApi, type Conversation, type Message } from "./api";
+import { Face, PartnerAction, PartnerInfo, ThreadCards, type ThreadCard } from "@/shared/messages-shell";
+import { cursorOf, messagesApi, partyOf, type Conversation, type Message } from "./api";
 
 const POLL_MS = 4000;
 const GROUP_MS = 5 * 60 * 1000;
 // A quiet hour, or a new day, puts the time in the middle of the thread, as a messenger does.
 const GAP_MS = 60 * 60 * 1000;
+const noCards = (): ThreadCard[] => [];
 const MAX = 4000;
 
 /** A message on screen: the server's, or one of mine still on its way (pending) or refused (failed). */
@@ -66,9 +67,11 @@ interface Props {
   /** What changed in this conversation's list row: read, sent to, or blocked. */
   onChange: (change: Partial<Conversation>) => void;
   onLeft: () => void;
+  /** More in the «i» panel: a partner's tools (features/partners PartnerTools). */
+  aside?: ReactNode;
 }
 
-export function Thread({ conversation, title, me, home, mayBlock, onBack, onChange, onLeft }: Props) {
+export function Thread({ conversation, title, me, home, mayBlock, onBack, onChange, onLeft, aside }: Props) {
   const { t } = useI18n();
   const id = conversation.id;
   const [items, setItems] = useState<Item[]>([]);
@@ -220,6 +223,17 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
   const leave = () => messagesApi.leave(id).then(onLeft, (error) => setFailure(describeError(error, t)));
 
   const dayOf = (at: string) => new Date(at).toDateString();
+  // An app's cards with this partner (ThreadCards), each at its moment among the messages.
+  const cards = (useContext(ThreadCards) ?? noCards)({ ...conversation, kind: partyOf(conversation, home) ? "partner" : conversation.kind, party_id: partyOf(conversation, home) });
+  // By the moment, not the text: the apps' times and the messages' are not written alike.
+  const cardsIn = (from: string | undefined, to: string | undefined) =>
+    cards.filter((c) => (!from || Date.parse(c.at) > Date.parse(from)) && (!to || Date.parse(c.at) <= Date.parse(to)));
+  const drawCards = (list: ThreadCard[]) =>
+    list.map((c) => (
+      <div key={`card:${c.key}`} className="my-3 flex flex-col">
+        {c.node}
+      </div>
+    ));
   const sub =
     conversation.kind === "staff"
       ? (conversation.members ?? []).map((m) => m.name).join(", ")
@@ -281,6 +295,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
             const gap = newDay || Date.parse(m.created_at) - Date.parse(prev.created_at) > GAP_MS;
             return (
               <div key={m.id} className="flex flex-col">
+                {drawCards(cardsIn(prev?.created_at, m.created_at))}
                 {gap ? (
                   <div className="my-4 text-center text-xs font-medium text-subtle">
                     {newDay ? `${formatDay(m.created_at)} ${formatTime(m.created_at)}` : formatTime(m.created_at)}
@@ -323,6 +338,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
               </div>
             );
           })}
+          {drawCards(cardsIn(items.at(-1)?.created_at, undefined))}
         </div>
         {closed ? (
           <p className="m-0 border-t border-line px-5 py-4 text-center text-sm text-muted">{t("messages.message.partner_ended")}</p>
@@ -393,6 +409,8 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
               {partnerInfo({ name: conversation.party_name ?? conversation.title, kind: conversation.party_kind })}
             </div>
           ) : null}
+          {/* What this side can do about the partner (the messenger's PartnerTools). */}
+          {aside ? <div className="mt-4 w-full">{aside}</div> : null}
           <div className="mt-4 flex w-full flex-col gap-2">
             {mayBlock ? (
               <Button variant="secondary" onClick={() => void toggleBlock()}>

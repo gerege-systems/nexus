@@ -134,6 +134,64 @@ export function PartnerEntry({ partner, state, on, onPick }: { partner: Partner;
   );
 }
 
+/**
+ * What this side can do about a partner, as the conversation's «i» panel shows it (the conversation is where a
+ * partner is read): their contact as they share it, ours shared or not, details asked, our label, the end.
+ */
+export function PartnerTools({ partner, state, onEnded }: { partner: Partner; state: PartnersState; onEnded: () => void }) {
+  const { t } = useI18n();
+  const [asking, setAsking] = useState(false);
+  const [labelling, setLabelling] = useState(false);
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <ContactCard
+        partner={partner}
+        manage={state.manage}
+        onShared={(share) => state.setData((list) => (list ?? []).map((x) => (x.id === partner.id ? { ...x, shares: share } : x)))}
+      />
+      <Button variant="outline" onClick={() => setAsking(true)}>
+        {t("details.action.ask")}
+      </Button>
+      <Button variant="outline" onClick={() => setLabelling(true)}>
+        {t("partners.field.label")}
+      </Button>
+      {state.manage ? (
+        <Button
+          variant="outline"
+          className="text-danger"
+          loading={state.busy === partner.id}
+          onClick={() =>
+            void state.act(partner.id, async () => {
+              await partnersApi.end(partner.id);
+              onEnded();
+            })
+          }
+        >
+          {t("partners.action.end")}
+        </Button>
+      ) : null}
+      <DetailsRequest
+        partner={asking ? partner : null}
+        onClose={() => setAsking(false)}
+        onSent={() => {
+          setAsking(false);
+          state.setNotice(t("details.message.sent"));
+        }}
+      />
+      <LabelDialog
+        key={labelling ? partner.id : ""}
+        id={labelling ? partner.id : null}
+        current={partner.label}
+        onClose={() => setLabelling(false)}
+        onSaved={(label) => {
+          setLabelling(false);
+          state.setData((list) => (list ?? []).map((p) => (p.id === partner.id ? { ...p, label } : p)));
+        }}
+      />
+    </div>
+  );
+}
+
 /** The partner picked: who they are, their contact info as they share it, and what this side can do. */
 export function PartnerDetail({ partner, state, onBack }: { partner: Partner; state: PartnersState; onBack: () => void }) {
   const { t } = useI18n();

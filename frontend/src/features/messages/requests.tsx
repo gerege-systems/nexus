@@ -26,14 +26,20 @@ import { useI18n } from "@/shared/i18n";
 import { useLive } from "@/shared/live";
 import { asksSomething, isSitePath } from "@/shared/notification-asks";
 import { openNotificationLink } from "@/shared/open-notification-link";
-import { RequestPanel } from "@/shared/messages-shell";
+import { RequestPanel, RequestPartner } from "@/shared/messages-shell";
 import { appLabel, requestState, requestTitle, type RequestRow } from "@/shared/request-table";
 import { useAccess } from "@/shell/access";
 import { api, type MyNotification } from "@/shell/api";
 import { isHome } from "@/shell/workspace-kind.mjs";
 
 /** A request in «Мессеж»: which way it went, beside what it is. */
-export type RequestItem = RequestRow & { sent: boolean };
+export type RequestItem = RequestRow & {
+  sent: boolean;
+  /** The partner it is with (RequestPanel's app says, RequestPartner): opened in that partner's conversation. */
+  partner?: () => Promise<string | null>;
+  /** Marks it read where it is opened in place of its own page (in its partner's conversation). */
+  seen?: () => void;
+};
 
 const sitePath = (p?: string) => !!p && p.startsWith("/") && !p.startsWith("//");
 
@@ -103,6 +109,7 @@ export function useRequests() {
     request(path, { base: "", method: "POST", body: JSON.stringify({ status, answer: "" }) });
   // An app's own card for its request (RequestPanel): answered there, it is read.
   const panelOf = useContext(RequestPanel);
+  const partnerOf = useContext(RequestPartner);
   const answered = (item: MyNotification) => () => {
     if (!item.read_at) api.markNotificationRead(item.id).catch(() => {});
     void asks.reload();
@@ -149,6 +156,8 @@ export function useRequests() {
       party: item.sender || appName(item.app),
       app: appName(item.app),
       ...requestState(item.read_at ? "SEEN" : "PENDING", t),
+      partner: partnerOf ? () => partnerOf(item) : undefined,
+      seen: answered(item),
       ...((): Pick<RequestRow, "panel" | "open"> => {
         const panel = panelOf?.(item, answered(item));
         return panel ? { panel } : { open: () => openAsk(item) };

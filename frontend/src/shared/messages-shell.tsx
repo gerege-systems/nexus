@@ -69,6 +69,22 @@ export type MessengerFilter = {
  */
 export const RequestPanel = createContext<((ask: MyNotification, done: () => void) => ReactNode) | null>(null);
 
+/** An app's card in a conversation (a contract with that partner): at its moment among the messages. */
+export type ThreadCard = { key: string; at: string; node: ReactNode };
+
+/**
+ * An app's cards in a conversation — its contracts, asks and answers with that partner, each with its own
+ * buttons — so all that passes between the two is in one place, as the messages are. A hook (it may load):
+ * the same function on every render. `party_id` is the partner's workspace (a partner conversation's).
+ */
+export const ThreadCards = createContext<((c: { id: string; kind: string; party_id?: string }) => ThreadCard[]) | null>(null);
+
+/**
+ * Which partner an app's request is with (the partner's workspace, as GET /partners' party_id), so «Хүсэлт»
+ * opens it in that partner's conversation, where the app's card for it is; null keeps it on its own.
+ */
+export const RequestPartner = createContext<((ask: MyNotification) => Promise<string | null>) | null>(null);
+
 export const MessengerFilters = createContext<{ hide?: ("unread" | "partners" | "requests")[]; filters?: MessengerFilter[] }>({});
 
 export function MessagesShell({
