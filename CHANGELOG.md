@@ -6,6 +6,18 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.158.9] - 2026-11-14
+
+### Added — Өөрчлөлт болмогц нээлттэй хуудсанд (2026-11-14)
+
+- `GET /api/v1/me/live` — нэвтэрсэн хүний Server-Sent Events урсгал: сэдэв (`partners`, `messages`,
+  `notifications`) ирэхэд хуудас тухайн зүйлээ API-гаар дахин уншина (өгөгдөл дамжуулахгүй).
+- Migration 00216: `registry.partnerships`, `profile_shares`, `messages`, `conversation_participants.last_read_at`,
+  `notifications` дээрх триггерүүд `nexus_live` сувагт pg_notify хийнэ; backend нэг холболтоор LISTEN
+  (`internal/platform/live`).
+- Frontend `shared/live.ts` (`useLive`, `onLive`): харилцагчид, яриа, нээлттэй thread, хонх, «Хүсэлт» 30 секунд/4
+  секундын хугацаагаар асуухын оронд өөрчлөлт болмогц уншина; урсгал тасарсан үед л удаан таймер.
+
 ## [1.158.8] - 2026-11-14
 
 ### Added — Хүсэлт дэх дутуу мэдээллийн кодоор шууд бөглөх (2026-11-14)
