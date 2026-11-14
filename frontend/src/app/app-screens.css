@@ -402,3 +402,8 @@
   font-weight: 800;
   letter-spacing: -0.025em;
 }
+
+/* …with no icon in a tile before it: the title is the words alone (2026-11-14). */
+:is([data-work-area], [data-board-area]) h1 > [aria-hidden]:first-child:has(> svg) {
+  display: none;
+}
