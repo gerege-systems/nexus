@@ -16,6 +16,7 @@ import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { CircleUserRound, HardDrive, LayoutGrid, MessageCircle, Settings } from "lucide-react";
 
+import { useBrand } from "@/shared/brand-context";
 import { useI18n } from "@/shared/i18n";
 import { PhoneFrame, type PhoneMenuGroup } from "@/shell/phone-frame";
 import { PhoneSettings } from "@/shell/phone-settings";
@@ -133,10 +134,22 @@ export function WorkspacePhone({
   // «Миний мэдээлэл», the person's details: a home's (an organisation's session would move home to show them).
   const profile = person ? PROFILE : "";
   // The chats, the files and the person's details are tabs of their own; every other row is «Тохиргоо»'s.
-  const own = [MESSAGES, storage, profile].filter(Boolean);
+  // The distribution's own tab (BRAND_PHONE_TAB_PATH, contract.mn's «Гэрээ»), beside the chats.
+  const extra = useBrand().phoneTab;
+  const own = [MESSAGES, extra.href, storage, profile].filter(Boolean);
   const settingsRows = menu.map((g) => ({ ...g, items: g.items.filter((item) => !own.includes(item.href)) })).filter((g) => g.items.length);
   const places = [
     { href: MESSAGES, label: t("messages.view.title"), icon: <MessageCircle />, on: under(MESSAGES) },
+    ...(extra.href
+      ? [
+          {
+            href: extra.href,
+            label: extra.label || extra.href.split("/").filter(Boolean).pop() || "",
+            icon: <MenuIcon name={extra.icon} />,
+            on: under(extra.href.split("?")[0]),
+          },
+        ]
+      : []),
     ...(storage ? [{ href: storage, label: t("web.phone.storage"), icon: <HardDrive />, on: under(storage) }] : []),
     ...(profile ? [{ href: profile, label: t("web.phone.profile"), icon: <CircleUserRound />, on: under(profile) }] : []),
     {

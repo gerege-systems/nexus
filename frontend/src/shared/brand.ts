@@ -114,6 +114,12 @@ export type Brand = {
    * host of several sharing a backend, names that app's screen instead.
    */
   homeUrl: string;
+  /**
+   * The distribution's own tab on a phone, beside «Харилцагчид» (`BRAND_PHONE_TAB_PATH`, `_LABEL`, `_ICON`):
+   * contract.mn's «Гэрээ». A same-origin path, a word (`brand.phone_tab` in the copy file per language) and a
+   * menu icon's name (shell/icons). No path, no tab.
+   */
+  phoneTab: { href: string; label: string; icon: string };
 };
 
 export type EIDButton = "primary" | "secondary" | "small";
@@ -134,6 +140,7 @@ export const DEFAULT_BRAND: Brand = {
   eid: DEFAULT_EID_PROVIDER,
   eidButton: "secondary",
   homeUrl: "",
+  phoneTab: { href: "", label: "", icon: "" },
 };
 
 /**
@@ -150,6 +157,7 @@ export const BRAND_COPY_KEYS = {
   name: "brand.name",
   shortName: "brand.short_name",
   description: "brand.description",
+  phoneTab: "brand.phone_tab",
 } as const;
 
 /**
@@ -165,6 +173,7 @@ export function localizedBrand(brand: Brand, copy: Record<string, Partial<Record
     name: pick(BRAND_COPY_KEYS.name, brand.name),
     shortName: pick(BRAND_COPY_KEYS.shortName, brand.shortName),
     description: pick(BRAND_COPY_KEYS.description, brand.description),
+    phoneTab: { ...brand.phoneTab, label: pick(BRAND_COPY_KEYS.phoneTab, brand.phoneTab.label) },
   };
 }
 

@@ -30,6 +30,12 @@ export function brandFromEnv(env: NodeJS.ProcessEnv = process.env): Brand {
     // Only a path on this host: it is where a session is sent, and a value
     // that could name another origin would be an open redirect after sign-in.
     homeUrl: safeReturnPath(text(env.BRAND_HOME_PATH), ""),
+    // A path on this host, as the home is; its word falls back to the path's last part.
+    phoneTab: {
+      href: safeReturnPath(text(env.BRAND_PHONE_TAB_PATH), ""),
+      label: text(env.BRAND_PHONE_TAB_LABEL),
+      icon: text(env.BRAND_PHONE_TAB_ICON),
+    },
   };
 }
 
