@@ -97,10 +97,11 @@ export function RequestEntry({ row, sent, on, onPick }: { row: RequestRow; sent:
         on && "bg-accent-soft hover:bg-accent-soft",
       )}
     >
-      <Face name={row.party} size={60} />
+      {/* Inactive (2026-11-14): a request is no conversation yet, so its face and name are greyed. */}
+      <Face name={row.party} size={60} className="opacity-50 grayscale" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex min-w-0 items-baseline gap-2">
-          <b className="min-w-0 flex-1 truncate text-[16px] font-medium">{row.party}</b>
+          <b className="min-w-0 flex-1 truncate text-[16px] font-medium text-subtle">{row.party}</b>
           <span className="flex-none text-[13px] text-subtle">{shortWhen(row.at)}</span>
         </span>
         <span className="min-w-0 truncate text-[14px] text-subtle">
