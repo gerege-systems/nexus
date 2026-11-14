@@ -111,6 +111,8 @@ export function DetailsRequest({ partner, onClose, onSent }: { partner: Partner 
         ))}
         <Input label={t("details.field.purpose")} value={purpose} maxLength={300} onChange={(e) => setPurpose(e.target.value)} />
         <Input label={t("details.field.days")} type="number" min={1} max={365} value={days} onChange={(e) => setDays(e.target.value)} />
+        {/* Who asks gives: approved, the asker's same kind of details are shared back (migration 00215). */}
+        <p className="m-0 text-sm text-subtle">{t("details.reciprocal.ask")}</p>
         <Button disabled={purpose.trim().length < 3} loading={busy} onClick={() => void send()}>
           {t("details.action.send")}
         </Button>

@@ -460,3 +460,59 @@ func TestSignatoriesAndTheDirectorComeFromEID(t *testing.T) {
 		t.Errorf("director: %+v", got)
 	}
 }
+
+// Who asks for another's details gives their own (00215): approved, the asker's same kind of details are
+// shared back for as long, and ending either side ends both.
+func TestWhoAsksGivesTheirOwnBack(t *testing.T) {
+	w := newWorld(t)
+	org := w.org()
+	admin := w.staff(org, "admin")
+	user, home := w.person()
+	w.exec(`INSERT INTO registry.partnerships (requester_id, addressee_id, status) VALUES ($1::uuid, $2::uuid, 'active')`, org, home)
+
+	var req struct {
+		ID string `json:"id"`
+	}
+	if code := w.do(admin, org, http.MethodPost, "/profile-details/shares",
+		map[string]any{"owner_id": home, "fields": []string{"person.reg_number", "person.phone", "person.bank.account"}, "purpose": "Ажлын гэрээ", "days": 30}, &req); code != http.StatusCreated {
+		t.Fatalf("request: %d", code)
+	}
+	var mine struct {
+		Shares []share `json:"shares"`
+	}
+	// Asked, nothing is given yet.
+	w.do(user, home, http.MethodGet, "/profile-details/shares", nil, &mine)
+	if len(mine.Shares) != 1 {
+		t.Fatalf("before an answer: %+v, want the request alone", mine.Shares)
+	}
+	if code := w.do(user, home, http.MethodPost, "/profile-details/shares/"+req.ID+"/approve", nil, nil); code != http.StatusNoContent {
+		t.Fatalf("approve: %d", code)
+	}
+	w.do(user, home, http.MethodGet, "/profile-details/shares", nil, &mine)
+	var back share
+	for _, s := range mine.Shares {
+		if s.ID != req.ID {
+			back = s
+		}
+	}
+	want := map[string]bool{"org.registration_number": true, "org.phone": true, "org.bank.account": true}
+	if back.Status != "approved" || len(back.Fields) != len(want) {
+		t.Fatalf("shared back: %+v, want the organisation's %v", back, want)
+	}
+	for _, f := range back.Fields {
+		if !want[f] {
+			t.Errorf("shared back %s, not asked's counterpart", f)
+		}
+	}
+	if code, _ := w.values(user, home, "/profile-details/shares/"+back.ID+"/values"); code != http.StatusOK {
+		t.Errorf("the person reads the organisation's: %d, want 200", code)
+	}
+
+	// The asker ends theirs: the one they were given ends too.
+	if code := w.do(admin, org, http.MethodDelete, "/profile-details/shares/"+back.ID, nil, nil); code != http.StatusNoContent {
+		t.Fatalf("end the one given back: %d", code)
+	}
+	if code, _ := w.values(admin, org, "/profile-details/shares/"+req.ID+"/values"); code != http.StatusForbidden {
+		t.Errorf("reading the person's after giving theirs up: %d, want 403", code)
+	}
+}

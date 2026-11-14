@@ -89,6 +89,7 @@ export function Shares({
             {t("details.until", { date: formatMoment(s.expires_at) })}
             {s.status === "approved" ? ` · ${t("details.reads", { n: s.reads })}` : ""}
           </span>
+          {incoming && s.status === "pending" ? <p className="m-0 text-sm text-subtle">{t("details.reciprocal.answer")}</p> : null}
           <div className="flex flex-wrap gap-2">
             {incoming && canAnswer && s.status === "pending" ? (
               <>

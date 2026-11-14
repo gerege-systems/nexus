@@ -280,13 +280,17 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
                 ) : null}
                 <div className={cn("flex flex-col", mine ? "items-end" : "items-start", first && !gap ? "mt-2" : "mt-0.5")}>
                   {first && !mine && m.sender_name && conversation.kind === "staff" ? (
-                    <span className="ms-11 mb-0.5 text-xs text-subtle">{m.sender_name}</span>
+                    <span className="ms-12 mb-0.5 text-xs text-subtle">{m.sender_name}</span>
                   ) : null}
                   {first && !mine && (home || conversation.kind === "partner") && m.staff_name ? (
-                    <span className="ms-11 mb-0.5 text-xs text-subtle">{m.staff_name}</span>
+                    <span className="ms-12 mb-0.5 text-xs text-subtle">{m.staff_name}</span>
                   ) : null}
                   <div className={cn("flex max-w-[75%] items-end gap-2", mine && "flex-row-reverse")}>
-                    {mine ? null : last ? <Face name={m.sender_name || title} size={28} /> : <span aria-hidden className="w-7 flex-none" />}
+                    {mine ? null : last ? (
+                      <Face name={m.sender_name || title} size={40} />
+                    ) : (
+                      <span aria-hidden className="w-10 flex-none" />
+                    )}
                     <div
                       title={formatMoment(m.created_at)}
                       className={cn(
