@@ -7,10 +7,8 @@
  */
 
 // One open conversation: its messages, oldest at the top, and the composer.
-// What is new arrives by polling after the newest message's cursor every four
-// seconds while the tab is visible — slower after an ask that failed, back to
-// four once one succeeds (src/shared/hooks/use-poll); scrolling to the top
-// loads what came before.
+// What is new is asked for after the newest message's cursor when the live
+// stream says «messages» (shared/live); scrolling to the top loads what came before.
 
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, Info, SendHorizontal, X } from "lucide-react";

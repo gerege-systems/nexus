@@ -1,12 +1,13 @@
 /**
- * An app's menu badge (src/shell/menu-badge): the shell polls each distinct
- * MenuDefinition.badge path once a tick and shows its {count} — nothing at
+ * An app's menu badge (src/shell/menu-badge): the shell reads each distinct
+ * MenuDefinition.badge path on the live stream and shows its {count} — nothing at
  * zero, 99+ past 99.
  */
 
 import { afterEach, expect, test, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { CountBadge, useBadgeCounts } from "@/shell/menu-badge";
+import { FakeEventSource, liveSay } from "./helpers/live";
 
 const counts: Record<string, number> = { "/api/v1/a/unread": 5, "/api/v1/b/unread": 120, "/api/v1/c/unread": 0 };
 const fetch = vi.fn(async (url: string) => Response.json({ count: counts[url] }));
@@ -54,8 +55,18 @@ test("a badge that is not an /api/ path is never fetched", async () => {
 
 test("the count refreshes when the tab becomes visible", async () => {
   vi.stubGlobal("fetch", fetch);
+  vi.stubGlobal("EventSource", FakeEventSource);
   render(<Rows badges={["/api/v1/a/unread"]} />);
   await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
   document.dispatchEvent(new Event("visibilitychange"));
+  await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+});
+
+test("the count refreshes when the live stream says something changed", async () => {
+  vi.stubGlobal("fetch", fetch);
+  vi.stubGlobal("EventSource", FakeEventSource);
+  render(<Rows badges={["/api/v1/a/unread"]} />);
+  await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+  liveSay("notifications");
   await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
 });

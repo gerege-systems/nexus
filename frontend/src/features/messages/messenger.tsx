@@ -12,8 +12,7 @@
 // may see. On a phone the thread takes the list's place, with a back button.
 // Requests are not a box of their own: «Хүсэлт» beside «Бүгд» and «Уншаагүй» lists
 // what was asked of the workspace and what it asked (./requests), one picked by ?r=.
-// The list is asked again every 30 seconds while the tab is visible; what the
-// open thread does (read, send, block) is patched into it in place.
+// The list is read again on the live stream (shared/live); what the open thread does is patched in place.
 
 import { useContext, useEffect, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
