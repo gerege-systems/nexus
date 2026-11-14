@@ -272,7 +272,7 @@ func TestAPartnerReadsWhatWasSharedAndTheOwnerSeesIt(t *testing.T) {
 		t.Fatalf("approve: %d", code)
 	}
 	code, got := w.values(admin, org, "/profile-details/shares/"+req.ID+"/values")
-	if code != http.StatusOK || got["person.bank.account"].Value != "123" || !got["person.reg_number"].Verified {
+	if code != http.StatusOK || got["person.bank.account"].Value != "123" || got["person.profession"].Value != "Инженер" {
 		t.Fatalf("the partner reads: %d %+v", code, got)
 	}
 	if _, ok := got["person.emergency.phone"]; ok {
@@ -513,7 +513,8 @@ func TestWhoAsksGivesTheirOwnBack(t *testing.T) {
 			back = s
 		}
 	}
-	want := map[string]bool{"org.registration_number": true, "org.bank.account": true}
+	// The register is open (migration 00220): not asked, so not given back either.
+	want := map[string]bool{"org.bank.account": true}
 	if back.Status != "approved" || len(back.Fields) != len(want) {
 		t.Fatalf("shared back: %+v, want the organisation's %v", back, want)
 	}
@@ -589,5 +590,34 @@ func TestARequestIsAnsweredFieldByField(t *testing.T) {
 	}
 	if c := w.do(admin, org, http.MethodPost, "/profile-details/shares/"+req.ID+"/remind", nil, nil); c != http.StatusNotFound {
 		t.Errorf("remind an answered request: %d, want 404", c)
+	}
+}
+
+// Open details are never asked for: not in a bundle, and a request for them alone is refused.
+func TestOpenDetailsAreNeverAsked(t *testing.T) {
+	w := newWorld(t)
+	org := w.org()
+	admin := w.staff(org, "admin")
+	_, home := w.person()
+	w.exec(`INSERT INTO registry.partnerships (requester_id, addressee_id, status) VALUES ($1::uuid, $2::uuid, 'active')`, org, home)
+	if c := w.do(admin, org, http.MethodPost, "/profile-details/shares",
+		map[string]any{"owner_id": home, "fields": []string{"person.surname", "person.reg_number"}, "purpose": "Ажлын гэрээ"}, nil); c == http.StatusCreated {
+		t.Fatal("a request for open details alone was taken")
+	}
+	var req struct {
+		ID string `json:"id"`
+	}
+	if c := w.do(admin, org, http.MethodPost, "/profile-details/shares",
+		map[string]any{"owner_id": home, "bundle": "contract", "purpose": "Ажлын гэрээ"}, &req); c != http.StatusCreated {
+		t.Fatalf("request the bundle: %d", c)
+	}
+	var theirs struct {
+		Shares []share `json:"shares"`
+	}
+	w.do(admin, org, http.MethodGet, "/profile-details/shares", nil, &theirs)
+	for _, f := range theirs.Shares[0].Fields {
+		if f == "person.surname" || f == "person.reg_number" || f == "person.birth_date" {
+			t.Errorf("the bundle asked for %s, an open detail", f)
+		}
 	}
 }

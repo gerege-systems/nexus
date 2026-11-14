@@ -147,6 +147,7 @@ export const details = {
   "details.ask.button": { mn: "Мэдээлэл", en: "Details" },
   "details.ask.title": { mn: "Мэдээлэл хүсэх · {name}", en: "Ask {name} for details" },
   "details.ask.sub": { mn: "Түүний чатад карт болж очно", en: "Arrives in their chat as a card" },
+  "details.ask.open": { mn: "Нээлттэй мэдээлэл аль хэдийн харагдана", en: "Open details are already visible" },
   "details.ask.already": { mn: "Аль хэдийн хуваалцсан", en: "Already shared" },
   "details.ask.bundle": { mn: "1 · Багц сонгох", en: "1 · Pick a bundle" },
   "details.ask.fields": { mn: "2 · Хүсэх мэдээлэл · {n}", en: "2 · Details to ask · {n}" },

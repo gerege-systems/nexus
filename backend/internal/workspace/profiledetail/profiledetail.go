@@ -61,6 +61,8 @@ type Field struct {
 	Options   []string `json:"options"`
 	// Repeatable holds up to three entries, the first the active one everything reads.
 	Repeatable bool `json:"repeatable"`
+	// Open is what partners see by being partners (an ID card's, an organisation's public address): never asked for.
+	Open bool `json:"open"`
 }
 
 // Bundle is a form's worth of codes.
@@ -155,7 +157,7 @@ func (s *Store) handleCatalog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := r.Context()
-	rows, err := s.db.Query(ctx, `SELECT code, party, category, kind, source, sensitive, label_mn, label_en, options, repeatable
+	rows, err := s.db.Query(ctx, `SELECT code, party, category, kind, source, sensitive, label_mn, label_en, options, repeatable, open
 		FROM registry.profile_fields ORDER BY party, category, ordinal`)
 	if err != nil {
 		fail(w, r, err)
@@ -164,7 +166,7 @@ func (s *Store) handleCatalog(w http.ResponseWriter, r *http.Request) {
 	fields := []Field{}
 	for rows.Next() {
 		var f Field
-		if err := rows.Scan(&f.Code, &f.Party, &f.Category, &f.Kind, &f.Source, &f.Sensitive, &f.LabelMN, &f.LabelEN, &f.Options, &f.Repeatable); err != nil {
+		if err := rows.Scan(&f.Code, &f.Party, &f.Category, &f.Kind, &f.Source, &f.Sensitive, &f.LabelMN, &f.LabelEN, &f.Options, &f.Repeatable, &f.Open); err != nil {
 			rows.Close()
 			fail(w, r, err)
 			return

@@ -21,6 +21,8 @@ export interface Field {
   options: string[];
   /** Holds up to three entries, the first the active one everything reads. */
   repeatable: boolean;
+  /** Seen by being partners (an ID card's, an organisation's public address): never asked for. */
+  open?: boolean;
 }
 
 /** One entry of a detail filled in here: 1 is the active one. */

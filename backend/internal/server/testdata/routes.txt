@@ -184,6 +184,7 @@ GET /api/v1/partners/developer
 GET /api/v1/partners/directory
 GET /api/v1/partners/policy
 GET /api/v1/partners/{id}/contact
+GET /api/v1/partners/{id}/open
 GET /api/v1/person/apps
 GET /api/v1/person/apps/{slug}/history
 GET /api/v1/profile

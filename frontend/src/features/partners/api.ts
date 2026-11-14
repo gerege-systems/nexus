@@ -60,6 +60,9 @@ export const partnersApi = {
   decline: (id: string) => request<void>(`/partners/${id}/decline`, post),
   end: (id: string) => request<void>(`/partners/${id}`, { method: "DELETE" }),
   contact: (id: string) => request<Contact>(`/partners/${id}/contact`),
+  /** The partner's open details (an ID card's, an organisation's public address), seen by being partners. */
+  open: async (id: string) =>
+    (await request<{ values: { code: string; value: string; verified: boolean }[] | null }>(`/partners/${id}/open`)).values ?? [],
   share: (id: string, share: boolean) => request<void>(`/partners/${id}/share`, { method: "PUT", body: JSON.stringify({ share }) }),
   /** Opens (or finds) the conversation with this partner in «Харилцаа» (messages.go Open, kind "partner"). */
   message: (id: string) =>

@@ -552,3 +552,51 @@ func TestARegisterNumberFindsAPersonOrAnOrganisation(t *testing.T) {
 		t.Errorf("directory by register %s: %+v, want %s", number, out.Organisations, otherSlug)
 	}
 }
+
+// Open details (an ID card's, an organisation's public address) are seen by being partners: no share, never
+// before the partnership is active, and nothing secret (a bank account) among them.
+func TestPartnersSeeEachOthersOpenDetails(t *testing.T) {
+	w := newWorld(t)
+	ctx := context.Background()
+	org, slug := w.org()
+	admin := w.staff(org, "admin")
+	if _, err := w.plain.Exec(ctx,
+		`INSERT INTO workspace.tenant_profiles (tenant_id, phone, email) VALUES ($1::uuid, '+97670000001', 'open@org.mn')
+		 ON CONFLICT (tenant_id) DO UPDATE SET phone = EXCLUDED.phone, email = EXCLUDED.email`, org); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.plain.Exec(ctx,
+		`INSERT INTO workspace.profile_values (tenant_id, code, value) VALUES ($1::uuid, 'org.bank.account', '5001234567')`, org); err != nil {
+		t.Fatal(err)
+	}
+	citizen, home := w.person("")
+	var req sent
+	if code := w.do(citizen, home, http.MethodPost, "/partners/", map[string]string{"slug": slug}, &req); code != http.StatusCreated {
+		t.Fatalf("request: %d", code)
+	}
+	type open struct {
+		Values []struct{ Code, Value string } `json:"values"`
+	}
+	var before open
+	w.do(citizen, home, http.MethodGet, "/partners/"+req.ID+"/open", nil, &before)
+	if len(before.Values) != 0 {
+		t.Fatalf("open details before the partnership is active: %+v", before.Values)
+	}
+	if code := w.do(admin, org, http.MethodPost, "/partners/"+req.ID+"/accept", nil, nil); code != http.StatusNoContent {
+		t.Fatalf("accept: %d", code)
+	}
+	var got open
+	if code := w.do(citizen, home, http.MethodGet, "/partners/"+req.ID+"/open", nil, &got); code != http.StatusOK {
+		t.Fatalf("open: %d", code)
+	}
+	seen := map[string]string{}
+	for _, v := range got.Values {
+		seen[v.Code] = v.Value
+	}
+	if seen["org.phone"] != "+97670000001" || seen["org.email"] != "open@org.mn" {
+		t.Errorf("the organisation's open details: %v, want its phone and email", seen)
+	}
+	if _, ok := seen["org.bank.account"]; ok {
+		t.Errorf("a bank account came back as open")
+	}
+}
