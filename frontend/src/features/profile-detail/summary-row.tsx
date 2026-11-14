@@ -42,7 +42,7 @@ export function SummaryRow({
         onClick={() => onOpenChange(true)}
         className="flex min-h-12 w-full items-center gap-3 px-5 py-3 text-start outline-none hover:bg-background-subtle focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
-        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
+        <span className="min-w-0 flex-1 truncate text-[16px] text-foreground">
           {label}
           {sensitive ? <Lock aria-label={t("details.sensitive")} className="ms-1 inline size-3" /> : null}
         </span>
