@@ -582,7 +582,7 @@ export const coreApi = {
   getTenants: () =>
     request<{
       current: string;
-      tenants: Array<{ id: string; name: string; slug: string; kind?: string; sandbox?: boolean }>;
+      tenants: Array<{ id: string; name: string; slug: string; kind?: string; sandbox?: boolean; logo_url?: string }>;
       // Which of them this session is reading across. Always contains current.
       active: string[];
     }>("/auth/tenants"),

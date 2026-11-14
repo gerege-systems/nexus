@@ -162,3 +162,28 @@ func TestSwitchingWithADeadSessionFails(t *testing.T) {
 		t.Fatalf("err=%v want=%v", err, auth.ErrSessionInvalid)
 	}
 }
+
+// An organisation's own logo comes with it to the switcher; one with none comes with "".
+func TestTenantsForUserCarryTheirLogo(t *testing.T) {
+	pool := openPool(t)
+	userID, first := seedMember(t, pool)
+	second := seedTenant(t, pool, userID, true)
+	store := auth.NewSessionStore(pool, time.Hour*12)
+	ctx := context.Background()
+	if _, err := pool.Exec(ctx, `INSERT INTO workspace.tenant_profiles (tenant_id, logo_url) VALUES ($1, 'https://example.mn/logo.png')
+		ON CONFLICT (tenant_id) DO UPDATE SET logo_url = EXCLUDED.logo_url`, second); err != nil {
+		t.Fatal(err)
+	}
+	options, err := store.TenantsForUser(ctx, userID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, option := range options {
+		if option.ID == second && option.LogoURL != "https://example.mn/logo.png" {
+			t.Errorf("the organisation's logo: %q", option.LogoURL)
+		}
+		if option.ID == first && option.LogoURL != "" {
+			t.Errorf("a workspace with no logo: %q", option.LogoURL)
+		}
+	}
+}

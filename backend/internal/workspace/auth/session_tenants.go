@@ -25,6 +25,10 @@ type TenantOption struct {
 	// Sandbox is a person's test organisation (migration 00164): the
 	// switcher marks it, so nobody mistakes it for their company.
 	Sandbox bool `json:"sandbox"`
+	// LogoURL is an organisation's own logo (its profile's logo_url), drawn
+	// beside its name where one picks a workspace; "" where it set none, and
+	// the client draws its initials instead.
+	LogoURL string `json:"logo_url,omitempty"`
 }
 
 // TenantsForUser lists the tenants a person holds a membership in, by name.
@@ -45,9 +49,10 @@ func (s *SessionStore) TenantsForUser(ctx context.Context, userID string) ([]Ten
 	// member", which to the person reads as a broken switcher rather than a
 	// door that was closed on purpose.
 	rows, err := s.db.Query(ctx,
-		`SELECT t.id::text, t.name, t.slug, t.kind, t.sandbox
+		`SELECT t.id::text, t.name, t.slug, t.kind, t.sandbox, coalesce(p.logo_url, '')
 		   FROM workspace.memberships m
 		   JOIN registry.tenants t ON t.id = m.tenant_id
+		   LEFT JOIN workspace.tenant_profiles p ON p.tenant_id = t.id
 		  WHERE m.user_id = $1 AND m.active
 		  ORDER BY (t.kind <> 'personal'), t.name, t.id`, userID)
 	if err != nil {
@@ -55,7 +60,7 @@ func (s *SessionStore) TenantsForUser(ctx context.Context, userID string) ([]Ten
 	}
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (TenantOption, error) {
 		var option TenantOption
-		if err := row.Scan(&option.ID, &option.Name, &option.Slug, &option.Kind, &option.Sandbox); err != nil {
+		if err := row.Scan(&option.ID, &option.Name, &option.Slug, &option.Kind, &option.Sandbox, &option.LogoURL); err != nil {
 			return option, fmt.Errorf("read tenant option: %w", err)
 		}
 		return option, nil
