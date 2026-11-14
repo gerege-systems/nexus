@@ -11,16 +11,14 @@ import { IdCard } from "lucide-react";
 import { Button, Card } from "@gerege-systems/ui";
 import EIDLogin from "@/features/auth/eid-login";
 import { MyApps } from "@/features/profile/my-apps";
-import { OrganisationsSection } from "@/features/profile/organisations-section";
 import { ProfileDetails } from "@/features/profile-detail/profile-detail";
-import { SecurityCard } from "@/features/profile/security-card";
 import { useSay } from "@/shared/landing-kit";
 import { HomeCardHead } from "./cards";
 import type { PersonHomeData } from "./use-person-home";
 
 /**
- * «Миний мэдээлэл» (Google's «Personal info»): every detail of the person, edited in place, their e-ID, the
- * organisations they belong to, and how they sign in (features/profile/security-card).
+ * «Миний мэдээлэл» (Google's «Personal info»): every detail of the person, edited in place, and their e-ID.
+ * The organisations they belong to and how they sign in are «Миний тохиргоо»'s (features/profile/account-screens).
  */
 export function ProfileScreen({ home }: { home: PersonHomeData }) {
   const say = useSay();
@@ -31,9 +29,7 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
     <div className="w-full space-y-5">
       <header className="space-y-1.5">
         <h1 className="text-[28px] leading-[1.1] tracking-[-0.03em] text-foreground">{say("Миний мэдээлэл", "Personal info")}</h1>
-        <p className="text-sm text-subtle">
-          {say("Таны мэдээлэл, харьяалагдах байгууллага, нэвтрэх арга.", "Your details, your organisations and how you sign in.")}
-        </p>
+        <p className="text-sm text-subtle">{say("Таны мэдээлэл ба e-ID.", "Your details and your e-ID.")}</p>
       </header>
       {/* Every detail, how complete, edited in place (features/profile-detail): one screen, not a profile and a details page. */}
       <ProfileDetails />
@@ -85,8 +81,6 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
             </Card>
           )}
         </div>
-        <OrganisationsSection organisations={profile.organisations} askToJoin />
-        <SecurityCard username={profile.username ?? ""} hasPassword={!!profile.has_password} onChange={() => void home.load()} />
         <MyApps />
       </div>
     </div>

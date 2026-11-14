@@ -69,6 +69,7 @@ export const details = {
     en: "Verify the organisation's email with a code first.",
   },
   "details.empty": { mn: "Бөглөөгүй", en: "Not filled in" },
+  "details.filled": { mn: "Бөглөсөн", en: "Filled in" },
   "details.place": { mn: "Аймаг, сум, баг", en: "Province, district, khoroo" },
   "details.action.edit": { mn: "Засах", en: "Edit" },
   "details.entry": { mn: "{n}-р хувилбар", en: "Entry {n}" },

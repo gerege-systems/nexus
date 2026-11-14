@@ -27,16 +27,6 @@ const PAGES: Record<string, { label: TranslationKey; sub: TranslationKey }> = {
 /** Kept for the distributions that provide it (contract.mn's focus frame): «Мессеж» has no tabs to draw beside now. */
 export const MessagesTabsBeside = createContext(false);
 
-/** The tabs' and the filters' look, one for both: a white track, the one chosen a soft pill. */
-export const segTrack = "flex gap-1.5 rounded-2xl bg-background-muted p-1.5";
-export const segItem = (on: boolean) =>
-  cn(
-    "relative flex h-10 shrink-0 items-center justify-center gap-2 rounded-[12px] border px-3.5 text-[13px] whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
-    on
-      ? "border-accent/40 bg-accent-soft font-semibold text-accent-subtle-foreground"
-      : "border-line bg-surface font-medium text-foreground hover:bg-background-subtle",
-  );
-
 export function MessagesShell({
   label,
   search,
@@ -44,6 +34,7 @@ export function MessagesShell({
   placeholder,
   action,
   top,
+  fab,
   list,
   detail,
   showDetail,
@@ -57,6 +48,8 @@ export function MessagesShell({
   action?: ReactNode;
   /** What sits between the search and the list (the partners' faces, the filters). */
   top?: ReactNode;
+  /** A round button floating at the list's bottom right (a phone's «+»). */
+  fab?: ReactNode;
   list: ReactNode;
   detail: ReactNode;
   /** On a phone, the open item takes the list's place. */
@@ -68,7 +61,10 @@ export function MessagesShell({
   // As Messenger: the whole screen, the title on the list itself — on a phone edge to edge, no card around it.
   return (
     <div className="-m-4 grid h-[calc(100dvh-8.25rem)] max-md:h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] min-h-[28rem] overflow-hidden bg-surface sm:-m-6 md:grid-cols-[380px_minmax(0,1fr)] lg:-m-8 lg:h-[calc(100dvh-4.25rem)]">
-      <section aria-label={label} className={cn("min-h-0 flex-col border-line md:flex md:border-r", showDetail ? "hidden" : "flex")}>
+      <section
+        aria-label={label}
+        className={cn("relative min-h-0 flex-col border-line md:flex md:border-r", showDetail ? "hidden" : "flex")}
+      >
         <div className="flex flex-col gap-3 px-4 pt-4 pb-2">
           <div className="flex items-center gap-2">
             <div className="min-w-0 flex-1">
@@ -93,8 +89,9 @@ export function MessagesShell({
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto pb-2">
           {top}
-          <div className="px-2">{list}</div>
+          <div className={cn("px-2", fab && "pb-20")}>{list}</div>
         </div>
+        {fab ? <div className="absolute end-4 bottom-4">{fab}</div> : null}
       </section>
       <section className={cn("min-h-0 min-w-0 flex-col", showDetail ? "flex" : "hidden md:flex")}>{detail}</section>
     </div>

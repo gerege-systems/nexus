@@ -94,6 +94,9 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "My settings", Icon: "settings", Order: 20, Labels: mySettings}),
 			platform(nexus.MenuDefinition{ID: "platform_profile", ParentID: SettingsGroupID, Label: "Personal info", Path: "/account/profile", Icon: "user-round", Order: 5, Labels: profileEID}),
 			platform(nexus.MenuDefinition{ID: "platform_appearance", ParentID: SettingsGroupID, Label: "Appearance", Path: "/account/settings/appearance", Icon: "contrast", Order: 20, Labels: lookLanguage}),
+			// The organisations the person belongs to (register, join, open) and how they sign in, each a screen of its own.
+			platform(nexus.MenuDefinition{ID: "platform_organisations", ParentID: SettingsGroupID, Label: "My organisations", Path: "/account/settings/organisations", Icon: "building-2", Order: 21, Labels: myOrganisations}),
+			platform(nexus.MenuDefinition{ID: "platform_security", ParentID: SettingsGroupID, Label: "Security", Path: "/account/settings/security", Icon: "lock", Order: 22, Labels: security}),
 			// The person's own Drive, Dropbox and Meet, connected and their files, on one screen (frontend
 			// features/integrations/storage); Token Hub is the assistant's (/work/connectors).
 			platform(nexus.MenuDefinition{ID: "platform_storage", ParentID: SettingsGroupID, Label: "Storage", Path: "/account/settings/storage", Icon: "hard-drive", Order: 26, Labels: storage}),
@@ -417,21 +420,23 @@ const (
 const platformOrder = 1
 
 var (
-	messages      = map[string]string{"mn": "Харилцагчид"}
-	serviceAccess = map[string]string{"mn": "Үйлчилгээний хүртээл"}
-	services      = map[string]string{"mn": "Үйлчилгээ"}
-	profileEID    = map[string]string{"mn": "Миний мэдээлэл"}
-	lookLanguage  = map[string]string{"mn": "Харагдах байдал"}
-	storage       = map[string]string{"mn": "Файлын сан"}
-	apiWebhook    = map[string]string{"mn": "API ба Webhook"}
-	orgProfile    = map[string]string{"mn": "Байгууллагын мэдээлэл"}
-	joinDoor      = map[string]string{"mn": "Элсэх QR ба маягт"}
-	membersAccess = map[string]string{"mn": "Дүр ба эрх"}
-	membersLabel  = map[string]string{"mn": "Ажилтан"}
-	storeApp      = map[string]string{"mn": "Апп Дэлгүүр"}
-	person        = map[string]string{"mn": "Хувь хүн"}
-	organisation  = map[string]string{"mn": "Байгууллага"}
-	dashboard     = map[string]string{"mn": "Самбар"}
+	messages        = map[string]string{"mn": "Харилцагчид"}
+	serviceAccess   = map[string]string{"mn": "Үйлчилгээний хүртээл"}
+	services        = map[string]string{"mn": "Үйлчилгээ"}
+	profileEID      = map[string]string{"mn": "Миний мэдээлэл"}
+	lookLanguage    = map[string]string{"mn": "Харагдах байдал"}
+	myOrganisations = map[string]string{"mn": "Харьяалагдах байгууллага"}
+	security        = map[string]string{"mn": "Аюулгүй байдал"}
+	storage         = map[string]string{"mn": "Файлын сан"}
+	apiWebhook      = map[string]string{"mn": "API ба Webhook"}
+	orgProfile      = map[string]string{"mn": "Байгууллагын мэдээлэл"}
+	joinDoor        = map[string]string{"mn": "Элсэх QR ба маягт"}
+	membersAccess   = map[string]string{"mn": "Дүр ба эрх"}
+	membersLabel    = map[string]string{"mn": "Ажилтан"}
+	storeApp        = map[string]string{"mn": "Апп Дэлгүүр"}
+	person          = map[string]string{"mn": "Хувь хүн"}
+	organisation    = map[string]string{"mn": "Байгууллага"}
+	dashboard       = map[string]string{"mn": "Самбар"}
 )
 
 // messagesItem is «Харилцагчид», in either workspace, as a messenger has it: the conversations, the

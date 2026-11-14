@@ -6,25 +6,14 @@
  * All rights reserved.
  */
 
-// «Түнш нэмэх» and the side's own label. An organisation is found in the
-// directory by name; a person only by their exact @username or verified phone,
-// so nobody can be looked up by name (migration 00200).
+// «Харилцагч нэмэх» and the side's own label. One field, searched as it is typed: an organisation is found
+// in the directory by name, address or register number; a person only by their exact register number (as
+// e-ID vouched for it), @username or verified phone, and never shown by name — the request goes, or
+// «nobody found» comes back (migrations 00200, 00213).
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-import {
-  Alert,
-  Button,
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  Input,
-  Tabs,
-  TabsList,
-  TabsTrigger,
-  Textarea,
-} from "@gerege-systems/ui";
+import { Alert, Button, Dialog, DialogContent, DialogHeader, DialogTitle, Input, Textarea } from "@gerege-systems/ui";
 import { ApiError } from "@/shared/api/request";
 import { describeError } from "@/shared/api/error";
 import { keepTypedInput } from "@/shared/dialog";
@@ -41,15 +30,35 @@ export function partnerError(error: unknown, t: Parameters<typeof describeError>
   return describeError(error, t);
 }
 
+// A person's register (two Cyrillic letters, eight digits), @username or phone: sent as a handle, never looked up.
+const PERSON = /^(@\S+|\+?\d{8,}|[А-ЯЁӨҮа-яёөү]{2}\d{8})$/;
+
 export function AddPartner({ open, onClose, onSent }: { open: boolean; onClose: () => void; onSent: (status: string) => void }) {
   const { t } = useI18n();
-  const [who, setWho] = useState<"organisation" | "personal">("organisation");
   const [query, setQuery] = useState("");
   const [orgs, setOrgs] = useState<Array<{ slug: string; name: string }> | null>(null);
-  const [handle, setHandle] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
+  const q = query.trim();
+  const person = PERSON.test(q);
+  const found = q.length < 2 ? null : orgs;
+
+  // As it is typed: the organisations by name, address or register; a person's handle offers itself below.
+  useEffect(() => {
+    if (q.length < 2) return;
+    let live = true;
+    const timer = setTimeout(() => {
+      partnersApi.directory(q).then(
+        (found) => live && setOrgs(found),
+        (error) => live && setFailure(describeError(error, t)),
+      );
+    }, 300);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [q, t]);
 
   const send = async (body: RequestBody) => {
     setBusy(true);
@@ -57,23 +66,12 @@ export function AddPartner({ open, onClose, onSent }: { open: boolean; onClose: 
     try {
       const r = await partnersApi.request({ ...body, note: note.trim() });
       setQuery("");
-      setOrgs(null);
-      setHandle("");
       setNote("");
       onSent(r.status);
     } catch (error) {
       setFailure(partnerError(error, t));
     } finally {
       setBusy(false);
-    }
-  };
-
-  const search = async () => {
-    if (!query.trim()) return;
-    try {
-      setOrgs(await partnersApi.directory(query.trim()));
-    } catch (error) {
-      setFailure(describeError(error, t));
     }
   };
 
@@ -84,12 +82,35 @@ export function AddPartner({ open, onClose, onSent }: { open: boolean; onClose: 
           <DialogTitle>{t("partners.action.add")}</DialogTitle>
         </DialogHeader>
         {failure ? <Alert variant="danger">{failure}</Alert> : null}
-        <Tabs value={who} onValueChange={(v) => setWho(v as typeof who)}>
-          <TabsList variant="pills" aria-label={t("partners.field.who")}>
-            <TabsTrigger value="organisation">{t("partners.kind.organisation")}</TabsTrigger>
-            <TabsTrigger value="personal">{t("partners.kind.personal")}</TabsTrigger>
-          </TabsList>
-        </Tabs>
+        <Input
+          label={t("partners.field.find")}
+          helperText={t("partners.field.find_hint")}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          autoFocus
+        />
+        <ul className="m-0 flex max-h-[40dvh] list-none flex-col overflow-y-auto p-0">
+          {/* A person is never shown by name: the request goes to whoever holds it, or says nobody does. */}
+          {person ? (
+            <li className="flex items-center justify-between gap-3 py-1">
+              <span className="min-w-0 truncate text-sm text-foreground">
+                {t("partners.kind.personal")} · <b>{q}</b>
+              </span>
+              <Button size="sm" variant="secondary" disabled={busy} onClick={() => void send({ handle: q })}>
+                {t("partners.action.send")}
+              </Button>
+            </li>
+          ) : null}
+          {found?.map((o) => (
+            <li key={o.slug} className="flex items-center justify-between gap-3 py-1">
+              <span className="min-w-0 truncate text-sm text-foreground">{o.name}</span>
+              <Button size="sm" variant="secondary" disabled={busy} onClick={() => void send({ slug: o.slug })}>
+                {t("partners.action.send")}
+              </Button>
+            </li>
+          ))}
+          {found?.length === 0 && !person ? <li className="py-2 text-sm text-muted">{t("messages.view.no_orgs")}</li> : null}
+        </ul>
         <Textarea
           aria-label={t("partners.field.note")}
           placeholder={t("partners.field.note")}
@@ -98,54 +119,6 @@ export function AddPartner({ open, onClose, onSent }: { open: boolean; onClose: 
           rows={2}
           onChange={(e) => setNote(e.target.value)}
         />
-        {who === "organisation" ? (
-          <form
-            className="flex flex-col gap-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void search();
-            }}
-          >
-            <Input
-              label={t("partners.kind.organisation")}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("partners.field.organisation_hint")}
-              autoFocus
-            />
-            <ul className="m-0 flex max-h-[40dvh] list-none flex-col overflow-y-auto p-0">
-              {orgs?.length === 0 ? <li className="py-2 text-sm text-muted">{t("messages.view.no_orgs")}</li> : null}
-              {orgs?.map((o) => (
-                <li key={o.slug} className="flex items-center justify-between gap-3 py-1">
-                  <span className="truncate text-sm text-foreground">{o.name}</span>
-                  <Button size="sm" variant="secondary" disabled={busy} onClick={() => void send({ slug: o.slug })}>
-                    {t("partners.action.send")}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </form>
-        ) : (
-          <form
-            className="flex flex-col gap-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (handle.trim()) void send({ handle: handle.trim() });
-            }}
-          >
-            <Input
-              label={t("partners.field.handle")}
-              helperText={t("partners.field.handle_hint")}
-              value={handle}
-              onChange={(e) => setHandle(e.target.value)}
-              placeholder="@username"
-              autoFocus
-            />
-            <Button type="submit" disabled={!handle.trim()} loading={busy}>
-              {t("partners.action.send")}
-            </Button>
-          </form>
-        )}
       </DialogContent>
     </Dialog>
   );

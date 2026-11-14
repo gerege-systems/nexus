@@ -1,5 +1,5 @@
 /*
- * Every tab bar in the work area and the Easy board's (data-board-area), as the messages' (src/shared/messages-shell segTrack): square tiles in
+ * Every tab bar in the work area and the Easy board's (data-board-area): square tiles in
  * a pale track, the chosen one on the accent's wash with its name; a tab with an icon shows only the
  * icon until chosen (its name stays its accessible name). Unlayered, so it outranks the library's own
  * classes; inside :where(), so it weighs nothing — a screen's `!` utilities, the Харагдац setting's line

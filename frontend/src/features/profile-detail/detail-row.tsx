@@ -6,16 +6,18 @@
  * All rights reserved.
  */
 
-// One detail's row: its label, its value with how it is vouched for, and how it is changed — edited
-// right here when it is filled in here, proven by a code (phone, email), or changed where it lives.
+// One detail's row (./summary-row): its label and whether it is filled in, on one line; pressed, its value
+// with how it is vouched for, and how it is changed — edited when it is filled in here, proven by a code
+// (phone, email), or read only where it lives elsewhere (e-ID).
 
 import { useState } from "react";
-import { BadgeCheck, Lock, Pencil, Trash2 } from "lucide-react";
+import { BadgeCheck, Trash2 } from "lucide-react";
 
-import { Badge, Button, Input, Select, SelectContent, SelectItem, SelectTrigger } from "@gerege-systems/ui";
+import { Badge, Button, Input, Select, SelectContent, SelectItem, SelectTrigger, Textarea } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { detailsApi, labelOf, ORG_RECORD, type Field, type Value } from "./api";
+import { SummaryRow } from "./summary-row";
 import type { Verifying } from "./verify-dialog";
 
 const INPUT: Partial<Record<Field["kind"], string>> = { date: "date", email: "email", phone: "tel", number: "number", url: "url" };
@@ -40,7 +42,7 @@ export function DetailRow({
   onVerify: (which: Verifying) => void;
 }) {
   const { t, locale } = useI18n();
-  const [editing, setEditing] = useState(false);
+  const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
@@ -55,7 +57,21 @@ export function DetailRow({
     try {
       await detailsApi.set(f.code, draft.trim(), entry);
       onSaved(f.code, draft.trim());
-      setEditing(false);
+      setOpen(false);
+    } catch (error) {
+      setFailure(describeError(error, t));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const clear = async () => {
+    setBusy(true);
+    setFailure("");
+    try {
+      await detailsApi.set(f.code, "", entry);
+      onSaved(f.code, "");
+      setOpen(false);
     } catch (error) {
       setFailure(describeError(error, t));
     } finally {
@@ -64,14 +80,22 @@ export function DetailRow({
   };
 
   return (
-    <li className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3 last:border-b-0">
-      <span className="w-full shrink-0 text-[13px] font-bold text-foreground sm:w-48">
-        {label}
-        {f.sensitive ? <Lock aria-label={t("details.sensitive")} className="ms-1 inline size-3" /> : null}
-      </span>
-      {editing ? (
+    <SummaryRow
+      label={label}
+      filled={!!v?.value}
+      verified={!!v?.verified}
+      sensitive={f.sensitive}
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        // Opened, what can be changed is ready to type into.
+        setDraft(v?.value ?? "");
+        setFailure("");
+      }}
+    >
+      {editable ? (
         <form
-          className="flex min-w-0 flex-1 flex-wrap items-center gap-2"
+          className="flex flex-col gap-3"
           onSubmit={(e) => {
             e.preventDefault();
             void save();
@@ -79,7 +103,7 @@ export function DetailRow({
         >
           {f.kind === "select" ? (
             <Select value={draft} onValueChange={setDraft}>
-              <SelectTrigger className="w-56" aria-label={label} />
+              <SelectTrigger aria-label={label} />
               <SelectContent>
                 {f.options.map((o) => (
                   <SelectItem key={o} value={o}>
@@ -88,9 +112,10 @@ export function DetailRow({
                 ))}
               </SelectContent>
             </Select>
+          ) : f.kind === "textarea" ? (
+            <Textarea aria-label={label} value={draft} maxLength={1000} rows={4} onChange={(e) => setDraft(e.target.value)} autoFocus />
           ) : (
             <Input
-              className="min-w-56 flex-1"
               aria-label={label}
               type={INPUT[f.kind] ?? "text"}
               value={draft}
@@ -99,86 +124,49 @@ export function DetailRow({
               autoFocus
             />
           )}
-          <Button type="submit" size="sm" loading={busy}>
-            {t("details.action.save")}
-          </Button>
-          <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>
-            {t("details.action.cancel")}
-          </Button>
-          {failure ? <span className="basis-full text-xs text-danger">{failure}</span> : null}
+          {failure ? <span className="text-xs text-danger">{failure}</span> : null}
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" loading={busy}>
+              {t("details.action.save")}
+            </Button>
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+              {t("details.action.cancel")}
+            </Button>
+            {/* Everything but e-ID's (and an organisation's name) can go. */}
+            {f.code !== "org.name" && v?.value ? (
+              <Button type="button" variant="ghost" className="ms-auto text-danger" disabled={busy} onClick={() => void clear()}>
+                <Trash2 aria-hidden className="size-4" />
+                {t("details.action.delete")}
+              </Button>
+            ) : null}
+          </div>
         </form>
       ) : (
         <>
-          <span
-            className={
-              !v?.value
-                ? "min-w-0 flex-1 text-sm text-subtle"
-                : f.kind === "textarea"
-                  ? "min-w-0 flex-1 whitespace-pre-line text-sm text-foreground"
-                  : "min-w-0 flex-1 truncate text-sm text-foreground"
-            }
-          >
+          <p className={v?.value ? "m-0 text-sm whitespace-pre-line text-foreground" : "m-0 text-sm text-subtle"}>
             {v?.value || t("details.empty")}
-          </span>
-          {/* e-ID's own rows say it once, in their card's head («e-ID-ээр баталгаажсан»); a badge is for one verified here. */}
-          {v?.verified && f.source !== "eid" ? (
-            <Badge tone="success">
+          </p>
+          {v?.verified ? (
+            <Badge tone="success" className="self-start">
               <BadgeCheck aria-hidden className="size-3" />
-              {/* On a phone the badge is its icon alone. */}
-              <span className="sr-only sm:not-sr-only">{t("details.verified")}</span>
+              {t(f.source === "eid" ? "details.category.eid" : "details.verified")}
             </Badge>
           ) : null}
-          {/* Everything but e-ID's (and an organisation's name) can go, cleared right on its row. */}
-          {editable && f.code !== "org.name" && v?.value ? (
+          {/* The phone and email are proven by a code (./verify-dialog). */}
+          {VERIFIED_HERE.includes(f.code) && canEdit ? (
             <Button
-              size="sm"
-              variant="ghost"
-              aria-label={`${label}: ${t("details.action.delete")}`}
-              loading={busy}
-              onClick={async () => {
-                setBusy(true);
-                setFailure("");
-                try {
-                  await detailsApi.set(f.code, "", entry);
-                  onSaved(f.code, "");
-                } catch (error) {
-                  setFailure(describeError(error, t));
-                } finally {
-                  setBusy(false);
-                }
-              }}
-            >
-              <Trash2 aria-hidden className="size-4" />
-            </Button>
-          ) : null}
-          {failure && !editing ? <span className="basis-full text-xs text-danger">{failure}</span> : null}
-          {editable ? (
-            <Button
-              size="sm"
-              variant="ghost"
-              aria-label={`${label}: ${t("details.action.edit")}`}
+              className="self-start"
+              variant={v?.verified ? "outline" : "primary"}
               onClick={() => {
-                setEditing(true);
-                setDraft(v?.value ?? "");
-                setFailure("");
+                setOpen(false);
+                onVerify(f.code as Verifying);
               }}
             >
-              <Pencil aria-hidden className="size-4" />
-            </Button>
-          ) : VERIFIED_HERE.includes(f.code) && canEdit ? (
-            <Button size="sm" variant={v?.verified ? "ghost" : "secondary"} onClick={() => onVerify(f.code as Verifying)}>
-              {v?.verified ? (
-                <>
-                  <Pencil aria-hidden className="size-4 sm:hidden" />
-                  <span className="sr-only sm:not-sr-only">{t("details.action.change")}</span>
-                </>
-              ) : (
-                t("details.action.verify")
-              )}
+              {t(v?.verified ? "details.action.change" : "details.action.verify")}
             </Button>
           ) : null}
         </>
       )}
-    </li>
+    </SummaryRow>
   );
 }

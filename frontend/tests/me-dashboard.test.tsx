@@ -130,6 +130,7 @@ beforeEach(() => {
 });
 import MyDashboardPage from "@/app/(account)/account/(home)/dashboard/page";
 import ProfilePage from "@/app/(account)/account/(home)/profile/page";
+import { MyOrganisations } from "@/features/profile/account-screens";
 import { Notifications } from "@/features/home/notifications";
 import { resetAccess } from "@/shell/access";
 
@@ -188,7 +189,7 @@ beforeEach(() => {
 
 test("профайл e-ID-ийн бүртгэлийг (гэрчилгээ, төлөөлөл) харуулахгүй — тэр нь e-ID-ийн платформынх", async () => {
   render(<ProfilePage />);
-  expect(await screen.findByText("Гэрэгэ")).toBeDefined();
+  expect(await screen.findByRole("heading", { name: "Миний мэдээлэл" })).toBeDefined();
   expect(screen.queryByText("me.view.representations_title")).toBeNull();
 });
 
@@ -217,7 +218,9 @@ test("мэдэгдэл дарахад уншсан болгож, холбоос 
 
 test("Профайл ба e-ID: байгууллага, хувийн тохиргоо, нэвтрэх аргын картгүй", async () => {
   render(<ProfilePage />);
-  expect(await screen.findByText("Гэрэгэ")).toBeDefined();
+  expect(await screen.findByRole("heading", { name: "Миний мэдээлэл" })).toBeDefined();
+  // The organisations and signing in are «Миний тохиргоо»'s screens now (features/profile/account-screens).
+  expect(screen.queryByText("Гэрэгэ")).toBeNull();
   expect(screen.queryByRole("heading", { name: "web.settings.prefs.title" })).toBeNull();
   expect(screen.queryByRole("heading", { name: "profile.credentials.title" })).toBeNull();
 });
@@ -228,7 +231,7 @@ test("sandbox-гүй хүнд «Хувийн байгууллага нээх»: 
   vi.stubGlobal("location", { ...window.location, assign });
   stub.openSandbox.mockResolvedValue({ workspace_id: "t-sbx", workspace_name: "Батболд", slug: "sbx-abcdefghij" });
   const { api } = await import("@/shell/api");
-  render(<ProfilePage />);
+  render(<MyOrganisations />);
   const panel = document.body;
   await user.click(await within(panel).findByRole("button", { name: "me.action.found_sandbox" }));
   await waitFor(() => expect(api.switchTenant).toHaveBeenCalledWith("t-sbx"));
@@ -243,7 +246,7 @@ test("sandbox-тай бол жагсаалтад slug-аараа, нээх то�
     organisations: [...PROFILE.organisations, { id: "t-sbx", name: "Батболд", slug: "sbx-abcdefghij" }],
   });
   stub.mySandbox.mockResolvedValue({ workspace_id: "t-sbx", workspace_name: "Батболд", slug: "sbx-abcdefghij" });
-  render(<ProfilePage />);
+  render(<MyOrganisations />);
   const panel = document.body;
   expect(await within(panel).findByText("sbx-abcdefghij")).toBeDefined();
   expect(await within(panel).findByRole("button", { name: "me.action.open_sandbox" })).toBeDefined();

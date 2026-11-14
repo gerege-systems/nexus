@@ -14,6 +14,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -499,5 +500,44 @@ func TestAnOrganisationTakesRequestsAsItsPolicySays(t *testing.T) {
 		`SELECT count(*) FROM registry.notifications WHERE user_id=$1::uuid AND kind='partner' AND key LIKE '%:accepted'`, bManager).Scan(&rings)
 	if rings != 1 {
 		t.Errorf("b's manager told %d times, want 1", rings)
+	}
+}
+
+// A register number finds either party: a person by the one e-ID vouched for (only a request goes, no name
+// comes back), an organisation through the directory by its own.
+func TestARegisterNumberFindsAPersonOrAnOrganisation(t *testing.T) {
+	w := newWorld(t)
+	ctx := context.Background()
+	org, _ := w.org()
+	admin := w.staff(org, "admin")
+
+	person, _ := w.person("")
+	reg := "ТЕ" + fmt.Sprintf("%08d", time.Now().UnixNano()%100000000)
+	if _, err := w.plain.Exec(ctx,
+		`INSERT INTO registry.user_eid_identities (user_id, person_etsi, given_name, surname, claims, reg_number)
+		 VALUES ($1::uuid, $2, 'Тест', 'Хүн', '{}', $3)`, person, "PNOMN-"+suffix(), reg); err != nil {
+		t.Fatal(err)
+	}
+	if code := w.do(admin, org, http.MethodPost, "/partners/", map[string]string{"handle": strings.ToLower(reg)}, nil); code != http.StatusCreated {
+		t.Errorf("a person by their register: %d, want 201", code)
+	}
+
+	other, otherSlug := w.org()
+	number := fmt.Sprintf("9%06d", time.Now().UnixNano()%1000000)
+	if _, err := w.plain.Exec(ctx, `INSERT INTO workspace.tenant_profiles (tenant_id, registration_number) VALUES ($1::uuid, $2)
+		 ON CONFLICT (tenant_id) DO UPDATE SET registration_number = EXCLUDED.registration_number`,
+		other, number); err != nil {
+		t.Fatal(err)
+	}
+	var out struct {
+		Organisations []struct {
+			Slug string `json:"slug"`
+		} `json:"organisations"`
+	}
+	if code := w.do(admin, org, http.MethodGet, "/partners/directory?q="+number, nil, &out); code != http.StatusOK {
+		t.Fatalf("directory: %d", code)
+	}
+	if len(out.Organisations) != 1 || out.Organisations[0].Slug != otherSlug {
+		t.Errorf("directory by register %s: %+v, want %s", number, out.Organisations, otherSlug)
 	}
 }
