@@ -8,7 +8,9 @@
 
 // «Мессеж» (/account/messages): the conversation list beside the open thread, picked by ?c=. In a home, the
 // citizen's threads with organisations; in an organisation, its staff's and the citizens' the person may see.
-// On a phone the thread takes the list's place. «Хүсэлт» lists what was asked either way (./requests, ?r=).
+// On a phone the thread takes the list's place. One list, no other screens (2026-11-14): what waits on an answer
+// (a connection, an app's request) on top, then the conversations, then a partner not written to yet. A request
+// about a partner is a card in that partner's chat, not a row (?f=requests&r= and ?f=partners&r= still open them).
 // The list is read again on the live stream (shared/live); what the open thread does is patched in place.
 
 import { useContext, useEffect, useState, type ReactNode } from "react";
@@ -123,6 +125,14 @@ export function Messenger() {
     (row) => !needle || `${row.title} ${row.detail ?? ""} ${row.party} ${row.app}`.toLowerCase().includes(needle),
   );
   const openRequest = requests.rows.find((row) => row.key === pickedRequest);
+  const isPartner = (party?: string) => !!party && partners.active.some((p) => p.party_id === party);
+  // In the list: what waits on an answer, unless it is a card in a partner's chat (a request for details) — on
+  // this side's on top, what this side sent under the conversations.
+  const waitingRows = shownRequests.filter((row) => row.bucket === "pending" && !isPartner((row as { party_id?: string }).party_id));
+  // A partner not written to yet: a row, opened (and its conversation made) when picked.
+  const unwritten = partners.active.filter(
+    (p) => !list?.some((c) => partyOf(c, home) === p.party_id) && (!needle || `${p.name} ${p.label}`.toLowerCase().includes(needle)),
+  );
   // A partner, or a request about one, is read in that partner's conversation: everything between the two in
   // one place (the app's cards among the messages, ThreadCards). Opened for them when there is none yet.
   const [partyOfRequest, setPartyOfRequest] = useState<Record<string, string | null>>({});
@@ -161,21 +171,17 @@ export function Messenger() {
       () => undefined,
     );
   }, [threadParty, partyThread, list, opening, partners.active, conversations]);
-  const shownPartners = partners.active.filter((p) => !needle || `${p.name} ${p.label}`.toLowerCase().includes(needle));
   const openPartner = mode === "partners" ? partners.active.find((p) => p.id === picked) : undefined;
   // A computer opens on the first one (as Messenger does): the list's first conversation, partner or request.
   // A phone's list is its own screen, so nothing opens there by itself.
   const phone = usePhone();
-  const first = mode === "partners" ? shownPartners[0]?.id : asking ? shownRequests[0]?.key : shown?.[0]?.id;
+  const first = shown?.[0]?.id;
   const open = mode ? picked : openId;
   useEffect(() => {
     if (phone || elsewhere || open || !first || own) return;
-    if (mode) pick(mode, first);
-    else select(first);
+    select(first);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once the list has a first and nothing is open
   }, [phone, elsewhere, open, first, mode]);
-  // What waits on this workspace's answer, on the chip.
-  const waiting = requests.rows.filter((row) => !row.sent && row.bucket === "pending").length;
   const unreadCount = list?.filter((c) => c.unread > 0).length ?? 0;
   // A partner's conversation: their tools in the «i» panel, «+ Мэдээлэл» in the composer.
   const withPartner = (p: (typeof partners.active)[number] | undefined, back: () => void) =>
@@ -210,21 +216,6 @@ export function Messenger() {
         onSearch={setQuery}
         placeholder={t(mode ? "base.action.search" : "messages.field.search")}
         showDetail={own ? !!picked : asking ? !!openRequest : mode === "partners" ? !!openPartner : !!openId}
-        action={
-          mode === "partners" ? (
-            partners.manage ? (
-              <button
-                type="button"
-                onClick={() => setAdding(true)}
-                aria-label={t("partners.action.add")}
-                title={t("partners.action.add")}
-                className="grid size-9 flex-none place-items-center rounded-full bg-background-muted text-foreground hover:bg-line"
-              >
-                <UserPlus className="size-[18px]" aria-hidden />
-              </button>
-            ) : null
-          ) : null
-        }
         // Adding a partner floats at the list's foot, a round button as a phone's «+».
         fab={
           partners.manage ? (
@@ -250,8 +241,6 @@ export function Messenger() {
                   [
                     ["all", !mode && !own && !unreadOnly, t("messages.filter.all"), 0, <MessagesSquare key="i" />],
                     ["unread", !mode && !own && unreadOnly, t("messages.state.unread"), unreadCount, <Mail key="i" />],
-                    ["partners", mode === "partners", t("partners.view.title"), 0, <Users key="i" />],
-                    ["requests", asking, t("web.inbox.requests"), waiting, <CircleCheck key="i" />],
                   ] as const
                 )
                   .filter(([key]) => key === "all" || shows(key))
@@ -264,8 +253,7 @@ export function Messenger() {
                       icon={icon}
                       onClick={() => {
                         setUnreadOnly(key === "unread");
-                        if (key === "requests" || key === "partners") pick(key);
-                        else if (mode || own) select("");
+                        if (mode || own) select("");
                       }}
                     />
                   ))}
@@ -285,44 +273,6 @@ export function Messenger() {
             ) : null}
             {own ? (
               <own.List query={query} picked={picked} onPick={(key) => pick(own.key, key)} />
-            ) : mode === "partners" ? (
-              <>
-                {partners.failure ? (
-                  <Alert variant="danger" className="m-2">
-                    {partners.failure}
-                  </Alert>
-                ) : null}
-                {partners.list === null && !partners.failure ? [0, 1, 2].map((i) => <Skeleton key={i} className="m-2 h-12" />) : null}
-                {partners.list && shownPartners.length === 0 ? (
-                  <p className="m-0 px-4 py-10 text-center text-sm text-subtle">
-                    {t(partners.active.length ? "partners.empty.search" : "partners.empty.active_hint")}
-                  </p>
-                ) : null}
-                {shownPartners.map((p) => (
-                  <PartnerEntry key={p.id} partner={p} state={partners} on={p.id === picked} onPick={() => pick("partners", p.id)} />
-                ))}
-              </>
-            ) : asking ? (
-              <>
-                {requests.failure ? (
-                  <Alert variant="danger" className="m-2">
-                    {requests.failure}
-                  </Alert>
-                ) : null}
-                {requests.loading ? [0, 1, 2].map((i) => <Skeleton key={i} className="m-2 h-12" />) : null}
-                {!requests.loading && shownRequests.length === 0 ? (
-                  <p className="m-0 px-4 py-10 text-center text-sm text-subtle">{t("web.inbox.none")}</p>
-                ) : null}
-                {shownRequests.map((row) => (
-                  <RequestEntry
-                    key={row.key}
-                    row={row}
-                    sent={row.sent}
-                    on={row.key === pickedRequest}
-                    onPick={() => pickRequest(row.key)}
-                  />
-                ))}
-              </>
             ) : (
               <>
                 {failure ? (
@@ -332,6 +282,20 @@ export function Messenger() {
                 ) : null}
                 {list === null && !failure ? [0, 1, 2].map((i) => <Skeleton key={i} className="m-2 h-12" />) : null}
                 {!needle && !unreadOnly ? marks.turn : null}
+                {/* What waits on an answer and is not a partner's chat card: a connection, an app's request. */}
+                {unreadOnly
+                  ? null
+                  : waitingRows
+                      .filter((row) => !row.sent)
+                      .map((row) => (
+                        <RequestEntry
+                          key={row.key}
+                          row={row}
+                          sent={row.sent}
+                          on={row.key === pickedRequest}
+                          onPick={() => pickRequest(row.key)}
+                        />
+                      ))}
                 {shown?.length === 0 ? <p className="m-0 px-4 py-10 text-center text-sm text-subtle">{t("messages.view.empty")}</p> : null}
                 {shown?.map((c) => {
                   const name = titleOf(c, home, me?.id);
@@ -375,6 +339,24 @@ export function Messenger() {
                     </button>
                   );
                 })}
+                {unreadOnly
+                  ? null
+                  : waitingRows
+                      .filter((row) => row.sent)
+                      .map((row) => (
+                        <RequestEntry key={row.key} row={row} sent on={row.key === pickedRequest} onPick={() => pickRequest(row.key)} />
+                      ))}
+                {unreadOnly
+                  ? null
+                  : unwritten.map((p) => (
+                      <PartnerEntry
+                        key={p.id}
+                        partner={p}
+                        state={partners}
+                        on={mode === "partners" && p.id === picked}
+                        onPick={() => pick("partners", p.id)}
+                      />
+                    ))}
               </>
             )}
           </>

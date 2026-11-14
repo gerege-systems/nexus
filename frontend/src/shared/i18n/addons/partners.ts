@@ -81,6 +81,7 @@ export const partners = {
   "partners.error.read_only": { mn: "Танд харилцагчдыг удирдах эрх алга", en: "You may not manage connections here" },
   "partners.view.elsewhere": { mn: "Энэ хүсэлт өөр ажлын орчинд байна", en: "This request is in another workspace" },
   "partners.action.switch": { mn: "Шилжих", en: "Switch" },
+  "partners.contact.open": { mn: "Нээлттэй мэдээлэл", en: "Open details" },
   "partners.contact.show": { mn: "Холбоо барих мэдээлэл харах", en: "Show contact info" },
   "partners.contact.not_shared": {
     mn: "Энэ харилцагч холбоо барих мэдээллээ хуваалцаагүй байна",

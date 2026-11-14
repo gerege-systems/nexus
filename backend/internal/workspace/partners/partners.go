@@ -87,6 +87,7 @@ func (s *Store) Routes(r chi.Router) {
 		pr.Put("/{id}/label", s.handleLabel)
 		pr.Put("/{id}/share", s.handleShare)
 		pr.Get("/{id}/contact", s.handleContact)
+		pr.Get("/{id}/open", s.handleOpen)
 		pr.Delete("/{id}", s.handleEnd)
 	})
 }
@@ -383,6 +384,35 @@ func (s *Store) handleContact(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.JSON(w, http.StatusOK, c)
+}
+
+// handleOpen answers the partner's open details (registry.partner_open_profile): what an ID card or an
+// organisation's public address shows, seen by being partners, never asked for.
+func (s *Store) handleOpen(w http.ResponseWriter, r *http.Request) {
+	if _, ok := auth.RequireUser(w, r); !ok {
+		return
+	}
+	rows, err := s.db.Query(r.Context(), `SELECT code, value, verified FROM registry.partner_open_profile($1::uuid)`, chi.URLParam(r, "id"))
+	if err != nil {
+		fail(w, r, err)
+		return
+	}
+	defer rows.Close()
+	type value struct {
+		Code     string `json:"code"`
+		Value    string `json:"value"`
+		Verified bool   `json:"verified"`
+	}
+	out := []value{}
+	for rows.Next() {
+		var v value
+		if err := rows.Scan(&v.Code, &v.Value, &v.Verified); err != nil {
+			fail(w, r, err)
+			return
+		}
+		out = append(out, v)
+	}
+	httpx.JSON(w, http.StatusOK, map[string]any{"values": out})
 }
 
 func (s *Store) handleEnd(w http.ResponseWriter, r *http.Request) {

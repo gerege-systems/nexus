@@ -33,6 +33,8 @@ interface Field {
   category: string;
   label_mn: string;
   label_en: string;
+  /** Seen by being partners (an ID card's, an organisation's public address): never asked for (migration 00220). */
+  open?: boolean;
 }
 
 /** A place's codes and its street line are asked for together, as one «Хаяг» (share-card draws them so). */
@@ -47,10 +49,27 @@ export function DetailsRequest({ partner, onClose, onSent }: { partner: Partner 
   const catalog = useResource(() => request<{ bundles: Bundle[]; fields: Field[] }>("/profile-details/catalog"), {
     initial: { bundles: [] as Bundle[], fields: [] as Field[] },
   });
+  // What this partner has already shared with this side (approved or partly): not asked again, said so on top.
+  const given = useResource(
+    () =>
+      request<{ shares: { incoming: boolean; party_id: string; shared: string[]; status: string }[] | null }>(
+        "/profile-details/shares",
+      ).then(
+        (r) => r.shares ?? [],
+        () => [],
+      ),
+    { initial: [] as { incoming: boolean; party_id: string; shared: string[]; status: string }[] },
+  );
+  const have = new Set(
+    given.data
+      .filter((g) => !g.incoming && g.party_id === partner?.party_id && (g.status === "approved" || g.status === "pending"))
+      .flatMap((g) => g.shared ?? []),
+  );
   const side = partner?.kind === "personal" ? "person" : "organisation";
   const fields = new Map(catalog.data.fields.filter((f) => f.party === side).map((f) => [f.code, f]));
   const label = (f: { label_mn: string; label_en: string }) => (locale === "en" ? f.label_en : f.label_mn);
-  const bundles = catalog.data.bundles.filter((b) => b.fields.some((c) => fields.has(c)));
+  const askable = (c: string) => !!fields.get(c) && !fields.get(c)!.open;
+  const bundles = catalog.data.bundles.filter((b) => b.fields.some(askable));
   const [bundle, setBundle] = useState("contract");
   const picked = bundles.find((b) => b.code === bundle) ?? bundles[0];
   // The bundle's fields of the partner's kind, ticked, a place as one choice; then a person's work, unticked,
@@ -58,7 +77,7 @@ export function DetailsRequest({ partner, onClose, onSent }: { partner: Partner 
   const choices: { key: string; codes: string[]; label: string; extra?: boolean }[] = [];
   const add = (code: string, extra: boolean) => {
     const f = fields.get(code);
-    if (!f) return;
+    if (!f || f.open) return;
     const place = placeOf(code);
     const had = choices.find((c) => c.key === (place || code));
     if (had) {
@@ -67,8 +86,15 @@ export function DetailsRequest({ partner, onClose, onSent }: { partner: Partner 
     }
     choices.push({ key: place || code, codes: [code], label: place ? t("details.card.address") : label(f), extra });
   };
-  for (const code of picked?.fields ?? []) add(code, false);
-  for (const f of fields.values()) if (f.category === "work") add(f.code, true);
+  for (const code of picked?.fields ?? []) if (!have.has(code)) add(code, false);
+  for (const f of fields.values()) if (f.category === "work" && !have.has(f.code)) add(f.code, true);
+  // Open details are never asked for: said so on top, as the design's note.
+  const openNames = [
+    ...new Set([...fields.values()].filter((f) => f.open).map((f) => (placeOf(f.code) ? t("details.card.address") : label(f)))),
+  ];
+  const already = [
+    ...new Set([...have].filter((c) => fields.has(c)).map((c) => (placeOf(c) ? t("details.card.address") : label(fields.get(c)!)))),
+  ];
   const [toggled, setToggled] = useState<string[]>([]);
   const isOn = (c: (typeof choices)[number]) => !c.extra !== toggled.includes(c.key);
   const wanted = choices.filter(isOn);
@@ -104,15 +130,29 @@ export function DetailsRequest({ partner, onClose, onSent }: { partner: Partner 
           <p className="m-0 text-sm text-subtle">{t("details.ask.sub")}</p>
         </DialogHeader>
         {failure ? <Alert variant="danger">{failure}</Alert> : null}
+        {openNames.length ? (
+          <p className="m-0 flex gap-2 rounded-xl bg-background-muted p-3 text-[13px] text-foreground">
+            <Check className="mt-0.5 size-4 flex-none text-success" aria-hidden />
+            <span>
+              <b>{t("details.ask.open")}:</b> {openNames.join(", ")}
+            </span>
+          </p>
+        ) : null}
+        {already.length ? (
+          <p className="m-0 flex gap-2 rounded-xl bg-background-muted p-3 text-[13px] text-foreground">
+            <Check className="mt-0.5 size-4 flex-none text-success" aria-hidden />
+            <span>
+              <b>{t("details.ask.already")}:</b> {already.join(", ")}
+            </span>
+          </p>
+        ) : null}
 
         <p className={group}>{t("details.ask.bundle")}</p>
         <div role="radiogroup" aria-label={t("details.ask.bundle")} className="flex flex-col gap-2">
           {bundles.map((b) => {
             const on = b.code === picked?.code;
             const names = [
-              ...new Set(
-                b.fields.filter((c) => fields.has(c)).map((c) => (placeOf(c) ? t("details.card.address") : label(fields.get(c)!))),
-              ),
+              ...new Set(b.fields.filter(askable).map((c) => (placeOf(c) ? t("details.card.address") : label(fields.get(c)!)))),
             ];
             return (
               <button

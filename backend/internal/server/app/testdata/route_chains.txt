@@ -80,6 +80,7 @@ GET /api/v1/partners/developer | internal/workspace/auth.(*Handlers).Middleware-
 GET /api/v1/partners/directory | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleDirectory-fm
 GET /api/v1/partners/policy | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handlePolicy-fm
 GET /api/v1/partners/{id}/contact | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleContact-fm
+GET /api/v1/partners/{id}/open | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleOpen-fm
 GET /api/v1/person/apps | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonatedWrites | internal/workspace/appinstall.(*Handlers).HandleListPersonApps-fm
 GET /api/v1/person/apps/{slug}/history | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonatedWrites | internal/workspace/appinstall.(*Handlers).HandlePersonAppHistory-fm
 GET /api/v1/profile | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleProfile-fm

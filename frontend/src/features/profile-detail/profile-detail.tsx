@@ -122,6 +122,7 @@ export function useShareRequests(): (RequestRow & { sent: boolean })[] {
     ...requestState(STATE[s.status], t),
     // Read in that partner's conversation, where it is a card (./share-card).
     partner: async () => s.party_id,
+    party_id: s.party_id,
     panel: <Shares shares={[s]} fields={fields} incoming={s.incoming} canAnswer={owns} onChanged={() => void shares.reload()} />,
   }));
 }
