@@ -192,14 +192,23 @@ test("staff with the reply right can block a citizen's thread", async () => {
   await waitFor(() => expect(messagesApi.block).toHaveBeenCalledWith("c1", true));
 });
 
-test("a conversation in another workspace offers the switch and never switches by itself", async () => {
+test("a link to another workspace switches there by itself, so a notification lands where it points", async () => {
+  switchTo.mockClear();
   params.value = new URLSearchParams("c=c7&w=org9");
   messagesApi.conversations.mockResolvedValue([org]);
   render(<Messenger />);
-  expect(await screen.findByText("messages.view.elsewhere")).toBeTruthy();
-  expect(switchTo).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "messages.action.switch" }));
-  expect(switchTo).toHaveBeenCalledWith("org9", true);
+  await waitFor(() => expect(switchTo).toHaveBeenCalledWith("org9", true));
+  // Once: failing, the switch is offered instead.
+  expect(switchTo).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole("button", { name: "messages.action.switch" })).toBeTruthy();
+});
+
+test("a request named for another workspace switches there too", async () => {
+  switchTo.mockClear();
+  params.value = new URLSearchParams("f=requests&r=share:s1&w=org9");
+  messagesApi.conversations.mockResolvedValue([org]);
+  render(<Messenger />);
+  await waitFor(() => expect(switchTo).toHaveBeenCalledWith("org9", true));
 });
 
 test("a ?w= naming this workspace is just not found", async () => {

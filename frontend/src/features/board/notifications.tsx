@@ -120,13 +120,14 @@ export function BoardNotifications() {
                 )}
               >
                 <span className="relative grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-[11px] font-extrabold text-[var(--board)]">
-                  {initials(n.app) || "·"}
+                  {initials(n.sender || n.app) || "·"}
                   {!n.read_at ? <span aria-hidden className="absolute -top-1 -right-1 size-3 rounded-full bg-[var(--board)]" /> : null}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <b className={cn("truncate text-[15px]", n.read_at && "font-semibold")}>{n.title}</b>
                   {n.body ? <span className="line-clamp-1 text-[13.5px] text-subtle">{n.body}</span> : null}
-                  <small className="truncate text-[12.5px] text-subtle">{[n.sender, n.app].filter(Boolean).join(" · ")}</small>
+                  {/* Who sent it: an app's code (io.gerege.nexus.core) tells a person nothing. */}
+                  {n.sender ? <small className="truncate text-[12.5px] text-subtle">{n.sender}</small> : null}
                 </span>
                 {asksSomething(n) ? (
                   <span className="tone-amber shrink-0 rounded-lg bg-[var(--tone-soft)] px-2.5 py-1 text-[12px] font-bold text-[var(--tone-ink)]">

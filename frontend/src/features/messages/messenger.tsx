@@ -115,8 +115,16 @@ export function Messenger() {
   // An app's marks on the list (ConversationMarks): a row's state, and what waits on the reader over the list.
   const marks = (useContext(ConversationMarks) ?? noMarks)();
   const current = list?.find((c) => c.id === openId);
-  // Never switched for them: the page they are on belongs to the workspace they are in.
-  const elsewhere = !!wanted && wanted !== me?.tenant_id && (mode ? !picked : !!openId && !!list && !current);
+  // A link that names another workspace (a notification's &w=) is read there: a request or a partner is the
+  // workspace's own. It is switched to at once, so a notification lands where it points (2026-11-14); failing
+  // that, the switch is offered.
+  const elsewhere = !!wanted && !!me && wanted !== me.tenant_id && (mode ? true : !!openId && !!list && !current);
+  const [tried, setTried] = useState(false);
+  useEffect(() => {
+    if (!elsewhere || tried) return;
+    setTried(true);
+    void switchTo(wanted, true);
+  }, [elsewhere, tried, wanted, switchTo]);
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
   const [unreadOnly, setUnreadOnly] = useState(false);
