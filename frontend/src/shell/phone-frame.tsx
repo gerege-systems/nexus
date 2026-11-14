@@ -163,6 +163,7 @@ export function PhoneFrame({
         ref={scroller}
         id="main"
         data-work-area
+        data-phone
         tabIndex={-1}
         className={cn(
           "relative flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-[calc(7rem+env(safe-area-inset-bottom))]",

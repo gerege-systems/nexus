@@ -364,3 +364,19 @@
     transform: translate3d(calc(var(--fan-i) * 12px), calc(var(--fan-i) * -6px), 0) !important;
   }
 }
+
+/*
+ * A phone reads at one size (2026-11-14): every small word but a description is the
+ * standard 16px of iOS's Settings rows (shell/phone-settings). A description is the
+ * muted text — text-subtle / text-muted — and keeps its own size, as do the badges.
+ */
+[data-phone]
+  :is(.text-xs, .text-sm, .text-\[11px\], .text-\[12px\], .text-\[13px\], .text-\[13\.5px\], .text-\[14px\], .text-\[15px\]):not(
+    .text-subtle,
+    .text-muted,
+    [data-slot="badge"],
+    [data-slot="badge"] *
+  ) {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
