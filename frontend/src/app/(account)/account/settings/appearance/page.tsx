@@ -294,7 +294,7 @@ export default function AppearanceSettingsPage() {
   function save() {
     const { mode, ...look } = draft;
     // A saved look carries its own accent, so the older accent presets step aside.
-    theme.updateTheme({ look, mode, accent: "", density: look.density === "tight" ? "compact" : "comfortable" });
+    theme.updateTheme({ look, fs: look.fs, mode, accent: "", density: look.density === "tight" ? "compact" : "comfortable" });
     setTouched(false);
     toast({ title: t("appearance.look.saved"), variant: "success" });
   }

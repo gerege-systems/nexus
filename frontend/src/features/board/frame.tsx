@@ -226,7 +226,7 @@ export function BoardFrame({
     <div className="flex min-h-dvh flex-col bg-background text-foreground [--board:var(--accent)]">
       {/* Held at the top while the page scrolls, on a phone too: where you are never scrolls away. In the
           deployment's own colour, as Contract MN's bar: the brand is the frame, the page the work. */}
-      <header className="sticky top-0 z-30 bg-[var(--board)] pt-[env(safe-area-inset-top)] text-on-accent">
+      <header data-board-head className="sticky top-0 z-30 bg-[var(--board)] pt-[env(safe-area-inset-top)] text-on-accent">
         <div className="mx-auto flex min-h-[72px] w-full max-w-[1240px] flex-nowrap items-center gap-x-4 px-4 sm:px-6 lg:gap-x-8">
           {/* One width whatever the line under it says, so the sections never move between screens. */}
           <Link href="/account/messages" className="flex w-[200px] min-w-0 shrink items-center gap-2.5">

@@ -15,6 +15,7 @@ import { ArrowUpRight, ChevronRight, CircleHelp, LogOut } from "lucide-react";
 import { DropdownMenuItem } from "@gerege-systems/ui";
 import { useBrand } from "@/shared/brand-context";
 import { useI18n } from "@/shared/i18n";
+import { DEFAULT_LOOK, useTheme } from "@/shell/theme";
 
 export function WorkspaceCard({ initials, name, role, onSwitch }: { initials: string; name: string; role: string; onSwitch: () => void }) {
   const { t } = useI18n();
@@ -53,7 +54,7 @@ export function HelpRow({ className, tile }: { className: string; tile: string }
   );
 }
 
-export function LogoutItem({ account, onLogout }: { account?: string; onLogout: () => void }) {
+export function LogoutItem({ onLogout }: { onLogout: () => void }) {
   const { t } = useI18n();
   return (
     <DropdownMenuItem
@@ -66,9 +67,32 @@ export function LogoutItem({ account, onLogout }: { account?: string; onLogout: 
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <b className="truncate text-[13px]">{t("web.action.logout")}</b>
-        {account ? <span className="truncate text-[11px] font-medium opacity-80">{account}</span> : null}
       </span>
       <ChevronRight aria-hidden className="size-4 shrink-0 opacity-70" />
     </DropdownMenuItem>
   );
+}
+
+/**
+ * «Бичиг»: the three standard type sizes (app-screens.css), as radio items in the account menu's tray.
+ * Kept on their own (theme.fs), so choosing one leaves the look and a deployment's colours as they are.
+ */
+export function TextSizeItems({ className, onSelect }: { className: (on: boolean) => string; onSelect: (event: Event) => void }) {
+  const { t } = useI18n();
+  const theme = useTheme();
+  const size = theme.fs ?? theme.look?.fs ?? DEFAULT_LOOK.fs;
+  return (["sm", "md", "lg"] as const).map((fs) => (
+    <DropdownMenuItem
+      key={fs}
+      role="menuitemradio"
+      aria-checked={size === fs}
+      onSelect={(event) => {
+        onSelect(event);
+        theme.updateTheme({ fs });
+      }}
+      className={className(size === fs)}
+    >
+      <span className="truncate">{t(`appearance.look.fs.${fs}`)}</span>
+    </DropdownMenuItem>
+  ));
 }

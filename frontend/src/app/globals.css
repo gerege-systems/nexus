@@ -478,14 +478,7 @@ html[data-font="plex"] {
 html[data-font="system"] {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
-/* Type size scales the work area, not the frame: most of the screens set
-   their sizes in px, which a root font-size would leave where they are. */
-html[data-fs="sm"] [data-work-area] {
-  zoom: 0.93;
-}
-html[data-fs="lg"] [data-work-area] {
-  zoom: 1.14;
-}
+/* Type size: the three standard sizes are app-screens.css's (--fs-text, --fs-desc, --fs-title). */
 html[data-shape="round"] {
   --btn-radius: 12px;
 }

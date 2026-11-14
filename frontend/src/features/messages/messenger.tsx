@@ -15,9 +15,9 @@
 // The list is asked again every 30 seconds while the tab is visible; what the
 // open thread does (read, send, block) is patched into it in place.
 
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CircleCheck, MessageCircle, UserPlus, Users } from "lucide-react";
+import { CircleCheck, Mail, MessageCircle, MessagesSquare, UserPlus, Users } from "lucide-react";
 
 import { Alert, Button, Skeleton, cn } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
@@ -135,13 +135,6 @@ export function Messenger() {
   // What waits on this workspace's answer, on the chip.
   const waiting = requests.rows.filter((row) => !row.sent && row.bucket === "pending").length;
   const unreadCount = list?.filter((c) => c.unread > 0).length ?? 0;
-  const counted = (label: string, n: number) => (n ? `${label} ${n}` : label);
-  const chip = (on: boolean) =>
-    cn(
-      "h-9 flex-none rounded-full px-3.5 text-[14px] font-semibold whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
-      on ? "bg-accent-soft text-accent-subtle-foreground" : "bg-background-muted text-foreground hover:bg-line",
-    );
-
   return (
     <>
       <MessagesShell
@@ -181,34 +174,36 @@ export function Messenger() {
         }
         top={
           <>
-            <div className="flex gap-2 overflow-x-auto px-4 pb-2">
-              {(
-                [
-                  ["all", !mode && !own && !unreadOnly, t("messages.filter.all")],
-                  ["unread", !mode && !own && unreadOnly, counted(t("messages.state.unread"), unreadCount)],
-                  ["partners", mode === "partners", t("partners.view.title")],
-                  ["requests", asking, counted(t("web.inbox.requests"), waiting)],
-                ] as const
-              )
-                .filter(([key]) => key === "all" || shows(key))
-                .map(([key, on, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    className={chip(on)}
-                    aria-pressed={on}
-                    onClick={() => {
-                      setUnreadOnly(key === "unread");
-                      if (key === "requests" || key === "partners") pick(key);
-                      else if (mode || own) select("");
-                    }}
-                  >
-                    {label}
-                  </button>
+            {/* The filters as one tray, as the board's menus: the one shown its icon and name, the rest their icon. */}
+            <div className="px-4 pb-2">
+              <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-2xl bg-background-muted p-1">
+                {(
+                  [
+                    ["all", !mode && !own && !unreadOnly, t("messages.filter.all"), 0, <MessagesSquare key="i" />],
+                    ["unread", !mode && !own && unreadOnly, t("messages.state.unread"), unreadCount, <Mail key="i" />],
+                    ["partners", mode === "partners", t("partners.view.title"), 0, <Users key="i" />],
+                    ["requests", asking, t("web.inbox.requests"), waiting, <CircleCheck key="i" />],
+                  ] as const
+                )
+                  .filter(([key]) => key === "all" || shows(key))
+                  .map(([key, on, label, n, icon]) => (
+                    <Chip
+                      key={key}
+                      on={on}
+                      label={label}
+                      n={n}
+                      icon={icon}
+                      onClick={() => {
+                        setUnreadOnly(key === "unread");
+                        if (key === "requests" || key === "partners") pick(key);
+                        else if (mode || own) select("");
+                      }}
+                    />
+                  ))}
+                {extension.filters?.map((f) => (
+                  <OwnChip key={f.key} filter={f} on={f === own} onPick={() => pick(f.key)} />
                 ))}
-              {extension.filters?.map((f) => (
-                <OwnChip key={f.key} filter={f} on={f === own} className={chip(f === own)} onPick={() => pick(f.key)} />
-              ))}
+              </div>
             </div>
           </>
         }
@@ -385,12 +380,38 @@ export function Messenger() {
   );
 }
 
-/** A distribution's filter chip: its count is its own hook's. */
-function OwnChip({ filter, on, className, onPick }: { filter: MessengerFilter; on: boolean; className: string; onPick: () => void }) {
-  const n = filter.useCount?.() ?? 0;
+/** A filter in the tray: shown, its icon and name (and count); else its icon alone, the count a badge on it. */
+function Chip({ on, label, n, icon, onClick }: { on: boolean; label: string; n: number; icon?: ReactNode; onClick: () => void }) {
+  const named = on || !icon;
   return (
-    <button type="button" className={className} aria-pressed={on} onClick={onPick}>
-      {n ? `${filter.label} ${n}` : filter.label}
+    <button
+      type="button"
+      aria-pressed={on}
+      aria-label={n ? `${label} ${n}` : label}
+      title={label}
+      onClick={onClick}
+      className={cn(
+        "relative flex h-9 flex-none items-center justify-center gap-2 rounded-xl text-[14px] font-semibold whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]",
+        named ? "px-3" : "w-10",
+        on ? "bg-accent-soft text-accent-subtle-foreground shadow-sm" : "bg-surface text-foreground hover:bg-line",
+      )}
+    >
+      {icon}
+      {named ? <span>{label}</span> : null}
+      {n ? (
+        named ? (
+          <span className="font-mono text-xs opacity-70">{n}</span>
+        ) : (
+          <span className="absolute -top-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-on-accent">
+            {n > 99 ? "99+" : n}
+          </span>
+        )
+      ) : null}
     </button>
   );
+}
+
+/** A distribution's filter: its count is its own hook's. */
+function OwnChip({ filter, on, onPick }: { filter: MessengerFilter; on: boolean; onPick: () => void }) {
+  return <Chip on={on} label={filter.label} n={filter.useCount?.() ?? 0} icon={filter.icon} onClick={onPick} />;
 }

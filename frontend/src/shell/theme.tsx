@@ -176,6 +176,9 @@ export interface ThemePreferences {
   canvas: Canvas;
   /** Set once somebody saves the appearance screen; until then the shipped look. */
   look?: Look;
+  /** The type size alone (the account menu's «Бичиг»): kept apart from the look, so choosing it leaves a
+      deployment's own colours as they are. Over the look's fs; the appearance screen saves both. */
+  fs?: Look["fs"];
 }
 
 const STORAGE_KEY = "gerege_theme";
@@ -244,6 +247,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       document.documentElement.dataset.canvas = preferences.canvas;
       document.documentElement.style.colorScheme = nextMode;
       applyLook(document.documentElement, preferences.look ? { ...DEFAULT_LOOK, ...preferences.look } : null, nextMode === "dark");
+      if (preferences.fs) document.documentElement.dataset.fs = preferences.fs;
       // Бүрхүүлийн доторх харагдац нь хостынхоо платформоос хамаардаг. Хөтөч
       // дээр атрибут огт үлдэхгүй байх нь чухал — эсрэг тохиолдолд web горим
       // native дүрмүүдийг өвлөнө.

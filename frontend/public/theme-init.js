@@ -46,6 +46,8 @@
         for (var name in vars) if (vars[name]) root.style.setProperty(name, vars[name]);
       } else if (look.accent && look.accent !== "blue") root.style.setProperty("--accent", a[0]);
     }
+    // The type size alone (the account menu's «Бичиг»), over the look's.
+    if (saved.fs) root.dataset.fs = saved.fs;
     // Native form controls, scrollbars and <select> popups follow this, not
     // the class — without it dark mode keeps a white scrollbar.
     root.style.colorScheme = dark ? "dark" : "light";
