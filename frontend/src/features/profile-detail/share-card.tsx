@@ -33,7 +33,7 @@ const INPUT: Partial<Record<Field["kind"], string>> = { date: "date", email: "em
 /** Proven by a code, or vouched for by e-ID: filled in on the details page, not in a card. */
 const ELSEWHERE = ["person.phone", "person.email", "org.email"];
 
-/** One tile: a field, or a place's four codes as one «Хаяг». */
+/** One tile: a field, or a place's codes and its street line as one «Хаяг» (design А4). */
 interface Tile {
   key: string;
   codes: string[];
@@ -45,7 +45,7 @@ function tilesOf(share: Share, fields: Map<string, Field>, locale: string, addre
   const out: Tile[] = [];
   for (const code of share.fields) {
     const side = code.startsWith("org.") ? "org" : "person";
-    const place = Object.values(placeCodes(side));
+    const place = [...Object.values(placeCodes(side)), `${side}.address.line`];
     if (place.includes(code)) {
       const key = `${side}.address`;
       const had = out.find((x) => x.key === key);
@@ -351,6 +351,9 @@ function Editor({
     khoroo: mine.get(codes.khoroo) ?? "",
     code: mine.get(codes.code) ?? "",
   });
+  const lineCode = `${side}.address.line`;
+  const asksLine = tile.codes.includes(lineCode);
+  const [line, setLine] = useState(mine.get(lineCode) ?? "");
   const [draft, setDraft] = useState(mine.get(tile.key) ?? "");
   const f = tile.field;
   const ready = place ? !!where.province : !!draft.trim();
@@ -368,6 +371,7 @@ function Editor({
                 [codes.district, where.district],
                 [codes.khoroo, where.khoroo],
                 [codes.code, where.code],
+                ...(asksLine ? ([[lineCode, line.trim()]] as [string, string][]) : []),
               ]
             : [[tile.key, draft.trim()]],
         );
@@ -378,7 +382,12 @@ function Editor({
         <span className="font-mono text-[11px] text-subtle">{tile.key}</span>
       </div>
       {place ? (
-        <AdminUnitPicker value={where} onChange={setWhere} />
+        <>
+          <AdminUnitPicker value={where} onChange={setWhere} />
+          {asksLine ? (
+            <Input label={t("details.card.line")} value={line} maxLength={1000} onChange={(e) => setLine(e.target.value)} />
+          ) : null}
+        </>
       ) : f?.kind === "select" ? (
         <Select value={draft} onValueChange={setDraft}>
           <SelectTrigger aria-label={tile.label} />

@@ -224,7 +224,9 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
     party_id: partyOf(conversation, home),
   };
   // The core's own among them: the requests for details either way (features/profile-detail/share-card).
-  const cards = [...(useContext(ThreadCards) ?? noCards)(partyConv), ...useShareCards(partyConv.party_id)];
+  const cards = [...(useContext(ThreadCards) ?? noCards)(partyConv), ...useShareCards(partyConv.party_id)].sort(
+    (a, b) => Date.parse(a.at) - Date.parse(b.at),
+  );
   // The app's parts: what is open with this partner (under the head), what is the reader's turn (over the composer).
   const slots = (useContext(ThreadSlots) ?? noSlots)(partyConv);
   // By the moment, not the text: the apps' times and the messages' are not written alike.

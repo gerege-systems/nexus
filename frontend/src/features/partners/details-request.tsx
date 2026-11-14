@@ -35,8 +35,8 @@ interface Field {
   label_en: string;
 }
 
-/** A place's codes are asked for together, as one «Хаяг» (share-card draws them so). */
-const PLACE = ["province", "district", "khoroo", "admin_code"];
+/** A place's codes and its street line are asked for together, as one «Хаяг» (share-card draws them so). */
+const PLACE = ["province", "district", "khoroo", "admin_code", "line"];
 const placeOf = (code: string) => {
   const [side, what, part] = code.split(".");
   return what === "address" && PLACE.includes(part ?? "") ? `${side}.address` : "";
@@ -53,18 +53,25 @@ export function DetailsRequest({ partner, onClose, onSent }: { partner: Partner 
   const bundles = catalog.data.bundles.filter((b) => b.fields.some((c) => fields.has(c)));
   const [bundle, setBundle] = useState("contract");
   const picked = bundles.find((b) => b.code === bundle) ?? bundles[0];
-  // The bundle's fields of the partner's kind, a place's four codes as one choice.
-  const choices: { key: string; codes: string[]; label: string }[] = [];
-  for (const code of picked?.fields ?? []) {
+  // The bundle's fields of the partner's kind, ticked, a place as one choice; then a person's work, unticked,
+  // to add (design А1).
+  const choices: { key: string; codes: string[]; label: string; extra?: boolean }[] = [];
+  const add = (code: string, extra: boolean) => {
     const f = fields.get(code);
-    if (!f) continue;
+    if (!f) return;
     const place = placeOf(code);
-    const had = place ? choices.find((c) => c.key === place) : undefined;
-    if (had) had.codes.push(code);
-    else choices.push({ key: place || code, codes: [code], label: place ? t("details.card.address") : label(f) });
-  }
-  const [dropped, setDropped] = useState<string[]>([]);
-  const wanted = choices.filter((c) => !dropped.includes(c.key));
+    const had = choices.find((c) => c.key === (place || code));
+    if (had) {
+      if (place && !had.codes.includes(code)) had.codes.push(code);
+      return;
+    }
+    choices.push({ key: place || code, codes: [code], label: place ? t("details.card.address") : label(f), extra });
+  };
+  for (const code of picked?.fields ?? []) add(code, false);
+  for (const f of fields.values()) if (f.category === "work") add(f.code, true);
+  const [toggled, setToggled] = useState<string[]>([]);
+  const isOn = (c: (typeof choices)[number]) => !c.extra !== toggled.includes(c.key);
+  const wanted = choices.filter(isOn);
   const [purpose, setPurpose] = useState("");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
@@ -79,7 +86,7 @@ export function DetailsRequest({ partner, onClose, onSent }: { partner: Partner 
         body: JSON.stringify({ owner_id: partner.party_id, fields: wanted.flatMap((c) => c.codes), purpose: purpose.trim() }),
       });
       setPurpose("");
-      setDropped([]);
+      setToggled([]);
       onSent();
     } catch (error) {
       setFailure(describeError(error, t));
@@ -115,7 +122,7 @@ export function DetailsRequest({ partner, onClose, onSent }: { partner: Partner 
                 aria-checked={on}
                 onClick={() => {
                   setBundle(b.code);
-                  setDropped([]);
+                  setToggled([]);
                 }}
                 className={cn(
                   "flex items-center gap-3 rounded-xl border p-3 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -142,14 +149,14 @@ export function DetailsRequest({ partner, onClose, onSent }: { partner: Partner 
         </div>
         <div className="grid grid-cols-2 gap-2">
           {choices.map((c) => {
-            const on = !dropped.includes(c.key);
+            const on = isOn(c);
             return (
               <button
                 key={c.key}
                 type="button"
                 role="checkbox"
                 aria-checked={on}
-                onClick={() => setDropped((d) => (on ? [...d, c.key] : d.filter((k) => k !== c.key)))}
+                onClick={() => setToggled((d) => (d.includes(c.key) ? d.filter((k) => k !== c.key) : [...d, c.key]))}
                 className={cn(
                   "flex min-w-0 items-start gap-2 rounded-xl border p-2.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   on ? "border-success-border bg-success-soft" : "border-dashed border-line",
