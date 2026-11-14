@@ -74,7 +74,7 @@ export function LogoutItem({ onLogout }: { onLogout: () => void }) {
 }
 
 /**
- * «Бичиг»: the three standard type sizes (app-screens.css), as radio items in the account menu's tray.
+ * «Бичиг»: the three standard type sizes (app/type-sizes.css), as radio items in the account menu's tray.
  * Kept on their own (theme.fs), so choosing one leaves the look and a deployment's colours as they are.
  */
 export function TextSizeItems({ className, onSelect }: { className: (on: boolean) => string; onSelect: (event: Event) => void }) {
