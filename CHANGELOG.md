@@ -6,6 +6,20 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.159.7] - 2026-11-15
+
+### Added — Чат устгах (2026-11-15)
+
+- **Юу:** харилцагчийн чатын «i» самбарт «Чат устгах» товч (баталгаажуулалттай). Устгал зөвхөн уншигчийнх:
+  түүний хувьд өмнөх мессежүүд нуугдаж, чат жагсаалтаас алга болно; нөгөө тал бүгдийг хэвээр харна. Шинэ мессеж
+  ирвэл чат буцаж гарна. Хариу хүлээж буй мэдээллийн хүсэлт, эсвэл аппын нээлттэй ажил (`registry.conversation_keeps`
+  — жишээ нь contract.mn-ий ноорог, гарын үсэг хүлээж буй гэрээ) байгаа бол чат жагсаалтад үлдэнэ.
+  `DELETE /api/v1/conversations/{id}`; migration `00223_clear_conversation.sql`
+  (`conversation_participants.cleared_at`, `hidden`; `registry.clear_conversation`, `show_conversation`,
+  `conversation_waits`; хүснэгт `registry.conversation_keeps`). Баримт: [docs/MESSAGES.md](docs/MESSAGES.md).
+- **Яагаад:** хэрэглэгчийн хүсэлт — «чат устгах» нэмэх; дуусаагүй, шийдэгдээгүй хүсэлтийг устгахгүй.
+- **Шалгасан:** `TestDeletingAChatIsTheReadersOnly`, messages ба server-ийн тест, frontend-ийн бүх тест; локалд хөтчөөр.
+
 ## [1.159.6] - 2026-11-14
 
 ### Fixed — Мэдэгдэл зөв газартаа хүргэнэ (2026-11-14)

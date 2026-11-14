@@ -208,9 +208,14 @@ func (s *Store) Conversations(ctx context.Context, claims auth.UserClaims, only 
 		  LEFT JOIN LATERAL registry.conversation_party(c.id) pp ON c.kind = 'partner'
 		  LEFT JOIN registry.conversation_participants p ON p.conversation_id = c.id AND p.user_id = $1::uuid
 		  LEFT JOIN LATERAL (SELECT * FROM registry.messages m WHERE m.conversation_id = c.id
+		                        AND m.created_at > coalesce(p.cleared_at, '-infinity')
 		                      ORDER BY m.created_at DESC, m.id DESC LIMIT 1) lm ON true
 		  LEFT JOIN registry.users u ON u.id = lm.sender_id
 		 WHERE `+where+` AND ($3::uuid IS NULL OR c.id = $3::uuid)
+		   -- Deleted by this reader (clear_conversation): off the list until something new comes, or it is opened.
+		   -- What waits on an answer (conversation_waits) keeps it there: nothing unfinished is deleted.
+		   AND ($3::uuid IS NOT NULL OR NOT coalesce(p.hidden AND c.last_message_at <= p.cleared_at, false)
+		        OR registry.conversation_waits(c.id))
 		 ORDER BY c.last_message_at DESC, c.id
 		 LIMIT `+strconv.Itoa(listLimit), args...)
 	if err != nil {
@@ -370,7 +375,11 @@ func (s *Store) Messages(ctx context.Context, claims auth.UserClaims, conversati
 		       CASE WHEN m.as_tenant THEN coalesce(registry.message_staff_name(m.id), '') ELSE '' END,
 		       coalesce(m.sender_tenant_id::text, '')
 		  FROM registry.messages m LEFT JOIN registry.users u ON u.id = m.sender_id
-		 WHERE m.conversation_id = $1::uuid `
+		 WHERE m.conversation_id = $1::uuid
+		   -- What this reader deleted (clear_conversation) is gone from their side.
+		   AND m.created_at > coalesce((SELECT p.cleared_at FROM registry.conversation_participants p
+		                                 WHERE p.conversation_id = m.conversation_id
+		                                   AND p.user_id = NULLIF(current_setting('app.current_user', true), '')::uuid), '-infinity') `
 	var rows pgx.Rows
 	switch {
 	case after != nil:

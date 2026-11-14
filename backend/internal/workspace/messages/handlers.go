@@ -36,6 +36,7 @@ func (s *Store) Routes(r chi.Router) {
 		mr.Post("/conversations/{id}/read", s.handleRead)
 		mr.Post("/conversations/{id}/members", s.handleAddMembers)
 		mr.Delete("/conversations/{id}/members/me", s.handleLeave)
+		mr.Delete("/conversations/{id}", s.handleClear)
 		reply := s.authn.RequirePermission(PermissionReply)
 		mr.With(reply).Post("/conversations/{id}/block", s.handleBlock(true))
 		mr.With(reply).Delete("/conversations/{id}/block", s.handleBlock(false))
@@ -106,6 +107,11 @@ func (s *Store) handleOpen(w http.ResponseWriter, r *http.Request) {
 	}
 	id, created, err := s.Open(r.Context(), body.Kind, strings.TrimSpace(body.Slug), body.MemberIDs, body.Title, body.PartnershipID)
 	if err != nil {
+		fail(w, r, err)
+		return
+	}
+	// Opened on purpose: a conversation this reader deleted is back on their list (empty of what was deleted).
+	if err := s.exec(r.Context(), `SELECT registry.show_conversation($1::uuid)`, id); err != nil {
 		fail(w, r, err)
 		return
 	}
@@ -187,6 +193,14 @@ func (s *Store) handleLeave(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.done(w, r, s.exec(r.Context(), `SELECT registry.leave_conversation($1::uuid)`, chi.URLParam(r, "id")))
+}
+
+// handleClear is «Чат устгах»: for the caller only (clear_conversation, migration 00223).
+func (s *Store) handleClear(w http.ResponseWriter, r *http.Request) {
+	if _, ok := auth.RequireUser(w, r); !ok {
+		return
+	}
+	s.done(w, r, s.exec(r.Context(), `SELECT registry.clear_conversation($1::uuid)`, chi.URLParam(r, "id")))
 }
 
 func (s *Store) handleBlock(blocked bool) http.HandlerFunc {

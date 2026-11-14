@@ -27,6 +27,7 @@ DELETE /api/v1/me/received/{id}
 DELETE /api/v1/me/schedules/{id}
 DELETE /api/v1/me/skills/{id}
 DELETE /api/v1/me/tasks/{id}
+DELETE /api/v1/messages/conversations/{id}
 DELETE /api/v1/messages/conversations/{id}/block
 DELETE /api/v1/messages/conversations/{id}/members/me
 DELETE /api/v1/organisation/admins/{user}

@@ -167,3 +167,87 @@ func TestTwoPartnerPeopleShareOneConversation(t *testing.T) {
 		t.Errorf("a stranger opening: %d, want 404", code)
 	}
 }
+
+// «Чат устгах» (migration 00223): gone for the one who deletes it, kept for the other; a new message brings it
+// back with only what came after; opened again it is back, empty; a request still waiting keeps it on the list.
+func TestDeletingAChatIsTheReadersOnly(t *testing.T) {
+	w := newWorld(t)
+	a, b := organisation(t, w.plain), organisation(t, w.plain)
+	aAdmin, bAdmin := staff(t, w.plain, a, "admin"), staff(t, w.plain, b, "admin")
+	partnership := w.partners(a, b)
+	_, c := w.openPartner(aAdmin, a, partnership)
+	w.send(aAdmin, a, c.ID, "хуучин")
+
+	listed := func(user, tenant string) bool {
+		var out struct {
+			Conversations []partnerConversation `json:"conversations"`
+		}
+		w.do(user, tenant, http.MethodGet, "/messages/conversations", nil, &out)
+		for _, x := range out.Conversations {
+			if x.ID == c.ID {
+				return true
+			}
+		}
+		return false
+	}
+	bodies := func(user, tenant string) []string {
+		var page struct {
+			Messages []sentMessage `json:"messages"`
+		}
+		w.do(user, tenant, http.MethodGet, "/messages/conversations/"+c.ID+"/messages", nil, &page)
+		var out []string
+		for _, m := range page.Messages {
+			out = append(out, m.Body)
+		}
+		return out
+	}
+
+	if code := w.do(aAdmin, a, http.MethodDelete, "/messages/conversations/"+c.ID, nil, nil); code != http.StatusNoContent {
+		t.Fatalf("delete: %d", code)
+	}
+	if listed(aAdmin, a) || len(bodies(aAdmin, a)) != 0 {
+		t.Fatal("the chat is still there for the one who deleted it")
+	}
+	if !listed(bAdmin, b) || len(bodies(bAdmin, b)) != 1 {
+		t.Fatal("the other side lost the chat")
+	}
+	w.send(bAdmin, b, c.ID, "шинэ")
+	if got := bodies(aAdmin, a); !listed(aAdmin, a) || len(got) != 1 || got[0] != "шинэ" {
+		t.Fatalf("after a new message: listed %v, %v; want it back with only the new one", listed(aAdmin, a), got)
+	}
+
+	// Opened again on purpose: back on the list, empty.
+	w.do(aAdmin, a, http.MethodDelete, "/messages/conversations/"+c.ID, nil, nil)
+	if code, _ := w.openPartner(aAdmin, a, partnership); code != http.StatusOK || !listed(aAdmin, a) || len(bodies(aAdmin, a)) != 0 {
+		t.Fatalf("opened again: %d, listed %v; want it back and empty", code, listed(aAdmin, a))
+	}
+
+	// A request still waiting keeps it on the list: nothing unfinished is deleted.
+	if _, err := w.plain.Exec(context.Background(), `INSERT INTO registry.profile_shares (requester_id, owner_id, fields, purpose, expires_at)
+		VALUES ($1::uuid, $2::uuid, '{org.bank.account}', 'Гэрээ', now() + interval '1 day')`, b, a); err != nil {
+		t.Fatal(err)
+	}
+	w.do(aAdmin, a, http.MethodDelete, "/messages/conversations/"+c.ID, nil, nil)
+	if !listed(aAdmin, a) {
+		t.Fatal("a chat with a request waiting on an answer left the list")
+	}
+
+	// An app's open work between the two (conversation_keeps) keeps it too, until the app deletes the row.
+	if _, err := w.plain.Exec(context.Background(), `UPDATE registry.profile_shares SET status = 'declined', decided_at = now()`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.plain.Exec(context.Background(), `INSERT INTO registry.conversation_keeps (app, ref, tenant_a, tenant_b)
+		VALUES ('mn.contract.contracts', 'c1', least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid))`, a, b); err != nil {
+		t.Fatal(err)
+	}
+	w.do(aAdmin, a, http.MethodDelete, "/messages/conversations/"+c.ID, nil, nil)
+	if !listed(aAdmin, a) {
+		t.Fatal("a chat with an app's open work left the list")
+	}
+	if _, err := w.plain.Exec(context.Background(), `DELETE FROM registry.conversation_keeps`); err != nil {
+		t.Fatal(err)
+	}
+	if listed(aAdmin, a) {
+		t.Fatal("the work done, the deleted chat is still listed")
+	}
+}
