@@ -24,7 +24,7 @@ import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useLive } from "@/shared/live";
 import { useI18n } from "@/shared/i18n";
-import { Face, MessagesEmpty, MessagesShell, MessengerFilters, shortWhen, type MessengerFilter } from "@/shared/messages-shell";
+import { ConversationMarks, Face, MessagesEmpty, MessagesShell, MessengerFilters, shortWhen, type MessengerFilter } from "@/shared/messages-shell";
 import { partnersApi } from "@/features/partners/api";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { RequestDetail, RequestEntry } from "@/shared/request-table";
@@ -108,6 +108,8 @@ export function Messenger() {
   const shares = useShareRequests();
   const requests = { ...asked, rows: [...partners.requests, ...shares, ...asked.rows].sort((a, b) => b.at.localeCompare(a.at)) };
   const [adding, setAdding] = useState(false);
+  // An app's marks on the list (ConversationMarks): a row's state, and what waits on the reader over the list.
+  const marks = (useContext(ConversationMarks) ?? noMarks)();
   const current = list?.find((c) => c.id === openId);
   // Never switched for them: the page they are on belongs to the workspace they are in.
   const elsewhere = !!wanted && wanted !== me?.tenant_id && (mode ? !picked : !!openId && !!list && !current);
@@ -226,9 +228,11 @@ export function Messenger() {
               onClick={() => setAdding(true)}
               aria-label={t("partners.action.add")}
               title={t("partners.action.add")}
-              className="grid size-14 place-items-center rounded-full bg-accent text-on-accent shadow-lg outline-none hover:bg-accent/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="grid size-14 place-items-center rounded-full bg-accent text-on-accent shadow-lg outline-none hover:bg-accent/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 max-md:flex max-md:h-[52px] max-md:w-auto max-md:gap-2 max-md:ps-3.5 max-md:pe-[18px] max-md:text-[15px] max-md:font-extrabold"
             >
-              <UserPlus className="size-6" aria-hidden />
+              <UserPlus className="size-6 max-md:size-5" aria-hidden />
+              {/* On a phone it says what it does, as the design's «+ Харилцагч нэмэх». */}
+              <span className="md:hidden">{t("partners.action.add")}</span>
             </button>
           ) : null
         }
@@ -236,7 +240,7 @@ export function Messenger() {
           <>
             {/* The filters as one tray, as the board's menus: the one shown its icon and name, the rest their icon. */}
             <div className="px-4 pb-2">
-              <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-2xl bg-background-muted p-1">
+              <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-2xl bg-background-muted p-1 max-md:w-auto max-md:gap-1.5 max-md:rounded-none max-md:bg-transparent max-md:p-0">
                 {(
                   [
                     ["all", !mode && !own && !unreadOnly, t("messages.filter.all"), 0, <MessagesSquare key="i" />],
@@ -322,6 +326,7 @@ export function Messenger() {
                   </Alert>
                 ) : null}
                 {list === null && !failure ? [0, 1, 2].map((i) => <Skeleton key={i} className="m-2 h-12" />) : null}
+                {!needle && !unreadOnly ? marks.turn : null}
                 {shown?.length === 0 ? <p className="m-0 px-4 py-10 text-center text-sm text-subtle">{t("messages.view.empty")}</p> : null}
                 {shown?.map((c) => {
                   const name = titleOf(c, home, me?.id);
@@ -360,6 +365,7 @@ export function Messenger() {
                             />
                           ) : null}
                         </span>
+                        {marks.tag({ ...c, kind: partyOf(c, home) ? "partner" : c.kind, party_id: partyOf(c, home) })}
                       </span>
                     </button>
                   );
@@ -435,9 +441,12 @@ export function Messenger() {
   );
 }
 
+const noMarks = (): { tag: (c: unknown) => ReactNode; turn?: ReactNode } => ({ tag: () => null });
+
 /** A filter in the tray: shown, its icon and name (and count); else its icon alone, the count a badge on it. */
 function Chip({ on, label, n, icon, onClick }: { on: boolean; label: string; n: number; icon?: ReactNode; onClick: () => void }) {
   const named = on || !icon;
+  // A phone's chips are words (design 5в): each its name and count, the one shown dark; a computer's the tray's icons.
   return (
     <button
       type="button"
@@ -447,20 +456,33 @@ function Chip({ on, label, n, icon, onClick }: { on: boolean; label: string; n: 
       onClick={onClick}
       className={cn(
         "relative flex h-9 flex-none items-center justify-center gap-2 rounded-xl text-[14px] font-semibold whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]",
+        "max-md:h-11 max-md:w-auto max-md:gap-1.5 max-md:rounded-[22px] max-md:border max-md:px-3 max-md:font-bold max-md:shadow-none",
         named ? "px-3" : "w-10",
-        on ? "bg-accent-soft text-accent-subtle-foreground shadow-sm" : "bg-surface text-foreground hover:bg-line",
+        on
+          ? "bg-accent-soft text-accent-subtle-foreground shadow-sm max-md:border-foreground max-md:bg-foreground max-md:text-background"
+          : "bg-surface text-foreground hover:bg-line max-md:border-line",
       )}
     >
-      {icon}
-      {named ? <span>{label}</span> : null}
+      <span className="contents max-md:hidden">{icon}</span>
+      <span className={named ? undefined : "md:hidden"}>{label}</span>
       {n ? (
-        named ? (
-          <span className="font-mono text-xs opacity-70">{n}</span>
-        ) : (
-          <span className="absolute -top-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-on-accent">
+        <>
+          <span
+            className={cn(
+              "hidden h-5 min-w-5 place-items-center rounded-full px-1.5 text-xs font-extrabold max-md:grid",
+              on ? "bg-background text-foreground" : "bg-background-muted text-foreground",
+            )}
+          >
             {n > 99 ? "99+" : n}
           </span>
-        )
+          {named ? (
+            <span className="font-mono text-xs opacity-70 max-md:hidden">{n}</span>
+          ) : (
+            <span className="absolute -top-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-on-accent max-md:hidden">
+              {n > 99 ? "99+" : n}
+            </span>
+          )}
+        </>
       ) : null}
     </button>
   );

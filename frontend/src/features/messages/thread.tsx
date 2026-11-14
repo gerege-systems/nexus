@@ -23,7 +23,7 @@ import { formatDay, formatMoment, formatTime } from "@/shared/datetime";
 import { startPoll } from "@/shared/hooks/use-poll";
 import { liveUp, onLive } from "@/shared/live";
 import { useI18n } from "@/shared/i18n";
-import { Face, PartnerAction, PartnerInfo, ThreadCards, type ThreadCard } from "@/shared/messages-shell";
+import { Face, PartnerAction, PartnerInfo, ThreadCards, ThreadSlots, type ThreadCard } from "@/shared/messages-shell";
 import { cursorOf, messagesApi, partyOf, type Conversation, type Message } from "./api";
 
 const POLL_MS = 4000;
@@ -31,6 +31,7 @@ const GROUP_MS = 5 * 60 * 1000;
 // A quiet hour, or a new day, puts the time in the middle of the thread, as a messenger does.
 const GAP_MS = 60 * 60 * 1000;
 const noCards = (): ThreadCard[] => [];
+const noSlots = (): { top?: ReactNode; actions?: ReactNode } => ({});
 const MAX = 4000;
 
 /** A message on screen: the server's, or one of mine still on its way (pending) or refused (failed). */
@@ -224,7 +225,10 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
 
   const dayOf = (at: string) => new Date(at).toDateString();
   // An app's cards with this partner (ThreadCards), each at its moment among the messages.
-  const cards = (useContext(ThreadCards) ?? noCards)({ ...conversation, kind: partyOf(conversation, home) ? "partner" : conversation.kind, party_id: partyOf(conversation, home) });
+  const partyConv = { ...conversation, kind: partyOf(conversation, home) ? "partner" : conversation.kind, party_id: partyOf(conversation, home) };
+  const cards = (useContext(ThreadCards) ?? noCards)(partyConv);
+  // The app's parts: what is open with this partner (under the head), what is the reader's turn (over the composer).
+  const slots = (useContext(ThreadSlots) ?? noSlots)(partyConv);
   // By the moment, not the text: the apps' times and the messages' are not written alike.
   const cardsIn = (from: string | undefined, to: string | undefined) =>
     cards.filter((c) => (!from || Date.parse(c.at) > Date.parse(from)) && (!to || Date.parse(c.at) <= Date.parse(to)));
@@ -280,6 +284,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
             <Info className="size-10" strokeWidth={1.5} aria-hidden />
           </button>
         </header>
+        {slots.top ? <div className="flex-none">{slots.top}</div> : null}
         {failure ? (
           <Alert variant="danger" className="m-4">
             {failure}
@@ -326,6 +331,10 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
                       {m.body}
                     </div>
                   </div>
+                  {/* A burst's time under its last message, as a messenger shows it. */}
+                  {last && !m.failed && !m.pending ? (
+                    <span className={cn("nx-msg-time mt-0.5 px-1 text-[11px] text-subtle", !mine && "ms-12")}>{formatTime(m.created_at)}</span>
+                  ) : null}
                   {m.failed ? (
                     <span className="mt-1 flex items-center gap-1 px-1 text-xs text-danger">
                       {m.failed}
@@ -345,6 +354,8 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
         ) : home && blocked ? (
           <p className="m-0 border-t border-line px-5 py-4 text-center text-sm text-muted">{t("messages.message.blocked")}</p>
         ) : (
+          <>
+          {slots.actions ? <div className="flex-none border-t border-line px-3 pt-2.5">{slots.actions}</div> : null}
           <form
             className="flex flex-none items-end gap-2 px-4 pt-2 pb-3"
             onSubmit={(e) => {
@@ -381,6 +392,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
               <SendHorizontal className="size-5" aria-hidden />
             </button>
           </form>
+          </>
         )}
       </div>
       {info ? (
