@@ -81,10 +81,8 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
   const partnerInfo = useContext(PartnerInfo);
   // A partner the distribution has a card for: on a computer (md and up, as usePhone) that card stands open
   // beside the thread; asked once, as the thread opens, so a phone never starts on it.
-  const [info, setInfo] = useState(
-    () =>
-      !!partnerInfo && conversation.kind === "partner" && typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches,
-  );
+  // The «i» panel opens only when the reader asks for it.
+  const [info, setInfo] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   // Where polling resumes: only the server's pages move it. A message I sent
   // must not, or whatever others wrote since the last poll would be skipped.
