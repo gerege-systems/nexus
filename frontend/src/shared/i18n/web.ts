@@ -54,7 +54,7 @@ export const web = {
   "web.phone.search_people": { mn: "Нэр, и-мэйл, регистрээр хайх", en: "Search by name, e-mail or registration number" },
   "web.phone.you": { mn: "Та", en: "You" },
   "web.phone.menu": { mn: "Цэс", en: "Menu" },
-  "web.phone.profile": { mn: "Профайл", en: "Profile" },
+  "web.phone.profile": { mn: "Мэдээлэл", en: "Details" },
   "web.phone.storage": { mn: "Файлын сан", en: "Storage" },
   "web.phone.open_menu": { mn: "Цэс нээх", en: "Open the menu" },
   "web.phone.close_menu": { mn: "Цэс хаах", en: "Close the menu" },

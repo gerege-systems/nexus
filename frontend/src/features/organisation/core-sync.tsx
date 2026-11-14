@@ -51,7 +51,8 @@ export function CoreSync({ registered, onSynced }: { registered: boolean; onSync
       ) : (
         <AlertTriangle className="size-4 shrink-0" aria-hidden />
       )}
-      <span className="min-w-0 flex-1">
+      {/* The words keep a line's width; where there is no room beside them, the button goes under. */}
+      <span className="min-w-0 flex-[1_1_16rem]">
         {registered ? (
           t("core.hint.core_sync")
         ) : (
