@@ -10,7 +10,7 @@
 // them a form — a bundle, the fields of it that are needed (the rest unticked), and what for. It reaches them
 // as a card in the conversation (features/profile-detail/share-card), where they share or fill in each one.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 
 import { Alert, Button, Dialog, DialogContent, DialogHeader, DialogTitle, Input, cn } from "@gerege-systems/ui";
@@ -60,6 +60,13 @@ export function DetailsRequest({ partner, onClose, onSent }: { partner: Partner 
       ),
     { initial: [] as { incoming: boolean; party_id: string; shared: string[]; status: string }[] },
   );
+  // Read again each time it opens: what was sent a moment ago counts.
+  useEffect(() => {
+    if (partner) void given.reload();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per opening
+  }, [partner?.party_id]);
+  // One request waits at a time (migration 00222): while the last one is unanswered, the next is not sent.
+  const waiting = given.data.some((g) => !g.incoming && g.party_id === partner?.party_id && g.status === "pending");
   const have = new Set(
     given.data
       .filter((g) => !g.incoming && g.party_id === partner?.party_id && (g.status === "approved" || g.status === "pending"))
@@ -130,6 +137,7 @@ export function DetailsRequest({ partner, onClose, onSent }: { partner: Partner 
           <p className="m-0 text-sm text-subtle">{t("details.ask.sub")}</p>
         </DialogHeader>
         {failure ? <Alert variant="danger">{failure}</Alert> : null}
+        {waiting ? <Alert variant="warning">{t("details.ask.waiting")}</Alert> : null}
         {openNames.length ? (
           <p className="m-0 flex gap-2 rounded-xl bg-background-muted p-3 text-[13px] text-foreground">
             <Check className="mt-0.5 size-4 flex-none text-success" aria-hidden />
@@ -223,7 +231,7 @@ export function DetailsRequest({ partner, onClose, onSent }: { partner: Partner 
         <Input aria-label={t("details.ask.why")} value={purpose} maxLength={300} onChange={(e) => setPurpose(e.target.value)} />
         {/* Who asks gives: approved, the asker's same kind of details are shared back (migration 00215). */}
         <p className="m-0 text-[13px] text-subtle">{t("details.reciprocal.ask")}</p>
-        <Button disabled={purpose.trim().length < 3 || wanted.length === 0} loading={busy} onClick={() => void send()}>
+        <Button disabled={waiting || purpose.trim().length < 3 || wanted.length === 0} loading={busy} onClick={() => void send()}>
           {t("details.ask.send", { n: wanted.length })}
         </Button>
       </DialogContent>

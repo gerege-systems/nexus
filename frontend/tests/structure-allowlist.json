@@ -103,7 +103,7 @@
     "src/features/line/line.css": 881,
     "src/features/line/kiosk-line.tsx": 1074,
     "src/features/line/kiosk.css": 1130,
-    "src/shared/api/client.ts": 781,
+    "src/shared/api/client.ts": 783,
     "src/shared/i18n/addons/auth.ts": 745,
     "src/shared/i18n/addons/cp.ts": 1114,
     "src/shell/layout.tsx": 1474

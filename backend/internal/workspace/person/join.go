@@ -26,6 +26,7 @@ import (
 	"strings"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/joinform"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
@@ -150,6 +151,30 @@ func (s *Store) Answer(ctx context.Context, userID, requestID string, answers ma
 	}
 	_, err = s.db.Exec(ctx, `SELECT registry.answer_join_request($1::uuid, $2::uuid, $3::jsonb)`, userID, requestID, string(raw))
 	return err
+}
+
+// ErrNoOpenRequest is a request that is not this person's, or already answered: nothing to take back.
+var ErrNoOpenRequest = errors.New("no open request of yours")
+
+// Withdraw takes back a join request this person sent that nobody has answered yet: it leaves the
+// organisation's queue (registry.withdraw_join_request, 00221) and the person's own copy reads CANCELLED.
+func (s *Store) Withdraw(ctx context.Context, userID, requestID string) error {
+	var tenantID string
+	err := s.db.QueryRow(ctx, `SELECT registry.withdraw_join_request($1::uuid, $2::uuid)::text`, userID, requestID).Scan(&tenantID)
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && (pgErr.Code == sqlstateNoDataFound || pgErr.Code == "22P02") {
+		return ErrNoOpenRequest
+	}
+	if err != nil {
+		return fmt.Errorf("withdraw join request %s: %w", requestID, err)
+	}
+	return s.PublishTo(ctx, userID, nexus.PersonItem{
+		SourceApp:           CoreApp,
+		SourceRef:           requestID,
+		ProviderWorkspaceID: tenantID,
+		Code:                JoinRequestCode,
+		Status:              nexus.RequestCancelled,
+	})
 }
 
 // Door is what the organisation's public join page shows before anybody signs

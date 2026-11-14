@@ -228,7 +228,7 @@ export default function UserMenu({
               <DropdownMenuItem
                 onSelect={() => workspace.onSwitch()}
                 aria-label={`${workspace.name} — ${t("web.action.switch")}`}
-                className="h-[52px] cursor-pointer gap-2.5 rounded-[16px]! border border-accent/30 bg-accent-soft p-[5px] pe-3 transition-[border-color,box-shadow,background-color] data-[highlighted]:border-accent data-[highlighted]:bg-[color-mix(in_srgb,var(--accent)_16%,var(--color-surface))] data-[highlighted]:shadow-sm"
+                className="min-h-[52px] cursor-pointer gap-2.5 rounded-[16px]! border border-accent/30 bg-accent-soft p-[5px] pe-3 transition-[border-color,box-shadow,background-color] data-[highlighted]:border-accent data-[highlighted]:bg-[color-mix(in_srgb,var(--accent)_16%,var(--color-surface))] data-[highlighted]:shadow-sm"
               >
                 <span
                   aria-hidden

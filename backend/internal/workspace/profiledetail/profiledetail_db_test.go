@@ -621,3 +621,28 @@ func TestOpenDetailsAreNeverAsked(t *testing.T) {
 		}
 	}
 }
+
+// One request waits at a time: the next is refused until the first is answered (migration 00222).
+func TestTheNextRequestWaitsForTheFirst(t *testing.T) {
+	w := newWorld(t)
+	org := w.org()
+	admin := w.staff(org, "admin")
+	user, home := w.person()
+	w.exec(`INSERT INTO registry.partnerships (requester_id, addressee_id, status) VALUES ($1::uuid, $2::uuid, 'active')`, org, home)
+	ask := map[string]any{"owner_id": home, "bundle": "contract", "purpose": "Ажлын гэрээ"}
+	var req struct {
+		ID string `json:"id"`
+	}
+	if c := w.do(admin, org, http.MethodPost, "/profile-details/shares", ask, &req); c != http.StatusCreated {
+		t.Fatalf("the first request: %d", c)
+	}
+	if c := w.do(admin, org, http.MethodPost, "/profile-details/shares", ask, nil); c != http.StatusConflict {
+		t.Fatalf("a second request while the first waits: %d, want 409", c)
+	}
+	if c := w.do(user, home, http.MethodPost, "/profile-details/shares/"+req.ID+"/decline", nil, nil); c != http.StatusNoContent {
+		t.Fatalf("decline: %d", c)
+	}
+	if c := w.do(admin, org, http.MethodPost, "/profile-details/shares", ask, nil); c != http.StatusCreated {
+		t.Fatalf("asking again once answered: %d", c)
+	}
+}

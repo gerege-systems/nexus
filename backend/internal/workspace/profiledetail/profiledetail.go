@@ -141,6 +141,10 @@ func fail(w http.ResponseWriter, r *http.Request, err error) {
 		case "54000":
 			httpx.Error(w, http.StatusTooManyRequests, "too many requests; wait an hour")
 			return
+		case "23505":
+			// uq_profile_shares_one_open (migration 00222): the one sent before still waits on an answer.
+			httpx.Error(w, http.StatusConflict, "a request to them is still waiting on an answer")
+			return
 		case "22023", "23514", "22001", "22P02", "23503":
 			httpx.Error(w, http.StatusBadRequest, "bad request")
 			return
