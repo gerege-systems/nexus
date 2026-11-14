@@ -76,7 +76,14 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
   const [blocked, setBlocked] = useState(conversation.blocked);
   const [closed, setClosed] = useState(!!conversation.closed);
   const [draft, setDraft] = useState("");
-  const [info, setInfo] = useState(false);
+  const partnerAction = useContext(PartnerAction);
+  const partnerInfo = useContext(PartnerInfo);
+  // A partner the distribution has a card for: on a computer (md and up, as usePhone) that card stands open
+  // beside the thread; asked once, as the thread opens, so a phone never starts on it.
+  const [info, setInfo] = useState(
+    () =>
+      !!partnerInfo && conversation.kind === "partner" && typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches,
+  );
   const scroller = useRef<HTMLDivElement>(null);
   // Where polling resumes: only the server's pages move it. A message I sent
   // must not, or whatever others wrote since the last poll would be skipped.
@@ -219,8 +226,6 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
     return cn("rounded-[18px]", !first && side[0], !last && side[1]);
   };
 
-  const partnerAction = useContext(PartnerAction);
-  const partnerInfo = useContext(PartnerInfo);
   return (
     <div className="flex min-h-0 flex-1">
       <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", info && "max-md:hidden")}>
@@ -306,14 +311,6 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
             );
           })}
         </div>
-        {/* The distribution's own action on this partner (PartnerAction), floating over the thread's foot. */}
-        {partnerAction && conversation.kind === "partner" && !closed ? (
-          <div className="relative h-0">
-            <div className="absolute end-4 bottom-3">
-              {partnerAction({ name: conversation.party_name ?? conversation.title, kind: conversation.party_kind })}
-            </div>
-          </div>
-        ) : null}
         {closed ? (
           <p className="m-0 border-t border-line px-5 py-4 text-center text-sm text-muted">{t("messages.message.partner_ended")}</p>
         ) : home && blocked ? (
@@ -326,6 +323,10 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
               send();
             }}
           >
+            {/* The distribution's own action on this partner (PartnerAction), left of what is written. */}
+            {partnerAction && conversation.kind === "partner"
+              ? partnerAction({ name: conversation.party_name ?? conversation.title, kind: conversation.party_kind, where: "composer" })
+              : null}
             <textarea
               aria-label={t("messages.field.compose")}
               placeholder={t("messages.field.compose")}

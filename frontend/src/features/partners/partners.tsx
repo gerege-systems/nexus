@@ -204,7 +204,7 @@ export function PartnerDetail({ partner, state, onBack }: { partner: Partner; st
       {/* The distribution's own action on this partner (PartnerAction), floating over the card's foot. */}
       {partnerAction && partner.status === "active" ? (
         <div className="relative h-0">
-          <div className="absolute end-4 bottom-4">{partnerAction({ name: partner.name, kind: partner.kind })}</div>
+          <div className="absolute end-4 bottom-4">{partnerAction({ name: partner.name, kind: partner.kind, where: "card" })}</div>
         </div>
       ) : null}
       <DetailsRequest
