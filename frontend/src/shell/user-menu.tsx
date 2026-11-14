@@ -16,7 +16,7 @@ import { api } from "@/shell/api";
 import { LOCALES, TranslationKey, useI18n } from "@/shared/i18n";
 import { ColorMode, useTheme } from "@/shell/theme";
 import { WorkspaceDialog } from "@/shell/workspace-dialog";
-import { HelpRow, LogoutItem, WorkspaceCard } from "@/shell/account-menu-parts";
+import { HelpRow, LogoutItem, TextSizeItems, WorkspaceCard } from "@/shell/account-menu-parts";
 import { LOGOUT_CARD, LogoutCardBody } from "@/shell/logout-card";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { chooseDashboard, useDashboard } from "@/shared/dashboard-choice";
@@ -152,10 +152,10 @@ export default function UserMenu({
           "h-[52px] gap-2.5 rounded-[16px]! border border-[var(--tone-line)] p-[5px] [&>span:first-child]:size-10 [&>span:first-child]:rounded-full [&>span:first-child]:border-0",
         )}
       >
-        <LogoutCardBody account={user?.email} />
+        <LogoutCardBody />
       </DropdownMenuItem>
     ) : (
-      <LogoutItem account={user?.email} onLogout={onLogout} />
+      <LogoutItem onLogout={onLogout} />
     );
 
   // The «багангүй» design's account menu: who, the workspace with a way to
@@ -200,7 +200,8 @@ export default function UserMenu({
             </span>
             <span className={cn("min-w-0 flex-col leading-[1.2]", compact ? "hidden" : foot ? "flex flex-1" : "hidden lg:flex")}>
               <b className="max-w-48 truncate text-[13px] text-foreground">{user?.name}</b>
-              <small className="max-w-48 truncate text-[11px]">{user?.email}</small>
+              {/* Who they are here (Эзэн, Админ …), as the classic header says; the address is the menu's. */}
+              <small className="max-w-48 truncate text-[11px]">{role}</small>
             </span>
             {compact ? null : <ChevronDown className={cn("size-4 shrink-0", foot && "rotate-180 text-subtle")} aria-hidden />}
           </button>
@@ -296,6 +297,12 @@ export default function UserMenu({
                   <span className="truncate">{t(labelKey)}</span>
                 </DropdownMenuItem>
               ))}
+            </span>
+          </div>
+          <div className="flex flex-col gap-1.5 px-2.5 py-1">
+            <span className={label}>{t("web.field.text_size")}</span>
+            <span className={track}>
+              <TextSizeItems className={quick} onSelect={keepOpen} />
             </span>
           </div>
           <div className="flex flex-col gap-1.5 px-2.5 py-1">
@@ -448,6 +455,14 @@ export default function UserMenu({
                   <span className="truncate">{t(labelKey)}</span>
                 </DropdownMenuItem>
               ))}
+            </div>
+          </div>
+          <div className="flex flex-col gap-2 px-1.5 pt-1 pb-2.5">
+            <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
+              {t("web.field.text_size")}
+            </DropdownMenuLabel>
+            <div className="flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1">
+              <TextSizeItems className={segment} onSelect={keepOpen} />
             </div>
           </div>
           <div className="flex flex-col gap-2 px-1.5 pt-1 pb-2.5">

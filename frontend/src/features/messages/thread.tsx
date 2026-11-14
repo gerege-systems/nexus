@@ -250,11 +250,12 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
             title={t("messages.action.info")}
             onClick={() => setInfo(!info)}
             className={cn(
-              "grid size-9 place-items-center rounded-full text-accent outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring",
+              "grid size-10 flex-none place-items-center rounded-full text-accent outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring",
               info && "bg-accent-soft",
             )}
           >
-            <Info className="size-5" aria-hidden />
+            {/* As large as the face before the name (40px): the circle fills the button. */}
+            <Info className="size-10" strokeWidth={1.5} aria-hidden />
           </button>
         </header>
         {failure ? (

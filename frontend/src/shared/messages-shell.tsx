@@ -48,6 +48,8 @@ export type MessengerFilter = {
   /** In the address (?f=key, the one picked ?r=); not one of the core's. */
   key: string;
   label: string;
+  /** Its icon in the tray (shown alone while another filter is); without one, its name stays. */
+  icon?: ReactNode;
   /** A number on the chip (what waits), read as a hook: it may ask the API. */
   useCount?: () => number;
   List: ComponentType<{ query: string; picked: string; onPick: (key: string) => void }>;

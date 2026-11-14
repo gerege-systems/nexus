@@ -57,7 +57,7 @@ function Row({
 
 export function SideMenu({ label, note, items, current }: { label: string; note?: string; items: SideItem[]; current: string }) {
   return (
-    <nav aria-label={label} className="flex flex-col gap-1 lg:sticky lg:top-6">
+    <nav aria-label={label} data-board-menu className="flex flex-col gap-1 lg:sticky lg:top-6">
       <div className={cn(tray, "self-start overflow-x-auto lg:hidden")}>
         {items.map((item) =>
           item.key === current ? (

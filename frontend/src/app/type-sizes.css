@@ -1,0 +1,185 @@
+/*
+ * Type sizes (2026-11-14): the three standard sizes and where they apply — every screen, menu, header,
+ * popover and dialog — and the screens' titles. Imported by globals.css after app-screens.css.
+ */
+
+/*
+ * The three standard type sizes (2026-11-14), chosen in the account menu or Харагдах байдал › Хэмжээ
+ * (the look's fs, an attribute on <html>): the text, a description under it, a screen's title.
+ */
+:root {
+  --fs-text: 1rem;
+  --lh-text: 1.5rem;
+  --fs-desc: 0.875rem;
+  --lh-desc: 1.25rem;
+  --fs-title: 1.75rem;
+  --fs-group: 0.75rem;
+}
+html[data-fs="sm"] {
+  --fs-text: 0.875rem;
+  --lh-text: 1.25rem;
+  --fs-desc: 0.75rem;
+  --lh-desc: 1.125rem;
+  --fs-title: 1.5rem;
+  --fs-group: 0.625rem;
+}
+html[data-fs="lg"] {
+  --fs-text: 1.125rem;
+  --lh-text: 1.75rem;
+  --fs-desc: 1rem;
+  --lh-desc: 1.5rem;
+  --fs-title: 2rem;
+  --fs-group: 0.875rem;
+}
+
+/* The text a screen, a menu or a dialog draws without a size of its own takes the chosen one too. */
+:is(
+  [data-work-area],
+  [data-board-area],
+  [data-slot="sidebar"],
+  [data-slot="top-nav"],
+  [data-work-menu],
+  [data-board-head],
+  [data-board-menu],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="popover-content"],
+  [data-slot="dialog-content"],
+  [data-slot="sheet-content"],
+  [data-slot="drawer-content"]
+) {
+  font-size: var(--fs-text);
+}
+
+/*
+ * Every screen reads at one size (2026-11-14; a phone's first, then a computer's, its menu, header, menus and dialogs too):
+ * every small word but a description is the standard 16px of a detail's row and iOS's Settings rows
+ * (shell/phone-settings). A description is the muted text — text-subtle / text-muted — and reads at
+ * 14px below; the badges and the small-caps section headings keep theirs.
+ */
+:is(
+    [data-work-area],
+    [data-board-area],
+    [data-slot="sidebar"],
+    [data-slot="top-nav"],
+    [data-work-menu],
+    [data-board-head],
+    [data-board-menu],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="popover-content"],
+    [data-slot="dialog-content"],
+    [data-slot="sheet-content"],
+    [data-slot="drawer-content"]
+  )
+  :is(
+    .text-xs,
+    .text-sm,
+    .text-\[11px\],
+    .text-\[11\.5px\],
+    .text-\[12px\],
+    .text-\[12\.5px\],
+    .text-\[13px\],
+    .text-\[13\.5px\],
+    .text-\[14px\],
+    .text-\[14\.5px\],
+    .text-\[15px\],
+    .text-\[16px\],
+    .text-base
+  ):not(.text-subtle, .text-muted, small, .uppercase, [data-slot="badge"], [data-slot="badge"] *) {
+  font-size: var(--fs-text);
+  line-height: var(--lh-text);
+}
+
+/* …and a description (the muted text) a step under it: 12, 14 or 16px, every size even. */
+:is(
+    [data-work-area],
+    [data-board-area],
+    [data-slot="sidebar"],
+    [data-slot="top-nav"],
+    [data-work-menu],
+    [data-board-head],
+    [data-board-menu],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="popover-content"],
+    [data-slot="dialog-content"],
+    [data-slot="sheet-content"],
+    [data-slot="drawer-content"]
+  )
+  :is(
+    .text-xs,
+    .text-sm,
+    .text-\[11px\],
+    .text-\[11\.5px\],
+    .text-\[12px\],
+    .text-\[12\.5px\],
+    .text-\[13px\],
+    .text-\[13\.5px\],
+    .text-\[14px\],
+    .text-\[15px\],
+    .text-\[16px\],
+    .text-base
+  ):is(.text-subtle, .text-muted, small):not(.uppercase, [data-slot="badge"], [data-slot="badge"] *) {
+  font-size: var(--fs-desc);
+  line-height: var(--lh-desc);
+}
+
+/* …but a link, a button or a menu's row reads at the text's size even when it is muted (a menu's rows
+   are), so the menu and the screen beside it change together. */
+:is(
+    [data-work-area],
+    [data-board-area],
+    [data-slot="sidebar"],
+    [data-slot="top-nav"],
+    [data-work-menu],
+    [data-board-head],
+    [data-board-menu],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="popover-content"],
+    [data-slot="dialog-content"],
+    [data-slot="sheet-content"],
+    [data-slot="drawer-content"]
+  )
+  :is(a, button, [role^="menuitem"]):is(.text-xs, .text-sm, .text-\[13px\], .text-\[14px\], .text-\[15px\]):is(
+    .text-subtle,
+    .text-muted
+  ):not(.uppercase, [data-slot="badge"]) {
+  font-size: var(--fs-text);
+  line-height: var(--lh-text);
+}
+
+/* …and a menu's group heading (small capitals, «МИНИЙ ТОХИРГОО») a size of its own, under the rows'. */
+:is(
+    [data-work-area],
+    [data-board-area],
+    [data-slot="sidebar"],
+    [data-slot="top-nav"],
+    [data-work-menu],
+    [data-board-head],
+    [data-board-menu],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="popover-content"],
+    [data-slot="dialog-content"],
+    [data-slot="sheet-content"],
+    [data-slot="drawer-content"]
+  )
+  .uppercase:is(.text-xs, .text-\[10px\], .text-\[10\.5px\], .text-\[11px\], .text-\[11\.5px\], .text-\[12px\], .text-\[13px\]) {
+  font-size: var(--fs-group);
+}
+
+/*
+ * Every screen's title as «Харилцагчид»'s (shared/messages-shell, 2026-11-14): 28px, extra bold,
+ * tight, in the accent — on a computer and a phone, in the classic frame and the board's.
+ */
+:is([data-work-area], [data-board-area]) h1 {
+  color: var(--accent);
+  font-size: var(--fs-title);
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+/* …with no icon in a tile before it, anywhere: the title is the words alone (2026-11-14) — the screen titles'
+   own tile (shell/page-header's data-slot), an aria-hidden mark, or a bare icon. */
+:is([data-work-area], [data-board-area]) h1 :is([data-slot="screen-title-icon"], [aria-hidden]:first-child:has(> svg)),
+:is([data-work-area], [data-board-area]) h1 > svg:first-child {
+  display: none;
+}

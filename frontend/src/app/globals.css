@@ -7,6 +7,7 @@
 /* The brand accent and the motion app screens share (src/shared/brand-accent,
  * src/shared/motion). */
 @import "./app-screens.css";
+@import "./type-sizes.css";
 /* The public landing page (src/features/landing). */
 @import "./landing.css";
 /* The «багангүй» dashboard design's own palette and faces (src/shell/theme `dashboard: "v2"`). */
@@ -478,14 +479,7 @@ html[data-font="plex"] {
 html[data-font="system"] {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
-/* Type size scales the work area, not the frame: most of the screens set
-   their sizes in px, which a root font-size would leave where they are. */
-html[data-fs="sm"] [data-work-area] {
-  zoom: 0.93;
-}
-html[data-fs="lg"] [data-work-area] {
-  zoom: 1.14;
-}
+/* Type size: the three standard sizes are type-sizes.css's (--fs-text, --fs-desc, --fs-title). */
 html[data-shape="round"] {
   --btn-radius: 12px;
 }
@@ -1670,7 +1664,7 @@ html:has([data-work-area]) {
 }
 .profile__muted {
   color: var(--foreground-muted);
-  font-size: 0.8125rem;
+  font-size: var(--fs-desc);
   margin: 0 0 12px;
 }
 .profile__list {
@@ -1709,12 +1703,12 @@ html:has([data-work-area]) {
   height: 20px;
 }
 .profile__id-head b {
-  font-size: 0.875rem;
+  font-size: var(--fs-text);
   font-weight: 600;
   color: var(--foreground);
 }
 .profile__id-head span {
-  font-size: 0.75rem;
+  font-size: var(--fs-desc);
   color: var(--foreground-muted);
   word-break: break-all;
 }
@@ -1740,19 +1734,19 @@ html:has([data-work-area]) {
   font-size: 1.0625rem;
 }
 .profile__id-person b {
-  font-size: 0.875rem;
+  font-size: var(--fs-text);
   color: var(--foreground);
   display: flex;
   align-items: center;
   gap: 8px;
 }
 .profile__id-person span {
-  font-size: 0.8125rem;
+  font-size: var(--fs-desc);
   color: var(--foreground-muted);
 }
 .profile__id-person code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.8125rem;
+  font-size: var(--fs-desc);
   color: var(--foreground-muted);
 }
 .profile__icon {
@@ -1774,17 +1768,17 @@ html:has([data-work-area]) {
   display: grid;
 }
 .profile__grow b {
-  font-size: 0.875rem;
+  font-size: var(--fs-text);
   color: var(--foreground);
 }
 .profile__grow span {
-  font-size: 0.8125rem;
+  font-size: var(--fs-desc);
   color: var(--foreground-muted);
 }
 .profile__meta {
   display: grid;
   text-align: right;
-  font-size: 0.75rem;
+  font-size: var(--fs-desc);
   color: var(--foreground-muted);
 }
 .profile__claims {
@@ -1798,7 +1792,7 @@ html:has([data-work-area]) {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  font-size: 0.8125rem;
+  font-size: var(--fs-desc);
 }
 .profile__claims dt {
   color: var(--foreground-muted);
