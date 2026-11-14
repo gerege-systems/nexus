@@ -58,7 +58,7 @@ export const core = {
   },
   "core.profile.banner_b": { mn: "Регистрийн дугаараа оруулбал", en: "Enter the registration number" },
   "core.profile.banner_d": {
-    mn: "«Core-оос шинэчлэх» нээгдэж, нэр, хаягийг улсын бүртгэлээс автоматаар татна.",
+    mn: "«ХУР-аас дуудаж шинэчлэх» нээгдэж, нэр, хаягийг улсын бүртгэлээс автоматаар татна.",
     en: "and «Update from Core» fills the name and address from the state register.",
   },
   "core.profile.completeness": { mn: "Профайл бүрэн байдал", en: "Profile completeness" },
@@ -244,13 +244,13 @@ export const core = {
     mn: "{name} нэгжийг устгах уу? Энэ үйлдлийг буцаах боломжгүй — түүхээ хадгалах бол оронд нь архивлана уу.",
     en: "Delete {name}? This cannot be undone — archive it instead to keep its history.",
   },
-  "core.action.core_sync": { mn: "Core-оос шинэчлэх", en: "Refresh from the register" },
+  "core.action.core_sync": { mn: "ХУР-аас дуудаж шинэчлэх", en: "Refresh from the register" },
   "core.hint.core_sync": {
-    mn: "Регистрийн дугаараар Gerege Core-оос албан ёсны нэр, хаяг, холбоо барих мэдээллийг татаж шинэчилнэ. Регистрд байхгүй талбарыг хөндөхгүй.",
+    mn: "Регистрийн дугаараар ХУР-аас албан ёсны нэр, хаяг, холбоо барих мэдээллийг дуудаж шинэчилнэ. Регистрд байхгүй талбарыг хөндөхгүй.",
     en: "Looks the organisation up in Gerege Core by its registration number and refreshes the legal name, address and contact details. A field the register does not hold is left alone.",
   },
   "core.message.core_synced": {
-    mn: "Байгууллагын мэдээллийг Gerege Core-оос шинэчиллээ.",
+    mn: "Байгууллагын мэдээллийг ХУР-аас шинэчиллээ.",
     en: "The organisation was refreshed from the Gerege Core register.",
   },
   "core.message.saved": { mn: "Байгууллагын мэдээлэл хадгалагдлаа", en: "The organisation's details were saved" },

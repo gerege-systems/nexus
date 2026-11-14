@@ -40,7 +40,7 @@ export const audit = {
   "cp.audit_action.audit.probe": { mn: "Аудитын шалгалт", en: "Audit probe" },
   "cp.audit_action.backup.restore_test": { mn: "Сэргээлт туршсанаа бүртгэсэн", en: "Recorded a restore test" },
   "cp.audit_action.catalog.sync": { mn: "Каталог синк хийсэн", en: "Synced the catalogue" },
-  "cp.audit_action.core.sync.apply": { mn: "Gerege Core-оос шинэчилсэн", en: "Applied a Gerege Core sync" },
+  "cp.audit_action.core.sync.apply": { mn: "ХУР-аас шинэчилсэн", en: "Applied a Gerege Core sync" },
   "cp.audit_action.deploy.trigger": { mn: "Deploy эхлүүлсэн", en: "Started a deploy" },
   "cp.audit_action.tenant.create": { mn: "Байгууллага нээсэн", en: "Opened an organisation" },
   "cp.audit_action.tenant.suspend": { mn: "Байгууллагыг түр зогсоосон", en: "Suspended an organisation" },
@@ -145,7 +145,7 @@ export const audit = {
   "cp.audit_action.person.app.enable": { mn: "Хувийн апп асаасан", en: "Enabled a personal app" },
   "cp.audit_action.tenant.profile_updated": { mn: "Байгууллагын мэдээлэл шинэчилсэн", en: "Updated the organisation's profile" },
   "cp.audit_action.tenant.profile_synced_from_core": {
-    mn: "Байгууллагын мэдээллийг Core-оос татсан",
+    mn: "Байгууллагын мэдээллийг ХУР-аас татсан",
     en: "Synced the profile from Gerege Core",
   },
   "cp.audit_action.tenant.parent_claimed": { mn: "Дээд байгууллагаа мэдүүлсэн", en: "Named a parent organisation" },
