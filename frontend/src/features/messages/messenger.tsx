@@ -116,7 +116,8 @@ export function Messenger() {
   const marks = (useContext(ConversationMarks) ?? noMarks)();
   const current = list?.find((c) => c.id === openId);
   // Never switched for them: the page they are on belongs to the workspace they are in.
-  const elsewhere = !!wanted && wanted !== me?.tenant_id && (mode ? !picked : !!openId && !!list && !current);
+  // A request or a partner is the workspace's own: named for another one, it is read there (a notification's &w=).
+  const elsewhere = !!wanted && !!me && wanted !== me.tenant_id && (mode ? true : !!openId && !!list && !current);
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
   const [unreadOnly, setUnreadOnly] = useState(false);
