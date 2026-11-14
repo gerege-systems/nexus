@@ -82,8 +82,10 @@ test("the home is the person's board", async ({ page, baseURL }) => {
   await stubHome(page, { apps: [] });
   await page.goto(home(baseURL));
 
-  await expect(page.getByRole("heading", { name: `Сайн байна уу, ${ME.name}` })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Танд хийх зүйл" })).toBeVisible();
+  // «Самбар» (2026-11-14): the title, the greeting under it, the charts; what is left to do only when something is.
+  await expect(page.getByRole("heading", { level: 1, name: "Самбар" })).toBeVisible();
+  await expect(page.getByText(`Сайн байна уу, ${ME.name}`)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Үйлдэл сар бүрээр" })).toBeVisible();
   // No apps, no card: a person has no App Store to fill it from.
   await expect(page.getByRole("heading", { name: "Миний аппууд" })).toHaveCount(0);
 });
