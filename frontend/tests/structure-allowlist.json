@@ -48,6 +48,7 @@
     "src/features/home/profile-screen.tsx → src/features/auth/eid-login.tsx": "the profile offers e-ID linking to an unverified person",
     "src/features/home/use-person-home.ts → src/features/profile/types.ts": "the person home embeds the profile sections",
     "src/features/work/work-home.tsx → src/features/home/use-person-home.ts": "the Work home (dashboard v3) draws from the person home's data",
+    "src/features/messages/thread.tsx → src/features/profile-detail/share-card.tsx": "a request for details is a card in the partner's conversation",
     "src/features/messages/messenger.tsx → src/features/partners/api.ts": "a partner picked in the list opens its conversation (partnersApi.message)",
     "src/features/messages/messenger.tsx → src/features/partners/partners.tsx": "«Харилцагчид» and the connection requests are filters of the messenger's list",
     "src/features/messages/messenger.tsx → src/features/profile-detail/profile-detail.tsx": "the requests to share details are rows of the messenger's «Хүсэлт»",

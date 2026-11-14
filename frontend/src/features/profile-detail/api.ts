@@ -55,6 +55,8 @@ export interface Share {
   party_kind: "organisation" | "personal";
   bundle: string;
   fields: string[];
+  /** What the asker may read now: shared one by one in the chat's card, all of them once approved. */
+  shared: string[];
   purpose: string;
   status: "pending" | "approved" | "declined" | "revoked" | "expired";
   expires_at: string;
@@ -103,6 +105,9 @@ export const detailsApi = {
   shares: async () => (await request<{ shares: Share[] | null }>("/profile-details/shares")).shares ?? [],
   approve: (id: string) => request<void>(`/profile-details/shares/${id}/approve`, { method: "POST" }),
   decline: (id: string) => request<void>(`/profile-details/shares/${id}/decline`, { method: "POST" }),
+  share: (id: string, codes: string[]) =>
+    request<void>(`/profile-details/shares/${id}/share`, { method: "POST", body: JSON.stringify({ codes }) }),
+  remind: (id: string) => request<void>(`/profile-details/shares/${id}/remind`, { method: "POST" }),
   end: (id: string) => request<void>(`/profile-details/shares/${id}`, { method: "DELETE" }),
   shared: (id: string) => values(`/profile-details/shares/${id}/values`),
   log: async (id: string) =>

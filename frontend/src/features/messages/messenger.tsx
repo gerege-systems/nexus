@@ -6,12 +6,9 @@
  * All rights reserved.
  */
 
-// «Мессеж» (/account/messages): the conversation list beside the open thread,
-// picked by ?c=. In a home that is the citizen's threads with organisations; in
-// an organisation, its staff conversations and the citizens' threads the person
-// may see. On a phone the thread takes the list's place, with a back button.
-// Requests are not a box of their own: «Хүсэлт» beside «Бүгд» and «Уншаагүй» lists
-// what was asked of the workspace and what it asked (./requests), one picked by ?r=.
+// «Мессеж» (/account/messages): the conversation list beside the open thread, picked by ?c=. In a home, the
+// citizen's threads with organisations; in an organisation, its staff's and the citizens' the person may see.
+// On a phone the thread takes the list's place. «Хүсэлт» lists what was asked either way (./requests, ?r=).
 // The list is read again on the live stream (shared/live); what the open thread does is patched in place.
 
 import { useContext, useEffect, useState, type ReactNode } from "react";
@@ -39,7 +36,7 @@ import { useAccess } from "@/shell/access";
 import { useTenants } from "@/shell/tenant-choices";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { messagesApi, partyOf, type Conversation } from "./api";
-import { AddPartnerDialog, PartnerEntry, PartnerTools, usePartners } from "@/features/partners/partners";
+import { AddPartnerDialog, AskDetails, PartnerEntry, PartnerTools, usePartners } from "@/features/partners/partners";
 import { useShareRequests } from "@/features/profile-detail/profile-detail";
 import { useRequests } from "./requests";
 import { Thread } from "./thread";
@@ -179,6 +176,9 @@ export function Messenger() {
   // What waits on this workspace's answer, on the chip.
   const waiting = requests.rows.filter((row) => !row.sent && row.bucket === "pending").length;
   const unreadCount = list?.filter((c) => c.unread > 0).length ?? 0;
+  // A partner's conversation: their tools in the «i» panel, «+ Мэдээлэл» in the composer.
+  const withPartner = (p: (typeof partners.active)[number] | undefined, back: () => void) =>
+    p ? { aside: <PartnerTools partner={p} state={partners} onEnded={back} />, ask: <AskDetails partner={p} /> } : {};
   const threadOf = (c: Conversation, back: () => void) => (
     <Thread
       key={c.id}
@@ -193,11 +193,10 @@ export function Messenger() {
         back();
         setList((rows) => rows?.filter((r) => r.id !== c.id) ?? rows);
       }}
-      aside={(() => {
-        const party = partyOf(c, home);
-        const partner = party ? partners.active.find((p) => p.party_id === party) : undefined;
-        return partner ? <PartnerTools partner={partner} state={partners} onEnded={back} /> : undefined;
-      })()}
+      {...withPartner(
+        partners.active.find((p) => p.party_id === partyOf(c, home)),
+        back,
+      )}
     />
   );
 

@@ -6,23 +6,14 @@
  * All rights reserved.
  */
 
-// «Мэдээлэл хүсэх»: ask a partner for a bundle of their profile details (migration 00205) instead of
-// handing them a form — what for, why, and for how long. They see exactly which fields and decide.
+// «Мэдээлэл хүсэх» (design А1): ask a partner for their profile details (migration 00205) instead of handing
+// them a form — a bundle, the fields of it that are needed (the rest unticked), and what for. It reaches them
+// as a card in the conversation (features/profile-detail/share-card), where they share or fill in each one.
 
 import { useState } from "react";
+import { Check } from "lucide-react";
 
-import {
-  Alert,
-  Button,
-  Checkbox,
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  Input,
-  RadioGroup,
-  RadioItem,
-} from "@gerege-systems/ui";
+import { Alert, Button, Dialog, DialogContent, DialogHeader, DialogTitle, Input, cn } from "@gerege-systems/ui";
 import { request } from "@/shared/api/request";
 import { describeError } from "@/shared/api/error";
 import { keepTypedInput } from "@/shared/dialog";
@@ -34,31 +25,47 @@ interface Bundle {
   code: string;
   label_mn: string;
   label_en: string;
-  description_mn: string;
-  description_en: string;
+  fields: string[];
 }
+interface Field {
+  code: string;
+  party: string;
+  category: string;
+  label_mn: string;
+  label_en: string;
+}
+
+/** A place's codes are asked for together, as one «Хаяг» (share-card draws them so). */
+const PLACE = ["province", "district", "khoroo", "admin_code"];
+const placeOf = (code: string) => {
+  const [side, what, part] = code.split(".");
+  return what === "address" && PLACE.includes(part ?? "") ? `${side}.address` : "";
+};
 
 export function DetailsRequest({ partner, onClose, onSent }: { partner: Partner | null; onClose: () => void; onSent: () => void }) {
   const { t, locale } = useI18n();
-  const catalog = useResource(
-    () =>
-      request<{ bundles: Bundle[]; fields: { code: string; party: string; category: string; label_mn: string }[] }>(
-        "/profile-details/catalog",
-      ),
-    { initial: { bundles: [] as Bundle[], fields: [] } },
-  );
-  const bundles = { data: catalog.data.bundles };
-  // Custom fields of the partner's side (named by whoever needed them first), asked for beside the bundle.
-  const [find, setFind] = useState("");
-  const [extra, setExtra] = useState<string[]>([]);
+  const catalog = useResource(() => request<{ bundles: Bundle[]; fields: Field[] }>("/profile-details/catalog"), {
+    initial: { bundles: [] as Bundle[], fields: [] as Field[] },
+  });
   const side = partner?.kind === "personal" ? "person" : "organisation";
-  const needle = find.trim().toLowerCase();
-  const custom = catalog.data.fields
-    .filter((f) => f.category === "custom" && f.party === side && needle && f.label_mn.toLowerCase().includes(needle))
-    .slice(0, 8);
+  const fields = new Map(catalog.data.fields.filter((f) => f.party === side).map((f) => [f.code, f]));
+  const label = (f: { label_mn: string; label_en: string }) => (locale === "en" ? f.label_en : f.label_mn);
+  const bundles = catalog.data.bundles.filter((b) => b.fields.some((c) => fields.has(c)));
   const [bundle, setBundle] = useState("contract");
+  const picked = bundles.find((b) => b.code === bundle) ?? bundles[0];
+  // The bundle's fields of the partner's kind, a place's four codes as one choice.
+  const choices: { key: string; codes: string[]; label: string }[] = [];
+  for (const code of picked?.fields ?? []) {
+    const f = fields.get(code);
+    if (!f) continue;
+    const place = placeOf(code);
+    const had = place ? choices.find((c) => c.key === place) : undefined;
+    if (had) had.codes.push(code);
+    else choices.push({ key: place || code, codes: [code], label: place ? t("details.card.address") : label(f) });
+  }
+  const [dropped, setDropped] = useState<string[]>([]);
+  const wanted = choices.filter((c) => !dropped.includes(c.key));
   const [purpose, setPurpose] = useState("");
-  const [days, setDays] = useState("90");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
 
@@ -69,9 +76,10 @@ export function DetailsRequest({ partner, onClose, onSent }: { partner: Partner 
     try {
       await request("/profile-details/shares", {
         method: "POST",
-        body: JSON.stringify({ owner_id: partner.party_id, bundle, fields: extra, purpose: purpose.trim(), days: Number(days) || 90 }),
+        body: JSON.stringify({ owner_id: partner.party_id, fields: wanted.flatMap((c) => c.codes), purpose: purpose.trim() }),
       });
       setPurpose("");
+      setDropped([]);
       onSent();
     } catch (error) {
       setFailure(describeError(error, t));
@@ -80,41 +88,96 @@ export function DetailsRequest({ partner, onClose, onSent }: { partner: Partner 
     }
   };
 
+  const group = "m-0 text-[12px] font-bold tracking-wide text-subtle uppercase";
   return (
     <Dialog open={partner !== null} onOpenChange={(next) => !next && onClose()}>
       <DialogContent {...keepTypedInput()}>
         <DialogHeader>
-          <DialogTitle>
-            {t("details.action.ask")} — {partner?.name}
-          </DialogTitle>
+          <DialogTitle>{t("details.ask.title", { name: partner?.name ?? "" })}</DialogTitle>
+          <p className="m-0 text-sm text-subtle">{t("details.ask.sub")}</p>
         </DialogHeader>
         {failure ? <Alert variant="danger">{failure}</Alert> : null}
-        <span className="text-sm font-medium text-foreground">{t("details.field.bundle")}</span>
-        <RadioGroup value={bundle} onValueChange={setBundle} aria-label={t("details.field.bundle")}>
-          {bundles.data.map((b) => (
-            <RadioItem
-              key={b.code}
-              value={b.code}
-              label={locale === "en" ? b.label_en : b.label_mn}
-              description={locale === "en" ? b.description_en : b.description_mn}
-            />
-          ))}
-        </RadioGroup>
-        <Input label={t("details.custom.pick")} value={find} onChange={(e) => setFind(e.target.value)} />
-        {custom.map((f) => (
-          <Checkbox
-            key={f.code}
-            label={f.label_mn}
-            checked={extra.includes(f.code)}
-            onCheckedChange={(on) => setExtra((x) => (on ? [...x, f.code] : x.filter((c) => c !== f.code)))}
-          />
-        ))}
-        <Input label={t("details.field.purpose")} value={purpose} maxLength={300} onChange={(e) => setPurpose(e.target.value)} />
-        <Input label={t("details.field.days")} type="number" min={1} max={365} value={days} onChange={(e) => setDays(e.target.value)} />
+
+        <p className={group}>{t("details.ask.bundle")}</p>
+        <div role="radiogroup" aria-label={t("details.ask.bundle")} className="flex flex-col gap-2">
+          {bundles.map((b) => {
+            const on = b.code === picked?.code;
+            const names = [
+              ...new Set(
+                b.fields.filter((c) => fields.has(c)).map((c) => (placeOf(c) ? t("details.card.address") : label(fields.get(c)!))),
+              ),
+            ];
+            return (
+              <button
+                key={b.code}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => {
+                  setBundle(b.code);
+                  setDropped([]);
+                }}
+                className={cn(
+                  "flex items-center gap-3 rounded-xl border p-3 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  on ? "border-2 border-foreground bg-background-muted" : "border-line",
+                )}
+              >
+                <span
+                  className={cn("grid size-5 flex-none place-items-center rounded-full border-2", on ? "border-foreground" : "border-line")}
+                >
+                  {on ? <span className="size-2.5 rounded-full bg-foreground" /> : null}
+                </span>
+                <span className="min-w-0">
+                  <b className="block text-[15px] text-foreground">{label(b)}</b>
+                  <span className="block truncate text-[13px] text-subtle">{names.join(", ")}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-baseline justify-between gap-2">
+          <p className={group}>{t("details.ask.fields", { n: wanted.length })}</p>
+          <span className="text-[13px] text-subtle">{t("details.ask.drop")}</span>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          {choices.map((c) => {
+            const on = !dropped.includes(c.key);
+            return (
+              <button
+                key={c.key}
+                type="button"
+                role="checkbox"
+                aria-checked={on}
+                onClick={() => setDropped((d) => (on ? [...d, c.key] : d.filter((k) => k !== c.key)))}
+                className={cn(
+                  "flex min-w-0 items-start gap-2 rounded-xl border p-2.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  on ? "border-success-border bg-success-soft" : "border-dashed border-line",
+                )}
+              >
+                <span
+                  className={cn(
+                    "mt-0.5 grid size-5 flex-none place-items-center rounded-md border-2",
+                    on ? "border-success-solid bg-success-solid text-on-accent" : "border-line",
+                  )}
+                >
+                  {on ? <Check className="size-3.5" aria-hidden /> : null}
+                </span>
+                <span className="min-w-0">
+                  <b className="block truncate text-[14px] text-foreground">{c.label}</b>
+                  <span className="block truncate font-mono text-[11px] text-subtle">{c.key}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <p className={group}>{t("details.ask.why")}</p>
+        <Input aria-label={t("details.ask.why")} value={purpose} maxLength={300} onChange={(e) => setPurpose(e.target.value)} />
         {/* Who asks gives: approved, the asker's same kind of details are shared back (migration 00215). */}
-        <p className="m-0 text-sm text-subtle">{t("details.reciprocal.ask")}</p>
-        <Button disabled={purpose.trim().length < 3} loading={busy} onClick={() => void send()}>
-          {t("details.action.send")}
+        <p className="m-0 text-[13px] text-subtle">{t("details.reciprocal.ask")}</p>
+        <Button disabled={purpose.trim().length < 3 || wanted.length === 0} loading={busy} onClick={() => void send()}>
+          {t("details.ask.send", { n: wanted.length })}
         </Button>
       </DialogContent>
     </Dialog>

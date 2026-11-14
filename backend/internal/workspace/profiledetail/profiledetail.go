@@ -90,6 +90,8 @@ type Share struct {
 	PartyKind string   `json:"party_kind"`
 	Bundle    string   `json:"bundle"`
 	Fields    []string `json:"fields"`
+	// Shared is what the asker may read now: the fields shared so far, all of them once approved.
+	Shared    []string `json:"shared"`
 	Purpose   string   `json:"purpose"`
 	Status    string   `json:"status"`
 	ExpiresAt string   `json:"expires_at"`
@@ -112,6 +114,8 @@ func (s *Store) Routes(r chi.Router) {
 		pr.Post("/shares", s.handleRequest)
 		pr.Post("/shares/{id}/approve", s.handleRespond(true))
 		pr.Post("/shares/{id}/decline", s.handleRespond(false))
+		pr.Post("/shares/{id}/share", s.handleShare)
+		pr.Post("/shares/{id}/remind", s.handleRemind)
 		pr.Delete("/shares/{id}", s.handleEnd)
 		pr.Get("/shares/{id}/values", s.handleShared)
 		pr.Get("/shares/{id}/log", s.handleLog)
@@ -367,7 +371,7 @@ func (s *Store) handleShares(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rows, err := s.db.Query(r.Context(), `
-		SELECT id::text, incoming, party_id::text, party_name, party_kind, bundle, fields, purpose, status, expires_at, created_at, reads
+		SELECT id::text, incoming, party_id::text, party_name, party_kind, bundle, fields, shared, purpose, status, expires_at, created_at, reads
 		  FROM registry.my_profile_shares()`)
 	if err != nil {
 		fail(w, r, err)
@@ -378,7 +382,7 @@ func (s *Store) handleShares(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		var sh Share
 		var expires, created time.Time
-		if err := rows.Scan(&sh.ID, &sh.Incoming, &sh.PartyID, &sh.PartyName, &sh.PartyKind, &sh.Bundle, &sh.Fields, &sh.Purpose,
+		if err := rows.Scan(&sh.ID, &sh.Incoming, &sh.PartyID, &sh.PartyName, &sh.PartyKind, &sh.Bundle, &sh.Fields, &sh.Shared, &sh.Purpose,
 			&sh.Status, &expires, &created, &sh.Reads); err != nil {
 			fail(w, r, err)
 			return
@@ -435,6 +439,56 @@ func (s *Store) handleRespond(accept bool) http.HandlerFunc {
 		s.ring(r.Context(), claims, id, what)
 		w.WriteHeader(http.StatusNoContent)
 	}
+}
+
+// handleShare shares some of what was asked (the chat's card, a field at a press); all of it, the request is
+// approved and the asker told.
+func (s *Store) handleShare(w http.ResponseWriter, r *http.Request) {
+	claims, ok := auth.RequireUser(w, r)
+	if !ok {
+		return
+	}
+	var body struct {
+		Codes []string `json:"codes"`
+	}
+	if err := httpx.DecodeLimited(r, &body, 1<<14); err != nil || len(body.Codes) == 0 || len(body.Codes) > 100 {
+		httpx.Error(w, http.StatusBadRequest, "name what to share")
+		return
+	}
+	id, ctx := chi.URLParam(r, "id"), r.Context()
+	if _, err := s.db.Exec(ctx, `SELECT registry.share_profile_fields($1::uuid, $2)`, id, body.Codes); err != nil {
+		fail(w, r, err)
+		return
+	}
+	// Read after: the statement that shared sees the row as it was.
+	var status string
+	_ = s.db.QueryRow(ctx, `SELECT status FROM registry.my_profile_shares() WHERE id = $1::uuid`, id).Scan(&status)
+	if status == "approved" {
+		s.ring(ctx, claims, id, "approved")
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// handleRemind asks the owner again, a request of this workspace's still waiting: at most once a day (the
+// notification's key is the day's).
+func (s *Store) handleRemind(w http.ResponseWriter, r *http.Request) {
+	claims, ok := auth.RequireUser(w, r)
+	if !ok {
+		return
+	}
+	id, ctx := chi.URLParam(r, "id"), r.Context()
+	var waiting bool
+	if err := s.db.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM registry.my_profile_shares() WHERE id = $1::uuid AND NOT incoming AND status = 'pending')`,
+		id).Scan(&waiting); err != nil {
+		fail(w, r, err)
+		return
+	}
+	if !waiting {
+		httpx.Error(w, http.StatusNotFound, "no such request waiting")
+		return
+	}
+	s.ring(ctx, claims, id, "remind:"+time.Now().UTC().Format("2006-01-02"))
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (s *Store) handleEnd(w http.ResponseWriter, r *http.Request) {

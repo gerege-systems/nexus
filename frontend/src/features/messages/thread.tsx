@@ -19,6 +19,7 @@ import { describeError } from "@/shared/api/error";
 import { MESSAGES_READ } from "@/shared/api/messages";
 import { formatDay, formatMoment, formatTime } from "@/shared/datetime";
 import { onLive } from "@/shared/live";
+import { useShareCards } from "@/features/profile-detail/share-card";
 import { useI18n } from "@/shared/i18n";
 import { Face, PartnerAction, PartnerInfo, ThreadCards, ThreadSlots, type ThreadCard } from "@/shared/messages-shell";
 import { cursorOf, messagesApi, partyOf, type Conversation, type Message } from "./api";
@@ -66,9 +67,11 @@ interface Props {
   onLeft: () => void;
   /** More in the «i» panel: a partner's tools (features/partners PartnerTools). */
   aside?: ReactNode;
+  /** «+ Мэдээлэл» in a partner's composer: asking them for details (features/partners AskDetails). */
+  ask?: ReactNode;
 }
 
-export function Thread({ conversation, title, me, home, mayBlock, onBack, onChange, onLeft, aside }: Props) {
+export function Thread({ conversation, title, me, home, mayBlock, onBack, onChange, onLeft, aside, ask }: Props) {
   const { t } = useI18n();
   const id = conversation.id;
   const [items, setItems] = useState<Item[]>([]);
@@ -218,7 +221,8 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
     kind: partyOf(conversation, home) ? "partner" : conversation.kind,
     party_id: partyOf(conversation, home),
   };
-  const cards = (useContext(ThreadCards) ?? noCards)(partyConv);
+  // The core's own among them: the requests for details either way (features/profile-detail/share-card).
+  const cards = [...(useContext(ThreadCards) ?? noCards)(partyConv), ...useShareCards(partyConv.party_id)];
   // The app's parts: what is open with this partner (under the head), what is the reader's turn (over the composer).
   const slots = (useContext(ThreadSlots) ?? noSlots)(partyConv);
   // By the moment, not the text: the apps' times and the messages' are not written alike.
@@ -361,6 +365,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
               {partnerAction && conversation.kind === "partner"
                 ? partnerAction({ name: conversation.party_name ?? conversation.title, kind: conversation.party_kind, where: "composer" })
                 : null}
+              {ask}
               <textarea
                 aria-label={t("messages.field.compose")}
                 placeholder={t("messages.field.compose")}

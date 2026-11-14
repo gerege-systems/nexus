@@ -13,7 +13,7 @@
 
 import { useContext, useState } from "react";
 import { useRouter } from "next/navigation";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, Plus } from "lucide-react";
 
 import { Alert, Badge, Button } from "@gerege-systems/ui";
 import { useResource } from "@/shared/hooks/use-resource";
@@ -139,7 +139,6 @@ export function PartnerEntry({ partner, state, on, onPick }: { partner: Partner;
  */
 export function PartnerTools({ partner, state, onEnded }: { partner: Partner; state: PartnersState; onEnded: () => void }) {
   const { t } = useI18n();
-  const [asking, setAsking] = useState(false);
   const [labelling, setLabelling] = useState(false);
   return (
     <div className="flex w-full flex-col gap-3">
@@ -148,9 +147,6 @@ export function PartnerTools({ partner, state, onEnded }: { partner: Partner; st
         manage={state.manage}
         onShared={(share) => state.setData((list) => (list ?? []).map((x) => (x.id === partner.id ? { ...x, shares: share } : x)))}
       />
-      <Button variant="outline" onClick={() => setAsking(true)}>
-        {t("details.action.ask")}
-      </Button>
       <Button variant="outline" onClick={() => setLabelling(true)}>
         {t("partners.field.label")}
       </Button>
@@ -169,14 +165,6 @@ export function PartnerTools({ partner, state, onEnded }: { partner: Partner; st
           {t("partners.action.end")}
         </Button>
       ) : null}
-      <DetailsRequest
-        partner={asking ? partner : null}
-        onClose={() => setAsking(false)}
-        onSent={() => {
-          setAsking(false);
-          state.setNotice(t("details.message.sent"));
-        }}
-      />
       <LabelDialog
         key={labelling ? partner.id : ""}
         id={labelling ? partner.id : null}
@@ -188,6 +176,30 @@ export function PartnerTools({ partner, state, onEnded }: { partner: Partner; st
         }}
       />
     </div>
+  );
+}
+
+/**
+ * «+ Мэдээлэл» in the partner's composer (design А1): asks them for details; the request goes into the
+ * conversation as a card (features/profile-detail/share-card). Whoever may manage partners.
+ */
+export function AskDetails({ partner }: { partner: Partner }) {
+  const { t } = useI18n();
+  const { me, can } = useAccess();
+  const [asking, setAsking] = useState(false);
+  if (!isHome({ kind: me?.workspace_kind }) && !can("partners.manage")) return null;
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setAsking(true)}
+        className="flex h-10 flex-none items-center gap-1 rounded-xl border border-dashed border-accent px-3 text-[14px] font-bold text-accent outline-none hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <Plus className="size-4" aria-hidden />
+        {t("details.ask.button")}
+      </button>
+      <DetailsRequest partner={asking ? partner : null} onClose={() => setAsking(false)} onSent={() => setAsking(false)} />
+    </>
   );
 }
 
