@@ -1,7 +1,7 @@
 /**
  * «Мессеж» (/account/messages, src/features/messages): the conversation list
  * beside the open thread (?c=), a composer that sends on Enter, a retry for a
- * message that did not go, polling for what came after the last one, and a
+ * message that did not go, what came after the last one read on the live stream, and a
  * notification's conversation from another workspace offering the switch.
  */
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -48,6 +48,7 @@ vi.mock("@/features/messages/api", async (original) => ({
 }));
 
 import { ApiError } from "@/shared/api/request";
+import { FakeEventSource, liveSay } from "./helpers/live";
 import { Messenger } from "@/features/messages/messenger";
 import { MessengerFilters } from "@/shared/messages-shell";
 import type { Conversation, Message } from "@/features/messages/api";
@@ -77,6 +78,7 @@ function openThread(conversation: Conversation = org, messages: Message[] = []) 
 }
 
 beforeEach(() => {
+  vi.stubGlobal("EventSource", FakeEventSource);
   identity.kind = "personal";
   identity.permissions = [];
   params.value = new URLSearchParams();
@@ -84,6 +86,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 test("a conversation opens from ?c= and marks it read", async () => {
@@ -132,18 +135,16 @@ test("the organisation's reply shows the organisation and, small, the staff name
   expect(screen.getByText("Батаа")).toBeTruthy();
 });
 
-test("polling asks only for what is after the last message", async () => {
-  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+test("a live «messages» asks only for what is after the last message", async () => {
   const last = msg({ id: "0b0e7b3e-1111-4222-8333-444455556666", created_at: "2026-11-10T10:00:00.123456Z" });
   openThread(org, [last]);
   await screen.findByText("Сайн уу");
-  await act(() => vi.advanceTimersByTimeAsync(4000));
+  act(() => liveSay("messages"));
   const cursor = Buffer.from(`${last.created_at}|${last.id}`).toString("base64url");
   await waitFor(() => expect(messagesApi.messages).toHaveBeenNthCalledWith(2, "c1", { after: cursor }));
 });
 
-test("a send does not move the poll past what others wrote meanwhile", async () => {
-  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+test("a send does not move the cursor past what others wrote meanwhile", async () => {
   const last = msg({ id: "m1", created_at: "2026-11-10T10:00:00.1Z" });
   const theirs = msg({
     id: "m5",
@@ -159,8 +160,9 @@ test("a send does not move the poll past what others wrote meanwhile", async () 
   await userEvent.type(await screen.findByLabelText("messages.field.compose"), "Дахиад{Enter}");
   await waitFor(() => expect(messagesApi.send).toHaveBeenCalled());
   messagesApi.messages.mockResolvedValue({ messages: [theirs, mine] });
-  await act(() => vi.advanceTimersByTimeAsync(4000));
+  act(() => liveSay("messages"));
   const cursor = Buffer.from(`${last.created_at}|${last.id}`).toString("base64url");
+  await waitFor(() => expect(messagesApi.messages).toHaveBeenCalledTimes(2));
   expect(messagesApi.messages).toHaveBeenNthCalledWith(2, "c1", { after: cursor });
   await screen.findByText("Хариу");
   // In the server's order: theirs (…00.15) before mine (…00.2), though mine arrived first.
@@ -208,8 +210,7 @@ test("a ?w= naming this workspace is just not found", async () => {
   expect(screen.queryByRole("button", { name: "messages.action.switch" })).toBeNull();
 });
 
-test("the list is asked again every 30 seconds", async () => {
-  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+test("the list is asked again when the live stream says «messages», never on a timer", async () => {
   messagesApi.conversations.mockClear();
   messagesApi.conversations.mockResolvedValue([org, { ...org, id: "c2", unread: 2, tenant_name: "Голомт" }]);
   messagesApi.messages.mockResolvedValue({ messages: [] });
@@ -217,8 +218,8 @@ test("the list is asked again every 30 seconds", async () => {
   render(<Messenger />);
   await waitFor(() => expect(messagesApi.read).toHaveBeenCalledWith("c1"));
   expect(messagesApi.conversations).toHaveBeenCalledTimes(1);
-  await act(() => vi.advanceTimersByTimeAsync(30_000));
-  expect(messagesApi.conversations).toHaveBeenCalledTimes(2);
+  act(() => liveSay("messages"));
+  await waitFor(() => expect(messagesApi.conversations).toHaveBeenCalledTimes(2));
 });
 
 const partner: Conversation = {

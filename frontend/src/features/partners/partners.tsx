@@ -11,12 +11,13 @@
 // it; a connection request either way is a row of «Хүсэлт». A partner is outside the wall — the staff are
 // the members (/settings/members); a member cannot be their own organisation's partner.
 
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 
 import { Alert, Badge, Button } from "@gerege-systems/ui";
 import { useResource } from "@/shared/hooks/use-resource";
+import { useLive } from "@/shared/live";
 import { useI18n } from "@/shared/i18n";
 import { Face, MessagesHead, PartnerAction, rowClass } from "@/shared/messages-shell";
 import { requestState, type RequestRow } from "@/shared/request-table";
@@ -26,9 +27,6 @@ import { partnersApi, type Partner } from "./api";
 import { ContactCard } from "./contact-card";
 import { DetailsRequest } from "./details-request";
 import { AddPartner, LabelDialog, partnerError } from "./partner-dialogs";
-
-/** How often an open page asks for the partners again (as the messenger its conversations). */
-const PARTNERS_POLL_MS = 30_000;
 
 export function usePartners() {
   const { t } = useI18n();
@@ -44,20 +42,10 @@ export function usePartners() {
     onError: (error) => setFailure(partnerError(error, t)),
   });
   const list = partners.data;
-  // Kept fresh as the conversations are: the other side accepts, asks or ends on their own device, and a page left
-  // open (a phone brought back from the background above all) would show the list as it was when it opened.
+  // Read again the moment a partnership is asked, answered or ended — on either side, on any device
+  // (shared/live).
   const setList = partners.setData;
-  useEffect(() => {
-    const refresh = () => {
-      if (!document.hidden) partnersApi.list().then(setList, () => undefined);
-    };
-    const timer = setInterval(refresh, PARTNERS_POLL_MS);
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [setList]);
+  useLive(["partners"], () => void partnersApi.list().then(setList, () => undefined));
 
   const act = async (id: string, run: () => Promise<void>) => {
     setBusy(id);
@@ -142,6 +130,64 @@ export function PartnerEntry({ partner, state, on, onPick }: { partner: Partner;
         </span>
       </span>
     </button>
+  );
+}
+
+/**
+ * What this side can do about a partner, as the conversation's «i» panel shows it (the conversation is where a
+ * partner is read): their contact as they share it, ours shared or not, details asked, our label, the end.
+ */
+export function PartnerTools({ partner, state, onEnded }: { partner: Partner; state: PartnersState; onEnded: () => void }) {
+  const { t } = useI18n();
+  const [asking, setAsking] = useState(false);
+  const [labelling, setLabelling] = useState(false);
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <ContactCard
+        partner={partner}
+        manage={state.manage}
+        onShared={(share) => state.setData((list) => (list ?? []).map((x) => (x.id === partner.id ? { ...x, shares: share } : x)))}
+      />
+      <Button variant="outline" onClick={() => setAsking(true)}>
+        {t("details.action.ask")}
+      </Button>
+      <Button variant="outline" onClick={() => setLabelling(true)}>
+        {t("partners.field.label")}
+      </Button>
+      {state.manage ? (
+        <Button
+          variant="outline"
+          className="text-danger"
+          loading={state.busy === partner.id}
+          onClick={() =>
+            void state.act(partner.id, async () => {
+              await partnersApi.end(partner.id);
+              onEnded();
+            })
+          }
+        >
+          {t("partners.action.end")}
+        </Button>
+      ) : null}
+      <DetailsRequest
+        partner={asking ? partner : null}
+        onClose={() => setAsking(false)}
+        onSent={() => {
+          setAsking(false);
+          state.setNotice(t("details.message.sent"));
+        }}
+      />
+      <LabelDialog
+        key={labelling ? partner.id : ""}
+        id={labelling ? partner.id : null}
+        current={partner.label}
+        onClose={() => setLabelling(false)}
+        onSaved={(label) => {
+          setLabelling(false);
+          state.setData((list) => (list ?? []).map((p) => (p.id === partner.id ? { ...p, label } : p)));
+        }}
+      />
+    </div>
   );
 }
 

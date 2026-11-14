@@ -41,6 +41,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
 	"github.com/gerege-systems/nexus/backend/internal/platform/flags"
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/platform/live"
 	"github.com/gerege-systems/nexus/backend/internal/platform/resilience"
 	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
@@ -533,4 +534,6 @@ func (s *server) StartBackgroundJobs(ctx context.Context, jobs *pgxpool.Pool) {
 	})
 	// And to the phone, when APNs is configured.
 	pushtokens.StartDelivery(ctx, s.db)
+	// What changed, to the pages open on it the moment it does (GET /me/live): one pinned connection.
+	live.Default.Start(ctx, jobs)
 }

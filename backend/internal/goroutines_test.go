@@ -78,6 +78,8 @@ func TestGoroutinesStartThroughAsync(t *testing.T) {
 // the module root, each with why async.Every does not fit. As with
 // bareGoroutines, an entry that no longer matches a ticker fails the test.
 var handWrittenTickers = map[string]string{
+	"internal/platform/live/live.go: Handler": "not a job: one request's heartbeat, a comment written into its own " +
+		"open stream so a proxy keeps it; it ends with the request",
 	"internal/platform/dbguard/dbguard.go: ProbeUntilEnabled": "not a job: it probes until the guard is on and then " +
 		"returns, and Every has no way to end a job from inside it",
 	"internal/platform/cache/memo/memo.go: sweepForever": "an async.Daemon, one per cache, with no context to stop it: " +

@@ -12,8 +12,7 @@
 // may see. On a phone the thread takes the list's place, with a back button.
 // Requests are not a box of their own: «Хүсэлт» beside «Бүгд» and «Уншаагүй» lists
 // what was asked of the workspace and what it asked (./requests), one picked by ?r=.
-// The list is asked again every 30 seconds while the tab is visible; what the
-// open thread does (read, send, block) is patched into it in place.
+// The list is read again on the live stream (shared/live); what the open thread does is patched in place.
 
 import { useContext, useEffect, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -22,21 +21,30 @@ import { CircleCheck, Mail, MessageCircle, MessagesSquare, UserPlus, Users } fro
 import { Alert, Button, Skeleton, cn } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
+import { useLive } from "@/shared/live";
 import { useI18n } from "@/shared/i18n";
-import { Face, MessagesEmpty, MessagesShell, MessengerFilters, shortWhen, type MessengerFilter } from "@/shared/messages-shell";
+import {
+  ConversationMarks,
+  Face,
+  MessagesEmpty,
+  MessagesShell,
+  MessengerFilters,
+  shortWhen,
+  type MessengerFilter,
+} from "@/shared/messages-shell";
+import { partnersApi } from "@/features/partners/api";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { RequestDetail, RequestEntry } from "@/shared/request-table";
 import { useAccess } from "@/shell/access";
 import { useTenants } from "@/shell/tenant-choices";
 import { isHome } from "@/shell/workspace-kind.mjs";
-import { messagesApi, type Conversation } from "./api";
-import { AddPartnerDialog, PartnerDetail, PartnerEntry, usePartners } from "@/features/partners/partners";
+import { messagesApi, partyOf, type Conversation } from "./api";
+import { AddPartnerDialog, PartnerEntry, PartnerTools, usePartners } from "@/features/partners/partners";
 import { useShareRequests } from "@/features/profile-detail/profile-detail";
 import { useRequests } from "./requests";
 import { Thread } from "./thread";
 
 const PATH = "/account/messages";
-const LIST_POLL_MS = 30_000;
 
 /** What a conversation is called, to this reader. */
 export function titleOf(c: Conversation, home: boolean, me: string | undefined): string {
@@ -68,20 +76,17 @@ export function Messenger() {
   });
   const list = conversations.data;
   const setList = conversations.setData;
-  // Quietly: a poll that fails is asked again on the next tick, not shown.
-  useEffect(() => {
-    const timer = setInterval(() => {
-      if (document.hidden) return;
-      messagesApi.conversations().then(
-        (rows) => {
-          setFailure("");
-          setList(rows);
-        },
-        () => undefined,
-      );
-    }, LIST_POLL_MS);
-    return () => clearInterval(timer);
-  }, [setList]);
+  // Read again the moment a message comes, or one is read on another device (shared/live); quietly — a read
+  // that fails waits for the next.
+  useLive(["messages", "partners"], () => {
+    messagesApi.conversations().then(
+      (rows) => {
+        setFailure("");
+        setList(rows);
+      },
+      () => undefined,
+    );
+  });
   /** Applies what the open thread changed to its row; a new message moves it to the top. */
   const patch = (id: string, change: Partial<Conversation>) =>
     setList((rows) => {
@@ -108,6 +113,8 @@ export function Messenger() {
   const shares = useShareRequests();
   const requests = { ...asked, rows: [...partners.requests, ...shares, ...asked.rows].sort((a, b) => b.at.localeCompare(a.at)) };
   const [adding, setAdding] = useState(false);
+  // An app's marks on the list (ConversationMarks): a row's state, and what waits on the reader over the list.
+  const marks = (useContext(ConversationMarks) ?? noMarks)();
   const current = list?.find((c) => c.id === openId);
   // Never switched for them: the page they are on belongs to the workspace they are in.
   const elsewhere = !!wanted && wanted !== me?.tenant_id && (mode ? !picked : !!openId && !!list && !current);
@@ -119,6 +126,43 @@ export function Messenger() {
     (row) => !needle || `${row.title} ${row.detail ?? ""} ${row.party} ${row.app}`.toLowerCase().includes(needle),
   );
   const openRequest = requests.rows.find((row) => row.key === pickedRequest);
+  // A partner, or a request about one, is read in that partner's conversation: everything between the two in
+  // one place (the app's cards among the messages, ThreadCards). Opened for them when there is none yet.
+  const [partyOfRequest, setPartyOfRequest] = useState<Record<string, string | null>>({});
+  const threadParty = (() => {
+    if (mode === "partners") return partners.active.find((p) => p.id === picked)?.party_id ?? null;
+    if (asking && picked) return partyOfRequest[picked] ?? null;
+    return null;
+  })();
+  const partyThread = threadParty ? list?.find((c) => partyOf(c, home) === threadParty) : undefined;
+  useEffect(() => {
+    if (!asking || !picked || picked in partyOfRequest) return;
+    const row = requests.rows.find((r) => r.key === picked) as { partner?: () => Promise<string | null> } | undefined;
+    if (!row) return;
+    if (!row.partner) return setPartyOfRequest((m) => ({ ...m, [picked]: null }));
+    row.partner().then(
+      (party) => setPartyOfRequest((m) => ({ ...m, [picked]: party && partners.active.some((p) => p.party_id === party) ? party : null })),
+      () => setPartyOfRequest((m) => ({ ...m, [picked]: null })),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- asked once a request
+  }, [asking, picked, requests.rows.length, partners.active.length]);
+  // A request read in its partner's conversation is read.
+  useEffect(() => {
+    if (!asking || !picked || !partyThread) return;
+    (requests.rows.find((r) => r.key === picked) as { seen?: () => void } | undefined)?.seen?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once a request opened there
+  }, [asking, picked, partyThread?.id]);
+  const [opening, setOpening] = useState("");
+  useEffect(() => {
+    if (!threadParty || partyThread || !list || opening === threadParty) return;
+    const partner = partners.active.find((p) => p.party_id === threadParty);
+    if (!partner) return;
+    setOpening(threadParty);
+    partnersApi.message(partner.id).then(
+      () => void conversations.reload(),
+      () => undefined,
+    );
+  }, [threadParty, partyThread, list, opening, partners.active, conversations]);
   const shownPartners = partners.active.filter((p) => !needle || `${p.name} ${p.label}`.toLowerCase().includes(needle));
   const openPartner = mode === "partners" ? partners.active.find((p) => p.id === picked) : undefined;
   // A computer opens on the first one (as Messenger does): the list's first conversation, partner or request.
@@ -135,6 +179,28 @@ export function Messenger() {
   // What waits on this workspace's answer, on the chip.
   const waiting = requests.rows.filter((row) => !row.sent && row.bucket === "pending").length;
   const unreadCount = list?.filter((c) => c.unread > 0).length ?? 0;
+  const threadOf = (c: Conversation, back: () => void) => (
+    <Thread
+      key={c.id}
+      conversation={c}
+      title={titleOf(c, home, me?.id)}
+      me={me!.id}
+      home={home}
+      mayBlock={!home && c.kind === "org" && can("messages.reply")}
+      onBack={back}
+      onChange={(change) => patch(c.id, change)}
+      onLeft={() => {
+        back();
+        setList((rows) => rows?.filter((r) => r.id !== c.id) ?? rows);
+      }}
+      aside={(() => {
+        const party = partyOf(c, home);
+        const partner = party ? partners.active.find((p) => p.party_id === party) : undefined;
+        return partner ? <PartnerTools partner={partner} state={partners} onEnded={back} /> : undefined;
+      })()}
+    />
+  );
+
   return (
     <>
       <MessagesShell
@@ -167,9 +233,11 @@ export function Messenger() {
               onClick={() => setAdding(true)}
               aria-label={t("partners.action.add")}
               title={t("partners.action.add")}
-              className="grid size-14 place-items-center rounded-full bg-accent text-on-accent shadow-lg outline-none hover:bg-accent/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="grid size-14 place-items-center rounded-full bg-accent text-on-accent shadow-lg outline-none hover:bg-accent/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 max-md:flex max-md:h-[52px] max-md:w-auto max-md:gap-2 max-md:ps-3.5 max-md:pe-[18px] max-md:text-[15px] max-md:font-extrabold"
             >
-              <UserPlus className="size-6" aria-hidden />
+              <UserPlus className="size-6 max-md:size-5" aria-hidden />
+              {/* On a phone it says what it does, as the design's «+ Харилцагч нэмэх». */}
+              <span className="md:hidden">{t("partners.action.add")}</span>
             </button>
           ) : null
         }
@@ -177,7 +245,7 @@ export function Messenger() {
           <>
             {/* The filters as one tray, as the board's menus: the one shown its icon and name, the rest their icon. */}
             <div className="px-4 pb-2">
-              <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-2xl bg-background-muted p-1">
+              <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-2xl bg-background-muted p-1 max-md:w-auto max-md:gap-1.5 max-md:rounded-none max-md:bg-transparent max-md:p-0">
                 {(
                   [
                     ["all", !mode && !own && !unreadOnly, t("messages.filter.all"), 0, <MessagesSquare key="i" />],
@@ -263,6 +331,7 @@ export function Messenger() {
                   </Alert>
                 ) : null}
                 {list === null && !failure ? [0, 1, 2].map((i) => <Skeleton key={i} className="m-2 h-12" />) : null}
+                {!needle && !unreadOnly ? marks.turn : null}
                 {shown?.length === 0 ? <p className="m-0 px-4 py-10 text-center text-sm text-subtle">{t("messages.view.empty")}</p> : null}
                 {shown?.map((c) => {
                   const name = titleOf(c, home, me?.id);
@@ -301,6 +370,7 @@ export function Messenger() {
                             />
                           ) : null}
                         </span>
+                        {marks.tag({ ...c, kind: partyOf(c, home) ? "partner" : c.kind, party_id: partyOf(c, home) })}
                       </span>
                     </button>
                   );
@@ -329,31 +399,26 @@ export function Messenger() {
             )
           ) : mode === "partners" ? (
             openPartner ? (
-              <PartnerDetail key={openPartner.id} partner={openPartner} state={partners} onBack={() => pick("partners")} />
+              partyThread && me ? (
+                threadOf(partyThread, () => pick("partners"))
+              ) : (
+                <MessagesEmpty icon={<MessageCircle />} title={t("messages.view.pick")} />
+              )
             ) : (
               <MessagesEmpty icon={<Users />} title={t(partners.active.length ? "partners.field.search" : "partners.empty.active")} />
             )
           ) : asking ? (
             openRequest ? (
-              <RequestDetail row={openRequest} sent={openRequest.sent} onBack={() => pickRequest("")} />
+              partyThread && me ? (
+                threadOf(partyThread, () => pickRequest(""))
+              ) : (
+                <RequestDetail row={openRequest} sent={openRequest.sent} onBack={() => pickRequest("")} />
+              )
             ) : (
               <MessagesEmpty icon={<CircleCheck />} title={t(requests.rows.length ? "web.requests.pick" : "web.inbox.none")} />
             )
           ) : current && me ? (
-            <Thread
-              key={current.id}
-              conversation={current}
-              title={titleOf(current, home, me?.id)}
-              me={me.id}
-              home={home}
-              mayBlock={!home && current.kind === "org" && can("messages.reply")}
-              onBack={() => select("")}
-              onChange={(change) => patch(current.id, change)}
-              onLeft={() => {
-                select("");
-                setList((rows) => rows?.filter((r) => r.id !== current.id) ?? rows);
-              }}
-            />
+            threadOf(current, () => select(""))
           ) : (
             <MessagesEmpty
               icon={<MessageCircle />}
@@ -381,9 +446,12 @@ export function Messenger() {
   );
 }
 
+const noMarks = (): { tag: (c: unknown) => ReactNode; turn?: ReactNode } => ({ tag: () => null });
+
 /** A filter in the tray: shown, its icon and name (and count); else its icon alone, the count a badge on it. */
 function Chip({ on, label, n, icon, onClick }: { on: boolean; label: string; n: number; icon?: ReactNode; onClick: () => void }) {
   const named = on || !icon;
+  // A phone's chips are words (design 5в): each its name and count, the one shown dark; a computer's the tray's icons.
   return (
     <button
       type="button"
@@ -393,20 +461,33 @@ function Chip({ on, label, n, icon, onClick }: { on: boolean; label: string; n: 
       onClick={onClick}
       className={cn(
         "relative flex h-9 flex-none items-center justify-center gap-2 rounded-xl text-[14px] font-semibold whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]",
+        "max-md:h-11 max-md:w-auto max-md:gap-1.5 max-md:rounded-[22px] max-md:border max-md:px-3 max-md:font-bold max-md:shadow-none",
         named ? "px-3" : "w-10",
-        on ? "bg-accent-soft text-accent-subtle-foreground shadow-sm" : "bg-surface text-foreground hover:bg-line",
+        on
+          ? "bg-accent-soft text-accent-subtle-foreground shadow-sm max-md:border-foreground max-md:bg-foreground max-md:text-background"
+          : "bg-surface text-foreground hover:bg-line max-md:border-line",
       )}
     >
-      {icon}
-      {named ? <span>{label}</span> : null}
+      <span className="contents max-md:hidden">{icon}</span>
+      <span className={named ? undefined : "md:hidden"}>{label}</span>
       {n ? (
-        named ? (
-          <span className="font-mono text-xs opacity-70">{n}</span>
-        ) : (
-          <span className="absolute -top-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-on-accent">
+        <>
+          <span
+            className={cn(
+              "hidden h-5 min-w-5 place-items-center rounded-full px-1.5 text-xs font-extrabold max-md:grid",
+              on ? "bg-background text-foreground" : "bg-background-muted text-foreground",
+            )}
+          >
             {n > 99 ? "99+" : n}
           </span>
-        )
+          {named ? (
+            <span className="font-mono text-xs opacity-70 max-md:hidden">{n}</span>
+          ) : (
+            <span className="absolute -top-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-on-accent max-md:hidden">
+              {n > 99 ? "99+" : n}
+            </span>
+          )}
+        </>
       ) : null}
     </button>
   );

@@ -7,12 +7,10 @@
  */
 
 // One open conversation: its messages, oldest at the top, and the composer.
-// What is new arrives by polling after the newest message's cursor every four
-// seconds while the tab is visible — slower after an ask that failed, back to
-// four once one succeeds (src/shared/hooks/use-poll); scrolling to the top
-// loads what came before.
+// What is new is asked for after the newest message's cursor when the live
+// stream says «messages» (shared/live); scrolling to the top loads what came before.
 
-import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, Info, SendHorizontal, X } from "lucide-react";
 
 import { Alert, Button, IconButton, cn } from "@gerege-systems/ui";
@@ -20,15 +18,16 @@ import { ApiError } from "@/shared/api/request";
 import { describeError } from "@/shared/api/error";
 import { MESSAGES_READ } from "@/shared/api/messages";
 import { formatDay, formatMoment, formatTime } from "@/shared/datetime";
-import { startPoll } from "@/shared/hooks/use-poll";
+import { onLive } from "@/shared/live";
 import { useI18n } from "@/shared/i18n";
-import { Face, PartnerAction, PartnerInfo } from "@/shared/messages-shell";
-import { cursorOf, messagesApi, type Conversation, type Message } from "./api";
+import { Face, PartnerAction, PartnerInfo, ThreadCards, ThreadSlots, type ThreadCard } from "@/shared/messages-shell";
+import { cursorOf, messagesApi, partyOf, type Conversation, type Message } from "./api";
 
-const POLL_MS = 4000;
 const GROUP_MS = 5 * 60 * 1000;
 // A quiet hour, or a new day, puts the time in the middle of the thread, as a messenger does.
 const GAP_MS = 60 * 60 * 1000;
+const noCards = (): ThreadCard[] => [];
+const noSlots = (): { top?: ReactNode; actions?: ReactNode } => ({});
 const MAX = 4000;
 
 /** A message on screen: the server's, or one of mine still on its way (pending) or refused (failed). */
@@ -65,9 +64,11 @@ interface Props {
   /** What changed in this conversation's list row: read, sent to, or blocked. */
   onChange: (change: Partial<Conversation>) => void;
   onLeft: () => void;
+  /** More in the «i» panel: a partner's tools (features/partners PartnerTools). */
+  aside?: ReactNode;
 }
 
-export function Thread({ conversation, title, me, home, mayBlock, onBack, onChange, onLeft }: Props) {
+export function Thread({ conversation, title, me, home, mayBlock, onBack, onChange, onLeft, aside }: Props) {
   const { t } = useI18n();
   const id = conversation.id;
   const [items, setItems] = useState<Item[]>([]);
@@ -80,10 +81,8 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
   const partnerInfo = useContext(PartnerInfo);
   // A partner the distribution has a card for: on a computer (md and up, as usePhone) that card stands open
   // beside the thread; asked once, as the thread opens, so a phone never starts on it.
-  const [info, setInfo] = useState(
-    () =>
-      !!partnerInfo && conversation.kind === "partner" && typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches,
-  );
+  // The «i» panel opens only when the reader asks for it.
+  const [info, setInfo] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   // Where polling resumes: only the server's pages move it. A message I sent
   // must not, or whatever others wrote since the last poll would be skipped.
@@ -119,8 +118,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
       },
       (error) => alive && setFailure(describeError(error, t)),
     );
-    // A refusal is thrown to the poll, which waits longer before it asks again.
-    const stop = startPoll(async () => {
+    const fetchNew = async () => {
       const page = await messagesApi.messages(id, cursor.current ? { after: cursor.current } : {});
       const fresh = page.messages ?? [];
       const newest = fresh.at(-1);
@@ -128,7 +126,9 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
       cursor.current = page.next ?? cursorOf(newest);
       setItems((now) => merge(now, fresh));
       if (fresh.some((m) => m.sender_id !== me)) void markRead();
-    }, POLL_MS);
+    };
+    // A new message comes the moment it is sent (shared/live).
+    const stop = onLive(["messages"], () => void fetchNew().catch(() => undefined));
     return () => {
       alive = false;
       stop();
@@ -212,6 +212,24 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
   const leave = () => messagesApi.leave(id).then(onLeft, (error) => setFailure(describeError(error, t)));
 
   const dayOf = (at: string) => new Date(at).toDateString();
+  // An app's cards with this partner (ThreadCards), each at its moment among the messages.
+  const partyConv = {
+    ...conversation,
+    kind: partyOf(conversation, home) ? "partner" : conversation.kind,
+    party_id: partyOf(conversation, home),
+  };
+  const cards = (useContext(ThreadCards) ?? noCards)(partyConv);
+  // The app's parts: what is open with this partner (under the head), what is the reader's turn (over the composer).
+  const slots = (useContext(ThreadSlots) ?? noSlots)(partyConv);
+  // By the moment, not the text: the apps' times and the messages' are not written alike.
+  const cardsIn = (from: string | undefined, to: string | undefined) =>
+    cards.filter((c) => (!from || Date.parse(c.at) > Date.parse(from)) && (!to || Date.parse(c.at) <= Date.parse(to)));
+  const drawCards = (list: ThreadCard[]) =>
+    list.map((c) => (
+      <div key={`card:${c.key}`} className="my-3 flex flex-col">
+        {c.node}
+      </div>
+    ));
   const sub =
     conversation.kind === "staff"
       ? (conversation.members ?? []).map((m) => m.name).join(", ")
@@ -258,6 +276,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
             <Info className="size-10" strokeWidth={1.5} aria-hidden />
           </button>
         </header>
+        {slots.top ? <div className="flex-none">{slots.top}</div> : null}
         {failure ? (
           <Alert variant="danger" className="m-4">
             {failure}
@@ -273,6 +292,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
             const gap = newDay || Date.parse(m.created_at) - Date.parse(prev.created_at) > GAP_MS;
             return (
               <div key={m.id} className="flex flex-col">
+                {drawCards(cardsIn(prev?.created_at, m.created_at))}
                 {gap ? (
                   <div className="my-4 text-center text-xs font-medium text-subtle">
                     {newDay ? `${formatDay(m.created_at)} ${formatTime(m.created_at)}` : formatTime(m.created_at)}
@@ -303,6 +323,12 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
                       {m.body}
                     </div>
                   </div>
+                  {/* A burst's time under its last message, as a messenger shows it. */}
+                  {last && !m.failed && !m.pending ? (
+                    <span className={cn("nx-msg-time mt-0.5 px-1 text-[11px] text-subtle", !mine && "ms-12")}>
+                      {formatTime(m.created_at)}
+                    </span>
+                  ) : null}
                   {m.failed ? (
                     <span className="mt-1 flex items-center gap-1 px-1 text-xs text-danger">
                       {m.failed}
@@ -315,48 +341,52 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
               </div>
             );
           })}
+          {drawCards(cardsIn(items.at(-1)?.created_at, undefined))}
         </div>
         {closed ? (
           <p className="m-0 border-t border-line px-5 py-4 text-center text-sm text-muted">{t("messages.message.partner_ended")}</p>
         ) : home && blocked ? (
           <p className="m-0 border-t border-line px-5 py-4 text-center text-sm text-muted">{t("messages.message.blocked")}</p>
         ) : (
-          <form
-            className="flex flex-none items-end gap-2 px-4 pt-2 pb-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              send();
-            }}
-          >
-            {/* The distribution's own action on this partner (PartnerAction), left of what is written. */}
-            {partnerAction && conversation.kind === "partner"
-              ? partnerAction({ name: conversation.party_name ?? conversation.title, kind: conversation.party_kind, where: "composer" })
-              : null}
-            <textarea
-              aria-label={t("messages.field.compose")}
-              placeholder={t("messages.field.compose")}
-              rows={1}
-              maxLength={MAX}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                  e.preventDefault();
-                  send();
-                }
+          <>
+            {slots.actions ? <div className="flex-none border-t border-line px-3 pt-2.5">{slots.actions}</div> : null}
+            <form
+              className="flex flex-none items-end gap-2 px-4 pt-2 pb-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                send();
               }}
-              className="max-h-36 min-h-10 flex-1 resize-none rounded-[20px] border-0 bg-background-muted px-4 py-2.5 text-[15px] leading-5 text-foreground outline-none [field-sizing:content] focus-visible:ring-2 focus-visible:ring-ring"
-            />
-            <button
-              type="submit"
-              disabled={!draft.trim()}
-              aria-label={t("messages.action.send")}
-              title={t("messages.action.send")}
-              className="grid size-10 flex-none place-items-center rounded-full text-accent outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
             >
-              <SendHorizontal className="size-5" aria-hidden />
-            </button>
-          </form>
+              {/* The distribution's own action on this partner (PartnerAction), left of what is written. */}
+              {partnerAction && conversation.kind === "partner"
+                ? partnerAction({ name: conversation.party_name ?? conversation.title, kind: conversation.party_kind, where: "composer" })
+                : null}
+              <textarea
+                aria-label={t("messages.field.compose")}
+                placeholder={t("messages.field.compose")}
+                rows={1}
+                maxLength={MAX}
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    send();
+                  }
+                }}
+                className="max-h-36 min-h-10 flex-1 resize-none rounded-[20px] border-0 bg-background-muted px-4 py-2.5 text-[15px] leading-5 text-foreground outline-none [field-sizing:content] focus-visible:ring-2 focus-visible:ring-ring"
+              />
+              <button
+                type="submit"
+                disabled={!draft.trim()}
+                aria-label={t("messages.action.send")}
+                title={t("messages.action.send")}
+                className="grid size-10 flex-none place-items-center rounded-full text-accent outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+              >
+                <SendHorizontal className="size-5" aria-hidden />
+              </button>
+            </form>
+          </>
         )}
       </div>
       {info ? (
@@ -385,6 +415,8 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
               {partnerInfo({ name: conversation.party_name ?? conversation.title, kind: conversation.party_kind })}
             </div>
           ) : null}
+          {/* What this side can do about the partner (the messenger's PartnerTools). */}
+          {aside ? <div className="mt-4 w-full">{aside}</div> : null}
           <div className="mt-4 flex w-full flex-col gap-2">
             {mayBlock ? (
               <Button variant="secondary" onClick={() => void toggleBlock()}>

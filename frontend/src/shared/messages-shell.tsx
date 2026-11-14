@@ -69,6 +69,38 @@ export type MessengerFilter = {
  */
 export const RequestPanel = createContext<((ask: MyNotification, done: () => void) => ReactNode) | null>(null);
 
+/** An app's card in a conversation (a contract with that partner): at its moment among the messages. */
+export type ThreadCard = { key: string; at: string; node: ReactNode };
+
+/**
+ * An app's cards in a conversation — its contracts, asks and answers with that partner, each with its own
+ * buttons — so all that passes between the two is in one place, as the messages are. A hook (it may load):
+ * the same function on every render. `party_id` is the partner's workspace (a partner conversation's).
+ */
+export const ThreadCards = createContext<((c: PartyConversation) => ThreadCard[]) | null>(null);
+
+/** A conversation as the apps' slots see it: which partner it is with (partyOf). */
+export type PartyConversation = { id: string; kind: string; party_id?: string };
+
+/**
+ * An app's own parts of a conversation (a hook, the same function every render): `top`, under the head —
+ * what is open with this partner now (a contract and how far it is); `actions`, over the composer — what is
+ * the reader's turn to do (approve, sign).
+ */
+export const ThreadSlots = createContext<((c: PartyConversation) => { top?: ReactNode; actions?: ReactNode }) | null>(null);
+
+/**
+ * An app's marks on the conversation list (a hook): `tag(c)`, a row's state under its last message («Таны ээлж
+ * · ноорог батлах»); `turn`, what waits on the reader across all of them, over the list.
+ */
+export const ConversationMarks = createContext<(() => { tag: (c: PartyConversation) => ReactNode; turn?: ReactNode }) | null>(null);
+
+/**
+ * Which partner an app's request is with (the partner's workspace, as GET /partners' party_id), so «Хүсэлт»
+ * opens it in that partner's conversation, where the app's card for it is; null keeps it on its own.
+ */
+export const RequestPartner = createContext<((ask: MyNotification) => Promise<string | null>) | null>(null);
+
 export const MessengerFilters = createContext<{ hide?: ("unread" | "partners" | "requests")[]; filters?: MessengerFilter[] }>({});
 
 export function MessagesShell({

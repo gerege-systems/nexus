@@ -20,6 +20,7 @@ import { useBrand } from "@/shared/brand-context";
 import { useI18n } from "@/shared/i18n";
 import { asksSomething } from "@/shared/notification-asks";
 import { MESSAGES_READ, getUnreadMessages } from "@/shared/api/messages";
+import { onLive } from "@/shared/live";
 import { api, type MyNotification } from "@/shell/api";
 import { useAccess } from "@/shell/access";
 import UserMenu from "@/shell/user-menu";
@@ -72,7 +73,12 @@ function useUnreadMessages() {
       );
     ask();
     window.addEventListener(MESSAGES_READ, ask);
-    return () => window.removeEventListener(MESSAGES_READ, ask);
+    // …and the moment one comes or is read elsewhere (shared/live).
+    const unlisten = onLive(["messages"], ask);
+    return () => {
+      window.removeEventListener(MESSAGES_READ, ask);
+      unlisten();
+    };
   }, []);
   return unread;
 }
@@ -132,10 +138,14 @@ function Bell() {
   const { t } = useI18n();
   const [unread, setUnread] = useState(0);
   useEffect(() => {
-    api.getMyUnreadCount().then(
-      (r) => setUnread(r.unread),
-      () => {},
-    );
+    const ask = () =>
+      api.getMyUnreadCount().then(
+        (r) => setUnread(r.unread),
+        () => {},
+      );
+    void ask();
+    // A new one, or one read elsewhere, the moment it happens (shared/live).
+    return onLive(["notifications"], () => void ask());
   }, []);
   return (
     <Link
