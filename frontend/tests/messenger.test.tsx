@@ -282,7 +282,8 @@ test("a distribution's filters: the core's it hides are gone, its own chip lists
     </MessengerFilters.Provider>,
   );
   expect((await screen.findByRole("button", { name: "Гэрээ 2" })).getAttribute("aria-pressed")).toBe("true");
-  screen.getByRole("button", { name: "partners.view.title" });
+  // One list: no «Харилцагчид» or «Хүсэлт» of the core's own.
+  expect(screen.queryByRole("button", { name: "partners.view.title" })).toBeNull();
   expect(screen.queryByRole("button", { name: /^messages\.state\.unread/ })).toBeNull();
   screen.getByText("жагсаалт d2");
   screen.getByText("нээлттэй d2");

@@ -19,7 +19,7 @@ import Link from "next/link";
 import { Button, Input, Select, SelectContent, SelectItem, SelectTrigger, cn } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
 import { AdminUnitPicker, type Place } from "@/shared/admin-units";
-import { formatTime } from "@/shared/datetime";
+import { formatMoment, formatTime } from "@/shared/datetime";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { useLive } from "@/shared/live";
@@ -132,6 +132,9 @@ function ShareCard({
   const [busy, setBusy] = useState("");
   const [failure, setFailure] = useState("");
   const [reminded, setReminded] = useState(false);
+  // Every read of what was shared, for its owner (Estonia's Data Tracker), opened under the card.
+  const [log, setLog] = useState<{ reader: string; fields: number; at: string }[] | null>(null);
+  const mayEnd = owner ? (home || isAdmin) && all : s.status === "pending" && !s.reciprocal;
 
   // The asker reads what was shared once it changes (each read is logged for the owner).
   const [theirs, setTheirs] = useState<Map<string, string> | null>(null);
@@ -331,6 +334,38 @@ function ShareCard({
             </Button>
           </div>
         )}
+        {/* The owner's: who read it, and taking it back; the asker's while it waits: withdrawing it. */}
+        {mayEnd ? (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-2 text-[13px] font-semibold">
+            {owner ? (
+              <button
+                type="button"
+                className="text-accent"
+                onClick={() =>
+                  log ? setLog(null) : void detailsApi.log(s.id).then(setLog, (error) => setFailure(describeError(error, t)))
+                }
+              >
+                {t("details.action.log")} · {s.reads}
+              </button>
+            ) : null}
+            <button type="button" className="text-danger" disabled={!!busy} onClick={() => void run("end", () => detailsApi.end(s.id))}>
+              {t(owner ? "details.action.revoke" : "details.action.withdraw")}
+            </button>
+          </div>
+        ) : null}
+        {log ? (
+          <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[13px]">
+            {log.map((e, i) => (
+              <li key={i} className="flex justify-between gap-3">
+                <span className="truncate">{e.reader || t("details.someone")}</span>
+                <span className="flex-none text-subtle">
+                  {formatMoment(e.at)} · {t("details.fields_n", { n: e.fields })}
+                </span>
+              </li>
+            ))}
+            {log.length === 0 ? <li className="text-subtle">{t("details.no_reads")}</li> : null}
+          </ul>
+        ) : null}
       </div>
       <span className={cn("text-[12px] text-subtle", theirMove ? "" : "text-end")}>
         {theirMove ? s.party_name : t("details.card.you")} · {formatTime(s.created_at)}

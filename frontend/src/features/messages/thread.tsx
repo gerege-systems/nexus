@@ -11,9 +11,9 @@
 // stream says «messages» (shared/live); scrolling to the top loads what came before.
 
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, Info, SendHorizontal, X } from "lucide-react";
+import { ArrowLeft, Info, SendHorizontal } from "lucide-react";
 
-import { Alert, Button, IconButton, cn } from "@gerege-systems/ui";
+import { Alert, Button, IconButton, Popover, PopoverContent, PopoverTrigger, cn } from "@gerege-systems/ui";
 import { ApiError } from "@/shared/api/request";
 import { describeError } from "@/shared/api/error";
 import { MESSAGES_READ } from "@/shared/api/messages";
@@ -215,7 +215,10 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
   const leave = () => messagesApi.leave(id).then(onLeft, (error) => setFailure(describeError(error, t)));
 
   // Nothing written under the floating buttons (top right), however few the messages.
-  const floats = !!partyOf(conversation, home) && !!(partnerAction || ask);
+  const party = partyOf(conversation, home);
+  const floats = !!party && !!(partnerAction || ask);
+  // The «i» panel only when it holds more than the name the head already shows.
+  const hasInfo = !!(partnerInfo && party) || !!aside || mayBlock || conversation.kind === "staff";
   const dayOf = (at: string) => new Date(at).toDateString();
   // An app's cards with this partner (ThreadCards), each at its moment among the messages.
   const partyConv = {
@@ -269,20 +272,56 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
             <h2 className="m-0 truncate text-[15px] font-semibold text-foreground">{title}</h2>
             {sub ? <p className="m-0 truncate text-xs text-subtle">{sub}</p> : null}
           </div>
-          <button
-            type="button"
-            aria-label={t("messages.action.info")}
-            aria-pressed={info}
-            title={t("messages.action.info")}
-            onClick={() => setInfo(!info)}
-            className={cn(
-              "grid size-10 flex-none place-items-center rounded-full text-accent outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring",
-              info && "bg-accent-soft",
-            )}
-          >
-            {/* As large as the face before the name (40px): the circle fills the button. */}
-            <Info className="size-10" strokeWidth={1.5} aria-hidden />
-          </button>
+          {/* What there is to know and do about them, opened under the «i» (as a messenger's menu). */}
+          {hasInfo ? (
+            <Popover open={info} onOpenChange={setInfo}>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={t("messages.action.info")}
+                  aria-pressed={info}
+                  title={t("messages.action.info")}
+                  className={cn(
+                    "grid size-10 flex-none place-items-center rounded-full text-accent outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring",
+                    info && "bg-accent-soft",
+                  )}
+                >
+                  {/* As large as the face before the name (40px): the circle fills the button. */}
+                  <Info className="size-10" strokeWidth={1.5} aria-hidden />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="end"
+                className="flex max-h-[70dvh] w-[340px] max-w-[calc(100vw-32px)] flex-col gap-2 overflow-y-auto rounded-[18px] p-4"
+              >
+                {/* Who it is, on one compact line: the face, the name and what they are. */}
+                <div className="flex items-center gap-3">
+                  <Face name={title} size={40} />
+                  <div className="min-w-0 flex-1">
+                    <b className="block truncate text-[15px] text-foreground">{title}</b>
+                    {sub ? <span className="block truncate text-[13px] text-subtle">{sub}</span> : null}
+                  </div>
+                </div>
+                {partnerInfo && party ? (
+                  <div className="mt-2 w-full">{partnerInfo({ name: title, kind: conversation.party_kind ?? "organisation" })}</div>
+                ) : null}
+                {/* What this side can do about the partner (the messenger's PartnerTools). */}
+                {aside ? <div className="mt-4 w-full">{aside}</div> : null}
+                <div className="mt-4 flex w-full flex-col gap-2">
+                  {mayBlock ? (
+                    <Button variant="secondary" onClick={() => void toggleBlock()}>
+                      {t(blocked ? "messages.action.unblock" : "messages.action.block")}
+                    </Button>
+                  ) : null}
+                  {conversation.kind === "staff" ? (
+                    <Button variant="secondary" onClick={() => void leave()}>
+                      {t("messages.action.leave")}
+                    </Button>
+                  ) : null}
+                </div>
+              </PopoverContent>
+            </Popover>
+          ) : null}
         </header>
         {slots.top ? <div className="flex-none">{slots.top}</div> : null}
         {failure ? (
@@ -294,16 +333,12 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
           {/* Floating over the messages, top right: the distribution's action on this partner (PartnerAction) and
             «Мэдээлэл» (designs А1–А5). The composer is only what is written. */}
           {floats ? (
-            <div className="absolute end-4 top-3 z-10 flex gap-3">
+            <div className="flex flex-none justify-end gap-3 bg-surface px-4 pt-3">
               {partnerAction?.({ name: title, kind: conversation.party_kind ?? "organisation", where: "float" })}
               {ask}
             </div>
           ) : null}
-          <div
-            ref={scroller}
-            onScroll={loadOlder}
-            className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface px-4 py-4", floats && "pt-24")}
-          >
+          <div ref={scroller} onScroll={loadOlder} className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface px-4 py-4">
             {items.map((m, i) => {
               const mine = m.sender_id === me;
               const prev = items[i - 1];
@@ -407,48 +442,6 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
           </>
         )}
       </div>
-      {info ? (
-        <aside
-          aria-label={t("messages.action.info")}
-          className="flex min-h-0 w-full flex-col gap-2 overflow-y-auto border-line px-4 py-4 md:w-[300px] md:flex-none md:border-l"
-        >
-          <button
-            type="button"
-            aria-label={t("messages.action.back")}
-            onClick={() => setInfo(false)}
-            className="-mb-2 grid size-9 self-end place-items-center rounded-full text-subtle hover:bg-background-muted md:hidden"
-          >
-            <X className="size-5" aria-hidden />
-          </button>
-          {/* Who it is, on one compact line: the face, the name and what they are. */}
-          <div className="flex items-center gap-3">
-            <Face name={title} size={40} />
-            <div className="min-w-0 flex-1">
-              <b className="block truncate text-[15px] text-foreground">{title}</b>
-              {sub ? <span className="block truncate text-[13px] text-subtle">{sub}</span> : null}
-            </div>
-          </div>
-          {partnerInfo && conversation.kind === "partner" ? (
-            <div className="mt-2 w-full">
-              {partnerInfo({ name: conversation.party_name ?? conversation.title, kind: conversation.party_kind })}
-            </div>
-          ) : null}
-          {/* What this side can do about the partner (the messenger's PartnerTools). */}
-          {aside ? <div className="mt-4 w-full">{aside}</div> : null}
-          <div className="mt-4 flex w-full flex-col gap-2">
-            {mayBlock ? (
-              <Button variant="secondary" onClick={() => void toggleBlock()}>
-                {t(blocked ? "messages.action.unblock" : "messages.action.block")}
-              </Button>
-            ) : null}
-            {conversation.kind === "staff" ? (
-              <Button variant="secondary" onClick={() => void leave()}>
-                {t("messages.action.leave")}
-              </Button>
-            ) : null}
-          </div>
-        </aside>
-      ) : null}
     </div>
   );
 }
