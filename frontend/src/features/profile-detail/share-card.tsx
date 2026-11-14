@@ -12,7 +12,7 @@
 // The asker's side: each tile waits until it is shared, then shows its value (read through the logged
 // share, backend profiledetail). Read again on the live stream, never on a timer.
 
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Check, ListChecks, Lock, Plus } from "lucide-react";
 import Link from "next/link";
 
@@ -23,7 +23,7 @@ import { formatTime } from "@/shared/datetime";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { useLive } from "@/shared/live";
-import type { ThreadCard } from "@/shared/messages-shell";
+import { ShareFoot, type ThreadCard } from "@/shared/messages-shell";
 import { useAccess } from "@/shell/access";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { detailsApi, labelOf, ORG_RECORD, type Field, type Share, type Value } from "./api";
@@ -61,7 +61,8 @@ function tilesOf(share: Share, fields: Map<string, Field>, locale: string, addre
 
 /** The core's cards with this partner (`party`, their workspace): every request for details either way. */
 export function useShareCards(party: string | undefined): ThreadCard[] {
-  const { locale } = useI18n();
+  const { t, locale } = useI18n();
+  const foot = useContext(ShareFoot);
   const shares = useResource(() => detailsApi.shares().catch(() => [] as Share[]), { initial: [] as Share[] });
   const catalog = useResource(() => detailsApi.catalog().catch(() => null), { initial: null as { fields: Field[] } | null });
   const mine = useResource(() => detailsApi.mine().catch(() => [] as Value[]), { initial: [] as Value[] });
@@ -69,24 +70,40 @@ export function useShareCards(party: string | undefined): ThreadCard[] {
   if (!party) return [];
   const fields = new Map((catalog.data?.fields ?? []).map((f) => [f.code, f]));
   const values = new Map(mine.data.map((v) => [v.code, v.value]));
-  return shares.data
-    .filter((s) => s.party_id === party && (s.status === "pending" || s.status === "approved"))
-    .map((s) => ({
-      key: `share:${s.id}`,
-      at: s.created_at,
+  const mineOnes = shares.data.filter((s) => s.party_id === party && (s.status === "pending" || s.status === "approved"));
+  const cards: ThreadCard[] = mineOnes.map((s) => ({
+    key: `share:${s.id}`,
+    at: s.created_at,
+    node: (
+      <ShareCard
+        key={`${s.id}:${locale}`}
+        share={s}
+        fields={fields}
+        mine={values}
+        onChanged={() => {
+          void mine.reload();
+          void shares.reload();
+        }}
+      />
+    ),
+  }));
+  // All of it shared: a line in the chat at that moment (an app may add to it, ShareFoot's `chip`).
+  for (const s of mineOnes) {
+    if (s.status !== "approved" || !s.decided_at) continue;
+    const n = tilesOf(s, fields, locale, "").length;
+    const chip = foot?.({ party_id: s.party_id, codes: s.fields, done: true, mine: !s.incoming })?.chip;
+    const line = s.incoming ? t("details.card.line_mine", { n }) : t("details.card.line_theirs", { name: s.party_name, n });
+    cards.push({
+      key: `shared:${s.id}`,
+      at: s.decided_at,
       node: (
-        <ShareCard
-          key={`${s.id}:${locale}`}
-          share={s}
-          fields={fields}
-          mine={values}
-          onChanged={() => {
-            void mine.reload();
-            void shares.reload();
-          }}
-        />
+        <span className="self-center rounded-full bg-background-muted px-3 py-1 text-[12px] font-bold text-subtle">
+          {chip ? `${line} · ${chip}` : line}
+        </span>
       ),
-    }));
+    });
+  }
+  return cards;
 }
 
 function ShareCard({
@@ -149,6 +166,7 @@ function ShareCard({
     }
   };
 
+  const slot = useContext(ShareFoot)?.({ party_id: s.party_id, codes: s.fields, done: all, mine: !owner });
   const tone = all ? "border-success-border" : owner ? "border-foreground/70" : "border-warning-border";
   const profile = home ? "/account/profile" : "/settings/general";
 
@@ -271,6 +289,11 @@ function ShareCard({
               <Button size="sm" variant="outline" asChild>
                 <Link href={profile}>{t("details.action.edit")}</Link>
               </Button>
+            </div>
+          ) : slot?.note || slot?.action ? (
+            <div className="flex items-center gap-3">
+              <span className="flex-1 text-[13px] font-bold text-success">{slot.note}</span>
+              {slot.action}
             </div>
           ) : null
         ) : owner ? (

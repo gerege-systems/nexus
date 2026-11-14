@@ -96,7 +96,9 @@ type Share struct {
 	Status    string   `json:"status"`
 	ExpiresAt string   `json:"expires_at"`
 	CreatedAt string   `json:"created_at"`
-	Reads     int64    `json:"reads"`
+	// DecidedAt is when it was answered (approved: all of it shared), for the chat's line at that moment.
+	DecidedAt string `json:"decided_at,omitempty"`
+	Reads     int64  `json:"reads"`
 }
 
 // Routes mounts /profile-details inside the authenticated group.
@@ -371,7 +373,7 @@ func (s *Store) handleShares(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rows, err := s.db.Query(r.Context(), `
-		SELECT id::text, incoming, party_id::text, party_name, party_kind, bundle, fields, shared, purpose, status, expires_at, created_at, reads
+		SELECT id::text, incoming, party_id::text, party_name, party_kind, bundle, fields, shared, purpose, status, expires_at, created_at, decided_at, reads
 		  FROM registry.my_profile_shares()`)
 	if err != nil {
 		fail(w, r, err)
@@ -382,12 +384,16 @@ func (s *Store) handleShares(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		var sh Share
 		var expires, created time.Time
+		var decided *time.Time
 		if err := rows.Scan(&sh.ID, &sh.Incoming, &sh.PartyID, &sh.PartyName, &sh.PartyKind, &sh.Bundle, &sh.Fields, &sh.Shared, &sh.Purpose,
-			&sh.Status, &expires, &created, &sh.Reads); err != nil {
+			&sh.Status, &expires, &created, &decided, &sh.Reads); err != nil {
 			fail(w, r, err)
 			return
 		}
 		sh.ExpiresAt, sh.CreatedAt = stamp(expires), stamp(created)
+		if decided != nil {
+			sh.DecidedAt = stamp(*decided)
+		}
 		out = append(out, sh)
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"shares": out})

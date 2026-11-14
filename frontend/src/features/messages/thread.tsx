@@ -67,7 +67,7 @@ interface Props {
   onLeft: () => void;
   /** More in the «i» panel: a partner's tools (features/partners PartnerTools). */
   aside?: ReactNode;
-  /** «+ Мэдээлэл» in a partner's composer: asking them for details (features/partners AskDetails). */
+  /** «Мэдээлэл», floating over a partner's messages: asking them for details (features/partners AskDetails). */
   ask?: ReactNode;
 }
 
@@ -214,6 +214,8 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
 
   const leave = () => messagesApi.leave(id).then(onLeft, (error) => setFailure(describeError(error, t)));
 
+  // Nothing written under the floating buttons (top right), however few the messages.
+  const floats = !!partyOf(conversation, home) && !!(partnerAction || ask);
   const dayOf = (at: string) => new Date(at).toDateString();
   // An app's cards with this partner (ThreadCards), each at its moment among the messages.
   const partyConv = {
@@ -286,66 +288,80 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
             {failure}
           </Alert>
         ) : null}
-        <div ref={scroller} onScroll={loadOlder} className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface px-4 py-4">
-          {items.map((m, i) => {
-            const mine = m.sender_id === me;
-            const prev = items[i - 1];
-            const first = !together(prev, m);
-            const last = !together(m, items[i + 1]);
-            const newDay = !prev || dayOf(prev.created_at) !== dayOf(m.created_at);
-            const gap = newDay || Date.parse(m.created_at) - Date.parse(prev.created_at) > GAP_MS;
-            return (
-              <div key={m.id} className="flex flex-col">
-                {drawCards(cardsIn(prev?.created_at, m.created_at))}
-                {gap ? (
-                  <div className="my-4 text-center text-xs font-medium text-subtle">
-                    {newDay ? `${formatDay(m.created_at)} ${formatTime(m.created_at)}` : formatTime(m.created_at)}
-                  </div>
-                ) : null}
-                <div className={cn("flex flex-col", mine ? "items-end" : "items-start", first && !gap ? "mt-2" : "mt-0.5")}>
-                  {first && !mine && m.sender_name && conversation.kind === "staff" ? (
-                    <span className="ms-12 mb-0.5 text-xs text-subtle">{m.sender_name}</span>
-                  ) : null}
-                  {first && !mine && (home || conversation.kind === "partner") && m.staff_name ? (
-                    <span className="ms-12 mb-0.5 text-xs text-subtle">{m.staff_name}</span>
-                  ) : null}
-                  <div className={cn("flex max-w-[75%] items-end gap-2", mine && "flex-row-reverse")}>
-                    {mine ? null : last ? (
-                      <Face name={m.sender_name || title} size={40} />
-                    ) : (
-                      <span aria-hidden className="w-10 flex-none" />
-                    )}
-                    <div
-                      title={formatMoment(m.created_at)}
-                      className={cn(
-                        "px-3 py-2 text-[15px] leading-snug break-words whitespace-pre-wrap",
-                        corners(mine, first, last),
-                        mine ? "bg-accent text-on-accent" : "bg-background-muted text-foreground",
-                        m.pending && "opacity-60",
-                      )}
-                    >
-                      {m.body}
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          {/* Floating over the messages, top right: the distribution's action on this partner (PartnerAction) and
+            «Мэдээлэл» (designs А1–А5). The composer is only what is written. */}
+          {floats ? (
+            <div className="absolute end-4 top-3 z-10 flex gap-3">
+              {partnerAction?.({ name: title, kind: conversation.party_kind ?? "organisation", where: "float" })}
+              {ask}
+            </div>
+          ) : null}
+          <div
+            ref={scroller}
+            onScroll={loadOlder}
+            className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface px-4 py-4", floats && "pt-24")}
+          >
+            {items.map((m, i) => {
+              const mine = m.sender_id === me;
+              const prev = items[i - 1];
+              const first = !together(prev, m);
+              const last = !together(m, items[i + 1]);
+              const newDay = !prev || dayOf(prev.created_at) !== dayOf(m.created_at);
+              const gap = newDay || Date.parse(m.created_at) - Date.parse(prev.created_at) > GAP_MS;
+              return (
+                <div key={m.id} className="flex flex-col">
+                  {drawCards(cardsIn(prev?.created_at, m.created_at))}
+                  {gap ? (
+                    <div className="my-4 text-center text-xs font-medium text-subtle">
+                      {newDay ? `${formatDay(m.created_at)} ${formatTime(m.created_at)}` : formatTime(m.created_at)}
                     </div>
+                  ) : null}
+                  <div className={cn("flex flex-col", mine ? "items-end" : "items-start", first && !gap ? "mt-2" : "mt-0.5")}>
+                    {first && !mine && m.sender_name && conversation.kind === "staff" ? (
+                      <span className="ms-12 mb-0.5 text-xs text-subtle">{m.sender_name}</span>
+                    ) : null}
+                    {first && !mine && (home || conversation.kind === "partner") && m.staff_name ? (
+                      <span className="ms-12 mb-0.5 text-xs text-subtle">{m.staff_name}</span>
+                    ) : null}
+                    <div className={cn("flex max-w-[75%] items-end gap-2", mine && "flex-row-reverse")}>
+                      {mine ? null : last ? (
+                        <Face name={m.sender_name || title} size={40} />
+                      ) : (
+                        <span aria-hidden className="w-10 flex-none" />
+                      )}
+                      <div
+                        title={formatMoment(m.created_at)}
+                        className={cn(
+                          "px-3 py-2 text-[15px] leading-snug break-words whitespace-pre-wrap",
+                          corners(mine, first, last),
+                          mine ? "bg-accent text-on-accent" : "bg-background-muted text-foreground",
+                          m.pending && "opacity-60",
+                        )}
+                      >
+                        {m.body}
+                      </div>
+                    </div>
+                    {/* A burst's time under its last message, as a messenger shows it. */}
+                    {last && !m.failed && !m.pending ? (
+                      <span className={cn("nx-msg-time mt-0.5 px-1 text-[11px] text-subtle", !mine && "ms-12")}>
+                        {formatTime(m.created_at)}
+                      </span>
+                    ) : null}
+                    {m.failed ? (
+                      <span className="mt-1 flex items-center gap-1 px-1 text-xs text-danger">
+                        {m.failed}
+                        <button type="button" className="font-semibold underline" onClick={() => retry(m)}>
+                          {t("messages.action.retry")}
+                        </button>
+                      </span>
+                    ) : null}
                   </div>
-                  {/* A burst's time under its last message, as a messenger shows it. */}
-                  {last && !m.failed && !m.pending ? (
-                    <span className={cn("nx-msg-time mt-0.5 px-1 text-[11px] text-subtle", !mine && "ms-12")}>
-                      {formatTime(m.created_at)}
-                    </span>
-                  ) : null}
-                  {m.failed ? (
-                    <span className="mt-1 flex items-center gap-1 px-1 text-xs text-danger">
-                      {m.failed}
-                      <button type="button" className="font-semibold underline" onClick={() => retry(m)}>
-                        {t("messages.action.retry")}
-                      </button>
-                    </span>
-                  ) : null}
                 </div>
-              </div>
-            );
-          })}
-          {drawCards(cardsIn(items.at(-1)?.created_at, undefined))}
+              );
+            })}
+            {drawCards(cardsIn(items.at(-1)?.created_at, undefined))}
+          </div>
         </div>
         {closed ? (
           <p className="m-0 border-t border-line px-5 py-4 text-center text-sm text-muted">{t("messages.message.partner_ended")}</p>
@@ -361,11 +377,6 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
                 send();
               }}
             >
-              {/* The distribution's own action on this partner (PartnerAction), left of what is written. */}
-              {partnerAction && conversation.kind === "partner"
-                ? partnerAction({ name: conversation.party_name ?? conversation.title, kind: conversation.party_kind, where: "composer" })
-                : null}
-              {ask}
               <textarea
                 aria-label={t("messages.field.compose")}
                 placeholder={t("messages.field.compose")}

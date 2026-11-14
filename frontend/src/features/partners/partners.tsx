@@ -13,7 +13,7 @@
 
 import { useContext, useState } from "react";
 import { useRouter } from "next/navigation";
-import { MessageCircle, Plus } from "lucide-react";
+import { ListPlus, MessageCircle } from "lucide-react";
 
 import { Alert, Badge, Button } from "@gerege-systems/ui";
 import { useResource } from "@/shared/hooks/use-resource";
@@ -180,7 +180,7 @@ export function PartnerTools({ partner, state, onEnded }: { partner: Partner; st
 }
 
 /**
- * «+ Мэдээлэл» in the partner's composer (design А1): asks them for details; the request goes into the
+ * «Мэдээлэл», floating over the partner's messages (designs А1–А5): asks them for details; the request goes into the
  * conversation as a card (features/profile-detail/share-card). Whoever may manage partners.
  */
 export function AskDetails({ partner }: { partner: Partner }) {
@@ -193,10 +193,12 @@ export function AskDetails({ partner }: { partner: Partner }) {
       <button
         type="button"
         onClick={() => setAsking(true)}
-        className="flex h-10 flex-none items-center gap-1 rounded-xl border border-dashed border-accent px-3 text-[14px] font-bold text-accent outline-none hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-ring"
+        className="group flex min-w-14 flex-col items-center gap-1 rounded-xl whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <Plus className="size-4" aria-hidden />
-        {t("details.ask.button")}
+        <span className="grid size-[52px] place-items-center rounded-full bg-accent text-on-accent shadow-lg group-hover:bg-accent-hover">
+          <ListPlus className="size-6" aria-hidden />
+        </span>
+        <span className="text-[12px] font-bold text-accent">{t("details.ask.button")}</span>
       </button>
       <DetailsRequest partner={asking ? partner : null} onClose={() => setAsking(false)} onSent={() => setAsking(false)} />
     </>

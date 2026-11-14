@@ -139,6 +139,8 @@ export const details = {
     en: "Saved to your details. You won't fill it in again.",
   },
   "details.card.save_share": { mn: "Хадгалаад хуваалцах", en: "Save and share" },
+  "details.card.line_theirs": { mn: "{name} {n} мэдээллээ хуваалцлаа", en: "{name} shared {n} details" },
+  "details.card.line_mine": { mn: "Та {n} мэдээллээ хуваалцлаа", en: "You shared {n} details" },
   "details.card.you": { mn: "Та", en: "You" },
   "details.ask.button": { mn: "Мэдээлэл", en: "Details" },
   "details.ask.title": { mn: "Мэдээлэл хүсэх · {name}", en: "Ask {name} for details" },

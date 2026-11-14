@@ -32,12 +32,15 @@ export const MessagesTabsBeside = createContext(false);
 export type PartnerSide = {
   name: string;
   kind?: "organisation" | "personal";
-  /** Where it is drawn: the thread's composer (left of what is written) or the partner's card (floating). */
-  where?: "composer" | "card";
+  /**
+   * Where it is drawn: floating over the thread's messages, top right, beside «Мэдээлэл» (a round button with its
+   * label under it); floating over the partner's card. "composer" is no longer drawn (2026-11-14).
+   */
+  where?: "float" | "card" | "composer";
 };
 /**
- * A distribution's own action on a partner (contract.mn's «Гэрээ»): in the thread's composer, left of what is
- * written, and floating over the partner's card. Nothing is drawn where no distribution provides it.
+ * A distribution's own action on a partner (contract.mn's «Гэрээ»): floating over the thread's messages and over
+ * the partner's card. Nothing is drawn where no distribution provides it.
  */
 export const PartnerAction = createContext<((side: PartnerSide) => ReactNode) | null>(null);
 /** A distribution's own card on a partner, in a partner thread's ⓘ panel under their name (contract.mn's
@@ -100,6 +103,21 @@ export const ConversationMarks = createContext<(() => { tag: (c: PartyConversati
  * opens it in that partner's conversation, where the app's card for it is; null keeps it on its own.
  */
 export const RequestPartner = createContext<((ask: MyNotification) => Promise<string | null>) | null>(null);
+
+/**
+ * An app's part in a request for details once it is all shared (design А6, contract.mn's «гэрээнд орлоо»): on the
+ * asker's card, `note` and `action` in place of the core's footer; `chip` after the chat's line «{Name} N мэдээллээ
+ * хуваалцлаа». A plain function, not a hook (called for each request); null keeps the core's own.
+ */
+export const ShareFoot = createContext<
+  | ((s: {
+      party_id: string;
+      codes: string[];
+      done: boolean;
+      mine: boolean;
+    }) => { note?: ReactNode; action?: ReactNode; chip?: string } | null)
+  | null
+>(null);
 
 export const MessengerFilters = createContext<{ hide?: ("unread" | "partners" | "requests")[]; filters?: MessengerFilter[] }>({});
 

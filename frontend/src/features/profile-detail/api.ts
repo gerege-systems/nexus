@@ -61,6 +61,8 @@ export interface Share {
   status: "pending" | "approved" | "declined" | "revoked" | "expired";
   expires_at: string;
   created_at: string;
+  /** When it was answered: approved, the moment all of it was shared. */
+  decided_at?: string;
   reads: number;
 }
 
