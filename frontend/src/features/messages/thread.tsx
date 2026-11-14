@@ -237,10 +237,6 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
             <h2 className="m-0 truncate text-[15px] font-semibold text-foreground">{title}</h2>
             {sub ? <p className="m-0 truncate text-xs text-subtle">{sub}</p> : null}
           </div>
-          {/* The distribution's own action on this partner (PartnerAction), beside ⓘ. */}
-          {partnerAction && conversation.kind === "partner" && !closed
-            ? partnerAction({ name: conversation.party_name ?? conversation.title, kind: conversation.party_kind })
-            : null}
           <button
             type="button"
             aria-label={t("messages.action.info")}
@@ -309,6 +305,14 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
             );
           })}
         </div>
+        {/* The distribution's own action on this partner (PartnerAction), floating over the thread's foot. */}
+        {partnerAction && conversation.kind === "partner" && !closed ? (
+          <div className="relative h-0">
+            <div className="absolute end-4 bottom-3">
+              {partnerAction({ name: conversation.party_name ?? conversation.title, kind: conversation.party_kind })}
+            </div>
+          </div>
+        ) : null}
         {closed ? (
           <p className="m-0 border-t border-line px-5 py-4 text-center text-sm text-muted">{t("messages.message.partner_ended")}</p>
         ) : home && blocked ? (

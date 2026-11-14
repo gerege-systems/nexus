@@ -30,8 +30,8 @@ export const MessagesTabsBeside = createContext(false);
 /** A partner conversation's other side, for a distribution's own action on them. */
 export type PartnerSide = { name: string; kind?: "organisation" | "personal" };
 /**
- * A distribution's own action in a partner conversation (contract.mn's «Гэрээ байгуулах»): drawn in the
- * thread's head, beside ⓘ. Nothing is drawn where no distribution provides it.
+ * A distribution's own action in a partner conversation (contract.mn's «Гэрээ байгуулах»): a floating round
+ * button over the thread's foot, above the composer. Nothing is drawn where no distribution provides it.
  */
 export const PartnerAction = createContext<((side: PartnerSide) => ReactNode) | null>(null);
 

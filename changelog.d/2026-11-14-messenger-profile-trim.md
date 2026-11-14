@@ -15,6 +15,6 @@
 
 ### Added — Distribution харилцагчийн ярианд өөрийн үйлдэл нэмнэ (`PartnerAction`) (2026-11-14)
 
-- `shared/messages-shell.tsx`-ийн `PartnerAction` context: distribution харилцагчтай ярианы толгойд (ⓘ-ийн хажууд)
-  өөрийн товч зурна — contract.mn-ийн «Гэрээ байгуулах». Өгөөгүй бол юу ч зурахгүй. Цөмд бизнесийн функц нэмээгүй:
+- `shared/messages-shell.tsx`-ийн `PartnerAction` context: distribution харилцагчтай ярианы доод буланд хөвөгч дугуй
+  товч зурна — contract.mn-ийн «Гэрээ байгуулах». Өгөөгүй бол юу ч зурахгүй. Цөмд бизнесийн функц нэмээгүй:
   зөвхөн оруулах цэг.
