@@ -23,6 +23,8 @@ export interface TenantOption {
   /** An organisation e-ID says this person may open, not registered here yet:
    *  its id is "eid:<register>", and choosing it registers it and goes in. */
   unregistered?: boolean;
+  /** An organisation's own logo (its profile's), "" or absent where it set none. */
+  logo_url?: string;
 }
 
 const EID = "eid:";
