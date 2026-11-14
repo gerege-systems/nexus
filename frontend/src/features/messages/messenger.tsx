@@ -30,7 +30,7 @@ import { useAccess } from "@/shell/access";
 import { useTenants } from "@/shell/tenant-choices";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { messagesApi, type Conversation } from "./api";
-import { AddPartnerDialog, PartnerDetail, PartnerEntry, SuggestedEntry, usePartners } from "@/features/partners/partners";
+import { AddPartnerDialog, PartnerDetail, PartnerEntry, usePartners } from "@/features/partners/partners";
 import { useShareRequests } from "@/features/profile-detail/profile-detail";
 import { useRequests } from "./requests";
 import { Thread } from "./thread";
@@ -217,7 +217,6 @@ export function Messenger() {
                     {partners.failure}
                   </Alert>
                 ) : null}
-                {partners.suggested ? <SuggestedEntry dev={partners.suggested} state={partners} /> : null}
                 {partners.list === null && !partners.failure ? [0, 1, 2].map((i) => <Skeleton key={i} className="m-2 h-12" />) : null}
                 {partners.list && shownPartners.length === 0 ? (
                   <p className="m-0 px-4 py-10 text-center text-sm text-subtle">

@@ -27,9 +27,6 @@ import { ContactCard } from "./contact-card";
 import { DetailsRequest } from "./details-request";
 import { AddPartner, LabelDialog, partnerError } from "./partner-dialogs";
 
-/** The developer organisation, offered as a partner until there is a request either way or a partnership. */
-type Developer = { id: string; slug: string; name: string };
-
 export function usePartners() {
   const { t } = useI18n();
   const { me, can } = useAccess();
@@ -39,15 +36,11 @@ export function usePartners() {
   const [failure, setFailure] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState("");
-  const [hideDeveloper, setHideDeveloper] = useState(false);
   const partners = useResource(() => partnersApi.list(), {
     initial: null as Partner[] | null,
     onError: (error) => setFailure(partnerError(error, t)),
   });
   const list = partners.data;
-  const developer = useResource(() => partnersApi.developer(), { initial: null as Developer | null });
-  const dev = developer.data;
-  const suggested = manage && !hideDeveloper && !!dev && !!list && !list.some((p) => p.party_id === dev.id) ? dev : null;
 
   const act = async (id: string, run: () => Promise<void>) => {
     setBusy(id);
@@ -106,8 +99,6 @@ export function usePartners() {
     list,
     active: list?.filter((p) => p.status === "active") ?? [],
     requests,
-    suggested,
-    hideSuggested: () => setHideDeveloper(true),
     failure,
     notice,
     setNotice,
@@ -134,41 +125,6 @@ export function PartnerEntry({ partner, state, on, onPick }: { partner: Partner;
         </span>
       </span>
     </button>
-  );
-}
-
-/** The developer organisation, offered at the top of the partners: one may connect or put it away. */
-export function SuggestedEntry({ dev, state }: { dev: Developer; state: PartnersState }) {
-  const { t } = useI18n();
-  return (
-    <div className="m-2 flex flex-col gap-3 rounded-xl border border-dashed border-line p-3">
-      <div className="flex items-center gap-3">
-        <Face name={dev.name} size={40} />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <b className="truncate text-sm">{dev.name}</b>
-          <span className="text-xs text-subtle">
-            {t("partners.section.suggested")} · {t("partners.developer.title")}
-          </span>
-        </span>
-      </div>
-      <div className="flex gap-2">
-        <Button
-          size="sm"
-          loading={state.busy === "developer"}
-          onClick={() =>
-            void state.act("developer", async () => {
-              const r = await partnersApi.request({ slug: dev.slug, note: "" });
-              state.setNotice(t(r.status === "active" ? "partners.message.now_partners" : "partners.message.sent"));
-            })
-          }
-        >
-          {t("partners.action.become")}
-        </Button>
-        <Button size="sm" variant="ghost" onClick={state.hideSuggested}>
-          {t("partners.action.remove")}
-        </Button>
-      </div>
-    </div>
   );
 }
 
