@@ -7,7 +7,7 @@
  * тэмдэг/байгууллагын хэсгүүд src/features/profile/*.tsx-д өөрийн туршилттай.
  */
 import { beforeEach, expect, test, vi } from "vitest";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
@@ -193,17 +193,18 @@ test("профайл e-ID-ийн бүртгэлийг (гэрчилгээ, тө�
   expect(screen.queryByText("me.view.representations_title")).toBeNull();
 });
 
-test("Нүүр: мэндчилгээ, хийх зүйл; нэвтрэлтийн тохиргоогүй", async () => {
+test("Самбар: гарчиг ба мэндчилгээ, тоо, график; хоосон товч, байгууллагын жагсаалтгүй", async () => {
   render(<MyDashboardPage />);
-
-  expect(await screen.findByRole("heading", { name: /Сайн байна уу, Батболд/ })).toBeDefined();
-  // «Аюулгүй байдал» хасагдсан: passkey, 2FA-ийн сануулга, хамгаалалтын карт алга.
+  expect(await screen.findByRole("heading", { level: 1, name: "Самбар" })).toBeDefined();
+  expect(screen.getByText(/Сайн байна уу, Батболд/)).toBeDefined();
+  // The week's actions as a figure, the charts' panels.
+  expect(await screen.findByRole("heading", { name: "Үйлдэл сар бүрээр" })).toBeDefined();
+  expect(screen.getByRole("heading", { name: "Юу хийсэн" })).toBeDefined();
+  // No quick actions with nothing behind them, no organisations (Тохиргоо › Харьяалагдах байгууллага), no live mark.
+  expect(screen.queryByText("Мөнгө илгээх")).toBeNull();
+  expect(screen.queryByText("Гэрэгэ")).toBeNull();
+  expect(screen.queryByText("home.live.label")).toBeNull();
   expect(screen.queryByText("Passkey нэмэх")).toBeNull();
-  expect(screen.queryByText("Нээлттэй session")).toBeNull();
-  // «Гарын үсэг зурах» opens the signing service, not «Үйл явдал».
-  expect(screen.getByRole("link", { name: /Гарын үсэг зурах/ }).getAttribute("href")).toBe("/account/sign");
-  // A person has no App Store: nothing to add an app from.
-  expect(screen.queryByRole("link", { name: /Апп нэмэх|Апп Дэлгүүр/ })).toBeNull();
 });
 
 test("мэдэгдэл дарахад уншсан болгож, холбоос руу нь очно", async () => {
@@ -254,27 +255,8 @@ test("sandbox-тай бол жагсаалтад slug-аараа, нээх то�
   expect(stub.openSandbox).not.toHaveBeenCalled();
 });
 
-test("Нүүрийн «Үйл явдал»: сүүлийн үйлдлүүд", async () => {
-  const user = userEvent.setup();
+test("Самбарын «Сүүлийн үйлдлүүд» ба «Юу хийсэн»: үйлдэл нэрээрээ", async () => {
   render(<MyDashboardPage />);
-  await user.click(await screen.findByRole("tab", { name: "Үйл явдал" }));
-  expect(await screen.findByText("auth.login_success")).toBeDefined();
-});
-
-test("шууд шинэчлэлт: нэг минутын дараа үйл явдлыг дахин уншина, алдааг дуугүй өнгөрөөнө", async () => {
-  vi.useFakeTimers({ shouldAdvanceTime: true });
-  try {
-    render(<MyDashboardPage />);
-    await screen.findByRole("heading", { name: /Сайн байна уу, Батболд/ });
-    expect(stub.profileDashboard).toHaveBeenCalledTimes(1);
-    stub.profileDashboard.mockRejectedValueOnce(new Error("blip"));
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(60_000);
-    });
-    expect(stub.profileDashboard).toHaveBeenCalledTimes(2);
-    // Тасалдсан poll хуудсыг унагаахгүй.
-    expect(screen.getByRole("heading", { name: /Сайн байна уу, Батболд/ })).toBeDefined();
-  } finally {
-    vi.useRealTimers();
-  }
+  // Once in the chart by kind, once in the trail.
+  expect((await screen.findAllByText("auth.login_success")).length).toBe(2);
 });

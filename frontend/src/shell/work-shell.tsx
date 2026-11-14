@@ -187,6 +187,7 @@ export function WorkShell({
       <div className="flex min-h-0 flex-1">
         <aside
           aria-label={t("web.label.app_menu")}
+          data-work-menu
           style={{ width }}
           className={cn("hidden shrink-0 flex-col overflow-y-auto border-e border-line bg-background", folded ? "lg:hidden" : "lg:flex")}
         >

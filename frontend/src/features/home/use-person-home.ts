@@ -32,8 +32,6 @@ export interface PersonHomeData {
   setNotifications: (update: (items: MyNotification[]) => MyNotification[]) => void;
   /** Everything again, the profile included (after an e-ID link, say). */
   load: () => Promise<void>;
-  /** The live update: activity and notifications, failures ignored. */
-  refresh: () => Promise<void>;
 }
 
 /**
@@ -84,12 +82,11 @@ export function usePersonHome(): PersonHomeData {
     void load();
   }, [load]);
 
-  const refresh = useCallback(() => readActivity(true), [readActivity]);
   const setProfile = useCallback((update: (profile: Profile) => Profile) => setProfileState((p) => (p ? update(p) : p)), []);
   const setNotifications = useCallback(
     (update: (items: MyNotification[]) => MyNotification[]) => setNotificationsState((items) => (items ? update(items) : items)),
     [],
   );
 
-  return { profile, error, apps, dashboard, dashboardError, notifications, setProfile, setNotifications, load, refresh };
+  return { profile, error, apps, dashboard, dashboardError, notifications, setProfile, setNotifications, load };
 }

@@ -6,52 +6,22 @@
  * All rights reserved.
  */
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useRouter } from "next/navigation";
 import { Alert, RelativeTime, Spinner, cn } from "@gerege-systems/ui";
-import { Activity, Bell, BellOff, Building2, CheckCheck, LayoutGrid, MonitorSmartphone, RefreshCw } from "lucide-react";
-import { api, type MyNotification, type PersonApp, type ProfileDashboard } from "@/shell/api";
-import { useI18n, type TranslationKey } from "@/shared/i18n";
+import { Activity, Bell, BellOff, CheckCheck } from "lucide-react";
+import { api, type MyNotification, type ProfileDashboard } from "@/shell/api";
+import { useI18n } from "@/shared/i18n";
 import { ActivityGlyph } from "@/shared/activity-glyph";
 import { activitySummary, organisationNames } from "@/shared/activity-summary";
 import { openNotificationLink } from "@/shared/open-notification-link";
 import { dayKey, formatDay, formatMoment, formatTime, weekdayOf } from "@/shared/datetime";
 import { useTenants } from "@/shell/tenant-choices";
 import { auditAction, auditTarget } from "@/features/console/audit-action";
-import { withScreens } from "@/shared/person-screens";
 import type { Tone } from "@/shared/tones";
-import type { Profile } from "@/features/profile/types";
-import { shownEmail } from "@/shared/shown-email";
 
 /** How many rows a card on the overview shows before "see all". */
 export const OVERVIEW_ROWS = 3;
-
-/**
- * «Шууд шинэчлэгдэнэ»: a quiet dot that says the page keeps itself current
- * (src/features/home/use-live.ts), and the button to do it now. The dot pulses;
- * under reduced motion the library stops it and it simply stays lit.
- */
-export function LiveIndicator({ updatedAt, running, onRefresh }: { updatedAt: Date; running: boolean; onRefresh: () => void }) {
-  const { t, locale } = useI18n();
-  const time = updatedAt.toLocaleTimeString(locale === "mn" ? "en-GB" : locale, { hour: "2-digit", minute: "2-digit" });
-  const label = t("home.live.updated", { time });
-  return (
-    <button
-      type="button"
-      onClick={onRefresh}
-      aria-label={label}
-      title={label}
-      className="motion-press inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-subtle hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
-    >
-      <span aria-hidden className="relative flex size-[7px]">
-        <span className="absolute inline-flex size-full animate-ping rounded-full bg-success-solid opacity-60" />
-        <span className="relative inline-flex size-[7px] rounded-full bg-success-solid" />
-      </span>
-      <span>{t("home.live.label")}</span>
-      {running ? <RefreshCw aria-hidden className="size-3.5 animate-spin" /> : null}
-    </button>
-  );
-}
 
 /** A card's head, as the design draws them all: its tone's circle, the title, a count, and where to go. */
 export function HomeCardHead({
@@ -113,154 +83,6 @@ export function SeeAll({ onClick, children }: { onClick: () => void; children: R
 
 const card = "rounded-3xl border border-line bg-surface";
 
-/**
- * The top of the home: the account — who, since when,
- * whether e-ID is linked, how well the account is protected — with its four
- * figures as one compact row, each leading to the tab about it. They used to
- * be four large tiles of their own, repeating the cards below them.
- */
-export function AccountCards({
-  profile,
-  dashboard,
-  apps,
-  onApps,
-  onProfile,
-  onActivity,
-  onLinkEID,
-}: {
-  profile: Profile;
-  dashboard: ProfileDashboard | null;
-  apps: readonly PersonApp[] | null;
-  onApps: () => void;
-  onProfile: () => void;
-  onActivity?: () => void;
-  /** Starts e-ID linking; without it the button opens the profile. */
-  onLinkEID?: () => void;
-}) {
-  const { t } = useI18n();
-  const eid = profile.identities.find((identity) => identity.kind === "eid");
-  // How the account is protected: e-ID, a username, a password, a passkey.
-  // The passkeys are asked for here alone; a failure counts them as none.
-  const [passkeys, setPasskeys] = useState(0);
-  useEffect(() => {
-    void api
-      .passkeys?.()
-      .then((r) => setPasskeys(r.passkeys.length))
-      .catch(() => {});
-  }, []);
-  const guards = [!!eid, !!profile.username, !!profile.has_password, passkeys > 0];
-  const held = guards.filter(Boolean).length;
-  const strength: { tone: Tone; key: TranslationKey } =
-    held >= 4
-      ? { tone: "teal", key: "home.security.strong" }
-      : held >= 2
-        ? { tone: "blue", key: "home.security.fair" }
-        : { tone: "amber", key: "home.security.weak" };
-  const figures: { tone: Tone; icon: React.ReactNode; label: TranslationKey; value: number | string; onClick?: () => void }[] = [
-    { tone: "blue", icon: <Building2 />, label: "profile.stat.organisations", value: profile.organisations.length, onClick: onProfile },
-    { tone: "violet", icon: <LayoutGrid />, label: "home.stat.apps", value: withScreens(apps).length, onClick: onApps },
-    { tone: "teal", icon: <MonitorSmartphone />, label: "profile.stat.sessions", value: profile.active_sessions, onClick: onProfile },
-    {
-      tone: "red",
-      icon: <Activity />,
-      label: "profile.dashboard.actions_7d",
-      value: dashboard ? dashboard.actions_last_7_days : "—",
-      onClick: onActivity,
-    },
-  ];
-  return (
-    <section className={cn(card, "flex flex-col gap-4 p-5")}>
-      <div className="flex items-center gap-4">
-        <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <h2 className="text-base font-bold text-foreground">{t("home.account.title")}</h2>
-          <span className="truncate text-sm text-subtle">
-            {[shownEmail(profile.email), t("home.account.joined", { day: formatDay(profile.created_at) || "—" })]
-              .filter(Boolean)
-              .join(" · ")}
-          </span>
-        </span>
-        <span
-          className={cn(
-            "flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--tone-soft)] px-2.5 py-1 text-xs font-bold text-[var(--tone-ink)]",
-            eid ? "tone-teal" : "tone-blue",
-          )}
-        >
-          <i aria-hidden className={cn("size-1.5 rounded-full", eid ? "bg-[var(--tone-fg)]" : "bg-line-strong")} />
-          {eid ? t("home.identity.verified") : t("home.identity.unverified")}
-        </span>
-      </div>
-      <div
-        className={cn(
-          "flex flex-col gap-3 rounded-[18px] border border-[var(--tone-line)] p-4",
-          `tone-${strength.tone}`,
-          strength.tone === "amber" ? "bg-warning-soft dark:bg-[var(--tone-soft)]" : "bg-[var(--tone-soft)]",
-        )}
-      >
-        <span className="flex items-center justify-between gap-3">
-          <span className="flex min-w-0 flex-col gap-0.5">
-            <b className="text-sm text-[var(--tone-ink)]">
-              {t("home.security.title")} · {t(strength.key)}
-            </b>
-            <span className="text-xs text-[var(--tone-ink)] opacity-90">
-              {held >= 2 ? t("home.security.fair_hint") : t("home.security.weak_hint")}
-            </span>
-          </span>
-          <b className="shrink-0 font-mono text-sm text-[var(--tone-ink)]">
-            {held} / {guards.length}
-          </b>
-        </span>
-        <span className="grid grid-cols-4 gap-1.5" role="presentation">
-          {guards.map((on, i) => (
-            <span key={i} className={cn("h-1.5 rounded-[3px]", on ? "bg-[var(--tone-fg)]" : "bg-[var(--tone-line)]")} />
-          ))}
-        </span>
-      </div>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {figures.map((figure) => (
-          <button
-            key={figure.label}
-            type="button"
-            onClick={figure.onClick}
-            className={cn(
-              "motion-press flex items-center gap-2.5 rounded-[14px] border border-[var(--tone-line)] bg-[var(--tone-soft)] px-3 py-2.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              `tone-${figure.tone}`,
-            )}
-          >
-            <span
-              aria-hidden
-              className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-surface text-[var(--tone-fg)] [&>svg]:size-4"
-            >
-              {figure.icon}
-            </span>
-            <span className="min-w-0">
-              <b className="tabular block text-lg leading-none text-foreground">{figure.value}</b>
-              <h3 className="truncate text-[11px] font-normal text-muted">{t(figure.label)}</h3>
-            </span>
-          </button>
-        ))}
-      </div>
-      <div className="mt-auto flex flex-wrap items-center gap-3">
-        {eid ? null : (
-          <button
-            type="button"
-            onClick={onLinkEID ?? onProfile}
-            className="motion-press inline-flex h-11 items-center rounded-full bg-accent px-5 text-sm font-bold text-on-accent"
-          >
-            {t("home.identity.link")}
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={onProfile}
-          className="motion-press inline-flex h-11 items-center rounded-full px-4 text-sm font-bold text-accent-subtle-foreground hover:bg-accent-soft"
-        >
-          {t("home.account.settings")}
-        </button>
-      </div>
-    </section>
-  );
-}
-
 export function ActivityRow({ entry, when, wide }: { entry: ProfileDashboard["activity"][number]; when: string; wide?: boolean }) {
   const { t } = useI18n();
   // The full trail is wide: what the entry carried fills the middle (shared/activity-summary).
@@ -269,20 +91,19 @@ export function ActivityRow({ entry, when, wide }: { entry: ProfileDashboard["ac
   return (
     <li
       className={cn(
-        "grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3.5 border-t border-line px-5 py-3 first:border-t-0",
-        wide && "@2xl:grid-cols-[40px_minmax(0,1fr)_minmax(0,1.2fr)_auto]",
+        "grid grid-cols-[40px_minmax(0,1fr)_minmax(0,8rem)_auto] items-center gap-3.5 border-t border-line px-5 py-3 first:border-t-0",
+        wide && "@2xl:grid-cols-[40px_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,8rem)_auto]",
       )}
     >
       <ActivityGlyph action={entry.action} />
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <b className="truncate text-sm text-foreground">{auditAction(entry.action, t)}</b>
-        <span className="truncate text-xs text-subtle">{auditTarget(entry, t) || "—"}</span>
-      </span>
+      <b className="truncate text-sm text-foreground">{auditAction(entry.action, t)}</b>
       {wide ? (
         <span className="truncate text-xs text-subtle @max-2xl:hidden" title={summary}>
           {summary}
         </span>
       ) : null}
+      {/* What it was done to (a session, e-ID …): a column of its own, before the time. */}
+      <span className="truncate text-xs text-subtle">{auditTarget(entry, t) || "—"}</span>
       <span className="text-xs font-semibold whitespace-nowrap text-subtle">{when}</span>
     </li>
   );

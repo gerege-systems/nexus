@@ -6,218 +6,93 @@
  * All rights reserved.
  */
 
-import { useCallback } from "react";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowUpRight, Building2, CircleCheck, FileText, IdCard, PenLine } from "lucide-react";
-import { Card, Tabs, TabsContent, TabsList, TabsTrigger, cn } from "@gerege-systems/ui";
+// «Самбар» (/account/dashboard): the title and a line under it, as every screen's; what is left to do (only when
+// something is); the person's use in figures and two charts — month by month, and by kind; then what they did.
+// Read from GET /profile and /profile/dashboard alone: nothing here is a figure the platform made up. The quick
+// actions with nothing behind them (a wallet's), the live mark and the organisations (Тохиргоо › Харьяалагдах
+// байгууллага) are gone (2026-11-14).
+
+import { IdCard, PenLine } from "lucide-react";
 import { useSay } from "@/shared/landing-kit";
 import { TIME_ZONE } from "@/shared/datetime";
-import { type Tone } from "@/shared/tones";
-import { OrganisationsSection } from "@/features/profile/organisations-section";
-import { ActivityCard, HomeCardHead, LiveIndicator } from "./cards";
-import { useLive } from "./use-live";
+import { useI18n } from "@/shared/i18n";
+import { auditAction } from "@/features/console/audit-action";
+import { Figure, MonthBars, Panel, Shares, TodoList, countBy, monthLabels, type Todo } from "@/shared/dashboard-kit";
+import { ActivityCard } from "./cards";
 import type { PersonHomeData } from "./use-person-home";
 
-/** A tone's round mark, the design system's way of naming a thing by colour. */
-function Mark({ tone, children, size = "size-9" }: { tone: Tone; children: React.ReactNode; size?: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "grid shrink-0 place-items-center rounded-full bg-[var(--tone-soft)] text-[var(--tone-fg)] [&>svg]:size-4",
-        size,
-        `tone-${tone}`,
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
-const card = "overflow-hidden rounded-3xl border-line shadow-none";
-const row = "flex items-center gap-3 px-5 py-3.5";
-const pill =
-  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-xs font-semibold text-foreground hover:bg-background-muted";
-
-/**
- * The home's «Нүүр»: what is waiting, what to do next, what is new, their
- * and their organisations — the 2026-10 concept, drawn in the platform's own cards.
- * The platform holds no wallet figures, so the home shows none: a wallet app brings its own card.
- */
 export function HomeBoard({ home }: { home: PersonHomeData }) {
   const say = useSay();
-  const live = useLive(() => home.refresh());
+  const { t } = useI18n();
   const profile = home.profile!;
-  // «Тойм» and «Үйл явдал» as the organisation's dashboard has them: the tab is the address's (?tab=).
-  const router = useRouter();
-  const tab = useSearchParams().get("tab") === "activity" ? "activity" : "overview";
-  const setTab = useCallback((next: string) => router.replace(next === "activity" ? "?tab=activity" : "?"), [router]);
-
+  const dashboard = home.dashboard;
   const unread = (home.notifications || []).filter((n) => !n.read_at).length;
-  const eid = !!home.dashboard?.eid_linked;
-  const today = new Intl.DateTimeFormat(say("mn-MN", "en-GB"), {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    timeZone: TIME_ZONE,
-  }).format(new Date());
+  const locale = say("mn-MN", "en-GB");
+  const today = new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", timeZone: TIME_ZONE }).format(new Date());
 
-  // What is left to do: each a row with where to do it.
+  // What is left to do: each a row with where to do it; nothing left, no card.
   const todo = [
     unread > 0 && {
-      tone: "violet" as Tone,
+      tone: "violet",
       icon: <PenLine />,
       title: say(`${unread} шинэ зүйл хүлээж байна`, `${unread} new things waiting`),
-      sub: say("Үйл явдал дээр хариулна", "Answer them in Activity"),
       href: "/account/messages?f=requests",
       action: say("Харах", "Open"),
     },
-    !eid && {
-      tone: "amber" as Tone,
-      icon: <IdCard />,
-      title: say("e-ID-ээ холбох", "Link your e-ID"),
-      sub: say("Данс тань баталгаажаагүй", "Your account is not verified"),
-      href: "/account/profile",
-      action: say("Холбох", "Link"),
-    },
-  ].filter(Boolean) as { tone: Tone; icon: React.ReactNode; title: string; sub: string; href: string; action: string }[];
+    dashboard &&
+      !dashboard.eid_linked && {
+        tone: "amber",
+        icon: <IdCard />,
+        title: say("e-ID-ээ холбож дансаа баталгаажуулна уу", "Link your e-ID to verify your account"),
+        href: "/account/profile",
+        action: say("Холбох", "Link"),
+      },
+  ].filter(Boolean) as Todo[];
 
-  const actions = [
-    {
-      tone: "violet" as Tone,
-      icon: <PenLine />,
-      title: say("Гарын үсэг зурах", "Sign"),
-      sub: say("PDF-д e-ID-аар", "A PDF, with e-ID"),
-      // The signing service (Үйлчилгээ › Гарын үсэг зурах), not «Үйл явдал».
-      href: "/account/sign",
-    },
-    {
-      tone: "blue" as Tone,
-      icon: <ArrowUpRight />,
-      title: say("Мөнгө илгээх", "Send money"),
-      sub: say("Данс эсвэл утсаар", "To an account or a phone"),
-    },
-    {
-      tone: "teal" as Tone,
-      icon: <FileText />,
-      title: say("Төлбөр нэхэх", "Request a payment"),
-      sub: say("Нэхэмжлэх илгээх", "Send an invoice"),
-    },
-    {
-      tone: "amber" as Tone,
-      icon: <Building2 />,
-      title: say("Байгууллага руу", "To an organisation"),
-      sub: say("Шилжих, нэгдэх", "Switch or join"),
-      switcher: true,
-    },
-  ];
-  // «Байгууллага руу» opens the organisation switcher, as its own ⌘⇧0 does from anywhere.
-  const openSwitcher = () =>
-    window.dispatchEvent(new KeyboardEvent("keydown", { key: "0", code: "Digit0", metaKey: true, ctrlKey: true, shiftKey: true }));
+  // The last six months, this one last (GET /profile/dashboard's actions_by_month); the recent actions by kind.
+  const months = dashboard?.actions_by_month ?? [];
+  const byKind = countBy(dashboard?.activity ?? [], (entry) => auditAction(entry.action, t));
 
   return (
     <div className="w-full space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0 space-y-1.5">
-          <h1 className="truncate text-[28px] leading-[1.1] tracking-[-0.03em] text-foreground">
-            {say("Сайн байна уу,", "Hello,")} {profile.name || profile.email}
-          </h1>
-          <p className="text-sm text-subtle">
-            {today}
-            {unread > 0 ? ` · ${say(`Танд ${unread} шинэ зүйл хүлээж байна.`, `${unread} new things are waiting for you.`)}` : ""}
-          </p>
-        </div>
-        <LiveIndicator updatedAt={live.updatedAt} running={live.running} onRefresh={() => void live.now()} />
+      <header>
+        <h1 className="m-0 truncate">{say("Самбар", "Dashboard")}</h1>
+        <p className="m-0 mt-1 text-sm text-subtle">
+          {say("Сайн байна уу,", "Hello,")} {profile.name || profile.email} · {today}
+        </p>
       </header>
 
-      <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="flex h-auto! w-max gap-1 rounded-full! border border-line bg-surface! p-1! shadow-none!">
-          {(["overview", "activity"] as const).map((value) => (
-            <TabsTrigger
-              key={value}
-              value={value}
-              className="org-tab motion-press after:hidden! h-9! rounded-full! px-[18px]! text-sm! font-semibold text-muted shadow-none! justify-center"
-            >
-              {value === "overview" ? say("Тойм", "Overview") : say("Үйл явдал", "Activity")}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+      <TodoList items={todo} />
 
-        <TabsContent value="overview" className="motion-tab mt-5 space-y-5">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {actions.map((action) => {
-              const body = (
-                <>
-                  <Mark tone={action.tone}>{action.icon}</Mark>
-                  <span className="flex min-w-0 flex-col">
-                    <b className="truncate text-sm text-foreground">{action.title}</b>
-                    <span className="truncate text-xs text-subtle">{action.sub}</span>
-                  </span>
-                </>
-              );
-              const cls = "flex items-center gap-3 rounded-2xl border border-line bg-surface p-3.5 text-start hover:bg-background-muted";
-              return action.href ? (
-                <Link key={action.title} href={action.href} className={cls}>
-                  {body}
-                </Link>
-              ) : (
-                <button
-                  key={action.title}
-                  type="button"
-                  disabled={!action.switcher}
-                  onClick={action.switcher ? openSwitcher : undefined}
-                  title={action.switcher ? undefined : say("Хэтэвч апп-тай холбогдсоны дараа", "Once a wallet app is connected")}
-                  className={cn(cls, !action.switcher && "cursor-not-allowed opacity-60 hover:bg-surface")}
-                >
-                  {body}
-                </button>
-              );
-            })}
-          </div>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Figure label={say("7 хоногт", "This week")} value={dashboard?.actions_last_7_days ?? "—"} sub={say("үйлдэл", "actions")} />
+        <Figure label={say("Энэ сард", "This month")} value={months.at(-1) ?? "—"} sub={say("үйлдэл", "actions")} />
+        <Figure
+          label={say("Байгууллага", "Organisations")}
+          value={profile.organisations?.length ?? 0}
+          sub={say("харьяалагддаг", "you belong to")}
+        />
+        <Figure label={say("Мэдэгдэл", "Notifications")} value={unread} sub={say("уншаагүй", "unread")} />
+      </div>
 
-          <div className="grid grid-cols-1 gap-4">
-            <Card asChild padding="none" className={card}>
-              <section>
-                <HomeCardHead
-                  tone="violet"
-                  icon={<CircleCheck />}
-                  title={say("Танд хийх зүйл", "To do")}
-                  count={todo.length || undefined}
-                />
-                {todo.length === 0 ? (
-                  <p className="px-5 py-8 text-center text-sm text-subtle">
-                    {say("Хийх зүйл алга — бүх зүйл бэлэн.", "Nothing to do — all set.")}
-                  </p>
-                ) : (
-                  <ul className="divide-y divide-line">
-                    {todo.map((item) => (
-                      <li key={item.title} className={row}>
-                        <Mark tone={item.tone}>{item.icon}</Mark>
-                        <span className="flex min-w-0 flex-1 flex-col">
-                          <b className="truncate text-sm text-foreground">{item.title}</b>
-                          <span className="truncate text-xs text-subtle">{item.sub}</span>
-                        </span>
-                        <Link href={item.href} className={pill}>
-                          {item.action}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            </Card>
-          </div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Panel title={say("Үйлдэл сар бүрээр", "Actions by month")} sub={say("Сүүлийн 6 сар", "The last six months")}>
+          {months.length ? (
+            <MonthBars counts={months} labels={monthLabels(months.length, locale, TIME_ZONE)} />
+          ) : (
+            <p className="m-0 py-10 text-center text-sm text-subtle">{t("profile.dashboard.no_activity")}</p>
+          )}
+        </Panel>
+        <Panel title={say("Юу хийсэн", "What you did")} sub={say("Сүүлийн үйлдлүүд төрлөөр", "Recent actions by kind")}>
+          {byKind.length ? (
+            <Shares rows={byKind} />
+          ) : (
+            <p className="m-0 py-10 text-center text-sm text-subtle">{t("profile.dashboard.no_activity")}</p>
+          )}
+        </Panel>
+      </div>
 
-          {/* The person's organisations; their apps are the menu's. */}
-          <OrganisationsSection organisations={profile.organisations} askToJoin />
-        </TabsContent>
-
-        <TabsContent value="activity" className="motion-tab mt-5">
-          {/* What the person did; what they were told is the bell's and Мессеж › Мэдэгдэл's. */}
-          <ActivityCard dashboard={home.dashboard} error={home.dashboardError} />
-        </TabsContent>
-      </Tabs>
+      <ActivityCard dashboard={dashboard} error={home.dashboardError} full />
     </div>
   );
 }
