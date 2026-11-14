@@ -142,7 +142,12 @@ export function RequestDetail({ row, sent, onBack }: { row: RequestRow; sent: bo
         {row.panel ? (
           <div className="my-3 max-w-[560px]">{row.panel}</div>
         ) : (
-          <section className={cn("my-3 flex w-full max-w-[560px] min-w-0 flex-col gap-3 rounded-[18px] border border-line bg-surface p-4", sent && "self-end")}>
+          <section
+            className={cn(
+              "my-3 flex w-full max-w-[560px] min-w-0 flex-col gap-3 rounded-[18px] border border-line bg-surface p-4",
+              sent && "self-end",
+            )}
+          >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <b className="block text-[15px] text-foreground">{row.title}</b>
@@ -195,7 +200,11 @@ function Progress({ row }: { row: RequestRow }) {
               step.done ? "border-success bg-success text-white" : step.current ? "border-warning bg-surface" : "border-line bg-surface",
             )}
           >
-            {step.done ? <Check className="size-3" strokeWidth={3} /> : step.current ? <span className="size-1.5 rounded-full bg-warning" /> : null}
+            {step.done ? (
+              <Check className="size-3" strokeWidth={3} />
+            ) : step.current ? (
+              <span className="size-1.5 rounded-full bg-warning" />
+            ) : null}
           </span>
           <span className={cn("truncate text-[13px] font-semibold", step.done || step.current ? "text-foreground" : "text-subtle")}>
             {step.label}

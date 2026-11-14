@@ -75,7 +75,7 @@ export function usePartners() {
       ...requestState("PENDING", t),
       actions: !manage ? undefined : p.outgoing ? (
         <Button size="sm" variant="secondary" loading={busy === p.id} onClick={() => void act(p.id, () => partnersApi.end(p.id))}>
-          {t("partners.action.cancel")}
+          {t("web.requests.withdraw")}
         </Button>
       ) : (
         <span className="flex gap-2">

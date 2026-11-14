@@ -41,8 +41,6 @@ export type RequestItem = RequestRow & {
   seen?: () => void;
 };
 
-const sitePath = (p?: string) => !!p && p.startsWith("/") && !p.startsWith("//");
-
 export function useRequests() {
   const { t } = useI18n();
   const router = useRouter();
@@ -173,7 +171,17 @@ export function useRequests() {
       party: item.provider || "—",
       app: appName(item.source_app),
       ...requestState(item.status, t),
-      open: sitePath(item.screen) ? () => router.push(item.screen!) : undefined,
+      // Sent and not answered yet, a join request can be taken back; nothing else to do with one sent here.
+      actions:
+        item.code === "join_request" && item.status === "PENDING" ? (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => void api.withdrawJoinRequest(item.source_ref).then(() => mine.reload(), onError)}
+          >
+            {t("web.requests.withdraw")}
+          </Button>
+        ) : undefined,
     })),
     ...orgOut.data.map((r) => ({
       key: r.id,

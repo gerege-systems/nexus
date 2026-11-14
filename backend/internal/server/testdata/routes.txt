@@ -18,6 +18,7 @@ DELETE /api/v1/integrations/{id}
 DELETE /api/v1/me/api-keys/{id}
 DELETE /api/v1/me/channels/{kind}
 DELETE /api/v1/me/connectors/{id}
+DELETE /api/v1/me/join-requests/{id}
 DELETE /api/v1/me/notifications/email-mutes/{kind}
 DELETE /api/v1/me/organisations/{id}/deletion
 DELETE /api/v1/me/pages/{id}

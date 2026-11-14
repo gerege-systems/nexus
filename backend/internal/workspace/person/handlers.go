@@ -63,6 +63,7 @@ func (s *Store) Routes(r chi.Router, gate func(http.Handler) http.Handler) {
 		mr.Use(gate)
 		mr.Get("/items", s.HandleItems)
 		mr.With(doorLimit).Post("/join-requests", s.HandleAsk)
+		mr.Delete("/join-requests/{id}", s.HandleWithdraw)
 		mr.Get("/representations", s.HandleRepresentations)
 		mr.Post("/organisations", s.HandleFound)
 		mr.Post("/organisation/representatives", s.HandleRepresentativesFromEID)
@@ -156,6 +157,23 @@ func (s *Store) HandleItems(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"items": items})
+}
+
+// HandleWithdraw takes back the person's own join request while nobody has answered it (Store.Withdraw).
+func (s *Store) HandleWithdraw(w http.ResponseWriter, r *http.Request) {
+	claims, err := nexus.UserFromContext(r.Context())
+	if err != nil {
+		httpx.Error(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+	switch err := s.Withdraw(r.Context(), claims.UserID, chi.URLParam(r, "id")); {
+	case err == nil:
+		w.WriteHeader(http.StatusNoContent)
+	case errors.Is(err, ErrNoOpenRequest):
+		httpx.Error(w, http.StatusNotFound, "no open request of yours")
+	default:
+		httpx.ServerError(w, r, err, "could not withdraw the request")
+	}
 }
 
 // HandleAsk is somebody asking an organisation to let them in.

@@ -486,6 +486,8 @@ export const coreApi = {
       method: "POST",
       body: JSON.stringify({ slug, message, answers }),
     }),
+  // Takes back a join request nobody has answered yet (00221); `id` is the item's source_ref.
+  withdrawJoinRequest: (id: string) => request<void>(`/me/join-requests/${encodeURIComponent(id)}`, { method: "DELETE" }),
   // Байгууллагаа өөрөө нээх: e-ID-ийн төлөөллүүд ба нээх үйлдэл.
   getMyRepresentations: () =>
     request<{

@@ -171,6 +171,7 @@ export const web = {
   "web.requests.col.when": { mn: "Огноо", en: "When" },
   "web.requests.pick": { mn: "Хүсэлтээ сонгоно уу", en: "Pick a request" },
   "web.requests.open": { mn: "Аппад нээх", en: "Open in its app" },
+  "web.requests.withdraw": { mn: "Хүсэлт цуцлах", en: "Withdraw request" },
   "web.requests.progress": { mn: "Явц", en: "Progress" },
   "web.requests.step.sent": { mn: "Илгээсэн", en: "Sent" },
   "web.requests.step.handling": { mn: "Хянаж байна", en: "Being handled" },
