@@ -364,3 +364,46 @@
     transform: translate3d(calc(var(--fan-i) * 12px), calc(var(--fan-i) * -6px), 0) !important;
   }
 }
+
+/*
+ * A phone reads at one size (2026-11-14): every small word but a description is the
+ * standard 16px of iOS's Settings rows (shell/phone-settings). A description is the
+ * muted text — text-subtle / text-muted — and reads at 15px below; the badges keep theirs.
+ */
+[data-phone]
+  :is(.text-xs, .text-sm, .text-\[11px\], .text-\[12px\], .text-\[13px\], .text-\[13\.5px\], .text-\[14px\], .text-\[15px\]):not(
+    .text-subtle,
+    .text-muted,
+    [data-slot="badge"],
+    [data-slot="badge"] *
+  ) {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+/* …and a description (the muted text) a step under it, 15px as iOS's subheadline, never smaller. */
+[data-phone]
+  :is(.text-xs, .text-sm, .text-\[11px\], .text-\[12px\], .text-\[13px\], .text-\[13\.5px\], .text-\[14px\]):is(
+    .text-subtle,
+    .text-muted
+  ):not([data-slot="badge"], [data-slot="badge"] *) {
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+}
+
+/*
+ * Every screen's title as «Харилцагчид»'s (shared/messages-shell, 2026-11-14): 28px, extra bold,
+ * tight, in the accent — on a computer and a phone, in the classic frame and the board's.
+ */
+:is([data-work-area], [data-board-area]) h1 {
+  color: var(--accent);
+  font-size: 1.75rem;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+/* …with no icon in a tile before it: the title is the words alone (2026-11-14). */
+:is([data-work-area], [data-board-area]) h1 > [aria-hidden]:first-child:has(> svg) {
+  display: none;
+}

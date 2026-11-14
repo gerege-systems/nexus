@@ -23,12 +23,12 @@ import (
 	"github.com/go-chi/chi/v5"
 )
 
-// screenPath is where an organisation's connectors live: «Файлын сан», the Drives connected and their
-// files on one screen. The OAuth callback returns the browser there with the outcome in the query.
-const screenPath = "/settings/storage"
+// screenPath is where an organisation's connectors live: «Холболт» (their files are «Файлын сан»'s).
+// The OAuth callback returns the browser there with the outcome in the query.
+const screenPath = "/settings/integrations"
 
-// homeScreenPath is a person's own: their home's «Миний тохиргоо» › «Файлын сан».
-const homeScreenPath = "/account/settings/storage"
+// homeScreenPath is a person's own: their home's «Миний тохиргоо» › «Холболт».
+const homeScreenPath = "/account/settings/integrations"
 
 // aiScreenPath is Token Hub's: the assistant's own connections (/work/connectors), in either workspace.
 const aiScreenPath = "/work/connectors"

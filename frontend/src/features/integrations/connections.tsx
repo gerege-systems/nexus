@@ -10,16 +10,19 @@
 // account reached through the provider's consent screen (OAuth), so there is no form: «Холбох» registers
 // it under its own name and sends the browser there; the callback returns it to the screen it began on
 // (backend integration.screenFor) with the outcome in the query. «Файлын сан» draws the files ones
-// (./storage), the assistant's «Холболт» Token Hub (features/work/connectors).
+// «Холболт» (ConnectionsScreen) draws the files and meetings ones — their files are «Файлын сан»'s (./storage) —
+// and the assistant's «Холболт» Token Hub (features/work/connectors).
 
 import { useEffect, useState, type ReactNode } from "react";
-import { Cloud, HardDrive, Sparkles, Video } from "lucide-react";
+import { Cloud, HardDrive, Link2, Sparkles, Video } from "lucide-react";
 
 import { Alert, Button, Skeleton, cn } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { useAccess } from "@/shell/access";
+import { AdminOnly } from "@/shell/permissions";
+import { ScreenTitle } from "@/shell/page-header";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { integrationsApi, type Integration, type IntegrationProvider } from "./api";
 import { TokenHubBalance } from "./tokenhub";
@@ -154,6 +157,23 @@ export function Connections({ providers, list, onChanged }: { providers: Offered
           );
         })}
       </ul>
+    </div>
+  );
+}
+
+/** «Холболт»: Google Drive, Dropbox and Meet, each a row to connect or let go. */
+export function ConnectionsScreen() {
+  const { t } = useI18n();
+  const may = useMayConnect();
+  const list = useResource(() => integrationsApi.getIntegrations(), { initial: null as Integration[] | null });
+  return (
+    <div className="flex flex-col gap-5">
+      <ScreenTitle icon={<Link2 />} title={t("integrations.view.title")} subtitle={t("integrations.view.subtitle")} />
+      {may === false ? (
+        <AdminOnly />
+      ) : (
+        <Connections providers={["google_drive", "dropbox", "google_meet"]} list={list.data} onChanged={() => void list.reload()} />
+      )}
     </div>
   );
 }
