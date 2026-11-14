@@ -9,6 +9,7 @@
 // A request's row and its page in «Мессеж» › «Хүсэлт» (features/messages/requests): asked of the workspace
 // and asked by it alike, every row saying where it came from and went (docs/REQUESTS.md); no tab per app.
 
+import Link from "next/link";
 import { CircleCheck } from "lucide-react";
 
 import { RelativeTime, cn } from "@gerege-systems/ui";
@@ -145,7 +146,7 @@ export function RequestDetail({ row, sent, onBack }: { row: RequestRow; sent: bo
           {sent ? <Progress row={row} /> : null}
           {row.detail ? (
             <p className="m-0 rounded-[14px] border border-line bg-surface p-6 text-sm leading-relaxed whitespace-pre-wrap text-foreground">
-              {row.detail}
+              {withFieldLinks(row.detail)}
             </p>
           ) : null}
           {row.actions || row.open ? (
@@ -223,5 +224,31 @@ function State({ state }: { state: RequestRow["state"] }) {
     >
       {state.label}
     </span>
+  );
+}
+
+/** A profile detail's code in a request (person.phone_alt, org.address.line — a contract's missing details). */
+const FIELD_CODE = /\b((?:person|org)\.[a-z0-9_]+(?:\.[a-z0-9_]+)*)\b/g;
+
+/**
+ * A request's text with each detail code it names as a link to that detail's own editor (`?edit=`): a person's
+ * on their profile, an organisation's on its settings. Pressed, the editor opens, and what is saved there is
+ * what the asker's draft takes in.
+ */
+function withFieldLinks(detail: React.ReactNode): React.ReactNode {
+  if (typeof detail !== "string" || !FIELD_CODE.test(detail)) return detail;
+  FIELD_CODE.lastIndex = 0;
+  return detail.split(FIELD_CODE).map((part, i) =>
+    i % 2 === 1 ? (
+      <Link
+        key={i}
+        href={`${part.startsWith("org.") ? "/settings/general" : "/account/profile"}?edit=${encodeURIComponent(part)}`}
+        className="mx-0.5 inline-flex items-center rounded-full border border-line bg-background-muted px-2.5 py-0.5 font-mono text-[13px] font-semibold text-accent no-underline hover:border-accent"
+      >
+        {part}
+      </Link>
+    ) : (
+      part
+    ),
   );
 }
