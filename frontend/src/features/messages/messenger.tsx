@@ -24,6 +24,7 @@ import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { Face, MessagesEmpty, MessagesShell, shortWhen } from "@/shared/messages-shell";
+import { usePhone } from "@/shared/hooks/use-phone";
 import { RequestDetail, RequestEntry } from "@/shared/request-table";
 import { useAccess } from "@/shell/access";
 import { useTenants } from "@/shell/tenant-choices";
@@ -116,6 +117,17 @@ export function Messenger() {
   const openRequest = requests.rows.find((row) => row.key === pickedRequest);
   const shownPartners = partners.active.filter((p) => !needle || `${p.name} ${p.label}`.toLowerCase().includes(needle));
   const openPartner = mode === "partners" ? partners.active.find((p) => p.id === picked) : undefined;
+  // A computer opens on the first one (as Messenger does): the list's first conversation, partner or request.
+  // A phone's list is its own screen, so nothing opens there by itself.
+  const phone = usePhone();
+  const first = mode === "partners" ? shownPartners[0]?.id : asking ? shownRequests[0]?.key : shown?.[0]?.id;
+  const open = mode ? picked : openId;
+  useEffect(() => {
+    if (phone || elsewhere || open || !first) return;
+    if (mode) pick(mode, first);
+    else select(first);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once the list has a first and nothing is open
+  }, [phone, elsewhere, open, first, mode]);
   // What waits on this workspace's answer, on the chip.
   const waiting = requests.rows.filter((row) => !row.sent && row.bucket === "pending").length;
   const unreadCount = list?.filter((c) => c.unread > 0).length ?? 0;
@@ -333,7 +345,7 @@ export function Messenger() {
           ) : (
             <MessagesEmpty
               icon={<MessageCircle />}
-              title={t(openId && list ? "messages.view.not_found" : "messages.view.pick")}
+              title={t(openId && list ? "messages.view.not_found" : list?.length === 0 ? "messages.view.empty" : "messages.view.pick")}
               // On a phone this column is the whole screen: the way back is needed when nothing opened too.
               action={
                 openId ? (

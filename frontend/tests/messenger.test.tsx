@@ -245,3 +245,15 @@ test("an ended partnership's conversation is read, not written", async () => {
   expect(await screen.findByText("messages.message.partner_ended")).toBeTruthy();
   expect(screen.queryByLabelText("messages.field.compose")).toBeNull();
 });
+
+test("a computer opens on the first conversation; with none, it says there are none", async () => {
+  messagesApi.conversations.mockResolvedValue([org]);
+  const first = render(<Messenger />);
+  await waitFor(() => expect(replace).toHaveBeenCalledWith("/account/messages?c=c1"));
+  first.unmount();
+  replace.mockClear();
+  messagesApi.conversations.mockResolvedValue([]);
+  render(<Messenger />);
+  expect(await screen.findAllByText("messages.view.empty")).not.toHaveLength(0);
+  expect(replace).not.toHaveBeenCalled();
+});
