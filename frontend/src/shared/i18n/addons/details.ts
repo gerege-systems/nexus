@@ -113,6 +113,14 @@ export const details = {
   "details.field.purpose": { mn: "Зорилго", en: "Purpose" },
   "details.field.bundle": { mn: "Юуны тулд", en: "What for" },
   "details.field.days": { mn: "Хэдэн хоног унших", en: "Days of access" },
+  "details.reciprocal.ask": {
+    mn: "Бусдын мэдээллийг авах бол өөрийнхөө мэдээллийг өгнө: зөвшөөрөгдвөл таны ижил төрлийн мэдээлэл ч хариуд нь тэдэнд хуваалцагдана.",
+    en: "To receive another's details, you give yours: once approved, your details of the same kind are shared with them in return.",
+  },
+  "details.reciprocal.answer": {
+    mn: "Зөвшөөрвөл тэдний ижил төрлийн мэдээлэл ч танд хуваалцагдана. Аль нэг нь цуцлагдвал хоёулаа цуцлагдана.",
+    en: "Approve, and their details of the same kind are shared with you too. Ending either ends both.",
+  },
   "details.until": { mn: "{date} хүртэл", en: "Until {date}" },
   "details.reads": { mn: "{n} удаа уншсан", en: "read {n} times" },
   "details.fields_n": { mn: "{n} талбар", en: "{n} fields" },
