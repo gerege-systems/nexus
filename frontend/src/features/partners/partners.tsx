@@ -142,11 +142,8 @@ export function PartnerTools({ partner, state, onEnded }: { partner: Partner; st
   const [labelling, setLabelling] = useState(false);
   return (
     <div className="flex w-full flex-col gap-3">
-      <ContactCard
-        partner={partner}
-        manage={state.manage}
-        onShared={(share) => state.setData((list) => (list ?? []).map((x) => (x.id === partner.id ? { ...x, shares: share } : x)))}
-      />
+      {/* No contact-sharing switch here (the user, 2026-11-14): partners see each other's open details by being
+        partners, and the rest is asked for in the chat. */}
       <Button variant="outline" onClick={() => setLabelling(true)}>
         {t("partners.field.label")}
       </Button>

@@ -30,7 +30,7 @@ export const partners = {
   "partners.action.accept": { mn: "Зөвшөөрөх", en: "Accept" },
   "partners.action.decline": { mn: "Татгалзах", en: "Decline" },
   "partners.action.cancel": { mn: "Буцаах", en: "Withdraw" },
-  "partners.action.end": { mn: "Харилцагчаас хасах", en: "Remove connection" },
+  "partners.action.end": { mn: "Харилцагч цуцлах", en: "End connection" },
   "partners.settings.title": { mn: "Холбогдох хүсэлт", en: "Connection requests" },
   "partners.settings.subtitle": {
     mn: "Бусад байгууллага, хүмүүс танай байгууллагатай хэрхэн холбогдох вэ",
