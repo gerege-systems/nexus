@@ -11,12 +11,13 @@
 // it; a connection request either way is a row of «Хүсэлт». A partner is outside the wall — the staff are
 // the members (/settings/members); a member cannot be their own organisation's partner.
 
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 
 import { Alert, Badge, Button } from "@gerege-systems/ui";
 import { useResource } from "@/shared/hooks/use-resource";
+import { useLive } from "@/shared/live";
 import { useI18n } from "@/shared/i18n";
 import { Face, MessagesHead, PartnerAction, rowClass } from "@/shared/messages-shell";
 import { requestState, type RequestRow } from "@/shared/request-table";
@@ -27,8 +28,6 @@ import { ContactCard } from "./contact-card";
 import { DetailsRequest } from "./details-request";
 import { AddPartner, LabelDialog, partnerError } from "./partner-dialogs";
 
-/** How often an open page asks for the partners again (as the messenger its conversations). */
-const PARTNERS_POLL_MS = 30_000;
 
 export function usePartners() {
   const { t } = useI18n();
@@ -44,20 +43,10 @@ export function usePartners() {
     onError: (error) => setFailure(partnerError(error, t)),
   });
   const list = partners.data;
-  // Kept fresh as the conversations are: the other side accepts, asks or ends on their own device, and a page left
-  // open (a phone brought back from the background above all) would show the list as it was when it opened.
+  // Read again the moment a partnership is asked, answered or ended — on either side, on any device
+  // (shared/live); a minute's timer only while the live stream is down.
   const setList = partners.setData;
-  useEffect(() => {
-    const refresh = () => {
-      if (!document.hidden) partnersApi.list().then(setList, () => undefined);
-    };
-    const timer = setInterval(refresh, PARTNERS_POLL_MS);
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [setList]);
+  useLive(["partners"], () => void partnersApi.list().then(setList, () => undefined), 60_000);
 
   const act = async (id: string, run: () => Promise<void>) => {
     setBusy(id);

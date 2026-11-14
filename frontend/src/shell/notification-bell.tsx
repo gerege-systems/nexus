@@ -7,7 +7,7 @@ import { Popover, PopoverContent, PopoverTrigger, RelativeTime, cn } from "@gere
 import { api, type MyNotification } from "@/shell/api";
 import { asksSomething } from "@/shared/notification-asks";
 import { openNotificationLink } from "@/shared/open-notification-link";
-import { usePoll } from "@/shared/hooks/use-poll";
+import { useLive } from "@/shared/live";
 import { useI18n } from "@/shared/i18n";
 import type { Tone } from "@/shared/tones";
 
@@ -63,8 +63,9 @@ export default function NotificationBell({
   useEffect(() => {
     refreshCount();
   }, [refreshCount]);
-  // A hidden tab asks nothing, and asks at once on coming back (src/shared/hooks/use-poll).
-  usePoll(refreshCount, POLL_MS);
+  // A new one, or one read on another device, the moment it happens (shared/live); the timer only while
+  // the live stream is down.
+  useLive(["notifications"], refreshCount, POLL_MS);
 
   useEffect(() => {
     if (!open) return;

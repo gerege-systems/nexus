@@ -23,6 +23,7 @@ import { describeError } from "@/shared/api/error";
 import { request } from "@/shared/api/request";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
+import { useLive } from "@/shared/live";
 import { asksSomething, isSitePath } from "@/shared/notification-asks";
 import { openNotificationLink } from "@/shared/open-notification-link";
 import { RequestPanel } from "@/shared/messages-shell";
@@ -73,6 +74,11 @@ export function useRequests() {
     for (const reload of reloads) void reload();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the reloads are stable; the workspace is what changes
   }, [home, mayDecide]);
+
+  // Asked, answered or withdrawn on either side, the moment it is (shared/live).
+  useLive(["notifications", "partners"], () => {
+    for (const reload of reloads) void reload();
+  });
 
   const decided = async (call: Promise<unknown>) => {
     try {

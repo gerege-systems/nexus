@@ -20,6 +20,7 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 	"github.com/gerege-systems/nexus/backend/internal/platform/joinform"
+	"github.com/gerege-systems/nexus/backend/internal/platform/live"
 	"github.com/gerege-systems/nexus/backend/internal/platform/pgerr"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
@@ -119,6 +120,11 @@ func (s *Store) Routes(r chi.Router, gate func(http.Handler) http.Handler) {
 		mr.Get("/api-keys", s.HandleAPIKeys)
 		mr.Post("/api-keys", s.HandleAPIKeys)
 		mr.Delete("/api-keys/{id}", s.HandleAPIKey)
+		// What changed, as it does: a Server-Sent Events stream of topics to read again (platform/live).
+		mr.Get("/live", live.Default.Handler(func(r *http.Request) (string, bool) {
+			claims, err := nexus.UserFromContext(r.Context())
+			return claims.UserID, err == nil && claims.UserID != ""
+		}))
 		mr.Get("/notifications/unread-count", s.HandleUnreadCount)
 		mr.Post("/notifications/read-all", s.HandleMarkRead)
 		mr.Post("/notifications/{id}/read", s.HandleMarkRead)

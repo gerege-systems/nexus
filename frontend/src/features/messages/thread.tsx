@@ -21,6 +21,7 @@ import { describeError } from "@/shared/api/error";
 import { MESSAGES_READ } from "@/shared/api/messages";
 import { formatDay, formatMoment, formatTime } from "@/shared/datetime";
 import { startPoll } from "@/shared/hooks/use-poll";
+import { liveUp, onLive } from "@/shared/live";
 import { useI18n } from "@/shared/i18n";
 import { Face, PartnerAction, PartnerInfo } from "@/shared/messages-shell";
 import { cursorOf, messagesApi, type Conversation, type Message } from "./api";
@@ -120,7 +121,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
       (error) => alive && setFailure(describeError(error, t)),
     );
     // A refusal is thrown to the poll, which waits longer before it asks again.
-    const stop = startPoll(async () => {
+    const fetchNew = async () => {
       const page = await messagesApi.messages(id, cursor.current ? { after: cursor.current } : {});
       const fresh = page.messages ?? [];
       const newest = fresh.at(-1);
@@ -128,7 +129,14 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
       cursor.current = page.next ?? cursorOf(newest);
       setItems((now) => merge(now, fresh));
       if (fresh.some((m) => m.sender_id !== me)) void markRead();
-    }, POLL_MS);
+    };
+    // A new message comes the moment it is sent (shared/live); the poll only while the live stream is down.
+    const unlisten = onLive(["messages"], () => void fetchNew().catch(() => undefined));
+    const polled = startPoll(() => (liveUp() ? undefined : fetchNew()), POLL_MS);
+    const stop = () => {
+      unlisten();
+      polled();
+    };
     return () => {
       alive = false;
       stop();
