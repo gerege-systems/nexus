@@ -98,7 +98,7 @@ export function DetailsRequest({ partner, onClose, onSent }: { partner: Partner 
   const group = "m-0 text-[12px] font-bold tracking-wide text-subtle uppercase";
   return (
     <Dialog open={partner !== null} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent {...keepTypedInput()}>
+      <DialogContent {...keepTypedInput()} className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t("details.ask.title", { name: partner?.name ?? "" })}</DialogTitle>
           <p className="m-0 text-sm text-subtle">{t("details.ask.sub")}</p>

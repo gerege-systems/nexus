@@ -470,6 +470,11 @@ func TestWhoAsksGivesTheirOwnBack(t *testing.T) {
 	admin := w.staff(org, "admin")
 	user, home := w.person()
 	w.exec(`INSERT INTO registry.partnerships (requester_id, addressee_id, status) VALUES ($1::uuid, $2::uuid, 'active')`, org, home)
+	// The organisation has its register and account filled in, not its phone: the phone is not given back.
+	w.exec(`UPDATE workspace.tenant_profiles SET registration_number = '6235972', phone = '' WHERE tenant_id = $1::uuid`, org)
+	if c := w.do(admin, org, http.MethodPut, "/profile-details/mine", map[string]string{"code": "org.bank.account", "value": "5001234567"}, nil); c != http.StatusNoContent {
+		t.Fatalf("fill the account: %d", c)
+	}
 
 	var req struct {
 		ID string `json:"id"`
@@ -496,7 +501,7 @@ func TestWhoAsksGivesTheirOwnBack(t *testing.T) {
 			back = s
 		}
 	}
-	want := map[string]bool{"org.registration_number": true, "org.phone": true, "org.bank.account": true}
+	want := map[string]bool{"org.registration_number": true, "org.bank.account": true}
 	if back.Status != "approved" || len(back.Fields) != len(want) {
 		t.Fatalf("shared back: %+v, want the organisation's %v", back, want)
 	}

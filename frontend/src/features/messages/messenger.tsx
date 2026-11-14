@@ -128,8 +128,9 @@ export function Messenger() {
   const [partyOfRequest, setPartyOfRequest] = useState<Record<string, string | null>>({});
   const threadParty = (() => {
     if (mode === "partners") return partners.active.find((p) => p.id === picked)?.party_id ?? null;
-    if (asking && picked) return partyOfRequest[picked] ?? null;
-    return null;
+    // Whether it is a partner is checked now, not when it was asked: the partners may load after.
+    const party = asking && picked ? partyOfRequest[picked] : null;
+    return party && partners.active.some((p) => p.party_id === party) ? party : null;
   })();
   const partyThread = threadParty ? list?.find((c) => partyOf(c, home) === threadParty) : undefined;
   useEffect(() => {
@@ -138,11 +139,11 @@ export function Messenger() {
     if (!row) return;
     if (!row.partner) return setPartyOfRequest((m) => ({ ...m, [picked]: null }));
     row.partner().then(
-      (party) => setPartyOfRequest((m) => ({ ...m, [picked]: party && partners.active.some((p) => p.party_id === party) ? party : null })),
+      (party) => setPartyOfRequest((m) => ({ ...m, [picked]: party })),
       () => setPartyOfRequest((m) => ({ ...m, [picked]: null })),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- asked once a request
-  }, [asking, picked, requests.rows.length, partners.active.length]);
+  }, [asking, picked, requests.rows.length]);
   // A request read in its partner's conversation is read.
   useEffect(() => {
     if (!asking || !picked || !partyThread) return;
