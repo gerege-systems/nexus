@@ -149,6 +149,10 @@ export const details = {
   "details.ask.sub": { mn: "Түүний чатад карт болж очно", en: "Arrives in their chat as a card" },
   "details.ask.open": { mn: "Нээлттэй мэдээлэл аль хэдийн харагдана", en: "Open details are already visible" },
   "details.ask.already": { mn: "Аль хэдийн хуваалцсан", en: "Already shared" },
+  "details.ask.waiting": {
+    mn: "Өмнөх хүсэлт тань хариугаа хүлээж байна. Хариулсны дараа дахин хүсэх боломжтой.",
+    en: "Your earlier request is still waiting on an answer. You can ask again once it is answered.",
+  },
   "details.ask.bundle": { mn: "1 · Багц сонгох", en: "1 · Pick a bundle" },
   "details.ask.fields": { mn: "2 · Хүсэх мэдээлэл · {n}", en: "2 · Details to ask · {n}" },
   "details.ask.drop": { mn: "Хэрэггүйг нь болиулна", en: "Untick what you don't need" },
