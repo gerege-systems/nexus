@@ -6,14 +6,14 @@
  * All rights reserved.
  */
 
-// A request's row and its page in «Мессеж» › «Хүсэлт» (features/messages/requests): asked of the workspace
+// A request's row and its card in «Мессеж» (features/messages/requests): asked of the workspace
 // and asked by it alike, every row saying where it came from and went (docs/REQUESTS.md); no tab per app.
 
 import Link from "next/link";
-import { CircleCheck } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 
-import { RelativeTime, cn } from "@gerege-systems/ui";
-import { Initials, MessagesHead, rowClass, shortWhen } from "@/shared/messages-shell";
+import { Button, IconButton, RelativeTime, cn } from "@gerege-systems/ui";
+import { Face, shortWhen } from "@/shared/messages-shell";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 
 // A request's state, as text, tone and the filter it falls under: the states
@@ -81,24 +81,32 @@ export type RequestRow = {
   panel?: React.ReactNode;
 };
 
-/** A request in «Мессеж»'s list: what, who and which way («Ирсэн», «Илгээсэн»), when, and its state. */
+/**
+ * A request in «Мессеж»'s list, as a conversation's row (one list, one style): the party's face and name, when,
+ * what was asked and which way («Ирсэн», «Илгээсэн»), and its state as the row's tag.
+ */
 export function RequestEntry({ row, sent, on, onPick }: { row: RequestRow; sent: boolean; on: boolean; onPick: () => void }) {
   const { t } = useI18n();
   return (
-    <button type="button" onClick={onPick} aria-current={on || undefined} className={rowClass(on)}>
-      <Initials name={row.party} />
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="flex items-baseline justify-between gap-2">
-          <b className="truncate text-sm font-semibold">{row.title}</b>
-          <span className="flex-none text-xs text-subtle">{shortWhen(row.at)}</span>
+    <button
+      type="button"
+      onClick={onPick}
+      aria-current={on || undefined}
+      className={cn(
+        "flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-start text-foreground outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring",
+        on && "bg-accent-soft hover:bg-accent-soft",
+      )}
+    >
+      <Face name={row.party} size={60} />
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex min-w-0 items-baseline gap-2">
+          <b className="min-w-0 flex-1 truncate text-[16px] font-medium">{row.party}</b>
+          <span className="flex-none text-[13px] text-subtle">{shortWhen(row.at)}</span>
         </span>
-        <span className="flex items-center justify-between gap-2">
-          {/* Which way, who, and the app only when it is one: «Платформ» on every row tells nothing. */}
-          <span className="truncate text-[13px] text-subtle">
-            {[t(sent ? "messages.request.sent" : "messages.request.received"), row.party, row.app !== t("web.services.platform") && row.app]
-              .filter(Boolean)
-              .join(" · ")}
-          </span>
+        <span className="min-w-0 truncate text-[14px] text-subtle">
+          {t(sent ? "messages.request.sent" : "messages.request.received")}: {row.title}
+        </span>
+        <span className="flex">
           <State state={row.state} />
         </span>
       </span>
@@ -107,69 +115,66 @@ export function RequestEntry({ row, sent, on, onPick }: { row: RequestRow; sent:
 }
 
 /**
- * The request picked, on the right: who it is from (or to), the app, when and its state, how far it has come
- * when it was sent, what was answered, and what can be done with it here.
+ * The request picked, as a conversation (2026-11-14: no page of its own): the party's head, and the request one
+ * card in it — what, the app, when, its state and how far it has come, what was answered, what can be done.
  */
 export function RequestDetail({ row, sent, onBack }: { row: RequestRow; sent: boolean; onBack: () => void }) {
   const { t } = useI18n();
+  const platform = row.app === t("web.services.platform");
   return (
-    <>
-      <MessagesHead
-        mark={<Initials name={row.party} />}
-        title={row.title}
-        sub={
-          <>
-            {row.party} · <RelativeTime date={row.at} />
-          </>
-        }
-        end={<State state={row.state} />}
-        onBack={onBack}
-      />
-      <div className="min-h-0 flex-1 overflow-y-auto bg-background-subtle p-7">
-        {row.panel ? <div className="max-w-[640px]">{row.panel}</div> : null}
-        <div className={cn("flex max-w-[640px] flex-col gap-5", row.panel && "hidden")}>
-          <dl className="m-0 grid gap-5 rounded-[14px] border border-line bg-surface p-6 sm:grid-cols-2">
-            {(
-              [
-                [t(sent ? "web.requests.col.to" : "web.requests.col.from"), row.party],
-                [t("web.requests.col.app"), row.app],
-                [t("web.requests.col.when"), <RelativeTime key="at" date={row.at} />],
-                [t("web.requests.col.state"), row.state.label],
-              ] as const
-            ).map(([label, value]) => (
-              <div key={String(label)}>
-                <dt className="mb-1 text-xs text-subtle">{label}</dt>
-                <dd className="m-0 text-[15px] font-semibold text-foreground">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          {sent ? <Progress row={row} /> : null}
-          {row.detail ? (
-            <p className="m-0 rounded-[14px] border border-line bg-surface p-6 text-sm leading-relaxed whitespace-pre-wrap text-foreground">
-              {withFieldLinks(row.detail)}
-            </p>
-          ) : null}
-          {row.actions || row.open ? (
-            <div className="flex flex-wrap gap-2.5">
-              {row.actions}
-              {row.open ? (
-                <button
-                  type="button"
-                  onClick={row.open}
-                  className="h-11 rounded-xl border border-line bg-surface px-5 text-sm font-semibold text-foreground hover:bg-background-muted"
-                >
-                  {t("web.requests.open")}
-                </button>
-              ) : null}
-            </div>
-          ) : null}
+    <div className="flex min-h-0 flex-1 flex-col">
+      <header className="flex h-[64px] flex-none items-center gap-3 border-b border-line px-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <IconButton
+          className="md:hidden"
+          variant="ghost"
+          size="sm"
+          aria-label={t("messages.action.back")}
+          icon={<ArrowLeft className="size-4" />}
+          onClick={onBack}
+        />
+        <Face name={row.party} size={40} />
+        <div className="min-w-0 flex-1">
+          <h2 className="m-0 truncate text-[15px] font-semibold text-foreground">{row.party}</h2>
+          <p className="m-0 truncate text-xs text-subtle">{row.title}</p>
         </div>
+      </header>
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface px-4 py-4">
+        {row.panel ? (
+          <div className="my-3 max-w-[560px]">{row.panel}</div>
+        ) : (
+          <section className={cn("my-3 flex w-full max-w-[560px] min-w-0 flex-col gap-3 rounded-[18px] border border-line bg-surface p-4", sent && "self-end")}>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <b className="block text-[15px] text-foreground">{row.title}</b>
+                <span className="block text-[13px] text-subtle">
+                  {[t(sent ? "messages.request.sent" : "messages.request.received"), !platform && row.app].filter(Boolean).join(" · ")} ·{" "}
+                  <RelativeTime date={row.at} />
+                </span>
+              </div>
+              <State state={row.state} />
+            </div>
+            {sent ? <Progress row={row} /> : null}
+            {row.detail ? (
+              <p className="m-0 text-sm leading-relaxed whitespace-pre-wrap text-foreground">{withFieldLinks(row.detail)}</p>
+            ) : null}
+            {row.actions || row.open ? (
+              <div className="flex flex-wrap gap-2">
+                {row.actions}
+                {row.open ? (
+                  <Button variant="secondary" size="sm" onClick={row.open}>
+                    {t("web.requests.open")}
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
+          </section>
+        )}
       </div>
-    </>
+    </div>
   );
 }
 
-/** Sent, being handled, decided: where a request one sent has come to. */
+/** Sent, being handled, decided: where a request one sent has come to, on one line inside its card. */
 function Progress({ row }: { row: RequestRow }) {
   const { t } = useI18n();
   const decided = row.bucket !== "pending";
@@ -179,38 +184,25 @@ function Progress({ row }: { row: RequestRow }) {
     { label: decided ? row.state.label : t("web.requests.step.decided"), done: decided, current: false },
   ];
   return (
-    <section className="rounded-[14px] border border-line bg-surface p-6">
-      <h2 className="m-0 mb-4 text-[15px] font-semibold text-foreground">{t("web.requests.progress")}</h2>
-      <ol className="m-0 list-none p-0">
-        {steps.map((step, i) => (
-          <li key={i} className="flex gap-3.5">
-            <div className="flex flex-col items-center">
-              <span
-                aria-hidden
-                className={cn(
-                  "grid size-6 flex-none place-items-center rounded-full border-2",
-                  step.done
-                    ? "border-success bg-success text-white"
-                    : step.current
-                      ? "border-warning bg-surface"
-                      : "border-line bg-surface",
-                )}
-              >
-                {step.done ? (
-                  <CircleCheck className="size-3.5" />
-                ) : step.current ? (
-                  <span className="size-2 rounded-full bg-warning" />
-                ) : null}
-              </span>
-              {i < steps.length - 1 ? <span className="min-h-6 w-0.5 flex-1 bg-line" /> : null}
-            </div>
-            <div className={cn("pb-4 text-sm font-semibold", step.done || step.current ? "text-foreground" : "text-subtle")}>
-              {step.label}
-            </div>
-          </li>
-        ))}
-      </ol>
-    </section>
+    <ol aria-label={t("web.requests.progress")} className="m-0 flex list-none flex-wrap items-center gap-x-2 gap-y-1.5 p-0">
+      {steps.map((step, i) => (
+        <li key={i} className="flex min-w-0 items-center gap-2">
+          {i ? <span aria-hidden className={cn("h-0.5 w-5 flex-none", step.done || step.current ? "bg-success" : "bg-line")} /> : null}
+          <span
+            aria-hidden
+            className={cn(
+              "grid size-5 flex-none place-items-center rounded-full border-2",
+              step.done ? "border-success bg-success text-white" : step.current ? "border-warning bg-surface" : "border-line bg-surface",
+            )}
+          >
+            {step.done ? <Check className="size-3" strokeWidth={3} /> : step.current ? <span className="size-1.5 rounded-full bg-warning" /> : null}
+          </span>
+          <span className={cn("truncate text-[13px] font-semibold", step.done || step.current ? "text-foreground" : "text-subtle")}>
+            {step.label}
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }
 

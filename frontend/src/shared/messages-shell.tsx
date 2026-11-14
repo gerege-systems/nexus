@@ -284,8 +284,3 @@ export function Face({ name, size = 40, className }: { name: string; size?: numb
     </span>
   );
 }
-
-/** Initials on a round mark, as the design names a party. */
-export function Initials({ name }: { name: string }) {
-  return <Face name={name} />;
-}
