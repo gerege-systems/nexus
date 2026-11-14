@@ -17,6 +17,7 @@ import { Search } from "lucide-react";
 
 import { cn } from "@gerege-systems/ui";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
+import type { MyNotification } from "@/shared/api/client";
 
 // The pages reached from the frame's head (the bell, the AI's mark): each names itself; the rest is «Харилцагчид».
 const PAGES: Record<string, { label: TranslationKey; sub: TranslationKey }> = {
@@ -61,6 +62,13 @@ export type MessengerFilter = {
  * its own after them. The core's messenger stays messages, partners, shared details and requests; a business
  * (contracts, orders …) comes in only through this and PartnerAction / PartnerInfo.
  */
+/**
+ * An app's own card for a request it sent the person (a notification that asks something): what it is in
+ * full and the buttons that do it right there, drawn in place of the facts and «Аппад нээх». null for a
+ * request the app has no card for. `done` is called once it is answered (it is then marked read).
+ */
+export const RequestPanel = createContext<((ask: MyNotification, done: () => void) => ReactNode) | null>(null);
+
 export const MessengerFilters = createContext<{ hide?: ("unread" | "partners" | "requests")[]; filters?: MessengerFilter[] }>({});
 
 export function MessagesShell({

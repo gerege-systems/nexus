@@ -15,7 +15,7 @@
 // Asked by it — in a home, the copy each app publishes to the person (GET /me/items); in an organisation,
 // what it asked of citizens (GET /admin/access/requests/outbox).
 
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@gerege-systems/ui";
@@ -25,6 +25,7 @@ import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { asksSomething, isSitePath } from "@/shared/notification-asks";
 import { openNotificationLink } from "@/shared/open-notification-link";
+import { RequestPanel } from "@/shared/messages-shell";
 import { appLabel, requestState, requestTitle, type RequestRow } from "@/shared/request-table";
 import { useAccess } from "@/shell/access";
 import { api, type MyNotification } from "@/shell/api";
@@ -94,6 +95,12 @@ export function useRequests() {
   // A simple decision, through the app's own API for it (nexus.PersonItem.Decide).
   const byApp = (path: string, status: string) => () =>
     request(path, { base: "", method: "POST", body: JSON.stringify({ status, answer: "" }) });
+  // An app's own card for its request (RequestPanel): answered there, it is read.
+  const panelOf = useContext(RequestPanel);
+  const answered = (item: MyNotification) => () => {
+    if (!item.read_at) api.markNotificationRead(item.id).catch(() => {});
+    void asks.reload();
+  };
   const openAsk = (item: MyNotification) => {
     if (!item.read_at) {
       const at = new Date().toISOString();
@@ -136,7 +143,10 @@ export function useRequests() {
       party: item.sender || appName(item.app),
       app: appName(item.app),
       ...requestState(item.read_at ? "SEEN" : "PENDING", t),
-      open: () => openAsk(item),
+      ...((): Pick<RequestRow, "panel" | "open"> => {
+        const panel = panelOf?.(item, answered(item));
+        return panel ? { panel } : { open: () => openAsk(item) };
+      })(),
     })),
     ...mine.data.map((item) => ({
       key: item.id,
