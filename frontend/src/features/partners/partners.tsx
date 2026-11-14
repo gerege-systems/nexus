@@ -11,14 +11,14 @@
 // it; a connection request either way is a row of «Хүсэлт». A partner is outside the wall — the staff are
 // the members (/settings/members); a member cannot be their own organisation's partner.
 
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 
 import { Alert, Badge, Button } from "@gerege-systems/ui";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
-import { Face, MessagesHead, rowClass } from "@/shared/messages-shell";
+import { Face, MessagesHead, PartnerAction, rowClass } from "@/shared/messages-shell";
 import { requestState, type RequestRow } from "@/shared/request-table";
 import { useAccess } from "@/shell/access";
 import { isHome } from "@/shell/workspace-kind.mjs";
@@ -177,6 +177,7 @@ export function PartnerDetail({ partner, state, onBack }: { partner: Partner; st
   const { t } = useI18n();
   const router = useRouter();
   const { can } = useAccess();
+  const partnerAction = useContext(PartnerAction);
   // Writing to a partner is answering for the workspace (messages.reply).
   const write = state.home || can("messages.reply");
   const [asking, setAsking] = useState(false);
@@ -244,6 +245,12 @@ export function PartnerDetail({ partner, state, onBack }: { partner: Partner; st
           </div>
         </div>
       </div>
+      {/* The distribution's own action on this partner (PartnerAction), floating over the card's foot. */}
+      {partnerAction && partner.status === "active" ? (
+        <div className="relative h-0">
+          <div className="absolute end-4 bottom-4">{partnerAction({ name: partner.name, kind: partner.kind })}</div>
+        </div>
+      ) : null}
       <DetailsRequest
         partner={asking ? partner : null}
         onClose={() => setAsking(false)}
