@@ -14,7 +14,7 @@ const SCREENS: Record<MePart, () => React.ReactNode> = {
   // The core's own «Миний мэдээлэл», as it is.
   profile: ProfilePage,
   verify: BoardVerify,
-  storage: Storage,
+  storage: () => <Storage connections="/account/settings/integrations" />,
   install: InstallApp,
 };
 
