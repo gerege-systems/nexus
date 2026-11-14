@@ -28,7 +28,6 @@ import { ContactCard } from "./contact-card";
 import { DetailsRequest } from "./details-request";
 import { AddPartner, LabelDialog, partnerError } from "./partner-dialogs";
 
-
 export function usePartners() {
   const { t } = useI18n();
   const { me, can } = useAccess();

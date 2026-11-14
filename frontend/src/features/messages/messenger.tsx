@@ -24,7 +24,15 @@ import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useLive } from "@/shared/live";
 import { useI18n } from "@/shared/i18n";
-import { ConversationMarks, Face, MessagesEmpty, MessagesShell, MessengerFilters, shortWhen, type MessengerFilter } from "@/shared/messages-shell";
+import {
+  ConversationMarks,
+  Face,
+  MessagesEmpty,
+  MessagesShell,
+  MessengerFilters,
+  shortWhen,
+  type MessengerFilter,
+} from "@/shared/messages-shell";
 import { partnersApi } from "@/features/partners/api";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { RequestDetail, RequestEntry } from "@/shared/request-table";
@@ -73,15 +81,19 @@ export function Messenger() {
   const setList = conversations.setData;
   // Read again the moment a message comes, or one is read on another device (shared/live); quietly — a read
   // that fails waits for the next. A slow timer only while the live stream is down.
-  useLive(["messages", "partners"], () => {
-    messagesApi.conversations().then(
-      (rows) => {
-        setFailure("");
-        setList(rows);
-      },
-      () => undefined,
-    );
-  }, LIST_POLL_MS);
+  useLive(
+    ["messages", "partners"],
+    () => {
+      messagesApi.conversations().then(
+        (rows) => {
+          setFailure("");
+          setList(rows);
+        },
+        () => undefined,
+      );
+    },
+    LIST_POLL_MS,
+  );
   /** Applies what the open thread changed to its row; a new message moves it to the top. */
   const patch = (id: string, change: Partial<Conversation>) =>
     setList((rows) => {
