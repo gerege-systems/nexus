@@ -42,7 +42,7 @@ import (
 // GoogleLoginEnabled reports whether this deployment offers the Google button:
 // configured at boot, and not switched off in the console since.
 func (h *Handlers) GoogleLoginEnabled() bool {
-	return h.googleLogin != nil && h.googleLogin.Config().Enabled() && settings.Bool(settings.GoogleLogin)
+	return !OwnButtons() && h.googleLogin != nil && h.googleLogin.Config().Enabled() && settings.Bool(settings.GoogleLogin)
 }
 
 // GoogleStartURL is where the sign-in screen sends somebody who presses it.

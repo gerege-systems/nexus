@@ -343,6 +343,8 @@ func (s *Service) buildPackages(federatedSignIn, googleLogin *ssoclient.Client) 
 		Google: googleLogin, SSO: federatedSignIn, Authn: s.authn,
 		Accounts: s.accounts,
 	})
+	// A distribution's own sign-in buttons finish here (pkg/nexus/signin.go).
+	nexus.Provide[nexus.FederatedSignIn](s.identity.AsFederatedSignIn())
 	// After identity, whose list of ways in the person's screen shows.
 	s.profile = profile.New(db, s.sessions, s.identity)
 	// An address change mails its code on the relay notifications use.

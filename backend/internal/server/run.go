@@ -53,6 +53,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 	workspace "github.com/gerege-systems/nexus/backend/internal/server/app"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/identity"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/reporting"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
@@ -169,6 +170,12 @@ type Options struct {
 	// DefaultApps and DefaultPersonApps, past the console's allowed list.
 	CoreApps []string
 
+	// SignInButtons are the distribution's own sign-in buttons. Named, they
+	// replace every one of the core's — Google, Apple, Facebook, X, GitHub and
+	// the SSO_PEERS buttons — and the routes behind them; the distribution
+	// runs each provider's flow and finishes it through nexus.SignIns()
+	// (pkg/nexus/signin.go). Empty keeps the core's.
+	SignInButtons []nexus.SignInButton
 	// Version is this product's own version — the distribution's, not the
 	// core's (config.PlatformVersion). /health answers it as "version" to a
 	// signed-in caller and the shell's footer shows it; left empty, the footer
@@ -336,6 +343,7 @@ func Run(opts Options) error {
 	workspace.SetDefaultPersonApps(opts.DefaultPersonApps)
 	workspace.SetDefaultSandboxApps(opts.DefaultSandboxApps)
 	workspace.SetCoreApps(opts.CoreApps)
+	identity.SetSignInButtons(opts.SignInButtons)
 
 	srv, err := newServer(db, catalogPath, bus, workspace.ExtraModules(opts.Modules))
 	if err != nil {

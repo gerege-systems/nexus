@@ -90,6 +90,16 @@
   EmailVerifier.Check(ctx context.Context, workspaceID, verificationID, code string) (EmailVerification, error)
   EmailVerifier.Enabled() bool
   EmailVerifier.Send(ctx context.Context, workspaceID string, req EmailVerificationRequest) (EmailVerification, error)
+  FederatedIdentity.Claims map[string]any
+  FederatedIdentity.Email string
+  FederatedIdentity.EmailVerified bool
+  FederatedIdentity.Name string
+  FederatedIdentity.Subject string
+  FederatedSignIn.Allowed() bool
+  FederatedSignIn.CanLink(r *http.Request) (reason string)
+  FederatedSignIn.Fail(w http.ResponseWriter, r *http.Request, key, reason string, link bool)
+  FederatedSignIn.Link(w http.ResponseWriter, r *http.Request, key string, id FederatedIdentity, next string)
+  FederatedSignIn.SignIn(w http.ResponseWriter, r *http.Request, key string, id FederatedIdentity, next string)
   FileRef.ContentType string
   FileRef.CreatedAt time.Time
   FileRef.CreatedBy string
@@ -379,6 +389,11 @@
   SecretSealer.Configured() bool
   SecretSealer.Open(ciphertext []byte) ([]byte, error)
   SecretSealer.Seal(plaintext []byte) ([]byte, error)
+  SignInButton.Enabled func() bool
+  SignInButton.Issuer string
+  SignInButton.Key string
+  SignInButton.Name string
+  SignInButton.StartURL string
   SignatureCeremony.DeviceLinkURL string
   SignatureCeremony.ExpiresAt string
   SignatureCeremony.SessionID string
@@ -553,6 +568,7 @@ func RequireWorkspace(w http.ResponseWriter, r *http.Request) (string, bool)
 func RouteAccessOf(middlewares ...func(http.Handler) http.Handler) RouteAccess
 func RoutePermissionPrefixOf(m Module) string
 func Secrets() (SecretSealer, error)
+func SignIns() (FederatedSignIn, error)
 func SigningRailsOf() (SigningRails, error)
 func TimezoneName() string
 func Today() time.Time
@@ -602,6 +618,8 @@ type EmailRateLimitedError struct
 type EmailVerification struct
 type EmailVerificationRequest struct
 type EmailVerifier interface
+type FederatedIdentity struct
+type FederatedSignIn interface
 type FileRef struct
 type FileScanner interface
 type FileStore interface
@@ -666,6 +684,7 @@ type SSOScope struct
 type SSOSigningKey struct
 type SandboxWorkspaces func(ctx context.Context, workspaceID string) (bool, error)
 type SecretSealer interface
+type SignInButton struct
 type SignatureCeremony struct
 type SignatureCounter interface
 type SignatureRequest struct

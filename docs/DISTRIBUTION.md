@@ -353,6 +353,37 @@ Core апп: sweep (асахад ба минут тутамд) бүх байгу
 ба эрхийн шалгалт хэвээр. Зөвхөн нэг байгууллагад зориулсан апп (удирдлагын апп гэх мэт) core бус —
 ердийн суулгалтаар үлдээнэ. Дэлгэрэнгүй: [APPS.md](APPS.md).
 
+### Өөрийн нэвтрэх товч (Google, Apple, Facebook, X, GitHub-ийн оронд)
+
+Цөм Google, Apple, Facebook, X, GitHub, `SSO_PEERS`-ийн товчийг өөрөө санал болгодог. Эдгээрийг өөрийн
+болгож, өөр provider, scope нэмэх, profile-оос илүү мэдээлэл унших, урсгалыг өөрчлөх хэрэгтэй distribution
+товчуудаа зарлана:
+
+```go
+host.Run(host.Options{
+	SignInButtons: []nexus.SignInButton{
+		{Key: "facebook", Name: "Facebook", Issuer: "facebook",
+			StartURL: "https://gerege.mn/api/v1/auth/facebook/start", Enabled: fb.On},
+	},
+	// …
+})
+```
+
+Нэг ч товч зарлавал цөм өөрийн бүх товчийг (Google-ийг ч) болон `/api/v1/auth/{google,apple,facebook,x,github,<peer>}/…`
+маршрутаа бүртгэхээ болино. Тэдгээр замыг distribution-ий модуль `nexus.Public()`-ээр өөрөө үйлчилж,
+provider-ийн урсгалыг (OAuth, OIDC) өөрөө явуулна. Баталсан бүртгэлээ `nexus.SignIns()`-д өгнө:
+
+- `SignIn(w, r, key, id, next)`: танигдсан бүртгэлд session нээнэ, шинэ бүртгэлийг e-ID-ээр нэг удаа
+  баталгаажуулахаар `/login/bind` руу явуулна.
+- `CanLink(r)` → `Link(w, r, key, id, next)`: нэвтэрсэн хүний дансанд нэмнэ, өөр хүний дансанд
+  холбогдсон бүртгэлийг шилжүүлэхгүй.
+- `Fail(w, r, key, reason, link)`: нэвтрэх эсвэл profile дэлгэц рүү шалтгаантай нь буцаана.
+
+Хэн бэ гэдгийг шийдэх дүрэм (e-ID binding, session, audit, `next` shell дотор үлдэх, баталгаажаагүй
+имэйлийг хадгалахгүй, subject хоосон бол татгалзах) цөмд үлддэг. `Issuer`-ийг цөмийнхтэй ижил үлдээ
+(`https://accounts.google.com`, `https://appleid.apple.com`, `facebook`, `x`, `github`), эс бөгөөс өмнө
+холбогдсон бүртгэлүүд дахин танигдахгүй.
+
 ## Native клиентийн орчуулга
 
 Native клиентийн мөр клиент бүрт гараар бичигдсэн, брэндийн нэр нь build-ийн тохиргооноос

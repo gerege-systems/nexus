@@ -59,6 +59,9 @@ export function FacebookMark({ className }: { className?: string }) {
 /** Нэвтрэх товчны тэмдэг, серверийн `key`-ээр (apple, facebook, x, github). */
 export function SocialMark({ provider, className }: { provider: string; className?: string }) {
   switch (provider) {
+    // A distribution that brings its own buttons (host.Options.SignInButtons) lists Google here too.
+    case "google":
+      return <GoogleMark className={className} />;
     case "apple":
       return <MonoMark d={APPLE} className={className} />;
     case "facebook":

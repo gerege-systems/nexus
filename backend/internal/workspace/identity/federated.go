@@ -1,0 +1,184 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ *
+ * A distribution's own sign-in buttons (pkg/nexus/signin.go). Named, they
+ * replace every button of the core's — Google's and the Socials' — and the
+ * routes behind them; the identity the distribution proves lands on the same
+ * rail a Social's does (social.go), so every rule there holds for it.
+ */
+
+package identity
+
+import (
+	"log/slog"
+	"net/http"
+	"regexp"
+	"slices"
+
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoclient"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
+)
+
+var buttonKey = regexp.MustCompile(`^[a-z][a-z0-9-]{0,31}$`)
+
+// buttons are host.Options.SignInButtons; set once, before the server is built.
+var buttons []nexus.SignInButton
+
+// SetSignInButtons takes the distribution's buttons. A button without a key,
+// an issuer or a start, or with a key taken, is left out and logged.
+func SetSignInButtons(list []nexus.SignInButton) {
+	buttons = nil
+	for _, b := range list {
+		switch {
+		case !buttonKey.MatchString(b.Key) || slices.Contains(reservedKeys, b.Key):
+			slog.Error("a sign-in button's key is not usable; it is not offered", "key", b.Key)
+		case b.Issuer == "" || b.StartURL == "":
+			slog.Error("a sign-in button has no issuer or start; it is not offered", "key", b.Key)
+		case slices.ContainsFunc(buttons, func(o nexus.SignInButton) bool { return o.Key == b.Key || o.Issuer == b.Issuer }):
+			slog.Error("two sign-in buttons share a key or an issuer; the later is not offered", "key", b.Key)
+		default:
+			buttons = append(buttons, b)
+		}
+	}
+}
+
+// reservedKeys are the routes under /auth/ that are not a provider's.
+var reservedKeys = []string{"sso", "bind", "embed", "eid", "passkey", "login", "logout", "device-grants"}
+
+// OwnButtons is whether the distribution brought its own buttons, and so the
+// core offers none of its own.
+func OwnButtons() bool { return len(buttons) > 0 }
+
+func buttonOn(b nexus.SignInButton) bool { return b.Enabled == nil || b.Enabled() }
+
+func button(key string) (nexus.SignInButton, bool) {
+	i := slices.IndexFunc(buttons, func(b nexus.SignInButton) bool { return b.Key == key })
+	if i < 0 {
+		return nexus.SignInButton{}, false
+	}
+	return buttons[i], true
+}
+
+// asSocial is the button in the shape the Socials' rail takes; only Key, Name
+// and Issuer are read there.
+func asSocial(b nexus.SignInButton) ssoclient.Social {
+	return ssoclient.Social{Key: b.Key, Name: b.Name, Issuer: b.Issuer}
+}
+
+// AsFederatedSignIn is h as nexus.FederatedSignIn.
+func (h *Handlers) AsFederatedSignIn() nexus.FederatedSignIn { return federated{h} }
+
+type federated struct{ h *Handlers }
+
+func (f federated) Allowed() bool { return f.h.LocalLoginAllowed() }
+
+func (f federated) SignIn(w http.ResponseWriter, r *http.Request, key string, id nexus.FederatedIdentity, next string) {
+	b, ok := f.ready(w, r, key, id, false)
+	if !ok {
+		return
+	}
+	f.h.signInSocial(w, r, asSocial(b), proven(id), ssoclient.SafeNext(next, defaultLandingPath), socialFailure(asSocial(b)))
+}
+
+func (f federated) CanLink(r *http.Request) string {
+	// A link start is a top-level GET; one another site asked for would add
+	// that site's account to this person's (security.OwnNavigation).
+	if !security.OwnNavigation(r) {
+		return linkNotAskedFor
+	}
+	if !f.h.LocalLoginAllowed() {
+		return "sso_required"
+	}
+	claims, err := f.h.sessions.Resolve(r.Context(), auth.TokenFromRequest(r))
+	switch {
+	case err != nil:
+		return "session_expired"
+	case claims.Impersonated:
+		return "impersonated"
+	}
+	return ""
+}
+
+func (f federated) Link(w http.ResponseWriter, r *http.Request, key string, id nexus.FederatedIdentity, next string) {
+	b, ok := f.ready(w, r, key, id, true)
+	if !ok {
+		return
+	}
+	f.h.linkSocialToCurrentAccount(w, r, asSocial(b), proven(id), ssoclient.SafeNext(next, "/account/dashboard"))
+}
+
+func (f federated) Fail(w http.ResponseWriter, r *http.Request, key, reason string, link bool) {
+	if link {
+		failSocialLink(w, r, reason)
+		return
+	}
+	// The login counter is labelled by key: only a button's, so a caller's
+	// typo is not a new series.
+	if _, ok := button(key); !ok {
+		key = "federated"
+	}
+	socialFailure(ssoclient.Social{Key: key})(w, r, reason)
+}
+
+// ready is the button behind key, switched on, on a deployment whose own
+// ways in are open, with an identity that has a subject; otherwise the
+// refusal is written.
+func (f federated) ready(w http.ResponseWriter, r *http.Request, key string, id nexus.FederatedIdentity, link bool) (nexus.SignInButton, bool) {
+	b, ok := button(key)
+	switch {
+	case !ok || !buttonOn(b):
+		f.Fail(w, r, key, "provider_not_configured", link)
+	case !f.h.LocalLoginAllowed():
+		f.Fail(w, r, key, "sso_required", link)
+	case id.Subject == "":
+		// The subject is the key the account is found by; without one there is
+		// nothing to find, and an empty one must not match an empty one.
+		slog.Error("a distribution's provider proved no subject", "provider", key)
+		f.Fail(w, r, key, "provisioning_failed", link)
+	default:
+		return b, true
+	}
+	return nexus.SignInButton{}, false
+}
+
+// proven is id as the rail stores it: an address the provider did not verify
+// is not kept.
+func proven(id nexus.FederatedIdentity) *ssoclient.Identity {
+	out := &ssoclient.Identity{Subject: id.Subject, Name: clipName(id.Name), Claims: id.Claims}
+	if id.EmailVerified {
+		out.Email, out.EmailVerified = id.Email, true
+	}
+	return out
+}
+
+// ownLogins are the distribution's buttons for GET /auth/sso/config.
+func ownLogins() []map[string]string {
+	logins := []map[string]string{}
+	for _, b := range buttons {
+		if !buttonOn(b) {
+			continue
+		}
+		login := map[string]string{"key": b.Key, "name": b.Name, "start_url": b.StartURL}
+		// The screen has its own words for the core's providers only; any
+		// other is labelled with its name, as a peer is.
+		if b.Key != "google" && !slices.ContainsFunc(ssoclient.Socials, func(s ssoclient.Social) bool { return s.Key == b.Key }) {
+			login["peer"] = "true"
+		}
+		logins = append(logins, login)
+	}
+	return logins
+}
+
+// ownName is BindingProviderName's answer for a distribution's issuer.
+func ownName(issuer string) (string, bool) {
+	for _, b := range buttons {
+		if b.Issuer == issuer {
+			return b.Name, true
+		}
+	}
+	return "", false
+}

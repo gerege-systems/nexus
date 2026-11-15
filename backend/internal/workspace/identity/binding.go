@@ -214,6 +214,9 @@ func (h *Handlers) BindingProviderName(issuer string) string {
 	if h.SsoClientEnabled() && issuer == h.ssoClient.Config().Issuer {
 		return h.ssoClient.Config().DisplayName()
 	}
+	if name, ok := ownName(issuer); ok {
+		return name
+	}
 	if name, ok := socialName(issuer); ok {
 		return name
 	}
