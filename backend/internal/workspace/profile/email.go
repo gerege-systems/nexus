@@ -150,6 +150,21 @@ func (h *Handlers) isAddressVerified(ctx context.Context, email string) (bool, e
 	return verified, err
 }
 
+// ssoVouched reports whether a provider the caller signs in with vouched for
+// this address (identity/sso_accounts.go claimsOf): Google's word is as good as
+// a code that came back.
+func (h *Handlers) ssoVouched(ctx context.Context, userID, email string) bool {
+	var vouched bool
+	if err := h.db.QueryRow(ctx, `
+		SELECT EXISTS (SELECT 1 FROM registry.user_sso_identities
+		                WHERE user_id = $1::uuid AND lower(email) = lower($2) AND claims->>'email_verified' = 'true')`,
+		userID, email).Scan(&vouched); err != nil {
+		slog.Warn("could not read whether a provider vouched for the caller's address", "user_id", userID, "error", err)
+		return false
+	}
+	return vouched
+}
+
 // addressVerified is isAddressVerified that answers "verified" when it cannot
 // tell, so a failed read refuses a needless code rather than sending one.
 func (h *Handlers) addressVerified(ctx context.Context, email string) bool {
@@ -189,6 +204,7 @@ func (h *Handlers) HandleGetEmail(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, "could not read the account")
 		return
 	}
+	verified = verified || h.ssoVouched(ctx, claims.UserID, account.email)
 	var pending *pendingEmailChange
 	var p pendingEmailChange
 	switch err := h.db.QueryRow(ctx, `
