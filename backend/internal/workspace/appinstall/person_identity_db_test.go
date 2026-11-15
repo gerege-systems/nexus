@@ -31,7 +31,7 @@ func TestPersonOf(t *testing.T) {
 		t.Cleanup(func() { _, _ = pool.Exec(context.Background(), `DELETE FROM registry.users WHERE id = $1`, id) })
 		if reg != "" {
 			if _, err := pool.Exec(ctx,
-				`INSERT INTO registry.user_eid_identities (user_id, reg_number, person_etsi) VALUES ($1, $2, $3)`,
+				`INSERT INTO registry.user_eid_identities (user_id, reg_number, person_etsi, given_name, surname) VALUES ($1, $2, $3, ' Бат ', 'Дорж')`,
 				id, reg, "PNOMN-"+uuid.NewString()); err != nil {
 				t.Fatal(err)
 			}
@@ -42,7 +42,7 @@ func TestPersonOf(t *testing.T) {
 	people := appinstall.PersonIdentities(pool)
 
 	got, err := people.PersonOf(personCtx(citizen))
-	if err != nil || got != (nexus.PersonIdentity{UserID: citizen, RegNumber: "УБ99010101"}) {
+	if err != nil || got != (nexus.PersonIdentity{UserID: citizen, RegNumber: "УБ99010101", GivenName: "Бат", Surname: "Дорж"}) {
 		t.Fatalf("e-ID person: %+v %v", got, err)
 	}
 	if _, err := people.PersonOf(personCtx(password)); !errors.Is(err, nexus.ErrNoEID) {
