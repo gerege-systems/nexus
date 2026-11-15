@@ -360,6 +360,11 @@
   "source": "docs/DISTRIBUTION.md"
  },
  {
+  "title": "Distribution › Өөрийн нэвтрэх товч (Google, Apple, Facebook, X, GitHub-ийн оронд)",
+  "content": "Цөм Google, Apple, Facebook, X, GitHub, `SSO_PEERS`-ийн товчийг өөрөө санал болгодог. Эдгээрийг өөрийн\nболгож, өөр provider, scope нэмэх, profile-оос илүү мэдээлэл унших, урсгалыг өөрчлөх хэрэгтэй distribution\nтовчуудаа зарлана:\n\n```go\nhost.Run(host.Options{\n\tSignInButtons: []nexus.SignInButton{\n\t\t{Key: \"facebook\", Name: \"Facebook\", Issuer: \"facebook\",\n\t\t\tStartURL: \"https://gerege.mn/api/v1/auth/facebook/start\", Enabled: fb.On},\n\t},\n\t// …\n})\n```\n\nНэг ч товч зарлавал цөм өөрийн бүх товчийг (Google-ийг ч) болон `/api/v1/auth/{google,apple,facebook,x,github,\u003cpeer\u003e}/…`\nмаршрутаа бүртгэхээ болино. Тэдгээр замыг distribution-ий модуль `nexus.Public()`-ээр өөрөө үйлчилж,\nprovider-ийн урсгалыг (OAuth, OIDC) өөрөө явуулна. Баталсан бүртгэлээ `nexus.SignIns()`-д өгнө:\n\n- `SignIn(w, r, key, id, next)`: танигдсан бүртгэлд session нээнэ, шинэ бүртгэлийг e-ID-ээр нэг удаа\n  баталгаажуулахаар `/login/bind` руу явуулна.\n- `CanLink(r)` → `Link(w, r, key, id, next)`: нэвтэрсэн хүний дансанд нэмнэ, өөр хүний дансанд\n  холбогдсон бүртгэлийг шилжүүлэхгүй.\n- `Fail(w, r, key, reason, link)`: нэвтрэх эсвэл profile дэлгэц рүү шалтгаантай нь буцаана.\n\nХэн бэ гэдгийг шийдэх дүрэм (e-ID binding, session, audit, `next` shell дотор үлдэх, баталгаажаагүй\nимэйлийг хадгалахгүй, subject хоосон бол татгалзах) цөмд үлддэг. `Issuer`-ийг цөмийнхтэй ижил үлдээ\n(`https://accounts.google.com`, `https://appleid.apple.com`, `facebook`, `x`, `github`), эс бөгөөс өмнө\nхолбогдсон бүртгэлүүд дахин танигдахгүй.",
+  "source": "docs/DISTRIBUTION.md"
+ },
+ {
   "title": "Distribution › Native клиентийн орчуулга",
   "content": "Native клиентийн мөр клиент бүрт гараар бичигдсэн, брэндийн нэр нь build-ийн тохиргооноос\nирнэ ([Native клиентүүд — Брэнд](../native-apps/README.md)). Вэб толиос экспортлох алхам\nбайхгүй: экспортлогч, синкийн скрипт, гаралтын хавтас 2026-11-12-нд хасагдсан — гаралтыг\nнь ямар ч клиент уншдаггүй байв ([Орчуулга](TRANSLATION.md)).",
   "source": "docs/DISTRIBUTION.md"

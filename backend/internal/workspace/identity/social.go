@@ -45,6 +45,9 @@ import (
 // has it switched off or its credentials are incomplete. A peer has no switch:
 // naming it in SSO_PEERS is what turns it on.
 func socialProvider(s ssoclient.Social) ssoclient.Provider {
+	if OwnButtons() {
+		return nil
+	}
 	if !s.Peer && !settings.Bool(s.Setting) {
 		return nil
 	}
@@ -64,6 +67,9 @@ func (h *Handlers) SocialLogins() []map[string]string {
 	logins := []map[string]string{}
 	if !h.LocalLoginAllowed() {
 		return logins
+	}
+	if OwnButtons() {
+		return ownLogins()
 	}
 	for _, s := range ssoclient.All() {
 		if socialProvider(s) != nil {
@@ -175,53 +181,60 @@ func (h *Handlers) socialCallback(s ssoclient.Social) http.HandlerFunc {
 			h.linkSocialToCurrentAccount(w, r, s, identity, ssoclient.SafeNext(flow.Next, "/account/dashboard"))
 			return
 		}
-
-		userID, err := h.ssoIdentityOwner(r.Context(), s.Issuer, identity.Subject)
-		switch {
-		case errors.Is(err, pgx.ErrNoRows):
-			// Nobody here holds this account yet: park it and ask for e-ID once,
-			// exactly as a first Google sign-in does (binding.go).
-			token, bindErr := h.startIdentityBinding(r.Context(), s.Issuer, identity)
-			if bindErr != nil {
-				slog.Error("could not start an identity binding", "provider", s.Key, "error", bindErr)
-				fail(w, r, "binding_failed")
-				return
-			}
-			slog.Info("a first sign-in is waiting on e-ID", "provider", s.Key)
-			setBindingCookie(w, token)
-			target := config.WebOrigin() + "/login/bind?b=" + url.QueryEscape(token)
-			if flow.Next != "" {
-				target += "&next=" + url.QueryEscape(flow.Next)
-			}
-			http.Redirect(w, r, target, http.StatusFound)
-			return
-		case err != nil:
-			slog.Error("could not look up a verified identity", "provider", s.Key, "error", err)
-			fail(w, r, "provisioning_failed")
-			return
-		}
-		h.touchSSOIdentity(r.Context(), s.Issuer, identity)
-		tenantID, err := h.authn.FirstTenantFor(r.Context(), userID)
-		if err != nil {
-			slog.Error("could not find where a sign-in lands", "provider", s.Key, "error", err)
-			fail(w, r, "provisioning_failed")
-			return
-		}
-
-		token, expiresAt, err := h.authn.IssueSession(r, userID, tenantID, s.Key)
-		if err != nil {
-			slog.Error("could not establish a session", "provider", s.Key, "error", err, "user_id", userID)
-			fail(w, r, "session_failed")
-			return
-		}
-		auth.SetSessionCookie(w, token, expiresAt)
-		telemetry.RecordLogin(s.Key, true)
-		audit.Record(r.Context(), tenantID, userID, "auth.login_success", "user", map[string]any{
-			"method": s.Key,
-			"email":  identity.Email,
-		})
-		http.Redirect(w, r, config.WebOrigin()+flow.Next, http.StatusFound)
+		h.signInSocial(w, r, s, identity, flow.Next, fail)
 	}
+}
+
+// signInSocial lands a proven identity: a session for the account that holds
+// it, or the e-ID binding for one nobody holds yet. A distribution's own
+// buttons come here too (federated.go).
+func (h *Handlers) signInSocial(w http.ResponseWriter, r *http.Request, s ssoclient.Social, identity *ssoclient.Identity, next string,
+	fail func(http.ResponseWriter, *http.Request, string)) {
+	userID, err := h.ssoIdentityOwner(r.Context(), s.Issuer, identity.Subject)
+	switch {
+	case errors.Is(err, pgx.ErrNoRows):
+		// Nobody here holds this account yet: park it and ask for eID once,
+		// exactly as a first Google sign-in does (binding.go).
+		token, bindErr := h.startIdentityBinding(r.Context(), s.Issuer, identity)
+		if bindErr != nil {
+			slog.Error("could not start an identity binding", "provider", s.Key, "error", bindErr)
+			fail(w, r, "binding_failed")
+			return
+		}
+		slog.Info("a first sign-in is waiting on eID", "provider", s.Key)
+		setBindingCookie(w, token)
+		target := config.WebOrigin() + "/login/bind?b=" + url.QueryEscape(token)
+		if next != "" {
+			target += "&next=" + url.QueryEscape(next)
+		}
+		http.Redirect(w, r, target, http.StatusFound)
+		return
+	case err != nil:
+		slog.Error("could not look up a verified identity", "provider", s.Key, "error", err)
+		fail(w, r, "provisioning_failed")
+		return
+	}
+	h.touchSSOIdentity(r.Context(), s.Issuer, identity)
+	tenantID, err := h.authn.FirstTenantFor(r.Context(), userID)
+	if err != nil {
+		slog.Error("could not find where a sign-in lands", "provider", s.Key, "error", err)
+		fail(w, r, "provisioning_failed")
+		return
+	}
+
+	token, expiresAt, err := h.authn.IssueSession(r, userID, tenantID, s.Key)
+	if err != nil {
+		slog.Error("could not establish a session", "provider", s.Key, "error", err, "user_id", userID)
+		fail(w, r, "session_failed")
+		return
+	}
+	auth.SetSessionCookie(w, token, expiresAt)
+	telemetry.RecordLogin(s.Key, true)
+	audit.Record(r.Context(), tenantID, userID, "auth.login_success", "user", map[string]any{
+		"method": s.Key,
+		"email":  identity.Email,
+	})
+	http.Redirect(w, r, config.WebOrigin()+next, http.StatusFound)
 }
 
 // linkSocialToCurrentAccount is linkGoogleToCurrentAccount for s.

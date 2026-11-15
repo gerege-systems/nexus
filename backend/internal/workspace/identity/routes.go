@@ -37,7 +37,7 @@ func (h *Handlers) SignInRoutes(r chi.Router, login, poll, eidStart, eidQR func(
 	// guard exists to refuse; that handler only turns it into a GET on the
 	// same callback, where the flow cookie is checked (social.go).
 	for _, s := range ssoclient.Socials {
-		if s.FormPost {
+		if s.FormPost && !OwnButtons() {
 			r.Post("/auth/"+s.Key+"/callback", AppleFormPost)
 		}
 	}
@@ -108,19 +108,10 @@ func (h *Handlers) SignInRoutes(r chi.Router, login, poll, eidStart, eidQR func(
 	r.Get("/auth/sso/config", h.HandleSSOConfig)
 	// Google, when this deployment offers it. Same shape as the federated
 	// pair above and public for the same reasons.
-	r.Get("/auth/google/start", h.HandleGoogleStart)
-	// Adding Google to an account that already exists. Registered beside
-	// the sign-in routes rather than in the authenticated group because it
-	// is a navigation that ends at Google, and the handler resolves the
-	// session itself — see handleGoogleLinkStart.
-	r.Get("/auth/google/link", h.HandleGoogleLinkStart)
-	r.Get("/auth/google/callback", h.HandleGoogleCallback)
-	// Apple, Facebook, X and GitHub, and the peers SSO_PEERS names: Google's
-	// three routes each, public for the same reasons (social.go).
-	for _, s := range ssoclient.All() {
-		r.Get("/auth/"+s.Key+"/start", h.socialStart(s))
-		r.Get("/auth/"+s.Key+"/link", h.socialLinkStart(s))
-		r.Get("/auth/"+s.Key+"/callback", h.socialCallback(s))
+	// None of the core's own provider routes when the distribution brought
+	// its buttons (federated.go): those paths are its to serve.
+	if !OwnButtons() {
+		h.providerRoutes(r)
 	}
 
 	// Completing a first sign-in from an external provider by proving a
@@ -181,4 +172,22 @@ func (h *Handlers) Routes(r chi.Router, poll func(http.Handler) http.Handler) {
 		Post("/profile/identities/eid/start", h.HandleLinkEIDStart)
 	r.With(auth.RefuseImpersonated, poll).
 		Post("/profile/identities/eid", h.HandleLinkEID)
+}
+
+// providerRoutes are Google's and the Socials' start, link and callback.
+func (h *Handlers) providerRoutes(r chi.Router) {
+	r.Get("/auth/google/start", h.HandleGoogleStart)
+	// Adding Google to an account that already exists. Registered beside
+	// the sign-in routes rather than in the authenticated group because it
+	// is a navigation that ends at Google, and the handler resolves the
+	// session itself — see handleGoogleLinkStart.
+	r.Get("/auth/google/link", h.HandleGoogleLinkStart)
+	r.Get("/auth/google/callback", h.HandleGoogleCallback)
+	// Apple, Facebook, X and GitHub, and the peers SSO_PEERS names: Google's
+	// three routes each, public for the same reasons (social.go).
+	for _, s := range ssoclient.All() {
+		r.Get("/auth/"+s.Key+"/start", h.socialStart(s))
+		r.Get("/auth/"+s.Key+"/link", h.socialLinkStart(s))
+		r.Get("/auth/"+s.Key+"/callback", h.socialCallback(s))
+	}
 }
