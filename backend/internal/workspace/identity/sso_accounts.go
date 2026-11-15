@@ -262,7 +262,7 @@ func (h *Handlers) provisionSSOUser(ctx context.Context, cfg ssoclient.Config, i
 		     claims = EXCLUDED.claims, last_seen_at = NOW()
 		 RETURNING user_id::text`,
 		userID, issuer, identity.Subject, identity.Email, identity.Name,
-		claimsJSON(identity.Claims)).Scan(&linkedTo); err != nil {
+		claimsJSON(claimsOf(identity))).Scan(&linkedTo); err != nil {
 		return "", "", err
 	}
 	if linkedTo != userID {
@@ -320,10 +320,12 @@ func (h *Handlers) linkSSOIdentity(ctx context.Context, userID, issuer string, i
 		     user_id = EXCLUDED.user_id, email = EXCLUDED.email,
 		     name = EXCLUDED.name, claims = EXCLUDED.claims, last_seen_at = NOW()`,
 		userID, issuer, identity.Subject, identity.Email, identity.Name,
-		claimsJSON(identity.Claims)); err != nil {
+		claimsJSON(claimsOf(identity))); err != nil {
 		slog.Warn("could not link a federated identity to the platform account",
 			"user_id", userID, "issuer", issuer, "error", err)
+		return
 	}
+	h.adoptProvidedEmail(ctx, userID, identity)
 }
 
 // claimGeID reads the ge_id claim, which a Nexus provider sends as a JSON
@@ -357,8 +359,59 @@ func (h *Handlers) touchSSOIdentity(ctx context.Context, issuer string, identity
 		        last_seen_at = NOW()
 		  WHERE issuer = $1 AND subject = $2`,
 		issuer, identity.Subject, identity.Email, identity.Name,
-		claimsJSON(identity.Claims)); err != nil {
+		claimsJSON(claimsOf(identity))); err != nil {
 		slog.Warn("could not record a federated sign-in", "issuer", issuer, "error", err)
+		return
+	}
+	var userID string
+	if err := h.db.QueryRow(ctx, `SELECT user_id::text FROM registry.user_sso_identities WHERE issuer = $1 AND subject = $2`,
+		issuer, identity.Subject).Scan(&userID); err == nil {
+		h.adoptProvidedEmail(ctx, userID, identity)
+	}
+}
+
+// claimsOf is what a provider said, with whether it vouched for the address
+// written down as email_verified: a social provider's word comes as
+// EmailVerified, not always as a claim, and the profile reads it from here
+// (profile/email.go, ssoVouched).
+func claimsOf(identity *ssoclient.Identity) map[string]any {
+	if strings.TrimSpace(identity.Email) == "" {
+		return identity.Claims
+	}
+	out := make(map[string]any, len(identity.Claims)+1)
+	for k, v := range identity.Claims {
+		out[k] = v
+	}
+	out["email_verified"] = identity.EmailVerified
+	return out
+}
+
+// adoptProvidedEmail gives an account whose address this platform invented the
+// address a provider has just vouched for: signing in with Google proves the
+// mailbox as a mailed code would, so it is the account's address from now on,
+// with no code. An account with a real address keeps it (changing one is the
+// person's own, profile/email.go); an address another account holds stays
+// theirs; and an e-ID account still found by its eid+…@identity.invalid
+// address (no Gerege number yet) keeps that address, or its next e-ID sign-in
+// would open a second account.
+func (h *Handlers) adoptProvidedEmail(ctx context.Context, userID string, identity *ssoclient.Identity) {
+	email := strings.ToLower(strings.TrimSpace(identity.Email))
+	if userID == "" || email == "" || !identity.EmailVerified || !strings.Contains(email, "@") ||
+		strings.HasSuffix(email, ".invalid") || strings.HasSuffix(email, "@gemail.com") {
+		return
+	}
+	tag, err := h.db.Exec(ctx, `
+		UPDATE registry.users u SET email = $2
+		 WHERE u.id = $1::uuid
+		   AND (lower(u.email) LIKE '%.invalid' OR (u.ge_id IS NOT NULL AND lower(u.email) = u.ge_id::text || '@gemail.com'))
+		   AND NOT (u.ge_id IS NULL AND lower(u.email) LIKE 'eid+%@identity.invalid')
+		   AND NOT EXISTS (SELECT 1 FROM registry.users o WHERE lower(o.email) = $2 AND o.id <> u.id)`, userID, email)
+	if err != nil {
+		slog.Warn("could not take a provider's verified address", "user_id", userID, "error", err)
+		return
+	}
+	if tag.RowsAffected() > 0 {
+		slog.Info("an account took the address its provider verified", "user_id", userID)
 	}
 }
 

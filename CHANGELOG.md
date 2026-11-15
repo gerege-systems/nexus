@@ -6,6 +6,20 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.162.0] - 2026-11-15
+
+### Changed — Сошиал нэвтрэлтээр ирсэн и-мэйл баталгаажсан гэж тооцогдоно (2026-11-15)
+
+- **Юу:** Google зэрэг `email_verified` гэж баталсан provider-оор нэвтрэхэд тэр и-мэйл хэрэглэгчийн и-мэйл болж,
+  профайлд «баталгаажсан» харагдана — код илгээхгүй.
+- **Яагаад:** provider хаягийг аль хэдийн баталсан; дахин код асуух нь илүүц (contract.mn-ийн хүсэлт).
+- **Хамгаалалт:** зөвхөн платформын зохиосон хаягтай (`*.invalid`, `<ge_id>@gemail.com`) бүртгэлд; жинхэнэ хаягтай
+  бүртгэл хэвээр; өөр бүртгэлийн хаягийг авахгүй; Gerege дугааргүй `eid+…@identity.invalid` бүртгэл хэвээр.
+- **Хаана:** `identity/sso_accounts.go` (`adoptProvidedEmail`, `claimsOf`), `identity/binding.go`,
+  `profile/email.go` (`ssoVouched`).
+- **Шалгасан:** `identity/sso_email_db_test.go`.
+- **Distribution:** юу ч өөрчлөх шаардлагагүй.
+
 ## [1.161.0] - 2026-11-15
 
 ### Added — `PersonOf` e-ID-ийн нэрийг буцаана (`PersonIdentity.GivenName`, `Surname`) (2026-11-15)

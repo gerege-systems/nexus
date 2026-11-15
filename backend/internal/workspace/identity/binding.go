@@ -375,6 +375,8 @@ func (h *Handlers) HandleBindingEIDPoll(w http.ResponseWriter, r *http.Request) 
 		Email:   binding.Email,
 		Name:    binding.Name,
 		Claims:  claims,
+		// A binding keeps an address only when the provider vouched for it (social.go).
+		EmailVerified: binding.Email != "",
 	})
 
 	// Spent. The row held verified claims about somebody and has no further
