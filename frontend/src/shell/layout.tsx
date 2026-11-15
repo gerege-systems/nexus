@@ -42,7 +42,7 @@ import { AppRail, BOXED, ExternalAnchor, MenuGroup, ModuleStrip, NavLink, type T
 import { isPublicPath } from "@/shell/public-routes";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { WorkShell } from "@/shell/work-shell";
-import { BoardAccount, BoardShell } from "@/features/board/board-shell";
+import { BoardAccount, BoardShell, ownsPath } from "@/features/board/board-shell";
 import { useDashboard } from "@/shared/dashboard-choice";
 import { useGroupMode } from "@/shell/group-mode";
 import { GroupModeSwitch } from "@/shell/group-mode-switch";
@@ -862,8 +862,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // native тал эзэмшинэ. Хажуугийн цэс нь ЭНД үлдэнэ: тэр бол ажлын мужийн
   // доторх навигаци бөгөөд аль апп идэвхтэй, ямар эрхтэй, ямар хэлээр гэдгийг
   // web тал аль хэдийн мэддэг.
-  // «2 самбар» (/board, src/features/board): a distribution's dashboard, its frame its own.
-  if (/^\/board(\/|$)/.test(pathname))
+  // «2 самбар» (/board, src/features/board): a distribution's dashboard, its frame its own — and any other
+  // path the distribution's board says it draws itself (board-shell.tsx ownsPath), in either design.
+  if (ownsPath(pathname))
     return (
       <BoardAccount user={user} onLogout={logout}>
         {children}

@@ -38,10 +38,12 @@ test("the landing page is a dynamic server page with a default export", () => {
 });
 
 // «2 самбар» (/board): a distribution's dashboard in a frame of its own — the shell never wraps it.
-// The shell steps aside for /board: no workspace chrome, only the account (Focus's menu).
+// The shell steps aside for the board's own paths (/board, and what a distribution's board names in
+// ownsPath): no workspace chrome, only the account (Focus's menu).
 test("the shell steps aside for /board", () => {
   assert.match(
     read("shell/layout.tsx"),
-    /if \(\/\^\\\/board\(\\\/\|\$\)\/\.test\(pathname\)\)\s*return \(\s*<BoardAccount user=\{user\} onLogout=\{logout\}>\s*\{children\}\s*<\/BoardAccount>\s*\);/,
+    /if \(ownsPath\(pathname\)\)\s*return \(\s*<BoardAccount user=\{user\} onLogout=\{logout\}>\s*\{children\}\s*<\/BoardAccount>\s*\);/,
   );
+  assert.match(read("features/board/board-shell.tsx"), /export function ownsPath\(pathname: string\): boolean \{\s*return \/\^\\\/board\(\\\/\|\$\)\/\.test\(pathname\);/);
 });

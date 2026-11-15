@@ -302,7 +302,10 @@ Distribution-ий `frontend/` нь build-ийн өмнө цөмийн `frontend/
 Easy үед Classic самбарын хаяг (`/account/dashboard`, `/organisation/dashboard`) самбарын нүүр рүү
 шилжиж, нэвтрэлт, хуучин холбоос бүгд board-д ирнэ. Нүүр нь анхдагчаар «Харилцаа» (`/account/messages`);
 distribution өөрийн нүүрийг frontend-ийн build arg `NEXT_PUBLIC_BOARD_HOME`-оор (энэ сайт дээрх зам, жишээ нь `/home`)
-заана. Өөр origin, `//host` хүлээн авахгүй — анхдагч руу буцна (`shell/layout.tsx` `boardFor`). Цөмийн бусад дэлгэц Easy-ийн frame-д нээгдэнэ
+заана. Өөр origin, `//host` хүлээн авахгүй — анхдагч руу буцна (`shell/layout.tsx` `boardFor`).
+`/board`-оос гадуур өөрийн хаягаар дэлгэц гаргадаг distribution (жишээ нь `/home`, `/<handle>`)
+`features/board/board-shell.tsx`-ийн `ownsPath(pathname)`-д тэдгээрийг нэрлэнэ: shell тэр замд Classic, Custom
+аль алинд нь цэсээ зурахгүй, хуудас өөрийн frame-ээ зурна. Цөмийн бусад дэлгэц Easy-ийн frame-д нээгдэнэ
 (`features/board/board-shell.tsx`). Дахин deploy хэрэггүй.
 
 #### Цөмийн дэлгэц Easy горимд

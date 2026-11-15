@@ -16,6 +16,15 @@ import { useAccess } from "@/shell/access";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { AccountContext, BoardFrame, useAsks, type Account } from "./frame";
 
+/**
+ * The paths the board draws in its own frame, whichever design the person is in: the shell steps aside for
+ * them (shell/layout.tsx). The core's are /board and under it; a distribution that serves screens of its own
+ * at other addresses (gerege.mn's /home, /<handle>) replaces this file and names them here.
+ */
+export function ownsPath(pathname: string): boolean {
+  return /^\/board(\/|$)/.test(pathname);
+}
+
 /** The shell hands Custom the person and signing out (frame.tsx, the account menu). */
 export function BoardAccount({ user, onLogout, children }: { user: Account["user"]; onLogout: () => void; children: React.ReactNode }) {
   return <AccountContext.Provider value={{ user, onLogout }}>{children}</AccountContext.Provider>;
