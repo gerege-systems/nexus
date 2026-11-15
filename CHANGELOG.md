@@ -6,6 +6,23 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.164.0] - 2026-11-16
+
+### Added — Web Push: хонхны мэдэгдэл хөтөч дээр (2026-11-16)
+
+- **Юу:** `nexus.Notify`-ийн мэдэгдэл APNs-ийн хажуугаар хүний хөтөч рүү Web Push-аар очно. Хөтөч Push API-аар
+  бүртгэгдэнэ (`GET /web-push/key`, `POST|DELETE /web-push`, `registry.web_push_subscriptions`, migration 00224);
+  sweep мессежийг RFC 8291 (aes128gcm)-ээр шифрлэж, RFC 8292 VAPID-аар гарын үсэг зурна — зөвхөн стандарт сан.
+  `public/sw.js` мэдэгдлийг харуулж, дарахад холбоосыг нээнэ; board-ийн «Мэдэгдэл» дээр асаах/унтраах товч.
+- **Яагаад:** PWA-ийн хэрэглэгч (gerege.mn) апп хаалттай үед ч мэдэгдэл авах; цөмийн Notify-ийн ерөнхий суваг.
+- **Хаана:** `backend/internal/workspace/pushtokens/webpush.go`, `deliver.go`, `db/migrations/00224_web_push.sql`,
+  `frontend/public/sw.js`, `frontend/src/shared/web-push.ts`, [NOTIFY.md](docs/systems/NOTIFY.md).
+- **Аюулгүй байдал:** endpoint зөвхөн хөтчийн push үйлчилгээ (FCM, Mozilla, Apple, Microsoft) — өөр хост руу
+  сервер хүсэлт илгээхгүй.
+- **Шалгасан:** RFC 8291 Appendix A-ийн vector байт бүрээрээ; VAPID JWT гарын үсэг; endpoint-ийн хязгаар;
+  DB: хөтөч мэдэгдлийг шифрлэгдсэн, гарын үсэгтэй, хэлээрээ авна, `410` subscription-ийг устгана.
+- **Distribution:** `WEB_PUSH_VAPID_PRIVATE_KEY`, `WEB_PUSH_SUBJECT`-ийг тавьбал асна; эс тавьбал юу ч өөрчлөгдөхгүй.
+
 ## [1.163.0] - 2026-11-15
 
 ### Added — Distribution Easy горимын нүүрээ өөрөө заана (`NEXT_PUBLIC_BOARD_HOME`) (2026-11-15)
