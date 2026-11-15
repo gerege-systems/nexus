@@ -42,7 +42,7 @@ import { AppRail, BOXED, ExternalAnchor, MenuGroup, ModuleStrip, NavLink, type T
 import { isPublicPath } from "@/shell/public-routes";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { WorkShell } from "@/shell/work-shell";
-import { BoardAccount, BoardShell } from "@/features/board/board-shell";
+import { BoardAccount, BoardShell, ownsPath } from "@/features/board/board-shell";
 import { useDashboard } from "@/shared/dashboard-choice";
 import { useGroupMode } from "@/shell/group-mode";
 import { GroupModeSwitch } from "@/shell/group-mode-switch";
@@ -161,11 +161,21 @@ const UNORDERED = 999;
  * bar along the bottom of the screen. The console (src/features/console/Console)
  * draws the same arrangement from the same parts.
  */
-/** Where a Classic dashboard opens for a person working in Custom — «Харилцаа», the board's home, on either side; null elsewhere. */
+/**
+ * Where a Classic dashboard opens for a person working in Custom — the board's home, on either side; null elsewhere.
+ * «Харилцаа» (/account/messages) unless the distribution names its own home at build time
+ * (NEXT_PUBLIC_BOARD_HOME, a path on this site: docs/DISTRIBUTION.md «Easy горим»).
+ */
 export function boardFor(pathname: string, dashboard: string | undefined) {
   if (dashboard !== "custom" && dashboard !== "focus" && dashboard !== "board") return null;
-  if (pathname === "/account/dashboard" || pathname === "/organisation/dashboard") return "/account/messages";
+  if (pathname === "/account/dashboard" || pathname === "/organisation/dashboard") return boardHome();
   return null;
+}
+
+/** NEXT_PUBLIC_BOARD_HOME when it is a path on this site; anything else ("//host", a URL) is not a home. */
+function boardHome() {
+  const home = process.env.NEXT_PUBLIC_BOARD_HOME ?? "";
+  return /^\/(?![/\\])[^\s\\]*$/.test(home) ? home : "/account/messages";
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -852,8 +862,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // native тал эзэмшинэ. Хажуугийн цэс нь ЭНД үлдэнэ: тэр бол ажлын мужийн
   // доторх навигаци бөгөөд аль апп идэвхтэй, ямар эрхтэй, ямар хэлээр гэдгийг
   // web тал аль хэдийн мэддэг.
-  // «2 самбар» (/board, src/features/board): a distribution's dashboard, its frame its own.
-  if (/^\/board(\/|$)/.test(pathname))
+  // «2 самбар» (/board, src/features/board): a distribution's dashboard, its frame its own — and any other
+  // path the distribution's board says it draws itself (board-shell.tsx ownsPath), in either design.
+  if (ownsPath(pathname))
     return (
       <BoardAccount user={user} onLogout={logout}>
         {children}
