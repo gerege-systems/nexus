@@ -9,7 +9,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, CheckCheck, Hourglass } from "lucide-react";
+import { Bell, BellOff, BellRing, CheckCheck, Hourglass } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 
 import { relativeDate } from "@/shared/datetime";
@@ -19,8 +19,53 @@ import { openNotificationLink } from "@/shared/open-notification-link";
 import { useAccess } from "@/shell/access";
 import { api, type MyNotification } from "@/shell/api";
 import { isHome } from "@/shell/workspace-kind.mjs";
+import { disableWebPush, enableWebPush, webPushState, type WebPushState } from "@/shared/web-push";
 import { BoardFrame, initials, useAsks } from "./frame";
 import { SideMenu, WithMenu } from "./side-menu";
+
+/**
+ * The bell in this browser while no tab is open (Web Push, shared/web-push): on and off. Not drawn where
+ * the browser cannot or the deployment has no key; a refusal in the browser says how to undo it.
+ */
+function BrowserPush() {
+  const { locale } = useI18n();
+  const mn = locale === "mn";
+  const [state, setState] = useState<WebPushState | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    webPushState().then(setState, () => setState("unavailable"));
+  }, []);
+  if (state === null || state === "unsupported" || state === "unavailable") return null;
+  if (state === "blocked") {
+    return (
+      <span className="text-[13px] text-subtle">
+        {mn ? "Хөтөч мэдэгдэл хаасан — хөтчийн тохиргооноос зөвшөөрнө үү." : "Notifications are blocked in this browser's settings."}
+      </span>
+    );
+  }
+  const on = state === "on";
+  return (
+    <button
+      type="button"
+      disabled={busy}
+      aria-pressed={on}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          setState(on ? await disableWebPush() : await enableWebPush());
+        } catch {
+          setState(await webPushState().catch(() => "unavailable" as const));
+        } finally {
+          setBusy(false);
+        }
+      }}
+      className="flex h-[52px] items-center gap-2 rounded-[10px] border border-line bg-surface px-4 text-[14px] font-bold disabled:opacity-50 [&>svg]:size-4"
+    >
+      {on ? <BellRing aria-hidden /> : <BellOff aria-hidden />}
+      {on ? (mn ? "Хөтөч дээр: асаалттай" : "In this browser: on") : mn ? "Хөтөч дээр мэдэгдэл авах" : "Notify me in this browser"}
+    </button>
+  );
+}
 
 type Filter = "all" | "asks" | "news";
 
@@ -92,6 +137,7 @@ export function BoardNotifications() {
             <h1 className="m-0 text-[28px] font-extrabold tracking-[-0.02em]">{t("board.bell")}</h1>
             <span className="text-[13.5px] text-subtle">{t("board.notes.unread", { n: unread })}</span>
           </div>
+          <BrowserPush />
           <button
             type="button"
             disabled={!unread}

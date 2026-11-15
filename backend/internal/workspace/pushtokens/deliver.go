@@ -44,21 +44,29 @@ const pushWindow = time.Hour
 type Delivery struct {
 	db   *pgxpool.Pool
 	apns *apnsClient
+	// web is Web Push (webpush.go); either may be nil.
+	web *webPushClient
 }
 
-// StartDelivery runs the sweep every ten seconds when APNs is configured
-// (APNS_KEY_PATH, APNS_KEY_ID, APNS_TEAM_ID) and logs why not when it is not.
+// StartDelivery runs the sweep every ten seconds when APNs (APNS_KEY_PATH,
+// APNS_KEY_ID, APNS_TEAM_ID) or Web Push (WEB_PUSH_VAPID_PRIVATE_KEY,
+// WEB_PUSH_SUBJECT) is configured, and logs why not when neither is.
 func StartDelivery(ctx context.Context, db *pgxpool.Pool) {
 	client, err := apnsFromEnv()
 	if err != nil {
-		slog.Error("push: APNs is misconfigured; notifications stay on the bell", "error", err)
+		slog.Error("push: APNs is misconfigured; phones hear nothing", "error", err)
+		client = nil
+	}
+	web, err := webPushFromEnv()
+	if err != nil {
+		slog.Error("push: Web Push is misconfigured; browsers hear nothing", "error", err)
+		web = nil
+	}
+	if client == nil && web == nil {
+		slog.Info("push: neither APNs nor Web Push is configured; notifications stay on the bell")
 		return
 	}
-	if client == nil {
-		slog.Info("push: APNs is not configured; notifications stay on the bell")
-		return
-	}
-	d := &Delivery{db: db, apns: client}
+	d := &Delivery{db: db, apns: client, web: web}
 	async.Every(ctx, "notification-push", 10*time.Second, func(ctx context.Context) error {
 		_, err := d.SendPending(ctx)
 		if err != nil && !errors.Is(err, context.Canceled) {
@@ -151,6 +159,76 @@ func (d *Delivery) record(ctx context.Context, id, state string) error {
 // any took it, 'none' when the person has none, 'failed' otherwise. An error
 // is the database's; a phone's refusal is a state.
 func (d *Delivery) deliver(ctx context.Context, p pendingPush) (string, error) {
+	phones, err := d.deliverAPNs(ctx, p)
+	if err != nil {
+		return "", err
+	}
+	browsers, err := d.deliverWeb(ctx, p)
+	if err != nil {
+		return "", err
+	}
+	switch {
+	case phones == "sent" || browsers == "sent":
+		return "sent", nil
+	case phones == "none" && browsers == "none":
+		return "none", nil
+	}
+	return "failed", nil
+}
+
+// deliverWeb sends one notification to each browser its person subscribed: 'sent', 'none' or 'failed', as
+// deliverAPNs. A subscription the push service no longer knows is removed.
+func (d *Delivery) deliverWeb(ctx context.Context, p pendingPush) (string, error) {
+	if d.web == nil {
+		return "none", nil
+	}
+	rows, err := d.db.Query(ctx, `
+		SELECT id::text, endpoint, p256dh, auth FROM registry.web_push_subscriptions WHERE user_id = $1::uuid`, p.userID)
+	if err != nil {
+		return "", fmt.Errorf("read web push subscriptions: %w", err)
+	}
+	subs, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (subscription, error) {
+		var s subscription
+		err := row.Scan(&s.id, &s.endpoint, &s.p256dh, &s.auth)
+		return s, err
+	})
+	if err != nil {
+		return "", fmt.Errorf("read web push subscriptions: %w", err)
+	}
+	if len(subs) == 0 {
+		return "none", nil
+	}
+	payload, err := webPushPayload(p)
+	if err != nil {
+		slog.Warn("push: could not build a web payload", "notification_id", p.id, "error", err)
+		return "failed", nil
+	}
+	state := "failed"
+	for _, s := range subs {
+		result, err := d.web.send(ctx, s, payload)
+		switch result {
+		case webPushSent:
+			state = "sent"
+			if _, err := d.db.Exec(ctx, `UPDATE registry.web_push_subscriptions SET last_sent_at = now() WHERE id = $1::uuid`, s.id); err != nil {
+				return "", fmt.Errorf("record a web push: %w", err)
+			}
+		case webPushGone:
+			slog.Info("push: a browser subscription is gone; removing it", "user_id", p.userID, "reason", err)
+			if _, err := d.db.Exec(ctx, `DELETE FROM registry.web_push_subscriptions WHERE id = $1::uuid`, s.id); err != nil {
+				return "", fmt.Errorf("remove a dead web push subscription: %w", err)
+			}
+		default:
+			slog.Warn("push: web delivery failed", "notification_id", p.id, "error", err)
+		}
+	}
+	return state, nil
+}
+
+// deliverAPNs sends one notification to each phone its person registered.
+func (d *Delivery) deliverAPNs(ctx context.Context, p pendingPush) (string, error) {
+	if d.apns == nil {
+		return "none", nil
+	}
 	tokens, err := d.tokens(ctx, p.userID)
 	if err != nil {
 		return "", err

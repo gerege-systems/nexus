@@ -164,6 +164,7 @@ var platformTables = map[string]table{
 	// by registry.notify. Migration 00149.
 	"notifications":            {"operator", "a person's own notifications"},
 	"notification_email_mutes": {"operator", "a person's own notifications"},
+	"web_push_subscriptions":   {"operator", "a person's own notifications"},
 	// What a person's AI assistant sent them over MCP (person/received.go):
 	// theirs, like notifications. Migration 00179.
 	"person_received": {"operator", "what a person's AI assistant sent them"},

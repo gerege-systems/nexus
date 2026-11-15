@@ -21,6 +21,7 @@ DELETE /api/v1/sso-clients/apps/{clientID}/consents/{userID} | internal/workspac
 DELETE /api/v1/sso-clients/apps/{clientID}/tokens | internal/workspace/auth.(*Handlers).Middleware-fm > (*Handlers).RequirePermissionOrOwnHome | internal/workspace/ssoclients.(*Handlers).handleRevokeTokens-fm
 DELETE /api/v1/tenant/children/{id} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleRemoveChildLink-fm
 DELETE /api/v1/tenant/services/{id} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/profile.(*Handlers).HandleWithdrawService-fm
+DELETE /api/v1/web-push | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/pushtokens.(*Handlers).HandleWebPushUnsubscribe-fm
 GET /.well-known/jwks.json |  | internal/workspace/ssoprovider.(*SSOProvider).HandleJWKS-fm
 GET /.well-known/openid-configuration |  | internal/workspace/ssoprovider.(*SSOProvider).HandleOIDCDiscovery-fm
 GET /api/v1/admin/access/invitations | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/access.(*Handlers).HandleListInvitations-fm
@@ -114,6 +115,7 @@ GET /api/v1/tenant/plan | internal/workspace/auth.(*Handlers).Middleware-fm | in
 GET /api/v1/tenant/profile | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleGetTenantProfile-fm
 GET /api/v1/tenant/profile/dashboard | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleTenantDashboard-fm
 GET /api/v1/tenant/services | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandlePublishedServices-fm
+GET /api/v1/web-push/key | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/pushtokens.(*Handlers).HandleWebPushKey-fm
 GET /oauth2/auth |  | internal/workspace/ssoprovider.(*SSOProvider).HandleAuthorize-fm
 GET /oauth2/logout |  | internal/workspace/ssoprovider.(*SSOProvider).HandleEndSession-fm
 GET /oauth2/userinfo |  | internal/workspace/ssoprovider.(*SSOProvider).HandleUserInfo-fm
@@ -218,6 +220,7 @@ POST /api/v1/tenant/profile/sync-core | internal/workspace/auth.(*Handlers).Midd
 POST /api/v1/tenant/services | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/profile.(*Handlers).HandlePublishService-fm
 POST /api/v1/verify/check | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[verify] | internal/workspace/emailverify.(*Service).HandleVerifyCheck-fm
 POST /api/v1/verify/send | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[verify] | internal/workspace/emailverify.(*Service).HandleVerifySend-fm
+POST /api/v1/web-push | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/pushtokens.(*Handlers).HandleWebPushSubscribe-fm
 POST /oauth2/introspect | SharedRateLimitMiddleware[own#1] | internal/workspace/ssoprovider.(*SSOProvider).HandleIntrospect-fm
 POST /oauth2/logout |  | internal/workspace/ssoprovider.(*SSOProvider).HandleEndSession-fm
 POST /oauth2/register | SharedRateLimitMiddleware[own#2] | internal/workspace/ssoprovider.(*SSOProvider).HandleRegister-fm

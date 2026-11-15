@@ -95,6 +95,7 @@ func (s *Service) Routes(r chi.Router) {
 			s.identity.Routes(pr, poll)
 			s.appinstall.Routes(pr)
 			s.pushTokens.Routes(pr)
+			s.pushTokens.WebPushRoutes(pr)
 			s.ssoProvider.Routes(pr)
 			// The developer site's surface (/dev): the platform's own, not an
 			// App Store app — see internal/workspace/ssoclients.

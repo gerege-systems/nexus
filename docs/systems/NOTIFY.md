@@ -150,6 +150,25 @@ apns-priority: 10   apns-expiration: +1 цаг   apns-collapse-id: <мэдэгд
 
 Эдгээр нь консолын итгэмжлэл **биш** — зөвхөн env, `APNS_*`-ийг процесс эхлэхэд уншина.
 
+**Web Push (хөтөч)** — `pushtokens/webpush.go`, migration `00224`. Ижил sweep хүний хөтчийн subscription бүр
+рүү (`registry.web_push_subscriptions`) илгээнэ: мессеж нь хөтчийн түлхүүрээр шифрлэгдэнэ (RFC 8291 aes128gcm),
+push үйлчилгээнд deployment-ийн VAPID түлхүүрээр гарын үсэг зурна (RFC 8292). Утас эсвэл хөтөч аль нэг нь
+авбал `sent`. Push үйлчилгээ `404`/`410` бол subscription устна.
+
+- `GET /web-push/key` — нийтийн VAPID түлхүүр (тохируулаагүй бол `404`).
+- `POST /web-push` — `PushSubscription.toJSON()`; endpoint зөвхөн хөтчийн push үйлчилгээ (FCM, Mozilla, Apple,
+  Microsoft), өөр хост `400` (SSRF-ээс хамгаална). Нэг хөтчийн endpoint хамгийн сүүлд бүртгэсэн хүнийх болно.
+- `DELETE /web-push` — өөрийн тэр endpoint-ийг устгана, үргэлж `204`.
+- Хөтөчид: `public/sw.js` (`push`, `notificationclick`), `shared/web-push.ts`; board-ийн «Мэдэгдэл» дээр
+  «Хөтөч дээр мэдэгдэл авах».
+
+| Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
+| --- | --- | --- | --- |
+| `WEB_PUSH_VAPID_PRIVATE_KEY` | `pushtokens.webPushFromEnv` | хоосон | P-256 хувийн түлхүүр, 32 байт, base64url |
+| `WEB_PUSH_SUBJECT` | `pushtokens.webPushFromEnv` | хоосон | `mailto:` эсвэл `https:` холбоо барих хаяг |
+
+Хоёулаа хоосон бол Web Push унтраалттай; аль нэг нь буруу бол `slog.Error`, хөтөч рүү илгээхгүй (APNs хэвээр).
+
 **Тохиргоогүй үед:**
 
 | Нөхцөл | Үр дүн |

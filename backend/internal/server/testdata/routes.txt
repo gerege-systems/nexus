@@ -42,6 +42,7 @@ DELETE /api/v1/sso-clients/apps/{clientID}/consents/{userID}
 DELETE /api/v1/sso-clients/apps/{clientID}/tokens
 DELETE /api/v1/tenant/children/{id}
 DELETE /api/v1/tenant/services/{id}
+DELETE /api/v1/web-push
 GET /.well-known/jwks.json
 GET /.well-known/openid-configuration
 GET /api/platform/v1/announcements
@@ -220,6 +221,7 @@ GET /api/v1/tenant/plan
 GET /api/v1/tenant/profile
 GET /api/v1/tenant/profile/dashboard
 GET /api/v1/tenant/services
+GET /api/v1/web-push/key
 GET /health
 GET /oauth2/auth
 GET /oauth2/logout
@@ -403,6 +405,7 @@ POST /api/v1/tenant/profile/sync-core
 POST /api/v1/tenant/services
 POST /api/v1/verify/check
 POST /api/v1/verify/send
+POST /api/v1/web-push
 POST /oauth2/introspect
 POST /oauth2/logout
 POST /oauth2/register
