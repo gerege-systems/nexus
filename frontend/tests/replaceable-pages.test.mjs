@@ -45,5 +45,8 @@ test("the shell steps aside for /board", () => {
     read("shell/layout.tsx"),
     /if \(ownsPath\(pathname\)\)\s*return \(\s*<BoardAccount user=\{user\} onLogout=\{logout\}>\s*\{children\}\s*<\/BoardAccount>\s*\);/,
   );
-  assert.match(read("features/board/board-shell.tsx"), /export function ownsPath\(pathname: string\): boolean \{\s*return \/\^\\\/board\(\\\/\|\$\)\/\.test\(pathname\);/);
+  assert.match(
+    read("features/board/board-shell.tsx"),
+    /export function ownsPath\(pathname: string\): boolean \{\s*return \/\^\\\/board\(\\\/\|\$\)\/\.test\(pathname\);/,
+  );
 });
