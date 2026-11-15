@@ -206,7 +206,7 @@ func (c *webPushClient) send(ctx context.Context, s subscription, payload []byte
 	if err != nil {
 		return webPushFailed, err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	_, _ = io.Copy(io.Discard, io.LimitReader(res.Body, 4096))
 	switch {
 	case res.StatusCode >= 200 && res.StatusCode < 300:
