@@ -2946,7 +2946,12 @@
  },
  {
   "title": "Мэйл ба push мэдэгдэл › Push: APNs",
-  "content": "**Token бүртгэл** (`POST|DELETE /push-tokens`, хуурамч нэвтрэлтэд хаалттай):\nбайгууллагагүй сесс `409`; token 16 тэмдэгтээс богино эсвэл provider `APNS`/`FCM` биш\nбол `400`. Token нь XChaCha20-Poly1305-аар `PUSH_TOKEN_ENCRYPTION_KEY`-ээр шифрлэгдэж,\nхайлтад hash-аар хадгалагдана. Гарахад устгах нь өгөгдлийн сангийн алдаагүй бол үргэлж `204` (өөрийнх биш, байхгүй token ч).\n\n| Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |\n| --- | --- | --- | --- |\n| `APNS_KEY_PATH` | `pushtokens.apnsFromEnv` | хоосон | `.p8` (PKCS#8 EC PEM) файлын зам |\n| `APNS_KEY_ID` | `pushtokens.apnsFromEnv` | хоосон | Түлхүүрийн Key ID (JWT `kid`) |\n| `APNS_TEAM_ID` | `pushtokens.apnsFromEnv` | хоосон | Apple Team ID (JWT `iss`) |\n| `PUSH_TOKEN_ENCRYPTION_KEY` | `pushtokens` (бүртгэх, илгээх) | хоосон | base64, 32 байт |\n\nЭдгээр нь консолын итгэмжлэл **биш** — зөвхөн env, `APNS_*`-ийг процесс эхлэхэд уншина.\n\n**Тохиргоогүй үед:**\n\n| Нөхцөл | Үр дүн |\n| --- | --- |\n| Гурван `APNS_*` бүгд хоосон | `slog.Info \"APNs is not configured; notifications stay on the bell\"`, sweep эхлэхгүй |\n| Заримыг нь тавьсан, түлхүүр уншигдахгүй | `slog.Error \"APNs is misconfigured…\"`, sweep эхлэхгүй |\n| `PUSH_TOKEN_ENCRYPTION_KEY` алга/буруу | Бүртгэл `503 \"push registration is not configured\"`; илгээх үед token тайлагдахгүй — `failed` |",
+  "content": "**Token бүртгэл** (`POST|DELETE /push-tokens`, хуурамч нэвтрэлтэд хаалттай):\nбайгууллагагүй сесс `409`; token 16 тэмдэгтээс богино эсвэл provider `APNS`/`FCM` биш\nбол `400`. Token нь XChaCha20-Poly1305-аар `PUSH_TOKEN_ENCRYPTION_KEY`-ээр шифрлэгдэж,\nхайлтад hash-аар хадгалагдана. Гарахад устгах нь өгөгдлийн сангийн алдаагүй бол үргэлж `204` (өөрийнх биш, байхгүй token ч).\n\n| Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |\n| --- | --- | --- | --- |\n| `APNS_KEY_PATH` | `pushtokens.apnsFromEnv` | хоосон | `.p8` (PKCS#8 EC PEM) файлын зам |\n| `APNS_KEY_ID` | `pushtokens.apnsFromEnv` | хоосон | Түлхүүрийн Key ID (JWT `kid`) |\n| `APNS_TEAM_ID` | `pushtokens.apnsFromEnv` | хоосон | Apple Team ID (JWT `iss`) |\n| `PUSH_TOKEN_ENCRYPTION_KEY` | `pushtokens` (бүртгэх, илгээх) | хоосон | base64, 32 байт |\n\nЭдгээр нь консолын итгэмжлэл **биш** — зөвхөн env, `APNS_*`-ийг процесс эхлэхэд уншина.\n\n**Web Push (хөтөч)** — `pushtokens/webpush.go`, migration `00224`. Ижил sweep хүний хөтчийн subscription бүр\nрүү (`registry.web_push_subscriptions`) илгээнэ: мессеж нь хөтчийн түлхүүрээр шифрлэгдэнэ (RFC 8291 aes128gcm),\npush үйлчилгээнд deployment-ийн VAPID түлхүүрээр гарын үсэг зурна (RFC 8292). Утас эсвэл хөтөч аль нэг нь\nавбал `sent`. Push үйлчилгээ `404`/`410` бол subscription устна.\n\n- `GET /web-push/key` — нийтийн VAPID түлхүүр (тохируулаагүй бол `404`).\n- `POST /web-push` — `PushSubscription.toJSON()`; endpoint зөвхөн хөтчийн push үйлчилгээ (FCM, Mozilla, Apple,\n  Microsoft), өөр хост `400` (SSRF-ээс хамгаална). Нэг хөтчийн endpoint хамгийн сүүлд бүртгэсэн хүнийх болно.\n- `DELETE /web-push` — өөрийн тэр endpoint-ийг устгана, үргэлж `204`.\n- Хөтөчид: `public/sw.js` (`push`, `notificationclick`), `shared/web-push.ts`; board-ийн «Мэдэгдэл» дээр\n  «Хөтөч дээр мэдэгдэл авах».",
+  "source": "docs/systems/NOTIFY.md"
+ },
+ {
+  "title": "Мэйл ба push мэдэгдэл › Push: APNs",
+  "content": "| Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |\n| --- | --- | --- | --- |\n| `WEB_PUSH_VAPID_PRIVATE_KEY` | `pushtokens.webPushFromEnv` | хоосон | P-256 хувийн түлхүүр, 32 байт, base64url |\n| `WEB_PUSH_SUBJECT` | `pushtokens.webPushFromEnv` | хоосон | `mailto:` эсвэл `https:` холбоо барих хаяг |\n\nХоёулаа хоосон бол Web Push унтраалттай; аль нэг нь буруу бол `slog.Error`, хөтөч рүү илгээхгүй (APNs хэвээр).\n\n**Тохиргоогүй үед:**\n\n| Нөхцөл | Үр дүн |\n| --- | --- |\n| Гурван `APNS_*` бүгд хоосон | `slog.Info \"APNs is not configured; notifications stay on the bell\"`, sweep эхлэхгүй |\n| Заримыг нь тавьсан, түлхүүр уншигдахгүй | `slog.Error \"APNs is misconfigured…\"`, sweep эхлэхгүй |\n| `PUSH_TOKEN_ENCRYPTION_KEY` алга/буруу | Бүртгэл `503 \"push registration is not configured\"`; илгээх үед token тайлагдахгүй — `failed` |",
   "source": "docs/systems/NOTIFY.md"
  },
  {
@@ -3142,6 +3147,11 @@
  {
   "title": "API маршрут › /api/v1/tenant",
   "content": "DELETE /api/v1/tenant/children/{id}\nDELETE /api/v1/tenant/services/{id}\nGET /api/v1/tenant/children\nGET /api/v1/tenant/plan\nGET /api/v1/tenant/profile\nGET /api/v1/tenant/profile/dashboard\nGET /api/v1/tenant/services\nPOST /api/v1/tenant/children/{id}/confirm\nPOST /api/v1/tenant/profile/sync-core\nPOST /api/v1/tenant/services\nPUT /api/v1/tenant/profile",
+  "source": "backend/internal/server/testdata/routes.txt"
+ },
+ {
+  "title": "API маршрут › /api/v1/web-push",
+  "content": "DELETE /api/v1/web-push\nGET /api/v1/web-push/key\nPOST /api/v1/web-push",
   "source": "backend/internal/server/testdata/routes.txt"
  },
  {

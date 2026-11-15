@@ -152,3 +152,38 @@ function retrying(request, delays) {
     fetch(request),
   );
 }
+
+/*
+ * Web Push (backend internal/workspace/pushtokens/webpush.go): a notification from the bell, shown by the
+ * browser while no tab is looking. The message carries only what the bell shows — a title, a body, a link
+ * on this site — and a click opens that link, in a tab of ours when one is open.
+ */
+self.addEventListener("push", (event) => {
+  let msg = {};
+  try {
+    msg = event.data ? event.data.json() : {};
+  } catch {
+    msg = { title: event.data ? event.data.text() : "" };
+  }
+  event.waitUntil(
+    self.registration.showNotification(msg.title || "Gerege", {
+      body: msg.body || "",
+      tag: msg.id || msg.kind || undefined,
+      icon: "/icons/app-192.png",
+      badge: "/icons/app-192.png",
+      data: { link: typeof msg.link === "string" && msg.link.startsWith("/") && !msg.link.startsWith("//") ? msg.link : "/" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.link || "/", self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((tabs) => {
+      const ours = tabs.find((tab) => new URL(tab.url).origin === self.location.origin);
+      if (ours) return ours.navigate(target).then((tab) => (tab || ours).focus());
+      return self.clients.openWindow(target);
+    }),
+  );
+});
