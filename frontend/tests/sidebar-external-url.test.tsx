@@ -151,4 +151,13 @@ test("Classic dashboards open the board for a person in Custom (platform.dashboa
   expect(boardFor("/account/dashboard", "custom")).toBe("/account/messages");
   expect(boardFor("/account/dashboard", "focus")).toBe("/account/messages");
   expect(boardFor("/organisation/dashboard", "classic")).toBeNull();
+  // A distribution's own home (NEXT_PUBLIC_BOARD_HOME), and only a path on this site.
+  vi.stubEnv("NEXT_PUBLIC_BOARD_HOME", "/home");
+  expect(boardFor("/account/dashboard", "custom")).toBe("/home");
+  expect(boardFor("/organisation/dashboard", "custom")).toBe("/home");
+  for (const outside of ["//evil.mn", "https://evil.mn", "/\\evil.mn", "home"]) {
+    vi.stubEnv("NEXT_PUBLIC_BOARD_HOME", outside);
+    expect(boardFor("/account/dashboard", "custom")).toBe("/account/messages");
+  }
+  vi.unstubAllEnvs();
 });

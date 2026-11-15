@@ -299,8 +299,10 @@ Distribution-ий `frontend/` нь build-ийн өмнө цөмийн `frontend/
 3. Хүн бүр бүртгэлийн цэсний **«Самбар: Classic | Easy»**-оор өөрөө сольж болно (хөтөч дээрээ хадгалагдана);
    `platform.dashboard` бол зөвхөн анхдагч нь.
 
-Easy үед Classic самбарын хаяг (`/account/dashboard` → `/board`, `/organisation/dashboard` → `/board/org`)
-шилжиж, нэвтрэлт, хуучин холбоос бүгд board-д ирнэ. Цөмийн бусад дэлгэц Easy-ийн frame-д нээгдэнэ
+Easy үед Classic самбарын хаяг (`/account/dashboard`, `/organisation/dashboard`) самбарын нүүр рүү
+шилжиж, нэвтрэлт, хуучин холбоос бүгд board-д ирнэ. Нүүр нь анхдагчаар «Харилцаа» (`/account/messages`);
+distribution өөрийн нүүрийг frontend-ийн build arg `NEXT_PUBLIC_BOARD_HOME`-оор (энэ сайт дээрх зам, жишээ нь `/home`)
+заана. Өөр origin, `//host` хүлээн авахгүй — анхдагч руу буцна (`shell/layout.tsx` `boardFor`). Цөмийн бусад дэлгэц Easy-ийн frame-д нээгдэнэ
 (`features/board/board-shell.tsx`). Дахин deploy хэрэггүй.
 
 #### Цөмийн дэлгэц Easy горимд
