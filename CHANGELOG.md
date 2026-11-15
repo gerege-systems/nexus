@@ -6,6 +6,24 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.160.0] - 2026-11-15
+
+### Added — Distribution өөрийн нэвтрэх товчтой болно (`host.Options.SignInButtons`, `nexus.SignIns()`) (2026-11-15)
+
+- **Юу:** distribution Google, Apple, Facebook, X, GitHub-ийн нэвтрэлтийг өөрийн модульд авч, урсгалыг нь
+  өөрөө явуулна. Баталсан бүртгэлээ `nexus.SignIns()`-д (`SignIn`, `CanLink`, `Link`, `Fail`) өгнө. Нэг ч
+  товч зарлавал цөм өөрийн бүх товч, `/api/v1/auth/<key>/…` маршрутаа бүртгэхээ болино.
+- **Яагаад:** gerege.mn нийгмийн сүлжээний нэвтрэлт, түүн дээрх feature-аа цөмөөс хамааралгүй хөгжүүлэх.
+  Цөм ерөнхий хэвээр: хэн бэ гэдгийг шийдэх дүрэм (e-ID binding, session, audit, identity-г өөр данс руу
+  шилжүүлэхгүй) seam-ийн ард үлдэнэ.
+- **Хаана:** `backend/pkg/nexus/signin.go`, `backend/internal/workspace/identity/federated.go` (social.go-ийн
+  `signInSocial`-ийг хуваалцана), `internal/server/run.go`, `internal/server/app/wire.go`;
+  [DISTRIBUTION.md — Өөрийн нэвтрэх товч](docs/DISTRIBUTION.md#өөрийн-нэвтрэх-товч-google-apple-facebook-x-github-ийн-оронд).
+- **Шалгасан:** `identity/federated_e2e_test.go`: анхны нэвтрэлт e-ID хүлээнэ, хоёр дахь нь шууд, баталгаажаагүй
+  имэйл хадгалагдахгүй, subject-гүйг татгалзана, `next` shell-ээс гарахгүй, өөр хүний бүртгэлийг холбохгүй, гадны
+  хуудсын link эхлэлийг татгалзана, буруу товч санал болгогдохгүй.
+- **Distribution:** юу ч өөрчлөх шаардлагагүй. Товч зарлаагүй бол бүх зүйл өмнөх шигээ.
+
 ## [1.159.7] - 2026-11-15
 
 ### Added — Чат устгах (2026-11-15)
