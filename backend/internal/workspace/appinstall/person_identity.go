@@ -17,7 +17,7 @@ import (
 )
 
 // PersonIdentities is nexus.PersonOf for a person app: the registration number
-// e-ID sent when it linked the caller's account.
+// and the names e-ID sent when it linked the caller's account.
 //
 // The read goes through registry.own_eid_identity (00134), which answers only
 // for the person the connection is bound to; reg_number is not readable on the
@@ -31,9 +31,10 @@ func (p personIdentities) PersonOf(ctx context.Context) (nexus.PersonIdentity, e
 	if err != nil {
 		return nexus.PersonIdentity{}, err
 	}
-	var reg string
+	var reg, given, surname string
 	err = p.db.QueryRow(ctx,
-		`SELECT COALESCE(reg_number, '') FROM registry.own_eid_identity($1::uuid)`, claims.UserID).Scan(&reg)
+		`SELECT COALESCE(reg_number, ''), COALESCE(given_name, ''), COALESCE(surname, '')
+		   FROM registry.own_eid_identity($1::uuid)`, claims.UserID).Scan(&reg, &given, &surname)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nexus.PersonIdentity{}, nexus.ErrNoEID
 	}
@@ -44,5 +45,6 @@ func (p personIdentities) PersonOf(ctx context.Context) (nexus.PersonIdentity, e
 	if reg == "" {
 		return nexus.PersonIdentity{}, nexus.ErrNoEID
 	}
-	return nexus.PersonIdentity{UserID: claims.UserID, RegNumber: reg}, nil
+	return nexus.PersonIdentity{UserID: claims.UserID, RegNumber: reg,
+		GivenName: strings.TrimSpace(given), Surname: strings.TrimSpace(surname)}, nil
 }

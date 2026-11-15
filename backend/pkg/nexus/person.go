@@ -34,6 +34,11 @@ type PersonIdentity struct {
 	UserID string
 	// RegNumber is the registration number e-ID sent, trimmed and upper-case.
 	RegNumber string
+	// GivenName and Surname are the names e-ID sent, trimmed; empty when it
+	// sent none. A module that shows a person by their real name takes it from
+	// here, where nobody could have typed it.
+	GivenName string
+	Surname   string
 }
 
 // ErrNoEID is an account that was never proved by e-ID — opened with a
