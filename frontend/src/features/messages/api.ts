@@ -97,7 +97,8 @@ export function cursorOf(m: Message): string {
 /**
  * The partner a conversation is with (their workspace, as GET /partners' party_id): a partner conversation's
  * other side; at home, an organisation's own conversation with the person (how a person talks to an
- * organisation partner). Undefined for the rest.
+ * organisation partner); on the organisation's side, that person's own workspace when they are partners
+ * (the server's party_id, migration 00225). Undefined for the rest.
  */
 export const partyOf = (c: Pick<Conversation, "kind" | "party_id" | "tenant_id">, home: boolean) =>
-  c.kind === "partner" ? c.party_id : c.kind === "org" && home ? c.tenant_id : undefined;
+  c.kind === "partner" ? c.party_id : c.kind === "org" ? (home ? c.tenant_id : c.party_id) : undefined;
