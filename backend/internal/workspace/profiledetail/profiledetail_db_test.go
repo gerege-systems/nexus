@@ -186,6 +186,10 @@ func TestOneCodeReadsEverySource(t *testing.T) {
 	if code := set(admin, org, "org.vat_payer", "Магадгүй"); code != http.StatusBadRequest {
 		t.Errorf("a value outside the options: %d, want 400", code)
 	}
+	// A list with «Бусад» takes what it has not, typed (the legal form: ХХК, ХК … Бусад).
+	if code := set(admin, org, "org.legal_form", "Түншлэл"); code != http.StatusNoContent {
+		t.Errorf("a value typed for «Бусад»: %d, want 204", code)
+	}
 	if code := set(admin, org, "org.contact_person.email", "not-an-email"); code != http.StatusBadRequest {
 		t.Errorf("an email that is not one: %d, want 400", code)
 	}
