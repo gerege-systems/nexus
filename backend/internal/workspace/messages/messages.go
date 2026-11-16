@@ -85,7 +85,8 @@ type Conversation struct {
 	// partnership has ended, when it is read but not written.
 	PartyName string `json:"party_name,omitempty"`
 	PartyKind string `json:"party_kind,omitempty"`
-	// PartyID is that side's workspace: the partner it is (GET /partners' party_id), for an app's cards in it.
+	// PartyID is that side's workspace: the partner it is (GET /partners' party_id), for an app's cards in it —
+	// on an organisation's side of a person's conversation, the person's own when they are partners (00225).
 	PartyID string `json:"party_id,omitempty"`
 	Closed  bool   `json:"closed,omitempty"`
 }
@@ -201,7 +202,8 @@ func (s *Store) Conversations(ctx context.Context, claims auth.UserClaims, only 
 		                                 AND m.sender_id IS DISTINCT FROM $1::uuid LIMIT 100) n),
 		       lm.id::text, coalesce(lm.sender_id::text, ''), coalesce(u.name, ''), lm.as_tenant, lm.body, lm.created_at,
 		       CASE WHEN lm.as_tenant THEN coalesce(registry.message_staff_name(lm.id), '') ELSE '' END,
-		       coalesce(lm.sender_tenant_id::text, ''), coalesce(pp.party_name, ''), coalesce(pp.party_kind, ''), coalesce(pp.party_id::text, ''),
+		       coalesce(lm.sender_tenant_id::text, ''), coalesce(pp.party_name, ''), coalesce(pp.party_kind, ''),
+		       coalesce(pp.party_id::text, CASE WHEN c.kind = 'org' THEN registry.conversation_citizen_home(c.id)::text END, ''),
 		       c.kind = 'partner' AND NOT coalesce(pp.open, false)
 		  FROM registry.conversations c
 		  JOIN registry.tenants t ON t.id = c.tenant_id
