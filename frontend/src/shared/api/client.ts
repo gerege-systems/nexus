@@ -90,23 +90,12 @@ export interface NotificationEmailKind {
   muted: boolean;
 }
 
-/** A code sent by SMS to the number a person is proving (profile/phone.go). */
-export interface PendingPhone {
-  id: string;
-  phone: string;
-  expires_at: string;
-  /** The code itself under CONTACT_MOCK_MODE (development only): nothing was sent. */
-  mock_code?: string;
-}
-
-/** A code mailed to the address a person is changing theirs to (profile/email.go). */
-export interface PendingEmailChange {
-  id: string;
-  email: string;
-  expires_at: string;
-  /** The code itself under CONTACT_MOCK_MODE (development only): nothing was sent. */
-  mock_code?: string;
-}
+/** A code on its way (profile/phone.go, email.go); mock_code is the code itself under CONTACT_MOCK_MODE (development only). */
+type PendingCode = { id: string; expires_at: string; mock_code?: string };
+/** A code sent by SMS to the number a person is proving. */
+export type PendingPhone = PendingCode & { phone: string };
+/** A code mailed to the address a person is changing theirs to. */
+export type PendingEmailChange = PendingCode & { email: string };
 
 export type OAuth2Scope = {
   name: string;
