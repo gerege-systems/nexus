@@ -183,6 +183,8 @@ type pendingEmailChange struct {
 	ID        string    `json:"id"`
 	Email     string    `json:"email"`
 	ExpiresAt time.Time `json:"expires_at"`
+	// MockCode is the code itself, under CONTACT_MOCK_MODE only: nothing was mailed.
+	MockCode string `json:"mock_code,omitempty"`
 }
 
 // HandleGetEmail answers what the profile's address row shows.
@@ -229,7 +231,7 @@ func (h *Handlers) HandleGetEmail(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case account.linkedByAddress():
 		blocked = "eid_address_link"
-	case h.mailer() == nil:
+	case h.mailer() == nil && !config.MockEnabled("CONTACT_MOCK_MODE"):
 		blocked = "mail_unavailable"
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{
@@ -261,6 +263,12 @@ func (h *Handlers) HandleStartEmailChange(w http.ResponseWriter, r *http.Request
 		return
 	}
 	send := h.mailer()
+	// CONTACT_MOCK_MODE (never in production, config.MockEnabled): no letter;
+	// the code comes back in the answer.
+	mock := config.MockEnabled("CONTACT_MOCK_MODE")
+	if mock {
+		send = func(context.Context, string, string, string) error { return nil }
+	}
 	if send == nil {
 		httpx.JSON(w, http.StatusServiceUnavailable, map[string]string{"error": "this deployment cannot send e-mail", "code": "mail_unavailable"})
 		return
@@ -365,7 +373,11 @@ func (h *Handlers) HandleStartEmailChange(w http.ResponseWriter, r *http.Request
 	}
 	audit.Record(ctx, claims.WorkspaceID, claims.UserID, "profile.email_change_requested", "user",
 		map[string]any{"email": email})
-	httpx.JSON(w, http.StatusOK, pendingEmailChange{ID: id, Email: email, ExpiresAt: expires})
+	pending := pendingEmailChange{ID: id, Email: email, ExpiresAt: expires}
+	if mock {
+		pending.MockCode = code
+	}
+	httpx.JSON(w, http.StatusOK, pending)
 }
 
 // HandleConfirmEmailChange keeps the address once its code comes back.

@@ -71,6 +71,7 @@ services:
       EID_MOCK_MODE: ${EID_MOCK_MODE:-true}
       EID_SIGN_MOCK_MODE: ${EID_SIGN_MOCK_MODE:-true}
       ESIGN_MOCK_MODE: ${ESIGN_MOCK_MODE:-true}
+      CONTACT_MOCK_MODE: ${CONTACT_MOCK_MODE:-true}
       PUBLIC_ORIGIN: http://nexus.localhost:3000
       ALLOWED_ORIGINS: http://nexus.localhost:3000,http://admin.nexus.localhost:3000,http://monitoring.nexus.localhost:3000,http://reports.nexus.localhost:3000,http://backups.nexus.localhost:3000
       # Native debug builds use the same app-to-app return contract as release.

@@ -95,6 +95,8 @@ export interface PendingPhone {
   id: string;
   phone: string;
   expires_at: string;
+  /** The code itself under CONTACT_MOCK_MODE (development only): nothing was sent. */
+  mock_code?: string;
 }
 
 /** A code mailed to the address a person is changing theirs to (profile/email.go). */
@@ -102,6 +104,8 @@ export interface PendingEmailChange {
   id: string;
   email: string;
   expires_at: string;
+  /** The code itself under CONTACT_MOCK_MODE (development only): nothing was sent. */
+  mock_code?: string;
 }
 
 export type OAuth2Scope = {

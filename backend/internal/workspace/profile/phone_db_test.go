@@ -169,6 +169,32 @@ func TestAPhoneCodeIsRefusedWithoutAGateway(t *testing.T) {
 		http.StatusServiceUnavailable, "sms_unavailable", "a deployment with no SMS key")
 }
 
+// CONTACT_MOCK_MODE, outside production: no gateway, the code in the answer, and it proves the number.
+// In production the flag does nothing.
+func TestAPhoneCodeUnderContactMockModeComesBackInTheAnswer(t *testing.T) {
+	f := newProfileFixture(t)
+	t.Setenv("GEREGE_API_KEY", "")
+	t.Setenv("CONTACT_MOCK_MODE", "true")
+	t.Setenv("ENVIRONMENT", "development")
+	token := f.freshSession(t)
+	res := f.doWithSession(t, token, http.MethodPost, "/api/v1/profile/phone/start", `{"phone":"99112244"}`)
+	var pending pendingPhone
+	if res.Code != http.StatusOK || json.Unmarshal(res.Body.Bytes(), &pending) != nil || len(pending.MockCode) != 6 {
+		t.Fatalf("start answered %d: %s", res.Code, res.Body.String())
+	}
+	if res := f.doWithSession(t, token, http.MethodPost, "/api/v1/profile/phone/confirm",
+		fmt.Sprintf(`{"id":%q,"code":%q}`, pending.ID, pending.MockCode)); res.Code != http.StatusOK {
+		t.Fatalf("confirm answered %d: %s", res.Code, res.Body.String())
+	}
+	if phone, verified := f.phoneState(t, f.userID); phone != "99112244" || !verified {
+		t.Fatalf("the caller has %q verified=%v", phone, verified)
+	}
+
+	t.Setenv("ENVIRONMENT", "production")
+	wantCode(t, f.doWithSession(t, f.freshSession(t), http.MethodPost, "/api/v1/profile/phone/start", `{"phone":"99112255"}`),
+		http.StatusServiceUnavailable, "sms_unavailable", "the mock flag in production")
+}
+
 // A code's expiry is its lifetime added to the database's clock, the one
 // confirming compares it with. created_at defaults to NOW() in the same
 // transaction, so an expiry from the same clock is that instant plus the
