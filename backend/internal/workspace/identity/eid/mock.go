@@ -9,6 +9,7 @@ package eid
 import (
 	"context"
 	"fmt"
+	"hash/fnv"
 	"os"
 	"strings"
 	"time"
@@ -98,7 +99,7 @@ func (s *EIDService) startMock(nationalID string, deviceLink bool) *StartResult 
 		// The whole person block a real session carries (eid-mongolia-sdk-go Person), so that what
 		// reads it — the profile details (00205) — looks locally as it does against the CA.
 		FamilyName: "Боржигон", FirstNameEn: "BATALGAAJSAN", LastNameEn: "IRGEN", BirthDate: "1990-01-01", Gender: "M", Nationality: "MNG",
-		GeID: 400080, CertificateSerial: "MOCK-" + nationalID, CertificateIssuer: "CN=e-ID Mongolia Mock CA",
+		GeID: mockGeID(nationalID), CertificateSerial: "MOCK-" + nationalID, CertificateIssuer: "CN=e-ID Mongolia Mock CA",
 		Email: strings.ToLower(nationalID) + "@eidmongolia.mn", AuthMethod: AuthMethodPKISignature, VerifiedStatus: true, AuthenticatedAt: time.Now(),
 	}}
 	s.mockMu.Unlock()
@@ -107,4 +108,15 @@ func (s *EIDService) startMock(nationalID string, deviceLink bool) *StartResult 
 		link = sessionID
 	}
 	return &StartResult{SessionID: sessionID, DeviceLinkURL: link, VerificationCode: "2026", ExpiresAt: time.Now().Add(2 * time.Minute).Format(time.RFC3339), Mock: !config.IsProduction()}
+}
+
+// mockGeID is the Gerege number the mock gives a register: 400080 for the default person, as it always was, and a
+// number of its own, the same every time, for any other — two registers are two people, not one account twice.
+func mockGeID(nationalID string) int64 {
+	if nationalID == "AA90010111" {
+		return 400080
+	}
+	h := fnv.New32a()
+	_, _ = h.Write([]byte(nationalID))
+	return 500000 + int64(h.Sum32()%400000)
 }
