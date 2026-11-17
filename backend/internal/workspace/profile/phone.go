@@ -53,6 +53,8 @@ type pendingPhone struct {
 	ID        string    `json:"id"`
 	Phone     string    `json:"phone"`
 	ExpiresAt time.Time `json:"expires_at"`
+	// MockCode is the code itself, under CONTACT_MOCK_MODE only: nothing was sent.
+	MockCode string `json:"mock_code,omitempty"`
 }
 
 // forgetPhoneCode removes a code whose SMS never left, so a failed send
@@ -102,7 +104,7 @@ func (h *Handlers) HandleGetPhone(w http.ResponseWriter, r *http.Request) {
 		"phone":       phone,
 		"verified_at": verifiedAt,
 		"pending":     pending,
-		"can_send":    sms.Configured(),
+		"can_send":    sms.Configured() || config.MockEnabled("CONTACT_MOCK_MODE"),
 	})
 }
 
@@ -125,7 +127,10 @@ func (h *Handlers) HandleStartPhone(w http.ResponseWriter, r *http.Request) {
 			"error": "a Mongolian mobile number has eight digits and starts with 6, 7, 8 or 9", "code": "phone_invalid"})
 		return
 	}
-	if !sms.Configured() {
+	// CONTACT_MOCK_MODE (never in production, config.MockEnabled): no SMS; the
+	// code comes back in the answer, for a deployment with no gateway to test on.
+	mock := config.MockEnabled("CONTACT_MOCK_MODE")
+	if !mock && !sms.Configured() {
 		httpx.JSON(w, http.StatusServiceUnavailable, map[string]string{"error": "this deployment cannot send SMS", "code": "sms_unavailable"})
 		return
 	}
@@ -209,6 +214,12 @@ func (h *Handlers) HandleStartPhone(w http.ResponseWriter, r *http.Request) {
 	// by idle_in_transaction_session_timeout — after the code has gone out,
 	// with nothing recorded to confirm it against. Under 70 characters, one
 	// Cyrillic (UCS-2) segment.
+	if mock {
+		audit.Record(r.Context(), claims.WorkspaceID, claims.UserID, "profile.phone_code_sent", "user",
+			map[string]any{"phone": sms.Mask(phone), "mock": true})
+		httpx.JSON(w, http.StatusOK, pendingPhone{ID: id, Phone: phone, ExpiresAt: expires, MockCode: code})
+		return
+	}
 	message := fmt.Sprintf("%s код: %s. %d минут хүчинтэй. Хэнд ч бүү хэл.", config.BrandName(), code, int(phoneCodeTTL.Minutes()))
 	if err := sms.Send(ctx, phone, message); err != nil {
 		slog.Warn("could not send a phone code", "user_id", claims.UserID, "to", sms.Mask(phone), "error", err)

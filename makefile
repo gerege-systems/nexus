@@ -11,6 +11,7 @@ DEV_DOCS_HOST ?= docs.nexus.localhost
 # The e-ID mock rail, as docker-compose.yml runs it: sign in as AA90010111 with no
 # relying-party secret. EID_MOCK_MODE=false make dev-backend talks to the CA.
 EID_MOCK_MODE ?= true
+CONTACT_MOCK_MODE ?= true
 # The global App Store, as a deployment reads it: its signed catalogue, checked
 # with the key it publishes (/.well-known/appstore-keys.json). Apps are added to
 # this deployment's local store from it in the console (App Store › Глобал).
@@ -20,7 +21,7 @@ APPSTORE_PUBLIC_KEY ?= QvfYXX+U1f6eiTzqJSBF4CF2jGMRPKgO47Rcv0v68Ls=
 # ENVIRONMENT is named on every target that runs the backend: unset is read as
 # production (config.IsProduction), which refuses plain HTTP and the mocks.
 dev-backend:
-	cd backend && ENVIRONMENT=development EID_MOCK_MODE="$(EID_MOCK_MODE)" APP_CATALOG_URL="$(APP_CATALOG_URL)" APPSTORE_PUBLIC_KEY="$(APPSTORE_PUBLIC_KEY)" PUBLIC_ORIGIN="$(DEV_TENANT_ORIGIN)" \
+	cd backend && ENVIRONMENT=development EID_MOCK_MODE="$(EID_MOCK_MODE)" CONTACT_MOCK_MODE="$(CONTACT_MOCK_MODE)" APP_CATALOG_URL="$(APP_CATALOG_URL)" APPSTORE_PUBLIC_KEY="$(APPSTORE_PUBLIC_KEY)" PUBLIC_ORIGIN="$(DEV_TENANT_ORIGIN)" \
 		ALLOWED_ORIGINS="$(DEV_TENANT_ORIGIN),http://$(DEV_CONTROL_PLANE_HOST):3000,http://$(DEV_MONITOR_HOST):3000,http://$(DEV_REPORTS_HOST):3000,http://$(DEV_BACKUPS_HOST):3000" \
 		CONTROL_PLANE_HOST="$(DEV_CONTROL_PLANE_HOST)" go run ./cmd/api
 

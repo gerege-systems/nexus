@@ -177,7 +177,7 @@ function EmailDialog({
       const next = await api.startEmailChange(address);
       setPending(next);
       setAddress(next.email);
-      setCode("");
+      setCode(next.mock_code ?? "");
       setSentAt(Date.now());
     } catch (err) {
       setFailure(explain(err));

@@ -163,7 +163,7 @@ function PhoneDialog({ initial, pending: resumed, onClose }: { initial: string; 
       const next = await api.startPhone(phone);
       setPending(next);
       setPhone(next.phone);
-      setCode("");
+      setCode(next.mock_code ?? "");
       setSentAt(Date.now());
     } catch (err) {
       setFailure(explain(err));
