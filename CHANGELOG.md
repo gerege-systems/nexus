@@ -6,6 +6,16 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.168.0] - 2026-11-18
+
+### Changed — Хамаарлын шинэчлэл (#201: dependabot #198, #199, #200)
+
+- **Frontend:** `next` 16.4.5 → 16.4.6, `eslint-config-next` 16.4.6, `@sentry/nextjs` 11.12.0, `lucide-react` 1.72.0,
+  `marked` 18.2.0, `@tailwindcss/postcss` 4.3.5, `prettier` 3.10.1, `jsdom` 31.0.1, `@testing-library/user-event` 14.6.10.
+- **Backend:** `eid-mongolia-sdk-go` v0.22.2 → v0.27.0, `pgx/v5` v5.13.0, `goose/v3` v3.30.1, `x/crypto` v0.59.0,
+  `x/term` v0.48.0, `grpc` v1.85.0 (шууд бус) болон бусад шууд бус хамаарал.
+- **Шалгасан:** #201-ийн CI (backend, frontend) ногоон.
+
 ## [1.167.0] - 2026-11-18
 
 ### Added — Утас, и-мэйлийн mock баталгаажуулалт: `CONTACT_MOCK_MODE` (2026-11-17)
