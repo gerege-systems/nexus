@@ -12,6 +12,7 @@
 
 import Link from "next/link";
 import { cn } from "@gerege-systems/ui";
+import { monthShort } from "@/shared/datetime";
 import type { Tone } from "@/shared/tones";
 
 export const panel = "rounded-3xl border border-line bg-surface p-5";
@@ -76,12 +77,12 @@ export function Shares({ rows }: { rows: [string, number][] }) {
 }
 
 /** The months' labels for counts oldest first, this month last. */
-export function monthLabels(n: number, locale: string, timeZone: string): string[] {
+export function monthLabels(n: number, locale: string): string[] {
   return Array.from({ length: n }, (_, i) => {
     const d = new Date();
     d.setDate(1);
     d.setMonth(d.getMonth() - (n - 1 - i));
-    return new Intl.DateTimeFormat(locale, { month: "short", timeZone }).format(d);
+    return monthShort(d, locale);
   });
 }
 

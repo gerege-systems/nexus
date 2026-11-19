@@ -15,7 +15,7 @@ import { cn } from "@gerege-systems/ui";
 
 import { auditAction } from "@/features/console/audit-action";
 import { Figure, MonthBars, Panel, Shares, TodoList, countBy, monthLabels } from "@/shared/dashboard-kit";
-import { TIME_ZONE, relativeDate } from "@/shared/datetime";
+import { relativeDate, todayLine } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { api } from "@/shell/api";
 import { DashMenu } from "./dash-menu";
@@ -41,7 +41,7 @@ export function MeBoard() {
   }, []);
 
   const tag = locale === "mn" ? "mn-MN" : "en-GB";
-  const today = new Intl.DateTimeFormat(tag, { weekday: "long", month: "long", day: "numeric", timeZone: TIME_ZONE }).format(new Date());
+  const today = todayLine(tag);
   const waiting = asks ?? [];
   const months = dashboard?.actions_by_month ?? [];
   const activity = dashboard?.activity ?? [];
@@ -76,7 +76,7 @@ export function MeBoard() {
 
         <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Panel title={t("board.home.by_month")}>
-            {months.length ? <MonthBars counts={months} labels={monthLabels(months.length, tag, TIME_ZONE)} /> : none}
+            {months.length ? <MonthBars counts={months} labels={monthLabels(months.length, tag)} /> : none}
           </Panel>
           <Panel title={t("board.home.by_kind")}>{byKind.length ? <Shares rows={byKind} /> : none}</Panel>
         </section>

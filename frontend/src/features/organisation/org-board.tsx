@@ -20,7 +20,7 @@ import { Skeleton } from "@gerege-systems/ui";
 import { auditAction } from "@/features/console/audit-action";
 import { describeError } from "@/shared/api/error";
 import { Figure, MonthBars, Panel, Shares, TodoList, countBy, monthLabels, type Todo } from "@/shared/dashboard-kit";
-import { TIME_ZONE } from "@/shared/datetime";
+import { todayLine } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { useSay } from "@/shared/landing-kit";
 import { profileCompleteness, type Organisation } from "@/shared/org-profile";
@@ -78,7 +78,7 @@ export function OrganisationBoard() {
   const name = organisation.name || organisation.legal_name || organisation.slug;
   const profile = profileCompleteness(organisation);
   const locale = say("mn-MN", "en-GB");
-  const today = new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", timeZone: TIME_ZONE }).format(new Date());
+  const today = todayLine(locale);
 
   // What is left to set up, each done when what it asks for exists: an administrator's.
   const todo: Todo[] = isAdmin
@@ -126,7 +126,7 @@ export function OrganisationBoard() {
       {data.can_read_activity ? (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Panel title={say("Үйлдэл сар бүрээр", "Actions by month")} sub={say("Сүүлийн 6 сар", "The last six months")}>
-            {months.length ? <MonthBars counts={months} labels={monthLabels(months.length, locale, TIME_ZONE)} /> : none}
+            {months.length ? <MonthBars counts={months} labels={monthLabels(months.length, locale)} /> : none}
           </Panel>
           <Panel title={say("Юу хийгдсэн", "What was done")} sub={say("Сүүлийн үйлдлүүд төрлөөр", "Recent actions by kind")}>
             {byKind.length ? <Shares rows={byKind} /> : none}
