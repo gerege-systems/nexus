@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Building2, Check, FlaskConical } from "lucide-react";
+import { Building2, FlaskConical } from "lucide-react";
 
-import { Alert, Badge, Button, Card, CardHeader, Skeleton } from "@gerege-systems/ui";
-import { PageHeader } from "@/shell/page-header";
 import { api } from "@/shell/api";
 import type { MySandbox } from "@/shared/api/client";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
+import { AddRow, DevPage, DevSide, Label, Notice, SideAction, SideHint, SideInfo, SideTitle, Table } from "@/features/dev/dev-kit";
 
 type Tenants = Awaited<ReturnType<typeof api.getTenants>>;
 
@@ -22,6 +21,7 @@ export default function DeveloperWorkspacePage() {
   const { t } = useI18n();
   const [tenants, setTenants] = useState<Tenants | null>(null);
   const [sandbox, setSandbox] = useState<MySandbox | null | undefined>(undefined);
+  const [picked, setPicked] = useState("");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
 
@@ -61,87 +61,59 @@ export default function DeveloperWorkspacePage() {
     }
   }
 
+  const list = tenants?.tenants ?? [];
+  const chosen = list.find((x) => x.id === picked);
+  const kind = (sb?: boolean) => (sb ? t("developer.workspace.sandbox") : t("developer.workspace.kind_org"));
+
   return (
-    <div className="space-y-6">
-      <PageHeader
-        icon={<Building2 className="w-5 h-5" />}
-        title={t("developer.workspace.title")}
-        subtitle={t("developer.workspace.lead")}
+    <DevPage path="/dev/workspace" title={t("developer.workspace.title")} sub={t("developer.workspace.lead")}>
+      {error ? <Notice tone="danger">{error}</Notice> : null}
+      <Label>
+        {t("developer.workspace.organisations")}
+        {tenants ? ` · ${list.length}` : ""}
+      </Label>
+      <Table
+        cols={[t("developer.ca.col_org"), undefined, t("developer.workspace.col_kind"), ""]}
+        rows={list.map((x) => {
+          const current = x.id === tenants?.current;
+          return {
+            id: x.id,
+            title: x.name,
+            sub: x.slug,
+            mark: x.sandbox ? <FlaskConical className="size-4" aria-hidden /> : <Building2 className="size-4" aria-hidden />,
+            tone: x.sandbox ? "amber" : "green",
+            c3: kind(x.sandbox),
+            pill: current
+              ? { tone: "green", label: t("developer.workspace.current") }
+              : { tone: "gray", label: t("developer.workspace.switch") },
+          };
+        })}
+        picked={picked}
+        onPick={setPicked}
+        empty={tenants ? undefined : t("base.message.loading")}
       />
-      {error && (
-        <Alert variant="danger" live>
-          {error}
-        </Alert>
-      )}
-
-      <Card padding="none" className="overflow-hidden">
-        <CardHeader className="border-b border-border px-4 py-3">
-          <h2 className="text-base leading-tight font-semibold text-foreground">{t("developer.workspace.organisations")}</h2>
-        </CardHeader>
-        {tenants === null ? (
-          <div className="p-4">
-            <Skeleton className="h-24 w-full" />
-          </div>
+      {sandbox === null ? (
+        <AddRow
+          label={busy === "sandbox" ? t("base.message.loading") : t("me.action.found_sandbox")}
+          sub={t("me.view.sandbox_subtitle")}
+          onClick={() => !busy && void openSandbox()}
+        />
+      ) : null}
+      <DevSide>
+        {chosen ? (
+          <>
+            <SideTitle title={chosen.name} sub={kind(chosen.sandbox)} />
+            <SideInfo rows={[[t("developer.workspace.slug"), chosen.slug]]} />
+            {chosen.id === tenants?.current ? null : (
+              <SideAction tone="primary" disabled={!!busy} onClick={() => void switchTo(chosen.id)}>
+                {busy === chosen.id ? t("base.message.loading") : t("developer.workspace.switch")}
+              </SideAction>
+            )}
+          </>
         ) : (
-          <ul className="divide-y divide-line">
-            {tenants.tenants.map((tenant) => {
-              const current = tenant.id === tenants.current;
-              return (
-                <li key={tenant.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
-                    {tenant.sandbox ? <FlaskConical className="size-4" aria-hidden /> : <Building2 className="size-4" aria-hidden />}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <b className="flex items-center gap-1.5 text-sm text-foreground">
-                      <span className="truncate">{tenant.name}</span>
-                      {tenant.sandbox && <Badge tone="warning">{t("developer.workspace.sandbox")}</Badge>}
-                    </b>
-                    <code className="text-xs text-muted">{tenant.slug}</code>
-                  </span>
-                  {current ? (
-                    <Badge tone="success">
-                      <Check className="size-3.5" aria-hidden /> {t("developer.workspace.current")}
-                    </Badge>
-                  ) : (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      loading={busy === tenant.id}
-                      disabled={!!busy}
-                      onClick={() => void switchTo(tenant.id)}
-                    >
-                      {t("developer.workspace.switch")}
-                    </Button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <SideHint>{t("developer.workspace.hint")}</SideHint>
         )}
-      </Card>
-
-      {sandbox === null && (
-        <Card padding="none" className="p-4">
-          <div className="flex flex-wrap items-start gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-warning-soft text-warning">
-              <FlaskConical className="size-4" aria-hidden />
-            </span>
-            <div className="min-w-0 flex-1 space-y-0.5">
-              <p className="text-sm font-semibold text-foreground">{t("me.view.sandbox_title")}</p>
-              <p className="text-xs leading-relaxed text-muted">{t("me.view.sandbox_subtitle")}</p>
-            </div>
-            <Button
-              size="sm"
-              leadingIcon={<FlaskConical />}
-              loading={busy === "sandbox"}
-              disabled={!!busy}
-              onClick={() => void openSandbox()}
-            >
-              {t("me.action.found_sandbox")}
-            </Button>
-          </div>
-        </Card>
-      )}
-    </div>
+      </DevSide>
+    </DevPage>
   );
 }

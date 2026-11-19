@@ -9,18 +9,33 @@
  */
 
 import { useMemo, useState } from "react";
-import { Globe, Laptop, Route, Server, ShieldCheck, Smartphone } from "lucide-react";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Alert, Card, Spinner, EmptyState, Badge } from "@gerege-systems/ui";
+import { usePathname } from "next/navigation";
+import { Spinner } from "@gerege-systems/ui";
 import { api, type OAuth2Client } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
-import { PageHeader } from "@/shell/page-header";
-import { CopyButton, useCopy } from "../shared";
+import { useAccess } from "@/shell/permissions";
+import { SideConfirm } from "../shared";
+import {
+  Bullets,
+  DevPage,
+  DevSide,
+  initials,
+  Label,
+  Notice,
+  SideAction,
+  SideHint,
+  SideInfo,
+  SideTitle,
+  Table,
+  type Tone,
+} from "@/features/dev/dev-kit";
 
-type Entry = { client: OAuth2Client; uri: string; kind: "https" | "loopback" | "custom" };
+type Kind = "https" | "loopback" | "custom";
+type Entry = { id: string; client: OAuth2Client; uri: string; kind: Kind };
 
-function classify(uri: string): Entry["kind"] {
+function classify(uri: string): Kind {
   try {
     const parsed = new URL(uri);
     if (parsed.protocol === "https:") return "https";
@@ -32,130 +47,153 @@ function classify(uri: string): Entry["kind"] {
 }
 
 export default function RedirectPoliciesPage() {
-  const { t } = useI18n();
-  const { copied, copy } = useCopy();
+  const { t, locale } = useI18n();
+  const say = (mn: string, en: string) => (locale === "mn" ? mn : en);
+  const path = usePathname();
+  const { allowed: canManage } = useAccess("sso_clients.manage");
   const [error, setError] = useState("");
-  const { data: clients, loading } = useResource<OAuth2Client[]>(async () => (await api.getSSOClients()) || [], {
+  const [picked, setPicked] = useState("");
+  const [confirming, setConfirming] = useState(false);
+  const {
+    data: clients,
+    loading,
+    reload,
+  } = useResource<OAuth2Client[]>(async () => (await api.getSSOClients()) || [], {
     initial: [],
     onError: (err) => setError(describeError(err, t, t("base.message.error"))),
   });
 
   const entries = useMemo<Entry[]>(
-    () => clients.flatMap((client) => client.redirect_uris.map((uri) => ({ client, uri, kind: classify(uri) }))),
+    () =>
+      clients.flatMap((client) =>
+        client.redirect_uris.map((uri) => ({ id: `${client.client_id}:${uri}`, client, uri, kind: classify(uri) })),
+      ),
     [clients],
   );
-
   // A client registered only for client_credentials never receives a redirect,
-  // so its absence from the list below is correct rather than a gap.
+  // so its absence from the table is correct rather than a gap.
   const machineOnly = clients.filter((c) => c.redirect_uris.length === 0);
 
+  const kinds: Record<Kind, { tone: Tone; label: string; long?: string }> = {
+    https: { tone: "green", label: say("Хүчинтэй", "Valid") },
+    loopback: { tone: "amber", label: "Loopback", long: t("sso_clients.redirects.loopback") },
+    custom: { tone: "blue", label: say("Өөрийн scheme", "Custom scheme") },
+  };
+  const clientType = (c: OAuth2Client) => (c.client_type === "public" ? say("Нээлттэй", "Public") : say("Нууцлагдсан", "Confidential"));
   const rules = [
-    { icon: <ShieldCheck className="w-4 h-4" />, text: t("sso_clients.redirects.rule_exact") },
-    { icon: <Globe className="w-4 h-4" />, text: t("sso_clients.redirects.rule_https") },
-    { icon: <Route className="w-4 h-4" />, text: t("sso_clients.redirects.rule_fragment") },
-    { icon: <Smartphone className="w-4 h-4" />, text: t("sso_clients.redirects.rule_custom") },
+    t("sso_clients.redirects.rule_exact"),
+    t("sso_clients.redirects.rule_https"),
+    t("sso_clients.redirects.rule_fragment"),
+    t("sso_clients.redirects.rule_custom"),
   ];
+  const sel = entries.find((e) => e.id === picked);
+
+  async function remove({ client, uri }: Entry) {
+    setConfirming(false);
+    setError("");
+    try {
+      // The server reads only the draft's fields, so the client as listed is the draft.
+      await api.updateSSOClient(client.client_id, { ...client, redirect_uris: client.redirect_uris.filter((u) => u !== uri) });
+      setPicked("");
+      await reload();
+    } catch (err) {
+      setError(describeError(err, t, t("base.message.error")));
+    }
+  }
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        icon={<Route className="w-5 h-5" />}
-        title={t("sso_clients.redirects.title")}
-        subtitle={t("sso_clients.redirects.subtitle")}
-      />
-      {error && (
-        <Alert variant="danger" live>
-          {error}
-        </Alert>
+    <DevPage
+      path={path}
+      title={say("Буцах хаягууд", "Redirect URIs")}
+      sub={say(
+        "Redirect бодлого — бүртгэлтэй бүх redirect URI ба тэдгээрийн дагах ёстой дүрэм. Нэвтэрсний дараа хэрэглэгч зөвхөн бүртгэсэн хаяг руу буцна.",
+        "Redirect policy — every registered redirect URI and the rules it has to satisfy. After signing in, a user returns only to a registered address.",
       )}
+    >
+      {error && <Notice tone="danger">{error}</Notice>}
 
-      <Card padding="none" className="p-5">
-        <h2 className="text-sm font-semibold text-foreground mb-3">{t("sso_clients.redirects.rules_title")}</h2>
-        <ul className="space-y-2.5">
-          {rules.map((rule, index) => (
-            <li key={index} className="flex items-start gap-2.5 text-xs text-muted">
-              <span className="text-accent shrink-0 mt-0.5">{rule.icon}</span>
-              {rule.text}
-            </li>
-          ))}
-        </ul>
-      </Card>
+      <Label note={say(`${rules.length} дүрэм`, `${rules.length} rules`)}>{t("sso_clients.redirects.rules_title")}</Label>
+      <Bullets items={rules} />
 
       {loading ? (
-        <p className="flex items-center justify-center gap-2 p-12 text-center text-muted" role="status">
+        <p className="flex items-center justify-center gap-2 p-12 text-subtle" role="status">
           <Spinner size="md" decorative />
           {t("sso_clients.message.loading")}
         </p>
-      ) : entries.length === 0 ? (
-        <EmptyState icon={<Route className="w-9 h-9 mx-auto" />} title={t("sso_clients.redirects.none")} />
       ) : (
-        <Card padding="none" className="overflow-hidden">
-          <Table containerClassName="rounded-none border-0">
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("sso_clients.field.name")}</TableHead>
-                <TableHead>redirect_uri</TableHead>
-                <TableHead>{t("base.field.type")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {entries.map(({ client, uri, kind }) => (
-                <TableRow key={`${client.client_id}:${uri}`}>
-                  <TableCell>
-                    <div className="font-semibold text-foreground flex items-center gap-1.5">
-                      {client.client_type === "public" ? (
-                        <Smartphone className="w-3.5 h-3.5 text-muted" />
-                      ) : (
-                        <Server className="w-3.5 h-3.5 text-muted" />
-                      )}
-                      {client.client_name}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <code className="text-xs font-mono text-foreground break-all">{uri}</code>
-                      <CopyButton value={uri} id={`${client.client_id}:${uri}`} copied={copied} onCopy={copy} />
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    {kind === "https" && (
-                      <Badge className="break-all" tone="success">
-                        https
-                      </Badge>
-                    )}
-                    {kind === "loopback" && (
-                      <span className="inline-flex items-center gap-1">
-                        <Laptop className="w-3.5 h-3.5 text-warning" />
-                        <Badge className="break-all" tone="warning">
-                          {t("sso_clients.redirects.loopback")}
-                        </Badge>
-                      </span>
-                    )}
-                    {kind === "custom" && (
-                      <Badge className="break-all" tone="info">
-                        custom scheme
-                      </Badge>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
+        <>
+          <Label>
+            {say("Бүртгэлтэй redirect URI", "Registered redirect URIs")} · {entries.length}
+          </Label>
+          <Table
+            cols={[say("Хаяг", "Address"), say("Апп", "App"), say("Клиент", "Client"), say("Дүрэм", "Rule")]}
+            rows={entries.map((e) => ({
+              id: e.id,
+              title: <span className="font-mono text-[13px]">{e.uri}</span>,
+              mark: initials(e.client.client_name),
+              tone: kinds[e.kind].tone,
+              c2: e.client.client_name,
+              c3: clientType(e.client),
+              pill: { tone: kinds[e.kind].tone, label: kinds[e.kind].label },
+            }))}
+            picked={picked}
+            onPick={(id) => {
+              setPicked(id);
+              setConfirming(false);
+            }}
+            empty={t("sso_clients.redirects.none")}
+          />
+        </>
       )}
 
-      {machineOnly.length > 0 && (
-        <Card padding="none" className="p-4">
-          <p className="text-xs font-semibold text-muted mb-2">{t("sso_clients.redirects.no_redirect_needed")}</p>
-          <div className="flex flex-wrap gap-1">
-            {machineOnly.map((client) => (
-              <Badge className="break-all" key={client.client_id}>
-                {client.client_name}
-              </Badge>
-            ))}
-          </div>
-        </Card>
-      )}
-    </div>
+      <Label>{say("Тэмдэглэл", "Note")}</Label>
+      <Bullets
+        items={[
+          say(
+            "Зөвхөн машины урсгалтай клиентэд (client_credentials) redirect шаардлагагүй.",
+            "A machine-only client (client_credentials) needs no redirect.",
+          ) + (machineOnly.length ? ` ${machineOnly.map((c) => c.client_name).join(", ")}` : ""),
+        ]}
+      />
+
+      <DevSide>
+        {sel ? (
+          <>
+            <SideTitle title={<span className="font-mono text-base">{sel.uri}</span>} sub={sel.client.client_name} />
+            <SideInfo
+              rows={[
+                [say("Дүрэм", "Rule"), kinds[sel.kind].long ?? kinds[sel.kind].label],
+                [say("Клиент", "Client"), clientType(sel.client)],
+                [say("Тааруулалт", "Matching"), say("Яг тэнцүү", "Exact")],
+              ]}
+            />
+            <SideAction tone="primary" href={path.replace(/\/redirects$/, "")}>
+              {say("Аппыг нээх", "Open the app")}
+            </SideAction>
+            <SideAction onClick={() => void navigator.clipboard?.writeText(sel.uri)}>{t("base.action.copy")}</SideAction>
+            {canManage &&
+              (confirming ? (
+                <SideConfirm
+                  text={say("Энэ хаягаар буцаж байсан нэвтрэлт ажиллахаа болино.", "Sign-ins returning to this address will stop working.")}
+                  label={say("Хаягийг хасах", "Remove the address")}
+                  onConfirm={() => void remove(sel)}
+                  onCancel={() => setConfirming(false)}
+                />
+              ) : (
+                <SideAction tone="danger" onClick={() => setConfirming(true)}>
+                  {say("Хаягийг хасах", "Remove the address")}
+                </SideAction>
+              ))}
+          </>
+        ) : (
+          <SideHint>
+            {say(
+              "Хаяг сонгоход аль аппынх, ямар дүрэмд хамаарахыг энд харна.",
+              "Pick an address to see which app it belongs to and which rule it falls under.",
+            )}
+          </SideHint>
+        )}
+      </DevSide>
+    </DevPage>
   );
 }

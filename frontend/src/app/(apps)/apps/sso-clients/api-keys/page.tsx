@@ -11,42 +11,42 @@
 
 import { useMemo, useState } from "react";
 import { useResource } from "@/shared/hooks/use-resource";
-import {
-  Button,
-  Checkbox,
-  Input,
-  Card,
-  Alert,
-  Spinner,
-  EmptyState,
-  Badge,
-  ConfirmationDialog,
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@gerege-systems/ui";
-import { keepTypedInput } from "@/shared/dialog";
-import { KeyRound, Plus, RefreshCw, Terminal, Trash2 } from "lucide-react";
 import { api, type OAuth2Client, type OAuth2Scope } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { ReadOnlyNote, useAccess } from "@/shell/permissions";
-import { PageHeader } from "@/shell/page-header";
-import { relativeDate } from "@/shared/datetime";
-import { CopyButton, SecretDialog, useCopy } from "../shared";
+import { formatDay, relativeDate } from "@/shared/datetime";
+import {
+  AddRow,
+  Chips,
+  Code,
+  DevPage,
+  DevSide,
+  Field,
+  inputClass,
+  Label,
+  Notice,
+  PrimaryButton,
+  SideAction,
+  SideHint,
+  SideInfo,
+  SideSecret,
+  SideTitle,
+  Table,
+} from "@/features/dev/dev-kit";
+import { SideConfirm } from "../shared";
 
 export default function ApiKeysPage() {
   const { t, locale } = useI18n();
-  const { copied, copy } = useCopy();
   // Every mutation below maps to developer.manage in the gate middleware, so
   // the screen asks the same question before offering the control.
   const { allowed: canManage } = useAccess("sso_clients.manage");
   const [error, setError] = useState("");
-  const [creating, setCreating] = useState(false);
+  // "" nothing picked, "new" the create form, else a client_id.
+  const [sel, setSel] = useState("");
   const [saving, setSaving] = useState(false);
   const [revealed, setRevealed] = useState<OAuth2Client | null>(null);
-  const [confirming, setConfirming] = useState<{ client: OAuth2Client; action: "rotate" | "delete" } | null>(null);
+  const [confirming, setConfirming] = useState<"rotate" | "delete" | null>(null);
 
   const {
     data,
@@ -75,21 +75,21 @@ export default function ApiKeysPage() {
     [scopes],
   );
 
-  async function create(name: string, chosen: string[]) {
+  const picked = keys.find((k) => k.client_id === sel);
+  const lastUsed = (k: OAuth2Client) => relativeDate(k.last_used_at, t("sso_clients.message.never_used"), locale);
+
+  function pick(id: string) {
+    setSel(id);
+    setConfirming(null);
+    if (revealed?.client_id !== id) setRevealed(null);
+  }
+
+  async function run(work: () => Promise<void>) {
     if (saving) return;
     setError("");
     setSaving(true);
     try {
-      const created = await api.createSSOClient({
-        client_name: name,
-        client_type: "confidential",
-        redirect_uris: [],
-        grant_types: ["client_credentials"],
-        scopes: chosen,
-      });
-      setCreating(false);
-      await load();
-      if (created.client_secret) setRevealed(created);
+      await work();
     } catch (err) {
       setError(describeError(err, t, t("base.message.error")));
     } finally {
@@ -97,150 +97,124 @@ export default function ApiKeysPage() {
     }
   }
 
-  async function runConfirmed() {
-    if (!confirming) return;
-    const { client, action } = confirming;
-    setConfirming(null);
-    setError("");
-    try {
-      if (action === "delete") await api.deleteSSOClient(client.client_id);
-      else setRevealed(await api.rotateSSOClientSecret(client.client_id));
+  const create = (name: string, chosen: string[]) =>
+    run(async () => {
+      const created = await api.createSSOClient({
+        client_name: name,
+        client_type: "confidential",
+        redirect_uris: [],
+        grant_types: ["client_credentials"],
+        scopes: chosen,
+      });
       await load();
-    } catch (err) {
-      setError(describeError(err, t, t("base.message.error")));
-    }
-  }
+      pick(created.client_id);
+      if (created.client_secret) setRevealed(created);
+    });
+
+  const runConfirmed = (key: OAuth2Client) =>
+    run(async () => {
+      setConfirming(null);
+      if (confirming === "delete") {
+        await api.deleteSSOClient(key.client_id);
+        pick("");
+      } else {
+        setRevealed(await api.rotateSSOClientSecret(key.client_id));
+      }
+      await load();
+    });
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        icon={<KeyRound className="w-5 h-5" />}
-        title={t("sso_clients.keys.title")}
-        subtitle={t("sso_clients.keys.subtitle")}
-        actions={
-          canManage && (
-            <Button leadingIcon={<Plus />} onClick={() => setCreating(true)}>
-              {t("sso_clients.keys.create")}
-            </Button>
-          )
-        }
-      />
-      <Card padding="none" className="p-4 bg-surface-2 border-line">
-        <p className="text-xs text-muted leading-relaxed">{t("sso_clients.keys.explainer")}</p>
-      </Card>
-
-      {!canManage && <ReadOnlyNote permission="sso_clients.manage" />}
-      {error && (
-        <Alert variant="danger" live>
-          {error}
-        </Alert>
-      )}
-
-      {loading ? (
-        <p className="flex items-center justify-center gap-2 p-12 text-center text-muted" role="status">
-          <Spinner size="md" decorative />
-          {t("sso_clients.message.loading")}
-        </p>
-      ) : keys.length === 0 ? (
-        <EmptyState icon={<KeyRound className="w-9 h-9 mx-auto" />} title={t("sso_clients.keys.empty")} />
-      ) : (
-        <div className="space-y-3">
-          {keys.map((key) => (
-            <Card padding="none" key={key.id} className="p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h3 className="font-semibold text-foreground flex items-center gap-2">
-                    {key.client_name}
-                    {key.disabled && (
-                      <Badge className="break-all" tone="danger">
-                        {t("sso_clients.message.disabled")}
-                      </Badge>
-                    )}
-                  </h3>
-                  <div className="flex items-center gap-2 mt-1 text-xs font-mono text-muted">
-                    {key.client_id}
-                    <CopyButton value={key.client_id} id={key.client_id} copied={copied} onCopy={copy} />
-                  </div>
-                  <p className="text-xs text-muted mt-1">
-                    {t("sso_clients.field.last_used")}: {relativeDate(key.last_used_at, t("sso_clients.message.never_used"), locale)}
-                  </p>
-                </div>
-                {canManage && (
-                  <div className="flex gap-1">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-warning hover:bg-warning-soft"
-                      leadingIcon={<RefreshCw />}
-                      onClick={() => setConfirming({ client: key, action: "rotate" })}
-                    >
-                      {t("sso_clients.action.rotate")}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-danger hover:bg-danger-soft"
-                      leadingIcon={<Trash2 />}
-                      onClick={() => setConfirming({ client: key, action: "delete" })}
-                    >
-                      {t("base.action.delete")}
-                    </Button>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex flex-wrap gap-1 mt-3">
-                {key.scopes.map((scope) => (
-                  <Badge
-                    className="break-all font-mono"
-                    key={scope}
-                    tone={scopes.find((s) => s.name === scope)?.sensitive ? "warning" : "info"}
-                  >
-                    {scope}
-                  </Badge>
-                ))}
-              </div>
-
-              {endpoints.token_endpoint && (
-                <details className="mt-3 group">
-                  <summary className="text-xs font-semibold text-muted cursor-pointer flex items-center gap-1.5">
-                    <Terminal className="w-3.5 h-3.5" /> {t("sso_clients.keys.curl")}
-                  </summary>
-                  <pre className="mt-2 text-xs bg-surface-2 text-foreground border border-line rounded-lg p-3 overflow-x-auto">
-                    {`curl -X POST ${endpoints.token_endpoint} \\
-  -u '${key.client_id}:YOUR_SECRET' \\
-  -d 'grant_type=client_credentials'`}
-                  </pre>
-                </details>
-              )}
-            </Card>
-          ))}
+    <DevPage path="/dev/apps/keys" title={t("sso_clients.keys.title")} sub={t("sso_clients.keys.subtitle")}>
+      <Notice>{t("sso_clients.keys.explainer")}</Notice>
+      {!canManage && (
+        <div className="mb-3.5">
+          <ReadOnlyNote permission="sso_clients.manage" />
         </div>
       )}
+      {error && <Notice tone="danger">{error}</Notice>}
 
-      {creating && <CreateKeyDialog scopes={machineScopes} busy={saving} onCancel={() => setCreating(false)} onCreate={create} />}
-      {revealed?.client_secret && (
-        <SecretDialog clientID={revealed.client_id} secret={revealed.client_secret} onClose={() => setRevealed(null)} />
-      )}
-      {confirming && (
-        <ConfirmationDialog
-          open
-          title={confirming.client.client_name}
-          description={confirming.action === "delete" ? t("sso_clients.message.delete_warning") : t("sso_clients.message.rotate_warning")}
-          confirmLabel={confirming.action === "delete" ? t("base.action.delete") : t("sso_clients.action.rotate")}
-          confirmVariant={confirming.action === "delete" ? "destructive" : "primary"}
-          onOpenChange={(open) => {
-            if (!open) setConfirming(null);
-          }}
-          cancelLabel={t("base.action.cancel")}
-          onConfirm={runConfirmed}
+      <Label>{`${t("sso_clients.keys.list")} · ${keys.length}`}</Label>
+      {loading ? (
+        <Notice>
+          <span role="status">{t("sso_clients.message.loading")}</span>
+        </Notice>
+      ) : (
+        <Table
+          cols={[t("sso_clients.keys.col_name"), "client_id", t("sso_clients.field.last_used"), t("sso_clients.apps.col_status")]}
+          rows={keys.map((k) => ({
+            id: k.client_id,
+            title: k.client_name,
+            sub: `${t("sso_clients.field.created")} ${formatDay(k.created_at)}`,
+            mark: "M",
+            tone: k.disabled ? "gray" : "green",
+            c2: <span className="font-mono text-xs break-all">{k.client_id}</span>,
+            c3: lastUsed(k),
+            pill: k.disabled
+              ? { tone: "gray", label: t("sso_clients.message.disabled") }
+              : { tone: "green", label: t("sso_clients.message.active") },
+          }))}
+          picked={sel}
+          onPick={pick}
+          empty={t("sso_clients.keys.empty")}
         />
       )}
-    </div>
+      {canManage && <AddRow label={t("sso_clients.keys.create")} sub={t("sso_clients.keys.add_sub")} onClick={() => pick("new")} />}
+
+      {endpoints.token_endpoint && (
+        <>
+          <Label>{t("sso_clients.keys.curl")}</Label>
+          <Code lang="curl">{`curl -X POST ${endpoints.token_endpoint} \\
+  -u "${picked?.client_id ?? "<client_id>"}:<client_secret>" \\
+  -d "grant_type=client_credentials"`}</Code>
+        </>
+      )}
+
+      <DevSide>
+        {sel === "new" && canManage ? (
+          <>
+            <SideTitle title={t("sso_clients.keys.create")} sub={t("sso_clients.message.secret_once_note")} />
+            <CreateKeyForm scopes={machineScopes} busy={saving} onCancel={() => pick("")} onCreate={(n, s) => void create(n, s)} />
+          </>
+        ) : picked ? (
+          <>
+            <SideTitle title={picked.client_name} sub={<span className="font-mono break-all">{picked.client_id}</span>} />
+            {revealed?.client_secret && revealed.client_id === picked.client_id ? (
+              <SideSecret label={t("sso_clients.message.secret_once")} value={revealed.client_secret} onDone={() => setRevealed(null)} />
+            ) : null}
+            <SideInfo
+              rows={[
+                [t("sso_clients.keys.flow"), "client_credentials"],
+                [t("sso_clients.field.scopes"), picked.scopes.join(" ") || "—"],
+                [t("sso_clients.field.created"), formatDay(picked.created_at)],
+                [t("sso_clients.field.last_used"), lastUsed(picked)],
+              ]}
+            />
+            {canManage &&
+              (confirming ? (
+                <SideConfirm
+                  text={confirming === "delete" ? t("sso_clients.message.delete_warning") : t("sso_clients.message.rotate_warning")}
+                  label={confirming === "delete" ? t("base.action.delete") : t("sso_clients.action.rotate")}
+                  onConfirm={() => void runConfirmed(picked)}
+                  onCancel={() => setConfirming(null)}
+                />
+              ) : (
+                <>
+                  <SideAction onClick={() => setConfirming("rotate")}>{t("sso_clients.action.rotate")}</SideAction>
+                  <SideAction tone="danger" onClick={() => setConfirming("delete")}>
+                    {t("base.action.delete")}
+                  </SideAction>
+                </>
+              ))}
+          </>
+        ) : (
+          <SideHint>{t("sso_clients.keys.hint")}</SideHint>
+        )}
+      </DevSide>
+    </DevPage>
   );
 }
 
-function CreateKeyDialog({
+function CreateKeyForm({
   scopes,
   busy,
   onCancel,
@@ -251,75 +225,36 @@ function CreateKeyDialog({
   onCancel: () => void;
   onCreate: (name: string, scopes: string[]) => void;
 }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const [name, setName] = useState("");
   const [chosen, setChosen] = useState<string[]>(["erp.read"]);
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onCancel();
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        onCreate(name, chosen);
       }}
     >
-      <DialogContent {...keepTypedInput()} className="max-h-[90dvh] overflow-y-auto" aria-describedby={undefined}>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            onCreate(name, chosen);
-          }}
-          className="space-y-4"
-        >
-          <DialogHeader>
-            <DialogTitle>{t("sso_clients.keys.create")}</DialogTitle>
-          </DialogHeader>
-
-          <Input
-            label={`${t("sso_clients.field.name")} *`}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            placeholder={t("sso_clients.keys.name_placeholder")}
-          />
-
-          <fieldset>
-            <legend className="text-sm font-medium text-foreground mb-1.5">{t("sso_clients.field.scopes")}</legend>
-            <div className="space-y-1.5">
-              {scopes.map((scope) => (
-                <Checkbox
-                  key={scope.name}
-                  checked={chosen.includes(scope.name)}
-                  onCheckedChange={() =>
-                    setChosen((c) => (c.includes(scope.name) ? c.filter((s) => s !== scope.name) : [...c, scope.name]))
-                  }
-                  label={
-                    <span className="text-xs">
-                      <span className="font-mono text-foreground">{scope.name}</span>
-                      {scope.sensitive && (
-                        <span className="ms-1.5">
-                          <Badge className="break-all" tone="warning">
-                            {t("oauth.consent.sensitive")}
-                          </Badge>
-                        </span>
-                      )}
-                    </span>
-                  }
-                  description={locale === "mn" ? scope.description_mn : scope.description}
-                />
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="ghost" type="button" onClick={onCancel}>
-              {t("base.action.cancel")}
-            </Button>
-            <Button type="submit" loading={busy} disabled={chosen.length === 0}>
-              {t("base.action.create")}
-            </Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+      <Field label={`${t("sso_clients.keys.col_name")} *`}>
+        <input
+          className={inputClass}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+          placeholder={t("sso_clients.keys.name_placeholder")}
+        />
+      </Field>
+      <div className="mt-3 text-sm font-semibold">{t("sso_clients.field.scopes")}</div>
+      <Chips
+        options={scopes.map((s) => ({ id: s.name, label: s.name }))}
+        value={chosen}
+        onToggle={(s) => setChosen((c) => (c.includes(s) ? c.filter((x) => x !== s) : [...c, s]))}
+      />
+      <PrimaryButton type="submit" disabled={busy || chosen.length === 0} className="mt-4 w-full">
+        {t("sso_clients.keys.create")}
+      </PrimaryButton>
+      <SideAction onClick={onCancel}>{t("base.action.cancel")}</SideAction>
+    </form>
   );
 }
