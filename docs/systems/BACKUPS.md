@@ -1,7 +1,7 @@
 # Нөөцлөлт (backups.*)
 
 Юу хадгалагдсан, хэзээ, сэргээж үзсэн эсэхийг харуулдаг app — операторын консолын хажууд, өөрийн
-дэд домэйн дээр. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш, одоогийн байдал.
+дэд домэйн дээр. Кодоос уншиж бичсэн (2026-11-19) — зорилго биш, одоогийн байдал.
 
 [Ажиллагаа](../OPERATIONS.md) · [Runbook](../RUNBOOKS.md) · [Мониторинг](MONITORING.md) ·
 [Баримт бичиг](DOCS_APP.md)
@@ -28,7 +28,7 @@
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
-| `BACKUPS_HOST` | frontend — [`proxy.ts`](../../frontend/src/proxy.ts), [`app/backups/layout.tsx`](../../frontend/src/app/%28console%29/backups/layout.tsx) | анхдагчгүй; local-д `backups.nexus.localhost` | App-ийн хост |
+| `BACKUPS_HOST` | frontend — [`proxy.ts`](../../frontend/src/proxy.ts), [`app/(console)/backups/layout.tsx`](../../frontend/src/app/%28console%29/backups/layout.tsx) | анхдагчгүй; local-д `backups.nexus.localhost` | App-ийн хост |
 | `CONTROL_PLANE_HOST` | frontend ба backend | local-д `admin.nexus.localhost` | Хөтөч консолын API-г энэ хост дээр дуудна |
 | `NEXT_PUBLIC_CONTROL_PLANE_API_URL` | frontend (`monitorAPIBase`) | local-д `http://admin.nexus.localhost:8080/api/platform/v1` | Үнэмлэхүй URL бол түүнийг шууд хэрэглэнэ |
 | `ALLOWED_ORIGINS` | backend | local-д `http://backups.nexus.localhost:3000` багтсан | Консолын API-д энэ хостоос credentials-тэй хүсэлт |
@@ -41,15 +41,15 @@ Production-д: nginx `backups.<домэйн>` → frontend, frontend env-д `BAC
 ## Хост ба нэвтрэлт
 
 Мониторинг ба дата агуулахтай ижил загвар — нэг код хуваалцана:
-[`lib/consoleApp.ts`](../../frontend/src/features/console/console-app.ts) (хостын шалгалт, API-ийн хаяг) ба
-[`components/cp/AppFrame.tsx`](../../frontend/src/features/console/app-frame.tsx) (session-тэй frame).
+[`features/console/console-app.ts`](../../frontend/src/features/console/console-app.ts) (хостын шалгалт, API-ийн хаяг) ба
+[`features/console/app-frame.tsx`](../../frontend/src/features/console/app-frame.tsx) (session-тэй frame).
 
-- `consoleAppHostDecision(…, "/backups")` ([`lib/controlPlaneHost.mjs`](../../frontend/src/shell/control-plane-host.mjs)):
-  нөөцлөлтийн хост дээр `/` → 308 `/backups`; `/backups/*` ба `/brand/*` зөвшөөрнө; бусад зам 404;
-  өөр хост дээр `/backups/*` 404.
+- `consoleAppHostDecision(…, "/backups")` ([`shell/control-plane-host.mjs`](../../frontend/src/shell/control-plane-host.mjs)):
+  нөөцлөлтийн хост дээр `/` нь `/backups`-ийг хаяг өөрчлөхгүйгээр үзүүлнэ (rewrite), яг `/backups` → 308
+  `/`; `/backups/*` ба `/brand/*` зөвшөөрнө; бусад зам 404; өөр хост дээр `/backups/*` 404.
 - `BACKUPS_HOST` хоосон бол layout production-д 404, бусад орчинд нээлттэй.
-- Өөрийн session байхгүй: консолын операторын данс, консолын маягт (e-ID-гүй), `cp_session` нь
-  консолын хост дээрх host-only cookie. «Миний данс» консолын `/cp/profile` руу.
+- Өөрийн session байхгүй: консолын операторын данс, консолын нэвтрэх widget popup-аар (нууц үг + TOTP,
+  e-ID байвал e-ID — буцалт нь `ReturnToApp`-аар энд), `cp_session` нь консолын хост дээрх host-only cookie. «Миний данс» консолын `/cp/profile` руу.
 - API нь консолын `HostGate`-ийн ард — хаягийн жагсаалт (`CONTROL_PLANE_ALLOWED_CIDRS`) энд ч
   үйлчилнэ.
 
@@ -63,8 +63,8 @@ Production-д: nginx `backups.<домэйн>` → frontend, frontend env-д `BAC
 
 ### Дүрэм: 26 цаг / 30 хоног
 
-Тоймын дүгнэлт гурван нөхцөлөөс «хэвийн» болно (`BACKUP_HOURS`, `RESTORE_TEST_DAYS` —
-`components/backups/useBackups`; утга нь 1.64.0-ийн тэмдэглэлээр):
+Тоймын дүгнэлт гурван нөхцөлөөс «хэвийн» болно (`BACKUP_HOURS = 26`, `RESTORE_TEST_DAYS = 30` —
+[`features/backups/use-backups.ts`](../../frontend/src/features/backups/use-backups.ts); тойм сүүлийн 200 мөрийг уншина):
 
 | Нөхцөл | Хэвийн |
 | --- | --- |
@@ -105,8 +105,8 @@ Production-д: nginx `backups.<домэйн>` → frontend, frontend env-д `BAC
   (`target_type: platform`, `target_id: backups`, `after.detail`) нэг транзакцид бичигдэнэ — нэг нь
   нөгөөгүйгээр үлдэхгүй. Аудитын мөр log-д ч `CONTROL_PLANE_AUDIT` болж гарна.
 - **Баталгаажуулалт.** Товч консолын `useAction` dialog-оор асууна
-  ([`components/cp/Action.tsx`](../../frontend/src/features/console/action.tsx)). App одоогоор `detail` ба
-  `reason`-ийг хоосон илгээнэ.
+  ([`features/console/action.tsx`](../../frontend/src/features/console/action.tsx)). App одоогоор `detail` ба
+  `reason`-ийг хоосон илгээнэ (`cp.recordRestoreTest("")`).
 - **Устгах, засах зам байхгүй.** API-д түүхийн мөр устгах, өөрчлөх endpoint алга — зөвхөн унших ба
   нэг төрлийн мөр нэмэх.
 - **Сэргээлт гараар.** App ямар ч сэргээлт эхлүүлэхгүй, тиймээс буруу товч дарж өгөгдөл дарах зам

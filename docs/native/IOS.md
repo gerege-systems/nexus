@@ -2,8 +2,8 @@
 
 `NexusMobile` — «Nexus» апп: вэбийн Work (`/work`), бүтэн дэлгэцээр (2026-11-03-аас;
 утасны шугам `GeregeShell/mobile` хасагдсан). Кодоос
-уншиж бичсэн (2026-10-28) — зорилго биш, одоогийн байдал. Эх сурвалж:
-[`native-apps/mobile/ios`](../../native-apps/mobile/ios/project.yml). Гурван
+уншиж бичсэн (2026-11-19) — зорилго биш, одоогийн байдал. Эх сурвалж:
+[`native-apps/mobile/ios`](../../native-apps/mobile/ios/project.yml). Дөрвөн
 клиентийн нийтлэг зарчим, нэр, брэндийн тойм нь
 [native клиентүүд](../../native-apps/README.md)-д; энд зөвхөн iOS-ийн өөрийн хэсэг.
 
@@ -59,6 +59,8 @@ target-д оруулна. Тиймээс endpoint, орчуулга, Keychain х
 | `Core/Keychain/` | `KeychainManager` |
 | `Design/` | Ширээний өнгө, хэв маяг (iOS target-д орсоор, утасны дэлгэц уншдаггүй) |
 | `Presentation/` | `LocalizationService` — 2 хэл (mn, en) |
+| `Features/Login/EIDLoginWidget.swift` | e-ID нэвтрэх widget (`EIDLoginSheet`) — `#if os(iOS)` хэсэг нь app-to-app ба арын горимын poll |
+| `Features/Login/PasswordLoginSheet.swift` | «И-мэйлээр нэвтрэх» sheet |
 | `Infrastructure/Security/Pinning/` | `PinnedSessionDelegate`, `SPKIHash` |
 | `Infrastructure/Security/Integrity/Obfuscated.swift` | XOR-оор далдалсан SPKI pin |
 
@@ -70,7 +72,7 @@ target-д оруулна. Тиймээс endpoint, орчуулга, Keychain х
 
 | Дэлгэц | Файл | Юу хийдэг |
 |---|---|---|
-| Нэвтрэх | `Features/Login/MobileLoginView.swift` | e-ID товч → `EIDLoginSheet` (ширээнийхтэй НЭГ файл, `desktop/macos/Features/Login/EIDLoginWidget.swift` — вэбийн `eid-login.js`-ийн native хувилбар): утсанд app-to-app, апп байхгүй бол РД; iPad-д QR; mock rail дээр «Dev нэвтрэх»; апп идэвхжихэд poll-оо сэргээнэ |
+| Нэвтрэх | `Features/Login/MobileLoginView.swift` | e-ID товч → `EIDLoginSheet` (ширээнийхтэй НЭГ файл, `desktop/macos/Features/Login/EIDLoginWidget.swift` — вэбийн `eid-login.js`-ийн native хувилбар): утсанд app-to-app, апп байхгүй бол РД; iPad-д QR; mock rail дээр «Dev нэвтрэх»; апп идэвхжихэд poll-оо сэргээнэ. Доор нь «И-мэйлээр нэвтрэх» → `PasswordLoginSheet` (`POST /api/v1/auth/login`, store-ийн шалгагчийн бүртгэлд) |
 | Түгжээ | `Features/Login/MobileLoginView.swift` (`locked`) | Нэвтрэх дэлгэц өөрөө («22 · Утас — нэвтрэх»): нэр, «Face ID-аар нэвтрэх», e-ID, «Өөр бүртгэлээр нэвтрэх»; нээгдмэгц асууна, snapshot-ыг сэргээнэ |
 | Бүрхүүл | `Features/Main/MobileShellView.swift` | Доод хоёр таб: «Work» (ажлын муж, webview таб солиход ч амьд) ба «Тохиргоо» |
 | Тохиргоо | `Features/Settings/MobileSettingsView.swift` | Нэвтэрсэн хүн, «Нээхэд Face ID асуух» (`auth.biometricGateEnabled`), хэл, хувилбар, сервер, тусламж/нөхцөл/нууцлал, гарах |
@@ -96,7 +98,7 @@ open device_link (universalLinksOnly)  эсвэл  eidmongolia|geregesmartid://a
 POST /api/v1/auth/eid/poll      {"session_id", "flow_token"}   ← COMPLETE/EXPIRED/REFUSED хүртэл
 ```
 
-- **e-ID апп нээх дараалал** (`openEidApp`): цөм `device_link` өгвөл түүнийг
+- **e-ID апп нээх дараалал** (`openApp`): цөм `device_link` өгвөл түүнийг
   `.universalLinksOnly`-оор эхэлж нээнэ (апп байхгүй бол Safari нээгдэхгүй);
   эс бөгөөс `eidmongolia`, `geregesmartid` схемийг `canOpenURL`-ээр шалгана.
   Хоёул олдохгүй бол РД талбар гарч, алдааны мессеж «өөр төхөөрөмж дээрээ
@@ -110,13 +112,15 @@ POST /api/v1/auth/eid/poll      {"session_id", "flow_token"}   ← COMPLETE/EXPI
   `https://<BrandAppLinksHost>/auth/eid/callback?to=app` — custom scheme биш,
   учир нь e-ID апп бусдын схемийг нээдэггүй; associated domain тэр холбоосыг
   Safari биш энэ апп руу өгнө. Хост нь backend-ийн `PUBLIC_ORIGIN`-ийнх байх
-  ёстой. Буцалт ирэхэд `AuthCallback.parse` хэлбэрийг хатуу шалгаад poll-ыг
-  сэргээнэ; үр дүн үргэлж серверийн poll-оос.
-- **Апп руу гараар буцах** (scenePhase `.active`) — `.waiting` эсвэл `.error`
-  төлөвтэй, session байвал poll сэргэнэ. Poll-ын үеэр
+  ёстой. Буцалт ирэхэд `App/NexusApp.swift`-ийн `open` түүнийг `AuthCallback.parse`-аар таниад юу ч
+  хийхгүй (ажлын мужид нээхгүй); poll-ыг доорх scenePhase сэргээнэ, үр дүн үргэлж
+  серверийн poll-оос.
+- **Апп руу буцах** (scenePhase `.active`, буцах холбоосоор ч гараар ч) — widget
+  `.waiting` төлөвт байвал poll сэргэнэ. Poll-ын үеэр
   `beginBackgroundTask("mn.gerege.nexus.eid_poll")` барина.
-- **`flow_token`** нь зөвхөн энэ апп эхлүүлсэн session-д; өөр `sessionId`-тай
-  deep link ирвэл хоосон токен илгээгдэж сервер татгалзана.
+- **`flow_token`** нь зөвхөн энэ апп эхлүүлсэн session-д; буцах холбоос дахь
+  `sessionId`-г poll ашигладаггүй.
+- **Хугацаа:** тоолуур start-ийн `expires_at` хүртэл (ирээгүй бол 180 с).
 
 `APIClient.waitForPlatformAuth` (хуваалцсан): нийт 300 с, poll хүсэлт бүр 60 с
 timeout (сервер 25 с хүртэл барина), 502/503/504 ба түр сүлжээний алдаанд 1 с
@@ -148,7 +152,9 @@ webview дахь `session_token` гурвыг устгана.
 Сэргээлт: snapshot байвал `RootView` хүйтэн эхлэлтэд ба арын горимоос буцахад түгжээг
 (`MobileLoginView(locked:)`) бүрхүүлийн дээр тавина; түгжээ `AppState.restoreSessionFromKeychain()`-ийг
 дуудаж Face ID / Touch ID, эс бөгөөс төхөөрөмжийн кодыг асууна. «Нээхэд Face ID асуух» унтраалттай бол
-арын горимоос буцахад түгжихгүй.
+арын горимоос буцахад түгжихгүй. Апп нүүрнээс гарах агшинд бүрхүүлийг бараан давхаргаар
+халхалдаг тул апп сэлгэгчийн зурагт Work харагдахгүй; түгжээтэй үед ард нь байгаа дэлгэц
+VoiceOver-оос ч нуугдана (`RootView`).
 
 ## Ажлын муж
 

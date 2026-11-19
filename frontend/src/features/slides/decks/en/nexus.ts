@@ -98,7 +98,7 @@ const deck: Deck = {
       title: "A forgotten WHERE returns *nothing*",
       nodes: [
         { title: "Query", text: "pgxpool with request context" },
-        { title: "BeforeAcquire", text: "dbguard knows the connection and who" },
+        { title: "PrepareConn", text: "dbguard knows the connection and who" },
         { title: "SET ROLE", text: "gerege_nexus_tenant + app.current_tenant / current_user" },
         { title: "RLS", text: "Only that organization's or person's rows" },
       ],
@@ -109,10 +109,10 @@ const deck: Deck = {
       eyebrow: "Guarantees",
       title: "*Tests* guard the numbers",
       stats: [
-        { value: "352", label: "HTTP routes, 95 for operators — checked by golden file" },
+        { value: "367", label: "HTTP routes, 95 for operators — checked by golden file" },
         { value: "36 · 58 · 9", label: "workspace · registry · operator tables — schema_split_test" },
         { value: "0", label: "Business apps in the core catalog" },
-        { value: "10", label: "Distributions carrying the core: 7 Go dependency, 3 snapshot" },
+        { value: "20", label: "Distributions carrying the core: 18 Go dependency, 2 snapshot" },
       ],
       takeaway: "Tests watch not theory, but wrong things slipping through silently.",
     },
@@ -124,7 +124,7 @@ const deck: Deck = {
         {
           tag: "e-ID",
           title: "Many rails, one question",
-          text: "e-ID, passkey, password, Google, SSO — all end in “which local account?”",
+          text: "e-ID, passkey, password, Google, Apple, GitHub, SSO — all end in “which local account?”",
         },
         {
           tag: "private",

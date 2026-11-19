@@ -19,7 +19,7 @@ Gerege API Gateway (`api.gerege.mn`) нь энэ экосистемд аль х�
 холбоо барих мэдээлэл бөглөгдөнө; хүний регистрээр нэр нь бөглөгдөнө. Дахин гараар
 бичих нь нэхэмжлэх дээрх нэртэй таарахгүй нэр суулгацад орох замын эхлэл.
 
-Багц нь `kernel` давхаргад байгаа шалтгаан: хоёр урсгал хоёулаа хүрдэг. Консол
+Багц нь `platform` давхаргад байгаа шалтгаан: хоёр урсгал хоёулаа хүрдэг. Консол
 (operator) суулгацыг регистрийн дугаараас босгодог, байгууллагын (workspace) тал
 байгууллагын өөрийн мэдээллийг мөн тэр бичлэгээс шинэчилдэг. Урсгалууд бие биеэ
 import хийдэггүй тул хоёуланд нь хэрэгтэй client тэдний доорх давхаргад сууна.
@@ -32,7 +32,7 @@ import хийдэггүй тул хоёуланд нь хэрэгтэй client �
 | `FindPerson(ctx, search, countryCode)` | `POST /core/partner/user/find` `{"search_text", "country_code"}` | `Person`: `id`, `reg_no`, `family_name`, `last_name`, `first_name`, `email`, `phone_no` |
 
 Бүх хүсэлт `X-API-Key: <түлхүүр>` толгойтой явна. И-мэйл: `SendEmail` →
-`POST /email/send` `{"sender_id", "to": [...], "subject", "body"}` ([Мэйл ба push](NOTIFY.md)). Талбарын нэрс нь лавлахын
+`POST /email/send` `{"sender_id", "to": [...], "subject", "body"}` (хавсралттай бол `"files": [{"name", "data"}]`, `data` нь base64) ([Мэйл ба push](NOTIFY.md)). Талбарын нэрс нь лавлахын
 өөрийнх — ирж буй үг, уншиж буй үг хоёр ижил байхын тулд.
 
 - `FindPerson`-ийн `countryCode` хоосон бол `MN`. Лавлах энэ талбаргүй хүсэлтийг
@@ -51,7 +51,8 @@ import хийдэггүй тул хоёуланд нь хэрэгтэй client �
 | Хаана | Юунд |
 | --- | --- |
 | Консолын «Шинэ байгууллага» (`POST /api/platform/v1/tenants`, `/tenants/bulk`) | Зөвхөн `registration_number` авна; нэр, хуулийн нэр, slug (= регистр) бүртгэлээс. Бүртгэлд байхгүй бол `400`, түлхүүргүй бол `503` |
-| Байгууллагын мэдээллийн дэлгэц | Байгууллагын өөрийн мэдээллийг бүртгэлээс шинэчлэх (мөн тэнд) |
+| Консолын лавлах (`GET /api/platform/v1/directory/organisation`, `/directory/person`, `?reg_no=`) | Wizard байгууллага, анхны админыг регистрээр урьдчилан харах |
+| Байгууллагын мэдээллийн дэлгэц (`POST /api/v1/tenant/profile/sync-core`, зөвхөн админ) | Байгууллагын өөрийн мэдээллийг бүртгэлээс товчоор шинэчлэх — шөнийн ажил биш, зориуд |
 | [`workspace/identity/eid/geid.go`](../../backend/internal/workspace/identity/eid/geid.go) | e-ID сесс `geID` авчраагүй үед иргэний Gerege дугаарыг регистрээр олох |
 
 `resolveGeID`-ийн тухай: e-ID дууссан сесс дээр `person.geID` буцаадаг тул энэ ихэвчлэн
@@ -74,7 +75,7 @@ timeout-тэй, **хамгийн сайндаа** (best effort): токен ба
 тавих, солих боломжтой итгэмжлэл. Үүсэх үедээ утгыг барьсан client дахин эхлүүлэх
 хүртэл хуучин токеноо (эсвэл юу ч биш) үзүүлсээр байх байсан. Одоо хайлт бүр
 токеныг шинээр уншина. Консолын итгэмжлэлийн тухай ерөнхийд нь:
-[`kernel/credentials`](../../backend/internal/platform/credentials/credentials.go) —
+[`platform/credentials`](../../backend/internal/platform/credentials/credentials.go) —
 AES-256-GCM-ээр битүүмжилж `operator.platform_credentials`-д хадгална, ямар ч route
 утгыг буцаадаггүй, сүүлийн дөрвөн тэмдэгт л харагдана.
 

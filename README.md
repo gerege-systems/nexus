@@ -81,7 +81,8 @@ Development demo account:
 | Tenant | `Demo Corporation` (`demo`) |
 
 `SEED_DEMO_DATA` нь ямар ч орчинд анхдагчаар унтраалттай: explicit `true`
-өгөөгүй бол demo account үүсэхгүй. `docker-compose.yml` (local хөгжүүлэлт) үүнийг
+өгөөгүй бол demo account үүсэхгүй, production-д (`ENVIRONMENT` нь `development`/`test` биш) `true` ч
+үйлчлэхгүй. `docker-compose.yml` (local хөгжүүлэлт) үүнийг
 өөрөө асаадаг.
 
 ### Гараар

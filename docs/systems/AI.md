@@ -1,7 +1,7 @@
 # AI үйлчилгээ үзүүлэгчид
 
 Copilot, орчуулга, ярианаас бичвэр, бичвэрээс яриа — аль загварт, ямар түлхүүрээр
-очдог, унавал хэрэглэгч юу хардаг тухай. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш,
+очдог, унавал хэрэглэгч юу хардаг тухай. Кодоос уншиж бичсэн (2026-11-19) — зорилго биш,
 одоогийн байдал. Эх сурвалж:
 [`backend/internal/platform/llm/gemini`](../../backend/internal/platform/llm/gemini/gemini.go),
 [`backend/internal/platform/llm`](../../backend/internal/platform/llm/llm.go),
@@ -34,7 +34,7 @@ Qwen-ийн DashScope compatible mode ч үүнийг ярьдаг) ба Anthrop
 wire дээр хөрвүүлэх нь copilot-д хоёр дахь үгсийн сан заахаас жижиг өөрчлөлт. Функцийн
 дуудлагад id-г `callIDs` өгнө (Gemini-ийн хэлбэр нэргүй, хоёр формат хоёулаа шаарддаг).
 
-`llm.Chat` нь `kernel` давхаргад байгаа шалтгаан: хоёр урсгал хоёулаа загвар асуудаг —
+`llm.Chat` нь `platform` давхаргад байгаа шалтгаан: хоёр урсгал хоёулаа загвар асуудаг —
 workspace-ийн copilot ба консолын data warehouse — бие биеэ import хийж болохгүй.
 
 `gemini` багц нь `open-gerege-core/pkg/gemini`-г орлосон: өөр репогоос өөр хуваарьтай
@@ -102,9 +102,9 @@ fallback, өөр хэн нэгний API-ийн 4xx биш.
 ## Түлхүүр ба тохиргоо хаанаас
 
 Түлхүүрүүд нь консолын итгэмжлэл
-([`kernel/credentials`](../../backend/internal/platform/credentials/keys.go)): консолд
+([`platform/credentials`](../../backend/internal/platform/credentials/keys.go)): консолд
 тавьсан утга (AES-256-GCM-ээр битүүмжлэгдсэн, `operator.platform_credentials`) эхэлж,
-дараа нь env. Загвар, үйлчилгээ үзүүлэгч нь платформын тохиргоо (`kernel/settings`):
+дараа нь env. Загвар, үйлчилгээ үзүүлэгч нь платформын тохиргоо (`platform/settings`):
 хадгалсан утга → env → анхдагч. Аль аль нь deploy-гүйгээр солигдоно.
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
@@ -115,6 +115,7 @@ fallback, өөр хэн нэгний API-ийн 4xx биш.
 | `DEEPSEEK_API_KEY` | `credentials` `ai.deepseek_api_key` | хоосон | `ai.provider=deepseek` үед |
 | `DASHSCOPE_API_KEY` | `credentials` `ai.qwen_api_key` | хоосон | `ai.provider=qwen` үед (DashScope-ийн олон улсын түлхүүр) |
 | `AI_PROVIDER` | `settings` `ai.provider` | `gemini` | `gemini`, `openai`, `anthropic`, `deepseek`, `qwen` |
+| `AI_DATA_POLICY` | `settings` `ai.data_policy` | `blind` | `off`, `blind`, `public`, `local` (дээрхийг үз) |
 | `GEMINI_MODEL` | `settings` `ai.model` | хоосон = үйлчилгээ үзүүлэгчийн анхдагч | Gemini-ээс өөр үйлчилгээ үзүүлэгчид `gemini`-ээр эхэлсэн нэр үл тоогдоно (`llm.ChatModel`) |
 | `GEMINI_TTS_MODEL` | `settings` `ai.tts_model` | `gemini-2.5-flash-preview-tts` | Preview загвар хаагдвал 404 өгнө — энд солино |
 | `GEMINI_API_BASE` | `ai.NewCopilotService` | хоосон = Google-ийн хаяг | Зөвхөн Gemini-д; ажиллаж байхад солигдохгүй цорын ганц утга |
@@ -185,8 +186,10 @@ GET  /ai/stock-forecast    # энэ репод 404 — stock_forecast tool зэ�
 байгууллагын өгөгдлийн талаар өөрөө юу ч хариулж чадахгүй, үүнийг хэлэх нь шударга
 degraded хариу. Дуут асуулт Gemini бус үйлчилгээ үзүүлэгчид мөн энэ хариуг авна.
 
-**STT / TTS / translate**: тэдэнд fallback байхгүй. Ямар ч загварын алдаа `fail()`-ээр
-`502 {"error": "the assistant is unavailable"}` болно; жинхэнэ шалтгаан зөвхөн логт
+**STT / TTS / translate**: тэдэнд fallback байхгүй. Ямар ч загварын алдаа (мөн copilot/chat-ийн
+degraded-д орохгүй алдаа) `fail()`-ээр `502` болж, хүн юу хийж болохыг кодоор хэлнэ: `ai_balance`
+(402, эсвэл «insufficient»-тэй 403), `ai_key` (401/403), `ai_busy` (429), бусад нь `ai_unavailable` —
+монгол өгүүлбэртэй, клиент хэлээр нь орчуулна. Жинхэнэ шалтгаан зөвхөн логт
 (`slog.Error "the assistant could not <үйлдэл>"`). Гадны үйлчилгээний алдааны текст хэзээ
 ч дэлгэцэд гарахгүй — өөр хэн нэгний үг засваргүй ирдэг. Зөвхөн хүсэлт гаргагчийн засаж
 болох татгалзал (`BadRequest`: хоосон prompt, дэмжигдээгүй аудио, хэт том аудио) `400`.

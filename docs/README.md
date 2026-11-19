@@ -48,8 +48,10 @@ Gerege Nexus — Gerege Eco System-ийн хаалттай суурь платф
 | [Мониторинг (monitoring.*)](systems/MONITORING.md) | Дэлгэц бүр юу харуулдаг, Prometheus-гүй бол юу болох |
 | [Дата агуулах (reports.*)](systems/DWH.md) | BI самбар, AI асуулт, `dwh` schema, загварын SQL-ийн хамгаалалт |
 | [Нөөцлөлт (backups.*)](systems/BACKUPS.md) | Нөөцлөлтийн түүх, сэргээлтийн туршилт, 26 цаг ба 30 хоногийн дүрэм |
-| [Баримт бичиг (docs.*)](systems/DOCS_APP.md) | Баримтын апп ба MkDocs сайт, хуудас нэмэх |
+| [Баримт бичиг (docs.*)](systems/DOCS_APP.md) | Баримтын апп, хуудас нэмэх (статик MkDocs сайт энэ репод байхгүй) |
 | [Хөгжүүлэгчийн портал (developer.*)](systems/DEVELOPER.md) | OAuth2 клиент бүртгэх, CA өргөдөл, SDK |
+| [AI туслахаас илгээх (mcp.*)](systems/AI_CONNECTORS.md) | Claude, ChatGPT, Gemini-ээс MCP-ээр Nexus руу илгээх, OAuth нэвтрэлт |
+| [Экосистем](systems/ECOSYSTEM.md) | Nexus-ийг хүрээлэх distribution, e-ID, Token Hub, хөгжүүлэгчийн хэрэгсэл |
 
 ## Гадны системүүд
 
@@ -68,7 +70,7 @@ Gerege Nexus — Gerege Eco System-ийн хаалттай суурь платф
 | --- | --- |
 | [Bridge гэрээ](SHELL_CONTRACT.md) | Native бүрхүүл ба вэб shell хэрхэн ярилцдаг |
 | [Mini App](MINI_APPS.md) | Бусдын аппыг frame-ээр ажиллуулах, Nexus-ийг бусдын платформ дотор mini app болгох |
-| [Орчуулга](TRANSLATION.md) | Долоон хэл, гурван давхарга, орчуулгын үүсгэгч |
+| [Орчуулга](TRANSLATION.md) | Хоёр хэл (монгол, англи), хоёр давхарга |
 
 ## Native Apps
 

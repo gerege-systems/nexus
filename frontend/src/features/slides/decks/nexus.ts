@@ -97,7 +97,7 @@ const deck: Deck = {
       title: "Мартсан WHERE *юу ч* буцаахгүй",
       nodes: [
         { title: "Query", text: "Хүсэлтийн контексттэй pgxpool" },
-        { title: "BeforeAcquire", text: "dbguard холболт ба хэн гэдгийг мэднэ" },
+        { title: "PrepareConn", text: "dbguard холболт ба хэн гэдгийг мэднэ" },
         { title: "SET ROLE", text: "gerege_nexus_tenant + app.current_tenant / current_user" },
         { title: "RLS", text: "Зөвхөн тэр байгууллага эсвэл хүний мөр" },
       ],
@@ -108,10 +108,10 @@ const deck: Deck = {
       eyebrow: "Баталгаа",
       title: "Тоог *тест* хамгаалдаг",
       stats: [
-        { value: "352", label: "HTTP зам, 95 нь операторынх — golden файлаар шалгана" },
+        { value: "367", label: "HTTP зам, 95 нь операторынх — golden файлаар шалгана" },
         { value: "36 · 58 · 9", label: "workspace · registry · operator хүснэгт — schema_split_test" },
         { value: "0", label: "Цөмийн каталог дахь бизнес апп" },
-        { value: "10", label: "Цөмийг авч явдаг distribution: 7 Go dependency, 3 snapshot" },
+        { value: "20", label: "Цөмийг авч явдаг distribution: 18 Go dependency, 2 snapshot" },
       ],
       takeaway: "Тест онолыг биш, буруу зүйл чимээгүй нэвтрэхийг хардаг.",
     },
@@ -123,7 +123,7 @@ const deck: Deck = {
         {
           tag: "e-ID",
           title: "Олон рэйл, нэг асуулт",
-          text: "e-ID, passkey, нууц үг, Google, SSO — бүгд «аль локал бүртгэл вэ» гэж төгсөнө.",
+          text: "e-ID, passkey, нууц үг, Google, Apple, GitHub, SSO — бүгд «аль локал бүртгэл вэ» гэж төгсөнө.",
         },
         {
           tag: "private",

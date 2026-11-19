@@ -81,23 +81,28 @@ false`) хуучин `staff` ярианы мессежийг уншиж, бич�
 | Иргэний гэр, «Байгууллагад нэгдэх» | Жагсаалтын байгууллага бүрт «Мессеж бичих» товч, шууд thread нээнэ |
 | Шинэ яриа (ажилтан) | `GET /messages/colleagues`-ээс хүн сонгоно; хоёр хүн бол 1:1, олон бол бүлэг |
 
-## Шинэчлэл: polling
+## Шинэчлэл: live урсгал (SSE)
 
-Одоо серверээс түлхэхгүй, клиент татна:
+Хугацаагаар асуухгүй (2026-11-14-өөс, migration 00216). `registry.messages`,
+`conversation_participants`, `partnerships`, `notifications` дээрх триггер `pg_notify('nexus_live', …)`-аар
+сэдэв (`messages`, `partners`, `notifications`) ба хамаарах хэрэглэгчдийг илгээнэ; replica бүр нэг холболтоор
+LISTEN хийж тухайн хүний Server-Sent Events урсгалд дамжуулна (`GET /api/v1/me/live`,
+`backend/internal/platform/live`, 25 секундын heartbeat). Үйл явдал өгөгдөл агуулахгүй, зөвхөн сэдэв —
+хуудас дараа нь API-гаар ердийн эрхийн шалгалттай дахин уншина (`frontend/src/shared/live.ts`):
 
-| Юу | Хэр олон |
+| Юу | Хэзээ |
 | --- | --- |
-| Нээлттэй thread | 4 секунд тутам `?after=<cursor>` |
-| Яриаг жагсаалт | 30 секунд тутам (`GET /messages/conversations`); нээлттэй thread уншсан, бичсэн, блоклосныг мөрөнд нь шууд тусгана |
-| Уншаагүй тоо | Хуудас нээгдэхэд (`GET /messages/unread`), яриа уншмагц дахин асууна: «Мессеж» tab, board-ын header (`shared/messages-shell.tsx`) |
+| Нээлттэй thread | `messages` сэдэв ирэхэд `?after=<cursor>` |
+| Яриаг жагсаалт | `messages`, `partners` сэдэв ирэхэд (`GET /messages/conversations`); нээлттэй thread уншсан, бичсэн, блоклосныг мөрөнд нь шууд тусгана |
+| Уншаагүй тоо | Хуудас нээгдэхэд ба яриа уншмагц (`GET /messages/unread`): board-ын header (`features/board/frame.tsx`) |
+
+Урсгал тасарвал хөтөч өөрөө дахин холбогдож (сервер 3 секунд хүлээхийг хүснэ), хуудас харагдах болмогц
+бүх сонсогч дахин уншина.
 
 Cursor нь `(created_at, id)` хос: RFC3339Nano цаг, `|`, id-г **URL-safe base64** (padding-гүй)
 болгосон тэмдэгт мөр. Тиймээс нэг миллисекундэд бичигдсэн хоёр мессеж алгасагдахгүй. Клиент cursor-ыг
 зөвхөн серверийн буцаасан хуудаснаас авна, өөрийн илгээсэн мессежээс биш.
 
-**Дээд хязгаар.** Нэгэн зэрэг нээлттэй thread-ийн тоо өсөх тусам polling серверийг ачаална.
-Тэр үед Server-Sent Events (SSE) руу шилжинэ. Кодод `ponytail:` тайлбараар тэмдэглэсэн
-(`Routes`, `messages/handlers.go`).
 
 ## API
 
@@ -105,7 +110,7 @@ Cursor нь `(created_at, id)` хос: RFC3339Nano цаг, `|`, id-г **URL-safe
 
 | Метод ба зам | Юу хийх | Амжилт |
 | --- | --- | --- |
-| `GET /conversations` | Workspace-ийн яриа, сүүлийн мессеж, `unread` (яриа бүрт 100 хүртэл тоолно), `blocked` (хамгийн ихдээ 200) | 200 |
+| `GET /conversations` | Workspace-ийн яриа, сүүлийн мессеж, `unread` (яриа бүрт 100 хүртэл тоолно), `blocked`; хамгийн ихдээ 200 яриа | 200 |
 | `POST /conversations` | Яриа нээх: `{"kind":"org","slug":…}`, `{"kind":"staff","member_ids":[…],"title":…}` эсвэл `{"kind":"partner","partnership_id":…}` (идэвхтэй түншлэлгүй бол 404) | 201 шинэ, 200 байсан |
 | `GET /conversations/{id}/messages` | Хуудас, хуучнаас шинэ рүү. `?after=`, `?before=` (хоёулаа нэг дор биш), `?limit=` (1–100, анхдагч 50) | 200 `{messages, next}` |
 | `POST /conversations/{id}/messages` | `{"body":…}` бичих | 201 |
@@ -155,6 +160,7 @@ Cursor нь `(created_at, id)` хос: RFC3339Nano цаг, `|`, id-г **URL-safe
 
 | Юу | Файл |
 | --- | --- |
-| Хүснэгт, RLS, definer функцүүд, эрх | `backend/db/migrations/00197_messages.sql` |
+| Хүснэгт, RLS, definer функцүүд, эрх | `backend/db/migrations/00197_messages.sql` (+ 00198–00199, 00201 түншүүд, 00223 чат устгах, 00225) |
+| Live урсгал | `backend/internal/platform/live/`, `backend/db/migrations/00216_live_events.sql` |
 | HTTP, store, мэдэгдэл | `backend/internal/workspace/messages/` |
 | Дэлгэц | `frontend/src/features/messages/` |

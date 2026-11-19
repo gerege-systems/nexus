@@ -5,14 +5,14 @@ const deck: Deck = {
   eyebrow: "Embed · MCP",
   title: "Nexus бусдын дотор",
   description: "Telegram, Teams, өөр Nexus дотор mini app болох, AI туслахаас Nexus руу MCP-ээр илгээх.",
-  hosts: ["embed.nexus.gerege.net", "mcp.nexus.gerege.net"],
+  hosts: ["embed.<домэйн>", "mcp.nexus.gerege.net"],
   slides: [
     {
       kind: "cover",
       eyebrow: "Gerege Nexus",
       title: "Nexus *бусдын* дотор",
       sub: "Mini app болж host дотор нээгдэнэ. AI туслах MCP-ээр Nexus руу илгээнэ.",
-      tags: ["embed.nexus.gerege.net", "mcp.nexus.gerege.net", "OAuth", "MCP"],
+      tags: ["embed.<домэйн>", "mcp.nexus.gerege.net", "OAuth", "MCP"],
       meta: "Gerege Systems · 2026",
     },
     {
@@ -104,7 +104,7 @@ await app.close();`,
         ["Frame", "frame-ancestors = EMBED_FRAME_ANCESTORS; хоосон бол 'none' — зөвхөн top-level webview"],
         ["Cookie", "Set-Cookie бүр Secure; SameSite=None; Partitioned (CHIPS)"],
         ["/, /login", "/embed руу — host-ийн launch-аар нэвтрэх дэлгэц"],
-        ["Chrome", "Толгой, мобайл таб зурагдахгүй (workAreaOnly); 401 үед /embed дахин нэвтрүүлнэ"],
+        ["Chrome", "Тусдаа бүрхүүлгүй — энгийн responsive layout; 401 үед /embed дахин нэвтрүүлнэ"],
       ],
     },
     {

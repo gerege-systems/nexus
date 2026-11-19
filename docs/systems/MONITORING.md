@@ -1,7 +1,7 @@
 # Мониторинг (monitoring.*)
 
 Операторын консолын хажууд, өөрийн дэд домэйн дээр ажилладаг мониторингийн app: API, гадаад
-систем, дэд бүтэц, дохиог хугацааны графикаар харуулна. Кодоос уншиж бичсэн (2026-10-28) —
+систем, дэд бүтэц, дохиог хугацааны графикаар харуулна. Кодоос уншиж бичсэн (2026-11-19) —
 зорилго биш, одоогийн байдал.
 
 [Ажиллагаа](../OPERATIONS.md) · [Runbook](../RUNBOOKS.md) · [Архитектур](../ARCHITECTURE.md) ·
@@ -17,7 +17,7 @@
 болсон.
 
 Өөрийн session, өөрийн API байхгүй: дэлгэц нь консолын frame
-([`components/cp/AppFrame.tsx`](../../frontend/src/features/console/app-frame.tsx)), өгөгдөл ба нэвтрэлт нь
+([`features/console/app-frame.tsx`](../../frontend/src/features/console/app-frame.tsx)), өгөгдөл ба нэвтрэлт нь
 консолын API (`/api/platform/v1`) консолын хост дээр. Тиймээс тусдаа хост нь зөвхөн хаяг —
 консолын эрх, аудит, хаягийн жагсаалт бүгд хэвээр үйлчилнэ.
 
@@ -25,7 +25,7 @@
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
-| `MONITOR_HOST` | frontend — [`proxy.ts`](../../frontend/src/proxy.ts), [`app/monitoring/layout.tsx`](../../frontend/src/app/%28console%29/monitoring/layout.tsx) | анхдагчгүй; local-д `monitoring.nexus.localhost` (`docker-compose.yml`, `makefile`) | App-ийн хост. Нэр нь `MONITOR_HOST` хэвээр, утга нь `monitoring.*` |
+| `MONITOR_HOST` | frontend — [`proxy.ts`](../../frontend/src/proxy.ts), [`app/(console)/monitoring/layout.tsx`](../../frontend/src/app/%28console%29/monitoring/layout.tsx) | анхдагчгүй; local-д `monitoring.nexus.localhost` (`docker-compose.yml`, `makefile`) | App-ийн хост. Нэр нь `MONITOR_HOST` хэвээр, утга нь `monitoring.*` |
 | `CONTROL_PLANE_HOST` | frontend ба backend | local-д `admin.nexus.localhost` | Хөтөч API-г энэ хост дээр дуудна (`monitorAPIBase`) |
 | `NEXT_PUBLIC_CONTROL_PLANE_API_URL` | frontend (`monitorAPIBase`) | local-д `http://admin.nexus.localhost:8080/api/platform/v1` | Үнэмлэхүй URL тавьсан бол түүнийг шууд хэрэглэнэ |
 | `ALLOWED_ORIGINS` | backend | local-д `http://monitoring.nexus.localhost:3000` багтсан | Консолын API-д мониторингийн хостоос credentials-тэй хүсэлт зөвшөөрөх |
@@ -41,12 +41,12 @@ frontend, frontend env-д `MONITOR_HOST`, консолын API-ийн `ALLOWED_O
 
 ## Хостын хамгаалалт
 
-`consoleAppHostDecision` ([`lib/controlPlaneHost.mjs`](../../frontend/src/shell/control-plane-host.mjs))
+`consoleAppHostDecision` ([`shell/control-plane-host.mjs`](../../frontend/src/shell/control-plane-host.mjs))
 `proxy.ts`-д `[MONITOR_HOST, "/monitoring"]` хосоор дуудагдана:
 
 | Нөхцөл | Хариу |
 | --- | --- |
-| `MONITOR_HOST` хоосон | proxy шийдэхгүй; layout ([`lib/consoleApp.ts`](../../frontend/src/features/console/console-app.ts)) production-д 404, бусад орчинд нээлттэй |
+| `MONITOR_HOST` хоосон | proxy шийдэхгүй; layout ([`features/console/console-app.ts`](../../frontend/src/features/console/console-app.ts)) production-д 404, бусад орчинд нээлттэй |
 | Мониторингийн хост, `/` | `/monitoring`-ийг хаяг өөрчлөхгүйгээр (rewrite); `/monitoring` → 308 `/` |
 | Мониторингийн хост, `/monitoring/*` эсвэл `/brand/*` | зөвшөөрнө (CSP nonce-той) |
 | Мониторингийн хост, өөр зам (үүнд `/api` ч орно) | 404 |
@@ -54,7 +54,7 @@ frontend, frontend env-д `MONITOR_HOST`, консолын API-ийн `ALLOWED_O
 
 CSP-ийн `connect-src`-д `https://${CONTROL_PLANE_HOST}` нэмэгдэнэ — `MONITOR_HOST`,
 `REPORTS_HOST`, `BACKUPS_HOST`-ийн аль нэг ба `CONTROL_PLANE_HOST` тохируулсан үед (`proxy.ts`).
-`/monitoring` нь `isPublicPath`-д ([`lib/publicRoutes.ts`](../../frontend/src/shell/public-routes.ts)) байгаа
+`/monitoring` нь `isPublicPath`-д ([`shell/public-routes.ts`](../../frontend/src/shell/public-routes.ts)) байгаа
 тул workspace-ийн shell түүнийг өөрийн rail-аар ороохгүй, `/api/v1/me` асуухгүй.
 
 ## Нэвтрэлт
@@ -63,8 +63,9 @@ CSP-ийн `connect-src`-д `https://${CONTROL_PLANE_HOST}` нэмэгдэнэ �
 
 - `setConsoleAPI(api)` — хуудаснаас гарах бүх дуудлага консолын хост руу;
 - `cp.me()` — `401` бол мониторингийн нүүр хуудас; «Консолоор нэвтрэх» дармагц консолын нэвтрэх
-  widget (нууц үг + TOTP, e-ID) popup болж гарна (`SignInPopup`), хуудас шилжихгүй. Mock e-ID дээр
-  (production биш) карт «Dev: e-ID mock» товчтой;
+  widget (нууц үг + TOTP, e-ID) popup болж гарна (`SignInPopup`), хуудас шилжихгүй. e-ID-ийн ижил
+  төхөөрөмжийн буцалт консолын хост дээр (`/cp?next=…`) буугаад `ReturnToApp`-аар энд буцна. Mock e-ID
+  дээр (production биш) карт «Dev: e-ID mock» товчтой;
 - гарахад консолын session-ийг өөрийг нь хаана (`cp.signOut()`);
 - «Миний данс» нь консолын `/cp/profile` руу (`consoleAddress`).
 
@@ -87,7 +88,7 @@ CSP-ийн `connect-src`-д `https://${CONTROL_PLANE_HOST}` нэмэгдэнэ �
 | `/monitoring/alerts` | [`alerts/page.tsx`](../../frontend/src/app/%28console%29/monitoring/alerts/page.tsx) | Alertmanager одоо юу дуугарч байгаа: нэр, тайлбар, severity, чимээгүйлсэн эсэх, эхэлсэн цаг | `/health` → `alerts` |
 
 Дохионы жагсаалтад чимээгүйлээгүй нь эхэндээ, дотроо `severity = page` эхэндээ. Хугацааны
-сонголт ба `ChartCard` нь `components/monitor/parts`-аас; графикууд минут тутам шинэчлэгдэнэ (1.62.0).
+сонголт ба `ChartCard` нь `features/monitor/parts`-аас; графикууд минут тутам шинэчлэгдэнэ (1.62.0).
 
 ## Backend
 
@@ -110,7 +111,7 @@ CSP-ийн `connect-src`-д `https://${CONTROL_PLANE_HOST}` нэмэгдэнэ �
 | `requests_by_status` | хүсэлт/сек | `http_response_status_code` |
 | `external_error_rate`, `external_p95` | `external_request_duration_seconds`, 15м | `system` |
 | `cpu`, `memory`, `disk` | node exporter, % | — |
-| `postgres_connections` | `pg_stat_activity_count` / `max_connections`, % | — |
+| `postgres_connections` | `pg_stat_activity_count` / `pg_settings_max_connections` (postgres exporter), % | — |
 
 Хугацаа ба алхам: `15m`/15с, `1h`/1м, `6h`/2м, `24h`/5м, `7d`/30м — шугам хэдэн зуун цэгээс
 хэтрэхгүй. Нэг хүсэлтэд 12 нэр хүртэл. Мэдэгдэхгүй нэр эсвэл хугацаа ирвэл бүхэлд нь `400 unknown
@@ -152,7 +153,7 @@ series or range`.
 1.63.0 (2026-10-28): «monitor» биш «monitoring» — app-ийн нэртэй тааруулав. Хост production-д
 хараахан нээгдээгүй байсан тул хуучин хаягаас шилжүүлэлт **байхгүй**: `proxy.ts`-ийн `MOVED`-д
 `/monitor` ороогүй, `/monitor` нь энгийн 404. Хувьсагчийн нэр `MONITOR_HOST`, компонентын хавтас
-`components/monitor/*` хэвээр.
+`features/monitor/*` хэвээр.
 
 ## Local-д
 

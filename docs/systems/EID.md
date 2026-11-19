@@ -1,7 +1,7 @@
 # e-ID Mongolia
 
 Иргэнийг таних, түүний гарын үсгийг авах үндэсний систем — энэ платформ түүний
-relying party (RP). Кодоос уншиж бичсэн (2026-10-28) — зорилго биш, одоогийн байдал.
+relying party (RP). Кодоос уншиж бичсэн (2026-11-19) — зорилго биш, одоогийн байдал.
 
 [Дэд системүүд](README.md) · [Танилт](../IDENTITY.md) · [Баримт ба гарын үсэг](../SIGNING.md) ·
 [Ажиллагаа](../OPERATIONS.md) · [Runbook](../RUNBOOKS.md)
@@ -35,7 +35,7 @@ e-ID Mongolia-ийн RP API нь `https://rp.eidmongolia.mn` (CA нь `ca.eidmon
 | `backend/internal/workspace/identity/eidmongolia` | Гарын үсэг, төлөөлөл, PKI-ийн нэг гадаргуу; төлөвийг Postgres-д хадгална |
 | `backend/internal/workspace/signing` | HSM ба e-ID рэйлүүд, `nexus.Signer` — [SIGNING.md](../SIGNING.md) |
 
-Клиент нь kernel-д: ажлын тал ба консол хоёулаа e-ID-ээр нэвтрүүлдэг, харин нэг plane нөгөөгийнхөө
+Клиент нь `platform` давхаргад: ажлын тал ба консол хоёулаа e-ID-ээр нэвтрүүлдэг, харин нэг plane нөгөөгийнхөө
 e-ID клиентийг import хийж болохгүй. `eidrp` нь өмнө нь `open-gerege-core/pkg/eid` байсан: e-ID person
 block-д `geID` нэмэхэд номын сан өөр репогийн хувилбарыг хүлээлгэсэн тул ашигладаг цөөн дуудлагаа энд авчирсан.
 
@@ -49,12 +49,13 @@ POST {base}/authentication/device-link/anonymous            QR / same-device н�
 POST {base}/authentication/notification/etsi/PNOMN-{civil}  регистрээр push
 GET  {base}/session/{id}?timeoutMs=25000                    long-poll
 GET  {base}/organization/representations/etsi/{personEtsi}  иргэний төлөөлдөг байгууллагууд
-GET  {base}/person/summary|certificates|devices|rp/activity|person/children/etsi/{personEtsi}
+GET  {base}/person/summary/etsi/{personEtsi}                 мөн /certificates/etsi/…, /devices/etsi/…,
+                                                             /rp/activity/etsi/…, /person/children/etsi/…
 POST {base}/signature/notification/etsi/{PNOMN-…}           digest-ийн гарын үсэг (RAW_DIGEST_SIGNATURE)
 ```
 
 PDF-ийн ёслол (certificate choice, linked PIN2, `/pdf/signatures` бүртгэл) e-ID-ийн Go SDK
-(`eid-mongolia-sdk-go`)-аар явна — `backend/internal/platform/eid/sign/pades.go`.
+(`github.com/gerege-systems/eid-mongolia-sdk-go` v0.27.0, `backend/go.mod`)-аар явна — `backend/internal/platform/eid/sign/pades.go`.
 
 - **Нэвтрэх эрх.** `Authorization: Bearer <EID_RP_SECRET>`; RP өөрийгөө body-д (`relyingPartyUUID`,
   `relyingPartyName`) нэрлэнэ. Нууц хоосон бол header илгээхгүй (RP registry-гүй CA).
@@ -162,11 +163,11 @@ Digest ёслол (`InitDigest`) 1–2-ыг алгасна: утсан дээр 
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
-| `EID_PROVIDER` | `kernel/config/eid.go` | `eidmongolia` | Frontend ч уншина — хоёуланг нь хамт солино |
+| `EID_PROVIDER` | `platform/config/eid.go` | `eidmongolia` | Frontend ч уншина — хоёуланг нь хамт солино |
 | `EID_BUTTON` | `frontend/src/shell/brand-env.ts` | `secondary` | e-ID нэвтрэх товчны загвар: `primary` — цэнхэр, «Нэвтрэх» →; `secondary` — цагаан, «e-ID Mongolia»; `small` — хар цэнхэр, «e-ID Нэвтрэх», 44px. Зөвхөн нэвтрэх хуудасны виджет (`public/eid-login.js`); нүүрний header-т үргэлж цэнхэр товч |
 | `EID_BASE_URL` | `config.EIDBaseURL` | `https://rp.eidmongolia.mn` | `/v3`-гүй |
-| `EID_RP_UUID`, `EID_RP_SECRET` | `kernel/credentials` | хоосон | Консолын `eid.rp_uuid` / `eid.rp_secret` env-ээс давуу; солигдоход клиент restart-гүй шинэчлэгдэнэ |
-| `EID_RP_NAME` | `identity/eid`, `eidmongolia` | `Gerege Nexus` / брэндийн нэр | Утсан дээрх RP нэр |
+| `EID_RP_UUID`, `EID_RP_SECRET` | `platform/credentials` | хоосон | Консолын `eid.rp_uuid` / `eid.rp_secret` env-ээс давуу; солигдоход клиент restart-гүй шинэчлэгдэнэ |
+| `EID_RP_NAME` | `identity/eid`, `eidmongolia` | нэвтрэлтэд `Gerege Nexus`, гарын үсэгт брэндийн нэр (`config.BrandName`) | Утсан дээрх RP нэр |
 | `EID_CERT_LEVEL` | `identity/eid/eid.go` | `ADVANCED` | Нэвтрэлтийн доод түвшин |
 | `EID_DISPLAY_TEXT` | `identity/eid/eid.go` | `Gerege Nexus-д нэвтрэх` | Нэвтрэх үеийн текст |
 | `EID_VERIFY_RESPONSE` | `identity/eid/env.go`, `config/production.go` | `warn` | `enforce` / `warn` / `off` |
@@ -175,10 +176,10 @@ Digest ёслол (`InitDigest`) 1–2-ыг алгасна: утсан дээр 
 | `EID_CITIZEN_ISSUER_SKIS` | `config/eidtrust.go` | 04-ийн SKI | Иргэний issuer allowlist |
 | `EID_ACSP_SCHEME_NAME` | `identity/eid/env.go` | `smart-id` | CA-ийн `acsp_scheme_name` |
 | `EID_DEVICE_LINK_MODE` | `identity/eid/env.go` | `v3` | `v3` / `legacy` |
-| `INTEGRATION_ENCRYPTION_KEY` | `kernel/security` | — | v3-ийн `sessionSecret`-ийг битүүмжилнэ |
+| `INTEGRATION_ENCRYPTION_KEY` | `platform/security` | — | v3-ийн `sessionSecret`-ийг битүүмжилнэ |
 | `EID_CLIENT_CERT_FILE`, `EID_CLIENT_KEY_FILE` | `pkg/nexus` (`config/eid.go` шалгана) | — | RP mTLS; хамт тавина |
 | `EID_APP_CALLBACKS` | `identity/handlers.go` | — (compose: `gerege-nexus://auth`) | Native callback, яг таарах, таслалаар |
-| `EID_ACCOUNT_KEY` | — | `EID_RP_SECRET` | e-ID дансны синтетик хаягийн HMAC түлхүүр — [OPERATIONS.md](../OPERATIONS.md) |
+| `EID_ACCOUNT_KEY` | `accounts/eid_account.go` | `EID_RP_SECRET` | e-ID дансны синтетик хаягийн HMAC түлхүүр — [OPERATIONS.md](../OPERATIONS.md) |
 | `EID_SIGN_BASE_URL` | `eidmongolia.go` | `EID_BASE_URL` | Гарын үсгийн base |
 | `EID_SIGN_CERT_LEVEL` | `eidmongolia.go` | `QUALIFIED` | Гарын үсгийн доод түвшин |
 | `EID_SIGN_DISPLAY_TEXT` | `eidmongolia.go` | — | PIN2-ын дээрх текст |

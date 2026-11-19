@@ -4,9 +4,9 @@
 өөрийн репо, өөрийн `main.go`, өөрийн app-ууд, брэнд, домэйн — доороо энэ
 цөмтэй. Энэ баримт тэр хоёрын хоорондох гэрээг тайлбарлана. 2026-09-13-нд
 энэ репогийн `.github/workflows/`, `backend/pkg/nexus`, `backend/testdata/canary`,
-`frontend/src/shared/brand*.ts` ба snapshot distribution-уудын (одоо `platform-gerege-nexus`,
-`petronet-gerege-nexus`) `core-sync.yml`, `deploy/sync-core.sh`, `core/SNAPSHOT`,
-`deploy/Dockerfile`-аас уншиж бичсэн; жагсаалтыг 2026-10-02-нд шинэчилсэн.
+`frontend/src/shared/brand*.ts` ба snapshot distribution-уудын `core-sync.yml`, `deploy/sync-core.sh`,
+`core/SNAPSHOT`, `deploy/Dockerfile`-аас уншиж бичсэн; distribution-уудын жагсаалтыг 2026-11-19-нд
+`gerege-systems` байгууллагын репо бүрийн `go.mod` ба `core/SNAPSHOT`-оос шалгаж шинэчилсэн.
 
 [Баримтын төв](README.md) · [App бичих](MODULES.md) · [Архитектур](ARCHITECTURE.md)
 
@@ -30,8 +30,13 @@ schema, тайлан, AI tool бүгд [`pkg/nexus`](../backend/pkg/nexus)-ий�
 
 | Хэлбэр | Цөм хаанаас | Хувилбарыг юу тогтоох | Одоо хэн |
 | --- | --- | --- | --- |
-| **Go dependency** | `go.mod`-ийн `require …/backend vX.Y.Z` | `backend/vX.Y.Z` tag | `e-property-mn`, `e-notary-mn`, `power-grid-mn`, `work-gerege-nexus`, `appstore-gerege-nexus`, `kiosk-gerege-nexus`, `digital-nomads` |
-| **Snapshot** | репо доторх `core/` (`go.mod`-ийн `replace => ./core/backend`) | `core/SNAPSHOT`-ийн commit | `platform-gerege-nexus`, `petronet-gerege-nexus`, `gerege-contract-gerege-nexus` |
+| **Go dependency** | `go.mod`-ийн `require github.com/gerege-systems/nexus/backend vX.Y.Z` | `backend/vX.Y.Z` tag | `appstore-gerege-mn`, `api-gerege-net`, `developer-gerege-mn`, `docarys-mn`, `e-notary-mn`, `e-property-mn`, `eduge-mn`, `gerege-mn-platform`, `kiosk-gerege-nexus`, `medis-mn-nexus`, `petronet-gerege-nexus`, `pos-gerege-nexus`, `power-grid-mn`, `sso-gerege-mn`, `unicef-em-nexus`, `vending-mn`, `work-gerege-net`, `work-gerege-nexus` |
+| **Snapshot** | репо доторх `core/` (`go.mod`-ийн `replace => ./core/backend`) | `core/SNAPSHOT`-ийн commit | `gerege-contract-gerege-nexus`, `platform-gerege-nexus` |
+
+Distribution бүр цөмийн өөр өөр tag дээр байна (2026-11-19-нд v1.105–v1.168) — жагсаалтыг тоо биш,
+репо бүрийн `go.mod`-оос уншина. Хоёр snapshot ба `digital-nomads` (`nexus-app/go.mod`) цөмийн хуучин
+модулийн зам `github.com/gerege-systems/nexus-gerege-private/backend` (одоо `Deprecated`) дээр үлдсэн:
+энэ репогийн шинэ tag тэдэнд хүрэхгүй. `petronet-gerege-nexus` snapshot-оос Go dependency болсон.
 
 **Downstream биш болсон:** `eid-mongolia-mn` — 2026-09-27-нд fork болж цөмийг дагахаа
 больсон (core-sync-гүй); `eid-gerege-nexus` — GitHub дээр байхгүй. Release-ийн мэдэгдэл,
@@ -78,7 +83,7 @@ fork болж sync-ийн машинаа бүхэлд нь устгасан (Git
   (`eid-mongolia-sdk-go/pades`) distribution бүрийн `go.mod`-д
   `replace github.com/digitorus/pdf => github.com/craftzbay/pdf v0.1.3-eid.2`-ийг
   шаардана (хамаарлын `replace` дамждаггүй; байхгүй бол `rdr.Resolve undefined`). Tag нь `backend/vX.Y.Z` хэлбэртэй (Go submodule tag);
-  одоогийн хамгийн сүүлийнх нь `backend/v1.20.0`.
+  хамгийн сүүлийнхийг `git tag -l 'backend/v*' --sort=-v:refname | head -1`-ээр харна.
 
 **Дүрэм:** distribution нь tag-ийг дагана. Go dependency хэлбэр үүнийг
 `distribution-ci.yml`-ээр аль хэдийн хангана. Snapshot хэлбэр main-ий SHA-г дагах нь
@@ -90,12 +95,13 @@ tag-тай тэнцүү барих, (3) main-ий автомат sync-ийг sta
 `changelog.d/`-ийн фрагментуудыг feature PR-ийн сүүлийн commit болгон нэгтгэнэ — тусдаа
 release PR нээхгүй ([журам](../changelog.d/README.md), [Release ба deploy](../DEVELOPMENT.md#release-ба-deploy)).
 
-`PlatformVersion` ба module tag хоёр өөр тоо (`release.yml` хоёуланг нь хэвлэдэг,
-тулгадаггүй): tag нь SDK-ийн амлалт, `PlatformVersion` нь манифестын
-`"platform": ">=1.1.0"`-ийг шалгах утга. `version.go`-ийн `"1.1.0"` нь
-placeholder бөгөөд release build `-ldflags -X …/config.PlatformVersion=…`-ээр
-дардаг (цөмийн `deploy/Dockerfile`, distribution-ий `deploy/Dockerfile`). `-X`
-буруу замыг нэрлэвэл линкер чимээгүй орхиж, образ манифестуудаа татгалзана.
+`PlatformVersion` ба module tag хоёр өөр тоо байж болно: tag нь SDK-ийн амлалт, `PlatformVersion` нь
+манифестын `"platform": ">=1.1.0"`-ийг шалгах утга. Release бүр хоёуланг нь тэнцүү барьдаг —
+`PlatformVersion`-ийг [`version.go`](../backend/internal/platform/config/version.go)-д release commit
+өсгөнө; `release.yml` tag-тай зөрвөл анхааруулга (`::warning`) өгдөг ч унагадаггүй. Release build
+`-ldflags -X …/config.PlatformVersion=…`-ээр дарж болно (цөмийн `deploy/Dockerfile`-ийн `ARG VERSION`,
+distribution-ий `deploy/Dockerfile`). `-X` буруу замыг нэрлэвэл линкер чимээгүй орхиж, образ
+манифестуудаа татгалзана.
 
 ## Distribution-ий release ба deploy
 
@@ -287,7 +293,7 @@ Distribution-ий `frontend/` нь build-ийн өмнө цөмийн `frontend/
 | `/board` · `/board/org` | `me.tsx` · `org.tsx` (+ `pulse.tsx`) | Нүүр: хувийн / байгууллагын |
 | `/board/services` | `services.tsx`, `catalog.tsx` | Үйлчилгээ: хувийн, байгууллагын, аппуудын |
 | `/board/report` · `/board/org/overview` | `me-report.tsx` · `overview.tsx` | Тайлан |
-| `/board/settings/…` · `/board/org/settings/…` | `me-settings.tsx`, `me-profile.tsx`, `me-security.tsx` · `settings.tsx`, `people.tsx` | Тохиргоо |
+| `/board/settings/…` · `/board/org/settings/…` | `me-settings.tsx`, `me-profile.tsx`, `me-install.tsx` · `settings.tsx`, `people.tsx`, `billing.tsx` | Тохиргоо |
 | `/board/notifications` | `notifications.tsx` | Мэдэгдэл (хонх) |
 | — | `frame.tsx`, `side-menu.tsx`, `report.tsx`, `workspace-popup.tsx` | толгой, зүүн цэс, тайлангийн загвар, ажлын орчин |
 
@@ -401,7 +407,7 @@ Native клиентийн мөр клиент бүрт гараар бичигд
 1. `gerege-systems/<нэр>` private репо; `main.go` нь `host.Run`, app-ууд `modules/`-д.
 2. Хэлбэрээ сонго. Анхдагч нь **Go dependency**: `go get …/backend@<сүүлийн tag>`,
    цөмийг `replace` хийхгүй (дээрх `digitorus/pdf`-ийн `replace` л заавал). Цөмд залгаас зайлшгүй бол л snapshot (`core/`, `core/SNAPSHOT`,
-   `deploy/sync-core.sh`, `core-sync.yml`-ийг petronet-gerege-nexus-ээс хуулж).
+   `deploy/sync-core.sh`, `core-sync.yml`-ийг `gerege-contract-gerege-nexus`-ээс хуулж).
 3. CI: `distribution-ci.yml@main` ба `distribution-security.yml@main`-ийг дууд
    (сүүлийнх нь долоо хоногийн cron-той), `PRIVATE_NEXUS_TOKEN` secret
    (цөм дээр contents:read).
@@ -422,7 +428,7 @@ Native клиентийн мөр клиент бүрт гараар бичигд
     шууд засвар дараагийн sync-д зөрчил болно.
 12. Анхдагч суулгалт нь `host.Options`-ийн гурван жагсаалт: `DefaultApps` — байгууллага
     бүрт, `DefaultPersonApps` — хүн бүрт ([MODULES](MODULES.md)), `DefaultSandboxApps` —
-    хүн бүрийн **sandbox байгууллагад** (`POST /api/v1/me/sandbox`, migration 00164): хуулийн
+    хүн бүрийн **sandbox байгууллагад** (`POST /api/v1/me/sandbox`, `00169_baseline`-д): хуулийн
     этгээдгүй хөгжүүлэгч test горимд туршина. Sandbox нь жинхэнэ `organisation` tenant
     (`registry.tenants.sandbox`), хуулийн нэр, регистр, ТТД хэзээ ч авахгүй; app
     `nexus.WorkspaceIsSandbox(ctx, id)`-ээр асууж live үйлдлийг өөрөө татгалзана.

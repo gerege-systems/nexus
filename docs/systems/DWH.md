@@ -1,7 +1,7 @@
 # Дата агуулах (reports.*)
 
 Консолын дата агуулах: платформын бүх байгууллагын тоо, идэвх, хэрэглээг BI самбараар харуулж,
-асуултыг AI-аар SQL болгон хариулдаг консолын app. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш,
+асуултыг AI-аар SQL болгон хариулдаг консолын app. Кодоос уншиж бичсэн (2026-11-19) — зорилго биш,
 одоогийн байдал. Эх сурвалж:
 [`backend/internal/console/dwh`](../../backend/internal/console/dwh/dwh.go),
 [`frontend/src/app/(console)/dwh`](../../frontend/src/app/%28console%29/dwh/layout.tsx),
@@ -16,7 +16,7 @@
 ## Юу, хаана
 
 `REPORTS_HOST` (жишээ нь `reports.<домэйн>`, local-д `reports.nexus.localhost`) дээр `/dwh` замд амьдардаг.
-Хостын `/` нь `/dwh` руу 308-аар чиглэнэ.
+Хостын `/` нь `/dwh`-ийг хаяг өөрчлөхгүйгээр үзүүлнэ (rewrite), харин `/dwh` нь `/` руу 308.
 
 **`/reports`-тэй андуурахгүй.** `/reports` бол workspace-ийн өөрийн тайлангийн дэлгэц — app-уудын
 зарласан тайланг байгууллага дотор ажиллуулдаг ([Тайлан](../REPORTS.md)). Тэр зам эзэлсэн тул
@@ -24,7 +24,7 @@
 Агуулах нь байгууллага бүрийнх биш, **платформын** түвшний — операторт зориулсан.
 
 Мониторинг (`MONITOR_HOST`), нөөцлөлт (`BACKUPS_HOST`)-ийн адил «консолын өөр хост дээрх app»
-(`consoleAppHostDecision`): гурвуулаа хостын хамгаалалт, хаягийн тооцоогоо `lib/consoleApp.ts`-ээс хуваалцана.
+(`consoleAppHostDecision`): гурвуулаа хостын хамгаалалт, хаягийн тооцоогоо `features/console/console-app.ts`-ээс хуваалцана.
 
 ## Хостын шийдвэр
 
@@ -34,18 +34,19 @@
 | --- | --- |
 | `REPORTS_HOST` хоосон | шийдвэр гаргахгүй (`other-host`) — доорх layout шийднэ |
 | Өөр хост, зам `/dwh…` | 404 (`foreign`) |
-| Энэ хост, `/` | 308 → `/dwh` |
+| Энэ хост, `/` | `/dwh`-ийг хаяг өөрчлөхгүйгээр (rewrite) |
+| Энэ хост, яг `/dwh` | 308 → `/` (query хэвээр) |
 | Энэ хост, `/dwh…` эсвэл `/brand/…` | зөвшөөрнө, CSP-тэй |
 | Энэ хост, бусад бүх зам | 404 |
 
-Энэ хост өөрийн API үйлчлэхгүй — `/api` ч энд 404. `app/dwh/layout.tsx` (`consoleAppAddresses`) нь
+Энэ хост өөрийн API үйлчлэхгүй — `/api` ч энд 404. `app/(console)/dwh/layout.tsx` (`consoleAppAddresses`) нь
 дахин шалгана: хост таарахгүй бол `notFound()`; `REPORTS_HOST` тохируулаагүй бол **production-д app
 байхгүй** (404), development-д ямар ч хост дээр нээгдэнэ.
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
-| `REPORTS_HOST` | `frontend/src/proxy.ts`, `app/dwh/layout.tsx` | анхдагчгүй; `docker-compose.yml`-д `reports.nexus.localhost`, `makefile`-д `DEV_REPORTS_HOST ?= reports.nexus.localhost` | Агуулахын хост. Хоосон бол production-д app байхгүй |
-| `CONTROL_PLANE_HOST` | `lib/consoleApp.ts` → `monitorAPIBase` | — | Консолын хост: хөтөч API-г тэнд дуудна, «Миний данс» `/cp/profile` руу |
+| `REPORTS_HOST` | `frontend/src/proxy.ts`, `app/(console)/dwh/layout.tsx` | анхдагчгүй; `docker-compose.yml`-д `reports.nexus.localhost`, `makefile`-д `DEV_REPORTS_HOST ?= reports.nexus.localhost` | Агуулахын хост. Хоосон бол production-д app байхгүй |
+| `CONTROL_PLANE_HOST` | `features/console/console-app.ts` → `monitorAPIBase` | — | Консолын хост: хөтөч API-г тэнд дуудна, «Миний данс» `/cp/profile` руу |
 | `NEXT_PUBLIC_CONTROL_PLANE_API_URL` | `monitorAPIBase` | — | Үнэмлэхүй (`http(s)://…`) өгвөл түүнийг ашиглана (development-д) |
 | `ALLOWED_ORIGINS` | консолын API | — | `https://reports.<домэйн>`-ийг агуулах ёстой, эс бөгөөс credentialed дуудлагад хариу өгөхгүй |
 
@@ -53,8 +54,8 @@
 
 App өөрийн session-гүй. Оператор консолын API-д консолын хост дээр нэвтэрдэг — `cp_session` cookie
 тэнд host-only, тэр API өөр хаана ч хариулахгүй. Тиймээс layout сервер дээр `CONTROL_PLANE_HOST`-оос
-API-ийн хаягийг (`https://<консол>/api/platform/v1`) тооцож хөтөчид өгнө; нэвтрэх форм нь консолынх
-(`DwhConsole`, консолын frame). `CONTROL_PLANE_HOST` хоосон бол харьцангуй `/api/platform/v1`.
+API-ийн хаягийг (`https://<консол>/api/platform/v1`) тооцож хөтөчид өгнө; нэвтрэх нь консолын widget
+popup-аар (`DwhConsole`, консолын frame; e-ID-ийн буцалт `ReturnToApp`-аар энд ирнэ). `CONTROL_PLANE_HOST` хоосон бол харьцангуй `/api/platform/v1`.
 
 Үүний үр дагавар:
 
@@ -90,7 +91,7 @@ AI-ийн хариунд SQL үргэлж ил: оператор нэг өгүү
 
 ## Агуулах: юу байдаг
 
-Migration 00166-ийн `dwh` schema — үйлдлийн хүснэгтийн хуулбар биш: нэг байгууллага нэг мөр, нэг
+`dwh` schema (одоо baseline migration `00169_baseline.sql`-д) — үйлдлийн хүснэгтийн хуулбар биш: нэг байгууллага нэг мөр, нэг
 metric-ийн нэг өдөр нэг мөр. Өдөр нь платформын цагийн бүсээр (`dbguard` холболт бүрт тавина).
 
 | Mart | Эх сурвалж | Агуулга |
@@ -127,11 +128,12 @@ metric-ийн нэг өдөр нэг мөр. Өдөр нь платформын 
    эдгээр хүснэгт, нэг `SELECT` (`WITH` болно), хариу нь зөвхөн JSON
    `{"sql": "…", "explanation": "…"}`, тайлбар нь асуултын хэлээр. Хариулж боломжгүй бол `sql` хоосон.
 3. Загвар code fence нэмбэл (`unfence`) авч хаяна, JSON задлана.
-4. `selectOnly`: `select`/`with`-ээр эхлээгүй, эсвэл `;` агуулсан бол татгалзана.
+4. `selectOnly`: төгсгөлийн `;`-ийг тайрсны дараа `select`/`with`-ээр эхлээгүй, эсвэл `;` агуулсан бол
+   татгалзана.
 5. `run`-аар ажиллуулж мөрүүдийг JSON массиваар буцаана.
 
-**Загвар** нь консолын **Тохиргоо → AI**-д сонгосон provider ба model:
-`llm.Chat(settings.AIProvider, GEMINI_API_BASE, credentials.AIKey(), settings.AIModel)`. Workspace-ийн
+**Загвар** нь консолын **Тохиргоо → AI**-д сонгосон provider ба model, AI-ийн өгөгдлийн бодлогын
+хамгаалалтаар ороосон: `llm.Guard(llm.Chat(settings.AIProvider, GEMINI_API_BASE, credentials.AIKey(), settings.AIModel))`. Workspace-ийн
 copilot ч мөн `llm.Chat`-ыг ашигладаг — хоёр plane бие биенээ import хийж болохгүй тул kernel-д
 (`backend/internal/platform/llm/chat.go`). Provider-ууд, анхдагч model, түлхүүрийн талаар
 [AI үйлчилгээ үзүүлэгчид](AI.md).
@@ -167,7 +169,7 @@ ROLLBACK
 нь superuser-ийг шаардана — reader-т `dwh`-д CREATE өгөхгүй. Distribution superuser биш role-оор migrate
 хийвэл migration 00210 унахгүй: функц migrate-ийн role-ийнх үлдэж, хэнд ч EXECUTE өгөгдөхгүй (NOTICE гарна) —
 тэгэхгүй бол загварын SQL migrate-ийн role-ийн эрхээр ажиллах байсан. Тэр үед «агуулахаас асуух» унтарсан:
-`POST /dwh/ask` → 400 «the query did not run», серверийн log-д ERROR зөвлөмжтэй. Асаахын тулд superuser
+`POST /dwh/ask` → 400 «the query did not run; …», серверийн log-д ERROR зөвлөмжтэй (`askIsOff`: context-гүй 42501). Асаахын тулд superuser
 `ALTER FUNCTION dwh.ask(text, integer) OWNER TO gerege_nexus_dwh_reader;` ба
 `GRANT EXECUTE ON FUNCTION dwh.ask(text, integer) TO gerege_nexus_operator;`-ийг ажиллуулна.
 
@@ -178,9 +180,10 @@ ROLLBACK
 | `REPORTS_HOST` хоосон (production) | App байхгүй — 404 |
 | `ALLOWED_ORIGINS`-д хост байхгүй | Хөтчийн консол руу хийх дуудлага CORS-оор унана |
 | AI түлхүүр тохируулаагүй (`ErrNotConfigured`) | `POST /dwh/ask` → 503 «no AI model is configured: set one under Settings → AI». BI ба ачаалалт хэвийн |
+| AI-ийн өгөгдлийн бодлого унтраалттай (`llm.ErrRefused`) | `POST /dwh/ask` → 503 «the AI data policy is off: set it under Settings → ai.data_policy» |
 | Загвар JSON-гүй хариулсан | Алдаа «the model did not answer in JSON» |
 | Загвар SELECT биш зүйл бичсэн | 400 (`operator.Invalid`) — бичсэн SQL нь мессежид |
-| SQL ажиллаагүй (алдаа, 5 сек) | 400 «the query did not run: …» — 500 биш, SQL дэлгэц дээр хажууд нь |
+| SQL ажиллаагүй (алдаа, 5 сек) | 400 «the query did not run; the server log has the reason» — 500 биш. PostgreSQL-ийн текст schema-г тайлбарладаг тул клиентэд биш, WARN логт |
 | Нэг mart ачаалагдаагүй | Бусад нь шинэчлэгдэнэ; `loads` дахь хуучин огноо хэвээр — `/dwh/data`-д харагдана |
 
 ## Deploy-д

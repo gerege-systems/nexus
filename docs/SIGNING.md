@@ -122,9 +122,12 @@ ceremony. Буцсан session нь энгийн session: `Signer.PollSignature`
 
 ```
 Баримт   PENDING → SIGNED
-Session  pending → completed | failed | expired | rejected
+Session  pending → stamping → completed | failed | expired | rejected
 Багц     DRAFT → RUNNING → COMPLETED | FAILED | CANCELLED
+Мөр      PENDING → RUNNING → SIGNED | FAILED | SKIPPED
 ```
 
 Session-ий төлөв нь жижиг үсгээр — браузерын poll хийдэг үгсийн сан яг тийм
-байдаг.
+байдаг. `stamping` нь e-ID-ийн буцаасан гарын үсгийг сервер шалгасан, зөвхөн e-ID-ийн
+тамгыг хүлээж буй ёслол: хүлээлтийн sweep түүнийг хаядаггүй, poll бүр тамгыг backoff-оор
+дахин оролдоно (`domain.go`, `claimStampAttempt`).

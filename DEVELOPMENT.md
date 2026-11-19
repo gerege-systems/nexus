@@ -112,7 +112,7 @@
    алдаатай манифесттэй сервер асахгүй), `catalog/chronicle/<slug>.json`, мөн
    distribution-ий `catalog/apps.json`-д бүртгэнэ. Бинарь тээж буй app-аа каталог
    нэрлээгүй бол суулгац татгалзана.
-4. Дэлгэц нь цөмийн бүрхүүлд `frontend/src/app/(apps)/module/<slug>/` дор; аппын толийг тэр
+4. Дэлгэц нь цөмийн бүрхүүлд `frontend/src/app/(apps)/apps/<slug>/` дор; аппын толийг тэр
    route-ийн `layout.tsx`-ээс бүртгэнэ ([Орчуулга](docs/TRANSLATION.md)).
 
 Дэлгэрэнгүйг [App бичих](docs/MODULES.md), цөмтэй гэрээг
@@ -164,7 +164,9 @@ Distribution-ий бүрэн жагсаалтыг [Distribution](docs/DISTRIBUTI
 
 Цорын ганц суулгац (`nexus.gerege.net`) нь `main`-аас автоматаар гардаг: `main`-д push хийсэн CI
 амжилттай дуусмагц [`deploy-dev.yml`](.github/workflows/deploy-dev.yml) self-hosted
-runner дээр тэр commit-ийн SHA-тай image-уудыг GHCR-аас татаж гаргана. Host-ын compose файл,
+runner дээр тэр commit-ийн SHA-тай image-уудыг GHCR-аас татаж гаргана — гэхдээ зөвхөн repo-ийн
+`NEXUS_LIVE` хувьсагч `true` үед. Шинэ tag 3 минутад `/health` хариулахгүй бол өмнөх tag руу
+автоматаар буцаана (2 минутын цонх), run улаан болно. Host-ын compose файл,
 нууцууд [proxmox-gerege-net](https://github.com/erdenebatt/proxmox-gerege-net) (`stack/nexus`)
 репод; app host, deploy хэрэглэгч, stack-ийн хавтас нь GitHub-ийн `production` орчны хувьсагчид
 ([Ажиллагаа — Байршуулалт](docs/OPERATIONS.md#байршуулалт)). Хурдан, найдвартай байлгах дүрэм:

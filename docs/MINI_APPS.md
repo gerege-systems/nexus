@@ -8,7 +8,7 @@ Nexus хоёр чиглэлд mini app-тай ажиллана:
   дотор `embed.<домэйн>` хаягаар mini app болж нээгдэнэ.
 
 Хоёр тал **нэг протокол** ярьдаг тул нэг Nexus нөгөөг mini app болгон
-ажиллуулж чадна. 2026-10-01-нд кодоос уншиж бичсэн.
+ажиллуулж чадна. 2026-11-19-нд кодоос уншиж бичсэн.
 
 [Баримтын төв](README.md) · [App бичих](MODULES.md) · [Танилт](IDENTITY.md) ·
 [Bridge гэрээ](SHELL_CONTRACT.md)
@@ -65,13 +65,14 @@ Mini app бол шинэ төрөл биш: `type: "external"` апп, manifest-
           ├─ 404            суугаагүй / mini app биш
           ├─ 403 consent_required {client_name, scopes}  → зөвшөөрлийн карт
           │     → POST … {"approve": true}  (oauth2_consents-д бичигдэнэ)
-          └─ 200 {launch_url, origin, name, token?}
+          └─ 200 {app_id, name, launch_url, origin, isolation, token?}
         <iframe src="launch_url#nexus_launch=<token>&nexus_host=<энэ origin>">
 ```
 
 Суусан эсэхийг OIDC-ийн install gate-ийн дүрмээр шалгана: байгууллага суулгасан
 **эсвэл** `person` гадаргуутай аппыг хүн өөрөө `/me/apps`-аас суулгасан.
-Impersonation дор нээгдэхгүй.
+Impersonation дор, мөн client байхгүй/идэвхгүй эсвэл client-д бүртгэгдээгүй scope асуувал 403
+(`this application cannot be opened`). Хариу `Cache-Control: no-store`.
 
 ### Launch токен
 
@@ -86,7 +87,7 @@ fragment-аар ирдэг — сервер рүү, access log руу явахг
 
 `sandbox="allow-scripts allow-same-origin allow-forms allow-popups
 allow-popups-to-escape-sandbox allow-downloads"`, `allow=""` (камер, байршил,
-төлбөр — үгүй), `referrerPolicy="no-referrer"`. CSP нь `frame-src https:`
+төлбөр — үгүй), `referrerPolicy="no-referrer"`. CSP нь `frame-src 'self' https:`
 (шалтгааныг `frontend/src/proxy.ts`).
 
 `allow-scripts` + `allow-same-origin` хоёр платформын өөрийн origin дээр хуудсанд
@@ -121,7 +122,7 @@ const token = await app.refreshToken();   // шинэ launch токен
 await app.close();
 ```
 
-Утас (`lib/miniapp/protocol.ts`):
+Утас (`frontend/src/shared/miniapp-protocol.ts`):
 
 | Чиглэл | Мессеж |
 | --- | --- |
@@ -148,15 +149,15 @@ Host мессеж бүрт гурвыг шалгана: `event.source` нь яг
 
 ### Хаяг
 
-`embed.<домэйн>` (жишээ нь `embed.nexus.gerege.net`) — device line-ийн адил
-эхний шошгоор танигдана, ижил frontend/API upstream.
+`embed.<домэйн>` (жишээ нь `embed.docarys.mn`) — device line-ийн адил
+эхний шошгоор танигдана (`isEmbedHost`), ижил frontend/API upstream.
 
 | | Юу өөр вэ |
 | --- | --- |
 | Frame | `frame-ancestors` = `EMBED_FRAME_ANCESTORS` (https origin-ууд). Хоосон бол `'none'` — зөвхөн top-level webview (утсан дээрх Telegram ба ихэнх super-app ингэж нээдэг). nginx `X-Frame-Options` тавихгүй. |
-| Cookie | API бүх `Set-Cookie`-г `Secure; SameSite=None; Partitioned` (CHIPS) болгоно (`kernel/security/embed.go`). Session нь хүрээлж буй сайтаар тусгаарлагдана. |
+| Cookie | API бүх `Set-Cookie`-г `Secure; SameSite=None; Partitioned` (CHIPS) болгоно (`backend/internal/platform/security/embed.go`). Session нь хүрээлж буй сайтаар тусгаарлагдана. |
 | `/`, `/login` | `/embed` руу — host-ийн launch-аар нэвтрэх дэлгэц. |
-| Chrome | Толгой хэсэг, мобайл таб зурагдахгүй (`workAreaOnly`). 401 үед `/embed` дахин нэвтрүүлнэ. |
+| Chrome | Тусдаа shell байхгүй (2026-11-09-нөөс): ердийн responsive layout — утсанд утасны, өргөн дэлгэцэнд ширээний харагдац. 401 үед `/embed` дахин нэвтрүүлнэ. |
 
 ### Host-ийг бүртгэх — `EMBED_HOSTS`
 
@@ -184,7 +185,7 @@ host  →  https://embed.<домэйн>/?host=<id>#tgWebAppData=…      (Telegr
                                          #nexus_launch=…&nexus_host=…  (Nexus/SDK)
 /embed  POST /api/v1/auth/embed/exchange {host, payload}
           ├─ 401  гарын үсэг/хугацаа буруу
-          ├─ {"status":"signed_in"}  → /profile
+          ├─ {"status":"signed_in"}  → /account/dashboard
           └─ {"status":"bind","bind_url":"/login/bind?b=…"}  → e-ID-ээр нэг удаа холбоно
 ```
 
@@ -200,25 +201,26 @@ Payload-ыг tab-ын `sessionStorage`-д хадгална. Session дуусах
 
 ### Host руу буцаж ярих
 
-`lib/miniapp/guest.ts`: Telegram-д `web_app_ready`/`web_app_expand`/
+`frontend/src/shared/miniapp-guest.ts`: Telegram-д `web_app_ready`/`web_app_expand`/
 `web_app_close`/`web_app_open_link` (`TelegramWebviewProxy` эсвэл
 `web.telegram.org` руу postMessage — тэдний скриптийг ачаалахгүй), Nexus
 host-д дээрх протокол.
 
 ### Embed шугамыг асаах
 
-`embed.nexus.gerege.mn` 2026-10-01-нд асаалттай: `*.nexus.gerege.mn` wildcard A
-бичлэг нэрийг хамарсан, гэрчилгээг `certbot certonly --nginx` гаргасан. Шинэ
-суулгацад дараалал нь мөн ийм ([SHELL_CONTRACT](SHELL_CONTRACT.md) §1b); host
-тал (reverse proxy, гэрчилгээ, `.env`) нь
-[proxmox-gerege-net](https://github.com/erdenebatt/proxmox-gerege-net) (`stack/nexus`)-д:
+Цөмийн суулгац (nexus.gerege.net) дээр embed шугам асаагаагүй — `embed.nexus.gerege.net`
+vhost байхгүй (nexus.gerege.mn ба түүний `embed.` 2026-10-25-нд хаагдсан). Ажиллаж буй
+жишээ нь distribution-ий `embed.docarys.mn` (Telegram Mini App; `embed.contract.mn` түүн рүү
+301). Асаах дараалал доор; host тал нь
+[proxmox-gerege-net](https://github.com/erdenebatt/proxmox-gerege-net)-д — vhost ба гэрчилгээ
+`stack/edge`, `.env` `stack/nexus`:
 
 1. DNS (wildcard хангалттай).
-2. `certbot certonly --nginx -d embed.<домэйн>`.
+2. `certbot --nginx -d embed.<домэйн>`.
 3. Vhost-ыг reverse proxy-д, ижил frontend/API upstream руу.
 4. `.env`: `EMBED_HOSTS`, `EMBED_FRAME_ANCESTORS` (хоосон бол хэн ч
    нэвтрэхгүй, хэн ч frame хийхгүй).
-5. Telegram: BotFather → Mini App URL `https://embed.nexus.gerege.net/?host=telegram`.
+5. Telegram: BotFather → Mini App URL `https://embed.<домэйн>/?host=telegram`.
 
 ### Microsoft Teams
 
@@ -249,7 +251,8 @@ EMBED_HOSTS=[…,{"id":"teams","kind":"teams","name":"Microsoft Teams","tenant":
 EMBED_FRAME_ANCESTORS=… https://teams.microsoft.com https://*.teams.microsoft.com https://*.teams.cloud.microsoft https://*.cloud.microsoft https://*.office.com https://*.skype.com
 ```
 
-**Аппын багц:** `node scripts/teams-package.mjs --client <client id>` →
+**Аппын багц:** `node scripts/teams-package.mjs --client <client id> --domain embed.<домэйн>`
+(`--domain` анхдагч нь `embed.nexus.gerege.net` — асаагаагүй host) →
 `native-apps/teams/build/gerege-nexus-teams.zip` (manifest + хоёр дүрс). Teams
 admin center → *Teams apps → Manage apps → Upload new app* — байгууллагын
 бүх хүнд Teams → Apps → «Added by your org»-д гарна.

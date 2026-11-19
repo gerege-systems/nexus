@@ -1,8 +1,8 @@
 # Дэд домэйнууд — тойм
 
 Платформын хажууд өөр өөр hostname дээр ажилладаг appууд: консол, мониторинг, дата агуулах,
-нөөцлөлт, баримт, хөгжүүлэгчийн сайт, embed. Бүгд нэг Next.js frontend ба нэг Go API — hostname л
-тэднийг салгана. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш, одоогийн байдал.
+нөөцлөлт, баримт, хөгжүүлэгчийн сайт, AI туслахын MCP хост, embed. Бүгд нэг Next.js frontend ба нэг Go API — hostname л
+тэднийг салгана. Кодоос уншиж бичсэн (2026-11-19) — зорилго биш, одоогийн байдал.
 
 [Гадаад системүүд](README.md) · [Консол](CONSOLE.md) · [Мониторинг](MONITORING.md) ·
 [Дата агуулах](DWH.md) · [Нөөцлөлт](BACKUPS.md) · [Баримт](DOCS_APP.md) ·
@@ -14,12 +14,12 @@
 
 | Хост | Хувьсагч | Зам | Хэн хэрэглэдэг | Session / нэвтрэлт | Backend API | Хуудас |
 | --- | --- | --- | --- | --- | --- | --- |
-| `admin.nexus.gerege.net` | `CONTROL_PLANE_HOST` | `/cp` | Оператор | `cp_session` (host-only, `SameSite=Strict`), нууц үг + TOTP эсвэл e-ID QR | `/api/platform/v1/*` | [CONSOLE.md](CONSOLE.md) |
+| `admin.nexus.gerege.net` | `CONTROL_PLANE_HOST` | `/cp` | Оператор | `cp_session` (host-only, `SameSite=Strict`, 8 цаг / 30 мин идэвхгүй), нууц үг + TOTP эсвэл e-ID QR | `/api/platform/v1/*` | [CONSOLE.md](CONSOLE.md) |
 | `monitoring.*` | `MONITOR_HOST` | `/monitoring` | Оператор | Консолынх — өөрийн session байхгүй | Консолын API, консолын хост дээр (`/metrics/series` …) | [MONITORING.md](MONITORING.md) |
 | `reports.*` | `REPORTS_HOST` | `/dwh` | Оператор | Консолынх | Консолын API (`/dwh/overview`, `/dwh/ask`, `/dwh/load`) | [DWH.md](DWH.md) |
 | `backups.*` | `BACKUPS_HOST` | `/backups` | Оператор | Консолынх | Консолын API (`/backups`, `/backups/restore-test`) | [BACKUPS.md](BACKUPS.md) |
 | `docs.*` (статик MkDocs: `docs.nexus.gerege.net`) | `DOCS_HOST` | `/docs` | Хэн ч | Байхгүй — нээлттэй | Байхгүй (build үед бэлдсэн агуулга) | [DOCS_APP.md](DOCS_APP.md) |
-| `developer.*` | `DEVELOPER_HOST` | `/dev` | Хөгжүүлэгч, байгууллагын хүн | Платформын өөрийн session (e-ID нэвтрэлт), cookie host-only | `/api/v1/*` ижил хост дээр | [DEVELOPER.md](DEVELOPER.md) |
+| `developer.*` | `DEVELOPER_HOST` | `/dev` | Хөгжүүлэгч, байгууллагын хүн | Платформын өөрийн session (`session_token`, e-ID нэвтрэлт), cookie host-only | `/api/v1/*` ижил хост дээр | [DEVELOPER.md](DEVELOPER.md) |
 | `embed.nexus.gerege.net` | (`EMBED_FRAME_ANCESTORS`, backend `EMBED_HOSTS`) | `/embed` | Telegram, өөр Nexus зэрэг host доторх хэрэглэгч | Host-ийн launch-аар; cookie `SameSite=None; Partitioned` | `/api/v1/*` | [../MINI_APPS.md](../MINI_APPS.md) |
 | `mcp.nexus.gerege.net` | `MCP_HOST` (backend ба frontend) | `/assistants` (`/`), `/mcp` нь backend-ийнх | AI туслах (Claude, ChatGPT, Gemini CLI) ба хүн | OAuth token (`nexus.send`), нэвтрэлт үндсэн хост дээр | `POST /mcp`, `/.well-known/oauth-protected-resource` | [AI_CONNECTORS.md](AI_CONNECTORS.md) |
 
@@ -28,15 +28,17 @@ Production нэрийг код эсвэл баримт хэлсэн газар �
 `embed.nexus.gerege.net` — [MINI_APPS.md](../MINI_APPS.md). Мониторингийн хостыг changelog 1.63.0
 «production-д хараахан нээгдээгүй» гэнэ; `reports.*`, `backups.*`, Next-ийн `docs.*`-ийн хувьд
 changelog зөвхөн `<нэр>.<домэйн>` жишээ өгнө. Хөгжүүлэгчийн сайтыг кодын тайлбар
-`developer.gerege.mn` гэж нэрлэдэг ([controlPlaneHost.mjs](../../frontend/src/shell/control-plane-host.mjs)).
+`developer.gerege.mn` гэж нэрлэдэг ([control-plane-host.mjs](../../frontend/src/shell/control-plane-host.mjs)).
+`mcp.nexus.gerege.net` — [AI_CONNECTORS.md](AI_CONNECTORS.md).
 
 ## Хостын хамгаалалт хэрхэн ажилладаг
 
 Хүсэлт бүр эхлээд [`frontend/src/proxy.ts`](../../frontend/src/proxy.ts)-ээр (Next 16-ийн middleware)
 дамжина. Шийдвэрийн функцууд нь dependency-гүй
-[`lib/controlPlaneHost.mjs`](../../frontend/src/shell/control-plane-host.mjs)-д — Next асаалгүй Node-оор
+[`shell/control-plane-host.mjs`](../../frontend/src/shell/control-plane-host.mjs)-д — Next асаалгүй Node-оор
 тестлэгдэнэ. Дараалал: консол → хөгжүүлэгч → консолын appууд (`MONITOR_HOST`, `REPORTS_HOST`,
-`BACKUPS_HOST`, `DOCS_HOST`) → `MOVED` шилжүүлэлт → embed → native бүрхүүлийн шугам.
+`BACKUPS_HOST`, `DOCS_HOST`, `MCP_HOST` → `/assistants`) → `MOVED` шилжүүлэлт → embed → native
+бүрхүүлийн шугам.
 
 | Шийдвэр | Хэзээ | Хариу |
 | --- | --- | --- |
@@ -44,13 +46,13 @@ changelog зөвхөн `<нэр>.<домэйн>` жишээ өгнө. Хөгжү
 | `redirect` | Өөрийн хост дээр яг угтвар (`/cp`, `/dwh` …) | 308 → `/`, query хэвээр (`?next=`) |
 | `allow` | Өөрийн хост дээр өөрийн угтвар | CSP-тэй `next()` |
 | `not-found` | Өөрийн хост дээр өөр зам | 404, `Cache-Control: no-store` |
-| `foreign` | Өөр хост дээр `/dev`, `/monitoring`, `/dwh`, `/backups`, `/docs` | 404 |
+| `foreign` | Өөр хост дээр `/dev`, `/monitoring`, `/dwh`, `/backups`, `/docs`, `/assistants` (хувьсагч нь тавигдсан үед) | 404 |
 | `elsewhere` | Өөр хост дээр `/cp…` | 308 → консолын хост (зам, query хэвээр) |
 | `other-host` | Хувьсагч хоосон, эсвэл энэ хостын асуудал биш | Дараагийн шалгалт руу |
 
 - **Хост бүр юуг эзэмшдэг.** Консол — `/cp` ба `/api/platform/v1` (сүүлийнх нь local-д; production-д
-  nginx түүнийг Next-ээс өмнө backend руу явуулна). Хөгжүүлэгч — `/dev`, `/login`, `/api`,
-  `/oauth2`, `/.well-known`, `/brand`, учир нь түүний session платформынх. Консолын appууд — өөрийн
+  nginx түүнийг Next-ээс өмнө backend руу явуулна). Хөгжүүлэгч — `/dev`, `/login`, `/auth/eid/callback`,
+  `/api`, `/oauth2`, `/.well-known`, `/brand`, учир нь түүний session платформынх. Консолын appууд — өөрийн
   угтвар ба `/brand`; API-гүй.
 - **`/cp` л шилжүүлэгдэнэ.** Консол өөрийн хост руу нүүсэн тул хуучин холбоос, bookmark 308-аар хүрнэ.
   Бусад угтвар (`/dev`, `/monitoring` …) өөр хост дээр 404: layout-ын `notFound()` хариу stream
@@ -58,12 +60,12 @@ changelog зөвхөн `<нэр>.<домэйн>` жишээ өгнө. Хөгжү
 - **`Vary: Host`** шийдвэр бүрийн хариунд (redirect, allow, 404) тавигдана — нэг URL хостоос хамаарч өөр
   хариутай тул завсрын кэш хольж болохгүй.
 - **Хувьсагч хоосон.** Proxy `other-host` гээд алгасна; дараа нь layout шийднэ:
-  `app/cp/layout.tsx`, `app/dev/layout.tsx` ба [`lib/consoleApp.ts`](../../frontend/src/features/console/console-app.ts)
+  `app/cp/layout.tsx`, `app/dev/layout.tsx` ба [`features/console/console-app.ts`](../../frontend/src/features/console/console-app.ts)
   (`monitoring`, `dwh`, `backups`) нь `NODE_ENV=production` үед `notFound()` — тохируулаагүй
   суулгацад тэр app **байхгүй**. Production биш үед аль ч хост дээр нээгдэнэ (`npm run dev`-д).
-  `app/docs/layout.tsx` хостыг шалгадаггүй: `DOCS_HOST` хоосон бол `/docs` аль ч хост дээр
-  нээлттэй.
-- **Хөрөнгө.** `proxy.ts`-ийн `matcher` нь `public/`-ийн файлууд, `brand/`, `landing/`, `r/`-ийг
+  `app/(public)/docs/layout.tsx` ба `app/(public)/assistants` хостыг шалгадаггүй: `DOCS_HOST`,
+  `MCP_HOST` хоосон бол `/docs`, `/assistants` аль ч хост дээр нээлттэй.
+- **Хөрөнгө.** `proxy.ts`-ийн `matcher` нь `_next/static`, `public/`-ийн файлууд, `brand/`, `r/`-ийг
   алгасна — `theme-init.js`, `sw.js` консолын хост дээр ч 404 болохгүй.
 - **Гурван давхарга.** Консолын хувьд ижил дүрмийг backend дахин шалгана
   (`operator.HostGate`, [CONSOLE.md](CONSOLE.md)) — буруу Host-той хүсэлт 404. Хувьсагчийг
@@ -86,13 +88,16 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
 `monitoring.*`, `reports.*`, `backups.*` өөрийн session, өөрийн API-гүй. Оператор консолын API-д,
 **консолын хост дээр** нэвтэрнэ, учир нь `cp_session` тэнд л байдаг, API өөр хаана ч хариулдаггүй.
 
-- **Сервер тал** — [`lib/consoleApp.ts`](../../frontend/src/features/console/console-app.ts) `consoleAppAddresses`:
+- **Сервер тал** — [`features/console/console-app.ts`](../../frontend/src/features/console/console-app.ts) `consoleAppAddresses`:
   хостын хамгаалалт, API-ийн хаяг (`monitorAPIBase`: `https://<CONTROL_PLANE_HOST>/api/platform/v1`,
   эсвэл бүрэн `NEXT_PUBLIC_CONTROL_PLANE_API_URL` өгсөн бол түүнийг) ба «Миний данс» холбоос
   (консолын `/cp/profile`).
-- **Клиент тал** — `components/cp/AppFrame.tsx`: консолын frame, appын цэс, `cp.me()`-ээр session;
-  нэвтрэх нь консолын форм (`ConsoleSignIn`, e-ID-гүй) appын өөрийн хаалганд; гарах нь консолын session-ийг
-  дуусгана.
+- **Клиент тал** — [`features/console/app-frame.tsx`](../../frontend/src/features/console/app-frame.tsx):
+  консолын frame, appын цэс, `cp.me()`-ээр session; appын нүүрэн дээрх «Консолоор нэвтрэх» нь консолын
+  нэвтрэх widget-ийг (нууц үг + TOTP, e-ID байвал e-ID) popup болгож нээнэ (`SignInPopup`). e-ID-ийн
+  ижил төхөөрөмжийн буцалт консолын хост дээр (`/cp?next=<appын хаяг>`) буудаг тул `app/cp/layout.tsx`-ийн
+  `ReturnToApp` операторыг буцаана — зөвхөн `MONITOR_HOST`, `REPORTS_HOST`, `BACKUPS_HOST`-ийн хаяг руу
+  (open redirect биш). Гарах нь консолын session-ийг дуусгана.
 - **CORS.** Консолын API-ийн `ALLOWED_ORIGINS`-д app бүрийн origin заавал байна, эс бөгөөс
   credentialed дуудлага хариугүй. Жагсаалтыг таслалаар, зайг тайрч уншина
   (`backend/internal/platform/security/security.go`); production-д `ALLOWED_ORIGINS` заавал
@@ -110,7 +115,7 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
 ## Embed
 
 `embed.*` хувьсагчаар биш, hostname-ын эхний шошгоор танигдана (`isEmbedHost`:
-`lib/miniapp/guest.ts`, backend `security.IsEmbedHost`). Энэ ганц хост л frame-д орж болно:
+`shared/miniapp-guest.ts`, backend `security.IsEmbedHost`). Энэ ганц хост л frame-д орж болно:
 `frame-ancestors` = `EMBED_FRAME_ANCESTORS`-ийн https origin-ууд (`embedFrameAncestors` — https биш
 утгыг хаяна, хоосон бол `'none'`, зөвхөн top-level webview). `/` ба `/login` → `/embed`. Бусад бүх хост
 `frame-ancestors 'none'`. Дэлгэрэнгүй: [MINI_APPS.md](../MINI_APPS.md).
@@ -137,18 +142,20 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
 
 ## Нүүр хуудасны үйлчилгээний картууд
 
-[`features/site/services-data.ts`](../../frontend/src/features/site/services-data.ts) `servicesFromEnv` — нүүр хуудасны (`app/page.tsx`)
-`SiteFooter`-т дамжина. Хаяг кодод биш, суулгацын орчинд: `admin.nexus.gerege.net` бол энэ
+[`features/site/services-data.ts`](../../frontend/src/features/site/services-data.ts) `servicesFromEnv` — нийтийн хуудас бүрийн
+`SiteShell`-ээр `SiteFooter`-т дамжина. Хаяг кодод биш, суулгацын орчинд: `admin.nexus.gerege.net` бол энэ
 суулгацынх.
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
 | `SERVICE_URL_EID` | frontend, сервер | хоосон | e-ID Mongolia — жагсаалтын эхэнд |
+| `SERVICE_URL_DEVELOPER` | frontend, сервер | хоосон | Хөгжүүлэгчийн сайт |
 | `SERVICE_URL_ADMIN` | frontend, сервер | хоосон | Консол |
 | `SERVICE_URL_DWH` | frontend, сервер | хоосон | Дата агуулах |
 | `SERVICE_URL_BACKUPS` | frontend, сервер | хоосон | Нөөцлөлт |
 | `SERVICE_URL_MONITOR` | frontend, сервер | хоосон | Мониторинг |
 | `SERVICE_URL_DOCS` | frontend, сервер | хоосон | Баримт |
+| `SERVICE_URL_MCP` | frontend, сервер | хоосон | AI туслахын MCP хост |
 
 Хоосон бол карт зурагдахгүй; `http(s)://` биш утга `console.warn`-тэй хаягдана (scheme мартсан
 холбоос эвдэрсэн амлалт). Нэг ч тохируулаагүй бол хэсэг бүхэлдээ зурагдахгүй. Хувьсагч тус бүр
@@ -158,11 +165,11 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
 
 Консолын session зээлдэг app-ийн жишээгээр (changelog 1.64.0 нөөцлөлтийн app яг ингэж нэмэгдсэн):
 
-1. `frontend/src/app/<угтвар>/layout.tsx` — `consoleAppAddresses(process.env.<NEW>_HOST, "/<угтвар>")`,
-   `components/cp/AppFrame.tsx`-ээр frame. Workspace-ийн замтай давхцахгүй угтвар сонго (`/reports`
+1. `frontend/src/app/(console)/<угтвар>/layout.tsx` — `consoleAppAddresses(process.env.<NEW>_HOST, "/<угтвар>")`,
+   `features/console/app-frame.tsx`-ээр frame. Workspace-ийн замтай давхцахгүй угтвар сонго (`/reports`
    workspace-ийнх тул DWH `/dwh` дээр).
 2. `frontend/src/proxy.ts` — консолын appын давталтад `[process.env.<NEW>_HOST, "/<угтвар>"]`; session
-   зээлдэг бол CSP-ийн `external` нөхцөлд `<NEW>_HOST`.
+   зээлдэг бол CSP-ийн `external` нөхцөлд `<NEW>_HOST`, `app/cp/layout.tsx`-ийн `appHosts()`-д (e-ID буцалт).
 3. `frontend/src/shell/public-routes.ts` — угтварыг shell-ийн chrome-гүй замд.
 4. Шинэ backend endpoint хэрэгтэй бол `backend/internal/console/<багц>`-д, capability-тай
    ([CONSOLE.md](CONSOLE.md)).
@@ -170,9 +177,9 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
    `ALLOWED_ORIGINS`-д origin.
 6. Deploy: nginx-д хост → frontend (compose, nginx нь
    [proxmox-gerege-net](https://github.com/erdenebatt/proxmox-gerege-net) репод), TLS гэрчилгээ.
-7. Хүсвэл нүүрний карт: `services.ts`-ийн `SERVICE_IDS`, `ENV_VARS`, `COPY` ба
+7. Хүсвэл нүүрний карт: `features/site/services-data.ts`-ийн `SERVICE_IDS`, `ENV_VARS`, `COPY` ба
    `website.service.<id>_*` орчуулга.
-8. Тест: хостын шийдвэр (`controlPlaneHost.mjs`) ба туслах функцууд.
+8. Тест: хостын шийдвэр (`control-plane-host.mjs`) ба туслах функцууд.
 
 Тохируулаагүй суулгацад шинэ app 404 байх нь зөв анхдагч — байхгүй hostname руу заасан холбооноос
 байхгүй app дээр.

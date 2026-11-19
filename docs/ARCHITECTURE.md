@@ -1,6 +1,6 @@
 # Архитектур
 
-Кодоос уншиж бичсэн. Нэр, бүтэц 2026-08-30-нд, тоонууд 2026-09-13-нд
+Кодоос уншиж бичсэн. Нэр, бүтэц, тоонууд 2026-11-19-нд
 `backend/` дотроос шалгагдсан — энэ баримт нь зорилго биш, одоогийн байдал. Тоо
 бүр golden файл эсвэл тестээс гардаг; эх сурвалж нь «Хэмжсэн хэмжээс» хэсэгт.
 
@@ -26,7 +26,7 @@ block-beta
   end
   block:L2
     columns 6
-    h2["Edge · nginx, TLS"] E1["nexus.*"] E2["admin.*"] E3["monitoring.*"] E4["reports.* · backups.*"] E5["docs.*"]
+    h2["Edge · nginx, TLS"] E1["nexus.*"] E2["admin.*"] E3["monitoring.*"] E4["reports.* · backups.*"] E5["docs.* · developer.* · mcp.*"]
   end
   block:L3
     columns 6
@@ -48,7 +48,7 @@ block-beta
   end
   block:L7
     columns 6
-    h7["Өгөгдөл"] S1[("workspace · 36")] S2[("registry · 58")] S3[("operator · 9")] RD[("Redis")] S3B[("S3 · нөөц")]
+    h7["Өгөгдөл"] S1[("workspace · 37")] S2[("registry · 61")] S3[("operator · 9")] RD[("Redis")] S3B[("S3 · нөөц")]
   end
   block:L8
     columns 6
@@ -106,7 +106,7 @@ block-beta
 | Go багц | `internal/workspace/*` | `internal/console/*` | `internal/workspace/person` |
 
 Замын бүрэн жагсаалт [`internal/server/testdata/routes.txt`](../backend/internal/server/testdata/routes.txt)
-— 352 өөр замын 95 нь `/api/platform/*` (операторынх); тоолох арга доор.
+— 367 өөр замын 95 нь `/api/platform/*` (операторынх); тоолох арга доор.
 
 Операторын бүртгэл нь хэрэглэгчийн бүртгэл **биш**. Нэг хүн хоёуланд нь
 нэвтэрч болох ч тусдаа identity, cookie, эрх, audit ашиглана. Оператор
@@ -197,8 +197,8 @@ flowchart LR
 
 | Schema | Хүснэгт | Юу эзэмшдэг |
 | --- | --- | --- |
-| `workspace` | 36 | Байгууллагын ажил: гишүүнчлэл, эрх, апп суулгалт, баримт, тайлан, SSO |
-| `registry` | 58 | Суулгацын бүртгэл: байгууллага, хүн, тэдгээрийн таних тэмдэг |
+| `workspace` | 37 | Байгууллагын ажил: гишүүнчлэл, эрх, апп суулгалт, баримт, тайлан, SSO |
+| `registry` | 61 | Суулгацын бүртгэл: байгууллага, хүн, тэдгээрийн таних тэмдэг |
 | `operator` | 9 | Операторын бүртгэл, audit, зөвшөөрөл |
 
 Хуваалт нь гоо зүйн биш: `db/migrations`-ийн guardrail тест нь schema бүрийн
@@ -212,10 +212,11 @@ flowchart LR
   WS["⠀⠀Ажлын урсгал⠀⠀"] --> T{{"gerege_nexus_tenant"}}
   PE["⠀⠀Хүний урсгал⠀⠀"] --> T
   OP["Операторын урсгал"] --> R{{"gerege_nexus_operator"}}
-  T --> SW[("workspace · 36")]
-  T --> SR[("registry · 58")]
+  T --> SW[("workspace · 37")]
+  T --> SR[("registry · 61")]
   R --> SR
   R --> SO[("operator · 9")]
+  R -. "12 хүснэгт · operator_read" .-> SW
   classDef ws fill:#0f9e8a1f,stroke:#0f9e8a80
   classDef pe fill:#1f8fd61f,stroke:#1f8fd680
   classDef op fill:#c0267a1f,stroke:#c0267a80
@@ -229,7 +230,7 @@ flowchart LR
   linkStyle 0 stroke:#0f9e8a,stroke-width:1.5px
   linkStyle 1 stroke:#1f8fd6,stroke-width:1.5px
   linkStyle 2 stroke:#c0267a,stroke-width:1.5px
-  linkStyle 3,4,5,6 stroke:#6a4bd6,stroke-width:1.5px
+  linkStyle 3,4,5,6,7 stroke:#6a4bd6,stroke-width:1.5px
 ```
 
 ## Өгөгдлийн тусгаарлалт — хоёр давхарга
@@ -237,16 +238,19 @@ flowchart LR
 Query бүр `WHERE tenant_id = $1` авч явдаг ба тэр нь **үндсэн** хяналт хэвээр.
 Доор нь хоёр дахь давхарга байна: `internal/platform/dbguard`.
 
-pgxpool нь query бүрд холболт гаргаж өгдөг ба `BeforeAcquire` нь хүсэлтийн
-контексттэйгээ ажилладаг. Тэр нь аль холболт ашиглагдах гэж байгааг **ба** хэн
+pgxpool нь query бүрд холболт гаргаж өгдөг ба `PrepareConn` нь хүсэлтийн
+контексттэйгээ ажилладаг (`BeforeAcquire` биш: `PrepareConn` тавигдсан үед pgxpool
+`BeforeAcquire`-ийг огт дууддаггүй). Тэр нь аль холболт ашиглагдах гэж байгааг **ба** хэн
 ашиглах гэж байгааг хоёуланг нь мэддэг цорын ганц цэг тул уяа тэнд хийгдэнэ:
 
 ```mermaid
 flowchart LR
-  Q["Query → pgxpool<br/>BeforeAcquire"] --> C{"Контекстэд<br/>юу байна?"}
+  Q["Query → pgxpool<br/>PrepareConn"] --> C{"Контекстэд<br/>юу байна?"}
+  C -- "оператор" --> O["SET ROLE gerege_nexus_operator"]
   C -- "байгууллага" --> T["SET ROLE gerege_nexus_tenant<br/>app.current_tenant = &lt;id&gt;"]
   C -- "хүн" --> P["SET ROLE gerege_nexus_tenant<br/>app.current_user = &lt;id&gt;"]
   C -- "аль нь ч биш" --> N["⠀⠀SET ROLE NONE · login role⠀⠀<br/>бодлогод захирагдахгүй"]
+  O --> OO["registry · operator,<br/>workspace-ийн 12 хүснэгтийг<br/>operator_read-ээр уншина"]
   T --> L["RLS: зөвхөн тэр<br/>байгууллагын мөр"]
   P --> M["RLS: зөвхөн тэр<br/>хүний мөр"]
   N --> Z["RLS-гүй: платформын<br/>зам"]
@@ -254,17 +258,24 @@ flowchart LR
   classDef org fill:#2f4fe01f,stroke:#2f4fe080
   classDef person fill:#0f9e8a1f,stroke:#0f9e8a80
   classDef none fill:#e58a001f,stroke:#e58a0080
+  classDef op fill:#c0267a1f,stroke:#c0267a80
   class Q,C start
+  class O,OO op
   class T,L org
   class P,M person
   class N,Z none
   linkStyle 0 stroke:#6a4bd6,stroke-width:1.5px
-  linkStyle 1,4 stroke:#2f4fe0,stroke-width:1.5px
-  linkStyle 2,5 stroke:#0f9e8a,stroke-width:1.5px
-  linkStyle 3,6 stroke:#e58a00,stroke-width:1.5px
+  linkStyle 1,5 stroke:#c0267a,stroke-width:1.5px
+  linkStyle 2,6 stroke:#2f4fe0,stroke-width:1.5px
+  linkStyle 3,7 stroke:#0f9e8a,stroke-width:1.5px
+  linkStyle 4,8 stroke:#e58a00,stroke-width:1.5px
 ```
 
-Гурав дахь тохиолдол нь цоорхой биш — платформын зам юм: нэвтрэлт, session
+Операторын урсгал (`/api/platform/*`) `gerege_nexus_operator`-оор уягдана; тэр role бэлэн
+биш бол холболт login role руу буухын оронд татгалзагдана. Байгууллагын холболт мөн
+`app.allowed_tenants` (session-ий зөвшөөрсөн байгууллагууд) авна.
+
+Сүүлийн тохиолдол нь цоорхой биш — платформын зам юм: нэвтрэлт, session
 тайлах, OAuth callback, шүүрдэлт зэрэг байгууллагагүй ажил тэрүүгээр явна.
 
 Үр дүн нь: ирээдүйд, өөр хүний бичсэн app-д `WHERE` мартагдвал тэр нь өөр
@@ -280,7 +291,7 @@ flowchart LR
 
 Аль ч урсгалыг import хийдэггүй багцууд (бүрэн жагсаалт: `ls backend/internal/platform`):
 `appid`, `async`, `cache` (дотор нь `cache/memo`), `config`, `credentials`, `dbguard`,
-`flags`, `httpx`, `joinform`, `jwtverify`, `netguard`, `pgerr`, `reloader`, `resilience`,
+`flags`, `httpx`, `joinform`, `jwtverify`, `live`, `netguard`, `pgerr`, `reloader`, `resilience`,
 `secrethash`, `security`, `settings`, `telemetry`, `textcut`, `totp`, `usage` ба гадаад системийн
 клиентүүд (`catalog`, `corerelease`, `eid` — `eid/flow`, `eid/rp`, `eid/sign` —, `geregecore`,
 `hsm`, `llm` — `llm/gemini` —, `mailrail`, `mcpclient`, `sms`). Шууд import-ыг
@@ -288,8 +299,14 @@ flowchart LR
 
 Хамаарлын чиглэл нэг талдаа: урсгалууд цөмийг уншина, цөм урсгалыг мэдэхгүй.
 
-Load shedder-ийн тааз нь нэг зэрэг 1000 хүсэлт. Түүнээс хойш ирсэн хүсэлт 503
+Load shedder-ийн тааз нь нэг зэрэг 1000 хүсэлт (`/health`, `/ready` чөлөөлөгдсөн). Түүнээс хойш ирсэн хүсэлт 503
 авна — дараалал уртсаж бүх хүн хүлээхээс, зарим нь шууд хариу авах нь дээр.
+
+Нээлттэй хуудсанд өөрчлөлтийг тэр дороо хэлэх зам нь `internal/platform/live`: migration `00216`-ийн
+trigger-ууд (`registry.partnerships`, `messages`, `conversation_participants`, `notifications`)
+`nexus_live` суваг руу `pg_notify` хийнэ, replica бүр нэг холболтоор `LISTEN` хийж тухайн хүний
+нээлттэй stream-үүд рүү дамжуулна. Хөтөч `GET /api/v1/me/live`-ийг Server-Sent Events-ээр уншина.
+Event нь зөвхөн сэдэв авч явдаг — өгөгдөл биш; хуудас дараа нь API-гаас ердийн шалгалтаар дахин уншина.
 
 ## Аппын уяа
 
@@ -313,7 +330,7 @@ Load shedder-ийн тааз нь нэг зэрэг 1000 хүсэлт. Түүн�
 
 ## Хэмжсэн хэмжээс
 
-2026-11-12-нд golden файл ба тестээс уншсан (repo root-оос, доорх командаар). Тоо хөдөлсөн бол
+2026-11-19-нд golden файл ба тестээс уншсан (repo root-оос, доорх командаар). Тоо хөдөлсөн бол
 баримтыг бус командыг итгэ — хамгийн чухал хоёр нь (зам, schema) golden файл ба
 тестээр CI-д аль хэдийн шалгагддаг. Мөрийн тоо (Go, frontend) өдөр бүр хөдөлдөг тул энд
 бичигддэггүй: командаар нь тоол.
@@ -323,12 +340,12 @@ Load shedder-ийн тааз нь нэг зэрэг 1000 хүсэлт. Түүн�
 | Go эх код (тестгүй) | командаар | `git ls-files 'backend/*.go' \| grep -v _test.go \| xargs cat \| wc -l` |
 | Go тест | командаар | `git ls-files 'backend/*_test.go' \| xargs cat \| wc -l` |
 | Frontend (TS/TSX, тест орно) | командаар | `git ls-files 'frontend/*.ts' 'frontend/*.tsx' \| xargs cat \| wc -l` |
-| HTTP зам | 352 өөр зам, 95 нь `/api/platform` (цөмд `[app]` зам байхгүй) | `sed 's/^\[app\] //' backend/internal/server/testdata/routes.txt \| awk '{print $2}' \| sort -u` |
-| Migration | 39 файл: `00169_baseline` (өмнөх түүхийг нэгтгэсэн) – `00207` | `ls backend/db/migrations/*.sql`; `numbering_test.go` |
-| Schema-ийн хүснэгт | 36 / 58 / 9 (`workspace` / `registry` / `operator`) | `backend/db/migrations/schema_split_test.go` |
+| HTTP зам | 367 өөр зам, 95 нь `/api/platform` (цөмд `[app]` зам байхгүй) | `sed 's/^\[app\] //' backend/internal/server/testdata/routes.txt \| awk '{print $2}' \| sort -u` |
+| Migration | 58 файл: `00169_baseline` (өмнөх түүхийг нэгтгэсэн) – `00226` | `ls backend/db/migrations/*.sql`; `numbering_test.go` |
+| Schema-ийн хүснэгт | 37 / 61 / 9 (`workspace` / `registry` / `operator`) | `backend/db/migrations/schema_split_test.go` |
 | Каталог дахь апп | 0 (2026-10-25-наас) | `catalog/apps.json` |
 
-`routes.txt` нь `МЕТОД зам` хэлбэрийн 423 мөр. Distribution-ий бүртгэсэн аппын
+`routes.txt` нь `МЕТОД зам` хэлбэрийн 440 мөр. Distribution-ий бүртгэсэн аппын
 (`registerAppModuleRoutes`) мөр `[app] ` угтвартай бичигддэг; цөм өөрөө апп тээдэггүй тул
 энэ файлд тийм мөр байхгүй. `Mount`/`Handle`-оор холбогдсон зам нэг `ANY` мөр
 болж бичигддэг (3 мөр). Нэг зам хэд хэдэн методтой байж болох тул мөрийн тоо
