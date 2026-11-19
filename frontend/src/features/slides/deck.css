@@ -1,0 +1,180 @@
+/*
+ * The deck viewer (deck-viewer.tsx): the stage, its controls, and the print
+ * sheet. Colours come from slides.css.
+ */
+
+/* ── The viewer ─────────────────────────────────────────────── */
+.sl-deck {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  background: var(--sl-frame);
+  color: var(--sl-ink);
+  font-family: var(--font-sans);
+  color-scheme: dark;
+}
+.sl-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 18% 12%, color-mix(in oklab, var(--sl-hi) 85%, transparent) 0%, transparent 55%),
+    radial-gradient(ellipse at 90% 100%, color-mix(in oklab, var(--sl-accent) 14%, transparent) 0%, transparent 50%), var(--sl-lo);
+  box-shadow: 0 0 120px rgb(0 0 0 / 0.5);
+}
+.sl-frame {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(40px);
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease,
+    visibility 0s 0.4s;
+}
+.sl-frame[data-state="past"] {
+  transform: translateX(-40px);
+}
+.sl-frame[data-state="on"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl-frame {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+.sl-ctl {
+  position: fixed;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 700 15px var(--font-sans);
+  color: var(--sl-ink);
+  text-decoration: none;
+  background: rgb(5 13 36 / 0.72);
+  border: 1px solid var(--sl-line);
+  border-radius: 999px;
+  padding: 8px 16px;
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+}
+.sl-ctl:hover:not(:disabled) {
+  color: var(--sl-lo);
+  background: var(--sl-accent);
+  border-color: var(--sl-accent);
+}
+.sl-ctl:focus-visible {
+  outline: 2px solid var(--sl-accent);
+  outline-offset: 2px;
+}
+.sl-ctl:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.sl-back {
+  top: 16px;
+  left: 16px;
+}
+.sl-actions {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 60;
+  display: flex;
+  gap: 8px;
+}
+.sl-actions .sl-ctl {
+  position: static;
+}
+.sl-prev,
+.sl-next {
+  top: 50%;
+  transform: translateY(-50%);
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  justify-content: center;
+}
+.sl-prev {
+  left: 16px;
+}
+.sl-next {
+  right: 16px;
+}
+.sl-progress {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  height: 3px;
+}
+.sl-progress span {
+  display: block;
+  height: 100%;
+  background: var(--sl-accent);
+  transition: width 0.3s ease;
+}
+@media (max-width: 640px) {
+  .sl-prev,
+  .sl-next {
+    display: none;
+  }
+  .sl-actions .sl-ctl:last-child {
+    display: none;
+  }
+}
+
+/* ── Print: every slide on its own 16:9 page («PDF») ─────────── */
+@media print {
+  @page {
+    size: 1920px 1080px;
+    margin: 0;
+  }
+  .sl-deck {
+    position: static;
+    overflow: visible;
+    background: none;
+  }
+  .sl-ctl,
+  .sl-actions,
+  .sl-progress {
+    display: none !important;
+  }
+  .sl-stage {
+    position: static;
+    width: auto;
+    height: auto;
+    transform: none !important;
+    visibility: visible !important;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .sl-frame {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    break-after: page;
+    background: radial-gradient(ellipse at 18% 12%, color-mix(in oklab, var(--sl-hi) 85%, transparent) 0%, transparent 55%), var(--sl-lo);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
