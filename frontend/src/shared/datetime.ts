@@ -107,6 +107,22 @@ export function weekdayOf(value: string | number | Date, locale: string): string
   return new Intl.DateTimeFormat(locale, { timeZone: TIME_ZONE, weekday: "long" }).format(at);
 }
 
+/** «11 сарын 19, Пүрэв» / "Thursday 19 November": today in Ulaanbaatar, for a dashboard's heading. Not Intl for Mongolian, as above. */
+export function todayLine(locale: string): string {
+  const now = new Date();
+  if (!locale.startsWith("mn")) {
+    return new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", timeZone: TIME_ZONE }).format(now);
+  }
+  const at = new Date(now.toLocaleString("en-US", { timeZone: TIME_ZONE }));
+  return `${at.getMonth() + 1} сарын ${at.getDate()}, ${MN_WEEKDAYS[at.getDay()]}`;
+}
+
+/** «11-р сар» / "Nov": a month as a chart's column label. */
+export function monthShort(value: Date, locale: string): string {
+  if (!locale.startsWith("mn")) return new Intl.DateTimeFormat(locale, { month: "short", timeZone: TIME_ZONE }).format(value);
+  return `${new Date(value.toLocaleString("en-US", { timeZone: TIME_ZONE })).getMonth() + 1}-р сар`;
+}
+
 /** `2026-09-01` in Ulaanbaatar whatever the display format: for grouping and comparing days. */
 export function dayKey(value: string | number | Date | null | undefined): string {
   const p = parts(value);

@@ -14,7 +14,7 @@
 
 import { IdCard, PenLine } from "lucide-react";
 import { useSay } from "@/shared/landing-kit";
-import { TIME_ZONE } from "@/shared/datetime";
+import { todayLine } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { auditAction } from "@/features/console/audit-action";
 import { Figure, MonthBars, Panel, Shares, TodoList, countBy, monthLabels, type Todo } from "@/shared/dashboard-kit";
@@ -28,7 +28,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
   const dashboard = home.dashboard;
   const unread = (home.notifications || []).filter((n) => !n.read_at).length;
   const locale = say("mn-MN", "en-GB");
-  const today = new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", timeZone: TIME_ZONE }).format(new Date());
+  const today = todayLine(locale);
 
   // What is left to do: each a row with where to do it; nothing left, no card.
   const todo = [
@@ -78,7 +78,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel title={say("Үйлдэл сар бүрээр", "Actions by month")} sub={say("Сүүлийн 6 сар", "The last six months")}>
           {months.length ? (
-            <MonthBars counts={months} labels={monthLabels(months.length, locale, TIME_ZONE)} />
+            <MonthBars counts={months} labels={monthLabels(months.length, locale)} />
           ) : (
             <p className="m-0 py-10 text-center text-sm text-subtle">{t("profile.dashboard.no_activity")}</p>
           )}
