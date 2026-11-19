@@ -6,6 +6,23 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.171.0] - 2026-11-19
+
+### Fixed — Танилцуулгын галерей docs сайтын frame-ээс гардаг байсан (2026-11-19)
+
+- **Юу:** `/docs/presentations` (ба `/en`) өөрийн толгойгүй тул өөр сайт руу үсэрсэн мэт харагддаг байв. Одоо docs сайтын
+  нийтлэг frame дотор (`docs-site.tsx`: толгой цэс, хайлт, хэл, footer), цэсэнд «Танилцуулга» идэвхтэй; deck нээхэд
+  бүтэн дэлгэцийн үзүүлэлт хэвээр.
+- **Хаана:** `app/(public)/docs/presentations/page.tsx`, `en/page.tsx`, `features/docs/docs-site.tsx` (`slides` хэсэг),
+  `features/slides/slides-gallery.tsx`.
+
+### Changed — Танилцуулгын хаяг `/docs/presentations` болов (2026-11-19)
+
+- **Юу:** `/docs/slides…` → `/docs/presentations…`, англи нэр «Slides» → «Presentations». Хуучин хаяг (deck, `#N`
+  слайд, `/en`) `next.config.ts`-ийн байнгын 308-аар шинэ хаяг руу шилжинэ.
+- **Хаана:** route `app/(public)/docs/presentations/`, `features/docs/docs-site.tsx` (`presentations` хэсэг),
+  `docs-shell.tsx`, `docs-landing.tsx`, `features/slides/decks.ts` (`slidesHref`), deck-үүдийн төгсгөлийн холбоос.
+
 ## [1.170.0] - 2026-11-19
 
 ### Changed — Баримтуудыг кодтой дахин тулгав (2026-11-19)

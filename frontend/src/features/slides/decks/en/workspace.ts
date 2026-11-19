@@ -260,7 +260,7 @@ const deck: Deck = {
         { label: "Messages", href: "/docs/messages/en" },
         { label: "Details and sharing", href: "/docs/profile-details/en" },
         { label: "Native clients", href: "/docs/native/en" },
-        { label: "All slides", href: "/docs/slides/en" },
+        { label: "All slides", href: "/docs/presentations/en" },
       ],
     },
   ],

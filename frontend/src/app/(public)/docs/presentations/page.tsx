@@ -4,10 +4,10 @@ import SlidesGallery from "@/features/slides/slides-gallery";
 
 export const metadata = { title: "Танилцуулгууд" };
 
-/** The gallery sits in the docs site's frame; a deck (/docs/slides/<deck>) opens full screen. */
+/** The gallery sits in the docs site's frame; a deck (/docs/presentations/<deck>) opens full screen. */
 export default function SlidesPage() {
   return (
-    <DocsSite nav={docsNav()} releases={docsReleases()} english={false} current="slides">
+    <DocsSite nav={docsNav()} releases={docsReleases()} english={false} current="presentations">
       <SlidesGallery />
     </DocsSite>
   );

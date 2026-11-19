@@ -6,7 +6,7 @@ export const metadata = { title: "Presentations" };
 
 export default function SlidesPageEnglish() {
   return (
-    <DocsSite nav={docsNav()} releases={docsReleases()} english current="slides">
+    <DocsSite nav={docsNav()} releases={docsReleases()} english current="presentations">
       <SlidesGallery english />
     </DocsSite>
   );

@@ -259,7 +259,7 @@ const deck: Deck = {
         { label: "Android", href: "/docs/native-android" },
         { label: "Bridge ба shell kit", href: "/docs/native-shell-kit" },
         { label: "Bridge гэрээ", href: "/docs/shell-contract" },
-        { label: "Бүх slide", href: "/docs/slides" },
+        { label: "Бүх slide", href: "/docs/presentations" },
       ],
     },
   ],

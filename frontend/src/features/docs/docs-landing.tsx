@@ -5,7 +5,7 @@
  * big developer docs: who it is for and a search up top, a map of how the
  * documents are made, then one card per section — where to start, the
  * library, what changed, the slides — each its own page (docs-start,
- * docs-library, docs-updates, /docs/slides). Every figure is the
+ * docs-library, docs-updates, /docs/presentations). Every figure is the
  * repository's: the pages are docs/mkdocs/pages.mjs, the releases CHANGELOG.md.
  */
 
@@ -54,7 +54,7 @@ export default function DocsLanding({
       title: c.slides,
       text: c.slidesCard,
       meta: "MN · EN · PPTX",
-      to: english ? "/docs/slides/en" : "/docs/slides",
+      to: english ? "/docs/presentations/en" : "/docs/presentations",
     },
   ];
 

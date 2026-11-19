@@ -1,5 +1,5 @@
 /*
- * Slides (/docs/slides): a fixed 1920×1080 stage scaled to the window, in a
+ * Slides (/docs/presentations): a fixed 1920×1080 stage scaled to the window, in a
  * palette of its own — Gerege navy and blue, one accent per deck. Every rule
  * is held under .sl-deck / .sl-gallery so nothing leaks into the docs.
  */

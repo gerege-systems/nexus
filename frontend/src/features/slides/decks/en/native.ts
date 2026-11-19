@@ -267,7 +267,7 @@ const deck: Deck = {
         { label: "Android", href: "/docs/native-android/en" },
         { label: "Bridge and shell kit", href: "/docs/native-shell-kit/en" },
         { label: "Bridge contract", href: "/docs/shell-contract/en" },
-        { label: "All slides", href: "/docs/slides/en" },
+        { label: "All slides", href: "/docs/presentations/en" },
       ],
     },
   ],

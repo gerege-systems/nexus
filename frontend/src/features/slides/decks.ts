@@ -16,14 +16,14 @@ import nativeEn from "./decks/en/native";
 
 /** Every deck, in the gallery's order: the overview first, then a deck per host (or family of hosts). */
 export const DECKS: Deck[] = [nexus, workspace, consoleDeck, operatorApps, developer, embedMcp, native];
-/** The same decks in English, slide for slide (/docs/slides/en, /docs/slides/<deck>/en). */
+/** The same decks in English, slide for slide (/docs/presentations/en, /docs/presentations/<deck>/en). */
 export const DECKS_EN: Deck[] = [nexusEn, workspaceEn, consoleEn, operatorAppsEn, developerEn, embedMcpEn, nativeEn];
 
 export const decksIn = (english: boolean) => (english ? DECKS_EN : DECKS);
 export const deckBySlug = (slug: string, english = false) => decksIn(english).find((deck) => deck.slug === slug);
 
 /** Where a deck (or the gallery, without a slug) is in a language. */
-export const slidesHref = (english: boolean, slug?: string) => `/docs/slides${slug ? `/${slug}` : ""}${english ? "/en" : ""}`;
+export const slidesHref = (english: boolean, slug?: string) => `/docs/presentations${slug ? `/${slug}` : ""}${english ? "/en" : ""}`;
 
 /** The chrome's words in the two languages. */
 export const UI = {
