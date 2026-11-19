@@ -22,7 +22,7 @@ import (
 // and Sec-Fetch-Site says so.
 
 // IsEmbedHost reports whether a Host header names the embed line — by its
-// first label, like the device lines (frontend/src/shell/device-line.ts), so staging
+// first label, like the device lines (frontends/classic/src/shell/device-line.ts), so staging
 // and localhost need no configuration.
 func IsEmbedHost(host string) bool {
 	host = strings.ToLower(strings.TrimSpace(host))

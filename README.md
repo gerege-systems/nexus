@@ -41,7 +41,7 @@ backend/
   internal/     platform/ (цөм), workspace/ (ажлын урсгал), console/ (операторын урсгал), server/
   pkg/          distribution-ийн SDK: nexus, host, catalog, appsdk, migrate, nexustest
   db/migrations/
-frontend/       Next.js: src/app/ (route group-ууд), src/features/, src/shared/, src/shell/, tests/
+frontends/      frontend-ийн хувилбарууд; classic/ = Next.js (src/app, src/features, src/shared, src/shell, tests) — frontends/README.md
 native-apps/    desktop/ (macos, windows), mobile/ (ios, android), shared/ (хуваалцсан гэрээ), teams/
 catalog/        цөмийн каталог, manifest, chronicle
 brand/          суулгацын бичвэр ба зураг (frontend контейнерт /brand болж mount хийгдэнэ)
@@ -114,7 +114,7 @@ API-г эрхгүй `gerege_nexus_api` role-оор ажиллуулах алхм
 Өөр terminal-д:
 
 ```bash
-cd frontend
+cd frontends/classic
 npm ci
 CONTROL_PLANE_HOST=admin.nexus.localhost \
 NEXT_PUBLIC_API_URL=http://nexus.localhost:8080/api/v1 \
@@ -134,7 +134,7 @@ cd backend
 go test ./...
 go vet ./...
 
-cd ../frontend
+cd ../frontends/classic
 npm ci
 npm test
 npm run lint

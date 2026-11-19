@@ -13,7 +13,7 @@ import { expect, test } from "vitest";
 
 const root = join(import.meta.dirname, "..", "..");
 
-const builtinSource = readFileSync(join(root, "..", "backend", "internal", "console", "apps", "builtin.go"), "utf8");
+const builtinSource = readFileSync(join(root, "..", "..", "backend", "internal", "console", "apps", "builtin.go"), "utf8");
 // The frame's fallback rail lives with Settings' own parts (settings-nav.tsx).
 const consoleSource = readFileSync(join(root, "src", "features", "console", "settings-nav.tsx"), "utf8");
 // The console's dictionary is addons/cp.ts and its phone screens' addons/cp-mobile.ts, registered together (src/shared/i18n/apps/cp.ts).

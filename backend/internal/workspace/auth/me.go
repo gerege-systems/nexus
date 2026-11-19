@@ -116,7 +116,7 @@ func (h *Handlers) HandleMe(w http.ResponseWriter, r *http.Request) {
 // A struct rather than a map so that the names the shell reads are written
 // once, and a test can marshal them without a database: testdata/me.json is
 // this struct as it crosses the wire, and the frontend's test draws the shell
-// from that same file (frontend/tests/me-contract.test.tsx). "notices" used to
+// from that same file (frontends/classic/tests/me-contract.test.tsx). "notices" used to
 // go out as "Notices", so the banner it feeds was never drawn, and nothing on
 // either side of the wire said so.
 type meResponse struct {

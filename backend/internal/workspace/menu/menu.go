@@ -55,7 +55,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 	// The manifests, by app id. What the shell needs from them is where an app
 	// sits in the rail and whether it is drawn as part of the shell at all —
 	// both properties of the app, both of which used to be lists in
-	// frontend/src/shell/layout.tsx.
+	// frontends/classic/src/shell/layout.tsx.
 	manifests := map[string]catalog.Manifest{}
 	for _, app := range store.GetCatalog() {
 		manifests[app.ID] = app.Manifest

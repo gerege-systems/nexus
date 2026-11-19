@@ -14,6 +14,19 @@
  */
 import { defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
+import { existsSync } from "node:fs";
+
+// These read the core's Go sources and fixtures (../../backend). In a
+// distribution's copy of this frontend there is no core beside it, so they
+// are left out there (docs/DISTRIBUTION.md, «Frontend»).
+const coreContract = [
+  "tests/me-contract.test.tsx",
+  "tests/describe-error.test.ts",
+  "tests/sign-in-errors.test.ts",
+  "tests/cp/console-label-keys.test.ts",
+  "tests/cp/capability-drift.test.ts",
+];
+const hasCore = existsSync(new URL("../../backend/go.mod", import.meta.url));
 
 export default defineConfig({
   test: {
@@ -21,7 +34,7 @@ export default defineConfig({
     // Only tests/. app/ and components/ hold the product; a test file beside a
     // page would be shipped to the browser by Next's file-system router.
     include: ["tests/**/*.test.{ts,tsx,mts,mjs}"],
-    exclude: ["tests/e2e/**"],
+    exclude: ["tests/e2e/**", ...(hasCore ? [] : coreContract)],
     setupFiles: ["tests/setup.ts"],
     globals: false,
     unstubGlobals: true,

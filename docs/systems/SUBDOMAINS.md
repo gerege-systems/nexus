@@ -28,14 +28,14 @@ Production нэрийг код эсвэл баримт хэлсэн газар �
 `embed.nexus.gerege.net` — [MINI_APPS.md](../MINI_APPS.md). Мониторингийн хостыг changelog 1.63.0
 «production-д хараахан нээгдээгүй» гэнэ; `reports.*`, `backups.*`, Next-ийн `docs.*`-ийн хувьд
 changelog зөвхөн `<нэр>.<домэйн>` жишээ өгнө. Хөгжүүлэгчийн сайтыг кодын тайлбар
-`developer.gerege.mn` гэж нэрлэдэг ([control-plane-host.mjs](../../frontend/src/shell/control-plane-host.mjs)).
+`developer.gerege.mn` гэж нэрлэдэг ([control-plane-host.mjs](../../frontends/classic/src/shell/control-plane-host.mjs)).
 `mcp.nexus.gerege.net` — [AI_CONNECTORS.md](AI_CONNECTORS.md).
 
 ## Хостын хамгаалалт хэрхэн ажилладаг
 
-Хүсэлт бүр эхлээд [`frontend/src/proxy.ts`](../../frontend/src/proxy.ts)-ээр (Next 16-ийн middleware)
+Хүсэлт бүр эхлээд [`frontends/classic/src/proxy.ts`](../../frontends/classic/src/proxy.ts)-ээр (Next 16-ийн middleware)
 дамжина. Шийдвэрийн функцууд нь dependency-гүй
-[`shell/control-plane-host.mjs`](../../frontend/src/shell/control-plane-host.mjs)-д — Next асаалгүй Node-оор
+[`shell/control-plane-host.mjs`](../../frontends/classic/src/shell/control-plane-host.mjs)-д — Next асаалгүй Node-оор
 тестлэгдэнэ. Дараалал: консол → хөгжүүлэгч → консолын appууд (`MONITOR_HOST`, `REPORTS_HOST`,
 `BACKUPS_HOST`, `DOCS_HOST`, `MCP_HOST` → `/assistants`) → `MOVED` шилжүүлэлт → embed → native
 бүрхүүлийн шугам.
@@ -60,7 +60,7 @@ changelog зөвхөн `<нэр>.<домэйн>` жишээ өгнө. Хөгжү
 - **`Vary: Host`** шийдвэр бүрийн хариунд (redirect, allow, 404) тавигдана — нэг URL хостоос хамаарч өөр
   хариутай тул завсрын кэш хольж болохгүй.
 - **Хувьсагч хоосон.** Proxy `other-host` гээд алгасна; дараа нь layout шийднэ:
-  `app/cp/layout.tsx`, `app/dev/layout.tsx` ба [`features/console/console-app.ts`](../../frontend/src/features/console/console-app.ts)
+  `app/cp/layout.tsx`, `app/dev/layout.tsx` ба [`features/console/console-app.ts`](../../frontends/classic/src/features/console/console-app.ts)
   (`monitoring`, `dwh`, `backups`) нь `NODE_ENV=production` үед `notFound()` — тохируулаагүй
   суулгацад тэр app **байхгүй**. Production биш үед аль ч хост дээр нээгдэнэ (`npm run dev`-д).
   `app/(public)/docs/layout.tsx` ба `app/(public)/assistants` хостыг шалгадаггүй: `DOCS_HOST`,
@@ -88,11 +88,11 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
 `monitoring.*`, `reports.*`, `backups.*` өөрийн session, өөрийн API-гүй. Оператор консолын API-д,
 **консолын хост дээр** нэвтэрнэ, учир нь `cp_session` тэнд л байдаг, API өөр хаана ч хариулдаггүй.
 
-- **Сервер тал** — [`features/console/console-app.ts`](../../frontend/src/features/console/console-app.ts) `consoleAppAddresses`:
+- **Сервер тал** — [`features/console/console-app.ts`](../../frontends/classic/src/features/console/console-app.ts) `consoleAppAddresses`:
   хостын хамгаалалт, API-ийн хаяг (`monitorAPIBase`: `https://<CONTROL_PLANE_HOST>/api/platform/v1`,
   эсвэл бүрэн `NEXT_PUBLIC_CONTROL_PLANE_API_URL` өгсөн бол түүнийг) ба «Миний данс» холбоос
   (консолын `/cp/profile`).
-- **Клиент тал** — [`features/console/app-frame.tsx`](../../frontend/src/features/console/app-frame.tsx):
+- **Клиент тал** — [`features/console/app-frame.tsx`](../../frontends/classic/src/features/console/app-frame.tsx):
   консолын frame, appын цэс, `cp.me()`-ээр session; appын нүүрэн дээрх «Консолоор нэвтрэх» нь консолын
   нэвтрэх widget-ийг (нууц үг + TOTP, e-ID байвал e-ID) popup болгож нээнэ (`SignInPopup`). e-ID-ийн
   ижил төхөөрөмжийн буцалт консолын хост дээр (`/cp?next=<appын хаяг>`) буудаг тул `app/cp/layout.tsx`-ийн
@@ -142,7 +142,7 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
 
 ## Нүүр хуудасны үйлчилгээний картууд
 
-[`features/site/services-data.ts`](../../frontend/src/features/site/services-data.ts) `servicesFromEnv` — нийтийн хуудас бүрийн
+[`features/site/services-data.ts`](../../frontends/classic/src/features/site/services-data.ts) `servicesFromEnv` — нийтийн хуудас бүрийн
 `SiteShell`-ээр `SiteFooter`-т дамжина. Хаяг кодод биш, суулгацын орчинд: `admin.nexus.gerege.net` бол энэ
 суулгацынх.
 
@@ -165,12 +165,12 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
 
 Консолын session зээлдэг app-ийн жишээгээр (changelog 1.64.0 нөөцлөлтийн app яг ингэж нэмэгдсэн):
 
-1. `frontend/src/app/(console)/<угтвар>/layout.tsx` — `consoleAppAddresses(process.env.<NEW>_HOST, "/<угтвар>")`,
+1. `frontends/classic/src/app/(console)/<угтвар>/layout.tsx` — `consoleAppAddresses(process.env.<NEW>_HOST, "/<угтвар>")`,
    `features/console/app-frame.tsx`-ээр frame. Workspace-ийн замтай давхцахгүй угтвар сонго (`/reports`
    workspace-ийнх тул DWH `/dwh` дээр).
-2. `frontend/src/proxy.ts` — консолын appын давталтад `[process.env.<NEW>_HOST, "/<угтвар>"]`; session
+2. `frontends/classic/src/proxy.ts` — консолын appын давталтад `[process.env.<NEW>_HOST, "/<угтвар>"]`; session
    зээлдэг бол CSP-ийн `external` нөхцөлд `<NEW>_HOST`, `app/cp/layout.tsx`-ийн `appHosts()`-д (e-ID буцалт).
-3. `frontend/src/shell/public-routes.ts` — угтварыг shell-ийн chrome-гүй замд.
+3. `frontends/classic/src/shell/public-routes.ts` — угтварыг shell-ийн chrome-гүй замд.
 4. Шинэ backend endpoint хэрэгтэй бол `backend/internal/console/<багц>`-д, capability-тай
    ([CONSOLE.md](CONSOLE.md)).
 5. Тохиргоо: `.env.example`, `docker-compose.yml` (`<нэр>.localhost`), `makefile`; консолын

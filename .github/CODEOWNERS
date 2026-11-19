@@ -104,9 +104,9 @@
 # the API client (40 commits), the translation dictionary that every app is
 # spliced into by hand (its locale files, 21 commits each), and the shell that
 # names each app's icon and position in a list in its own source.
-/frontend/src/shell/api.ts @erdenebatt
-/frontend/src/shared/i18n/index.tsx @erdenebatt
-/frontend/src/shell/layout.tsx @erdenebatt
+/frontends/classic/src/shell/api.ts @erdenebatt
+/frontends/classic/src/shared/i18n/index.tsx @erdenebatt
+/frontends/classic/src/shell/layout.tsx @erdenebatt
 
 # The bundled catalogue (20 commits). What this binary claims it can install.
 /catalog/ @erdenebatt

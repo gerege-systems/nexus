@@ -321,7 +321,7 @@ Event нь зөвхөн сэдэв авч явдаг — өгөгдөл биш; 
 байсан — **API гарц** (`io.gerege.nexus.api_gateway`); 2026-10-25-нд хасагдаж,
 хүснэгтүүд нь `00160`-аар устсан.
 Бусад апп (documents, reports, sso_clients г.м.) client-gerege-nexus
-ба appstore-gerege-nexus руу явсан; тэдгээрийн дэлгэц (`frontend/src/app/(apps)/apps/*`)
+ба appstore-gerege-nexus руу явсан; тэдгээрийн дэлгэц (`frontends/classic/src/app/(apps)/apps/*`)
 цөмийн frontend образд зориуд үлдсэн — frontend-гүй distribution-ууд тэр
 образыг хуваалцдаг.
 
@@ -339,7 +339,7 @@ Event нь зөвхөн сэдэв авч явдаг — өгөгдөл биш; 
 | --- | --- | --- |
 | Go эх код (тестгүй) | командаар | `git ls-files 'backend/*.go' \| grep -v _test.go \| xargs cat \| wc -l` |
 | Go тест | командаар | `git ls-files 'backend/*_test.go' \| xargs cat \| wc -l` |
-| Frontend (TS/TSX, тест орно) | командаар | `git ls-files 'frontend/*.ts' 'frontend/*.tsx' \| xargs cat \| wc -l` |
+| Frontend (TS/TSX, тест орно) | командаар | `git ls-files 'frontends/classic/*.ts' 'frontends/classic/*.tsx' \| xargs cat \| wc -l` |
 | HTTP зам | 367 өөр зам, 95 нь `/api/platform` (цөмд `[app]` зам байхгүй) | `sed 's/^\[app\] //' backend/internal/server/testdata/routes.txt \| awk '{print $2}' \| sort -u` |
 | Migration | 58 файл: `00169_baseline` (өмнөх түүхийг нэгтгэсэн) – `00226` | `ls backend/db/migrations/*.sql`; `numbering_test.go` |
 | Schema-ийн хүснэгт | 37 / 61 / 9 (`workspace` / `registry` / `operator`) | `backend/db/migrations/schema_split_test.go` |

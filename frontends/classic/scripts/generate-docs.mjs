@@ -23,7 +23,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const frontend = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const repo = path.resolve(frontend, "..");
+const repo = path.resolve(frontend, "..", "..");
 const out = path.join(frontend, "content", "docs");
 const assetsOut = path.join(frontend, "public", "docs", "assets");
 const manifestFile = path.join(repo, "docs", "mkdocs", "pages.mjs");
@@ -135,6 +135,14 @@ async function main() {
   const ifSource = process.argv.includes("--if-source");
   if (!existsSync(manifestFile)) {
     if (ifSource && existsSync(path.join(out, "manifest.json"))) return;
+    // A copy of this frontend outside the core (a distribution's own): no
+    // platform docs to stage, so the docs app starts empty.
+    if (ifSource) {
+      console.warn(`docs: ${path.relative(frontend, manifestFile)} is not here; the docs app is empty`);
+      await mkdir(out, { recursive: true });
+      await writeFile(path.join(out, "manifest.json"), JSON.stringify({ pages: [], releases: [] }));
+      return;
+    }
     console.error(`docs: ${path.relative(frontend, manifestFile)} is not here, and nothing is staged`);
     process.exit(1);
   }

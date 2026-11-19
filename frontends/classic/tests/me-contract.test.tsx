@@ -69,7 +69,7 @@ import { resetAccess, type Identity } from "@/shell/access";
 import Layout from "@/shell/layout";
 
 const frontend = join(import.meta.dirname, "..");
-const fixtures = join(frontend, "..", "backend", "internal", "workspace", "auth", "testdata");
+const fixtures = join(frontend, "..", "..", "backend", "internal", "workspace", "auth", "testdata");
 const me: Identity = JSON.parse(readFileSync(join(fixtures, "me.json"), "utf8"));
 const notices = me.notices ?? [];
 

@@ -4,7 +4,7 @@ import CoreImage.CIFilterBuiltins
 import UIKit
 #endif
 
-/// e-ID Mongolia's sign-in widget, native: the web's `frontend/public/eid-login.js`
+/// e-ID Mongolia's sign-in widget, native: the web's `frontends/classic/public/eid-login.js`
 /// drawn in SwiftUI — the same button, the same dialog (QR with its code and a
 /// draining timer, the steps, a registration number instead, «Dev нэвтрэх» on
 /// the mock rail), on the same `/api/v1/auth/eid/*` routes. Keep the two alike:

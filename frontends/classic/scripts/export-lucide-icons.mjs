@@ -26,7 +26,7 @@ import { iconNames } from "lucide-react/dynamic.mjs";
 import pkg from "lucide-react/package.json" with { type: "json" };
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const OUT = path.join(HERE, "..", "..", "backend", "internal", "platform", "menu", "testdata", "lucide-icons.txt");
+const OUT = path.join(HERE, "..", "..", "..", "backend", "internal", "platform", "menu", "testdata", "lucide-icons.txt");
 
 const body = [
   `# Every icon name lucide-react ${pkg.version} can draw.`,

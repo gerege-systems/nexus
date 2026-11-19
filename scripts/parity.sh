@@ -20,7 +20,8 @@ git -C "$old_repo" archive "$old_sha" | tar -x -C "$tmp"
 
 # Page and route files under app/, as URLs: route groups "(x)" do not appear.
 frontend_urls() {
-  local app="$1/frontend/src/app"
+  local app="$1/frontends/classic/src/app"
+  [ -d "$app" ] || app="$1/frontend/src/app"
   [ -d "$app" ] || app="$1/frontend/app"
   (cd "$app" && find . -type f \( -name 'page.tsx' -o -name 'page.ts' -o -name 'route.tsx' -o -name 'route.ts' \)) |
     sed -E 's#^\.##; s#/(page|route)\.tsx?$##; s#/\([^/)]*\)##g; s#^$#/#' | sort -u

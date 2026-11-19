@@ -38,7 +38,7 @@ import { fileURLToPath } from "node:url";
 import * as lucide from "lucide-react";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.join(HERE, "..", "..");
+const ROOT = path.join(HERE, "..", "..", "..");
 const OUT = path.join(HERE, "..", "src", "shell", "icons.generated.ts");
 const CHECK = process.argv.includes("--check");
 
@@ -217,7 +217,7 @@ const declared = new Set([
   ...(await collect(path.join(ROOT, "catalog"), [".json"], /"icon"\s*:\s*"([a-z0-9-]+)"/g)),
   // Both the search index's `icon:"..."` and a `<MenuIcon name="..."/>` drawn
   // directly by the shell (the App Store rail tile).
-  ...(await collect(path.join(ROOT, "frontend", "src"), [".tsx"], /(?:icon:\s*|<MenuIcon\s+name=)"([a-z0-9-]+)"/g)),
+  ...(await collect(path.join(HERE, "..", "src"), [".tsx"], /(?:icon:\s*|<MenuIcon\s+name=)"([a-z0-9-]+)"/g)),
 ]);
 
 /** building-2 → Building2, bar-chart-3 → BarChart3, file-text → FileText. */

@@ -126,7 +126,7 @@ block-beta
   columns 1
   block:UI
     columns 3
-    u0["UI"] WEB["Next.js · frontend/src/app"] SHELL["Native бүрхүүл · bridge"]
+    u0["UI"] WEB["Next.js · frontends/classic/src/app"] SHELL["Native бүрхүүл · bridge"]
   end
   block:HTTP
     columns 3

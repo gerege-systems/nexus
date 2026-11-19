@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * A person's tasks in «Work» (/work, frontend/src/features/work).
+ * A person's tasks in «Work» (/work, frontends/classic/src/features/work).
  *
  * A task is one thing a person handed the assistant and the conversation that
  * followed: what they asked, what the assistant answered and which tools it

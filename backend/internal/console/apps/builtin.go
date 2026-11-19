@@ -47,7 +47,7 @@ func IsCore(id string) bool {
 
 // Icon names are checked against the lucide export by
 // internal/workspace/menu/icons_test.go and drawn by
-// frontend/src/shell/icons.generated.ts (npm run icons:generate).
+// frontends/classic/src/shell/icons.generated.ts (npm run icons:generate).
 func init() {
 	nexus.RegisterConsoleBase(nexus.StaticConsoleApp{Tile: Tile{
 		ID: PlatformID, Label: "cp.app.platform", Icon: "layout-grid", Order: 10,
@@ -57,7 +57,7 @@ func init() {
 				{Href: "/cp/start", Label: "cp.section.start", Icon: "rocket"},
 			}},
 			// The operator's own dashboard (the platform's health, /cp, is its tab:
-			// frontend/src/features/console/dashboard-tabs.tsx), then who runs the
+			// frontends/classic/src/features/console/dashboard-tabs.tsx), then who runs the
 			// platform, second, an entry of its own beside it.
 			{ID: "cp.group.watch", Label: "cp.group.watch", Items: []Item{
 				{Href: "/cp/profile", Exact: true, Label: "cp.section.dashboard", Icon: "gauge"},
@@ -85,7 +85,7 @@ func init() {
 				{Href: "/cp/config/account", Label: "cp.section.account", Icon: "user-cog"},
 				// How the platform behaves, one page in sections (general, sign-in,
 				// AI and its assistant, monitoring, integrations:
-				// frontend/src/features/console/platform-settings.tsx).
+				// frontends/classic/src/features/console/platform-settings.tsx).
 				{Href: "/cp/config", Exact: true, Label: "cp.config.platform", Icon: "sliders-horizontal"},
 			}},
 			{ID: "cp.group.platform", Label: "cp.group.platform", Items: []Item{
@@ -96,7 +96,7 @@ func init() {
 			{ID: "cp.group.release", Label: "cp.group.release", Items: []Item{
 				{Href: "/cp/ops/updates", Label: "cp.section.updates", Icon: "git-pull-request-arrow"},
 			}},
-			// The App Store last: Settings' last row in the menu (frontend/src/features/console/console.tsx).
+			// The App Store last: Settings' last row in the menu (frontends/classic/src/features/console/console.tsx).
 			{ID: "cp.group.store", Label: "cp.group.store", Items: []Item{
 				{Href: "/cp/apps", Exact: true, Label: "cp.apps.title", Icon: "store"},
 			}},

@@ -1,20 +1,20 @@
 # Dependencies
 node_modules/
-frontend/node_modules/
+frontends/*/node_modules/
 vendor/
 
 # Next.js build output
 .next/
-frontend/.next/
+frontends/*/.next/
 out/
-frontend/out/
+frontends/*/out/
 *.tsbuildinfo
 
 # Playwright's own output: a run's traces and its HTML report. Both are
 # artefacts of a failure, useful on the machine that produced them.
-frontend/test-results/
-frontend/playwright-report/
-frontend/.playwright/
+frontends/*/test-results/
+frontends/*/playwright-report/
+frontends/*/.playwright/
 
 # Documentation site build output (published from CI, never committed)
 
@@ -74,6 +74,6 @@ __pycache__/
 
 # e-ID mutual-TLS client certificate and key — never committed.
 eid-client/
-# The docs app's staged pages (frontend/scripts/generate-docs.mjs).
-frontend/content/docs/
-frontend/public/docs/
+# The docs app's staged pages (frontends/classic/scripts/generate-docs.mjs).
+frontends/*/content/docs/
+frontends/*/public/docs/

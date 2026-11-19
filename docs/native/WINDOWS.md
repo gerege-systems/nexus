@@ -73,7 +73,7 @@ Secure, хугацаа, SameSite хэвээр) — macOS `WorkAreaSession.swift`
 
 **Нэвтрэх дэлгэц** macOS-тэй ижил: зүүн талд мэндчилгээ ба e-ID товч, баруун талд бараан
 брэнд самбар (820px-ээс өргөн цонхонд). Товч нь e-ID Mongolia-гийн нэвтрэх widget-ийг нээнэ —
-вэбийн `frontend/public/eid-login.js`-ийн XAML хувилбар (macOS/iOS `EIDLoginWidget.swift`,
+вэбийн `frontends/classic/public/eid-login.js`-ийн XAML хувилбар (macOS/iOS `EIDLoginWidget.swift`,
 Android `EidLoginWidget.kt`-тэй ижил; харагдац, урсгалыг өөрчилбөл бүгдийг нь дагуулна):
 QR + баталгаажуулах код + хугацааны мөр, хугацаа дуусвал «Шинэ QR»; доод хэсэгт регистрийн
 дугаар (USB токеноор нэвтрэх Windows-д байхгүй). Мөрүүд нь `Resources.resw`-ээс
