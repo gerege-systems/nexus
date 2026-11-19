@@ -1,9 +1,6 @@
 /* The gallery (/docs/slides): a card per deck. Tokens come from slides.css and tones.css. */
 
 /* ── The gallery ────────────────────────────────────────────── */
-.sl-gallery {
-  min-height: 100dvh;
-}
 .sl-thumb {
   position: relative;
   aspect-ratio: 16 / 9;

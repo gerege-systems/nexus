@@ -1,7 +1,13 @@
+import DocsSite from "@/features/docs/docs-site";
+import { docsNav, docsReleases } from "@/features/docs/docs";
 import SlidesGallery from "@/features/slides/slides-gallery";
 
 export const metadata = { title: "Presentations" };
 
 export default function SlidesPageEnglish() {
-  return <SlidesGallery english />;
+  return (
+    <DocsSite nav={docsNav()} releases={docsReleases()} english current="slides">
+      <SlidesGallery english />
+    </DocsSite>
+  );
 }
