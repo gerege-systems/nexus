@@ -20,10 +20,14 @@ export default async function DeveloperLayout({ children }: { children: React.Re
     notFound();
   }
 
+  // The documentation's own host when the deployment has one (DOCS_HOST), else this site's /dev/docs.
+  const docsHost = (process.env.DOCS_HOST || "").trim();
+  const docs = docsHost ? `https://${docsHost}` : "/dev/docs";
+
   return (
     <div className="cp-root min-h-dvh">
       <DeveloperDictionary>
-        <DeveloperConsole>{children}</DeveloperConsole>
+        <DeveloperConsole docs={docs}>{children}</DeveloperConsole>
       </DeveloperDictionary>
     </div>
   );

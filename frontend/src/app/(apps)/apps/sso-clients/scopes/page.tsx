@@ -8,18 +8,22 @@
  * user is asked to approve cannot drift apart.
  */
 
+import { ListChecks } from "lucide-react";
 import { useMemo, useState } from "react";
-import { ShieldCheck } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Spinner } from "@gerege-systems/ui";
 import { api, type OAuth2Client, type OAuth2Scope } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
-import { Alert, Card, Spinner, EmptyState, Badge } from "@gerege-systems/ui";
-import { PageHeader } from "@/shell/page-header";
+import { DevPage, DevSide, Label, Notice, SideCode, SideHint, SideInfo, SideTitle, Table } from "@/features/dev/dev-kit";
 
 export default function OAuthScopesPage() {
   const { t, locale } = useI18n();
+  const say = (mn: string, en: string) => (locale === "mn" ? mn : en);
+  const path = usePathname();
   const [error, setError] = useState("");
+  const [picked, setPicked] = useState("");
   const { data, loading } = useResource<{ scopes: OAuth2Scope[]; clients: OAuth2Client[] }>(
     async () => {
       const [vocabulary, apps] = await Promise.all([api.getSSOClientScopes(), api.getSSOClients()]);
@@ -42,69 +46,83 @@ export default function OAuthScopesPage() {
     return map;
   }, [clients]);
 
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        icon={<ShieldCheck className="w-5 h-5" />}
-        title={t("sso_clients.scopes.title")}
-        subtitle={t("sso_clients.scopes.subtitle")}
-      />
-      {error && (
-        <Alert variant="danger" live>
-          {error}
-        </Alert>
-      )}
+  const describe = (s: OAuth2Scope) => (locale === "mn" ? s.description_mn : s.description);
+  const kind = (s: OAuth2Scope) => (s.sensitive ? t("oauth.consent.sensitive") : say("Ердийн", "Standard"));
+  const sel = scopes.find((s) => s.name === picked);
+  const selUsers = sel ? usage.get(sel.name) || [] : [];
 
-      <Card padding="none" className="p-4 bg-surface-2">
-        <p className="text-xs text-muted">{t("sso_clients.scopes.sensitive_note")}</p>
-      </Card>
+  return (
+    <DevPage
+      path={path}
+      title={say("Хамрах хүрээ", "Scopes")}
+      sub={say(
+        "OAuth scope — апп хэрэглэгчээс юу гуйж болох, тэдгээрийг хэн ашиглаж байгаа.",
+        "OAuth scopes — what an app may ask a user for, and which of yours ask for it.",
+      )}
+    >
+      {error && <Notice tone="danger">{error}</Notice>}
+      <Notice>{t("sso_clients.scopes.sensitive_note")}</Notice>
 
       {loading ? (
-        <p className="flex items-center justify-center gap-2 p-12 text-center text-muted" role="status">
+        <p className="flex items-center justify-center gap-2 p-12 text-subtle" role="status">
           <Spinner size="md" decorative />
           {t("sso_clients.message.loading")}
         </p>
-      ) : scopes.length === 0 ? (
-        <EmptyState icon={<ShieldCheck className="w-9 h-9 mx-auto" />} title={t("base.message.error")} />
       ) : (
-        <div className="grid gap-3 lg:grid-cols-2">
-          {scopes.map((scope) => {
-            const users = usage.get(scope.name) || [];
-            return (
-              <Card padding="none" key={scope.name} className={`p-4 ${scope.sensitive ? "border-warning-border" : ""}`}>
-                <div className="flex items-start justify-between gap-2">
-                  <code className="text-sm font-mono font-semibold text-foreground">{scope.name}</code>
-                  {scope.sensitive && (
-                    <Badge className="break-all" tone="warning">
-                      {t("oauth.consent.sensitive")}
-                    </Badge>
-                  )}
-                </div>
-
-                <p className="text-xs text-muted mt-2">{t("sso_clients.scopes.consent_preview")}</p>
-                <p className="text-sm text-foreground border-s-2 border-line ps-3 mt-1">
-                  {locale === "mn" ? scope.description_mn : scope.description}
-                </p>
-
-                <div className="mt-3 pt-3 border-t border-line">
-                  <span className="text-xs font-semibold text-muted">{t("sso_clients.scopes.used_by")}</span>
-                  {users.length === 0 ? (
-                    <p className="text-xs text-muted italic mt-1">{t("sso_clients.scopes.unused")}</p>
-                  ) : (
-                    <div className="flex flex-wrap gap-1 mt-1">
-                      {users.map((client) => (
-                        <Badge className="break-all" key={client.client_id} tone="neutral">
-                          {client.client_name}
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </Card>
-            );
-          })}
-        </div>
+        <>
+          <Label>
+            {say("Scope-ууд", "Scopes")} · {scopes.length}
+          </Label>
+          <Table
+            cols={["Scope", say("Тайлбар", "Description"), t("sso_clients.scopes.used_by"), say("Төрөл", "Kind")]}
+            rows={scopes.map((s) => {
+              const n = (usage.get(s.name) || []).length;
+              return {
+                id: s.name,
+                title: <span className="font-mono text-[13px]">{s.name}</span>,
+                mark: <ListChecks className="size-4" aria-hidden />,
+                tone: s.sensitive ? "amber" : "gray",
+                c2: describe(s),
+                c3: n ? say(`${n} апп`, `${n} app${n === 1 ? "" : "s"}`) : t("sso_clients.scopes.unused"),
+                pill: { tone: s.sensitive ? "amber" : "gray", label: kind(s) },
+              };
+            })}
+            picked={picked}
+            onPick={setPicked}
+            empty={say("Одоогоор бүртгэгдсэн зүйл алга.", "Nothing registered yet.")}
+          />
+        </>
       )}
-    </div>
+
+      <DevSide>
+        {sel ? (
+          <>
+            <SideTitle title={<span className="font-mono">{sel.name}</span>} sub={describe(sel)} />
+            <SideInfo
+              rows={[
+                [say("Төрөл", "Kind"), kind(sel)],
+                [
+                  t("sso_clients.scopes.used_by"),
+                  selUsers.length ? selUsers.map((c) => c.client_name).join(", ") : t("sso_clients.scopes.unused"),
+                ],
+              ]}
+            />
+            <SideCode title={t("sso_clients.scopes.consent_preview")}>
+              {say(
+                `«${selUsers[0]?.client_name ?? "Таны апп"}» таны дараах мэдээллийг авахыг хүсэж байна:\n\n  ✓ ${describe(sel)}${sel.sensitive ? "   (эмзэг)" : ""}\n\n[ Татгалзах ]   [ Зөвшөөрөх ]`,
+                `“${selUsers[0]?.client_name ?? "Your app"}” would like to access:\n\n  ✓ ${describe(sel)}${sel.sensitive ? "   (sensitive)" : ""}\n\n[ Deny ]   [ Allow ]`,
+              )}
+            </SideCode>
+          </>
+        ) : (
+          <SideHint>
+            {say(
+              "Scope сонгоход хэн ашиглаж буй, хэрэглэгч зөвшөөрлийн дэлгэц дээр юу харахыг энд үзнэ.",
+              "Pick a scope to see who asks for it and what a user reads on the consent screen.",
+            )}
+          </SideHint>
+        )}
+      </DevSide>
+    </DevPage>
   );
 }

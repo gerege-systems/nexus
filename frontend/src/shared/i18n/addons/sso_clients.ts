@@ -14,8 +14,24 @@ export const sso_clients = {
   "sso_clients.view.endpoints_title": { mn: "Холболтын хаягууд", en: "Connection endpoints" },
   "sso_clients.view.empty_title": { mn: "Бүртгэлтэй апп алга", en: "No applications yet" },
   "sso_clients.view.empty_body": {
-    mn: "Гуравдагч систем Gerege-ээр дамжуулан нэвтрэхийн тулд эхлээд OAuth2 client бүртгэнэ.",
-    en: "Register an OAuth2 client so a third-party system can sign users in through Gerege.",
+    mn: "Гуравдагч систем {brand}-аар дамжуулан нэвтрэхийн тулд эхлээд OAuth2 client бүртгэнэ.",
+    en: "Register an OAuth2 client so a third-party system can sign users in through {brand}.",
+  },
+
+  "sso_clients.view.endpoints_note": { mn: "OIDC номын сандаа өгнө", en: "Give these to your OIDC library" },
+
+  // My applications, the developer site's way
+  "sso_clients.apps.title": { mn: "Миний аппууд", en: "My applications" },
+  "sso_clients.apps.tile_clients": { mn: "OAuth2 клиент", en: "OAuth2 clients" },
+  "sso_clients.apps.tile_redirects": { mn: "Буцах хаяг", en: "Redirect URIs" },
+  "sso_clients.apps.pick_note": { mn: "Мөр сонгож тохируулна", en: "Pick a row to configure it" },
+  "sso_clients.apps.col_app": { mn: "Апп", en: "App" },
+  "sso_clients.apps.col_type": { mn: "Төрөл", en: "Type" },
+  "sso_clients.apps.col_status": { mn: "Төлөв", en: "Status" },
+  "sso_clients.apps.add_sub": { mn: "Аппын нэр, төрөл, redirect URI, scope", en: "Name, type, redirect URIs, scopes" },
+  "sso_clients.apps.hint": {
+    mn: "Апп сонгоход client_id, redirect URI, scope, secret солих үйлдэл энд гарна.",
+    en: "Pick an application to see its client_id, redirect URIs and scopes, and to rotate its secret.",
   },
 
   "sso_clients.field.redirect_uris": { mn: "Redirect URI-ууд", en: "Redirect URIs" },
@@ -46,11 +62,24 @@ export const sso_clients = {
   "sso_clients.action.create": { mn: "OAuth2 client бүртгэх", en: "Register OAuth2 Client" },
   "sso_clients.action.rotate": { mn: "Secret солих", en: "Rotate secret" },
   "sso_clients.action.disable": { mn: "Идэвхгүй болгох", en: "Disable" },
+  "sso_clients.action.enable": { mn: "Идэвхжүүлэх", en: "Enable" },
+  "sso_clients.action.edit": { mn: "Засах", en: "Edit" },
+  "sso_clients.action.view_redirects": { mn: "Буцах хаягуудыг харах", en: "View redirect URIs" },
   "sso_clients.action.done": { mn: "Ойлголоо", en: "Got it" },
 
   "sso_clients.message.loading": { mn: "OAuth2 client аппуудыг ачаалж байна...", en: "Loading OAuth2 client apps..." },
   "sso_clients.message.secret_hidden": { mn: "үүсгэх үед нэг удаа харагдана", en: "shown once, at creation" },
 
+  "sso_clients.message.secret_once_note": {
+    mn: "Secret үүсгэх үед нэг удаа харагдана.",
+    en: "The secret is shown once, when it is created.",
+  },
+  "sso_clients.message.secret_once": {
+    mn: "Secret-ийг одоо хуулж аваарай — бид зөвхөн хэшийг нь хадгалдаг тул дахин харагдахгүй.",
+    en: "Copy this secret now — only a digest is kept, so it will not be shown again.",
+  },
+  "sso_clients.message.no_secret": { mn: "Байхгүй — PKCE", en: "None — PKCE" },
+  "sso_clients.message.active": { mn: "Идэвхтэй", en: "Active" },
   "sso_clients.message.secret_once_title": { mn: "Secret-ийг одоо хуулж аваарай", en: "Copy this secret now" },
   "sso_clients.message.secret_once_body": {
     mn: "Бид зөвхөн хэшийг нь хадгалдаг тул энэ цонхыг хаасны дараа secret дахин харагдахгүй. Алдвал шинээр солино.",
@@ -81,6 +110,14 @@ export const sso_clients = {
   "sso_clients.keys.empty": { mn: "Машины нэвтрэх мэдээлэл алга", en: "No machine credentials yet" },
   "sso_clients.keys.create": { mn: "API түлхүүр үүсгэх", en: "Create API key" },
   "sso_clients.keys.name_placeholder": { mn: "Агуулахын синк ажил", en: "Warehouse sync job" },
+  "sso_clients.keys.list": { mn: "Машины нэвтрэх мэдээлэл", en: "Machine credentials" },
+  "sso_clients.keys.col_name": { mn: "Нэр", en: "Name" },
+  "sso_clients.keys.flow": { mn: "Урсгал", en: "Flow" },
+  "sso_clients.keys.add_sub": { mn: "Нэр, ж: Агуулахын синк ажил", en: "A name, e.g. Warehouse sync job" },
+  "sso_clients.keys.hint": {
+    mn: "Түлхүүр сонгоход secret солих, устгах үйлдэл энд гарна.",
+    en: "Pick a key to rotate its secret or delete it.",
+  },
   "sso_clients.keys.curl": { mn: "Токен авах жишээ", en: "Exchange it for a token" },
 
   // Access audit
