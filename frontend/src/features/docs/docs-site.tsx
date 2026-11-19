@@ -191,7 +191,7 @@ export default function DocsSite({
   return (
     <div className="min-h-dvh overflow-hidden bg-card text-foreground">
       <div className="sticky top-0 z-sticky mx-auto max-w-[1240px] px-8 pt-4 max-sm:px-4">
-        <header className="flex h-16 items-center gap-4 rounded-[20px] border border-line bg-card/90 ps-4 pe-2.5 shadow-[0_10px_30px_color-mix(in_oklab,var(--color-foreground)_6%,transparent)] backdrop-blur">
+        <header className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 rounded-[20px] border border-line bg-card/90 py-2.5 ps-4 pe-2.5 shadow-[0_10px_30px_color-mix(in_oklab,var(--color-foreground)_6%,transparent)] backdrop-blur lg:flex-nowrap lg:py-0">
           <Link
             href={sectionHref("home", english)}
             className="flex items-center gap-2.5 text-lg font-extrabold whitespace-nowrap text-foreground no-underline"
@@ -224,23 +224,28 @@ export default function DocsSite({
             </div>
             <DocsLanguageToggle english={english} mn={other[0]} en={other[1]} />
           </div>
+          {/* Below lg the sections scroll in a row inside the bar, under the brand — as nexus.gerege.net's home does. */}
+          <nav
+            // The current section in view: on a phone it may sit past the row's edge.
+            ref={(el) => el?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ inline: "center", block: "nearest" })}
+            aria-label={c.sections}
+            className="order-last flex w-full gap-0.5 overflow-x-auto rounded-xl bg-background-muted p-1 [scrollbar-width:none] lg:hidden"
+          >
+            {sections.map(([key, label, to]) => (
+              <Link
+                key={key}
+                href={to}
+                aria-current={key === current ? "page" : undefined}
+                className={cn(
+                  "shrink-0 rounded-[9px] px-3.5 py-2 text-sm font-semibold no-underline",
+                  key === current ? "bg-card text-foreground shadow-sm" : "text-foreground-muted hover:bg-card hover:text-foreground",
+                )}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
         </header>
-        {/* Below lg the sections scroll in a row under the bar. */}
-        <nav aria-label={c.sections} className="mt-2 flex gap-1 overflow-x-auto lg:hidden">
-          {sections.map(([key, label, to]) => (
-            <Link
-              key={key}
-              href={to}
-              aria-current={key === current ? "page" : undefined}
-              className={cn(
-                "shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-bold no-underline",
-                key === current ? "border-accent bg-accent-soft text-accent" : "border-line bg-card text-foreground-muted",
-              )}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
       </div>
 
       <main>{children}</main>
