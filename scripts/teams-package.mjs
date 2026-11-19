@@ -2,7 +2,10 @@
 // Builds the Microsoft Teams app package (native-apps/teams) an admin uploads
 // in the Teams admin centre: manifest.json filled in, and the two icons.
 //
-//   node scripts/teams-package.mjs --client <Entra client id> [--domain embed.nexus.gerege.net] [--host teams] [--version 1.0.0]
+//   node scripts/teams-package.mjs --client <Entra client id> --domain embed.<domain> [--host teams] [--version 1.0.0]
+//
+// --domain has no default: the core install (nexus.gerege.net) runs no embed line, so the
+// package must name a distribution's live one (e.g. embed.docarys.mn).
 //
 // docs/MINI_APPS.md «Microsoft Teams».
 import { execFileSync } from "node:child_process";
@@ -13,7 +16,7 @@ import { parseArgs } from "node:util";
 const { values } = parseArgs({
   options: {
     client: { type: "string" },
-    domain: { type: "string", default: "embed.nexus.gerege.net" },
+    domain: { type: "string" },
     host: { type: "string", default: "teams" },
     version: { type: "string", default: "1.0.0" },
   },
@@ -22,7 +25,7 @@ if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(valu
   console.error("--client must be the Entra app registration's client id (a GUID)");
   process.exit(1);
 }
-if (!values.domain.startsWith("embed.")) {
+if (!values.domain?.startsWith("embed.")) {
   console.error("--domain must be the embed line's address, embed.<domain>");
   process.exit(1);
 }
