@@ -9,6 +9,7 @@
  * everything else, and the screen says so rather than pretending otherwise.
  */
 
+import { KeyRound } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useResource } from "@/shared/hooks/use-resource";
 import { api, type OAuth2Client, type OAuth2Scope } from "@/shell/api";
@@ -145,7 +146,7 @@ export default function ApiKeysPage() {
             id: k.client_id,
             title: k.client_name,
             sub: `${t("sso_clients.field.created")} ${formatDay(k.created_at)}`,
-            mark: "M",
+            mark: <KeyRound className="size-4" aria-hidden />,
             tone: k.disabled ? "gray" : "green",
             c2: <span className="font-mono text-xs break-all">{k.client_id}</span>,
             c3: lastUsed(k),

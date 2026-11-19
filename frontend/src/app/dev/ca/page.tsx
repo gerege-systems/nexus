@@ -1,5 +1,6 @@
 "use client";
 
+import { FileText } from "lucide-react";
 import React, { useCallback, useEffect, useState } from "react";
 
 import { formatDay, formatMoment } from "@/shared/datetime";
@@ -136,7 +137,7 @@ export default function CAApplicationPage() {
           id: r.id,
           title: r.ca_application_id,
           sub: r.status === "REJECTED" && r.review_note ? `${r.org_name} · ${r.review_note}` : r.org_name,
-          mark: "CA",
+          mark: <FileText className="size-4" aria-hidden />,
           tone: TONE[r.status] ?? "amber",
           c2: r.purpose,
           c3: formatDay(r.created_at),

@@ -8,6 +8,7 @@
  * notice the loopback URI somebody left on a production integration.
  */
 
+import { Link2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Spinner } from "@gerege-systems/ui";
@@ -21,7 +22,6 @@ import {
   Bullets,
   DevPage,
   DevSide,
-  initials,
   Label,
   Notice,
   SideAction,
@@ -130,7 +130,7 @@ export default function RedirectPoliciesPage() {
             rows={entries.map((e) => ({
               id: e.id,
               title: <span className="font-mono text-[13px]">{e.uri}</span>,
-              mark: initials(e.client.client_name),
+              mark: <Link2 className="size-4" aria-hidden />,
               tone: kinds[e.kind].tone,
               c2: e.client.client_name,
               c3: clientType(e.client),

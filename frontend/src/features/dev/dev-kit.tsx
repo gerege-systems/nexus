@@ -9,7 +9,7 @@
  * with <DevSide>. Colours are the theme's tokens, so every distribution's
  * accent shows through.
  */
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Plus } from "lucide-react";
 
@@ -353,6 +353,13 @@ export function Table({
   onPick?: (id: string) => void;
   empty?: ReactNode;
 }) {
+  // In the developer frame a table is never without a pick: nothing chosen, its first row is — the side
+  // column always shows something (the design, 2026-11-19).
+  const inFrame = useContext(DevSideContext) !== undefined;
+  const first = rows[0]?.id;
+  useEffect(() => {
+    if (inFrame && onPick && !picked && first) onPick(first);
+  }, [inFrame, onPick, picked, first]);
   return (
     <div className="mb-3.5 overflow-hidden rounded-[18px] border border-line bg-surface">
       <div className="hidden h-[38px] items-center gap-3 border-b border-line bg-background px-4 text-[11px] font-semibold tracking-[.06em] text-subtle uppercase sm:flex">

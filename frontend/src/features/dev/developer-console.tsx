@@ -212,9 +212,7 @@ function Frame({ me, pathname, docs, children }: { me: Me; pathname: string; doc
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-[15px] leading-tight font-bold">{me.tenant_name || "—"}</span>
-            <span className="mt-0.5 truncate text-xs leading-snug font-medium opacity-85">
-              {t("developer.section.workspace")} · {t("developer.role.developer")}
-            </span>
+            <span className="mt-0.5 truncate text-xs leading-snug font-medium opacity-85">{t("developer.section.workspace")}</span>
           </span>
           <ChevronDown className="size-4 shrink-0 opacity-80" />
         </Link>

@@ -9,6 +9,7 @@
  * only a digest and could not show one if it wanted to.
  */
 
+import { AppWindow } from "lucide-react";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { cn } from "@gerege-systems/ui";
@@ -185,6 +186,7 @@ export default function SSOClientsPage() {
           rows={apps.map((a) => ({
             id: a.client_id,
             title: a.client_name,
+            mark: <AppWindow className="size-4" aria-hidden />,
             sub: a.scopes.join(" · "),
             tone: a.disabled ? "gray" : a.client_type === "public" ? "amber" : "green",
             c2: typeLabel(a),

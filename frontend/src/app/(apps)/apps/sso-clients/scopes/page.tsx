@@ -8,6 +8,7 @@
  * user is asked to approve cannot drift apart.
  */
 
+import { ListChecks } from "lucide-react";
 import { useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Spinner } from "@gerege-systems/ui";
@@ -79,7 +80,7 @@ export default function OAuthScopesPage() {
               return {
                 id: s.name,
                 title: <span className="font-mono text-[13px]">{s.name}</span>,
-                mark: s.name.charAt(0).toUpperCase(),
+                mark: <ListChecks className="size-4" aria-hidden />,
                 tone: s.sensitive ? "amber" : "gray",
                 c2: describe(s),
                 c3: n ? say(`${n} апп`, `${n} app${n === 1 ? "" : "s"}`) : t("sso_clients.scopes.unused"),

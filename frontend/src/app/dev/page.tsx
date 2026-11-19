@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AppWindow, BookOpen, FileSignature } from "lucide-react";
+import { AppWindow, Bell, BookOpen, FileSignature } from "lucide-react";
 
 import { RelativeTime } from "@gerege-systems/ui";
 import { api, type MyNotification } from "@/shell/api";
@@ -85,7 +85,7 @@ export default function DeveloperOverview() {
         cols={[t("developer.inbox.col_notice"), undefined, t("developer.inbox.col_when"), ""]}
         rows={notices.slice(0, 2).map((n) => ({
           id: n.id,
-          mark: "!",
+          mark: <Bell className="size-4" aria-hidden />,
           tone: "amber",
           title: n.title,
           sub: n.body,

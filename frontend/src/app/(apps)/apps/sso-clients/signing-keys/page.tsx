@@ -9,6 +9,7 @@
  * metadata only — the API that feeds this never selects the private half.
  */
 
+import { ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { Spinner } from "@gerege-systems/ui";
@@ -84,7 +85,7 @@ export default function SigningKeysPage() {
             rows={keys.map((k) => ({
               id: k.kid,
               title: <span className="font-mono text-[13px]">{k.kid}</span>,
-              mark: "K",
+              mark: <ShieldCheck className="size-4" aria-hidden />,
               tone: k.active ? "green" : "gray",
               c2: <span className="font-mono">{k.algorithm}</span>,
               c3: formatDay(k.created_at),

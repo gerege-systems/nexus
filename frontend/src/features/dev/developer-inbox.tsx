@@ -1,5 +1,6 @@
 "use client";
 
+import { Bell } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -58,7 +59,7 @@ export default function DeveloperInboxPage() {
         cols={[t("developer.inbox.col_notice"), undefined, t("developer.inbox.col_when"), t("developer.inbox.col_status")]}
         rows={items.map((n) => ({
           id: n.id,
-          mark: "!",
+          mark: <Bell className="size-4" aria-hidden />,
           tone: "amber",
           title: n.title,
           sub: n.body,

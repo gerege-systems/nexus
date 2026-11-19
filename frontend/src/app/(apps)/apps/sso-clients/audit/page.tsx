@@ -8,6 +8,7 @@
  * they have since forgotten about (withdraw it).
  */
 
+import { AppWindow } from "lucide-react";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { Spinner } from "@gerege-systems/ui";
@@ -119,7 +120,7 @@ export default function AccessAuditPage() {
             rows={clients.map((c) => ({
               id: c.client_id,
               title: c.client_name,
-              mark: initials(c.client_name),
+              mark: <AppWindow className="size-4" aria-hidden />,
               tone: c.disabled ? "gray" : "green",
               sub: c.last_used_at
                 ? say("Сүүлд ", "Last used ") + relativeDate(c.last_used_at, "", locale)
