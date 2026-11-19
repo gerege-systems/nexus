@@ -24,9 +24,8 @@ import (
 // PermissionReply is answering citizens as the organisation (00197).
 const PermissionReply = "messages.reply"
 
-// Routes mounts /messages inside the authenticated group.
-//
-// ponytail: clients poll (4s open thread, 30s badge); move to SSE when concurrent users make polling the load
+// Routes mounts /messages inside the authenticated group. Clients hear about new
+// messages over the live stream (GET /api/v1/me/live, docs/MESSAGES.md), not by polling.
 func (s *Store) Routes(r chi.Router) {
 	r.Route("/messages", func(mr chi.Router) {
 		mr.Get("/conversations", s.handleList)
