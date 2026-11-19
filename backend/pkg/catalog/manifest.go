@@ -93,7 +93,7 @@ type Manifest struct {
 	//
 	// Optional, and optional on purpose: most apps have no opinion, and a
 	// deployment with four apps does not need four numbers. What it replaces is
-	// a list of app ids written into frontend/src/shell/layout.tsx, which no
+	// a list of app ids written into frontends/classic/src/shell/layout.tsx, which no
 	// app outside this repository could add itself to.
 	Order int `json:"order,omitempty"`
 	// ShortName is the app's name under its tile in the rail, which fits about

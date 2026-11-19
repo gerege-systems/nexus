@@ -2,7 +2,7 @@
 <!--
     Sign-in — «21 · Desktop апп — нэвтрэх», as on macOS (LoginView): the welcome, three
     steps and the e-ID button on the left (56%), the night-sky brand panel on the right. The button opens e-ID Mongolia's sign-in
-    widget: the web's frontend/public/eid-login.js drawn in XAML, as macOS, iOS
+    widget: the web's frontends/classic/public/eid-login.js drawn in XAML, as macOS, iOS
     (EIDLoginWidget.swift) and Android (EidLoginWidget.kt) draw it. Keep them alike.
     Token (USB) sign-in is not offered on Windows.
 -->

@@ -17,7 +17,7 @@
 
 **Өөрийн хост (`MCP_HOST`).** Backend ба frontend хоёуланд нь тохируулна. Edge (`mcp.<домэйн>.conf`):
 `/` → frontend — танилцуулга ба туслах тус бүрийн холбох заавар (`app/(public)/assistants`,
-`frontend/src/features/received/mcp-landing.tsx`; `proxy.ts` нь `/`-ийг тэр хуудас руу rewrite
+`frontends/classic/src/features/received/mcp-landing.tsx`; `proxy.ts` нь `/`-ийг тэр хуудас руу rewrite
 хийнэ); `= /mcp`, `/.well-known/oauth-protected-resource`, `/api/` → backend. API тэнд `POST /mcp`
 ба metadata-д хариулж, `resource` нь тэр хостын `/mcp`. Нэвтрэлт үндсэн хост дээрээ (`SSO_ISSUER`)
 хэвээр; `/api/v1/mcp` ч ажилласаар.
@@ -122,4 +122,4 @@ Gerege Nexus-ийг устгана.
   шалгаагүй.
 
 Код: `backend/internal/workspace/ssoprovider/connector.go`, `connector_sweep.go`,
-`backend/internal/workspace/person/received.go`, `frontend/src/features/received/`.
+`backend/internal/workspace/person/received.go`, `frontends/classic/src/features/received/`.

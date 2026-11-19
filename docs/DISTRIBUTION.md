@@ -4,11 +4,17 @@
 өөрийн репо, өөрийн `main.go`, өөрийн app-ууд, брэнд, домэйн — доороо энэ
 цөмтэй. Энэ баримт тэр хоёрын хоорондох гэрээг тайлбарлана. 2026-09-13-нд
 энэ репогийн `.github/workflows/`, `backend/pkg/nexus`, `backend/testdata/canary`,
-`frontend/src/shared/brand*.ts` ба snapshot distribution-уудын `core-sync.yml`, `deploy/sync-core.sh`,
+`frontends/classic/src/shared/brand*.ts` ба snapshot distribution-уудын `core-sync.yml`, `deploy/sync-core.sh`,
 `core/SNAPSHOT`, `deploy/Dockerfile`-аас уншиж бичсэн; distribution-уудын жагсаалтыг 2026-11-19-нд
 `gerege-systems` байгууллагын репо бүрийн `go.mod` ба `core/SNAPSHOT`-оос шалгаж шинэчилсэн.
 
 [Баримтын төв](README.md) · [App бичих](MODULES.md) · [Архитектур](ARCHITECTURE.md)
+
+> **ДҮРЭМ — Frontend нь distribution-ийх.** Цөм [`frontends/`](../frontends/README.md)-д frontend-ийн хэд хэдэн
+> хувилбар (одоо `classic`) барина. Distribution нэгийг нь сонгож өөрийн `frontend/` руу **нэг удаа хуулна** —
+> түүнээс хойш тэр код бүхэлдээ distribution-ийх: дураараа засна, нэмнэ, устгана. Цөмийн frontend-ийг build-ийн
+> үед татаж, дээр нь давхарлах (`prepare-core.sh`, `overlay-core.sh`, `REPLACES`) **больсон**: цөмд засаад
+> distribution-д дахин засах ажил байхгүй. Цөмөөс frontend хамаарах ганц зүйл бол API. Дэлгэрэнгүй: [Frontend](#frontend).
 
 > **ДҮРЭМ — Easy горим.** Цөм хоёр горимтой: **Classic** (цөмийн, цэс доторх) ба **Easy** (`/board`).
 > **Easy горимыг distribution бүр дураараа өөрчилж, өөрийнхөөрөө customize хийж болно** — толгой, цэс, дэлгэц,
@@ -22,9 +28,9 @@
 Нэг бинарь = цөм + distribution-ий app-ууд. Distribution-ий `main.go`
 app-уудаа бүтээж (`nexus.Register`), `host.Run`-ийг дуудна; route, эрх, цэс,
 schema, тайлан, AI tool бүгд [`pkg/nexus`](../backend/pkg/nexus)-ийн гэрээгээр
-орно ([App бичих](MODULES.md)). Бүрхүүл (`frontend/`), миграц
-(`backend/db/migrations`), каталог (`catalog/`) нь цөмийнх; distribution зөвхөн
-өөрийн манифест, chronicle, брэндээ нэмнэ.
+орно ([App бичих](MODULES.md)). Миграц
+(`backend/db/migrations`), каталог (`catalog/`) нь цөмийнх; distribution өөрийн манифест, chronicle,
+брэндээ нэмнэ. Frontend нь цөмийн хувилбараас хуулж авсан distribution-ий өөрийн код ([Frontend](#frontend)).
 
 Цөмийг авах хоёр хэлбэр бий, мөн тэд өөр өөр дүрэмтэй:
 
@@ -45,6 +51,39 @@ CI, залгаасны дүрмүүд тэднийг тооцохгүй.
 Snapshot хэлбэр нь distribution цөмийн файлд залгаас (жишээ нь өөрийн консол,
 миграц, `routes.txt`-ийн мөрүүд) хийх шаардлагатай үед л
 зөвтгөгдөнө; бусад тохиолдолд Go dependency хэлбэр.
+
+## Frontend
+
+Цөмийн [`frontends/<нэр>/`](../frontends/README.md) бүр бол бүрэн, бие даасан frontend-ийн **жишээ**
+(одоо ганц `classic` — цөмийн өөрийн nexus.gerege.net-ийнх). Distribution:
+
+1. **Сонгоод нэг удаа хуулна.** Цөмийн tag дээрээс:
+
+   ```sh
+   mkdir -p frontend && git -C ../nexus archive backend/vX.Y.Z frontends/classic | tar -x --strip-components=2 -C frontend
+   ```
+
+   Тэгээд `frontend/`-оо өөрийн repo-д commit хийнэ. Ямар хувилбар, ямар commit-оос авснаа README-дээ нэг мөрөөр
+   бичнэ — дараа нь цөмийн засвар хэрэгтэй болбол хаанаас харьцуулахаа мэдэхийн тулд.
+2. **Дураараа засна.** Хуудас, цэс, бүрхүүл, `next.config.ts`, тест бүгд distribution-ийх. Цөмийн шинэ хувилбар
+   frontend-ийг дагуулж өөрчлөхгүй; цөмд гарсан засвар хэрэгтэй бол distribution өөрөө (жишээ нь
+   `git diff backend/vA..backend/vB -- frontends/classic`-ээс) сонгож авна. Албадлага байхгүй.
+3. **Build нь өөрийн `frontend/`-оос.** `deploy/prepare-core.sh`-ийн frontend хэсэг, `overlay-core.sh`,
+   `frontend/REPLACES`, `.build/core/frontend` хэрэггүй: `docker build frontend/` (хувилбарын `Dockerfile`).
+   Цөмийн backend нь Go dependency хэвээр (`go.mod`).
+
+Хуулбар цөмийн repo-гүй ажиллана: цөмийн Go эх, fixture-ийг уншдаг тестүүд (`vitest.config.mts`-ийн
+`coreContract`) өөрөө алгасагдана; `/docs` апп цөмийн `docs/` байхгүй үед хоосон эхэлнэ
+(`scripts/generate-docs.mjs --if-source`). `icons.generated.ts`-ийг өөрийн модулиудын icon-оор
+шинэчлэх бол `scripts/generate-icon-map.mjs`-ийн `ROOT`-ийг өөрийн repo руу заана.
+
+**Цөмөөс хамаарах ганц зүйл — API.** Хуулбар frontend цөмийн HTTP API-г (`/api/…`, cookie, `/auth/me`) дуудна.
+Цөм API-г эвдэх өөрчлөлтийг CHANGELOG-д «Distribution-д» гэж тэмдэглэнэ; distribution цөмийн tag-аа ахиулахдаа
+түүнийг уншина.
+
+**Шилжих (одоо overlay ашиглаж буй distribution):** build-ийн дараах `.build/core/frontend`-ийг (overlay,
+залгаасууд хийгдсэн байдлаар нь) өөрийн `frontend/` болгон commit хийж, `prepare-core.sh`/`overlay-core.sh`-ийн
+frontend хэсэг, `REPLACES`-ийг устгана.
 
 ## Snapshot-ийн бүтэц
 
@@ -198,7 +237,7 @@ distribution-ий `deploy/Dockerfile`). `-X` буруу замыг нэрлэв�
 | `BRAND_YOUTUBE_URL` | Footer-ийн «НӨӨЦ» хэсэгт YouTube сувгийн холбоос. Хоосон бол холбоос гарахгүй |
 | `BRAND_PHONE_TAB_PATH`, `BRAND_PHONE_TAB_LABEL`, `BRAND_PHONE_TAB_ICON` | Утасны доод мөрөнд «Харилцагчид»-ын ард distribution-ий өөрийн нэг таб: энэ host дээрх зам, нэр (хэл тус бүрээр `brand.phone_tab`-аар `BRAND_COPY_FILE`-д), цэсний дүрсний нэр (`shell/icons`). Жишээ нь contract.mn-ийн «Гэрээ» → «Миний гэрээ». Зам хоосон бол таб гарахгүй |
 | `BRAND_COPY_FILE` | `/brand/copy.json` — i18n түлхүүрийг хэл тус бүрээр дарна ([`brand/README.md`](../brand/README.md)) |
-| `LANDING_SECTIONS` | Нүүр хуудасны хэсгүүд, дарааллаар (`frontend/src/features/site/landing.ts`) |
+| `LANDING_SECTIONS` | Нүүр хуудасны хэсгүүд, дарааллаар (`frontends/classic/src/features/site/landing.ts`) |
 | `LANDING_MEDIA_FILE` | `/brand/landing/media.json` — нүүр хуудасны зургууд (hero утас, showcase дэлгэц, картын зураг, хаалтын туузны дэвсгэр). `brand/` доторх зураг, фонт `/brand/…` хаягаар үйлчлэгдэнэ ([`brand/README.md`](../brand/README.md)) |
 | `BRAND_THEME_STYLE` | `data-style`: `nova vega maia lyra mira luma sera rhea nexus` (анхдагч `nexus`) |
 | `BRAND_THEME_DEPTH` | `data-depth`: `flat soft raised deep` (анхдагч `soft`) |
@@ -210,17 +249,16 @@ distribution-ий `deploy/Dockerfile`). `-X` буруу замыг нэрлэв�
 `<html>` атрибутуудыг `BRAND_THEME_*`-д, CSS блокийг `brand/theme.css`-д хийж
 `BRAND_THEME_CSS_FILE=/brand/theme.css`. Блок `<body>`-ийн төгсгөлд layer-гүй
 `<style>` болж орох тул сангийн болон цөмийн токеныг дарна
-(`frontend/src/shell/brand-theme.ts`). Зөвшөөрөгдөөгүй утга чимээгүй хаягдана.
+(`frontends/classic/src/shell/brand-theme.ts`). Зөвшөөрөгдөөгүй утга чимээгүй хаягдана.
 Хэрэглэгч Тохиргоо → Харагдац дээр accent сонгосон үед л тэр хөтөч дээр
 deployment-ийн accent дарагдана. Бүгд асах үед нэг удаа уншигдана — өөрчлөлт
 контейнер дахин асахад.
 
 ### Өөр загвартай хуудас
 
-Брэнд, бичвэр хангалтгүй бол доорх хуудсуудыг огт өөр загвартай React хуудсаар солино.
-Distribution-ий `frontend/` нь build-ийн өмнө цөмийн `frontend/` дээр хуулагддаг тул
-ижил замд өөрийн файлаа тавина. Эдгээр файл цөмийн гэрээ: экспортыг нь
-`frontend/tests/replaceable-pages.test.mjs` барина.
+Брэнд, бичвэр хангалтгүй бол доорх хуудсуудыг distribution өөрийн `frontend/` дотор шууд засна, огт өөр
+загвартай болгоно (frontend нь distribution-ийх — [Frontend](#frontend)). Хүснэгт нь хаана юу байгааг л заана;
+цөм эдгээрийн экспортыг гэрээ болгон барихаа больсон.
 
 | Хуудас | Файл | Гэрээ |
 | --- | --- | --- |
@@ -276,7 +314,7 @@ Distribution-ий `frontend/` нь build-ийн өмнө цөмийн `frontend/
 - `src/app/(board)/board/` доор **өөрийн дэлгэц нэмж**, цөмийнхийг сольж болно.
 - Цэсний бүтэц, хэсгүүдийн нэр, өнгө, хэмжээ, үйлчилгээний каталог (`catalog.tsx`), тайлангийн үзүүлэлтийг өөрийн
   бизнесээр (гэрээ, тамга, төлбөр гэх мэт) дүүргэж болно — бизнесийн дэлгэц distribution-д байх ёстой газар нь энэ.
-- Цөмийн шинэчлэлт Easy горимын distribution-ий өөрчлөлтийг дарахгүй: distribution-ий `frontend/` цөмийн дээр хуулагдана.
+- Цөмийн шинэчлэлт Easy горимын distribution-ий өөрчлөлтийг дарахгүй: frontend нь distribution-ий өөрийн хуулбар.
 
 Цөм хоёр зүйлийг л баталгаажуулна, distribution эдгээрийг эвдэхгүй байх ёстой:
 

@@ -13,7 +13,7 @@ const t = (key: string) => key;
 
 // The 503 a write gets while Maintenance is on, as the backend's own test pins it
 // (backend/internal/workspace/auth/me_contract_test.go): one file, read by both sides.
-const fixtures = join(import.meta.dirname, "..", "..", "backend", "internal", "workspace", "auth", "testdata");
+const fixtures = join(import.meta.dirname, "..", "..", "..", "backend", "internal", "workspace", "auth", "testdata");
 const maintenanceRefusal = readFileSync(join(fixtures, "maintenance_refusal.json"), "utf8");
 
 test("a write refused during Maintenance shows the server's message, not the server-fault line", async () => {

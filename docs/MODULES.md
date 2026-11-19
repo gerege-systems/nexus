@@ -92,9 +92,9 @@ middleware-ийн ард орох эсэх нь app-ийн өөрийн мөр �
 ### Цэсний icon
 
 `icon` нь [lucide](https://lucide.dev/icons)-ийн kebab-case нэр (`graduation-cap`, `calendar-clock`).
-Shell icon-уудыг ажиллах үед нэрээр татдаггүй — `frontend/src/shell/icons.generated.ts`-ийн статик
+Shell icon-уудыг ажиллах үед нэрээр татдаггүй — `frontends/classic/src/shell/icons.generated.ts`-ийн статик
 жагсаалтаар зурна; жагсаалтад байхгүй нэр `package` (хайрцаг) icon болж харагдана. Жагсаалтыг
-`frontend/scripts/generate-icon-map.mjs` гурван эх сурвалжаас бүтээнэ:
+`frontends/classic/scripts/generate-icon-map.mjs` гурван эх сурвалжаас бүтээнэ:
 
 1. Энэ модны Go цэс (`Icon: "..."`), каталогийн манифест (`"icon": "..."`), shell-ийн өөрийн хайлт.
 2. `commonAppIcons` — боловсрол, бизнесийн аппын хамгийн түгээмэл 65 icon (хичээл, хүн, цаг,
@@ -107,7 +107,7 @@ Distribution icon нэмэх:
   цэс, манифест уншигдана (`npm run icons:generate`, CI-д `-- --check`).
 - **Цөмийн web image-ийг ашигладаг бол** эхлээд `commonAppIcons`-д байгаа icon-оос сонго. Байхгүй
   бол цөмд PR: `commonAppIcons`-д нэг мөр нэмээд `npm run icons:generate`-ийн гаралтыг commit хий.
-  Жагсаалт хязгаартай (`frontend/tests/menu-icons.test.tsx`, 150) — icon бүр нэвтэрсэн shell-ийн
+  Жагсаалт хязгаартай (`frontends/classic/tests/menu-icons.test.tsx`, 150) — icon бүр нэвтэрсэн shell-ийн
   chunk-д нэг статик import.
 - Нэр lucide-д байгаа эсэхийг `backend/internal/workspace/menu/testdata/lucide-icons.txt` хэлнэ.
 
@@ -186,7 +186,7 @@ Distribution icon нэмэх:
 түүнийг цэс ачаалахад, дараа нь live үйл явдал (`notifications`, `messages`, `partners`,
 `contracts`) ирэх бүрд ба хуудас дахин харагдахад (нуугдсан үед биш) уншиж мөр ба аппын
 rail tile дээр харуулна — 0 бол юу ч үгүй, 99-өөс дээш бол `99+`. Хэд хэдэн мөр нэг замыг заавал нэг л
-удаа уншина; алдаа гарвал тоо л алга болно (`frontend/src/shell/menu-badge.tsx`).
+удаа уншина; алдаа гарвал тоо л алга болно (`frontends/classic/src/shell/menu-badge.tsx`).
 
 ```go
 {ID: "messenger_inbox", Label: "Мессеж", Frame: "/r/messenger/", Badge: "/api/v1/messenger/unread"}
@@ -337,7 +337,7 @@ tile, цэс, `/api/platform/v1/apps/{id}` доорх API нь солигдон�
 
 Хандалт, connector-ууд тусдаа апп биш, «Тохиргоо»-ны мөр (өмнөх `nexus.access` core апп
 байхгүй). Manifest-даа `chrome: true` зарласан апп-ын дэлгэцүүд Самбарын цэс дотор
-нэгддэг (`frontend/src/shell/layout.tsx`).
+нэгддэг (`frontends/classic/src/shell/layout.tsx`).
 
 ## App-ийн өөрийн дэлгэц (`/r/`)
 
@@ -516,11 +516,11 @@ Distribution өөрийн person app-ийг хүн бүрт анхдагчаар
 ## Аппын дэлгэц цөмийн бүрхүүлд
 
 Бүрхүүл бол бүх distribution-ий нэг образ (`web`), тиймээс distribution-ий аппын
-дэлгэц ч энд, `frontend/src/app/(apps)/apps/<slug>/` дор амьдарна — `kiosk`, `kiosk-directory`
+дэлгэц ч энд, `frontends/classic/src/app/(apps)/apps/<slug>/` дор амьдарна — `kiosk`, `kiosk-directory`
 шиг. Статик сегмент нь `apps/[slug]/[[...path]]` (багц аппын дэлгэц, `shared/package-screen`)-ээс
 давуу тул өөрийн дэлгэцгүй апп тэр замаар зурагдана. Gerege Wallet (`bank`) ба Mini апп
 консол (`miniapp`)-ын дэлгэц 2026-10-30-нд цөмөөс гарав: Wallet нь App Store-оос
-суудаг бие даасан mini app болно ([Mini app](MINI_APPS.md)). Бүх зам `frontend/src/`-ээс:
+суудаг бие даасан mini app болно ([Mini app](MINI_APPS.md)). Бүх зам `frontends/classic/src/`-ээс:
 
 | Файл | Юу |
 | --- | --- |
@@ -796,7 +796,7 @@ err := nexus.Notify(ctx, nexus.Notification{
   солихгүй: shell тэр байгууллагыг нэрлэсэн баталгаажуулах цонх нээж, хүн зөвшөөрсөн үед л шилжээд
   `?ws`-гүй хаягийг нээнэ. Татгалзвал одоогийн байгууллагадаа үлдэнэ; хүний гишүүнчлэлд байхгүй id-г
   огт асуухгүй орхино. Аль ч тохиолдолд `?ws` хаягаас арилна
-  (`frontend/src/shell/workspace-from-link.tsx`).
+  (`frontends/classic/src/shell/workspace-from-link.tsx`).
 - **Хүний API:** `GET /api/v1/me/notifications` (шинэ нь эхэнд, `?before=<id>`),
   `GET …/unread-count`, `POST …/{id}/read`, `POST …/read-all`, `GET …/email-kinds`,
   `GET …/email-mutes`, `PUT|DELETE …/email-mutes/{kind}` (төрлөөр мэйл хаах / нээх).

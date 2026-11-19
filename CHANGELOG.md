@@ -3775,7 +3775,7 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 - **Үлдсэн:** frontend-ийн `platformHealth`-ийг cookie-тэй болгох; `/metrics` (тусдаа, Medium олдвор)
   build-ийн мэдээллийг нэвтрэлтгүй өгсөөр байгаа.
 - **Review-ийн дараа:** frontend-ийн `api.platformHealth`-аас `credentials: "omit"`-ийг хассан
-  ([`client.ts`](frontend/src/shared/api/client.ts)) — `request()` анхдагчаараа cookie илгээдэг тул
+  ([`client.ts`](frontends/classic/src/shared/api/client.ts)) — `request()` анхдагчаараа cookie илгээдэг тул
   нэвтэрсэн хүнд хувилбарын мөр буцаж харагдана; нэвтрээгүй хүнд өмнөх шиг зөвхөн нэр. Прод-д `/health`
   ижил origin; хөгжүүлэлтэд (`:3000` → `:8080`) router-ийн CORS (`AllowCredentials: true`,
   `ALLOWED_ORIGINS`-ийн жагсаалт) `/health`-ийг мөн хамардаг. Дээрх «хувилбарын мөр алга болно» ба
@@ -4010,7 +4010,7 @@ Frontend-ийн шинжилгээний R8, R9, R10 — гурвуулаа **х
 - **Review-ийн дараа:** `auth.message.code_dead` бичвэрийг хоёр хэлээр зассан — «Код буруу эсвэл хүчингүй
   болсон байна. Шалгаад дахин оролдоно уу, эсвэл админаас шинэ код хүснэ үү.» / «That code is not right or
   is no longer valid. Check it and try again, or ask your administrator for a new one.»
-  ([`auth.ts`](frontend/src/shared/i18n/addons/auth.ts)). Түлхүүрийг зөвхөн `/login/set-password`
+  ([`auth.ts`](frontends/classic/src/shared/i18n/addons/auth.ts)). Түлхүүрийг зөвхөн `/login/set-password`
   хэрэглэдэг; хуучин бичвэрийг түгжсэн тест байхгүй. Дээрх «Үлдсэн»-ий эхний зүйл үүгээр хаагдсан.
 
 ### Changed — CI: shellcheck-ийн таталт дахин оролддог, PR-ийн хуучин гүйлт цуцлагддаг, job бүр хугацааны хязгаартай (2026-11-12)
@@ -4445,8 +4445,8 @@ Frontend-ийн шинжилгээний R8, R9, R10 — гурвуулаа **х
   Тиймээс хэнийг ч эвдэхгүй.
 - **Хаана:** [`me.go`](backend/internal/workspace/auth/me.go) (хариу нь `map`-ийн оронд `meResponse`
   struct), [`accessmode.go`](backend/internal/workspace/auth/accessmode.go) (`readOnlyRefusal`,
-  `noticeKindMaintenance`), [`error.ts`](frontend/src/shared/api/error.ts),
-  [`access.ts`](frontend/src/shell/access.ts). `frontend/src/shell/layout.tsx` өөрчлөгдөөгүй.
+  `noticeKindMaintenance`), [`error.ts`](frontends/classic/src/shared/api/error.ts),
+  [`access.ts`](frontends/classic/src/shell/access.ts). `frontend/src/shell/layout.tsx` өөрчлөгдөөгүй.
 - **Гэрээний тест:** хоёр талын уншдаг НЭГ fixture —
   [`testdata/me.json`](backend/internal/workspace/auth/testdata/me.json),
   [`testdata/maintenance_refusal.json`](backend/internal/workspace/auth/testdata/maintenance_refusal.json).
@@ -4455,9 +4455,9 @@ Frontend-ийн шинжилгээний R8, R9, R10 — гурвуулаа **х
   [`me_contract_db_test.go`](backend/internal/workspace/auth/me_contract_db_test.go) засварын горим
   асаалттай, зарлалтай үед жинхэнэ `HandleMe` ба `RefuseIfReadOnly`-ийн гаралт fixture-ийн хэлбэртэй
   (түлхүүр, төрөл), kind нь fixture-ийнхтэй ижил болохыг шалгана. Frontend:
-  [`me-contract.test.tsx`](frontend/tests/me-contract.test.tsx) тэр fixture-ээр бүрхүүлийг зурж гурван
+  [`me-contract.test.tsx`](frontends/classic/tests/me-contract.test.tsx) тэр fixture-ээр бүрхүүлийг зурж гурван
   мөр гарч, засварынх нь хар мөр болохыг, мөн `Identity`-ийн талбарууд fixture-ийн түлхүүртэй яг
-  таарахыг шалгана; [`describe-error.test.ts`](frontend/tests/describe-error.test.ts) 503-ын
+  таарахыг шалгана; [`describe-error.test.ts`](frontends/classic/tests/describe-error.test.ts) 503-ын
   fixture-ээс серверийн мессеж гарч, бусад 5xx ерөнхий мөртэй үлдэхийг шалгана.
 - **Хэрхэн шалгасан:** `gofmt -l .`, `go vet ./...`, `GOOS=linux GOARCH=amd64 go build ./...`,
   `CGO_ENABLED=0 go test ./...` локалд ногоон. Хуучин алдааг буцааж оруулахад (`json:"Notices"`,

@@ -2,7 +2,7 @@
  * Project documentation manifest.
  *
  * Data only, and the one place the published site's shape is decided:
- * frontend/scripts/generate-docs.mjs builds the docs app's pages and its
+ * frontends/classic/scripts/generate-docs.mjs builds the docs app's pages and its
  * navigation from this list, so a page that is not here is not published, and
  * a page that is here without a file fails the build rather than appearing
  * empty.

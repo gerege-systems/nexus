@@ -17,11 +17,11 @@ import (
 // declared in Go and drawn in TypeScript, and no compiler sees both ends.
 //
 // What changed is where the answer comes from. The check used to parse a
-// hand-written map out of frontend/src/shell/layout.tsx — sixty icons imported
+// hand-written map out of frontends/classic/src/shell/layout.tsx — sixty icons imported
 // by name, which was also the reason an app outside this repository could not
 // use an icon the core had not thought of. The map is gone; lucide resolves
 // names at runtime, so the drawable set is lucide's own and is exported to
-// testdata/lucide-icons.txt by frontend/scripts/export-lucide-icons.mjs.
+// testdata/lucide-icons.txt by frontends/classic/scripts/export-lucide-icons.mjs.
 //
 // So this test no longer holds a frontend file to a Go file. It holds Go to the
 // icon library, which is the dependency that actually decides.
@@ -73,7 +73,7 @@ func TestEveryMenuIconIsDrawnByTheFrontend(t *testing.T) {
 			t.Errorf("%s names the icon %q, which lucide does not have;"+
 				" use a name from backend/internal/workspace/menu/testdata/lucide-icons.txt."+
 				" If lucide has it and the list does not, the list is stale:"+
-				" run npm run icons:export from frontend/", where, icon)
+				" run npm run icons:export from frontends/classic/", where, icon)
 		}
 	}
 }
@@ -84,7 +84,7 @@ func lucideIcons(t *testing.T, root string) map[string]bool {
 	path := filepath.Join(root, "backend", "internal", "workspace", "menu", "testdata", "lucide-icons.txt")
 	file, err := os.Open(path) // #nosec G304 -- a fixed path under the repository
 	if err != nil {
-		t.Fatalf("read the lucide icon list: %v (run `npm run icons:export` from frontend/)", err)
+		t.Fatalf("read the lucide icon list: %v (run `npm run icons:export` from frontends/classic/)", err)
 	}
 	defer file.Close() //nolint:errcheck // read-only
 
@@ -116,7 +116,7 @@ func repoRoot(t *testing.T) string {
 	}
 	// Walk up until the directory holding both halves of the repository.
 	for range 8 {
-		if _, err := os.Stat(filepath.Join(dir, "frontend", "src", "app")); err == nil {
+		if _, err := os.Stat(filepath.Join(dir, "frontends", "classic", "src", "app")); err == nil {
 			return dir
 		}
 		parent := filepath.Dir(dir)
@@ -125,6 +125,6 @@ func repoRoot(t *testing.T) string {
 		}
 		dir = parent
 	}
-	t.Skip("frontend tree not found next to the backend module; skipping the icon check")
+	t.Skip("frontends/classic tree not found next to the backend module; skipping the icon check")
 	return ""
 }

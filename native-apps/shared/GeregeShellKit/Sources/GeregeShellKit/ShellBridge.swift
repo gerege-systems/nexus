@@ -3,7 +3,7 @@ import Foundation
 /// What a shell advertises: exactly the cases its native switch handles.
 ///
 /// `scripts/check-shell-contract.mjs` reads the lists between the
-/// `shell-manifest` markers, checks every name against `frontend/src/shell/shell.ts`
+/// `shell-manifest` markers, checks every name against `frontends/classic/src/shell/shell.ts`
 /// and renders the per-client table in `docs/SHELL_CONTRACT.md` §9 from them.
 public struct ShellManifest: Sendable {
     public let platform: String

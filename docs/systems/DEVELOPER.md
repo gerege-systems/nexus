@@ -3,10 +3,10 @@
 Гадны хөгжүүлэгч «Sign in with …» OAuth2 клиентээ бүртгэж, e-ID CA-д итгэмжлэгдсэн тал (RP) болох
 өргөдлөө өгч, OIDC лавлахаа уншдаг сайт. Кодоос уншиж бичсэн (2026-11-19) — зорилго биш, одоогийн
 байдал. Эх сурвалж:
-[`frontend/src/app/dev`](../../frontend/src/app/dev/layout.tsx),
-[`frontend/src/features/dev/developer-console.tsx`](../../frontend/src/features/dev/developer-console.tsx),
-[`frontend/src/shell/control-plane-host.mjs`](../../frontend/src/shell/control-plane-host.mjs),
-[`frontend/src/features/sso-clients/api.ts`](../../frontend/src/features/sso-clients/api.ts),
+[`frontends/classic/src/app/dev`](../../frontends/classic/src/app/dev/layout.tsx),
+[`frontends/classic/src/features/dev/developer-console.tsx`](../../frontends/classic/src/features/dev/developer-console.tsx),
+[`frontends/classic/src/shell/control-plane-host.mjs`](../../frontends/classic/src/shell/control-plane-host.mjs),
+[`frontends/classic/src/features/sso-clients/api.ts`](../../frontends/classic/src/features/sso-clients/api.ts),
 [`backend/internal/workspace/ssoclient`](../../backend/internal/workspace/ssoclient/ssoclient.go).
 
 [Баримтын төв](../README.md) · [Нэвтрэлт ба эрх](../IDENTITY.md) · [App бичих](../MODULES.md) ·
@@ -27,7 +27,7 @@
 
 ## Хостын шийдвэр
 
-`frontend/src/proxy.ts` → `developerHostDecision(host, DEVELOPER_HOST, path)`:
+`frontends/classic/src/proxy.ts` → `developerHostDecision(host, DEVELOPER_HOST, path)`:
 
 | Нөхцөл | Хариу |
 | --- | --- |
@@ -51,7 +51,7 @@
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
-| `DEVELOPER_HOST` | `frontend/src/proxy.ts`, `app/dev/layout.tsx` | анхдагчгүй | Сайтын хост. Хоосон бол production-д байхгүй |
+| `DEVELOPER_HOST` | `frontends/classic/src/proxy.ts`, `app/dev/layout.tsx` | анхдагчгүй | Сайтын хост. Хоосон бол production-д байхгүй |
 | `DEVELOPER_CONSOLE_ORIGIN` | `internal/workspace/ssoprovider` (`EnsureConsoleClient`) | хоосон — юу ч хийхгүй | Тавибал ачаалахад хөгжүүлэгчийн консолыг PKCE-тэй нийтийн OAuth2 клиент болгон бүртгэнэ: redirect `<origin>/auth/callback`, logout `<origin>/`. Origin өөрчлөгдвөл redirect URI-г дагуулж шинэчилнэ |
 | `DEVELOPER_CONSOLE_CLIENT_ID` | мөн тэнд | `gerege-developer-console` | Тэр клиентийн ID. Эзэмшигч байгууллага нь `SSO_DEFAULT_CLIENT_TENANT` (анхдагч `demo`); байгууллага байхгүй бол бүртгэлийг алгасна |
 | `SSO_CLIENT_ISSUER` | `ssoclient.ConfigFromEnv` | хоосон = federation унтраалттай | Нэвтрэлтийг өөр provider-т шилжүүлнэ |
@@ -80,14 +80,14 @@ Federation асаалттай үед локал нэвтрэлт хаагдан�
 
 ## Нийтийн хуудсууд (нэвтрэлтгүй)
 
-Docs сайтын жишгээр олон хуудас: нийтлэг frame ([`developer-site.tsx`](../../frontend/src/features/dev/developer-site.tsx)) —
+Docs сайтын жишгээр олон хуудас: нийтлэг frame ([`developer-site.tsx`](../../frontends/classic/src/features/dev/developer-site.tsx)) —
 толгой мөрөнд хэсгүүд жинхэнэ хуудас (`aria-current`), «Баримт бичиг ↗» docs сайт руу, хэл, «Нэвтрэх» эсвэл
 нэвтэрсэн бол «Консол»; footer. `DeveloperConsole` эдгээр замыг `me`-г хүлээлгүй, нэвтэрсэн эсэхээс үл хамааран
 frame-д нь зурна (`DEV_GUIDES`).
 
 | Зам | Хуудас | Юу |
 | --- | --- | --- |
-| `/` (нэвтрээгүй) | Нүүр ([`developer-landing.tsx`](../../frontend/src/features/dev/developer-landing.tsx)) | Хэнд, нэвтэрсний дараах дэлгэцүүд, дөрвөн алхам, заавар бүрийн карт, docs ба танилцуулга руу |
+| `/` (нэвтрээгүй) | Нүүр ([`developer-landing.tsx`](../../frontends/classic/src/features/dev/developer-landing.tsx)) | Хэнд, нэвтэрсний дараах дэлгэцүүд, дөрвөн алхам, заавар бүрийн карт, docs ба танилцуулга руу |
 | `/dev/start` | Эхлэх | Апп бүртгэхээс эхний нэвтрэлт хүртэл — алхам, код |
 | `/dev/oidc` | OAuth2 · OIDC | Discovery, endpoint, grant, scope, token, түлхүүр — лавлах |
 | `/dev/eid` | e-ID | CA-д RP болох, AUTH ба SIGN, нэвтрэх замууд, SDK |
@@ -122,7 +122,7 @@ frame-д нь зурна (`DEV_GUIDES`).
 
 ## OAuth2 клиент
 
-[`features/sso-clients/api.ts`](../../frontend/src/features/sso-clients/api.ts) (`/api/v1/sso-clients/…`):
+[`features/sso-clients/api.ts`](../../frontends/classic/src/features/sso-clients/api.ts) (`/api/v1/sso-clients/…`):
 
 | Endpoint | Үйлдэл |
 | --- | --- |

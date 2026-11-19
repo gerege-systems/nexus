@@ -21,7 +21,7 @@ CONFIGURATION=Release ./build.sh
 
 ## Локал сервертэй туршилт
 
-Репогийн үндсээс backend (`make dev-backend`) ба frontend (`cd frontend && npm run dev`, `:3000`)
+Репогийн үндсээс backend (`make dev-backend`) ба frontend (`cd frontends/classic && npm run dev`, `:3000`)
 хоёуланг асаагаад Debug build-ийг `API_BASE_URL=http://nexus.localhost:3000`-аар тийш заана
 (`localhost` биш: байгууллагыг хостоор таньдаг). Тавиагүй бол клиент `https://nexus.gerege.net`
 руу заана.

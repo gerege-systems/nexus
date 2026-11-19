@@ -4,7 +4,7 @@
 # and catalog/ (deploy/Dockerfile). The rest is kept out of the build context:
 # the frontend and the native clients are hundreds of megabytes the daemon would
 # otherwise upload on every build, and an .env file must never reach a layer.
-frontend/
+frontends/
 native-apps/
 ppt/
 **/.env

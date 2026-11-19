@@ -24,7 +24,7 @@ const defaultBrandShortName = "Nexus"
 // from the environment, and the value here is only what an unset variable
 // means.
 //
-// BRAND_NAME is read by the browser app as well (frontend/src/shared/brand.ts). The
+// BRAND_NAME is read by the browser app as well (frontends/classic/src/shared/brand.ts). The
 // two are halves of one setting: a deployment that renames only one of them has
 // a sign-in screen and an e-ID prompt that disagree about which product the
 // person is standing in front of.
@@ -48,7 +48,7 @@ func BrandName() string {
 // BrandShortName is the name as a person says it in a sentence: «send it to
 // Nexus». The short form belongs to the default brand alone; a deployment
 // under its own name is spoken by that name, whole. The browser app's page
-// that quotes the sentence (frontend/src/shared/brand.ts, spokenName) makes
+// that quotes the sentence (frontends/classic/src/shared/brand.ts, spokenName) makes
 // the same split, so the word a person is told to say is one the MCP tool's
 // description (internal/workspace/person/received.go) tells the assistant to
 // listen for.

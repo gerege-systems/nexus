@@ -179,7 +179,7 @@ func (h *Handlers) RefuseIfReadOnly(w http.ResponseWriter, r *http.Request, tena
 
 // readOnlyRefusal is the body of that 503. "maintenance" is how a client tells
 // it from every other 5xx and shows Error, the operator's own words, instead of
-// its line about a server fault (frontend/src/shared/api/error.ts). The key
+// its line about a server fault (frontends/classic/src/shared/api/error.ts). The key
 // used to go out as "Maintenance", which no client read.
 // testdata/maintenance_refusal.json is this struct as it crosses the wire.
 type readOnlyRefusal struct {

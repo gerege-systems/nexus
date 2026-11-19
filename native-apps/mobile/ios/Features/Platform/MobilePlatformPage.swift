@@ -169,7 +169,7 @@ private struct WorkAreaWebView: UIViewRepresentable {
         config.userContentController = controller
         // UA-д шугамын тэмдэгт (`GeregeShell/…`) НЭМЭХГҮЙ (2026-11-03): апп нь шугам
         // биш, вэбийн Work. Вэб түүнийг гүүрийн `formFactor`-оор таньж, бүх хуудсыг
-        // Work-ийн хүрээнд зурна (`frontend/src/shell/layout.tsx`) — macOS-тэй ижил.
+        // Work-ийн хүрээнд зурна (`frontends/classic/src/shell/layout.tsx`) — macOS-тэй ижил.
         // Ажлын муж тусдаа цонх нээхийг оролдвол систем браузарт очно — §1a:
         // хүрээнээс гарч болох цорын ганц зүйл нь popup, вэб хуудас биш.
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
