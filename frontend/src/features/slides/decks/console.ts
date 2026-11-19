@@ -41,7 +41,7 @@ const deck: Deck = {
       rows: [
         ["Cookie", "session_token", "cp_session"],
         ["Бүтэн хугацаа", "12 цаг", "8 цаг"],
-        ["Идэвхгүй хугацаа", "90 минут", "—"],
+        ["Идэвхгүй хугацаа", "90 минут", "30 минут"],
         ["Хоёр дахь хүчин зүйл", "—", "Заавал"],
         ["Данс / session", "tenant хүснэгтүүд", "operator_accounts / operator_sessions"],
         ["DB role", "tenant role", "gerege_nexus_operator"],

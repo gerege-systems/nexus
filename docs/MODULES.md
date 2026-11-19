@@ -10,14 +10,20 @@
 
 ## Хамгийн бага app
 
-`main.go` дотор гурван мөр:
+`main.go` дотор хэдхэн мөр (`pkg/host`):
 
 ```go
 func main() {
-    mymodule.New(db)   // өөрөө nexus.Register дуудна
-    host.Run()
+    if err := host.Run(host.Options{
+        Modules: func(p nexus.Platform) { mymodule.New(p) }, // өөрөө nexus.Register дуудна
+    }); err != nil {
+        log.Fatal(err)
+    }
 }
 ```
+
+`host.Options`-оор distribution `DefaultApps`, `DefaultPersonApps`, `DefaultSandboxApps`,
+`CoreApps`, өөрийн нэвтрэх товч (`SignInButtons`) ба бүтээгдэхүүний `Version`-оо өгнө.
 
 `nexus.Register` нь компиляцын үеийн бүртгэл. Платформ маршрут mount хийх,
 цэс барих, суулгасан апп ард нь код байгаа эсэхийг шалгахдаа энэ бүртгэлээс
@@ -60,10 +66,11 @@ middleware-ийн ард орох эсэх нь app-ийн өөрийн мөр �
 1. **Бүлэг** нь `Path`, `ExternalURL`, `Frame`, `ParentID`-гүй мөр. Нэрийг
    дотор нь юу байгаагаар нь өгнө — «Гэрээ», «Загвар», «Тайлан», «Хүсэлт»,
    «Оффис». «App», «Modules», «Цэс», «Бусад» гэх ерөнхий нэр хэрэглэхгүй
-   (manifest-ийн шалгалт «App/Modules»-ийг татгалзана).
-2. **Дэлгэц** бүр `ParentID`-ээр **өөрийн аппын** бүлгийг нэрлэнэ. Өөр аппын
-   бүлэг рүү заасан, эсвэл бүлэг нэрлээгүй мөр аппын нэртэй нэг бүлэгт ордог —
-   энэ нь хуучин manifest-ийг эвдэхгүй байх нөөц, зорилго биш.
+   (manifest-ийн шалгалт нэргүй бүлэг ба «Modules/Module/Модуль/Модулиуд»-ийг татгалзана).
+2. **Дэлгэц** бүр `ParentID`-ээр **өөрийн аппын** бүлгийг нэрлэнэ. Manifest-ийн шалгалт
+   өөр аппын (эсвэл байхгүй) бүлэг рүү заасан `parent_id`-ийг татгалзана. Бүлэг нэрлээгүй
+   мөр аппын нэртэй нэг бүлэгт ордог — энэ нь хуучин manifest-ийг эвдэхгүй байх нөөц,
+   зорилго биш.
 3. Монгол нэрийг `labels`-ээр өгнө (`{"mn": "Гэрээ", …}`); `label` нь англи.
 4. Нэг бүлэгтэй апп ч бүлгээ нэрлэнэ; нэг дэлгэцтэй бол бүлэг нь аппын нэр байж
    болно.
@@ -121,7 +128,7 @@ Distribution icon нэмэх:
 - Бусад бүх зүйл цэсний мөрийнхтэй ижил: суусан, идэвхтэй байх, `surface`,
   аппын `.read` эрх, `labels`, `icon`, `order`.
 - Хүсэлт илгээсэн хүн өөрийн хуулбарыг (`nexus.PersonItem`) хүлээж авбал
-  «Хүсэлт» → «Илгээсэн»-д төлөвтэйгөө харагдана.
+  «Мессеж»-ийн «Хүсэлт» жагсаалтад илгээсэн чиглэл, төлөвтэйгөө харагдана.
 
 ```json
 { "id": "leave_request", "label": "Leave request", "labels": { "mn": "Чөлөөний хүсэлт" }, "path": "/apps/hr/leave/new", "icon": "file-text", "request": true }
@@ -129,27 +136,29 @@ Distribution icon нэмэх:
 
 ### Платформын байр (`place`): Ирсэн, Илгээсэн, Тохиргоо
 
-**Дүрэм:** апп өөрийн Inbox, Outbox, Тохиргоо цэс зурахгүй. Платформд нэг «Хүсэлт» цэс
-бий, дотор нь «Ирсэн» (Inbox), «Илгээсэн» (Outbox) хоёр tab (`/account/requests`,
-`/account/requests/outbox`); мөн нэг «Тохиргоо». Апп тэдгээрт өөрийн дэлгэцийг
-`place`-ээр нэмнэ (`nexus.PlaceInbox`, `PlaceOutbox`, `PlaceSettings`). Мэдэгдэл (зөвхөн
-мэдээлдэг зүйл) Ирсэн-д биш, хонхонд гарна.
+**Дүрэм:** апп өөрийн Inbox, Outbox, Тохиргоо цэс зурахгүй. Платформын хүсэлт нэг
+жагсаалт: «Мессеж»-ийн «Хүсэлт» шүүлтүүр (`/account/messages?f=requests`) — ирсэн, илгээсэн
+хоёулаа, мөр бүр аль чиглэлд явсныг хэлнэ ([REQUESTS.md](REQUESTS.md)). Апп өөрийн
+бүтэн жагсаалт, тохиргооны дэлгэцээ `place`-ээр зарлана (`nexus.PlaceInbox`, `PlaceOutbox`,
+`PlaceSettings`, `PlaceServices`). Мэдэгдэл (зөвхөн мэдээлдэг зүйл) хонхонд гарна.
 
 | `place` | Юу | Хаана гарна |
 | --- | --- | --- |
-| `inbox` | Аппын ирсэн зүйлсийн бүтэн жагсаалт: гарын үсэг зурах баримт, батлах хүсэлт | Аппын panel-ийн дээд хэсэгт мөр. Хүсэлт бүр өөрөө `ask.` мэдэгдлээр «Хүсэлт» → «Ирсэн»-д гарна |
-| `outbox` | Аппын илгээсэн зүйлсийн бүтэн жагсаалт | Аппын panel-ийн дээд хэсэгт мөр. Хүсэлт бүр өөрөө `PersonItem`-ээр «Хүсэлт» → «Илгээсэн»-д гарна |
-| `settings` | Аппын тохиргоо: гарын үсгийн зураг, загвар, дүрэм | Платформын «Тохиргоо» бүлгийн мөр (App Store-ын өмнө) |
+| `inbox` | Аппын ирсэн зүйлсийн бүтэн жагсаалт: гарын үсэг зурах баримт, батлах хүсэлт | Аппын panel-ийн эхний бүлгийн дээд мөр. Хүсэлт бүр өөрөө `ask.` мэдэгдлээр «Мессеж» › «Хүсэлт»-д гарна |
+| `outbox` | Аппын илгээсэн зүйлсийн бүтэн жагсаалт | Аппын panel-ийн эхний бүлгийн дээд мөр. Хүсэлт бүр өөрөө `PersonItem`-ээр «Мессеж» › «Хүсэлт»-д гарна |
+| `settings` | Аппын тохиргоо: гарын үсгийн зураг, загвар, дүрэм | Аппын өөрийн panel-ийн төгсгөлд «Тохиргоо» бүлэг (`<app id>:settings`) |
 | `services` | Аппын иргэнд үзүүлэх үйлчилгээ: нотариат захиалах, гэрээ байгуулах | «Үйлчилгээ»-д аппын нэрийн доор card (утсанд icon) |
 
-- `place`-тэй мөр аппын бүлэгт **орохгүй** (`parent_id` үл хамаарна). Аппын бүлэгт
-  өөр мөр үлдээгүй бол бүлэг ч, rail дээрх icon ч гарахгүй.
+- `place`-тэй мөр аппын энгийн бүлэгт **орохгүй** (`parent_id` үл хамаарна) — дээрх
+  байранд л гарна. Аппын бүлэгт өөр мөр үлдээгүй бол бүлэг ч, rail дээрх icon ч гарахгүй.
 - Багцын дэлгэц (`/apps/<slug>/…`) tab дотроо шууд нээгдэнэ; бусад аппынх өөрийн
   хуудас руу холбоос болно.
 - **Дүрэм:** апп өөрийн хийж чадах, иргэнд чиглэсэн **бүх** үйлчилгээгээ `place: "services"`-ээр
   зарлана. Нэг үйлчилгээ нь нэг мөр бөгөөд `description`/`descriptions`-ээр card дээр нэг
   мөр тайлбар өгнө. «Үйлчилгээ» нь бүх workspace-ийн цэсэнд, утасны доод tab-д байнга харагдана
   (`/account/services`).
+- «Үйлчилгээ»-ний card бүрийг хэнд харуулахыг (ажилтан, түнш, нийтэд) байгууллага
+  «Үйлчилгээний хандалт» (`/settings/services`, migration 00204) дээр шийднэ.
 - Платформд үл мэдэгдэх утга (`"place": "home"`) энгийн цэсний мөр гэж тооцогдоно.
 - Бусад нь цэсний мөрийнхтэй ижил: `surface`, аппын `.read` эрх, `labels`, `icon`, `order`.
 
@@ -174,8 +183,9 @@ Distribution icon нэмэх:
 
 Цэсний мөр тоо харуулж болно (уншаагүй мессеж, хүлээгдэж буй хүсэлт): `Badge` (manifest-д
 `"badge"`) нь энэ сайт дээрх API-ийн зам. `GET <badge>` нь `{"count": n}` буцаана; бүрхүүл
-түүнийг 30 секунд тутам (хуудас нуугдсан үед биш) уншиж мөр ба аппын rail tile дээр
-харуулна — 0 бол юу ч үгүй, 99-өөс дээш бол `99+`. Хэд хэдэн мөр нэг замыг заавал нэг л
+түүнийг цэс ачаалахад, дараа нь live үйл явдал (`notifications`, `messages`, `partners`,
+`contracts`) ирэх бүрд ба хуудас дахин харагдахад (нуугдсан үед биш) уншиж мөр ба аппын
+rail tile дээр харуулна — 0 бол юу ч үгүй, 99-өөс дээш бол `99+`. Хэд хэдэн мөр нэг замыг заавал нэг л
 удаа уншина; алдаа гарвал тоо л алга болно (`frontend/src/shell/menu-badge.tsx`).
 
 ```go
@@ -288,7 +298,7 @@ type ConsoleApp interface {
 бүлгийн зүйл. `Path` нь `/cp/apps/<slug>/…` (`<slug>` = `nexus.AppSlug(id)`) —
 консол тэр замыг app-ийн өөрийн `/r/cp/<slug>/…` хуудсаар frame хийж зурна
 (`nexus.ConsolePageServer`, доорх [App-ийн өөрийн дэлгэц](#app-ийн-өөрийн-дэлгэц-r)).
-Icon нь `lib/icons`-ийн нэр.
+Icon нь lucide нэр ([Цэсний icon](#цэсний-icon)); tile эхний бүлгийн icon-ыг авна.
 
 Консол дундуур ирэх бичих хүсэлт бүрийг `gate` өөрөө `operator.app.write`
 action-аар аудит мөр болгож бичдэг (`TargetID` нь апп-ын id, `X-Reason`
@@ -296,9 +306,9 @@ header нь шалтгаан); app `internal/workspace/audit`, тэр байту
 operator plane-ийг ч import хийж чадахгүй тул аудит мөрийг өөрөө бичих
 шаардлагагүй бөгөөд боломжгүй ч юм.
 
-Консол өөрөө хоёр **суурь** апптай: «Платформ» (профайл, эрүүл мэнд, хүмүүс,
-байгууллагууд, аудит) ба «Тохиргоо» (тохиргоо, операторууд, App Store; rail-ийн
-ёроолд). Хоёулаа заавал суусан, авч хаяшгүй. «Үйл ажиллагаа» (Ops) нь **core**
+Консол өөрөө хоёр **суурь** апптай: «Платформ» (`nexus.console.platform` — самбар,
+ирсэн, операторууд, байгууллагууд, хүмүүс) ба «Тохиргоо» (`nexus.console.settings` — өөрийн
+данс, платформын тохиргоо, зарлал, шинэчлэлт, App Store; rail-ийн ёроолд). Хоёулаа заавал суусан, авч хаяшгүй. «Үйл ажиллагаа» (Ops, `nexus.console.ops`) нь **core**
 апп — каталогоос биш цөмөөс ирдэг ч `/cp/apps`-аас суулгаж/хасдаг; хасахад
 зөвхөн tile нь алга болж, API маршрутууд нь операторын эрхийн ард үлдэнэ.
 Каталогийн апп консолд гарахын тулд manifest-даа `"surfaces": ["operator"]`
@@ -313,18 +323,21 @@ tile, цэс, `/api/platform/v1/apps/{id}` доорх API нь солигдон�
 `nexus.ConsoleBase(id)`-ээр авч, хуулбарыг нь засаад буцааж бүртгэж болно.
 
 Байгууллагын ажлын муж яг ийм загвартай (`internal/workspace/menu`,
-`internal/workspace/coreapps`). Хоёр **built-in**: «Профайл» (`nexus.profile` —
-хянах самбар, миний данс, харагдац) ба «Байгууллагын профайл»
-(`nexus.organisation_profile` — хянах самбар `/organisation/dashboard`,
-байгууллагын мэдээлэл, нийтэлсэн үйлчилгээ, App Store, суулгасан аппууд).
-Аль нь ч `app_installations` мөр шаарддаггүй. «Хандалт» (`nexus.access`) нь
-**core** апп: `coreapps.Core`-д зарлагдсан
-app, installer-ийн `GetCatalog()` каталогийн урд нь санал болгодог,
-`EnsureDefaultApps` tenant бүрд анхнаасаа суулгадаг, App Store-оос идэвхгүй
-болгож/устгаж болно. Хуучин хатуу бичсэн «платформ» хажуугийн цэс байхгүй:
-ямар ч суулгасан апп эзэмшдэггүй замд бүрхүүл Байгууллагын профайлын цэсийг
-харуулна, manifest-даа `chrome: true` зарласан апп-ын дэлгэцүүд тэр цэс дотор
-нэгддэг.
+`internal/workspace/coreapps`). **Ганц built-in**: «Самбар» (`nexus.platform`,
+`coreapps.PlatformID`) — `app_installations` мөр шаарддаггүй, агуулга нь ажлын мужийн
+төрлөөс хамаарна:
+
+- **Хүний гэр:** «Хувийн» (самбар `/account/dashboard`, харилцагчид `/account/messages`,
+  үйлчилгээ) ба «Миний тохиргоо» (хувийн мэдээлэл, харагдац, миний байгууллагууд,
+  аюулгүй байдал, холболт, файлын сан). App Store байхгүй.
+- **Байгууллага:** «Байгууллага» (самбар `/organisation/dashboard`, харилцагчид,
+  үйлчилгээ, ажилтан `/settings/members`) ба «Байгууллагын тохиргоо» (байгууллагын
+  мэдээлэл, элсэх QR, үйлчилгээний хандалт, дүр ба эрх, холболт, файлын сан, API ба
+  webhook, App Store `/apps`). `HandleMenus` эрхгүй гишүүнээс тус бүрийг нууна.
+
+Хандалт, connector-ууд тусдаа апп биш, «Тохиргоо»-ны мөр (өмнөх `nexus.access` core апп
+байхгүй). Manifest-даа `chrome: true` зарласан апп-ын дэлгэцүүд Самбарын цэс дотор
+нэгддэг (`frontend/src/shell/layout.tsx`).
 
 ## App-ийн өөрийн дэлгэц (`/r/`)
 
@@ -434,7 +447,7 @@ Manifest `"surfaces": [...]`-ээр аль хэлбэрт нь өөрийгөө 
 Апп нэг л удаа catalog.json-д бичигддэг ч гурван дэлгэц дээр гурван өөр
 шийдвэрээр гарч ирнэ:
 
-- **Консол** (`operator/apps/store.go`): `HasSurface(catalog.SurfaceConsole)`.
+- **Консол** (`console/apps/store.go`): `HasSurface(catalog.SurfaceConsole)`.
 - **Байгууллага** (`workspace/appinstall/store_handlers.go`,
   `HandleListStoreApps`): `HasSurface(catalog.SurfaceWorkspace)`.
 - **Хувь хүн** (`workspace/appinstall/person_handlers.go`,
@@ -450,7 +463,7 @@ Manifest `"surfaces": [...]`-ээр аль хэлбэрт нь өөрийгөө 
 - Консолын суулгац бүр (`operator.console_apps`) — платформын хэмжээнд нэг.
 - Байгууллагын суулгац (`workspace.app_installations`) — `tenant_id`-аар
   тусгаарлагдсан.
-- Хувийн суулгац (`workspace.person_app_installations`, migration 00112) —
+- Хувийн суулгац (`workspace.person_app_installations`, migration 00112 — одоо `00169_baseline`-д) —
   `tenant_id` огт байхгүй, `user_id`-аар (`PRIMARY KEY (user_id, app_id)`)
   тусгаарлагдсан: хүн байгууллагад орсон ч, ороогүй ч адилхан ажиллана.
   Row-level security нь 00111-ийн `person_isolation` хэлбэрийг дагана —
@@ -461,7 +474,7 @@ Manifest `"surfaces": [...]`-ээр аль хэлбэрт нь өөрийгөө 
 
 **Хувь хүний өөрийн route (`nexus.PersonApp`).** Compiled app
 `RegisterPersonRoutes(r, personGate)`-ийг хэрэгжүүлбэл платформ `RegisterRoutes`-ийн
-хажууд түүнийг mount хийнэ (`workspace/app/routes.go`). `personGate`
+хажууд түүнийг mount хийнэ (`server/app/routes.go`). `personGate`
 (`appinstall.PersonGateMiddleware`) нь: session-гүй бол 401; app-ийн kill switch
 асаалттай бол 503; оператор тухайн хүний өмнөөс орсон (impersonation) бол зөвхөн
 GET/HEAD; хүн аппыг өөртөө суулгаагүй бол 403. Нэвтрүүлэхдээ хүсэлтийг тухайн хүнд л
@@ -473,8 +486,7 @@ tenant-гүйгээр холбоно. Тиймээс түгээх компани
 `nexus.ErrNoEID`.
 
 Distribution өөрийн person app-ийг хүн бүрт анхдагчаар суулгахыг
-`host.Options.DefaultPersonApps`-аар заана (цөмийн `coreapps.PersonDefaultIDs`-ийн
-хажууд). Хүний цэс эсвэл store-ийг анх уншихад суугдана. Хүн устгавал мөр нь
+`host.Options.DefaultPersonApps`-аар заана (`CoreApps`-ийн хажууд). Хүний цэс эсвэл store-ийг анх уншихад суугдана. Хүн устгавал мөр нь
 `enabled = FALSE`-ээр үлдэх тул буцаж суугдахгүй.
 
 **Цэсний харагдац RBAC-аар шийдэгддэг, суулгацаар биш.** Апп хоёр (эсвэл
@@ -490,12 +502,6 @@ Distribution өөрийн person app-ийг хүн бүрт анхдагчаар
 суулгасных, manifest-ийн `.read` нь байгууллагын эрх тул хувийн дуудагчид
 шүүлт болохгүй (2026-10-01 хүртэл ийм аппууд суулгасан хүнээсээ нуугддаг байв).
 
-Хуучин алдаа: `GetTenantMenus` урьд нь built-in Профайл болон Байгууллагын
-профайл хоёрыг зэрэг залгадаг байсан тул байгууллагын ажлын мужид «Профайл»
-tile хоёр удаа (нэг нь байгууллагынх, нөгөө нь хувийн) харагддаг байв. Одоо
-`tenantID`-аар ялгаж, хувийн дуудагч зөвхөн Профайл, байгууллагын дуудагч
-зөвхөн Байгууллагын профайл авдаг.
-
 ### Хэн ашиглах вэ: апп бүрийн эрх (console)
 
 Локал App Store дахь апп бүрт console-ийн админ **«Эрх»** өгнө (`/cp/apps` → Локал →
@@ -510,44 +516,40 @@ tile хоёр удаа (нэг нь байгууллагынх, нөгөө нь 
 ## Аппын дэлгэц цөмийн бүрхүүлд
 
 Бүрхүүл бол бүх distribution-ий нэг образ (`web`), тиймээс distribution-ий аппын
-дэлгэц ч энд, `frontend/src/app/(apps)/apps/<slug>/` дор амьдарна — kiosk, e-ID-ийнх шиг.
-Статик сегмент `app/module/[app]/[feature]`-ийн «удахгүй» хуудаснаас давуу тул
-дэлгэцгүй апп хэвээр тэр хуудас руу унана. Хэвшсэн хэлбэр (цэсний замаас гадна
-`apps/[id]` гэх мэт дэд route-тэй байж болно). Gerege Wallet (`bank`) ба Mini апп
+дэлгэц ч энд, `frontend/src/app/(apps)/apps/<slug>/` дор амьдарна — `kiosk`, `kiosk-directory`
+шиг. Статик сегмент нь `apps/[slug]/[[...path]]` (багц аппын дэлгэц, `shared/package-screen`)-ээс
+давуу тул өөрийн дэлгэцгүй апп тэр замаар зурагдана. Gerege Wallet (`bank`) ба Mini апп
 консол (`miniapp`)-ын дэлгэц 2026-10-30-нд цөмөөс гарав: Wallet нь App Store-оос
-суудаг бие даасан mini app болно ([Mini app](MINI_APPS.md)):
+суудаг бие даасан mini app болно ([Mini app](MINI_APPS.md)). Бүх зам `frontend/src/`-ээс:
 
 | Файл | Юу |
 | --- | --- |
-| `app/module/<slug>/layout.tsx` | Аппын толийг (`lib/i18n/apps/<slug>.ts`) import хийж бүртгэнэ; дэлгэцүүдийг `BrandAccent`-аар ороож суулгацын өнгөөр зурна |
-| `app/module/<slug>/template.tsx` | `PageTransition` — аппын route хооронд шилжих бүрд дахин mount болж нэг ижил байдлаар орж ирнэ |
-| `app/module/<slug>/page.tsx` | Хүний (person) дэлгэц, хэрэв апп `person` гадаргуутай бол |
-| `app/module/<slug>/<feature>/page.tsx` | App-ийн `Menus()`-ийн `Path` бүрт нэг ажлын мужийн дэлгэц |
-| `lib/api/<slug>.ts` | App-ийн route-уудын хэлбэр; `lib/api.ts`-ээр биш шууд import хийнэ (дэлгэцгүй суулгацын chunk-д орохгүй) |
-| `lib/i18n/addons/<slug>.ts` | mn ба en эх ([Орчуулга](TRANSLATION.md)) |
-| `lib/personScreens.ts` | Хүний дэлгэцтэй бол slug → зам; хүний самбар («Миний аппууд») тэндээс холбоос гаргана |
+| `app/(apps)/apps/<slug>/layout.tsx` | Аппын толийг (`shared/i18n/apps/<slug>.ts`) import хийж бүртгэнэ — тэр route-ийн chunk-д л орно (`shared/i18n/apps/index.ts`) |
+| `app/(apps)/apps/<slug>/page.tsx`, `…/<feature>/page.tsx` | App-ийн `Menus()`-ийн `Path` бүрт нэг ажлын мужийн дэлгэц |
+| `shared/i18n/apps/<slug>.ts` | mn ба en эх ([Орчуулга](TRANSLATION.md)) |
+| `shared/person-screens.ts` | Хүний дэлгэцтэй бол slug → зам (`PERSON_SCREENS`, цөмд хоосон); хүний самбар («Миний аппууд») тэндээс холбоос гаргана |
 
 **Хүн аппдаа хаанаас хүрэх вэ.** Гэрийн цэс `MenuPermission` зарласан app-ийг
 бүхэлд нь алгасдаг (дээрх хэсэг), арын албатай апп түүнийг арын албандаа зарладаг.
 Тиймээс хүний орох хаалга нь `/account/dashboard`-ийн «Миний аппууд»: `GET /person/apps`
-суусан, идэвхтэй гэж хэлсэн, `lib/personScreens.ts`-д замтай апп л tile болно.
+суусан, идэвхтэй гэж хэлсэн, `shared/person-screens.ts`-д замтай апп л tile болно.
 Хүнд суулгаагүй бол person gate 403 буцаана; дэлгэц нь тэр үед
 `POST /person/apps/<slug>/install`-ыг санал болгож болно, гэхдээ ердийн зам нь
 distribution-ий `host.Options.DefaultPersonApps`.
 
 **Хүний гэр.** `/account/dashboard` нь санхүүгийн тоймын бүтэцтэй (`src/features/home`):
 бүртгэлийн картууд, сүүлийн үйлдэл, мэдэгдэл, «Миний аппууд». Апп гэрт карт нэмэх
-бол эхлээд `holds(apps, slug)` (`GET /person/apps`), дараа нь `next/dynamic`-аар
+бол эхлээд `holds(apps, slug)` (`shared/person-screens.ts`, `GET /person/apps`), дараа нь `next/dynamic`-аар
 аппын chunk — барихгүй хүнд тэр аппын route руу ганц ч хүсэлтгүй. Нийтлэг картын хэлбэр (`IconChip`, `PillAction`, `StatCard`)
-`components/overview/parts.tsx`-д.
+`shared/card-parts.tsx`-д.
 
-**Өнгө.** `BrandAccent` (`components/BrandAccent.tsx`) нь `BRAND_THEME_COLOR`-ийг
+**Өнгө.** `BrandAccent` (`shared/brand-accent.tsx`) нь `BRAND_THEME_COLOR`-ийг
 accent токен болгодог; hover, soft, ring, текстийн өнгийг (`app/app-screens.css`)
 түүнээс гаргана. Хүн эсвэл суулгац accent-ийг тодорхой сонгосон бол
 (`data-accent`) тэр нь давамгайлна. Portal-оор `<body>` руу гардаг sheet
 `useBrandAccentScope()`-ээр өнгөө авч явна.
 
-**Хөдөлгөөн.** `components/motion` — пүршний муруйг native клиентийн
+**Хөдөлгөөн.** `shared/motion` — пүршний муруйг native клиентийн
 параметрээс (response / damping) CSS `linear()` болгон түүвэрлэсэн:
 `appear(i)` (дараалсан гарч ирэлт), `PageTransition`, `useTabDirection` (таб аль
 талаас орох), `StackedSheet` (доорх sheet-ээ жижигрүүлж, түлхэж, бүдгэрүүлдэг
@@ -614,7 +616,7 @@ Session-гүй route (`/verify/{ref}`, гэрчилгээ шалгах, нийт
 platform path буюу login role-оор ажилладаг — тэр нь `platform_path`-аар бүх
 байгууллагын мөрийг уншдаг. Нэг мартсан `WHERE` бүх хүснэгтийг ил гаргахаас
 сэргийлж, нийтэд гаргах зүйлээ view болгоод зөвхөн түүнийг `gerege_nexus_public`
-(migration 00151) роль руу нээнэ:
+(migration 00151 — одоо `00169_baseline`-д) роль руу нээнэ:
 
 ```sql
 CREATE VIEW myapp.public_certificates AS
@@ -719,11 +721,11 @@ func TestNotesAreIsolated(t *testing.T) {
 | `Open(t)`, `Migrate(t, modules)`, `Tx(t, pool)` | Холболт, `pkg/migrate.Run`-аар migration, rollback хийгдэх транзакц |
 | `DB(tx)` | Транзакцыг `nexus.DB` болгоно; app-ийн `Begin`/`BeginTx` savepoint болно |
 | `AsTenant(t, tx, ws, user)`, `AsPerson(t, tx, user)`, `AsPlatform(t, tx)` | dbguard-ын гурван холболт (`SET LOCAL`): tenant роль+байгууллага, tenant роль байгууллагагүй, login роль (`platform_path`) |
-| `NewUser`, `NewWorkspace`, `AddMember` | `registry.users`, `registry.tenants`, `workspace.memberships`/`roles`/`role_permissions`; одоогийн холболтыг өөрчлөхгүй |
+| `NewUser`, `NewWorkspace`, `NewHome`, `AddMember` | `registry.users`, `registry.tenants` (`NewHome` — хүний гэр, `kind = 'personal'`), `workspace.memberships`/`roles`/`role_permissions`; одоогийн холболтыг өөрчлөхгүй |
 | `Permissions(tx)` | Платформын эрхийн хайлт (cache-гүй) |
 | `Handler(t, tx, m, claims)` | `RegisterRoutes`-ийг workspace gate-тэй (401, `RoutePermissionPrefix`, `AsTenant`), `PersonApp`-ийг person gate-тэй (workspace хасна, `AsPerson`) mount хийнэ; gate-гүй route `AsPlatform` |
 | `RequireDeclaredRoutes(t, m)` | Хэн дуудаж болохоо хэлээгүй route бүрд тестийг унагана ([дүрэм](#route-бүр-хэн-дуудаж-болохоо-хэлнэ)); DB шаардахгүй |
-| `Signer`, `EID`, `People`, `Provide[T](t, impl)` | Хуурамч `nexus.Signer`, `nexus.EIDSigner`, `nexus.PersonIdentities`; `Provide` тест дуусахад өмнөхийг сэргээнэ |
+| `Signer`, `EID`, `People`, `FreshSignIn`, `EmailVerifier`, `Provide[T](t, impl)` | Хуурамч `nexus.Signer`, `nexus.EIDSigner`, `nexus.PersonIdentities`, `nexus.FreshSignInChecker`, `nexus.EmailVerifier`; `Provide` тест дуусахад өмнөхийг сэргээнэ |
 
 Тестийн холболт роль руу `SET ROLE` хийж чадах (CI-д superuser) байх ёстой.
 Суулгацын шалгалт, kill switch, session, CSRF-ийг `Handler` давтахгүй — app-ийн
@@ -745,13 +747,21 @@ func TestNotesAreIsolated(t *testing.T) {
 | `nexus.Documents`, `nexus.RecordSigned` | Гарын үсгийн зам |
 | `nexus.Signer`, `nexus.OrganisationSigner` | e-ID гарын үсэг — хувь хүний, байгууллагын нэрийн өмнөөс ([SIGNING](SIGNING.md)) |
 | `nexus.Files` | Файл, нотолгоо хадгалах (доор) |
-| `nexus.EID`, `nexus.DAN` | Танилтын зам |
-| `nexus.People`, `nexus.Directory` | Хүн, лавлах |
+| `nexus.EID` | e-ID гарын үсгийн рэйл (`EIDSigner`) |
+| `nexus.People` (`Directory`) | Хүн, лавлах |
 | `nexus.Members` | Нэг хүн байгууллагын идэвхтэй гишүүн эсэх, таазгүй (доор) |
 | `nexus.Orgs`, `nexus.OrgGroup` | Жагсаалтад буй байгууллага хайх; дээд ба харьяа байгууллагын холбоос (доор) |
 | `nexus.Provide` / `nexus.Capability` | Чадварыг өгөх, авах |
 | `nexus.Secrets` | Нууц утга |
 | `nexus.Notify` | Хүнд мэдэгдэл (хонх + и-мэйл) — доор |
+| `nexus.PersonFeed` / `PersonItem` | Хүнд илгээсэн хүсэлтийн хуулбар, төлөв ([REQUESTS.md](REQUESTS.md)) |
+| `nexus.RequireFreshSignIn`, `nexus.FreshSignIn` | Саяхан (хугацаанд) хүчтэй аргаар нэвтэрсэн байхыг шаардах step-up |
+| `nexus.Reports` | Тайлангийн хөдөлгүүрийг дуудах (`ReportEngine`) — [REPORTS.md](REPORTS.md) |
+| `nexus.EmailVerifications` | И-мэйл хаягийг кодоор баталгаажуулах |
+| `nexus.AuditHistory` | Аудитын мөрийг унших (`AuditReader`) |
+| `nexus.SignIns` | Distribution-ий өөрийн нэвтрэх товчны урсгалыг дуусгах (`host.Options.SignInButtons`) |
+| `nexus.ProvideAssistant` | AI туслахад аппын хэрэгсэл өгөх |
+| `nexus.Now`, `nexus.Today`, `nexus.Location` | Платформын цагийн бүс |
 
 ### Хүнд мэдэгдэл: `nexus.Notify`
 
@@ -788,10 +798,10 @@ err := nexus.Notify(ctx, nexus.Notification{
   огт асуухгүй орхино. Аль ч тохиолдолд `?ws` хаягаас арилна
   (`frontend/src/shell/workspace-from-link.tsx`).
 - **Хүний API:** `GET /api/v1/me/notifications` (шинэ нь эхэнд, `?before=<id>`),
-  `GET …/unread-count`, `POST …/{id}/read`, `POST …/read-all`,
-  `GET|PUT|DELETE …/email-mutes/{kind}` (төрлөөр мэйл хаах / нээх).
-- **Push:** iOS төхөөрөмж рүү APNs-ээр илгээнэ (`internal/workspace/pushtokens`);
-  FCM token бүртгэгддэг ч одоогоор түүн рүү юу ч илгээдэггүй. Push нь эдгээр мөрийг
+  `GET …/unread-count`, `POST …/{id}/read`, `POST …/read-all`, `GET …/email-kinds`,
+  `GET …/email-mutes`, `PUT|DELETE …/email-mutes/{kind}` (төрлөөр мэйл хаах / нээх).
+- **Push:** iOS төхөөрөмж рүү APNs-ээр, хөтөч рүү Web Push-ээр илгээнэ
+  (`internal/workspace/pushtokens`); FCM token бүртгэгддэг ч одоогоор түүн рүү юу ч илгээдэггүй. Push нь эдгээр мөрийг
   л уншина — app-ийн дуудалт өөрчлөгдөхгүй. Дэлгэрэнгүй: [Мэйл ба push](systems/NOTIFY.md).
 
 Байгууллагын нэрийн өмнөөс гарын үсэг — платформ эрх, регистр, e-ID-ийн
@@ -821,7 +831,7 @@ case err != nil:
 ### Файл, нотолгоо: `nexus.Files()`
 
 Гэрчилгээ, зөвшөөрөл, гэрээний PDF, явцын зураг, албан хариу — app дахин
-харуулах ёстой файлаа `workspace.files`-д (migration 00148) хадгална:
+харуулах ёстой файлаа `workspace.files`-д (migration 00148 — одоо `00169_baseline`-д) хадгална:
 
 - **Байгууллагаар тусгаарлагдсан.** `workspaceID` нь context-ийн байгууллага байх
   ёстой (өөр бол `ErrForbidden`, байгууллагагүй бол `ErrWorkspaceMissing`); өөр
@@ -846,7 +856,7 @@ case err != nil:
 Платформын хүсэлтийн биеийн хязгаар 1 MB тул upload route-той app
 `nexus.UploadRoutes`-ийг хэрэгжүүлнэ: тэр prefix-ийн доорх POST нь файлын
 хязгаар + 1 MB авна. 40 MB-аас их `FILES_MAX_MB` нь nginx-ийн
-`client_max_body_size`-ийг ч өсгөхийг шаардана.
+`client_max_body_size`-ийг ч өсгөхийг шаардана (`.env.example`-д ~39 MB-аас дээш).
 
 ```go
 func (m *Module) UploadPrefix() string { return "/api/v1/property/files" }

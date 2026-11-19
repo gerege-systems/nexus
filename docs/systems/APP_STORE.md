@@ -1,7 +1,7 @@
 # App Store бүртгэл ба каталог
 
 Суулгац ямар app санал болгохыг хаанаас мэддэг, App Store registry-тэй хэрхэн ярьдаг,
-цөмийн шинэ хувилбарыг хэрхэн сонсдог тухай. Кодоос уншиж бичсэн (2026-10-28) —
+цөмийн шинэ хувилбарыг хэрхэн сонсдог тухай. Кодоос уншиж бичсэн (2026-11-19) —
 зорилго биш, одоогийн байдал. Эх сурвалж:
 [`backend/internal/platform/catalog`](../../backend/internal/platform/catalog/source.go),
 [`backend/internal/platform/corerelease`](../../backend/internal/platform/corerelease/corerelease.go),
@@ -59,7 +59,7 @@ HTTP серверт гацаж болох унших зам — унших за�
 эхлүүлэхээс татгалзуулахгүй — анхааруулгатайгаар файлын горимд үлдээнэ. Registry бол
 шинэчлэлийн нэмэлт эх сурвалж, суулгасан app-уудад үйлчлэх чадварын үндэс биш.
 
-Интервал нь мөн платформын тохиргоо `catalog.sync_interval` (`kernel/settings`,
+Интервал нь мөн платформын тохиргоо `catalog.sync_interval` (`platform/settings`,
 `KindDuration`, анхдагч `1h`, env `CATALOG_SYNC_INTERVAL`) хэлбэрээр бүртгэлтэй.
 
 Нэг цагийн анхдагч зориуд тайван: каталогийн өөрчлөлт бол нийтлэгчийн үйлдэл, instance
@@ -135,7 +135,7 @@ restart-ийг давна: эхний татахаас өмнө disk cache-ий�
 ## Локал App Store
 
 Дээрх аргаар ирсэн каталог бол **глобал** жагсаалт: registry-ийн бүх суулгацад үйлчилдэг апп бүр. Энэ суулгацын
-дэлгүүрүүд (байгууллагын, хувийн, консолын) зөвхөн **локал** аппуудыг санал болгоно (migration 00171,
+дэлгүүрүүд (байгууллагын, хувийн, консолын) зөвхөн **локал** аппуудыг санал болгоно (migration 00173,
 [`local.go`](../../backend/internal/platform/catalog/local.go)):
 
 - `registry.local_apps` — операторын глобал каталогоос нэмсэн апп, `kind` = `console` | `organisation` (манифестын
@@ -145,6 +145,15 @@ restart-ийг давна: эхний татахаас өмнө disk cache-ий�
 Консол `/cp/apps`-ын «Глобал» табаас хайж нэмнэ, «Локал»-аас хасна (`/api/platform/v1/catalog/global`,
 `/catalog/local`; `settings.write`, аудит `catalog.local_add` / `catalog.local_remove`). Локал биш аппыг суулгах,
 идэвхжүүлэхийг installer «апп олдсонгүй» гэж татгалзана; хассан аппын суулгац, өгөгдөл, цэс, шинэчлэл хэвээр.
+
+**Хэн ашиглах вэ (audience).** Апп бүр анхдагчаар бүгдэд нээлттэй; оператор зөвхөн жагсаасан байгууллага, хүнд
+нээж болно (`registry.app_audience`, migration 00174; `GET|PUT /api/platform/v1/catalog/audience/{id}`). Ажлын тал
+үүнийг апп санал болгох, суулгах, нээх, цэсэнд зурах бүх газар шалгана (`workspace/appinstall/audience.go`). Цөмийн
+аппыг (`registry.core_apps`) хязгаарлахгүй.
+
+Консол каталогийг гараар шинэчилж болно (`POST /catalog/sync`, `settings.write`); багц аппын төлөвийг
+`/catalog/packages`-оос харж, HELD major шинэчлэлийг зөвшөөрөх (`…/approve`), унасныг дахин оролдуулна
+(`…/retry`) — [Багц](../PACKAGES.md).
 
 ## Каталогийн файлууд
 
@@ -200,7 +209,7 @@ timeout-тэй, 1 MiB хүртэл уншиж, каталогийн адил х�
 (`generated_at` + `"\n"` + `releases` байт) `APPSTORE_PUBLIC_KEY`-ээр шалгана. Strict
 semver биш бичлэг хаягдана, шинээс хуучин руу эрэмбэлнэ. `Newer(config.PlatformVersion)`
 нь ажиллаж буйгаас дээрх хувилбаруудыг `/health` ба консолын шинэчлэлийн дэлгэцэд
-(`operator/releases`, `GET /updates`-ийн `newer`, `registry_checked_at`) өгнө.
+(`console/releases`, `GET /api/platform/v1/updates`-ийн `newer`, `registry_checked_at`) өгнө.
 
 Энд юу ч шинэчлэлийг **хэрэгжүүлэхгүй**: distribution шинэ цөмийг PR ба deploy-оор
 авна. `APP_CATALOG_URL` эсвэл түлхүүр байхгүй бол watcher юу ч хийхгүй; хүрэхгүй эсвэл

@@ -5,14 +5,14 @@ const deck: Deck = {
   eyebrow: "Embed · MCP",
   title: "Nexus inside others",
   description: "Nexus as a mini app in Telegram, Teams or another Nexus, and AI assistants sending to Nexus over MCP.",
-  hosts: ["embed.nexus.gerege.net", "mcp.nexus.gerege.net"],
+  hosts: ["embed.<domain>", "mcp.nexus.gerege.net"],
   slides: [
     {
       kind: "cover",
       eyebrow: "Gerege Nexus",
       title: "Nexus inside *others*",
       sub: "It opens as a mini app inside a host. AI assistants send to Nexus over MCP.",
-      tags: ["embed.nexus.gerege.net", "mcp.nexus.gerege.net", "OAuth", "MCP"],
+      tags: ["embed.<domain>", "mcp.nexus.gerege.net", "OAuth", "MCP"],
       meta: "Gerege Systems · 2026",
     },
     {
@@ -104,7 +104,7 @@ await app.close();`,
         ["Frame", "frame-ancestors = EMBED_FRAME_ANCESTORS; empty means 'none' — top-level webview only"],
         ["Cookie", "Every Set-Cookie is Secure; SameSite=None; Partitioned (CHIPS)"],
         ["/, /login", "Redirect to /embed — sign-in via the host's launch"],
-        ["Chrome", "No header or mobile tabs (workAreaOnly); on 401, /embed signs in again"],
+        ["Chrome", "No shell of its own — the ordinary responsive layout; on 401 /embed signs in again"],
       ],
     },
     {

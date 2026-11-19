@@ -2,7 +2,7 @@
 
 Платформ хүнд гурван замаар хүрдэг: баталгаажуулах код мэйлээр (гадны үйлчилгээгээр),
 тайлан ба мэдэгдэл Gerege API Gateway-ээр, мэдэгдэл iPhone руу APNs-ээр. Кодоос уншиж бичсэн
-(2026-10-28) — зорилго биш, одоогийн байдал. Эх сурвалж:
+(2026-11-19) — зорилго биш, одоогийн байдал. Эх сурвалж:
 [`backend/internal/platform/mailrail`](../../backend/internal/platform/mailrail/mailrail.go),
 [`backend/internal/workspace/emailverify`](../../backend/internal/workspace/emailverify/emailverify.go),
 [`backend/internal/workspace/reporting`](../../backend/internal/workspace/reporting/delivery.go),
@@ -20,7 +20,7 @@
 | --- | --- | --- | --- |
 | Мэйлийн рэйл (`emailverify`) | 6 оронтой баталгаажуулах код; урилга, нууц үг сэргээх | `verify.gecloud.mn` | Юу ч илгээгдэхгүй, `503` |
 | Gateway (`reporting` → `geregecore`) | Товлосон тайлан (хавсралттай), хонхны мэдэгдлийн мэйл, и-мэйл солих код | `api.gerege.mn/email/send` | Тайлан бэлтгэгдэнэ, илгээгдэхгүй |
-| Push (`pushtokens`) | Хонхны мэдэгдэл | APNs | Мэдэгдэл хонхонд л үлдэнэ |
+| Push (`pushtokens`) | Хонхны мэдэгдэл | APNs, хөтчийн Web Push | Мэдэгдэл хонхонд л үлдэнэ |
 
 ## Мэйлийн рэйл: verify.gecloud.mn
 
@@ -41,10 +41,10 @@ X-API-Key: <email.verify_api_key>
 ```
 
 App-ууд HTTP-ээр биш, процесс дотор `*emailverify.Service`-ийн `Send`/`Check`-ийг дуудна.
-Нэвтэрсэн хэрэглэгчид `POST /verify/send`, `POST /verify/check`. Илгээсэн бүртгэл
-(ledger) консолд — `internal/console/verifications`. Консол шинэ байгууллагын анхны
-админыг урихдаа ч мөн энэ рэйлийг ашиглана; хоёр урсгал бие биеэ import хийж болохгүй тул
-хүсэлт/хариуны хэлбэр, тохиргоо `kernel/mailrail`-д.
+Нэвтэрсэн хэрэглэгчид `POST /verify/send`, `POST /verify/check`. Консол шинэ байгууллагын анхны
+админыг урих, нууц үг тохируулах код илгээхдээ ч мөн энэ рэйлийг ашиглана (`internal/console/support`,
+`Source: "control-plane"`, 20 с timeout); хоёр урсгал бие биеэ import хийж болохгүй тул
+хүсэлт/хариуны хэлбэр, тохиргоо `platform/mailrail`-д.
 
 | Тогтмол | Утга | Яагаад |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ App-ууд HTTP-ээр биш, процесс дотор `*emailverify.Service`-
 ирж буй хүсэлтээс биш. Буцах хаяг өөр хэн нэгний үйлчилгээнд очиж хүсэлтээс урт наслана;
 хүсэлтийн host-ийг авбал хуурамч `Host` толгой бүх буцах хаягийг өөр сервер рүү заах
 байсан. Production-д `PUBLIC_ORIGIN` заавал, абсолют HTTPS, замгүй байна
-(`kernel/config/production.go`) — эс бөгөөс процесс асахгүй.
+(`platform/config/production.go`) — эс бөгөөс процесс асахгүй.
 
 ## Gerege API Gateway: товлосон тайлан ба мэдэгдлийн мэйл
 
@@ -86,8 +86,13 @@ App-ууд HTTP-ээр биш, процесс дотор `*emailverify.Service`-
 `geregecore.SendEmail` → `POST https://api.gerege.mn/email/send`:
 
 ```json
-{"sender_id": 12, "to": ["a@example.mn"], "subject": "…", "body": "…"}
+{"sender_id": 12, "to": ["a@example.mn"], "subject": "…", "body": "…",
+ "files": [{"name": "report.xlsx", "data": "<base64>"}]}
 ```
+
+`body` нь HTML: энгийн бичвэрийг escape хийж мөр шилжилтийг `<br>` болгоно; и-мэйл солих кодын
+захидал аль хэдийн HTML. `files` нь зөвхөн хавсралттай үед. Gateway `2xx` биш эсвэл
+`status: "error"` гэж хариулбал илгээгдээгүй гэж тооцно.
 
 | Хувьсагч | Итгэмжлэл | Тайлбар |
 | --- | --- | --- |
@@ -95,8 +100,8 @@ App-ууд HTTP-ээр биш, процесс дотор `*emailverify.Service`-
 | `GEREGE_EMAIL_SENDER_ID` | `gerege.email_sender_id` | Gateway-ийн илгээгчийн дугаар (бүхэл тоо, заавал) |
 
 Deliverer-ийг ажил бүрд дахин асууна (`NewDeliverer`): консолоос тавьсан түлхүүр,
-илгээгч restart-гүйгээр ажиллана. **Хавсралт:** gateway-ийн хавсралтын бүтэц тодорхой
-болтол хавсралттай тайлан илгээгдэхгүй, `last_error`-д бичигдэнэ.
+илгээгч restart-гүйгээр ажиллана. **Хавсралт:** тайлангийн экспорт `files`-ээр (base64)
+хавсарч явна.
 
 **Тохиргоогүй үед** тайлан ажиллаж, бэлтгэгдэж, үр дүн нь бүртгэгдэнэ —
 `workspace.report_schedules.last_status = 'FAILED'`, `last_error = "no mail transport
@@ -109,7 +114,7 @@ is configured for scheduled reports"`. «Бэлтгэсэн, илгээх газ
 ## Push: APNs
 
 `registry.notifications`-ийн мөр бүр `push_state = 'pending'`-ээр бичигдэнэ (миграц
-00159). App `nexus.Notify`-г л дуудна; APNs тохируулсан суулгац бүх төрлийн push-ийг
+`00169_baseline`). App `nexus.Notify`-г л дуудна; APNs тохируулсан суулгац бүх төрлийн push-ийг
 нэг дор авна.
 
 **FCM байхгүй.** Утас `provider: "FCM"` token бүртгэж чадна, гэхдээ тэр нь `'none'`
@@ -173,13 +178,13 @@ push үйлчилгээнд deployment-ийн VAPID түлхүүрээр гар�
 
 | Нөхцөл | Үр дүн |
 | --- | --- |
-| Гурван `APNS_*` бүгд хоосон | `slog.Info "APNs is not configured; notifications stay on the bell"`, sweep эхлэхгүй |
-| Заримыг нь тавьсан, түлхүүр уншигдахгүй | `slog.Error "APNs is misconfigured…"`, sweep эхлэхгүй |
+| Гурван `APNS_*` ба Web Push хоёулаа тохируулаагүй | `slog.Info "push: neither APNs nor Web Push is configured; notifications stay on the bell"`, sweep эхлэхгүй |
+| `APNS_*`-ийн заримыг нь тавьсан, түлхүүр уншигдахгүй | `slog.Error "push: APNs is misconfigured…"`; Web Push тохируулсан бол sweep зөвхөн хөтөч рүү ажиллана |
 | `PUSH_TOKEN_ENCRYPTION_KEY` алга/буруу | Бүртгэл `503 "push registration is not configured"`; илгээх үед token тайлагдахгүй — `failed` |
 
 ## Итгэмжлэл: консол эсвэл env
 
-`kernel/credentials`-д бүртгэлтэй хоёр нь консолоос тавигдана (утга AES-256-GCM-ээр
+`platform/credentials`-д бүртгэлтэй хоёр нь консолоос тавигдана (утга AES-256-GCM-ээр
 `operator.platform_credentials`-д, консолынх env-ээс давуу, дуудлага бүрд уншина):
 
 | Хувьсагч | Итгэмжлэл | Байхгүй бол |
@@ -189,4 +194,4 @@ push үйлчилгээнд deployment-ийн VAPID түлхүүрээр гар�
 
 Үлдсэн нь зөвхөн env: `EMAIL_VERIFY_BASE_URL` (анхдагч `https://verify.gecloud.mn/v1/verify`),
 `PUBLIC_ORIGIN`, `GEREGE_API_URL`, `APNS_*`,
-`PUSH_TOKEN_ENCRYPTION_KEY`.
+`PUSH_TOKEN_ENCRYPTION_KEY`, `WEB_PUSH_*`.

@@ -124,7 +124,7 @@ curl -s 127.0.0.1:8080/ready
 - `/health` OK, `/ready` 503 бол → хариуны `message`-ийг унш:
   `database unreachable` → [NexusPostgresDown](#nexuspostgresdown);
   `database schema is behind this release` → миграц ажиллаагүй
-  (`docker compose run --rm migrate up`);
+  (`docker compose run --rm migrate /app/migrate up`);
   `tenant isolation is not active yet` → dbguard-ийн probe хараахан амжаагүй
   (өгөгдлийн сан хүрэхгүй эсвэл роль/grant буруу), логт `dbguard:` мөрийг хай.
   Схемийн шалгалт логт `schema version check is off` гэж байвал API-ийн роль
@@ -233,7 +233,7 @@ docker compose logs backend > "$(mktemp /tmp/backend-crash-XXXXXX.log)" 2>&1
 **Эхний 5 минут.**
 
 1. Grafana → **Тэсвэрлэлт** → *Өгөгдлийн сангийн pool*. `pgxpool_acquired_conns`
-   таазанд ойрхон, `empty_acquire` өсөж байвал → шалтгаан нь pool.
+   таазанд (`pgxpool_max_conns`) ойрхон, `pgxpool_empty_acquire_total` өсөж байвал → шалтгаан нь pool.
 2. **Гадаад системүүд** → p95. Аль нэг систем удааширсан бол handler-ууд
    түүнийг хүлээж байна.
 3. **Инфраструктур** → CPU, iowait. iowait өндөр бол диск.
@@ -280,7 +280,8 @@ docker compose logs backend > "$(mktemp /tmp/backend-crash-XXXXXX.log)" 2>&1
 - Халдлага бол → nginx дээр хязгаарла (тэнд аль хэдийн `limit_req` бүсүүд бий).
 - Бодит ачаалал бол → яагаад хүсэлтүүд удаж байгааг ол; таазыг өсгөх нь
   сүүлийн арга бөгөөд ихэвчлэн буруу арга — 1000 зэрэг хүсэлт нь 25 холболттой
-  pool-той машины хувьд аль хэдийн их.
+  (анхдагч `DB_MAX_CONNS`) pool-той машины хувьд аль хэдийн их. Таазыг кодод
+  (`resilience.NewLoadShedder(1000)`) тогтоосон, env-ээр солигдохгүй.
 - Урт poll-ууд (e-ID) хуримтлагдсан бол энэ нь хэвийн: тэдгээр нь секундүүдээр
   барих зориулалттай.
 
@@ -397,8 +398,9 @@ docker system df
 Хамгийн түгээмэл гурван шалтгаан:
 
 1. **Docker-ийн хуучин image, build cache** — deploy бүр шинэ image татдаг.
-2. **Prometheus/Loki-ийн өгөгдөл** — 20 GB / 31 хоногийн таазтай ч эхний
-   тохиргооны алдаа таазыг хэтрүүлж болно.
+2. **Контейнерийн лог** — Docker-ийн `json-file` лог хязгааргүй бол өснө
+   (`docker inspect <контейнер> --format '{{.HostConfig.LogConfig}}'`). Prometheus/Loki энэ
+   суулгацад байхгүй.
 3. **Postgres** — үнэхээр өссөн, эсвэл vacuum ажиллаагүй.
 
 **Засах.**
@@ -413,9 +415,9 @@ docker image prune -f
 
 # Postgres-ийн хамгийн том хүснэгтүүд
 docker compose exec -T postgres psql -U postgres -d platform_db -c "
-  SELECT relname, pg_size_pretty(pg_total_relation_size(c.oid)) AS size
+  SELECT n.nspname, relname, pg_size_pretty(pg_total_relation_size(c.oid)) AS size
     FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-   WHERE n.nspname = 'public' AND c.relkind = 'r'
+   WHERE n.nspname NOT IN ('pg_catalog', 'information_schema') AND c.relkind = 'r'
    ORDER BY pg_total_relation_size(c.oid) DESC LIMIT 15;"
 ```
 
@@ -469,9 +471,6 @@ dmesg | grep -i -E 'oom|killed process' | tail -20
 
 **Засах.**
 
-- Мониторингийн стек өөрөө хэт их идэж байвал → Prometheus-ийн retention
-  багасга, эсвэл Loki-г түр унтраа. Платформ энэ хоёрын алийг нь ч
-  шаарддаггүй.
 - Backend leak → дахин асаа, дараа нь `go_goroutines` графикийг хар
   (**API тойм**). Тогтмол өсөж байгаа goroutine нь дуусаагүй урт poll.
 - Postgres → `shared_buffers` хэт өндөр тохируулсан эсэхийг шалга.
@@ -496,8 +495,9 @@ docker compose logs --tail 100 postgres
 ```
 
 `/ready` нь `{"status":"ready"}` гэж хариулж байвал → Postgres хэвийн,
-асуудал нь exporter-ийн нууц үг. `backend/db/migrations/00169_baseline.sql`-ийн дээд хэсэг
-дахь `monitoring`-ийн GRANT-уудыг (`pg_monitor`, `CONNECT`) гараар дахин ажиллуул.
+асуудал нь exporter-ийн нэвтрэлт. `monitoring` role-ийг `00169_baseline.sql` нууц үггүй үүсгэдэг:
+нууц үгийг `psql -U postgres -d platform_db` дотор `\password monitoring`-оор тавь; эрх дутуу бол
+тэр файлын дээд хэсэг дэх GRANT-уудыг (`pg_monitor`, `CONNECT`) гараар дахин ажиллуул.
 
 **Postgres үнэхээр унасан бол.**
 
@@ -520,7 +520,8 @@ backup-аа шалга.
 **Юу болсон.** Зөвшөөрөгдсөн холболтын 80% эзлэгдсэн. Дүүрэхэд шинэ холболт
 бүр татгалзагдана.
 
-Платформын pool нь replica тутамд 25-аар хязгаарлагдсан тул энэ нь ихэвчлэн
+Платформын pool нь replica тутамд 25-аар (анхдагч `DB_MAX_CONNS`; арын ажлын pool
+`DB_JOB_MAX_CONNS` 5) хязгаарлагдсан тул энэ нь ихэвчлэн
 **pool-оос гадуурх** ямар нэг зүйл холбогдож байгааг илтгэнэ.
 
 **Эхний 5 минут.**
@@ -562,7 +563,7 @@ Postgres чөлөөтэй атлаа энэ дүүрсэн байх нь бүр�
 
 **Эхний 5 минут.**
 
-1. **Тэсвэрлэлт** → *Хүлээлт*. `empty_acquire` тэгээс салсан мөч нь эхлэл.
+1. **Тэсвэрлэлт** → *Хүлээлт*. `pgxpool_empty_acquire_total` өсөж эхэлсэн мөч нь эхлэл.
 2. Удаан query:
    ```sql
    SELECT pid, now() - query_start AS duration, left(query, 200)
@@ -611,8 +612,8 @@ docker compose exec redis redis-cli ping
 docker compose up -d redis
 ```
 
-Санах ойн таазанд хүрсэн бол энэ нь хэвийн — `allkeys-lru` бодлого хуучин
-түлхүүрүүдийг хаяна.
+Санах ойн таазанд хүрсэн бол юу болох нь compose-ийн `redis-server` тохиргооны
+`maxmemory-policy`-оос хамаарна; Redis-д алдаж болохгүй өгөгдөл байхгүй тул `allkeys-lru` хангалттай.
 
 **Өргөжүүлэх.** Шаардлагагүй.
 
@@ -708,7 +709,9 @@ sudo nginx -t && sudo systemctl reload nginx
      хоёр дахь хүчин зүйл нь зогсоож байна. Энэ нь илүү яаралтай.
    - `unknown` давамгайлж байвал → байхгүй и-мэйл хаягуудыг оролдож байна:
      жагсаалт таамаглаж байгаа хэрэг.
-   - `no_second_factor` → bootstrap тасалдсан бүртгэл байна. §3.4-ийг үз.
+   - `no_second_factor` → bootstrap тасалдсан бүртгэл байна:
+     `docker compose run --rm migrate /app/operator-bootstrap -email <и-мэйл> -confirm`
+     (migrate-ийн `DATABASE_URL` эзэмшигч role; backend-ийнх `gerege_nexus_api` байж болно).
 2. Аль хаягнаас ирснийг:
    ```bash
    grep '/api/platform/v1/session' /var/log/nginx/access.log | awk '{print $1}' | sort | uniq -c | sort -rn | head
@@ -720,7 +723,7 @@ sudo nginx -t && sudo systemctl reload nginx
 - Оператор өөрөө андуурсан бол → түгжээ 15 минутын дараа өөрөө тайлагдана.
   Яаралтай бол DB-ээс:
   ```sql
-  UPDATE operator_accounts SET failed_login_attempts = 0, locked_until = NULL
+  UPDATE operator.operator_accounts SET failed_login_attempts = 0, locked_until = NULL
    WHERE lower(email) = lower('...');
   ```
 - Танихгүй хаяг бол → тэр хаягийг `CONTROL_PLANE_ALLOWED_CIDRS`-аас хасаад backend-ыг дахин асаа.
@@ -743,7 +746,7 @@ sudo nginx -t && sudo systemctl reload nginx
 1. Дээрхтэй ижил — аль бүртгэл, аль хаягнаас.
 2. `operator_audit`-д тэр бүртгэлээр амжилттай юу болсныг шалга:
    ```sql
-   SELECT created_at, action, ip FROM operator_audit
+   SELECT created_at, action, ip FROM operator.operator_audit
     WHERE operator_email = '...' ORDER BY created_at DESC LIMIT 50;
    ```
 
@@ -752,9 +755,9 @@ sudo nginx -t && sudo systemctl reload nginx
 1. Хаягийг `CONTROL_PLANE_ALLOWED_CIDRS`-аас **шууд хас**, `docker compose up -d backend`.
 2. Бүртгэлийг идэвхгүй болго:
    ```sql
-   UPDATE operator_accounts SET disabled_at = NOW() WHERE lower(email) = lower('...');
-   UPDATE operator_sessions SET revoked_at = NOW()
-    WHERE operator_id = (SELECT id FROM operator_accounts WHERE lower(email) = lower('...'))
+   UPDATE operator.operator_accounts SET disabled_at = NOW() WHERE lower(email) = lower('...');
+   UPDATE operator.operator_sessions SET revoked_at = NOW()
+    WHERE operator_id = (SELECT id FROM operator.operator_accounts WHERE lower(email) = lower('...'))
       AND revoked_at IS NULL;
    ```
 3. Бусад операторуудад мэдэгд.
@@ -780,7 +783,7 @@ sudo nginx -t && sudo systemctl reload nginx
 3. Тэр session юу хийснийг:
    ```sql
    SELECT created_at, action, target_type, target_id, reason, ip
-     FROM operator_audit
+     FROM operator.operator_audit
     WHERE operator_email = '<break-glass email>'
     ORDER BY created_at DESC LIMIT 100;
    ```
@@ -792,8 +795,8 @@ sudo nginx -t && sudo systemctl reload nginx
   superadmin бүртгэлүүдийг сэргээ.
 - **Төлөвлөгөөт биш бол** — зөвшөөрөлгүй хандалт гэж үз:
   ```sql
-  UPDATE operator_accounts SET disabled_at = NOW() WHERE break_glass;
-  UPDATE operator_sessions SET revoked_at = NOW() WHERE revoked_at IS NULL;
+  UPDATE operator.operator_accounts SET disabled_at = NOW() WHERE break_glass;
+  UPDATE operator.operator_sessions SET revoked_at = NOW() WHERE revoked_at IS NULL;
   ```
   Дараа нь `CONTROL_PLANE_ALLOWED_CIDRS`-аас танихгүй хаягийг хасаж, backend-ыг
   дахин асааж, `operator_audit`-ыг бүхэлд нь шалга.
@@ -817,7 +820,7 @@ docker compose logs backend 2>&1 | grep -i "control plane:" | tail -30
   handler `Do`-г ашиглах ёстой. Мөрөнд бичигдсэн `path` нь хаанаас хайхыг
   хэлнэ.
 - "is not available (run the migrations up to 00169_baseline)" → миграц
-  ажиллаагүй. `docker compose run --rm migrate up`.
+  ажиллаагүй. `docker compose run --rm migrate /app/migrate up`.
 - "permission denied for table ..." → operator role-д тухайн хүснэгтийн эрх
   олгогдоогүй. Энэ нь **зөв ажиллаж буй** хамгаалалт: query нь тэр хүснэгтийг
   унших ёстой эсэхийг эхлээд шийд, дараа нь миграцаар тодорхой нэмнэ.
@@ -832,10 +835,12 @@ audit-гүй бичилтийг зөвшөөрөх нь энэ давхаргы�
 
 ### e-ID sign-in smoke
 
-**Юу.** `.github/workflows/eid-smoke.yml` (2 цаг тутам) `scripts/eid-smoke.sh`-ээр
+**Юу.** `.github/workflows/eid-smoke.yml` (2 цаг тутам, `:07`-д; зөвхөн репогийн `NEXUS_LIVE`
+хувьсагч `true` үед) `scripts/eid-smoke.sh`-ээр
 `POST /api/v1/auth/eid/start`-ийг ширээний хөтөч шиг (callback-гүй QR session)
 дуудаж, 200 ба `device_link_url` (legacy `https://…/dl?sessionId=…&vc=…` эсвэл
-v3 `…/dl?deviceLinkType=QR&elapsedSeconds=…&authCode=…`) ирэхийг шаардана.
+v3 `…/dl?deviceLinkType=QR&elapsedSeconds=…&sessionToken=…&sessionType=auth&version=1.0&lang=…&authCode=…`)
+ба `session_id` ирэхийг шаардана.
 Callback илгээхгүй: CA callback-тай session-ийг App2App гэж тоолдог тул
 батлагдахгүй smoke нь CA-ийн статистикийг App2App timeout-оор дүүргэж байв
 (2026-09-30 хүртэл 30 мин тутам). Унасан

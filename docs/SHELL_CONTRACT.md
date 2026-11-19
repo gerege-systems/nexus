@@ -78,8 +78,12 @@ Android дээр нэг scene. Нэвтрэлт, ажлын муж, тохирг
 «Nexus Work» (`/work`) — вэбийн бүрэн апп, UA тэмдэгтгүй, host-гүй. Вэб түүнийг
 гүүрийн `formFactor`-оор (`kiosk`-оос бусад) таньж, бүх хуудсыг Work-ийн хүрээнд
 зурна (`frontend/src/shell/layout.tsx`, `work-shell.tsx`). `desktop.`, `mobile.`
-host ба `/edge/desktop`, `/edge/mobile` хасагдсан. Android апп одоохондоо
-`GeregeShell/mobile` илгээсээр байгаа ч вэб түүнийг шугам гэж танихгүй.
+host ба `/edge/desktop`, `/edge/mobile` хасагдсан. Дөрвөн апп аль нь ч UA-д
+`GeregeShell/…` тэмдэгт нэмэхгүй (Android ч, 2026-11-03-аас).
+
+Хөтөч шугамыг дэд домэйноор нээж болно (`kiosk.` + `PUBLIC_ORIGIN`-ий host, `kiosk.localhost`;
+`deviceLineFromHost`): `/` нь шугамын дэлгэц, харин `/login` нээлттэй — бүрхүүлгүй тул хөтөч
+өөрөө нэвтэрнэ. Бүрхүүл үргэлж үндсэн гарал дээр, UA-гаар.
 
 Ажлын мужаас гарах дуудлага **same-origin**: session cookie `SameSite` хэвээр
 ажиллаж, CORS preflight үүсэхгүй, `NEXT_PUBLIC_API_URL` ч ижил гарал руу заана.
@@ -105,7 +109,7 @@ host ба `/edge/desktop`, `/edge/mobile` хасагдсан. Android апп о�
 эс бөгөөс шийдэх гэсэн асуудлаа өөрөө үүсгэнэ.
 
 Дэлгэцүүд нь өнгө, гарчгаараа биш **байрлалаараа** ялгаатай: олон нийтийн
-терминал (`public`) нь товчны хэмжээ, нягтрал, юуг эхэнд тавихыг шийднэ.
+терминал (`kiosk`, одоогийн цорын ганц шугам) нь товчны хэмжээ, нягтрал, юуг эхэнд тавихыг шийднэ.
 
 **Гар утасны шугам** (2026-10-29-ний «Mobile шугам» самбар, доод таб мөр,
 `/?v=` харагдацууд) 2026-11-03-нд хасагдсан: iOS апп нь «Nexus Work» (`/work`).
@@ -236,12 +240,12 @@ event дамжина). `ok === false` үед `value` нь алдааны тек�
 | `notify` | `notify.show` | Системийн мэдэгдэл. |
 | `badge` | `badge.set` | Апп дүрсэн дээрх тоолуур. |
 | `external.open` | `external.open` | Системийн хөтчөөр гадаад хаяг нээх. |
-| `secure-store` | — | Keychain / Credential Manager маягийн нууц хадгалалт. v1.4-т method байхгүй тул **зарлахгүй**. |
+| `secure-store` | — | Keychain / Credential Manager маягийн нууц хадгалалт. v1.6-д method байхгүй тул **зарлахгүй**. |
 | `menu.native` | — | Native цэсийг тенантын цэснээс динамикаар барих. Method байхгүй; одоо ямар ч бүрхүүл зарлахгүй. |
 | `shell.pane` | `shell.openPane` | Бүрхүүлийн эзэмшдэг дэлгэц рүү хүрээн дотор шилжих. |
 | `scanner` | `scanner.start`, `scanner.stop` | Баркод/QR уншигч; уншилт `shell:scan` event-ээр. |
 | `serial` | `serial.transact` | COM/serial төхөөрөмжтэй түүхий солилцоо. |
-| `nfc` | — | NFC уншигч. v1.4-т method байхгүй тул **зарлахгүй**; method нэмэгдэхэд minor хувилбар. |
+| `nfc` | — | NFC уншигч. v1.6-д method байхгүй тул **зарлахгүй**; method нэмэгдэхэд minor хувилбар. |
 | `camera.scan` | `camera.scan` | Камераар код уншуулах. |
 | `device.identity` | `device.identity` | Нууц token-гүй төхөөрөмжийн тодорхойлолт. |
 | `kiosk.lockdown` | `kiosk.lockdown` | Киоскийн түгжих горим. |
@@ -362,7 +366,7 @@ capability шаардахгүй.
 
 | | |
 | --- | --- |
-| Параметр | `{ pane: "work" \| "settings" }`; iOS нэмж `"saved"`, `"scan"` (QR скан) |
+| Параметр | `{ pane: "work" \| "settings" }` |
 | Хариу | `null` |
 | Алдаа | Танихгүй нэр, эсвэл хэрэглэгч хараахан нэвтрээгүй бол reject |
 
@@ -632,8 +636,9 @@ store-ийн шалгалтаар дамжина. Webview pin хийгддэгг
 
 Хэрэгжээгүй зүйлс — дуудвал reject, web тал fallback-аа ажиллуулна:
 
-- `notify.show` — **ямар ч** бүрхүүл хэрэгжүүлээгүй. `badge.set` — iOS (апп дүрс ба Баримт таб), Android
-  (зөвхөн Баримт таб: апп дүрсний тоолуурын API алга). `fs.saveAs` — macOS (`NSSavePanel`), iOS, Android; Windows зарлаагүй (WebView2 өөрийн таталтын цонхтой тул web талын холбоос ажиллана).
+- `notify.show` — **ямар ч** бүрхүүл хэрэгжүүлээгүй. `badge.set` — iOS (апп дүрсний тоолуур; мэдэгдлийн
+  зөвшөөрөлгүй бол систем үл тоомсорлоно), Android (тоог шалгаад хүлээн авна, юу ч зурахгүй: апп дүрсний
+  тоолуурын API алга). `fs.saveAs` — macOS (`NSSavePanel`), iOS, Android; Windows зарлаагүй (WebView2 өөрийн таталтын цонхтой тул web талын холбоос ажиллана).
 - `biometric.authenticate`, `auth.lock` — macOS, iOS (`LAContext`,
   `.deviceOwnerAuthentication`), Android (`BiometricPrompt`, биометр эсвэл PIN)
   хэрэгжүүлсэн; Windows зарлаагүй.
@@ -752,7 +757,7 @@ f.contentWindow.webkit?.messageHandlers?.geregeShell; // undefined байх ёс
 1. Цэсний мөрийн Хайх (⌘F) → үг бичиж Enter дарахад ажлын мужид хайлтын
    давхарга нээгдэж, үр дүн гарна.
 2. Toolbar-ын Апп Стор / E-Sign / Төрийн үйлчилгээ товчнууд шилжүүлнэ.
-3. Хэвлэх (⌘P), файл татах (Save panel), tray цэс ажиллана; iOS дээр
+3. Файл татах (Save panel), tray (menu bar) цэс ажиллана; iOS дээр
    `gerege-nexus://auth?sessionId=x` холбоос нэвтрэх дэлгэцийн poll-ыг сэргээнэ,
    `gerege-nexus://auth?next=https://evil` юу ч хийхгүй.
 
@@ -795,7 +800,8 @@ tenant-ийн жинхэнэ хариулт нь session (`nexus.WorkspaceOf`) �
 
 **Толгой.** API зөвхөн `/r/` дор `X-Frame-Options: SAMEORIGIN` ба
 `Content-Security-Policy: …; frame-ancestors 'self'` илгээнэ; бусад бүх хариу
-`DENY` хэвээр. Бүрхүүлийн CSP `frame-src 'self' https:` (`https:` нь
+`DENY` хэвээр. `/r/` дор `Permissions-Policy: camera=(self)` (бусад хариунд `camera=()`), frame нь
+`allow="camera"` — app-ийн скан дэлгэц камер ашиглана. Бүрхүүлийн CSP `frame-src 'self' https:` (`https:` нь
 [mini app](MINI_APPS.md)-д). Embed шугамд (өөр платформ дотор) app-ийн хуудас
 ажиллахгүй: `frame-ancestors 'self'` бүх өвөг frame-ийг шалгадаг.
 

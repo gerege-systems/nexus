@@ -2,7 +2,7 @@
 
 Gerege eSign — сервер талын тоног төхөөрөмжийн модуль (HSM) дээр PDF-д PKCS#7 гарын үсэг зурдаг
 үйлчилгээ. Энэ нь `documents` app-ийн хоёр гарын үсгийн рэйлийн нэг — **HSM** рэйл. Кодоос уншиж
-бичсэн (2026-10-28) — зорилго биш, одоогийн байдал.
+бичсэн (2026-11-19) — зорилго биш, одоогийн байдал.
 
 [Дэд системүүд](README.md) · [Баримт ба гарын үсэг](../SIGNING.md) · [e-ID Mongolia](EID.md) ·
 [Runbook](../RUNBOOKS.md)
@@ -56,9 +56,9 @@ Authorization: Basic <ESIGN_TOKEN>      (токен хоосон бол header �
   байгууллагын тохиргооноос (`/settings/placement`) нөхнө. `MSISDN` = `976` + утасны дугаар.
 - **Хязгаар.** Нэг дуудлага `SignTimeout` = 30 секунд. Хариу 48 MiB хүртэл (25 MB PDF base64-ээр ~34 MB).
 
-**Яагаад 30 секунд вэ.** Серверийн write deadline 40 секунд (`pkg/host`). Үүнээс удаан хүлээсэн клиент
+**Яагаад 30 секунд вэ.** Серверийн write deadline 40 секунд (`internal/server/run.go`: `eid.PollWindow` 25 с + 15 с). Үүнээс удаан хүлээсэн клиент
 баримтад гарын үсэг зурж, хадгалаад, хөтчид 502 өгнө — тэгээд хөтчийн давталт HSM-ээс хоёр дахь удаагаа
-гарын үсэг хүснэ. 30 + `markSignedTimeout` (5 с) нь deadline-д багтана; `pkg/host`-ийн тест хоёрыг тулгана.
+гарын үсэг хүснэ. 30 + `markSignedTimeout` (5 с) нь deadline-д багтана; `internal/server/timeouts_test.go` хоёрыг тулгана.
 
 ## Платформын endpoint-ууд
 
@@ -70,6 +70,7 @@ Authorization: Basic <ESIGN_TOKEN>      (токен хоосон бол header �
 | `POST /documents/{id}/sign` | `signing.sign` | `SignPDF`, хариуг PDF мөн эсэхийг шалгаад `SIGNED` болгоно |
 | `GET /settings` | `signing.read` | `hsm` хэсэг: URL-ууд, `mock_mode`, `has_token`, `enabled`, сүүлийн probe |
 | `POST /settings/hsm/test` | `signing.manage` | Холболтын probe |
+| `PUT /settings/placement` | `signing.manage` | Гарын үсгийн анхдагч байрлал |
 | `PUT /settings/policy` | `signing.manage` | `require_eid`, `default_provider` … |
 
 **HSM зурсны дараа.** Үр дүнг хүсэлтийн context-оос салгаж (5 с) бичнэ: HSM дээр байгаа ч энд байхгүй гарын
@@ -85,7 +86,7 @@ Authorization: Basic <ESIGN_TOKEN>      (токен хоосон бол header �
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
-| `ESIGN_LOGIN_URL` | `kernel/hsm/esign.go`, `signing/handlers_settings.go` | `https://hsm.gerege.mn/esign/login` | Гэрчилгээ шалгах |
+| `ESIGN_LOGIN_URL` | `platform/hsm/esign.go`, `signing/handlers_settings.go` | `https://hsm.gerege.mn/esign/login` | Гэрчилгээ шалгах |
 | `ESIGN_SIGN_URL` | мөн адил | `https://hsm.gerege.mn/signer/signpdf` | PDF-д гарын үсэг |
 | `ESIGN_TOKEN` | мөн адил | — | `Authorization: Basic <токен>` гэж тэр чигээр нь илгээнэ |
 | `ESIGN_MOCK_MODE` | `config.MockEnabled` | `false` (compose: `true`) | Доор |

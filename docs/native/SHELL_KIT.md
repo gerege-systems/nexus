@@ -3,7 +3,7 @@
 Дөрвөн native клиент (macOS, iOS, Android, Windows) нэг гүүрийн скрипт, нэг
 navigation дүрэм, нэг pin багцыг хуваалцдаг. Энэ хуудас тэдгээр хаана
 амьдардаг, яаж үүсгэгдэж суудаг, CI юуг тулгадгийг тайлбарлана. Кодоос уншиж
-бичсэн (2026-10-28) — зорилго биш, одоогийн байдал. Гэрээ өөрөө (method,
+бичсэн (2026-11-19) — зорилго биш, одоогийн байдал. Гэрээ өөрөө (method,
 capability, аюулгүй байдлын дүрэм) [SHELL_CONTRACT.md](../SHELL_CONTRACT.md)-д.
 
 [Баримтын төв](../README.md) · [Native клиентүүд](../../native-apps/README.md) ·
@@ -110,7 +110,7 @@ Native талын цорын ганц эх; web хуулбар нь `frontend/sr
 
 | Шугам | `app` | `platforms` | `userAgent` | `home` |
 |---|---|---|---|---|
-| `kiosk` | NexusKiosk | windows, android | `GeregeShell/kiosk` | `/edge/kiosk` — клиент алга |
+| `kiosk` | NexusKiosk | windows, android | `GeregeShell/kiosk` | `/` — клиент алга |
 
 **`workArea.authOrigins`** — гол frame үлдэж болох ГАДААД origin-ууд (өөрийн
 суурь хаяг үргэлж зөвшөөрөгдөнө). Одоо **хоосон** нь санаатай: e-ID нь push/QR
@@ -196,7 +196,11 @@ runner PR бүрд асаж, алхам бүрээ алгасдаг байв).
 node scripts/check-native-tests.mjs
 node scripts/check-shell-contract.mjs
 node native-apps/shared/gen-shell.mjs  && git diff --exit-code -- native-apps
+node scripts/check-teams-package.mjs
 ```
+
+Сүүлийнх нь Microsoft Teams-ийн аппын багцыг (`native-apps/teams`) барьж, manifest-ийн
+талбар ба архив дахь хоёр дүрсийг шалгана.
 
 **`check-shell-contract.mjs`** — `frontend/src/shell/shell.ts` (`SHELL_METHODS`,
 `SHELL_EVENTS`, `SHELL_CAPABILITIES`) эрх мэдэлтэй, бусад нь түүнтэй таарна:

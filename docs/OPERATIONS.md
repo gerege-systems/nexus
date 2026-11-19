@@ -33,7 +33,7 @@ TOTP тохиргоо тусдаа хэвээр байна.
 
 Платформын нүүр хуудас эдгээрийг карт болгож харуулна. Хаягууд нь кодод биш,
 суулгацын орчинд (`SERVICE_URL_ADMIN`, `_DWH`, `_BACKUPS`, `_MONITOR`,
-`_DOCS`, мөн үндэсний `_EID`): `admin.nexus.gerege.net` бол энэ суулгацынх,
+`_DOCS`, `_DEVELOPER`, `_MCP`, мөн үндэсний `_EID`): `admin.nexus.gerege.net` бол энэ суулгацынх,
 өөр хэн ч биш. Тохируулаагүй үйлчилгээ зурагдахгүй, нэг ч тохируулаагүй бол
 хэсэг бүхэлдээ зурагдахгүй.
 
@@ -52,11 +52,14 @@ Release хийх, deploy-ийн хугацаа, унавал юу хийх дү�
 - `main` руу push хийхэд CI ажиллана. Image-уудыг CI (`ci.yml`, `images` ажил)
   тестүүдтэй зэрэг НЭГ удаа барьж, GHCR руу commit-ийн SHA-гаар түлхэнэ.
 - CI ногоон болмогц [`deploy-dev.yml`](../.github/workflows/deploy-dev.yml)
-  self-hosted runner дээр яг тэр SHA-ийн image-уудыг app host дээр
-  татаж, `docker compose up -d`-ээр гаргаад `/health` ба нүүр хуудсыг (3 мин),
+  self-hosted runner (`[self-hosted, core-dev]`) дээр яг тэр SHA-ийн `migrate`, `backend`, `frontend`
+  image-уудыг app host дээр татаж, `docker compose up -d --remove-orphans`-ээр гаргаад `/health` ба нүүр хуудсыг (3 мин),
   дараа нь `https://nexus.gerege.net`-ийг шалгана. Эрүүл болохгүй бол өмнөх
   хувилбарыг өөрөө буцааж асаана ([доор](#rollout-эрүүл-болохгүй-бол-автомат-буцаалт)).
   Өөр SHA-г гаргах бол `gh workflow run deploy-dev.yml -f tag=<SHA>`.
+- Deploy (ба [e-ID smoke](RUNBOOKS.md#e-id-sign-in-smoke)) зөвхөн репогийн `NEXUS_LIVE` хувьсагч
+  (Settings → Secrets and variables → Actions → Variables) `true` үед ажиллана; бусад үед job
+  алгасагдана, юу ч гарахгүй.
 - Хаашаа гаргах нь репод биш, GitHub-ийн `production` орчны хувьсагчид (Settings → Environments →
   production): `DEPLOY_SSH_HOST` (app host), `DEPLOY_SSH_USER` (deploy хэрэглэгч),
   `DEPLOY_STACK_DIR` (compose stack-ийн хавтас, `/opt/<stack>` хэлбэрийн үнэмлэхүй зам). Аль нэг нь
@@ -179,6 +182,12 @@ App-ийн миграц (API эхлэхэд `appinstall`) нь pool-оос би�
 эхлэлт/суулгалтаар дахин оролдоно. Байгууллага устгах sweep ба өдрийн metering
 нь өөрийн транзакцад `SET LOCAL statement_timeout = '5min'` тавина.
 
+API-ийн хүсэлтийн pool (`backend/internal/server/pool.go`): `DB_MAX_CONNS` (анхдагч 25, 1–200),
+`DB_MIN_CONNS` (5), `DB_STATEMENT_TIMEOUT` (`15s`), `DB_IDLE_IN_TX_TIMEOUT` (`30s`; Go duration,
+`0` = унтраах), `lock_timeout` тогтмол 10 секунд. Холболтыг бүтэн ажлын турш барьдаг арын ажлууд
+(module job-ийн түгжээ, каталогийн автомат шинэчлэлт) тусдаа жижиг pool-оос авна:
+`DB_JOB_MAX_CONNS` (анхдагч 5). Буруу утгатай бол API асахгүй.
+
 **Миграц унавал.** `goose` миграц бүрийг өөрийн транзакцад ажиллуулдаг тул
 унасан файл өөрөө буцна, харин түүнээс өмнөх энэ deploy-ийн файлууд
 хэрэгжсэн хэвээр. **Ажиллаж буй өгөгдлийн сан руу автоматаар `pg_restore`
@@ -192,14 +201,22 @@ nexus.gerege.mn-тэй хамт энэ репоос хасагдсан. Плат
 
 ### Хэмжүүр
 
-Хэмжүүр бүр OpenTelemetry-ийн SDK-аар дамжиж, Prometheus exporter-ээр
-`/metrics` дээр гарна. HTTP-ийнх нь semantic convention-ыг дагана:
+Хэмжүүр бүр `client_golang`-ийн default registry-д бүртгэгдэж, API-ийн `/metrics` дээр
+(нэвтрэлтгүй) гарна; нэрс нь OpenTelemetry-ийн
+Prometheus exporter өгдөг байсантай ижил (`telemetry/metrics_test.go` бэхэлнэ). HTTP-ийнх нь
+semantic convention-ыг дагана:
 
 ```
 http_server_request_duration_seconds{http_request_method,http_route,http_response_status_code}
 ```
 
-Хүсэлтийн тоо нь тусдаа counter биш — тэр гистограммын `_count` цуврал.
+Хүсэлтийн тоо нь тусдаа counter биш — тэр гистограммын `_count` цуврал. Клиент хариуг
+хүлээлгүй салсан хүсэлт 5xx биш, `499`-өөр бичигдэнэ.
+
+Ханалт: `pgxpool_acquired_conns`, `_idle_conns`, `_total_conns`, `_max_conns`,
+`pgxpool_empty_acquire_total`, `pgxpool_canceled_acquire_total`,
+`pgxpool_acquire_duration_seconds_total` (хүсэлтийн pool), `resilience_in_flight_requests`
+(load shedder, тааз 1000 — `/health`, `/ready`-д хамаарахгүй), мөн `go_*`, `process_*`.
 
 `http.request.method` нь **хаалттай олонлог**. Танихгүй үйл үг
 `_OTHER` болж нугалагдана: `PROPFIND` гэж дуудсан сканнер time series
@@ -207,7 +224,8 @@ http_server_request_duration_seconds{http_request_method,http_route,http_respons
 
 Гадаад систем бүр нэг histogram-аар хэмжигдэнэ —
 `external_request_duration_seconds{system,operation,status}` — системийн нэр
-нь мөн адил хаалттай олонлог, танихгүй нь `other`.
+нь мөн адил хаалттай олонлог (`eid`, `esign`, `gemini`, `emailverify`, `gerege_api`,
+`registry`, `apns`), танихгүй нь `other`.
 
 Платформын үечилсэн ажил (session цэвэрлэгээ, гарын үсгийн stamp-ийн давталт,
 байгууллага устгах sweep, тохиргооны refresh гэх мэт — `async.Every`-ээр
@@ -285,7 +303,7 @@ CSV, Excel, файл байхгүй. Консол JSON ярьдаг бөгөөд
 («Зөвшөөрөгдсөн аппууд», доор нь апп бүрийн «Суулгах») ба байгууллагын хуудасны «Суусан
 аппууд» картын «Зөвшөөрөгдсөн аппууд» товчоор тавина.
 
-- **Хадгалалт:** `registry.tenant_app_access` (миграц 00165). Мөр байхгүй = бүгд. Бичих нь
+- **Хадгалалт:** `registry.tenant_app_access` (миграц 00165, одоо `00169_baseline`-д). Мөр байхгүй = бүгд. Бичих нь
   зөвхөн operator role; байгууллагын role өөрийн мөрийг уншина, бичихгүй.
 - **Мөрдөх газар** (`backend/internal/workspace/appinstall/allowed.go`): дэлгүүрийн жагсаалт
   ба дэлгэрэнгүй (харагдахгүй), суулгах/шинэчлэх/идэвхжүүлэх (403, dependency-г ч шалгана),
@@ -451,7 +469,7 @@ read-only; түлхүүр image-ийн хэрэглэгчид уншигдах) 
 `gerege_eid_flow` cookie (`/api/v1`, консолд `/api/platform/v1`), native
 клиентэд хариуны `flow_token`. Дуусгах бүх endpoint (`/auth/eid/poll`,
 `/auth/bind/eid/poll`, `/profile/identities/eid`, `/session/eid`, `/me/eid`)
-токен шаардаж, `registry.eid_flows` (00118) дахь мөрийг нэг удаа зарцуулна —
+токен шаардаж, `registry.eid_flows` (00118, одоо `00169_baseline`-д) дахь мөрийг нэг удаа зарцуулна —
 давтан poll 403. Токенгүй poll CA-аас асуухаас өмнө татгалзагдана (RUNNING
 эсэхийг ч мэдэхгүй) — ажлын талд ч, консолын `/session/eid`, `/me/eid` дээр ч. Профайлаас e-ID холбох session-ийг зөвхөн
 `/profile/identities/eid/start` эхлүүлнэ (утсан дээр «e-ID холбох: <данс>»);
@@ -531,7 +549,7 @@ Document-Signer-ийн орлуулга (`EID_SIGN_SIGNER_CERT_PEM`/`_KEY_PEM`) 
 болно — түүнийг e-ID-ээр зурахад 413 `PAYLOAD_TOO_LARGE`).
 
 **Complete унавал.** `/esign` app баталгаажсан гарын үсгийг эхлээд `stamping`
-төлөвт бичнэ (migration 00136): e-ID state (бэлтгэсэн PDF, гарын үсэг, гэрчилгээ) 25 цаг,
+төлөвт бичнэ (migration 00136, одоо baseline-д): e-ID state (бэлтгэсэн PDF, гарын үсэг, гэрчилгээ) 25 цаг,
 session 24 цаг (`eidsign.StampWindow`) хадгалагдаж, хүлээлтийн sweep (70 мин) түүнийг
 `abandoned` болгохгүй. TSA эсвэл OCSP/CRL унавал (`TSA_UNAVAILABLE`,
 `LTV_UNAVAILABLE`) `ErrStampUnavailable` — PIN2 дахин асуухгүйгээр ижил гарын үсгийг
@@ -573,7 +591,8 @@ API `DATABASE_URL`-ийн role-оор холбогддог; хувьсагч а�
 `COPY … TO PROGRAM`, `ALTER TABLE … DISABLE ROW LEVEL SECURITY`, `CREATE ROLE`
 хийж чадна.
 
-Migration `00115` нь `gerege_nexus_api` role үүсгэнэ: `LOGIN NOSUPERUSER
+Migration `00115` (одоо `00169_baseline`; 00001–00169 2026-10-30-нд нэг файл болсон) нь
+`gerege_nexus_api` role-ийг нууц үггүй үүсгэнэ: `LOGIN NOSUPERUSER
 NOBYPASSRLS NOCREATEDB NOCREATEROLE NOINHERIT`, юу ч эзэмшихгүй, схемд `CREATE`
 эрхгүй, tenant/operator role-ийн гишүүн, бүх хүснэгтэд DML (audit хүснэгтэд
 UPDATE/DELETE-гүй), RLS-тэй хүснэгт бүр дээр өөрийн `platform_path` бодлоготой.
@@ -591,7 +610,7 @@ API эхлэхэд dbguard login role-ыг шалгана. Superuser, BYPASSRLS,
 
 ### Шилжүүлэх дараалал
 
-1. `00115` хэрэгжсэн deploy гарсан байх (migrate контейнер `postgres`-ээр
+1. `00169_baseline` хүртэл хэрэгжсэн байх (migrate контейнер `postgres`-ээр
    ажилласаар байна — migration нь эзэмшигч role шаарддаг).
 2. Нууц үг үүсгээд role-д өгнө (утгыг shell түүхэнд үлдээхгүйн тулд `\password`):
 
@@ -755,7 +774,7 @@ combined status ба check run-ууд — аль нэг нь унасан бол
 pipeline, workflow dispatch-ийн оронд pipeline trigger. JSON хариу ижил
 (`provider: "gitlab"` нэмэгдэнэ; `number` = MR-ийн `iid`; `github_error` нэр нь
 хуучин дэлгэцүүдийн төлөө хэвээр, GitLab-ийн алдааг ч мөн тэнд бичнэ).
-Код: `backend/internal/console/backup/updates_gitlab.go`.
+Код: `backend/internal/console/releases/updates_gitlab.go`.
 
 | Хувьсагч | Утга |
 | --- | --- |
@@ -852,7 +871,12 @@ Production гэж уншигдсан ямар ч суулгац (`ENVIRONMENT=pr
   дурын регистрийг баталгаажсан иргэн болгож нэвтрүүлдэг (e-sign-ийнх нь
   гарын үсгийг хуурамчаар «баталгаажуулна»). Mock зөвхөн `ENVIRONMENT=development`
   эсвэл `test` үед ажиллана; интернэтэд нээлттэй staging-д mock тавихгүй.
-- `EID_VERIFY_RESPONSE` нь `enforce` биш (дээрх e-ID хэсгийг үз).
+- `EID_RP_UUID` тавьсан бөгөөд `EID_VERIFY_RESPONSE` нь `enforce` биш (`warn` +
+  `EID_VERIFY_RESPONSE_ALLOW_WARN=true`-ээс бусад; дээрх e-ID хэсгийг үз), эсвэл e-ID-ийн trust
+  store угсрагдахгүй.
+- e-ID-ийн mTLS хос (`EID_CLIENT_CERT_FILE`/`EID_CLIENT_KEY_FILE`) тавьсан ч нэг нь дутуу,
+  уншигдахгүй эсвэл хугацаа дууссан.
+- `SSO_CLIENT_ISSUER` тавьсан ч HTTPS origin биш, эсвэл `SSO_CLIENT_ID` хоосон.
 
 `SEED_DEMO_DATA` энэ жагсаалтад **ороогүй**: production-д `true`/`1`/`yes` байсан ч
 backend хэвийн асна, гэхдээ туг үл хэрэгсэгдэнэ — нийтэд ил нууц үгтэй demo бүртгэл
@@ -925,13 +949,14 @@ e-ID v3-ийн `sessionSecret` (`registry.eid_rp_pending`, 15 минутад ө�
   single-flight хийнэ. 5xx хариу хуучин токеныг хүчинтэй үлдээдэг тул дахин
   оролдох аюулгүй.
 
-## CONCURRENTLY migration-ууд (00119, 00120)
+## CONCURRENTLY migration-ууд
 
-`-- +goose NO TRANSACTION` файлууд индексийг бичилт хаалгүй үүсгэнэ. Тасалдвал
-INVALID индекс үлдэж, `IF NOT EXISTS` түүнийг алгасна. Шалгах:
-`SELECT indexrelid::regclass FROM pg_index WHERE NOT indisvalid;` — байвал
-`DROP INDEX CONCURRENTLY <нэр>;` хийгээд migrate-ийг дахин ажиллуул. 00120 нь
-`pg_trgm` extension үүсгэнэ (migrate `postgres`-ээр ажилладаг тул болно).
+Хуучин 00119, 00120 (`-- +goose NO TRANSACTION`, `CREATE INDEX CONCURRENTLY`) одоо
+`00169_baseline`-д энгийн `CREATE INDEX` болсон; одоогоор `NO TRANSACTION` migration байхгүй.
+Ийм файл нэмэгдвэл: тасалдсан `CONCURRENTLY` INVALID индекс үлдээж, `IF NOT EXISTS` түүнийг
+алгасна. Шалгах: `SELECT indexrelid::regclass FROM pg_index WHERE NOT indisvalid;` — байвал
+`DROP INDEX CONCURRENTLY <нэр>;` хийгээд migrate-ийг дахин ажиллуул. `pg_trgm` extension-ийг
+baseline үүсгэнэ (migrate `postgres`-ээр ажилладаг тул болно).
 
 API-ийн ажилладаг ямар ч роль (`gerege_nexus_api`, `gerege_nexus_tenant`,
 `gerege_nexus_operator`, `gerege_nexus_public`, `gerege_nexus_dwh_reader`) goose-ийн
@@ -943,7 +968,7 @@ API-ийн ажилладаг ямар ч роль (`gerege_nexus_api`, `gerege_
 ## OIDC гарын үсгийн түлхүүр
 
 id_token-д гарын үсэг зурдаг RSA түлхүүр `registry.oauth2_signing_keys`-д
-`INTEGRATION_ENCRYPTION_KEY`-ээр битүүмжлэгдэж хадгалагдана (migration 00116,
+`INTEGRATION_ENCRYPTION_KEY`-ээр битүүмжлэгдэж хадгалагдана (migration 00116, одоо baseline-д;
 `sealed:v1:` угтвартай). Хуучин энгийн PEM мөрүүдийг API эхлэхдээ битүүмжилнэ
 (`sealed legacy OIDC signing keys` лог).
 
@@ -954,9 +979,9 @@ id_token-д гарын үсэг зурдаг RSA түлхүүр `registry.oauth2
   `INTEGRATION_ENCRYPTION_KEY`-ээр нээж чадахгүй: API id_token гаргахаа болино.
   Хуучныг `INTEGRATION_ENCRYPTION_KEY_PREVIOUS`-д үлдээвэл нээгдсээр байна; дарааллыг
   [Битүүмжлэлийн түлхүүрийг солих](#битүүмжлэлийн-түлхүүрийг-солих) хэлнэ.
-- **00116-г буцаавал** (`goose down`) мөрүүд битүүмжлэгдсэн хэвээр үлдэх тул
-  хуучин бинарь id_token зурж чадахгүй — кодыг буцаахаас өмнө түлхүүрийг
-  эргүүлэх биш, энэ migration-ийг буцаахгүй байх нь зөв.
+- **Migration-аар буцаах зам байхгүй.** 00116 `00169_baseline`-д орсон бөгөөд baseline-ийн
+  `goose down` зориуд унана (`the 00169 baseline cannot be migrated down; restore a backup
+  instead`).
 
 Эргүүлэх (`backend/cmd/oidc-signing-key`, API-тай ижил `DATABASE_URL` ба
 `INTEGRATION_ENCRYPTION_KEY`-ээр):

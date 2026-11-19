@@ -41,7 +41,7 @@ const deck: Deck = {
       rows: [
         ["Cookie", "session_token", "cp_session"],
         ["Absolute lifetime", "12 hours", "8 hours"],
-        ["Idle timeout", "90 minutes", "—"],
+        ["Idle timeout", "90 minutes", "30 minutes"],
         ["Second factor", "—", "Required"],
         ["Accounts / sessions", "tenant tables", "operator_accounts / operator_sessions"],
         ["DB role", "tenant role", "gerege_nexus_operator"],

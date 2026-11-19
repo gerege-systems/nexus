@@ -1,6 +1,6 @@
 # Архитектурын диаграмм
 
-Платформыг өөр өөр өнцгөөс харуулсан диаграммууд — кодоос уншиж зурсан (2026-10-28).
+Платформыг өөр өөр өнцгөөс харуулсан диаграммууд — кодоос уншиж зурсан (2026-11-19).
 Текст нь [Архитектур](ARCHITECTURE.md), [Танилт ба эрх](IDENTITY.md) ба
 [Ажиллагаа](OPERATIONS.md)-д; энд зөвхөн зураг. Бүгд Mermaid тул GitHub ч, баримтын
 сайт ч ижил зурна; засахдаа кодын блокийг л засна.
@@ -56,10 +56,10 @@ flowchart TB
   operator(["<b>Оператор</b><br/><small>[Person]</small>"])
   subgraph nexus["Gerege Nexus — контейнерууд"]
     shell["<b>Native бүрхүүл</b><br/><small>macOS · iOS · Windows · Android</small>"]
-    web["<b>Frontend · Next.js</b><br/><small>nexus.* · admin.* · monitoring.* · reports.* · backups.* · docs.*</small>"]
+    web["<b>Frontend · Next.js</b><br/><small>nexus.* · admin.* · monitoring.* · reports.* · backups.* · docs.* · developer.* · mcp.*</small>"]
     api["<b>API · Go cmd/api</b><br/><small>нэг бинарь, гурван урсгал</small>"]
     db[("<b>PostgreSQL</b><br/><small>workspace · registry · operator · RLS</small>")]
-    redis[("<b>Redis</b><br/><small>эрх цуцлалт · заавал биш</small>")]
+    redis[("<b>Redis</b><br/><small>эрх цуцлалт · хуваалцсан хурдны хязгаар · заавал биш</small>")]
     obs["<b>Prometheus · Grafana</b><br/><small>ажиглалт</small>"]
   end
   ext["<b>Гадаад системүүд</b><br/><small>e-ID Mongolia, eSign, AI, mail</small>"]
@@ -91,7 +91,7 @@ flowchart TB
   web["<b>Frontend</b><br/><small>[Container: Next.js]</small>"]
   subgraph api["API · cmd/api — [Container], доторх бүрэлдэхүүн"]
     direction TB
-    host["<b>pkg/host</b><br/><small>composition root</small><br/>run.go · server.go"]
+    host["<b>internal/server</b><br/><small>composition root · pkg/host-оор нээгдэнэ</small><br/>run.go · server.go"]
     subgraph planes["Урсгалууд — хоорондоо import хийхгүй"]
       direction LR
       ws["<b>internal/workspace</b><br/><small>ажлын урсгал</small><br/>/api/v1/*"]
@@ -130,7 +130,7 @@ block-beta
   end
   block:HTTP
     columns 3
-    h0["HTTP · pkg/host"] MW["Middleware · RequestID → … → CSRF"] RT["Гурван route table"]
+    h0["HTTP · internal/server"] MW["Middleware · RequestID → … → CSRF"] RT["Гурван route table"]
   end
   block:APP
     columns 5
@@ -228,7 +228,7 @@ proxmox-gerege-net (`stack/nexus`)-д.
 
 ## 6. ERD — үндсэн хүснэгтүүд
 
-103 хүснэгтийн танилт ба эрхийн цөм. Өнгө нь schema: `registry` нил ягаан, `workspace` ногоон, `operator` улбар шар. Байгууллагын бүх мөр `tenant_id`-тэй, RLS түүгээр шүүнэ.
+107 хүснэгтийн танилт ба эрхийн цөм. Өнгө нь schema: `registry` нил ягаан, `workspace` ногоон, `operator` улбар шар. Байгууллагын бүх мөр `tenant_id`-тэй, RLS түүгээр шүүнэ.
 
 **Хүн, байгууллага, эрх:**
 
@@ -365,7 +365,7 @@ sequenceDiagram
     Note over H,D: 2 · Зөвшөөрөл
     H->>E: e-ID апп-аар зөвшөөрнө (PIN)
     loop зөвшөөрөх хүртэл
-      W->>A: GET /auth/eid/poll
+      W->>A: POST /auth/eid/poll
       A->>E: төлөв?
     end
     E-->>A: approved + ACSP_V2 гарын үсэг, гэрчилгээ
@@ -442,9 +442,10 @@ flowchart TB
   subgraph MAIN["main → nexus.gerege.net"]
     direction LR
     MCI{{"4 · main-ийн CI<br/>ногоон уу?"}}
-    DEP["5 · deploy-dev.yml<br/>тэр SHA-ийн image"]
+    DEP["5 · deploy-dev.yml<br/>тэр SHA-ийн image<br/>(NEXUS_LIVE=true үед)"]
     HC{{"6 · /health 3 минутад<br/>хариулав уу?"}}
     DONE(["nexus.gerege.net<br/>дээр"])
+    RB["Өмнөх tag руу<br/>буцаана (2 мин)"]
     LOG["Log уншиж<br/>шалтгааныг засах"]
   end
   PR --> CI
@@ -456,7 +457,8 @@ flowchart TB
   CI -. үгүй .-> FIX
   FIX -.-> CI
   MCI -. үгүй .-> LOG
-  HC -. үгүй .-> LOG
+  HC -. үгүй .-> RB
+  RB -.-> LOG
   LOG -.-> MCI
   classDef ends fill:#2f4fe01f,stroke:#2f4fe080
   classDef gate fill:#e58a001f,stroke:#e58a00
@@ -465,11 +467,11 @@ flowchart TB
   class PR,DONE ends
   class CI,MCI,HC gate
   class MRG,DEP good
-  class FIX,LOG bad
+  class FIX,LOG,RB bad
   classDef lane fill:none,stroke:#8a93b040,stroke-dasharray:4 4
   class PRS,MAIN lane
   linkStyle 0,1,2,3,4,5 stroke:#0f9e8a,stroke-width:2px
-  linkStyle 6,7,8,9,10 stroke:#d4442f,stroke-width:1.5px
+  linkStyle 6,7,8,9,10,11 stroke:#d4442f,stroke-width:1.5px
 ```
 
 ## 10. Төлөвийн машин
@@ -555,12 +557,13 @@ block-beta
   A["«interface» AccessPolicy — эрхээр хаах<br/>MenuPermission() string<br/>RoutePermissionPrefix() string"]
   C["«interface» ConsoleApp — консолд цэс<br/>ConsoleMenus() []MenuDefinition<br/>RegisterConsoleRoutes(r, gate)<br/>ConsoleCapability() string"]
   P["«interface» PersonApp — хүний орон зай<br/>RegisterPersonRoutes(r, personGate)"]
-  G["«interface» PageServer — өөрийн хуудас<br/>RegisterPages(r, gate)"]
+  G["«interface» PageServer · PersonPageServer · ConsolePageServer — өөрийн хуудас<br/>RegisterPages / RegisterPersonPages / RegisterConsolePages(r, gate)"]
+  U["«interface» UploadRoutes — файлын том body<br/>UploadPrefix() string"]
   J["«interface» JobRunner — ардын ажил<br/>Jobs() []Job"]
   Y["YourApp — аль нэгийг нь, эсвэл аль нь ч биш"]
   classDef opt fill:#6a4bd614,stroke:#6a4bd680
   classDef app fill:#0f9e8a1f,stroke:#0f9e8a
-  class A,C,P,G,J opt
+  class A,C,P,G,J,U opt
   class Y app
 ```
 

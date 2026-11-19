@@ -18,6 +18,7 @@
 | e-ID (QR / нэг төхөөрөмж) | `/auth/eid/start` → `/auth/eid/poll` | Иргэний үнэмлэхийн гэрчилгээ |
 | e-ID (регистрээр) | `/auth/eid/start-id` | Мөн адил, эхлэл нь өөр |
 | Google | `/auth/google/start` → `/callback` | Гуравдагч талын бүртгэл |
+| Apple, Facebook, X, GitHub | `/auth/<apple\|facebook\|x\|github>/start` → `/callback` | Гуравдагч талын бүртгэл (консолын тохиргоогоор асна) |
 | Федерацлагдсан SSO | `/auth/sso/start` → `/callback` | Байгууллагын өөрийн IdP |
 | Peer (өөр Nexus г.м.) | `/auth/<key>/start` → `/callback` | Тэр provider дээрх бүртгэл |
 | Урилга / нууц үг сэргээх | `POST /api/v1/auth/credential/redeem-code` | И-мэйлээр ирсэн 6 оронтой код |
@@ -57,18 +58,21 @@ startup-д log бичээд товчоо гаргахгүй.
 ### Нэг төхөөрөмж дээр (Web2App / App2App)
 
 `/auth/eid/start` (ба холбох, binding, консолын `/session/eid/start`) нь CA-ийн
-device-link session эхлүүлж, хариундаа **нэг** холбоос өгнө:
-`{deviceLinkBase}?sessionId=<id>&vc=<код>` (`deviceLinkBase` нь CA-ийн хариунаас,
-https биш бол `https://ca.eidmongolia.mn/dl`; `eidrp.SameDeviceLink`). Энэ нь
-`device_link` талбарт, мөн QR-ийн `device_link_url`-д — хоёулаа ижил. Утасны
-камер QR-ийг энгийн холбоос шиг нээнэ; e-ID аппын сканнер `sessionId=`, `&vc=`-г
-мөрөн дотроос хайдаг тул https хэлбэрийг ч уншина.
+device-link session эхлүүлнэ. Анхдагч нь **v3 динамик холбоос** (`EID_DEVICE_LINK_MODE`
+хоосон эсвэл `v3`; 2026-10-02-оос CA зөвхөн үүнийг нээдэг, `eid/rp/devicelink.go`):
+`{deviceLinkBase}?deviceLinkType=<QR|Web2App|App2App>[&elapsedSeconds=…]&sessionToken=…&…&authCode=…`,
+`authCode` нь зөвхөн backend-ийн мэдэх `sessionSecret`-ээр HMAC-SHA256. Хоёр талбар:
+`device_link_url` — QR-ийн эхний кадр (`qr_refresh: true`; дэлгэц `/auth/eid/qr`-ээр секунд
+тутам шинэ кадр авна, хуулбар нь CA-ийн цонхоос хэтэрмэгц хүчингүй), `device_link` — нэг
+төхөөрөмжийн холбоос, зөвхөн callback өгсөн үед (https callback → `Web2App`, бусад →
+`App2App`). `legacy` горимд хуучин статик `{deviceLinkBase}?sessionId=<id>&vc=<код>`
+(`eidrp.SameDeviceLink`) хоёр талбарт ижил.
 
 - Утсан дээрх хөтөч (Web2App) болон утасны апп (App2App) хоёулаа яг энэ https
   холбоосыг нээнэ — `eidmongolia://`-г шууд биш (тэр нь /dl хуудасны дотоод
   нөөц; апп суугаагүй бол чимээгүй унадаг). Апп суусан бол OS холбоосыг апп руу
   өгнө, үгүй бол /dl хуудас аппыг оролдож, store-ийн товч санал болгоно.
-- Вэб нэвтрэлт (`components/EIDLogin.tsx`) утсан дээр start хүсэлтийн **ганц**
+- Вэб нэвтрэлт (`features/auth/eid-login.tsx`) утсан дээр start хүсэлтийн **ганц**
   await-ын дараа шууд шилжинэ: iOS товшилтыг нэг async алхам л барьдаг, түүнээс
   хойш Universal Link алгасагдана. Холбох, binding, консол callback илгээдэггүй
   (консол mount дээр товшилтгүй эхэлдэг) тул автоматаар шилжихгүй — «e-ID
@@ -89,9 +93,11 @@ https биш бол `https://ca.eidmongolia.mn/dl`; `eidrp.SameDeviceLink`). Э�
   тэр хөтөч нэвтрээгүй бол callback хуудас алдаа биш, «e-ID апп дээр
   баталгаажлаа. Нэвтрэлтийг эхлүүлсэн цонх руугаа буцна уу.» гэж хэлнэ —
   эхлүүлсэн цонх poll-оороо дуусгана.
-- Callback-тай device-link session-д CA `flowType` "App2App"-аар гарын үсэг
-  зурна (вэб ч, native ч); callback-гүйд "QR", push-д "Notification".
-  Баталгаажуулалт (`eidrp/verify.go`) зөвхөн санал болгосон төрлийг хүлээн авна.
+- CA зөвшөөрлийг холбоосын төрлөөр (`flowType`) гарын үсэг зурна: QR-ээр "QR",
+  https callback-тай холбоосоор "Web2App", app scheme-тэйгээр "App2App", push-д
+  "Notification". Баталгаажуулалт (`eid/rp/verify.go`) зөвхөн санал болгосон төрлийг
+  хүлээн авч, Web2App/App2App зөвшөөрөл энэ платформын өөрийн callback дээр зурагдсан
+  байхыг шаардана.
 
 ### Native App2App callback
 
@@ -183,8 +189,8 @@ private  → зөвхөн урьдчилан бүртгэгдсэн эсвэл �
 | --- | --- | --- |
 | Cookie | `session_token` | `cp_session` |
 | Бүтэн хугацаа | 12 цаг | 8 цаг |
-| Идэвхгүй хугацаа | 90 минут (`SESSION_IDLE_TIMEOUT`) | — |
-| Хоёр дахь хүчин зүйл | — | Заавал |
+| Идэвхгүй хугацаа | 90 минут (`session.idle_timeout`, `SESSION_IDLE_TIMEOUT`) | 30 минут |
+| Хоёр дахь хүчин зүйл | Сонголттой (TOTP, `/auth/login/second-factor`) | Заавал |
 
 Token нь `crypto/rand`-ийн 256 бит. Өгөгдлийн санд зөвхөн SHA-256 digest нь
 хадгалагдана, тиймээс сангийн задрал нь нэвтрэлт болж давтагдахгүй.
@@ -211,7 +217,7 @@ Session тайлах query дахь гишүүнчлэлийн join нь **ша�
 `POST /api/v1/profile/device-grants`-аар refresh token авч Keychain-д
 (`ThisDeviceOnly`) хадгална; session дуусахад
 `POST /api/v1/auth/device-grants/refresh` нь шинэ session ба дараагийн token-ийг
-өгнө (`registry.device_grants`, migration 00158).
+өгнө (`registry.device_grants`, migration 00158 — одоо `00169_baseline`-д).
 
 | | |
 | --- | --- |
@@ -254,7 +260,7 @@ refresh token 30 хоног — эхнийх нь богино байгаа ша
 
 ## Операторын эрх
 
-Дөрвөн үүрэг, 15 чадвар, нэг хүснэгт. «Энэ үүрэг тэрийг хийж чадах уу» гэсэн
+Дөрвөн үүрэг, 14 чадвар, нэг хүснэгт (`internal/console/operator/operator.go`). «Энэ үүрэг тэрийг хийж чадах уу» гэсэн
 асуулт бүр тэр хүснэгтийг уншиж хариулагдана — handler дотор
 `if role == "superadmin"` гэж бичигддэггүй. Тэр нь эрхийн алдаа амьдардаг
 газар бөгөөд бүтэн зургийг нэг дор харах боломжгүй болгодог.
@@ -292,6 +298,12 @@ refresh token 30 хоног — эхнийх нь богино байгаа ша
 
 `settings.write` ба `flags.write` нь `operator`-т байгаа нь зориуд: шөнө
 дундын дуудлагад хариулж байгаа хүн бол оператор, superadmin биш.
+
+**Step-up.** `POST /api/platform/v1/step-up` нь TOTP кодыг дахин баталж session-д
+`stepped_up_at` тавина (`StepUpWindow` = 5 минут, буруу код түгжээнд тоологдоно,
+аудит `operator.step_up`). Гэхдээ 2026-10-04-нөөс хойш **ямар ч консолын үйлдэл
+step-up шаарддаггүй** — `Session.SteppedUp` зөвхөн `GET /api/platform/v1/me`-ийн
+хариунд (`stepped_up`) уншигдана. Хоёр дахь хүчин зүйл нэвтрэх үед л заавал.
 
 ## Impersonation
 

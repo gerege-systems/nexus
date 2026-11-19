@@ -50,7 +50,11 @@ const deck: Deck = {
       cards: [
         { tag: "e-ID", title: "QR / national ID", text: "Proven by the ID card certificate. One e-ID, one person." },
         { tag: "Passkey", title: "Device key", text: "With a key on the device, no password." },
-        { tag: "SSO", title: "Google · organisation IdP", text: "With a third-party or organisation account." },
+        {
+          tag: "SSO",
+          title: "Google, Apple · organisation IdP",
+          text: "Google, Apple, Facebook, X, GitHub or the organisation's own account.",
+        },
         { tag: "Password", title: "+ TOTP", text: "Something you know, plus a second factor." },
       ],
       takeaway: "The platform is closed (`private`): only pre-registered or invited people sign in.",

@@ -1,8 +1,8 @@
 # macOS апп
 
 `native-apps/desktop/macos` — ширээний SwiftUI клиент — «Nexus Work» (`/work`)
-**NexusDesktop**. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш, одоогийн байдал.
-Гурван клиентийн нийтлэг зарчим, нэр, брэнд, route тохиргоо нь
+**NexusDesktop**. Кодоос уншиж бичсэн (2026-11-19) — зорилго биш, одоогийн байдал.
+Дөрвөн клиентийн нийтлэг зарчим, нэр, брэнд, route тохиргоо нь
 [Native клиентүүд](../../native-apps/README.md)-д; энд зөвхөн macOS-д онцгой зүйл.
 
 [Native клиентүүд](../../native-apps/README.md) · [Бүрхүүлийн гэрээ](../SHELL_CONTRACT.md) ·
@@ -15,6 +15,7 @@
 | | Утга | Хаана |
 |---|---|---|
 | Bundle ID | `mn.gerege.nexus.desktop` | `project.yml` |
+| Нэр / файл | «Nexus Work» / `Nexus Work.app` (target, scheme нь `NexusDesktop`) | `PRODUCT_NAME`, `CFBundleDisplayName` |
 | Хувилбар | `1.1.0` (build `13`) | `project.yml` → `MARKETING_VERSION`, `CURRENT_PROJECT_VERSION` — ганц эх; `Info.plist` хоёуланг `$(…)`-ээр авна (2026-11-12 хүртэл plist өөрийн тоотой, build 11 ба 13 гэж зөрсөн байв) |
 | Шаардлага | macOS 14+, Swift 5.10, Xcode 16+, `xcodegen` | `project.yml`, `build.sh` |
 | Багцууд | `GeregeShellKit` (`../../shared/GeregeShellKit`) | `project.yml` |
@@ -32,8 +33,9 @@ Core/Network/    AppConfig, Endpoints, APIClient (actor), WorkAreaSession
 Core/Keychain/   KeychainManager
 Infrastructure/  Security/Pinning, Security/Integrity, System (login item)
 Presentation/    Localization (LocalizationService)
-Features/        Login, Main (ShellView), Platform, MenuBar
-Design/          Colors, Typography, Styles
+Features/        Login (LoginView, EIDLoginWidget, PasswordLoginSheet), Main (ShellView),
+                 Platform, Settings, MenuBar
+Design/          Colors, Typography
 ```
 
 iOS target (`native-apps/mobile/ios/project.yml`) эдгээрийг хуулахгүй, **эх файлаар нь**
@@ -45,6 +47,7 @@ iOS target (`native-apps/mobile/ios/project.yml`) эдгээрийг хуула�
 | `Core/Network/*`, `Core/Keychain/*` | |
 | `Design/*`, `Presentation/*` | `Infrastructure/Security/Integrity/SecurityGuard.swift` |
 | `Infrastructure/Security/Pinning/*` | |
+| `Features/Login/EIDLoginWidget.swift`, `PasswordLoginSheet.swift` | `LoginView`, `Features/Main`, `Features/Platform`, `Features/Settings` |
 | `Infrastructure/Security/Integrity/Obfuscated.swift` (pin-үүд) | |
 
 Хуваалцсан файл доторх платформын ялгааг `#if os(macOS)` / `#if os(iOS)` барина
@@ -58,11 +61,11 @@ iOS target (`native-apps/mobile/ios/project.yml`) эдгээрийг хуула�
 
 | Дэлгэц | Файл | Юу харуулдаг |
 |---|---|---|
-| Нэвтрэх | `Features/Login/LoginView.swift` | Зүүн цагаан тал (мэндчилгээ, 3 алхам, «e-ID-аар нэвтрэх» → e-ID widget), баруун бараан брэнд самбар |
+| Нэвтрэх | `Features/Login/LoginView.swift` | Зүүн цагаан тал (мэндчилгээ, 3 алхам, «e-ID-аар нэвтрэх» → e-ID widget, «И-мэйлээр нэвтрэх» → `PasswordLoginSheet`), баруун бараан брэнд самбар (цонх 820pt-ээс өргөн үед) |
 | Ажлын муж | `Features/Platform/PlatformView.swift` | `WKWebView` ажлын муж, `AppConfig.baseURL` дээр |
 | Таб мөр | `Features/Main/ShellView.swift` (`ShellTopBar`) | Хулгана цонхны дээд ирмэгт хүрэхэд буух тунгалаг мөр (ард нь дэлгэц харагдана): «Work» ба «Тохиргоо»; хоёр таб дээр ижил буугаад нуугдана |
 | Тохиргоо (⌘,) | `Features/Settings/SettingsScreen.swift` | Цонх доторх том дэлгэц, зүүн цэстэй: Бүртгэл (+ гарах), Аюулгүй байдал («Нээхэд Touch ID асуух»), Эхлүүлэлт, Хэл, Тухай. Webview ард нь амьд |
-| Menu bar | `Features/MenuBar/MenuBarContent.swift` | Цонх нээх, гарах, login item, menu-bar горим, гарах |
+| Menu bar | `Features/MenuBar/MenuBarContent.swift` | Цонх нээх, гарах (нэвтэрсэн бол), login item, menu-bar горим, «Тохиргоо…», аппыг хаах |
 
 `ShellView`: ажлын муж цонхыг дүүргэнэ — native хажуу цэс, толгой, төлөвийн мөр байхгүй
 (native самбар 2026-10-15-нд хасагдсан; цэс, ажлууд бүгд вэбийнх). Дээд ирмэгийн 38pt
@@ -103,21 +106,23 @@ route, нэг RP. Хуучин `/api/start`, `/api/login-notify` нь e-ID Mongo
 
 | Алхам | Дуудлага | Тайлбар |
 |---|---|---|
-| QR эхлэх | `POST /api/v1/auth/eid/start` `{callbackUrl}` | `{session_id, device_link_url, verification_code, flow_token, qr_refresh}` |
+| QR эхлэх | `POST /api/v1/auth/eid/start` `{callbackUrl}` | `{session_id, device_link_url, verification_code, flow_token, qr_refresh, expires_at, mock}` |
 | QR кадр | `POST /api/v1/auth/eid/qr` `{session_id, flow_token}` | `qr_refresh` үед секунд тутам; алдаа/404 бол байгаа кодоо үлдээнэ |
 | РД push | `POST /api/v1/auth/eid/start-id` `{national_id, callbackUrl}` | Баталгаажуулах кодыг харуулна |
 | Poll | `POST /api/v1/auth/eid/poll` `{session_id, flow_token}` | Сервер 25с барина; COMPLETE/RUNNING/EXPIRED/REFUSED |
+| Dev нэвтрэх | `POST /api/v1/auth/eid/mock-approve` `{session_id}` | Start-ийн хариу `mock: true` үед л товч гарна (Release-д ч — сервер шийднэ; прод mock rail дээр хэзээ ч биш) |
+| И-мэйлээр | `POST /api/v1/auth/login` `{email, password}` | Нууц үгтэй бүртгэл (App Store-ийн шалгагчийн бүртгэл). `auth.username_login` унтраалттай бол 403. Session нь бусадтай адил `Set-Cookie`-гээр |
 
 - `callbackUrl` ширээн дээр **хоосон** (`AppConfig.appToAppCallback`): зөвшөөрөгч нь
   хөрш утас тул буцах хаяг өгвөл e-ID апп тэр утсан дээр байхгүй аппыг нээхийг оролдоно.
 - `flow_token` нь QR-д ил `session_id`-г дангаар нь нэвтрэлт дуусгах эрхгүй болгоно.
 - Poll хүсэлт бүр 60с timeout, нийт 300с; сүлжээ түр тасарвал уналгүй дахин оролдоно
-  (`APIClient.waitForPlatformAuth`). Дэлгэцийн тоолуур 300с.
+  (`APIClient.waitForPlatformAuth`). Дэлгэцийн тоолуур start-ийн `expires_at` хүртэл
+  (ирээгүй бол 180с); дуусвал QR горимд «шинэ QR» санал болгоно.
 - COMPLETE ба `verified_status != false` үед нэр нь `identity`-гээс **монголоор**
   («Эцгийн нэр Нэр»).
-- `gerege-nexus://auth` холбоосыг `AppDelegate.application(_:open:)` барина (SwiftUI
-  `onOpenURL` биш — хоёр дахь цонх нээдэг). Холбоос зөвхөн «одоо шалга» дохио; үр дүн
-  poll-оос ирнэ.
+- macOS URL scheme бүртгэдэггүй (`Info.plist`-д `CFBundleURLTypes` алга): буцах хаяг
+  хоосон тул e-ID апп буцааж нээх юмгүй, үр дүн зөвхөн poll-оос ирнэ.
 
 **Ажлын мужид session дамжуулах.** `APIClient` cookie хүлээж авдаггүй
 (`httpCookieAcceptPolicy = .never`). Харин poll-ын хариуны `Set-Cookie: session_token`-г
@@ -130,7 +135,8 @@ route, нэг RP. Хуучин `/api/start`, `/api/login-notify` нь e-ID Mongo
 `Core/Keychain/KeychainManager.swift`: service `mn.gerege.nexus.desktop`,
 `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` (Keychain sync-ээр өөр машин руу явахгүй).
 Нэвтрэлтийн үр дүн `StoredIdentity` JSON болж `.identity` түлхүүрт хадгалагдана:
-`fullName`, `civilID`, `nationalID` — өөр талбар байхгүй (`App/AppState.swift`). Session
+`fullName`, `civilID`, `nationalID` — өөр талбар байхгүй (`App/AppState.swift`). И-мэйлээр
+нэвтэрсэн бол `fullName` нь хариуны `user.name` (эсвэл имэйл), бусад хоёр хоосон. Session
 энд биш: `session_token` cookie webview-ийн санд (дээрх «Ажлын мужид session дамжуулах»).
 
 Апп нээгдэхэд `restoreSessionFromKeychain()` snapshot-ийг уншиж, `auth.biometricGateEnabled`
@@ -147,7 +153,7 @@ session-ийг `POST /api/v1/auth/logout` (Bearer)-оор дуусгана. Га
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 |---|---|---|---|
 | `API_BASE_URL` (env) | `AppConfig.baseURL` | — | **Зөвхөн Debug build** (2026-11-12): Release-д уншигдахгүй — нэвтрэлт, ажлын муж, гүүрийн origin гурвуулаа энэ хаягийг дагадаг. Локал: `http://nexus.localhost:3000` (байгууллагыг хостоор таньдаг; `localhost` дээр ажлын муж 401) |
-| `BrandHost` (Info.plist) | `AppConfig.baseURL` | `nexus.gerege.net` | DEBUG ба Release ижил `https://…` |
+| `BrandHost` (Info.plist) | `AppConfig.baseURL` | `nexus.gerege.net` | macOS-ийн `Info.plist`-д энэ түлхүүр алга — анхдагч хаяг; DEBUG ба Release ижил `https://…` |
 | `BRAND_NAME` (env) → `BrandName` | `AppConfig.brandName` | `Nexus Work` | Menu bar, локал шошго |
 | `auth.biometricGateEnabled` | `AppState.passBiometricGate` | `true` | Сэргээхэд Touch ID |
 | `ui.backgroundMode` | `AppDelegate`, `AppActivation` | `false` | Menu bar горим |
@@ -166,8 +172,8 @@ Release-д унтраалгагүй (өмнө `UserDefaults["security.tlsPinning
 | | Юу | Төлөв |
 |---|---|---|
 | SEC-1 | SPKI pinning (`SPKIHash`, `PinnedSessionDelegate`): гинжний дурын cert таарвал болно; ISRG Root X1, X2, YE (үндэс л) | DEBUG-д bypass; Release-д **үргэлж асаалттай** (унтраалга 2026-11-12-нд хасагдсан). Зөвхөн `URLSession`; `WKWebView` системийн trust-аар |
-| SEC-2 | `SecurityGuard`: `PT_DENY_ATTACH`, `P_TRACED`, DYLD injection, өөрийн гарын үсэг (team `CQTHTD6YJQ`) | Release-д л; илэрвэл аль шалгалт унасныг логт (`os.Logger`, category `SecurityGuard`) бичээд гарна — session, Keychain-д хүрэхгүй, хэрэглэгчид мессеж гарахгүй. Injection шалгалт image-ийн файлын нэрийг л тулгана (замыг биш). Бинарь гарын үсэггүй тул гарын үсгийн шалгалт өнөөдөр утгагүй |
-| SEC-3 | root, SIP (best-effort), XOR-оор далдалсан pin/мөр (`Obfuscated.swift`); `enforce()` launch (`GeregeApp.init`) ба `ShellView.onAppear`-д | Release-д л |
+| SEC-2 | `SecurityGuard`: `PT_DENY_ATTACH`, `P_TRACED`, DYLD injection, өөрийн гарын үсэг (team `CQTHTD6YJQ`) | Release-д л; илэрвэл аль шалгалт унасныг логт (`os.Logger`, category `SecurityGuard`) бичээд гарна — session, Keychain-д хүрэхгүй, хэрэглэгчид мессеж гарахгүй. Injection шалгалт image-ийн файлын нэрийг л тулгана (замыг биш). Гарын үсгийн requirement нь team OU-г шаарддаг тул гарын үсэггүй Release build (`CODE_SIGNING_ALLOWED=NO`, CI-ийн `macos-arm64-unsigned`) энэ шалгалтад унаж, эхлэхдээ гарна |
+| SEC-3 | root (илэрвэл гарна), SIP унтарсан эсэх (best-effort, логт л бичнэ), XOR-оор далдалсан pin/мөр (`Obfuscated.swift`); `enforce()` launch (`GeregeApp.init`) ба `ShellView.onAppear`-д | Release-д л |
 | Runtime | Hardened Runtime асаалттай (library validation-тай) | `NexusDesktop.entitlements` |
 | Entitlement | App Sandbox **асаалттай**: `app-sandbox`, `network.client`, `files.user-selected.read-write`, `files.downloads.read-write` | `NexusDesktop.entitlements`; гарын үсэггүй build-д (`CODE_SIGNING_ALLOWED=NO`) үйлчлэхгүй |
 

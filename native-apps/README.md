@@ -25,7 +25,9 @@ Android клиентийг тайлбарлана; Windows-ийн онцлог �
 
 Ширээний macOS ба Windows хоёр НЭГ нэртэй байгаа нь алдаа биш: хүн тэр
 хоёртой ижил байдлаар харьцдаг тул тэд нэг шугам, нэг апп. Иргэний харах нэр
-нь эдгээрийн аль нь ч биш — **Gerege Nexus** (`PRODUCT_NAME`, `DisplayName`).
+нь эдгээрийн аль нь ч биш: ширээн дээр **Nexus Work** (macOS `PRODUCT_NAME`,
+`CFBundleDisplayName`; Windows `Package.appxmanifest` `DisplayName`), утсан дээр **Nexus**
+(iOS `BRAND_DISPLAY_NAME`, Android `appName` — брэндээр солигдоно).
 
 ## Гурван зарчим (клиент бүрд ижил)
 
@@ -79,10 +81,14 @@ Windows — хасаагүй. Webview-ийн санг түр зуурын (non-p
 
 | Клиент | Хэрхэн | Яагаад |
 |---|---|---|
-| macOS | QR + РД push | Зөвшөөрөгч нь ХӨРШ утас |
-| iOS / Android | app-to-app (`geregesmartid://approve?sessionId=…`), fallback РД push | Зөвшөөрөгч нь ӨӨРӨӨ тэр утас — QR-аа өөрөө скан хийж чадахгүй |
+| macOS, Windows | QR + РД push | Зөвшөөрөгч нь ХӨРШ утас |
+| iOS / Android | app-to-app: цөмийн `device_link` (апп байхгүй бол хөтөч нээхгүй), эс бөгөөс `eidmongolia://` / `geregesmartid://approve?sessionId=…`; fallback РД push. iPad, Android таблет QR-ийг ч харуулна | Зөвшөөрөгч нь ӨӨРӨӨ тэр утас — QR-аа өөрөө скан хийж чадахгүй |
+| macOS, iOS | Нэмэлтээр «И-мэйлээр нэвтрэх» — `POST /api/v1/auth/login` `{email, password}` (`PasswordLoginSheet.swift`) | Нууц үгтэй бүртгэл, ялангуяа store-ийн шалгагчийн бүртгэл (e-ID байхгүй). Deployment `auth.username_login`-ийг унтраавал 403 |
 
-Гурвуулан ижил `POST /api/v1/auth/eid/start` → `POST /api/v1/auth/eid/poll` дээр суудаг: session
+Mock e-ID rail дээр (start-ийн хариу `mock: true`; прод хэзээ ч биш) дөрвөн клиент
+«Dev нэвтрэх» товч гаргана: `POST /api/v1/auth/eid/mock-approve`.
+
+e-ID зам бүгд ижил `POST /api/v1/auth/eid/start` → `POST /api/v1/auth/eid/poll` дээр суудаг: session
 нь хэн зөвшөөрснөөс үл хамааран ижил тул app-to-app-д НЭГ Ч шинэ backend
 endpoint нэмээгүй. e-ID Mongolia апп суугаагүй бол РД push зам үлдэнэ (утас
 дээрх схемийг асуухын тулд iOS `LSApplicationQueriesSchemes`, Android
@@ -95,7 +101,8 @@ endpoint нэмээгүй. e-ID Mongolia апп суугаагүй бол РД p
 desktop/macos/            macOS апп + ХУВААЛЦСАН давхаргууд
   Core/Network            AppConfig, Endpoints, APIClient
   Core/Keychain           identity snapshot
-  App/AppState.swift      төлөв, локал лог
+  App/AppState.swift      төлөв, нэвтрэх/гарах, биометрийн хаалга
+  Features/Login/         e-ID widget (EIDLoginWidget.swift), И-мэйлээр нэвтрэх sheet
   Design/                 ШИРЭЭНИЙ өнгө, фонт, дүрсүүд (Windows-той нийцтэй)
   Presentation/           локализаци (2 хэл: mn, en)
 mobile/ios/               iOS апп — дээрхийг `project.yml`-ээр ШУУД эх файлаар нь оруулна
@@ -126,10 +133,10 @@ endpoint, орчуулга хоёр дээр салбарлах боломжгү
 | iOS | `mobile/ios/Design/Theme.swift` | `mobile/ios/Design/BrandComponents.swift` | Montserrat |
 | Android | `mobile/android/.../ui/theme/Gw.kt` | `.../ui/components/Components.kt` | Montserrat |
 
-Утасны хоёр файл нь ХАРИЛЦАН ПОРТ: токены нэр (`bg`, `surface1..3`, `fg1..4`,
-`brand`/`brandSoft`/`brandLine`, `credit`/`debit`/`accent`/`gold`), геометр
-(52 оролтын мөр, 56 CTA, 14 радиус), фонтын хэмжээс гурвуулан 1:1. Нэг талд
-утга солиход нөгөөд нь механик — орчуулга биш, хуулбар.
+Утасны хоёр файл нэг палитраас (Gerege Wallet-ийн Android багц) гаралтай: `bg`,
+`surface1`/`surface3`, `fg1..4`, `credit`/`debit`, брэндийн хоёр өнгө, радиус 12 хоёуланд
+ижил. Бүрэн 1:1 биш: Android-д `surface2`, `brandSoft`, `gold`, iOS-д `accent` нэмэлт;
+зарим нь өөр нэртэй (iOS `warn*` ↔ Android `GwOffline*`). Нэг талд утга солиход нөгөөд нь гараар дагуулна.
 
 Ширээний `Design/` нь iOS target-д ОРСООР байна; гар дээрх дэлгэцүүд түүнийг
 уншихаа больсон. Android-д ширээний өнгөнөөс үүсгэсэн файл байхгүй — `Gw.kt` л.

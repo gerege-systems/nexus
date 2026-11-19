@@ -2,7 +2,7 @@
 
 Платформыг бүхэлд нь ажиллуулдаг хүмүүсийн газар: байгууллага нээх, түдгэлзүүлэх, тохиргоо, хувилбар,
 нөөцлөлт, аудит. Нэг байгууллагын нэрийн өмнөөс биш, суулгацын нэрийн өмнөөс ажилладаг. Энэ хуудас
-зураглал — гарын авлага биш. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш, одоогийн байдал.
+зураглал — гарын авлага биш. Кодоос уншиж бичсэн (2026-11-19) — зорилго биш, одоогийн байдал.
 
 [Дэд домэйнууд](SUBDOMAINS.md) · [Танилт — операторын эрх](../IDENTITY.md#операторын-эрх) ·
 [Impersonation](../IDENTITY.md#impersonation) · [Ажиллагаа](../OPERATIONS.md) · [Архитектур](../ARCHITECTURE.md)
@@ -14,9 +14,9 @@
 | | |
 | --- | --- |
 | Хост | `admin.nexus.gerege.net` ([OPERATIONS.md](../OPERATIONS.md)); `CONTROL_PLANE_HOST` |
-| Frontend | [`frontend/src/app/cp`](../../frontend/src/app/cp), frame нь `components/cp/Console.tsx` |
+| Frontend | [`frontend/src/app/cp`](../../frontend/src/app/cp), frame нь [`features/console/console.tsx`](../../frontend/src/features/console/console.tsx) |
 | API | `/api/platform/v1/*` — [`backend/internal/console/service.go`](../../backend/internal/console/service.go) |
-| Session | `cp_session` — host-only, `HttpOnly`, `SameSite=Strict` |
+| Session | `cp_session` — host-only, `HttpOnly`, `SameSite=Strict`, production-д `Secure`; 8 цаг (`SessionTTL`), 30 минут идэвхгүй бол дуусна (`SessionIdleTimeout`) |
 | DB role | `gerege_nexus_operator` (`dbguard.AsOperator`) |
 
 Нэг binary, гэхдээ tenant талтай юу ч хуваалцахгүй: тусдаа данс (`operator_accounts`), session
@@ -29,7 +29,7 @@
 - **Бичилт бүр audit-тай, нэг транзакцид** — `operator.Do`, дээр нь `operator.RequireAudit`: audit мөр
   буугаагүй бичилт амжилттай гэж хариулахгүй.
 - **Login role-оор юу ч ажиллахгүй** — асуулт бүр `operator.Scoped`. Ганц үл хамаарах нь байгууллагын
-  экспорт (`tenants/export.go`) — `CapTenantDelete` ба хоёр дахь хүчин зүйлийн ард
+  экспорт (`tenants/export.go`) — `CapTenantDelete`-ийн ард
   `dbguard.OnPlatformPath`.
 
 ## Хаалга
@@ -44,7 +44,9 @@
    анхааруулгатай хаяж, бусад нь хэвээр.
 3. **Rate limit** — нэвтрэлт 5 burst, дараа нь 12 секундэд нэг; step-up өөрийн ижил төсөвтэй; e-ID poll
    ба QR тусдаа. Redis байвал replica хоорондоо нэг тоолуур (`console-login` …).
-4. **`RequireAudit`** — нэвтрэлтийн route-ыг ч хамарна: session эхлүүлэх нь бичилт.
+4. **`RequireAudit`** — нэвтрэлтийн route-ыг ч хамарна: session эхлүүлэх нь бичилт. e-ID QR-ийн хаалга
+   (`/session/eid*`) түүний гадна: e-ID session энэ DB-д биш, session нээх эцсийн алхам өөрөө audit
+   (`operator.session.begin`) бичнэ.
 5. **`RequireOperator`** — session-ийг шийдэж хүсэлтийг операторын DB role руу шилжүүлнэ; хүчингүй
    cookie-г цэвэрлэнэ.
 6. **`RequireCapability(...)`** — route бүр өөрийн чадварыг зарлана.
@@ -58,14 +60,19 @@ Frontend талд `app/cp/layout.tsx` ижил хостын шалгалтыг s
 - **Нууц үг + TOTP** (`operator/login.go`) — «мэддэг зүйл ба барьж буй зүйл». Аль нь буруу байсныг,
   данс байгаа эсэхийг хариу хэлэхгүй; байхгүй дансанд dummy bcrypt-ээр ижил хугацаа зарцуулна.
 - **e-ID QR** (`operator/eid.go`) — e-ID холбосон операторт: `POST /session/eid/start`, `/session/eid`
-  (long poll), `/session/eid/qr`. e-ID gateway тохируулаагүй (`ConsoleDeps.EID == nil`) бол эдгээр 404,
+  (long poll), `/session/eid/qr`; mock rail дээр `/session/eid/mock-approve` («Dev нэвтрэх», бусад үед 404).
+  e-ID gateway тохируулаагүй (`ConsoleDeps.EID == nil`) бол эдгээр 404,
   хаалганд зөвхөн нууц үг. Утсан дээрх буцалт `/cp/eid/callback`-аар.
-- **Step-up** — эрсдэлтэй үйлдлийн өмнө `POST /step-up` хоёр дахь хүчин зүйлийг 5 минутаар
-  (`StepUpWindow`) дахин баталгаажуулна.
-- **Хаалганы хуудас** — `components/cp/ConsoleLanding.tsx`: консол юу хийдгийг платформын landing
+- **Step-up** — `POST /step-up` TOTP-г дахин шалгаж session-д 5 минутын цонх (`StepUpWindow`)
+  тэмдэглэнэ, `/me` `stepped_up`-ийг хэлнэ; нэвтрэлт өөрөө session-ийг stepped-up эхлүүлнэ. Буруу код
+  нэвтрэлтийн тоолуурт нэмэгдэж, хязгаарт хүрвэл данс түгжигдэн бүх session нь дуусна. Гэхдээ **ямар ч
+  route step-up шаардахгүй** — `Session.SteppedUp`-ийг ямар ч хаалга дууддаггүй: 2026-10-04-нөөс үйлдэл
+  бүрт код асуухгүй, хамгаалалт нь нэвтрэлтийн хоёр хүчин зүйл ба role ([Ажиллагаа](../OPERATIONS.md)).
+  Handler-уудын тайлбар дахь «second factor» нь хуучирсан.
+- **Хаалганы хуудас** — `features/console/console-landing.tsx`: консол юу хийдгийг платформын landing
   загвараар, доор нь нэвтрэх карт (нууц үг / e-ID хоёр tab, e-ID байхгүй бол нууц үг л).
 - **Анхны оператор** — шинэ суулгацад нэвтрэх формын оронд эхлүүлэх шидтэн
-  (`components/cp/SetupWizard.tsx`, `backend/internal/console/setup`: системийн шалгалт → superadmin
+  (`features/console/setup-wizard.tsx`, `backend/internal/console/setup`: системийн шалгалт → superadmin
   данс → authenticator). Эсвэл хост дээр `backend/cmd/operator-bootstrap`. Дараагийнхыг консол өөрөө
   үүсгэнэ (`/cp/operators`).
   Шидтэний алхам бүр (`/checks`, `/enrol`, `/complete`) `X-Setup-Token` толгой шаардана: шинэ суулгацад
@@ -111,13 +118,15 @@ Frontend талд `app/cp/layout.tsx` ижил хостын шалгалтыг s
 | Зам | Юу |
 | --- | --- |
 | `/cp/start` | «Эхлэл»: сайт нээгдэхээс өмнөх жагсаалт ба нээх товч (`launch`) — сайт нээгдтэл л цэсэнд |
-| `/cp/profile` | Операторын самбар: данс, нууц үг, e-ID, сүүлийн үйлдлүүд |
-| `/cp` | Эрүүл мэнд: хүсэлт, алдаа, latency, төрийн системүүд, дохио, хувилбар, сүүлийн нөөц, зогссон ажил. Гүнзгийг Grafana руу |
+| `/cp/profile` | «Хянах самбар»: мэндчилгээ, тоо, сүүлийн үйлдлүүд; `?tab=activity` — бүх түүх. Данс (нэр, нууц үг, e-ID) нь Тохиргоо › Бүртгэлд |
+| `/cp` | Эрүүл мэнд — самбарын гурав дахь tab, өөрийн цэсгүй (`dashboard-tabs.tsx`): хүсэлт, алдаа, latency, төрийн системүүд, дохио, хувилбар, сүүлийн нөөц, зогссон ажил. Гүнзгийг Grafana руу |
+| `/cp/inbox` | «Ирсэн»: шийдэх RP өргөдөл ба дуугарч буй дохио |
+| `/cp/rp-applications` | Хөгжүүлэгчдийн e-ID CA RP өргөдөл — цэсгүй, Inbox-оос нээгдэнэ ([DEVELOPER.md](DEVELOPER.md#e-id-ca-д-rp-өргөдөл)) |
+| `/cp/operators` | Операторууд (нэмэх, role, идэвхгүй болгох — superadmin); tab-д аудит (`?tab=audit`; `/cp/audit` энд шилжинэ) |
 | `/cp/tenants` | Бүх байгууллага, төлөвийн шүүлтүүр, шинээр нээх, зөвшөөрөгдсөн appууд |
 | `/cp/tenants/[id]` | Нэг байгууллага: appууд, хүмүүс, audit, impersonation; түдгэлзүүлэх, сэргээх, устгал хүсэх/цуцлах, quota, засвар |
 | `/cp/tenants/[id]/usage` | 90 хоног, таван хэмжүүр, хязгаартай нь |
-| `/cp/people`, `/cp/people/[id]` | Бүх данс — эхлээд тоолно; нэг хүн: нэвтрэх замууд, гишүүнчлэл, session, impersonation. Зөвхөн унших |
-| `/cp/operators` | Операторууд (нэмэх, role, идэвхгүй болгох — superadmin + 2FA); tab-д аудит (`?tab=audit`; `/cp/audit` энд шилжинэ) |
+| `/cp/people`, `/cp/people/[id]` | Бүх данс — эхлээд тоолно; нэг хүн: нэвтрэх замууд, гишүүнчлэл, session, impersonation. Хүнийг регистрээр урьдчилан бүртгэж болно |
 
 **Системийн үйл ажиллагаа** (`nexus.console.ops`, App Store-оос суулгадаг)
 
@@ -128,19 +137,20 @@ Frontend талд `app/cp/layout.tsx` ижил хостын шалгалтыг s
 | `/cp/ops/jobs` | Арын ажил, товлосон тайлан (`/cp/ops/schedules` энд шилжинэ) |
 | `/cp/ops/usage` | Бүх байгууллагын хэрэглээ |
 | `/cp/ops/backups` | Нөөцийн түүх, сэргээлтийн туршилтыг гараар бүртгэх |
-| `/cp/ops/packages` | package-runner: major шинэчлэл зөвшөөрөх, алдаатайг дахин оролдох (хаалганы хуудаснаас холбоостой) |
 
 Ops-ийг устгавал tile нуугдана, route нь хэвээр (`/cp` нүүр `/health`, `/backups`-ыг уншдаг).
+`/cp/ops/packages` (package-runner: major шинэчлэл зөвшөөрөх, алдаатайг дахин оролдох) цэсгүй — хаалганы
+хуудаснаас холбоостой.
 
 **Тохиргоо** (`nexus.console.settings`, үргэлж суусан)
 
 | Зам | Юу |
 | --- | --- |
-| `/cp/config`, `/signin`, `/ai`, `/monitoring`, `/integrations` | Тохиргоо ба нууц түлхүүр сэдвээр (`components/cp/ConfigSection.tsx`) |
-| `/cp/assistant` | AI туслахын prompt ба мэдлэг — бүх байгууллагад нэг |
+| `/cp/config/account` | «Бүртгэл»: операторын өөрийн данс — нэр, нууц үг, e-ID (`/cp/profile/account` → `/cp/profile`) |
+| `/cp/config` | «Платформ»: тохиргоо ба нууц түлхүүр нэг хуудсанд хэсгээр — ерөнхий, нэвтрэлт, AI ба туслахын prompt/мэдлэг, мониторинг, интеграц (`features/console/platform-settings.tsx`) |
 | `/cp/announcements` | Баннер — бүгдэд эсвэл нэг байгууллагад, хоёр огнооны хооронд |
-| `/cp/apps` | Консолын App Store: суурь, цөмийн суулгадаг, каталогийн appууд |
 | `/cp/ops/updates` | Цөмийн шинэчлэлийн PR/MR, CI, merge хүсэх товч |
+| `/cp/apps` | Консолын App Store: суурь, цөмийн суулгадаг, каталогийн appууд — цэсний сүүлийн мөр |
 
 Цэсгүй: `/cp/apps/<slug>/…` — суулгасан консол appын өөрийн хуудас, `/r/cp/<slug>/…`-ийг frame-д
 (`nexus.ConsolePageServer`, ижил хаалганы ард); `/cp/eid/callback`.
@@ -151,9 +161,9 @@ Ops-ийг устгавал tile нуугдана, route нь хэвээр (`/cp
 
 | Багц | Юу | Гол route (`/api/platform/v1`) |
 | --- | --- | --- |
-| `operator` | Данс, role, session, TOTP, e-ID, impersonation, дөрвөн middleware, `Do` | `/session`, `/me`, `/step-up`, `/me/eid` |
-| `operators` | Оператор нэмэх (migration 00097-ийн grant, `operator.write`, 2FA, audit) | `/operators…`, `/me/password`, `/me/name`, `/me/activity` |
-| `tenants` | Байгууллагын амьдрал: нээх, түдгэлзүүлэх, экспорт, 30 хоногийн устгал, quota, appууд, impersonate | `/tenants…`, `/deletions`, `/directory/*` |
+| `operator` | Данс, role, session, TOTP, e-ID, impersonation, дөрвөн middleware, `Do` | `/session`, `/session/eid*`, `/me`, `/step-up`, `/me/eid` |
+| `operators` | Оператор нэмэх, role, идэвхгүй болгох (`operator.write`, audit) | `/operators…`, `/me/password`, `/me/name`, `/me/activity` |
+| `tenants` | Байгууллагын амьдрал: нээх (ганцаар, `bulk`), түдгэлзүүлэх, засвар, экспорт, 30 хоногийн устгал, quota, appууд, гишүүд ба role, impersonate; хөгжүүлэгч байгууллагын анхны админ | `/tenants…`, `/deletions`, `/directory/*`, `/root-admin` |
 | `support` | Түгжээ тайлах, session дуусгах, нэвтрэх холбоос — route-гүй, бусдад үйлчилнэ | — |
 | `people` | Бүх данс, зөвхөн унших; хүнийг урьдчилан бүртгэх | `/people…` |
 | `audit` | Консолын бичилт бүрийн мөр | `/audit` |
@@ -164,11 +174,12 @@ Ops-ийг устгавал tile нуугдана, route нь хэвээр (`/cp
 | `assistant` | AI туслахын prompt, мэдлэг | `/assistant/*` |
 | `observability` | Эрүүл мэнд, тайлангийн хуваарь, Prometheus цуваа | `/health`, `/report-schedules`, `/metrics/series` |
 | `backups` | `platform_backups`, сэргээлтийн туршилт | `/backups`, `/backups/restore-test` |
-| `releases` | Deploy workflow (`deploy.trigger`, superadmin + 2FA), цөмийн шинэчлэл (GitHub/GitLab) | `/deploy`, `/updates…` |
+| `releases` | Deploy workflow, цөмийн шинэчлэл (GitHub/GitLab) — бичилт `deploy.trigger` (superadmin) | `/deploy`, `/updates…` |
 | `metering` | Байгууллагын хэрэглээ, CSV; шөнийн тоолуур | `/usage`, `/tenants/{id}/usage(.csv)` |
-| `catalog` | Каталог хэзээ татагдсан, дахин татах; багц апп | `/catalog/*` |
+| `catalog` | Каталог хэзээ татагдсан, дахин татах, локал апп, хэнд нээлттэй; багц апп | `/catalog/*` |
 | `apps` | Консолын App Store, суулгасан консол appууд | `/apps…`, `/r/cp/*` |
 | `dwh` | Дата агуулах — mart, ачаалагч, AI SQL | `/dwh/*` |
+| `rpapplications` | Хөгжүүлэгчийн e-ID CA RP өргөдлийг шийдэх | `/rp-applications…` |
 | `setup` | Анхны шидтэн, консолын хост дээр | `/api/platform/v1/setup/*` |
 
 Арын ажил (`StartBackgroundJobs`): шөнийн хэрэглээ, операторын session цэвэрлэх, хугацаа дууссан
@@ -187,4 +198,4 @@ Ops-ийг устгавал tile нуугдана, route нь хэвээр (`/cp
 
 Тэдний origin консолын `ALLOWED_ORIGINS`-д байх ёстой. Консол хаалттай (`CONTROL_PLANE_HOST` хоосон,
 хаягийн жагсаалтад ороогүй, эсвэл унасан) бол тэд ч нэвтэрч чадахгүй. Хөгжүүлэгчийн сайт
-([DEVELOPER.md](DEVELOPER.md)) ижил frame-ийг (`Console.tsx`) ашигладаг ч session нь платформынх.
+([DEVELOPER.md](DEVELOPER.md)) ижил frame-ийг (`features/console/console.tsx`) ашигладаг ч session нь платформынх.

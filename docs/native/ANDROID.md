@@ -1,7 +1,7 @@
 # Android апп
 
 `NexusMobile` — «Nexus» Android апп (iOS-тэй ижил: native нэвтрэлт, дараа нь вэбийн Work `/work` бүтэн дэлгэцээр),
-Jetpack Compose дээр. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш, одоогийн
+Jetpack Compose дээр. Кодоос уншиж бичсэн (2026-11-19) — зорилго биш, одоогийн
 байдал. Эх сурвалж: [`native-apps/mobile/android`](../../native-apps/mobile/android/app/build.gradle.kts).
 Нийтлэг зарчим, нэр, брэндийн тойм нь [native клиентүүд](../../native-apps/README.md)-д.
 
@@ -19,7 +19,7 @@ Jetpack Compose дээр. Кодоос уншиж бичсэн (2026-10-28) — 
 | SDK | `minSdk 26`, `targetSdk 35`, `compileSdk 36`, Java 17 | `app/build.gradle.kts` |
 | Kotlin namespace | `mn.gerege.nexus` — брэндээр солигдохгүй | `android.namespace` |
 | `applicationId` | анхдагч `mn.gerege.nexus` (брэндээр) | `defaultConfig` |
-| Гол сангууд | OkHttp 4.12, `androidx.webkit` 1.12.1, `androidx.biometric` 1.1.0, ML Kit document scanner 16.0.0, Compose BOM, Material 3 | `dependencies` |
+| Гол сангууд | OkHttp 4.12, `androidx.webkit` 1.12.1, `androidx.biometric` 1.1.0, ML Kit document scanner 16.0.0, zxing core 3.5.3 (таблетын QR), Compose BOM 2026.06.00, Material 3 | `dependencies` |
 
 `androidx.webkit` нь `addWebMessageListener` ба document-start скриптэд хэрэгтэй:
 `addJavascriptInterface` объектыг бүх frame, бүх origin-д өгдөг тул гүүрт
@@ -32,7 +32,7 @@ Jetpack Compose дээр. Кодоос уншиж бичсэн (2026-10-28) — 
 | `.` | `MainActivity` (ганц Activity), `AppState` (ViewModel), `AppConfig`, `IdentityStore`, `Biometric`, `DocumentTools` |
 | `net/` | `ApiClient` (OkHttp + `org.json`), `Models`, `TlsPinning`, `WorkAreaSession` |
 | `shell/` | `ShellBridge`, `WorkAreaPolicy` (+ `ShellManifest.ANDROID`, `ShellScript`, `ShellRequest`), `WorkAreaLink`, `Generated.kt` |
-| `ui/` | `LoginScreen` (түгжээ ч мөн), `ShellScreen` (Work + Тохиргоо таб), `SettingsScreen`, `PlatformScreen`, `OfflineScreen` |
+| `ui/` | `LoginScreen` (түгжээ ч мөн), `EidLoginWidget` (`EidLoginSheet`), `ShellScreen` (Work + Тохиргоо таб), `SettingsScreen`, `PlatformScreen`, `OfflineScreen` |
 | `ui/theme/` | `Gw.kt` (утасны токен, гараар), `Theme.kt` |
 | `ui/components/` | `Components.kt` — `EidScreen`, `EidCard`, `BrandInputCard` г.м. |
 
@@ -47,7 +47,7 @@ Swift-ээс хуулж болохгүй тул `Generated.kt`-ээс бусад
 |---|---|---|
 | `LOGIN` | Keystore-д snapshot алга (эсвэл задрахгүй) | `LoginScreen` |
 | `LOCKED` | Snapshot бий + төхөөрөмж түгжээтэй; мөн аппаас гараад буцахад | `LoginScreen(onUnlock)` нь `ShellScreen`-ийн ДЭЭР (webview амьд үлдэнэ): нэвтрэх дэлгэц өөрөө («22 · Утас — нэвтрэх»): нэр, «Биометрээр нэвтрэх», e-ID, «Өөр бүртгэлээр нэвтрэх» — нээгдмэгц `BiometricPrompt` асууна; цуцалбал товчоор |
-| `SHELL` | Snapshot бий + төхөөрөмж огт түгжээгүй (`noDeviceLock`); эсвэл түгжээ тайлсны дараа | `ShellScreen` |
+| `SHELL` | Snapshot бий + эзний хаалга унтраалттай эсвэл төхөөрөмж огт түгжээгүй (`noDeviceLock`); эсвэл түгжээ тайлсны дараа | `ShellScreen` |
 
 Цонх үргэлж `FLAG_SECURE` (апп солих зураг, дэлгэцийн зураг харуулахгүй). Backup хаалттай
 (`allowBackup="false"`, `data_extraction_rules.xml`). Гарахад сервер дээрх session-ийг
@@ -58,6 +58,8 @@ Swift-ээс хуулж болохгүй тул `Generated.kt`-ээс бусад
 `ShellScreen`: доод хоёр таб — «Work» (ажлын муж) ба «Тохиргоо», iOS-тэй ижил (өмнөх
 «Нүүр · Баримт · Скан · Апп» самбар, QR скан, хадгалсан хуудсууд кодод байхгүй болсон). WebView
 таб солиход ч композицод үлдэнэ (§1a). Системийн «буцах» нь ажлын мужийн түүхийг буцаана.
+Ажлын муж өөрийн гарал дээрх вэбийн `/login` дээр буувал (session дууссан; `/` биш) апп
+гарч нэвтрэх дэлгэц рүү буцна (`isSignedOutPage`, iOS-тэй ижил).
 
 | Дэлгэц | Юу |
 |---|---|
@@ -76,6 +78,8 @@ Compose хувилбар; харагдац, урсгалыг өөрчилбөл 
 нээгдмэгц session-ийг e-ID апп руу шилжүүлнэ; апп байхгүй бол РД-ийн форм. Mock
 rail дээр (`mock: true`) «Dev нэвтрэх». Таблет (smallest width ≥ 600dp) нь вэб шиг хоёр дахь
 дэлгэц — QR авна (zxing core-оор зурна, `qr_refresh` үед секунд тутам `POST …/qr`).
+Тоолуур start-ийн `expires_at` хүртэл (ирээгүй бол 180 с). И-мэйл/нууц үгээр нэвтрэх
+Android-д байхгүй (Apple клиентэд л).
 
 ```
 POST /api/v1/auth/eid/start     {"callbackUrl": BuildConfig.APP_TO_APP_CALLBACK}
@@ -100,8 +104,9 @@ POST /api/v1/auth/eid/poll      {"session_id", "flow_token"}          ← RUNNIN
   EXPIRED / REFUSED / бусад нь `R.string.Widget_*`.
 
 iOS-оос ялгаа: Android-ын poll түр алдаа (5xx, сүлжээ)-нд **давтдаггүй** —
-алдааны мессеж гаргаад idle руу буцна; апп нүүр рүү ирэхэд poll-ыг сэргээх
-(`scenePhase`-ийн дүйцэл) алга. OkHttp `callTimeout` ба `readTimeout` 90 с.
+алдааны мессеж гаргана. Апп нүүр рүү ирэхэд poll-ыг сэргээх нь iOS-тэй ижил
+(`ON_RESUME`, хүлээх төлөвт ба QR-ийн хугацаа дуусаагүй үед). OkHttp `callTimeout` ба
+`readTimeout` 90 с.
 
 ## Identity snapshot — Android Keystore
 
@@ -137,8 +142,8 @@ session-ийг дуусгана. Нэг cookie-г нэрээр устгах API 
   `accept`-ийн MIME төрөл ба өргөтгөлийг сонгогчийн шүүлтүүр болгоно, танихгүй
   утга байвал бүх файл. Камераар авах (`capture`) дэмжигдээгүй — аппад камерын
   зөвшөөрөл алга.
-- App Link → `WorkAreaLink.path` → `AppState.openPath` (route дүрмээр, эсвэл
-  `pendingLink`, нэвтэрсний дараа нээгдэнэ).
+- App Link → `MainActivity.openLink` → `WorkAreaLink.path` → `AppState.pendingLink`;
+  `PlatformScreen` түүнийг ачаална (нэвтрээгүй бол нэвтэрсний дараа).
 
 ## Өнгө ба орчуулга — гараар
 
@@ -209,6 +214,10 @@ android.jar-ийн stub биш).
 | `shell/WorkAreaLinkTest` | Холбооноос зөвхөн өөрийн host-ын зам+query |
 | `CallbackContractTest` | Буцах хаяг, App Link ба scheme intent-filter, `<queries>` — manifest ба `build.gradle.kts`-ийг файлаар уншина |
 | `WorkAreaSessionContractTest` | Cookie нэр `csrf.go`, Swift, Kotlin гурвуланд ижил; WebView `AppConfig.baseUrl`-ийг ачаалдаг |
+| `RelockTest` | Арын горимоос буцахад зөвхөн нэвтэрсэн `SHELL`-ийг, түгжээтэй төхөөрөмж дээр түгжинэ (`shouldRelock`) |
+| `ui/SignedOutPageTest` | Өөрийн гарал дээрх `/login` л «гарсан» гэж тооцогдоно |
+| `ui/AcceptedMimeTypesTest` | `<input accept>` → файл сонгогчийн MIME шүүлтүүр |
+| `ui/MaskTest` | ИҮ/РД-ийн дундыг нуух, нэрийн эхний үсэг |
 
 Гэрээний тестүүд manifest-ийг файлаар уншдаг тул `tasks.withType<Test>` түүнийг
 оролт гэж зарласан — эс бөгөөс манифест өөрчлөгдөхөд тест «up-to-date» болж алгасагдана.

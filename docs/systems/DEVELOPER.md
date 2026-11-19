@@ -1,9 +1,10 @@
 # Хөгжүүлэгчийн портал (developer.*)
 
 Гадны хөгжүүлэгч «Sign in with …» OAuth2 клиентээ бүртгэж, e-ID CA-д итгэмжлэгдсэн тал (RP) болох
-өргөдлөө өгч, OIDC лавлахаа уншдаг сайт. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш, одоогийн
+өргөдлөө өгч, OIDC лавлахаа уншдаг сайт. Кодоос уншиж бичсэн (2026-11-19) — зорилго биш, одоогийн
 байдал. Эх сурвалж:
 [`frontend/src/app/dev`](../../frontend/src/app/dev/layout.tsx),
+[`frontend/src/features/dev/developer-console.tsx`](../../frontend/src/features/dev/developer-console.tsx),
 [`frontend/src/shell/control-plane-host.mjs`](../../frontend/src/shell/control-plane-host.mjs),
 [`frontend/src/features/sso-clients/api.ts`](../../frontend/src/features/sso-clients/api.ts),
 [`backend/internal/workspace/ssoclient`](../../backend/internal/workspace/ssoclient/ssoclient.go).
@@ -16,9 +17,9 @@
 ## Юу, хаана
 
 `DEVELOPER_HOST` (жишээ нь `developer.gerege.mn`) дээр `/dev` замд. Консолын frame-ийг
-(`components/cp/Console.tsx`) ашигладаг ч өөр session-тэй: консол `/api/platform/v1`-ээс операторыг
+(`features/console/console.tsx`, `DeveloperConsole`-оор) ашигладаг ч өөр session-тэй: консол `/api/platform/v1`-ээс операторыг
 асууж өөрийн формоор нэвтрүүлдэг бол хөгжүүлэгчийн сайт `/api/v1/auth/me`-ээс асууж, танихгүй хүнийг
-платформын e-ID нэвтрэлт рүү явуулна. Ганц app-тай тул rail-гүй, нэг эвхэгддэг sidebar-тай.
+платформын e-ID нэвтрэлт рүү явуулна (`DeveloperLanding` хаалга). Ганц app-тай тул rail-гүй, нэг эвхэгддэг sidebar-тай.
 
 Хөгжүүлэгчийн сайт бол **платформын өөрийн OAuth2/OIDC provider-ийн** (`internal/workspace/ssoprovider`,
 [Нэвтрэлт ба эрх](../IDENTITY.md)) клиентүүдийг удирдах газар. App Store-д app нийтлэх, Go багц бичих
@@ -32,13 +33,15 @@
 | --- | --- |
 | `DEVELOPER_HOST` хоосон | шийдвэр гаргахгүй (`other-host`) — layout шийднэ |
 | Өөр хост, зам `/dev…` | 404 (`foreign`) |
-| Энэ хост, `/` | 308 → `/dev` |
-| Энэ хост, `/dev`, `/login`, `/api`, `/oauth2`, `/.well-known`, `/brand` (ба доорх) | зөвшөөрнө, CSP-тэй |
+| Энэ хост, `/` | `/dev`-ийг хаяг өөрчлөхгүйгээр (rewrite) |
+| Энэ хост, яг `/dev` | 308 → `/` (query хэвээр) |
+| Энэ хост, `/dev`, `/login`, `/auth/eid/callback`, `/api`, `/oauth2`, `/.well-known`, `/brand` (ба доорх) | зөвшөөрнө, CSP-тэй |
 | Энэ хост, бусад | 404 |
 
 Консолын бусад app-аас (мониторинг, DWH) ялгаа нь: энэ хост `/login`, `/api`, authorization server-ийн
 цэгүүдийг өөрөө үйлчилнэ. Учир нь түүний session бол платформынх (e-ID нэвтрэлт), cookie нь host-only —
-өөр хостын API-г credentialed дуудах биш, энэ хост дээрээ нэвтэрнэ (`controlPlaneHost.mjs`-ийн тайлбар).
+өөр хостын API-г credentialed дуудах биш, энэ хост дээрээ нэвтэрнэ (`control-plane-host.mjs`-ийн тайлбар).
+`/auth/eid/callback` — бүртгэлтэй хуудаснаас энд дамжуулсан e-ID буцалт.
 
 `app/dev/layout.tsx` дахин шалгана: хост таарахгүй бол `notFound()`; `DEVELOPER_HOST` хоосон бол
 **production-д сайт байхгүй**, development-д ямар ч хост дээр нээгдэнэ. Layout-ийн 404 нь stream
@@ -61,7 +64,7 @@
 ## Хэн, яаж нэвтэрдэг
 
 Хөгжүүлэгч бол платформын **энгийн хэрэглэгч** — оператор биш. Сайт `/api/v1/auth/me`-ээр session
-шалгаж, байхгүй бол платформын e-ID нэвтрэлт рүү явуулна (`Console.tsx`, `ConsoleSession`).
+шалгаж, байхгүй бол платформын e-ID нэвтрэлт рүү явуулна (`developer-console.tsx`, `ConsoleSession`).
 
 `developer.gerege.mn` нь `gerege.mn`-ээр нэвтэрдэг — суулгац **өөрөө өөрийн provider**:
 
@@ -81,20 +84,26 @@ Federation асаалттай үед локал нэвтрэлт хаагдан�
 | --- | --- | --- |
 | `/dev` | Тойм | Мэндчилгээ, OAuth2 клиентийн тоо, CA өргөдлийн тоо, OIDC issuer, хурдан холбоос |
 | `/dev/apps` | Миний аппууд | OAuth2 клиент: үүсгэх, засах, устгах, secret солих |
+| `/dev/apps/keys` | API түлхүүр | Машин хоорондын түлхүүр — `client_credentials`-ийн confidential клиент |
 | `/dev/apps/redirects` | Буцах хаягууд | `redirect_uris`, `post_logout_redirect_uris` |
 | `/dev/apps/scopes` | Хамрах хүрээ | Боломжит scope ба grant type (`/sso-clients/scopes`) |
 | `/dev/apps/signing-keys` | Гарын үсгийн түлхүүр | Provider-ийн id_token түлхүүрүүд (`kid`, алгоритм, идэвхтэй/тэтгэвэрт), `jwks_uri` |
 | `/dev/apps/audit` | Хэрэглээ | Клиент бүрийн идэвхтэй access/refresh token, зөвшөөрсөн хэрэглэгч; token цуцлах, зөвшөөрөл буцаах |
 | `/dev/ca` | e-ID CA | RP болох өргөдөл ба «Миний өргөдлүүд» |
+| `/dev/inbox` | Мэдэгдэл | Хүний аппуудын мэдэгдэл (`GET /me/notifications`) — `/account/messages/inbox` энэ хост дээр байхгүй тул |
+| `/dev/workspace` | Ажлын талбар | Аль байгууллагад ажиллах: клиент ба түлхүүр байгууллагынх тул session-ийн байгууллагыг солих, хуулийн этгээдгүй бол sandbox нээх |
 | `/dev/docs` | Баримт | Гарын авлага (`BRAND_DOCS_URL`), OIDC цэгүүд, scope-ууд, e-ID, SDK |
 
-`/dev/apps/*` нь цөмийн хадгалсан `app/module/sso-clients/*` дэлгэцүүдийг дахин экспортолдог — нэг
-дэлгэц, хоёр хаяг. Хуучин `developer_portal` app id/slug нь `sso_clients`/`sso-clients` болж
-нэрлэгдсэн (`kernel/appid`).
+Цэсгүй: `/dev/account` — «Миний бүртгэл» (нэр, и-мэйл, байгууллага; `GET /auth/me`), frame-ийн данс
+цэснээс.
+
+`/dev/apps/*` нь цөмийн хадгалсан `app/(apps)/apps/sso-clients/*` дэлгэцүүдийг дахин экспортолдог —
+нэг дэлгэц, хоёр хаяг. Хуучин `developer_portal` app id/slug нь `sso_clients`/`sso-clients` болж
+нэрлэгдсэн (`platform/appid`).
 
 ## OAuth2 клиент
 
-`lib/api/sso-clients.ts` (`/api/v1/sso-clients/…`):
+[`features/sso-clients/api.ts`](../../frontend/src/features/sso-clients/api.ts) (`/api/v1/sso-clients/…`):
 
 | Endpoint | Үйлдэл |
 | --- | --- |
@@ -119,7 +128,7 @@ RS256 JWT (`/.well-known/jwks.json`).
 
 `/dev/ca` нь `POST /api/v1/me/rp-applications`-ээр өргөдөл илгээж, `GET`-ээр өөрийнхөө
 өргөдлүүдийг (дугаар, байгууллага, зорилго, төлөв, огноо, татгалзсан бол тэмдэглэл) шинэ нь эхэндээ
-харуулна. Өргөдлийг Nexus өөрөө хадгална (`registry.rp_applications`, migration 00168): мөр нь
+харуулна. Өргөдлийг Nexus өөрөө хадгална (`registry.rp_applications`, одоо `00169_baseline.sql`-д): мөр нь
 байгууллагынх биш, нэвтэрсэн хүнийх (`user_id`, `person_isolation`). Талбарууд (snake_case JSON):
 
 - `org_name`, `org_register`, `contact_name`, `contact_email` (заавал, и-мэйл шалгагдана);
@@ -131,8 +140,8 @@ RS256 JWT (`/.well-known/jwks.json`).
 Утгууд trim хийгдэж, баганын уртаар хязгаарлагдана. Нэг хүн зэрэг 10-аас олон `PENDING` өргөдөлтэй
 байж болохгүй (11 дэх нь 429). Хариунд өргөдлийн дугаар (`ca_application_id`, `RP-XXXXXXXXXX`) ирнэ.
 
-**Хянах нь операторын консолд**: Платформ аппын «Удирдлага» бүлгийн «RP өргөдөл» (`/cp/rp-applications`)
-дэлгэц `GET /api/platform/v1/rp-applications?status=`-аар төлөвөөр шүүж, `POST
+**Хянах нь операторын консолд**: «RP өргөдөл» (`/cp/rp-applications`) — цэсгүй, консолын «Ирсэн»
+(`/cp/inbox`) шийдэх өргөдлийг жагсааж тэндээс нээнэ — `GET /api/platform/v1/rp-applications?status=`-аар төлөвөөр шүүж, `POST
 /api/platform/v1/rp-applications/{id}/decision` (`{"decision": "APPROVED"|"REJECTED", "note": ""}`)-аар
 нэг удаа шийднэ — шийдсэнийг дахин шийдвэл 409. Унших нь `tenant.read`, шийдэх нь `tenant.create`
 чадвар; шийдвэр бүр `operator_audit`-д `rp_application.decide` болж бичигдэнэ. Хөгжүүлэгч төлөв ба
@@ -167,5 +176,5 @@ e-ID-ийн талаар [EID.md](EID.md), гарын үсгийн талаар 
 | Federation асаалттай, provider унасан | Нэвтрэлт боломжгүй; `SSO_CLIENT_LOCAL_LOGIN=true` бол локал зам нээлттэй |
 | `SSO_CLIENT_ISSUER` HTTPS биш эсвэл `SSO_CLIENT_ID` байхгүй (production) | Backend асахдаа алдаа өгнө (`config/production.go`) |
 | `/sso-clients/apps` алдаа | Тойм дээр алдааны мөр; тоо «…» хэвээр |
-| `/developer/rp-applications` алдаа | Тойм дээр CA өргөдлийн тоо 0; `/dev/ca` дээр алдаа |
+| `/me/rp-applications` алдаа | Тойм дээр CA өргөдлийн тоо 0; `/dev/ca` дээр алдаа |
 | `BRAND_DOCS_URL` хоосон | Гарын авлагын холбоос гарахгүй |
