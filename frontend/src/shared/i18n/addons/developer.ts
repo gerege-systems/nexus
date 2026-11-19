@@ -131,6 +131,24 @@ export const developer = {
     en: "Step-by-step integration guides, the API reference, webhooks and example code, in one place.",
   },
   "developer.docs.open_guides": { mn: "Гарын авлага нээх", en: "Open the guides" },
+  "developer.docs.site": { mn: "Баримт бичгийн сайт", en: "The docs site" },
+  "developer.docs.site_lead": {
+    mn: "Платформын бүх баримт — нэвтрэлт, апп бичих, App Store, e-ID — кодоос уншиж бичсэн, нэвтрэлтгүй.",
+    en: "All of the platform's documentation — identity, writing apps, the App Store, e-ID — read from the code, no sign-in.",
+  },
+  "developer.docs.walkthroughs": { mn: "Заавар", en: "Guides" },
+  "developer.docs.start": { mn: "Эхлэх — дөрвөн алхам", en: "Quickstart — four steps" },
+  "developer.docs.start_text": {
+    mn: "Апп бүртгэхээс эхний нэвтрэлт хүртэл, код.",
+    en: "From registering an app to the first sign-in, with code.",
+  },
+  "developer.docs.eid_guide": { mn: "e-ID ба CA", en: "e-ID and the CA" },
+  "developer.docs.eid_guide_text": { mn: "AUTH ба SIGN, өргөдөл, SDK.", en: "AUTH and SIGN, the application, the SDKs." },
+  "developer.docs.build": { mn: "Апп бүтээх", en: "Build apps" },
+  "developer.docs.build_text": {
+    mn: "pkg/nexus, App Store, багц апп, mini app.",
+    en: "pkg/nexus, the App Store, package apps, mini apps.",
+  },
   "developer.overview.installing": {
     mn: "Хөгжүүлэгчийн модулийг таны ажлын талбарт бэлдэж байна…",
     en: "Preparing the developer module for your workspace…",

@@ -1,65 +1,23 @@
 "use client";
 
-import { EidButtonFace } from "@/shared/eid-button";
-import { useEffect, useState } from "react";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-import UserSignIn from "@/features/auth/user-sign-in";
-
-import { BrandAccent } from "@/shared/brand-accent";
-import LanguageSwitcher from "@/shell/language-switcher";
 import { Glyph, I, Icon, Tick, useSay, type Tone } from "@/shared/landing-kit";
-import { api } from "@/shell/api";
 import { useBrand } from "@/shared/brand-context";
+import DeveloperSite, { CardGrid, DocLink, MainAction, Section, primaryButton, secondaryButton } from "@/features/dev/developer-site";
 
 /**
- * Sends the visitor to sign in and back to `next`. Where "sign in" is depends
- * on the deployment, and the login screen's own rule is reused rather than
- * restated: `/auth/sso/config` says whether identity belongs to a provider. On
- * developer.* it does — the platform is its own OIDC provider and this site is
- * one of its clients — so the browser goes straight to the flow's start. A
- * distribution that is its own identity has no provider to start at, and signs
- * people in on this host's own /login. A failed config read is treated as "no
- * provider": /login copes with either case itself.
+ * The developer site's front door (developer.*, "/" for a stranger): who it is
+ * for, the screens behind sign-in, the four steps of a sign-in button, and a
+ * card per guide page — the site's own pages (developer-site.tsx) and, for
+ * everything in depth, the docs site.
  */
-export function signIn(next: string) {
-  const back = encodeURIComponent(next || "/dev");
-  api
-    .ssoConfig()
-    .then((sso) => (sso.enabled && sso.start_url ? `${sso.start_url}?next=${back}` : `/login?next=${back}`))
-    .catch(() => `/login?next=${back}`)
-    .then((target) => window.location.assign(target));
-}
-
-/**
- * The developer site's front door (developer.*), in the monitoring door's
- * vocabulary (src/features/monitor/MonitorLanding): what a developer does here,
- * and the way in at its foot. Every view named is a screen of this site
- * (src/features/dev/DeveloperConsole).
- */
-export default function DeveloperLanding({ next }: { next: string }) {
+export default function DeveloperLanding({ next, docsBase }: { next: string; docsBase: string }) {
   const say = useSay();
   const brand = useBrand();
   const ca = brand.eid.caName;
   const host = typeof window === "undefined" ? "" : window.location.host;
-  // A developer is a user, and signs in as one: on a deployment that signs
-  // people in itself, "Sign in" opens the home page's sign-in widget right
-  // here. A federated one (developer.*) signs in with the provider's — the
-  // home site's — login (signIn()); so does a click before the config is read.
-  // An unreadable config counts as local, as in signIn().
-  const [local, setLocal] = useState<boolean | null>(null);
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    api
-      .ssoConfig()
-      .then(
-        // Local unless this deployment signs people in somewhere else (an SSO client).
-        (sso) => !(sso.enabled && sso.local_login === false),
-        () => true,
-      )
-      .then(setLocal);
-  }, []);
-  const go = () => (local ? setOpen(true) : signIn(next));
 
   const views: { tone: Tone; icon: string; path: string; title: string; text: string }[] = [
     {
@@ -123,58 +81,12 @@ export default function DeveloperLanding({ next }: { next: string }) {
 
   const eyebrow = "text-xs font-semibold uppercase tracking-[.06em] text-subtle";
   const h2 = "mt-1.5 mb-1 text-[1.75rem] font-bold tracking-tight text-foreground";
-  const primary =
-    "inline-flex h-13 items-center gap-2.5 rounded-xl bg-accent px-6 text-base font-semibold text-on-accent hover:bg-accent-hover";
-  const secondary =
-    "inline-flex h-13 items-center rounded-xl border border-line-strong bg-surface px-6 text-base font-semibold text-foreground hover:bg-surface-hover";
 
   return (
-    <BrandAccent className="lx bg-background text-foreground">
-      <div id="top">
-        <div className="bg-linear-to-b from-accent-soft to-background px-4 pt-[18px] pb-14 sm:px-6">
+    <DeveloperSite current="home" docsBase={docsBase} signedIn={false} next={next}>
+      <div>
+        <div className="bg-linear-to-b from-accent-soft to-background px-4 pb-14 sm:px-6">
           <div className="mx-auto max-w-[1240px]">
-            <header className="flex min-h-16 flex-wrap items-center gap-x-5 gap-y-2.5 rounded-[20px] border border-line bg-surface py-2.5 pr-3 pl-4 shadow-[0_10px_30px_-22px_var(--accent)]">
-              <a href="#top" className="flex min-w-0 items-center gap-2.5">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={brand.logoUrl} alt="" width={40} height={40} className="size-10 shrink-0 rounded-full" />
-                <span className="truncate text-xl font-bold tracking-tight text-accent">{brand.name}</span>
-              </a>
-              <span className="rounded-full border border-accent-border bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent">
-                {say("Хөгжүүлэгч", "Developers")}
-              </span>
-              <nav
-                className="order-last flex w-full flex-wrap justify-center gap-1 md:order-none md:w-auto md:flex-1"
-                aria-label={say("Үндсэн цэс", "Main menu")}
-              >
-                {[
-                  ["#views", say("Юу хийх", "What you do")],
-                  ["#flow", say("Нэгтгэл", "Integrate")],
-                  ["/dev/docs", say("Баримт бичиг", "Docs")],
-                ].map(([href, label]) => (
-                  <a
-                    key={href}
-                    href={href}
-                    className="flex h-11 items-center rounded-xl px-3.5 text-[15px] font-medium hover:bg-surface-hover"
-                  >
-                    {label}
-                  </a>
-                ))}
-              </nav>
-              <div className="ml-auto flex items-center gap-2.5 md:ml-0">
-                <span className="lx-lang">
-                  <LanguageSwitcher />
-                </span>
-                <button
-                  type="button"
-                  onClick={go}
-                  className="inline-flex h-11 items-center gap-2.5 rounded-xl bg-accent px-4 text-sm font-semibold whitespace-nowrap text-on-accent hover:bg-accent-hover"
-                >
-                  <EidButtonFace label={say("Нэвтрэх", "Sign in")} />
-                </button>
-                {local ? <UserSignIn open={open} onOpenChange={setOpen} next={next || "/dev"} /> : null}
-              </div>
-            </header>
-
             <section className="flex flex-wrap items-center gap-x-14 gap-y-9 pt-13" aria-labelledby="dev-hero-title">
               <div className="min-w-0 flex-[1_1_460px]">
                 <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-accent-border bg-surface py-1.5 pr-3.5 pl-1.5 text-[13px] font-semibold text-accent">
@@ -204,12 +116,10 @@ export default function DeveloperLanding({ next }: { next: string }) {
                   )}
                 </p>
                 <div className="mt-7 flex flex-wrap gap-3">
-                  <button type="button" onClick={go} className={primary}>
-                    {say("Нэвтрэх", "Sign in")} <ArrowRight aria-hidden="true" size={16} />
-                  </button>
-                  <a href="#views" className={secondary}>
-                    {say("Юу хийх вэ", "What you do")}
-                  </a>
+                  <MainAction />
+                  <Link href="/dev/start" className={secondaryButton}>
+                    {say("5 минутад холбох", "Connect in 5 minutes")}
+                  </Link>
                 </div>
                 <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2.5 text-sm font-medium">
                   {[
@@ -304,6 +214,87 @@ export default function DeveloperLanding({ next }: { next: string }) {
             </div>
           </section>
 
+          <section id="guides" className="mt-11" aria-labelledby="dev-guides-title">
+            <div className={eyebrow}>{say("Заавар", "Guides")}</div>
+            <h2 className={h2} id="dev-guides-title">
+              {say("Хаанаас эхлэх вэ — ", "Where to start — ")}
+              <span className="text-accent">{say("дөрвөн заавар", "four guides")}</span>
+            </h2>
+            <p className="mb-4.5 text-[15px] text-subtle">
+              {say(
+                "Нэвтрэлгүй уншина. Гүнзгий баримт бүр docs сайтад — заавар бүр тийш нь заана.",
+                "Readable without signing in. Every in-depth document lives on the docs site, and each guide points there.",
+              )}
+            </p>
+            <CardGrid
+              items={[
+                {
+                  tone: "blue",
+                  icon: I.arrow,
+                  title: say("Эхлэх", "Quickstart"),
+                  text: say(
+                    "Апп бүртгэхээс эхний нэвтрэлт хүртэл — дөрвөн алхам, код.",
+                    "From registering an app to the first sign-in — four steps and the code.",
+                  ),
+                  href: "/dev/start",
+                  tag: "/dev/start",
+                },
+                {
+                  tone: "violet",
+                  icon: I.key,
+                  title: "OAuth2 · OIDC",
+                  text: say(
+                    "Урсгал, endpoint, scope, token, түлхүүр — лавлах.",
+                    "Flow, endpoints, scopes, tokens and keys — the reference.",
+                  ),
+                  href: "/dev/oidc",
+                  tag: "/dev/oidc",
+                },
+                {
+                  tone: "eid",
+                  icon: I.fingerprint,
+                  title: brand.eid.name,
+                  text: say(
+                    `${ca}-д итгэмжлэгдсэн тал болох, AUTH ба SIGN, SDK.`,
+                    `Becoming a relying party of the ${ca}, AUTH and SIGN, the SDKs.`,
+                  ),
+                  href: "/dev/eid",
+                  tag: "/dev/eid",
+                },
+                {
+                  tone: "teal",
+                  icon: I.code,
+                  title: say("Апп бүтээх", "Build apps"),
+                  text: say(
+                    "pkg/nexus, App Store, багц апп, mini app, AI холбогч.",
+                    "pkg/nexus, the App Store, package apps, mini apps, AI connectors.",
+                  ),
+                  href: "/dev/build",
+                  tag: "/dev/build",
+                },
+                {
+                  tone: "amber",
+                  icon: I.book,
+                  title: say("Баримт бичиг", "Documentation"),
+                  text: say(
+                    "Платформын бүх баримт — кодоос уншиж бичсэн, нэвтрэлтгүй.",
+                    "All of the platform's documentation — read from the code, no sign-in.",
+                  ),
+                  doc: "",
+                  tag: "docs ↗",
+                },
+                {
+                  tone: "sky",
+                  icon: I.sparkle,
+                  title: say("Танилцуулга", "Presentations"),
+                  text: say("Хөгжүүлэгчдэд зориулсан слайд — монгол, англи, PPTX.", "The deck for builders — Mongolian, English, PPTX."),
+                  doc: "presentations/developer",
+                  tag: "docs ↗",
+                },
+              ]}
+            />
+          </section>
+
           <section
             id="signin"
             className="mt-11 flex flex-wrap items-center gap-x-7 gap-y-4 rounded-[22px] border border-accent-border bg-accent-soft p-7"
@@ -321,27 +312,14 @@ export default function DeveloperLanding({ next }: { next: string }) {
                 )}
               </p>
             </div>
-            <button type="button" onClick={go} className={primary}>
-              {say("Нэвтрэх", "Sign in")} <ArrowRight aria-hidden="true" size={16} />
-            </button>
-            <a href="/dev/docs" className={`${secondary} border-accent-border text-accent`}>
+            <MainAction />
+            <DocLink slug="systems-developer" button>
               {say("Баримт бичиг", "Docs")}
-            </a>
+            </DocLink>
           </section>
-
-          <footer className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-5 text-[13px] text-subtle">
-            <span className="flex items-center gap-2.5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={brand.logoUrl} alt="" width={32} height={32} className="size-8 rounded-full" />
-              <span>
-                © 2026 Gerege Systems LLC · {brand.name} {say("Хөгжүүлэгч", "Developers")}
-              </span>
-            </span>
-            {host ? <span className="flex-[1_1_200px] text-right font-mono">{host}</span> : null}
-          </footer>
         </main>
       </div>
-    </BrandAccent>
+    </DeveloperSite>
   );
 }
 
