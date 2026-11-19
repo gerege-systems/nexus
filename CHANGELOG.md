@@ -6,6 +6,39 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.169.0] - 2026-11-19
+
+### Fixed — Самбаруудын огнооны мөр, сарын шошго Chromium дээр англиар гардаг байсан (2026-11-19)
+
+- **Юу:** Хувийн самбар, байгууллагын самбар, Easy самбарын (`/board`) гарчгийн доорх өнөөдрийн мөр
+  монгол хэл дээр «Thursday, November 19», сарын баганын шошго «Jun … Nov» гэж гардаг байв. Одоо
+  «11 сарын 19, Пүрэв», «6-р сар … 11-р сар». Англи хэл дээр өөрчлөлтгүй.
+- **Яагаад:** Chromium (Chrome, Edge, Electron) `Intl`-д монгол хэлний өгөгдөлгүй тул `mn-MN` нь
+  чимээгүй англи руу унадаг. `weekdayOf` үүнийг аль хэдийн гараар шийдсэн; эдгээр дөрвөн газар
+  `Intl`-ийг шууд дуудсаар байв.
+- **Хаана:** `frontend/src/shared/datetime.ts` (`todayLine`, `monthShort`),
+  `frontend/src/shared/dashboard-kit.tsx` (`monthLabels` — `timeZone` параметргүй болсон),
+  `frontend/src/features/home/home-board.tsx`, `frontend/src/features/organisation/org-board.tsx`,
+  `frontend/src/features/board/me.tsx`.
+- **Шалгасан:** `tsc`, eslint, prettier. vending.mn дээр Chromium 156-аар алдааг харсан
+  (`Intl.DateTimeFormat.supportedLocalesOf("mn")` хоосон).
+- **Үлдсэн:** Нэгж тест алга.
+
+### Added — Баримтын сайтад «Танилцуулга» слайдууд (2026-11-19)
+
+- **Юу:** docs app-д `/docs/slides` — Gerege Nexus-ийн ерөнхий танилцуулга (20 слайд) ба бүрэлдэхүүн
+  хостуудын 5 deck: ажлын орчин (`nexus.gerege.net`), операторын консол (`admin.*`), мониторинг ·
+  дата агуулах · нөөцлөлт, хөгжүүлэгч ба баримт (`developer.*`, `docs.*`), embed ба AI холбогч
+  (`embed.*`, `mcp.*`), мөн native клиентүүд (macOS, Windows, iOS, Android; macOS ба iOS-ийн бодит нэвтрэх
+  дэлгэцийн зурагтай — слайдын шинэ `shots` төрөл). Бүгд монгол, англи хоёр хэлээр (`/docs/slides/en`, `/docs/slides/<deck>/en`, слайд дээрх MN/EN товч тухайн слайдаа хадгална), deck бүр галерейн картынхаа өнгөөр. Бүгд 16–20 слайд, 1920×1080
+  тайз, сум/Space/F товч, `#N` хаяг, «PDF» (хэвлэх), «PPTX» — засварлах боломжтой PowerPoint файлыг
+  хөтөч дотор deck-ийн өгөгдлөөс үүсгэнэ (`pptxgenjs` 4.0.1, зөвхөн товч дарахад ачаална).
+- **Яагаад:** eid.gerege.net/slide/view-ийн загвараар (цэнхэр gradient, 0/1 текстур, нүүрэнд эргэдэг сүлжээн бөмбөлөг, mint тэмдэглэгээ) платформыг танилцуулах нэг эх; агуулга нь баримтаас.
+- **Хаана:** `frontend/src/features/slides/` (deck бүр `decks/<slug>.ts` өгөгдөл), route
+  `frontend/src/app/(public)/docs/slides/`, docs-ийн дээд мөр ба нүүрний цэсэнд «Танилцуулга».
+- **Шалгасан:** `tsc`, eslint, `tests/structure.test.mjs`; PPTX-ийг Node-оор үүсгэж QuickLook-оор харав; хөтчөөр 7 deck-ийн слайд бүрийг хальж
+  байгаа эсэхээр шалгав.
+
 ## [1.168.0] - 2026-11-18
 
 ### Changed — Хамаарлын шинэчлэл (#201: dependabot #198, #199, #200)
