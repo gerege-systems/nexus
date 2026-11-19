@@ -36,7 +36,7 @@ export type Slide =
   | { kind: "end"; title: string; sub: string; links?: { label: string; href: string }[] };
 
 export interface Deck {
-  /** URL segment: /docs/slides/<slug>. */
+  /** URL segment: /docs/presentations/<slug>. */
   slug: string;
   /** Gallery card: small line above, title, one-sentence description. */
   eyebrow: string;

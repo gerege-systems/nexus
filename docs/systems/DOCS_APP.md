@@ -24,17 +24,18 @@ API дуудахгүй**: хуудас бүр build-ийн үед статика
 | Хэсэг бүрийн англи хувилбар | `/docs/en`, `/docs/start/en`, `/docs/library/en`, `/docs/updates/en`. Дөрвөн хуудас нэг frame-тэй ([`docs-site.tsx`](../../frontend/src/features/docs/docs-site.tsx)): дээд мөрөнд хэсгүүд жинхэнэ хуудас болж (`aria-current`), хайлт `/`, хэл, footer; дараагийн хэсэг рүү холбоос |
 | Орчуулга (`/docs/<slug>/<lang>`) | Ижил хуудас тэр хэлээр; араб нь RTL |
 
-## Танилцуулга (`/docs/slides`)
+## Танилцуулга (`/docs/presentations`)
 
-Баримтын хажууд слайд танилцуулгууд: `/docs/slides` — галерей, `/docs/slides/<deck>` — бүтэн
+Баримтын хажууд слайд танилцуулгууд (англиар «Presentations»; хуучин `/docs/slides…` хаяг `next.config.ts`-ийн
+308-аар энд ирнэ): `/docs/presentations` — галерей, `/docs/presentations/<deck>` — бүтэн
 дэлгэцийн deck (1920×1080 тайз, сум/Space/Home/End, F — бүтэн дэлгэц, хаяг `#N` слайдыг хадгална,
 «PDF» нь хэвлэх хуудсаар слайд бүрийг тусдаа 16:9 хуудас болгоно, «PPTX» нь
 [`to-pptx.ts`](../../frontend/src/features/slides/to-pptx.ts)-ээр засварлах боломжтой PowerPoint
 файлыг хөтөч дотор үүсгэнэ — өнгийг deck-ийн CSS хувьсагчаас уншина). Deck бүр өгөгдөл —
 [`features/slides/decks/<slug>.ts`](../../frontend/src/features/slides/decks), слайдын төрлүүд
 [`types.ts`](../../frontend/src/features/slides/types.ts)-д (cover, statement, cards, steps, stats,
-table, flow, layers, split, end). Англи хувилбар нь `decks/en/<slug>.ts` (слайд бүр монголынхтой ижил дараалалтай), хаяг нь `/docs/slides/en`,
-`/docs/slides/<deck>/en`. Шинэ deck: хоёр хэлний файлаа нэмээд `features/slides/decks.ts`-д бүртгэнэ, өнгийг
+table, flow, layers, split, end). Англи хувилбар нь `decks/en/<slug>.ts` (слайд бүр монголынхтой ижил дараалалтай), хаяг нь `/docs/presentations/en`,
+`/docs/presentations/<deck>/en`. Шинэ deck: хоёр хэлний файлаа нэмээд `features/slides/decks.ts`-д бүртгэнэ, өнгийг
 `tones.css`-ийн `[data-deck="<slug>"]`-д (галерейн карт ба слайд хоёул ашиглана). Тоо, нэр бүр баримтаас — баримт өөрчлөгдвөл deck-ийг дагуулж засна.
 
 ## Тохиргоо

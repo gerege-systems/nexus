@@ -124,7 +124,7 @@ export const COPY = {
   en: {
     home: "Home",
     library: "Library",
-    slides: "Slides",
+    slides: "Presentations",
     explore: "Sections",
     exploreA: "Whatever you need — ",
     exploreB: "start in the right place",

@@ -53,12 +53,12 @@ export default function DocsShell({ nav, repo, children }: { nav: DocsNav[]; rep
   // The front page draws its own bar. On the docs host it is served at "/"
   // (proxy.ts rewrites it to /docs and keeps the address), so "/" is the door
   // too — read as a page, it was drawn inside this shell: two bars, two searches.
-  // The slides (/docs/slides) and the site's section pages (/docs/start, /library, /updates) draw their own frame too.
+  // The presentations (/docs/presentations) and the site's section pages (/docs/start, /library, /updates) draw their own frame too.
   const door =
     pathname === "/" ||
     pathname === "/docs" ||
     pathname === "/docs/en" ||
-    pathname.startsWith("/docs/slides") ||
+    pathname.startsWith("/docs/presentations") ||
     /^\/docs\/(start|library|updates)(\/en)?$/.test(pathname);
   const { slug: current = "", english } = docsLanguage(pathname);
   const pages = useMemo(() => nav.flatMap((entry) => entry.pages.map((page) => ({ ...page, group: entry.group }))), [nav]);
@@ -111,12 +111,12 @@ export default function DocsShell({ nav, repo, children }: { nav: DocsNav[]; rep
   const sidebar = (onNavigate?: () => void) => (
     <nav aria-label={english ? "Documents" : "Баримтууд"} className="flex flex-col px-3 pt-3.5 pb-10">
       <Link
-        href={english ? "/docs/slides/en" : "/docs/slides"}
+        href={english ? "/docs/presentations/en" : "/docs/presentations"}
         onClick={onNavigate}
         className="mb-2 flex min-h-10 items-center gap-2.5 rounded-xl px-2.5 text-sm font-semibold text-foreground-muted no-underline hover:bg-background-muted hover:text-foreground sm:hidden"
       >
         <Presentation className="size-4 text-subtle" aria-hidden />
-        {english ? "Slides" : "Танилцуулга"}
+        {english ? "Presentations" : "Танилцуулга"}
       </Link>
       <label className="mb-2 flex h-[38px] items-center gap-2 rounded-[10px] border border-line bg-card px-2.5 text-[13px] font-semibold text-foreground-subtle">
         <ListFilter className="size-4 shrink-0" aria-hidden />
@@ -215,11 +215,11 @@ export default function DocsShell({ nav, repo, children }: { nav: DocsNav[]; rep
             onClick={() => setSearching(true)}
           />
           <Link
-            href={english ? "/docs/slides/en" : "/docs/slides"}
+            href={english ? "/docs/presentations/en" : "/docs/presentations"}
             className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-line px-3 text-[13px] font-bold text-foreground-muted no-underline hover:bg-background-muted hover:text-foreground max-sm:hidden"
           >
             <Presentation className="size-4" aria-hidden />
-            {english ? "Slides" : "Танилцуулга"}
+            {english ? "Presentations" : "Танилцуулга"}
           </Link>
           {current && <DocsLanguageToggle english={english} mn={docHref(current, false)} en={docHref(current, true)} />}
           {here && (

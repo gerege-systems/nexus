@@ -220,7 +220,7 @@ const deck: Deck = {
         { label: "Identity and access", href: "/docs/identity/en" },
         { label: "Operations", href: "/docs/operations/en" },
         { label: "Runbooks", href: "/docs/runbooks/en" },
-        { label: "All slides", href: "/docs/slides/en" },
+        { label: "All slides", href: "/docs/presentations/en" },
       ],
     },
   ],

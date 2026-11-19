@@ -37,6 +37,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/me/profile", destination: "/account/dashboard?tab=profile", permanent: false },
+      // The docs site's decks moved from /docs/slides to /docs/presentations (2026-11-19).
+      { source: "/docs/slides", destination: "/docs/presentations", permanent: true },
+      { source: "/docs/slides/:path*", destination: "/docs/presentations/:path*", permanent: true },
       // A person has no App Store (an organisation's is /apps): its old address goes home.
       { source: "/account/apps", destination: "/account/dashboard", permanent: false },
       // «Аюулгүй байдал» (sign-in methods, passkeys, mail, leaving) and its phone and e-mail pages are gone (2026-11-12).

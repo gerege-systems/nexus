@@ -231,7 +231,7 @@ const deck: Deck = {
         { label: "Backups", href: "/docs/systems-backups/en" },
         { label: "Subdomains", href: "/docs/systems-subdomains/en" },
         { label: "Runbook", href: "/docs/runbooks/en" },
-        { label: "All slides", href: "/docs/slides/en" },
+        { label: "All slides", href: "/docs/presentations/en" },
       ],
     },
   ],

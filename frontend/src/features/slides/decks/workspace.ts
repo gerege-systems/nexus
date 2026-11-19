@@ -256,7 +256,7 @@ const deck: Deck = {
         { label: "Мессеж", href: "/docs/messages" },
         { label: "Мэдээлэл ба хуваалцалт", href: "/docs/profile-details" },
         { label: "Native клиент", href: "/docs/native" },
-        { label: "Бүх слайд", href: "/docs/slides" },
+        { label: "Бүх слайд", href: "/docs/presentations" },
       ],
     },
   ],

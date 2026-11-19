@@ -6,7 +6,7 @@ import "./tones.css";
 import "./gallery.css";
 
 /**
- * /docs/slides (and /docs/slides/en) — every deck as a card: the overview first,
+ * /docs/presentations (and /docs/presentations/en) — every deck as a card: the overview first,
  * then a deck per host. The route draws it inside the docs site's frame
  * (features/docs/docs-site.tsx), so the bar, search and footer stay.
  */

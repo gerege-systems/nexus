@@ -237,7 +237,7 @@ claude mcp add --transport http nexus https://mcp.nexus.gerege.net/mcp
         { label: "Bridge гэрээ", href: "/docs/shell-contract" },
         { label: "AI үйлчилгээ үзүүлэгчид", href: "/docs/systems-ai" },
         { label: "Дэд домэйнууд", href: "/docs/systems-subdomains" },
-        { label: "Бүх слайд", href: "/docs/slides" },
+        { label: "Бүх слайд", href: "/docs/presentations" },
       ],
     },
   ],

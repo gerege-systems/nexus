@@ -216,7 +216,7 @@ const deck: Deck = {
         { label: "Танилт ба эрх", href: "/docs/identity" },
         { label: "Ажиллагаа", href: "/docs/operations" },
         { label: "Runbook", href: "/docs/runbooks" },
-        { label: "Бүх slide", href: "/docs/slides" },
+        { label: "Бүх slide", href: "/docs/presentations" },
       ],
     },
   ],
