@@ -106,7 +106,7 @@ export default function DocsShell({ nav, repo, children }: { nav: DocsNav[]; rep
   const sidebar = (onNavigate?: () => void) => (
     <nav aria-label={english ? "Documents" : "Баримтууд"} className="flex flex-col px-3 pt-3.5 pb-10">
       <Link
-        href="/docs/slides"
+        href={english ? "/docs/slides/en" : "/docs/slides"}
         onClick={onNavigate}
         className="mb-2 flex min-h-10 items-center gap-2.5 rounded-xl px-2.5 text-sm font-semibold text-foreground-muted no-underline hover:bg-background-muted hover:text-foreground sm:hidden"
       >
@@ -210,7 +210,7 @@ export default function DocsShell({ nav, repo, children }: { nav: DocsNav[]; rep
             onClick={() => setSearching(true)}
           />
           <Link
-            href="/docs/slides"
+            href={english ? "/docs/slides/en" : "/docs/slides"}
             className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-line px-3 text-[13px] font-bold text-foreground-muted no-underline hover:bg-background-muted hover:text-foreground max-sm:hidden"
           >
             <Presentation className="size-4" aria-hidden />

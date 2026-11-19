@@ -21,10 +21,27 @@
   width: 1920px;
   height: 1080px;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 18% 12%, color-mix(in oklab, var(--sl-hi) 85%, transparent) 0%, transparent 55%),
-    radial-gradient(ellipse at 90% 100%, color-mix(in oklab, var(--sl-accent) 14%, transparent) 0%, transparent 50%), var(--sl-lo);
+  background: radial-gradient(ellipse at 30% 38%, var(--sl-hi) 0%, var(--sl-mid) 50%, var(--sl-lo) 100%);
   box-shadow: 0 0 120px rgb(0 0 0 / 0.5);
+}
+.sl-binary {
+  position: absolute;
+  inset: 0;
+  padding: 8px 40px;
+  font: 600 22px/40px var(--font-mono);
+  letter-spacing: 10px;
+  white-space: pre;
+  overflow: hidden;
+  color: rgb(255 255 255 / 0.1);
+  pointer-events: none;
+}
+.sl-count {
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  color: var(--sl-dim);
+  font-variant-numeric: tabular-nums;
+  cursor: default;
 }
 .sl-frame {
   position: absolute;
@@ -65,7 +82,7 @@
   font: 700 15px var(--font-sans);
   color: var(--sl-ink);
   text-decoration: none;
-  background: rgb(5 13 36 / 0.72);
+  background: color-mix(in oklab, var(--sl-lo) 80%, transparent);
   border: 1px solid var(--sl-line);
   border-radius: 999px;
   padding: 8px 16px;
@@ -173,7 +190,7 @@
     visibility: visible !important;
     transform: none !important;
     break-after: page;
-    background: radial-gradient(ellipse at 18% 12%, color-mix(in oklab, var(--sl-hi) 85%, transparent) 0%, transparent 55%), var(--sl-lo);
+    background: radial-gradient(ellipse at 30% 38%, var(--sl-hi) 0%, var(--sl-mid) 50%, var(--sl-lo) 100%);
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }

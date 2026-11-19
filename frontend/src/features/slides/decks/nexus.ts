@@ -180,7 +180,8 @@ type Module interface {
     // Name, Version, Dependencies …
     Permissions() []PermissionDefinition
     Menus() []MenuDefinition
-    RegisterRoutes(r chi.Router, workspaceAuth func(http.Handler) http.Handler)
+    RegisterRoutes(r chi.Router,
+        workspaceAuth func(http.Handler) http.Handler)
 }`,
     },
     {

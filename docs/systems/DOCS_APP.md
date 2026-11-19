@@ -29,8 +29,9 @@ API дуудахгүй**: хуудас бүр build-ийн үед статика
 файлыг хөтөч дотор үүсгэнэ — өнгийг deck-ийн CSS хувьсагчаас уншина). Deck бүр өгөгдөл —
 [`features/slides/decks/<slug>.ts`](../../frontend/src/features/slides/decks), слайдын төрлүүд
 [`types.ts`](../../frontend/src/features/slides/types.ts)-д (cover, statement, cards, steps, stats,
-table, flow, layers, split, end). Шинэ deck: файл нэмээд `features/slides/decks.ts`-д бүртгэнэ, өнгийг
-`slides.css`-ийн `[data-deck="<slug>"]`-д. Тоо, нэр бүр баримтаас — баримт өөрчлөгдвөл deck-ийг дагуулж засна.
+table, flow, layers, split, end). Англи хувилбар нь `decks/en/<slug>.ts` (слайд бүр монголынхтой ижил дараалалтай), хаяг нь `/docs/slides/en`,
+`/docs/slides/<deck>/en`. Шинэ deck: хоёр хэлний файлаа нэмээд `features/slides/decks.ts`-д бүртгэнэ, өнгийг
+`tones.css`-ийн `[data-deck="<slug>"]`-д (галерейн карт ба слайд хоёул ашиглана). Тоо, нэр бүр баримтаас — баримт өөрчлөгдвөл deck-ийг дагуулж засна.
 
 ## Тохиргоо
 

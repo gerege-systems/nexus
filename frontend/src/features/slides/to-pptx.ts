@@ -81,12 +81,12 @@ function head(s: PptxGenJS.Slide, pal: Pal, eyebrow: string, title: string) {
   });
 }
 
-function takeaway(s: PptxGenJS.Slide, pal: Pal, text?: string) {
+function takeaway(s: PptxGenJS.Slide, pal: Pal, text: string | undefined, label: string) {
   if (!text) return;
   s.addShape("rect", { x: X, y: 5.75, w: 0.06, h: 0.7, fill: { color: pal.accent }, line: { color: pal.accent } });
   s.addText(
     [
-      { text: "ДҮГНЭЛТ   ", options: { fontFace: FONT, fontSize: 11, bold: true, color: pal.accent, charSpacing: 2 } },
+      { text: `${label.toUpperCase()}   `, options: { fontFace: FONT, fontSize: 11, bold: true, color: pal.accent, charSpacing: 2 } },
       ...rich(text, { fontFace: FONT, fontSize: 16, bold: true, color: INK }, pal.accent),
     ],
     { x: X + 0.2, y: 5.75, w: IW - 0.2, h: 0.7, valign: "middle", fill: { color: INK, transparency: 93 } },
@@ -100,7 +100,7 @@ function columns(n: number, hasTakeaway: boolean, gap = 0.22) {
   return Array.from({ length: n }, (_, i) => ({ x: X + i * (w + gap), y: BODY_Y, w, h }));
 }
 
-function draw(s: PptxGenJS.Slide, slide: Slide, pal: Pal) {
+function draw(s: PptxGenJS.Slide, slide: Slide, pal: Pal, english: boolean) {
   const text = (size: number, color = SOFT, bold = false): PptxGenJS.TextPropsOptions => ({ fontFace: FONT, fontSize: size, color, bold });
   switch (slide.kind) {
     case "cover":
@@ -167,7 +167,7 @@ function draw(s: PptxGenJS.Slide, slide: Slide, pal: Pal) {
           { x: g.x + 0.12, y: g.y + 0.12, w: g.w - 0.24, h: g.h - 0.24, valign: big ? "middle" : "top", paraSpaceAfter: 8 },
         );
       });
-      takeaway(s, pal, slide.takeaway);
+      takeaway(s, pal, slide.takeaway, english ? "Takeaway" : "Дүгнэлт");
       return;
     }
     case "table": {
@@ -283,7 +283,7 @@ function draw(s: PptxGenJS.Slide, slide: Slide, pal: Pal) {
 }
 
 /** Builds the deck and hands it to the browser as `<slug>.pptx`. */
-export async function downloadPptx(deck: Deck, root: HTMLElement) {
+export async function downloadPptx(deck: Deck, root: HTMLElement, english = false) {
   const { default: Pptx } = await import("pptxgenjs");
   const pal: Pal = { lo: hex(root, "--sl-lo", "0B2550"), hi: hex(root, "--sl-hi", "1F4FD6"), accent: hex(root, "--sl-accent", "5CE1E6") };
   const pptx = new Pptx();
@@ -301,7 +301,7 @@ export async function downloadPptx(deck: Deck, root: HTMLElement) {
       fill: { color: pal.hi, transparency: 78 },
       line: { color: pal.hi, transparency: 100 },
     });
-    draw(s, slide, pal);
+    draw(s, slide, pal, english);
     if (slide.kind !== "cover")
       s.addText([{ text: deck.title.toUpperCase(), options: { fontFace: FONT, fontSize: 10, bold: true, color: DIM, charSpacing: 2 } }], {
         x: X,
@@ -322,5 +322,5 @@ export async function downloadPptx(deck: Deck, root: HTMLElement) {
         color: DIM,
       });
   });
-  await pptx.writeFile({ fileName: `${deck.slug}.pptx` });
+  await pptx.writeFile({ fileName: `${deck.slug}${english ? "-en" : ""}.pptx` });
 }

@@ -11,9 +11,9 @@ const deck: Deck = {
   slides: [
     {
       kind: "cover",
-      eyebrow: "Gerege Nexus · Native апп",
-      title: "Нэг бүтээгдэхүүн, дөрвөн *клиент*",
-      sub: "Нимгэн бүрхүүл: нэвтрэлт ба Тохиргоо native, нэвтэрсний дараах бүх дэлгэц вэбийн Work (/work).",
+      eyebrow: "Native апп",
+      title: "Дөрвөн *клиент*",
+      sub: "Нэг бүтээгдэхүүн, нимгэн бүрхүүл: нэвтрэлт ба Тохиргоо native, бусад нь вэбийн Work (/work).",
       tags: ["SwiftUI", "WinUI 3", "Jetpack Compose", "window.GeregeShell"],
       meta: "Улаанбаатар · 2026",
     },

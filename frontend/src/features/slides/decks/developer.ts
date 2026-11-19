@@ -131,7 +131,8 @@ const deck: Deck = {
     Dependencies() []Dependency
     Permissions() []PermissionDefinition
     Menus() []MenuDefinition
-    RegisterRoutes(r chi.Router, workspaceAuth func(http.Handler) http.Handler)
+    RegisterRoutes(r chi.Router,
+        workspaceAuth func(http.Handler) http.Handler)
 }
 
 //go:embed migrations/*.sql

@@ -334,7 +334,7 @@ export default function DocsLanding({
               ["#paths", c.start],
               ["#lib", c.all],
               ["#upd", c.updates],
-              ["/docs/slides", english ? "Slides" : "Танилцуулга"],
+              [english ? "/docs/slides/en" : "/docs/slides", english ? "Slides" : "Танилцуулга"],
             ].map(([href, label]) => (
               <a
                 key={href}

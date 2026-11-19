@@ -12,11 +12,21 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, FileDown, Maximize, Minimize, Printer } from "lucide-react";
 import SlideView from "./slide-view";
 import { downloadPptx } from "./to-pptx";
+import { UI, slidesHref } from "./decks";
 import type { Deck } from "./types";
 import "./slides.css";
+import "./tones.css";
 import "./deck.css";
 
-export default function DeckViewer({ deck }: { deck: Deck }) {
+/** The 0/1 texture behind every slide — seeded, so the server and the browser draw the same. */
+const BINARY = (() => {
+  let seed = 7;
+  const bit = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) >> 16) & 1;
+  return Array.from({ length: 27 }, () => Array.from({ length: 64 }, bit).join("")).join("\n");
+})();
+
+export default function DeckViewer({ deck, english = false }: { deck: Deck; english?: boolean }) {
+  const t = UI[english ? "en" : "mn"];
   const total = deck.slides.length;
   const [cur, setCur] = useState(0);
   const [scale, setScale] = useState(0);
@@ -34,10 +44,15 @@ export default function DeckViewer({ deck }: { deck: Deck }) {
     [total],
   );
 
-  // Open on the slide the address names.
+  // Open on the slide the address names, and follow it when a link changes it.
   useEffect(() => {
-    const n = parseInt(location.hash.slice(1), 10);
-    if (n >= 1 && n <= total) setCur(n - 1);
+    const read = () => {
+      const n = parseInt(location.hash.slice(1), 10);
+      if (n >= 1 && n <= total) setCur(n - 1);
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
   }, [total]);
 
   // Fit the stage to the window.
@@ -87,10 +102,13 @@ export default function DeckViewer({ deck }: { deck: Deck }) {
         if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1));
       }}
     >
-      <Link href="/docs/slides" className="sl-ctl sl-back">
-        ‹ Танилцуулгууд
+      <Link href={slidesHref(english)} className="sl-ctl sl-back">
+        ‹ {t.gallery}
       </Link>
       <div className="sl-actions">
+        <Link href={`${slidesHref(!english, deck.slug)}#${cur + 1}`} className="sl-ctl" hrefLang={english ? "mn" : "en"}>
+          {english ? "MN" : "EN"}
+        </Link>
         <button
           type="button"
           className="sl-ctl"
@@ -98,37 +116,43 @@ export default function DeckViewer({ deck }: { deck: Deck }) {
           onClick={async () => {
             setBuilding(true);
             try {
-              await downloadPptx(deck, root.current!);
+              await downloadPptx(deck, root.current!, english);
             } finally {
               setBuilding(false);
             }
           }}
         >
           <FileDown size={16} aria-hidden />
-          {building ? "Бэлдэж байна…" : "PPTX"}
+          {building ? t.building : "PPTX"}
         </button>
         <button type="button" className="sl-ctl" onClick={() => window.print()}>
           <Printer size={16} aria-hidden />
           PDF
         </button>
-        <button type="button" className="sl-ctl" onClick={toggleFull} aria-label={full ? "Бүтэн дэлгэцээс гарах" : "Бүтэн дэлгэц"}>
+        <button type="button" className="sl-ctl" onClick={toggleFull} aria-label={full ? t.exitFull : t.full}>
           {full ? <Minimize size={16} aria-hidden /> : <Maximize size={16} aria-hidden />}
-          {full ? "Гарах" : "Бүтэн дэлгэц"}
+          {full ? t.exit : t.full}
         </button>
       </div>
       <div className="sl-stage" style={{ transform: `translate(-50%, -50%) scale(${scale})`, visibility: scale ? undefined : "hidden" }}>
+        <div className="sl-binary" aria-hidden>
+          {BINARY}
+        </div>
         {deck.slides.map((slide, i) => (
           <div key={i} className="sl-frame" data-state={i === cur ? "on" : i < cur ? "past" : "next"} aria-hidden={i !== cur}>
-            <SlideView slide={slide} index={i} total={total} deckTitle={deck.title} />
+            <SlideView slide={slide} index={i} total={total} deckTitle={deck.title} active={i === cur} english={english} />
           </div>
         ))}
       </div>
-      <button type="button" className="sl-ctl sl-prev" onClick={() => go(cur - 1)} disabled={cur === 0} aria-label="Өмнөх слайд">
+      <button type="button" className="sl-ctl sl-prev" onClick={() => go(cur - 1)} disabled={cur === 0} aria-label={t.prev}>
         <ChevronLeft aria-hidden />
       </button>
-      <button type="button" className="sl-ctl sl-next" onClick={() => go(cur + 1)} disabled={cur === total - 1} aria-label="Дараах слайд">
+      <button type="button" className="sl-ctl sl-next" onClick={() => go(cur + 1)} disabled={cur === total - 1} aria-label={t.next}>
         <ChevronRight aria-hidden />
       </button>
+      <p className="sl-ctl sl-count" aria-live="polite">
+        {cur + 1} / {total}
+      </p>
       <div className="sl-progress" aria-hidden>
         <span style={{ width: `${((cur + 1) / total) * 100}%` }} />
       </div>

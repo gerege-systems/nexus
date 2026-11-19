@@ -1,0 +1,35 @@
+/*
+ * A hue per deck, the same on its gallery card and on every one of its slides
+ * (the overview keeps slides.css's blue). Panels, frame and lines follow it.
+ */
+[data-deck="workspace"] {
+  --sl-hi: #12b886;
+  --sl-mid: #0e8a5f;
+  --sl-lo: #06603f;
+}
+[data-deck="console"] {
+  --sl-hi: #6a3bff;
+  --sl-mid: #4b22d6;
+  --sl-lo: #2d1494;
+}
+[data-deck="operator-apps"] {
+  --sl-hi: #1fb5c9;
+  --sl-mid: #0f7d8c;
+  --sl-lo: #075561;
+}
+[data-deck="developer"] {
+  --sl-hi: #b44cff;
+  --sl-mid: #7d2ad1;
+  --sl-lo: #4f1690;
+}
+[data-deck="embed-mcp"] {
+  --sl-hi: #ff7a45;
+  --sl-mid: #d9502a;
+  --sl-lo: #8f2c14;
+  --sl-pink: #ffe27a;
+}
+[data-deck="native"] {
+  --sl-hi: #2e8cff;
+  --sl-mid: #1764c9;
+  --sl-lo: #0b3d85;
+}

@@ -1,4 +1,5 @@
 import React from "react";
+import Sphere from "./sphere";
 import type { Slide } from "./types";
 
 /** `*word*` → the accent, `\n` → a line break. */
@@ -20,23 +21,38 @@ function Head({ eyebrow, title }: { eyebrow: string; title: string }) {
   );
 }
 
-function Takeaway({ text }: { text?: string }) {
+function Takeaway({ text, label }: { text?: string; label: string }) {
   if (!text) return null;
   return (
     <div className="sl-takeaway">
-      <span>Дүгнэлт</span>
+      <span>{label}</span>
       <p>{rich(text)}</p>
     </div>
   );
 }
 
 /** One slide on the 1920×1080 stage. `deckTitle` and the number go in the footer. */
-export default function SlideView({ slide, index, total, deckTitle }: { slide: Slide; index: number; total: number; deckTitle: string }) {
+export default function SlideView({
+  slide,
+  index,
+  total,
+  deckTitle,
+  active = true,
+  english = false,
+}: {
+  slide: Slide;
+  index: number;
+  total: number;
+  deckTitle: string;
+  active?: boolean;
+  english?: boolean;
+}) {
   const body = (() => {
     switch (slide.kind) {
       case "cover":
         return (
           <>
+            <Sphere active={active} />
             <p className="sl-brand">GEREGE NEXUS</p>
             {slide.tags && (
               <div className="sl-tags">
@@ -72,7 +88,7 @@ export default function SlideView({ slide, index, total, deckTitle }: { slide: S
                 </div>
               ))}
             </div>
-            <Takeaway text={slide.takeaway} />
+            <Takeaway text={slide.takeaway} label={english ? "Takeaway" : "Дүгнэлт"} />
           </>
         );
       case "steps":
@@ -88,7 +104,7 @@ export default function SlideView({ slide, index, total, deckTitle }: { slide: S
                 </li>
               ))}
             </ol>
-            <Takeaway text={slide.takeaway} />
+            <Takeaway text={slide.takeaway} label={english ? "Takeaway" : "Дүгнэлт"} />
           </>
         );
       case "stats":
@@ -103,7 +119,7 @@ export default function SlideView({ slide, index, total, deckTitle }: { slide: S
                 </div>
               ))}
             </div>
-            <Takeaway text={slide.takeaway} />
+            <Takeaway text={slide.takeaway} label={english ? "Takeaway" : "Дүгнэлт"} />
           </>
         );
       case "table":
