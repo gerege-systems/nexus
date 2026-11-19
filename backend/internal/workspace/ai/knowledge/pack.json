@@ -2560,6 +2560,11 @@
   "source": "docs/systems/DOCS_APP.md"
  },
  {
+  "title": "Баримт бичиг (docs.*) › Танилцуулга (`/docs/slides`)",
+  "content": "Баримтын хажууд слайд танилцуулгууд: `/docs/slides` — галерей, `/docs/slides/\u003cdeck\u003e` — бүтэн\nдэлгэцийн deck (1920×1080 тайз, сум/Space/Home/End, F — бүтэн дэлгэц, хаяг `#N` слайдыг хадгална,\n«PDF» нь хэвлэх хуудсаар слайд бүрийг тусдаа 16:9 хуудас болгоно, «PPTX» нь\n[`to-pptx.ts`](../../frontend/src/features/slides/to-pptx.ts)-ээр засварлах боломжтой PowerPoint\nфайлыг хөтөч дотор үүсгэнэ — өнгийг deck-ийн CSS хувьсагчаас уншина). Deck бүр өгөгдөл —\n[`features/slides/decks/\u003cslug\u003e.ts`](../../frontend/src/features/slides/decks), слайдын төрлүүд\n[`types.ts`](../../frontend/src/features/slides/types.ts)-д (cover, statement, cards, steps, stats,\ntable, flow, layers, split, end). Англи хувилбар нь `decks/en/\u003cslug\u003e.ts` (слайд бүр монголынхтой ижил дараалалтай), хаяг нь `/docs/slides/en`,\n`/docs/slides/\u003cdeck\u003e/en`. Шинэ deck: хоёр хэлний файлаа нэмээд `features/slides/decks.ts`-д бүртгэнэ, өнгийг\n`tones.css`-ийн `[data-deck=\"\u003cslug\u003e\"]`-д (галерейн карт ба слайд хоёул ашиглана). Тоо, нэр бүр баримтаас — баримт өөрчлөгдвөл deck-ийг дагуулж засна.",
+  "source": "docs/systems/DOCS_APP.md"
+ },
+ {
   "title": "Баримт бичиг (docs.*) › Тохиргоо",
   "content": "| Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |\n| --- | --- | --- | --- |\n| `DOCS_HOST` | frontend — [`proxy.ts`](../../frontend/src/proxy.ts) | анхдагчгүй; local-д `docs.localhost` (`docker-compose.yml`, `makefile`) | App-ийн хост |\n| `SERVICE_URL_DOCS` | frontend ([`features/site/services-data.ts`](../../frontend/src/features/site/services-data.ts)) | хоосон | Платформын нүүрэнд үйлчилгээний карт; хоосон бол зурагдахгүй |\n\n`ALLOWED_ORIGINS`, `CONTROL_PLANE_HOST` хэрэггүй — app консолын API руу хүрэхгүй, CSP-ийн\n`connect-src`-д ч консолын хост нэмэгдэхгүй.",
   "source": "docs/systems/DOCS_APP.md"

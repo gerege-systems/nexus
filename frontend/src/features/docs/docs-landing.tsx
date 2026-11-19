@@ -32,10 +32,7 @@ import { useBrand } from "@/shared/brand-context";
 import type { DocPage, DocRelease } from "@/features/docs/docs";
 import { docHref, groupOf } from "@/features/docs/tones";
 
-const LANGUAGE: Record<string, string> = {
-  mn: "Монгол",
-  en: "English",
-};
+const LANGUAGE: Record<string, string> = { mn: "Монгол", en: "English" };
 const PATHS = [
   {
     tone: "tone-blue",
@@ -337,6 +334,7 @@ export default function DocsLanding({
               ["#paths", c.start],
               ["#lib", c.all],
               ["#upd", c.updates],
+              [english ? "/docs/slides/en" : "/docs/slides", english ? "Slides" : "Танилцуулга"],
             ].map(([href, label]) => (
               <a
                 key={href}
