@@ -303,7 +303,7 @@ export default function DeveloperSite({
             </Link>
             <nav
               aria-label={say("Хэсгүүд", "Sections")}
-              className="order-last flex w-full gap-1 overflow-x-auto [scrollbar-width:none] md:order-none md:w-auto md:flex-1 md:justify-center"
+              className="order-last flex w-full gap-1 overflow-x-auto rounded-2xl border border-line bg-background p-1 [scrollbar-width:none] md:order-none md:w-auto md:flex-1 md:justify-center md:rounded-none md:border-0 md:bg-transparent md:p-0"
             >
               {pages.map(([key, href, label]) => (
                 <Link key={key} href={href} aria-current={key === current ? "page" : undefined} className={tab(key)}>
@@ -319,7 +319,9 @@ export default function DeveloperSite({
               </a>
             </nav>
             <div className="ml-auto flex items-center gap-2.5 md:ml-0">
-              <span className="lx-lang">
+              {/* On a phone the bar keeps the brand and the way in, as nexus.gerege.net's home does; the language
+                  switch is in the footer there. */}
+              <span className="lx-lang max-sm:hidden">
                 <LanguageSwitcher />
               </span>
               {signedIn ? (
@@ -334,7 +336,8 @@ export default function DeveloperSite({
                   <button
                     type="button"
                     onClick={go}
-                    className="inline-flex h-11 items-center gap-2.5 rounded-xl bg-accent px-4 text-sm font-semibold whitespace-nowrap text-on-accent hover:bg-accent-hover"
+                    aria-label={say("e-ID-ээр нэвтрэх", "Sign in with e-ID")}
+                    className="inline-flex h-11 items-center gap-2.5 rounded-xl bg-accent px-4 text-sm font-semibold whitespace-nowrap text-on-accent hover:bg-accent-hover max-sm:rounded-full max-sm:px-5 max-sm:[&_.eid-btn\_\_label]:hidden max-sm:[&_.eid-btn\_\_sep]:hidden max-sm:[&>svg:last-child]:hidden"
                   >
                     <EidButtonFace label={say("Нэвтрэх", "Sign in")} />
                   </button>
@@ -388,7 +391,13 @@ export default function DeveloperSite({
           </div>
           <div className="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-3 border-t border-line px-4 py-4 text-[13px] text-subtle sm:px-6">
             <span>© 2026 Gerege Systems LLC</span>
-            {host ? <span className="font-mono">{host}</span> : null}
+            <span className="flex items-center gap-3">
+              {host ? <span className="font-mono">{host}</span> : null}
+              {/* The phone's language switch: on wider screens it is in the bar. */}
+              <span className="lx-lang sm:hidden">
+                <LanguageSwitcher />
+              </span>
+            </span>
           </div>
         </footer>
       </BrandAccent>
