@@ -21,9 +21,9 @@ import { docHref, groupOf } from "@/features/docs/tones";
 import { COPY, day } from "@/features/docs/docs-site-copy";
 
 export type DocsNavGroup = { group: string; pages: DocPage[] };
-export type DocsSection = "home" | "start" | "library" | "updates";
+export type DocsSection = "home" | "start" | "library" | "updates" | "slides";
 
-/** Where a section page is in a language; the hub is /docs and /docs/en. */
+/** Where a section page is in a language; the hub is /docs and /docs/en, the slides /docs/slides(/en). */
 export const sectionHref = (section: DocsSection, english: boolean) =>
   section === "home" ? (english ? "/docs/en" : "/docs") : `/docs/${section}${english ? "/en" : ""}`;
 
@@ -179,12 +179,12 @@ export default function DocsSite({
   const { c, title, href, bySlug } = useDocsSite(nav, english);
   const brand = useBrand();
   const latest = releases[0];
-  const sections: [DocsSection | "slides", string, string][] = [
+  const sections: [DocsSection, string, string][] = [
     ["home", c.home, sectionHref("home", english)],
     ["start", c.start, sectionHref("start", english)],
     ["library", c.library, sectionHref("library", english)],
     ["updates", c.updates, sectionHref("updates", english)],
-    ["slides", c.slides, english ? "/docs/slides/en" : "/docs/slides"],
+    ["slides", c.slides, sectionHref("slides", english)],
   ];
   const other = current === "home" ? ["/docs", "/docs/en"] : [sectionHref(current, false), sectionHref(current, true)];
 
