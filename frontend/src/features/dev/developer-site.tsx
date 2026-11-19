@@ -302,8 +302,6 @@ export default function DeveloperSite({
               </span>
             </Link>
             <nav
-              // The current page in view: on a phone it may sit past the row's edge.
-              ref={(el) => el?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ inline: "center", block: "nearest" })}
               aria-label={say("Хэсгүүд", "Sections")}
               className="order-last flex w-full gap-1 overflow-x-auto rounded-2xl border border-line bg-background p-1 [scrollbar-width:none] md:order-none md:w-auto md:flex-1 md:justify-center md:rounded-none md:border-0 md:bg-transparent md:p-0"
             >
