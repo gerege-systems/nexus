@@ -16,8 +16,12 @@ API дуудахгүй**: хуудас бүр build-ийн үед статика
 
 | Хэсэг | Юу |
 | --- | --- |
-| Нүүр (`/docs`) | Хайлт ба баримтын зураглал, «Хаанаас эхлэх вэ?» гурван зам, бүх баримт бүлгээр (тайлбар, унших хугацаа), хэлүүд, CHANGELOG-ийн сүүлийн хувилбарууд |
+| Нүүр (`/docs`) | Hub: зорилго ба хайлт, баримтын зураглал, дөрвөн хэсгийн карт, сүүлийн гурван хувилбар ([`docs-landing.tsx`](../../frontend/src/features/docs/docs-landing.tsx)) |
+| Эхлэх (`/docs/start`) | «Хаанаас эхлэх вэ?» гурван зам, зам бүр гурван баримт дарааллаараа ([`docs-start.tsx`](../../frontend/src/features/docs/docs-start.tsx)) |
+| Баримтын сан (`/docs/library`) | Бүх баримт бүлгээр — тайлбар, унших хугацаа ([`docs-library.tsx`](../../frontend/src/features/docs/docs-library.tsx)) |
+| Шинэчлэл (`/docs/updates`) | CHANGELOG-ийн сүүлийн хувилбарууд, баримт хэрхэн нийтлэгддэг ([`docs-updates.tsx`](../../frontend/src/features/docs/docs-updates.tsx)) |
 | Баримт (`/docs/<slug>`) | Дээд мөр (хайлт ⌘K, хэл, «Засах»), бүлгийн өнгөтэй хажуу цэс, гарчиг ба мета (хугацаа, эх файл, GitHub дээр засах), өмнөх/дараах, идэвхтэй хэсгийг тэмдэглэх «Энэ хуудсанд» |
+| Хэсэг бүрийн англи хувилбар | `/docs/en`, `/docs/start/en`, `/docs/library/en`, `/docs/updates/en`. Дөрвөн хуудас нэг frame-тэй ([`docs-site.tsx`](../../frontend/src/features/docs/docs-site.tsx)): дээд мөрөнд хэсгүүд жинхэнэ хуудас болж (`aria-current`), хайлт `/`, хэл, footer; дараагийн хэсэг рүү холбоос |
 | Орчуулга (`/docs/<slug>/<lang>`) | Ижил хуудас тэр хэлээр; араб нь RTL |
 
 ## Танилцуулга (`/docs/slides`)
