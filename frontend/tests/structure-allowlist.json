@@ -96,7 +96,6 @@
     "src/features/console/api.ts": 1061,
     "src/features/console/console-landing.tsx": 751,
     "src/features/console/console.tsx": 1163,
-    "src/features/docs/docs-landing.tsx": 803,
     "src/features/dwh/dwh-landing.css": 842,
     "src/features/dwh/dwh-landing.tsx": 798,
     "src/features/kiosk/resources.ts": 772,

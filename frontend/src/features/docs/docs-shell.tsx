@@ -53,8 +53,13 @@ export default function DocsShell({ nav, repo, children }: { nav: DocsNav[]; rep
   // The front page draws its own bar. On the docs host it is served at "/"
   // (proxy.ts rewrites it to /docs and keeps the address), so "/" is the door
   // too — read as a page, it was drawn inside this shell: two bars, two searches.
-  // The slides (/docs/slides) draw their own frame too: a gallery and a full-screen deck.
-  const door = pathname === "/" || pathname === "/docs" || pathname === "/docs/en" || pathname.startsWith("/docs/slides");
+  // The slides (/docs/slides) and the site's section pages (/docs/start, /library, /updates) draw their own frame too.
+  const door =
+    pathname === "/" ||
+    pathname === "/docs" ||
+    pathname === "/docs/en" ||
+    pathname.startsWith("/docs/slides") ||
+    /^\/docs\/(start|library|updates)(\/en)?$/.test(pathname);
   const { slug: current = "", english } = docsLanguage(pathname);
   const pages = useMemo(() => nav.flatMap((entry) => entry.pages.map((page) => ({ ...page, group: entry.group }))), [nav]);
   const name = (page: DocsNavPage) => (english ? page.titleEn : page.title);
