@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { BookOpen } from "lucide-react";
+import { ArrowRight, BookOpen, Code2, Fingerprint, Library } from "lucide-react";
 
 import { describeError } from "@/shared/api/error";
 import { api } from "@/shell/api";
@@ -9,6 +9,7 @@ import type { OAuth2Scope } from "@/shared/api/client";
 import { useI18n } from "@/shared/i18n";
 import { useBrand } from "@/shared/brand-context";
 import type { EIDProvider } from "@/shared/eid-provider";
+import { useDeveloperDocs } from "@/features/dev/developer-console";
 import { Bullets, Cards, DevPage, DevSide, KV, Label, Notice, Panel, SideAction, SideInfo, SideTitle } from "@/features/dev/dev-kit";
 
 // The CA's API follows the configured identity service; the SDKs are Gerege's.
@@ -23,6 +24,7 @@ const sdks = (eid: EIDProvider) => [
 export default function DocsPage() {
   const { t, locale } = useI18n();
   const brand = useBrand();
+  const { docsBase } = useDeveloperDocs();
   const [endpoints, setEndpoints] = useState<Record<string, string>>({});
   const [scopes, setScopes] = useState<OAuth2Scope[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -64,6 +66,45 @@ export default function DocsPage() {
   return (
     <DevPage path="/dev/docs" title={t("developer.docs.title")} sub={t("developer.docs.sub")}>
       {failure ? <Notice tone="danger">{failure}</Notice> : null}
+
+      {/* The documentation lives on the docs site; the walkthroughs are this site's public pages. */}
+      <Label>{t("developer.docs.walkthroughs")}</Label>
+      <Cards
+        items={[
+          ...(docsBase
+            ? [
+                {
+                  icon: <Library />,
+                  tone: "amber" as const,
+                  title: t("developer.docs.site"),
+                  text: t("developer.docs.site_lead"),
+                  href: `${docsBase}/docs`,
+                },
+              ]
+            : []),
+          {
+            icon: <ArrowRight />,
+            tone: "green" as const,
+            title: t("developer.docs.start"),
+            text: t("developer.docs.start_text"),
+            href: "/dev/start",
+          },
+          {
+            icon: <Fingerprint />,
+            tone: "blue" as const,
+            title: t("developer.docs.eid_guide"),
+            text: t("developer.docs.eid_guide_text"),
+            href: "/dev/eid",
+          },
+          {
+            icon: <Code2 />,
+            tone: "violet" as const,
+            title: t("developer.docs.build"),
+            text: t("developer.docs.build_text"),
+            href: "/dev/build",
+          },
+        ]}
+      />
 
       {/* The deployment's own guides (BRAND_DOCS_URL) come first: this page is
           the reference for signing in, and an integrator who came for payments

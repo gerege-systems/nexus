@@ -29,6 +29,7 @@ import {
 
 import { ErrorState, Spinner, cn } from "@gerege-systems/ui";
 import DeveloperLanding from "@/features/dev/developer-landing";
+import DeveloperSite, { DEV_GUIDES, type DevPageKey } from "@/features/dev/developer-site";
 import { DevSideContext } from "@/features/dev/dev-kit";
 import { api } from "@/shell/api";
 import { initialsOf } from "@/shell/user-menu";
@@ -95,6 +96,12 @@ const APPS: App[] = [
 type Me = Awaited<ReturnType<typeof api.getMe>>;
 
 const DeveloperContext = createContext<Me | null>(null);
+const DocsContext = createContext<{ docs: string; docsBase: string }>({ docs: "/dev/docs", docsBase: "" });
+
+/** Where the documentation is: this site's page on the docs site, and the docs site's origin ("" without DOCS_HOST). */
+export function useDeveloperDocs() {
+  return useContext(DocsContext);
+}
 
 /** The signed-in developer, for any screen under the frame (null outside it). */
 export function useDeveloper(): Me | null {
@@ -114,7 +121,16 @@ function current(pathname: string): string {
   return best;
 }
 
-export default function DeveloperConsole({ children, docs = "/dev/docs" }: { children: ReactNode; docs?: string }) {
+export default function DeveloperConsole({
+  children,
+  docs = "/dev/docs",
+  docsBase = "",
+}: {
+  children: ReactNode;
+  docs?: string;
+  /** The docs site's origin (`https://<DOCS_HOST>`), or "" for this host's own /docs. */
+  docsBase?: string;
+}) {
   const pathname = usePathname() || "/dev";
   const [me, setMe] = useState<Me | null | undefined>(undefined);
   const [failed, setFailed] = useState(false);
@@ -128,6 +144,14 @@ export default function DeveloperConsole({ children, docs = "/dev/docs" }: { chi
     read();
   };
 
+  // The guides are public: drawn in the site's frame whether or not anyone is signed in (or known yet).
+  if ((DEV_GUIDES as readonly string[]).includes(pathname)) {
+    return (
+      <DeveloperSite current={pathname as DevPageKey} docsBase={docsBase} signedIn={!!me} next={pathname}>
+        {children}
+      </DeveloperSite>
+    );
+  }
   if (failed) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-background p-4">
@@ -142,11 +166,13 @@ export default function DeveloperConsole({ children, docs = "/dev/docs" }: { chi
       </div>
     );
   }
-  if (me === null) return <DeveloperLanding next={pathname === "/" ? "/dev" : pathname} />;
+  if (me === null) return <DeveloperLanding next={pathname === "/" ? "/dev" : pathname} docsBase={docsBase} />;
   return (
-    <Frame me={me} pathname={pathname} docs={docs}>
-      {children}
-    </Frame>
+    <DocsContext.Provider value={{ docs, docsBase }}>
+      <Frame me={me} pathname={pathname} docs={docs}>
+        {children}
+      </Frame>
+    </DocsContext.Provider>
   );
 }
 

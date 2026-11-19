@@ -19,7 +19,7 @@
 `DEVELOPER_HOST` (жишээ нь `developer.gerege.mn`) дээр `/dev` замд. Консолын frame-ийг
 (`features/console/console.tsx`, `DeveloperConsole`-оор) ашигладаг ч өөр session-тэй: консол `/api/platform/v1`-ээс операторыг
 асууж өөрийн формоор нэвтрүүлдэг бол хөгжүүлэгчийн сайт `/api/v1/auth/me`-ээс асууж, танихгүй хүнийг
-платформын e-ID нэвтрэлт рүү явуулна (`DeveloperLanding` хаалга). Ганц app-тай тул rail-гүй, нэг эвхэгддэг sidebar-тай.
+платформын e-ID нэвтрэлт рүү явуулна (`DeveloperLanding` хаалга; заавар хуудсууд нээлттэй — доор). Ганц app-тай тул rail-гүй, нэг эвхэгддэг sidebar-тай.
 
 Хөгжүүлэгчийн сайт бол **платформын өөрийн OAuth2/OIDC provider-ийн** (`internal/workspace/ssoprovider`,
 [Нэвтрэлт ба эрх](../IDENTITY.md)) клиентүүдийг удирдах газар. App Store-д app нийтлэх, Go багц бичих
@@ -78,6 +78,25 @@
 Federation асаалттай үед локал нэвтрэлт хаагдана (`sso_required`, 403, `start_url`-тэй) — зөвхөн
 `SSO_CLIENT_LOCAL_LOGIN=true` нээж үлдээнэ. Provider унавал энэ нь буцах цорын ганц зам.
 
+## Нийтийн хуудсууд (нэвтрэлтгүй)
+
+Docs сайтын жишгээр олон хуудас: нийтлэг frame ([`developer-site.tsx`](../../frontend/src/features/dev/developer-site.tsx)) —
+толгой мөрөнд хэсгүүд жинхэнэ хуудас (`aria-current`), «Баримт бичиг ↗» docs сайт руу, хэл, «Нэвтрэх» эсвэл
+нэвтэрсэн бол «Консол»; footer. `DeveloperConsole` эдгээр замыг `me`-г хүлээлгүй, нэвтэрсэн эсэхээс үл хамааран
+frame-д нь зурна (`DEV_GUIDES`).
+
+| Зам | Хуудас | Юу |
+| --- | --- | --- |
+| `/` (нэвтрээгүй) | Нүүр ([`developer-landing.tsx`](../../frontend/src/features/dev/developer-landing.tsx)) | Хэнд, нэвтэрсний дараах дэлгэцүүд, дөрвөн алхам, заавар бүрийн карт, docs ба танилцуулга руу |
+| `/dev/start` | Эхлэх | Апп бүртгэхээс эхний нэвтрэлт хүртэл — алхам, код |
+| `/dev/oidc` | OAuth2 · OIDC | Discovery, endpoint, grant, scope, token, түлхүүр — лавлах |
+| `/dev/eid` | e-ID | CA-д RP болох, AUTH ба SIGN, нэвтрэх замууд, SDK |
+| `/dev/build` | Апп бүтээх | Хатуу дүрэм, локал / App Store / багц апп, `pkg/nexus`, mini app, AI холбогч |
+
+**Баримт бичиг docs сайтад.** `app/dev/layout.tsx` `DOCS_HOST`-оос `docsBase` (`https://<DOCS_HOST>`) гаргаж
+дамжуулна; нийтийн хуудсуудын «Баримт» холбоос бүр (`DocLink`) `<docsBase>/docs/<slug>` руу, консолын дээд мөрний
+«Баримт» `<docsBase>/docs/systems-developer` руу. `DOCS_HOST` хоосон бол консол хуучнаараа `/dev/docs`.
+
 ## Дэлгэцүүд
 
 | Зам | Цэс | Юу хийдэг |
@@ -92,7 +111,7 @@ Federation асаалттай үед локал нэвтрэлт хаагдан�
 | `/dev/ca` | e-ID CA | RP болох өргөдөл ба «Миний өргөдлүүд» |
 | `/dev/inbox` | Мэдэгдэл | Хүний аппуудын мэдэгдэл (`GET /me/notifications`) — `/account/messages/inbox` энэ хост дээр байхгүй тул |
 | `/dev/workspace` | Ажлын талбар | Аль байгууллагад ажиллах: клиент ба түлхүүр байгууллагынх тул session-ийн байгууллагыг солих, хуулийн этгээдгүй бол sandbox нээх |
-| `/dev/docs` | Баримт | Гарын авлага (`BRAND_DOCS_URL`), OIDC цэгүүд, scope-ууд, e-ID, SDK |
+| `/dev/docs` | Баримт | Docs сайт ба заавар руу карт, гарын авлага (`BRAND_DOCS_URL`), OIDC цэгүүд, scope-ууд, e-ID, SDK |
 
 Цэсгүй: `/dev/account` — «Миний бүртгэл» (нэр, и-мэйл, байгууллага; `GET /auth/me`), frame-ийн данс
 цэснээс.
