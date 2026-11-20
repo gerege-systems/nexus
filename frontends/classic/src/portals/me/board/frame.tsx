@@ -1,13 +1,13 @@
 "use client";
 
 /**
- * «2 самбар» — the frame of /board: the person's board («Би») and the organisation's
- * («Байгууллага»), one switch between them, and nothing of the workspace shell
- * (shell/layout.tsx steps aside for /board, as it does for /work).
+ * The person's portal's frame (BoardShell draws it around every /me/… screen at home): the bar's four
+ * sections, notifications and the account, and nothing of the workspace shell. An organisation's screens are
+ * the shell's.
  *
- * A distribution develops its own dashboard here: its frontend/ is copied over the core's,
- * so it may replace these files and add any screen under app/(board)/board/. The core
- * gives the session (signed in, or sent to /login), the API and the brand.
+ * A distribution develops its own dashboard here: its frontend/ is copied over the core's, so it may replace
+ * these files and add its own screens (ownsPath in ./board-shell). The core gives the session (signed in, or
+ * sent to /login), the API and the brand.
  */
 
 import React, { createContext, useContext, useEffect, useState } from "react";
@@ -110,7 +110,7 @@ function AccountMenu() {
         // The board's own screens, not the Classic ones the menu offers by default.
         links={[
           {
-            href: home ? "/board/settings" : withOrgId(me?.tenant_id, "/org/settings/general"),
+            href: home ? "/me/profile" : withOrgId(me?.tenant_id, "/org/settings/general"),
             label: t("board.settings"),
             icon: <Settings aria-hidden />,
           },
@@ -150,7 +150,7 @@ function Bell() {
   }, []);
   return (
     <Link
-      href="/board/notifications"
+      href="/me/messages/notifications"
       aria-label={t("board.bell")}
       title={t("board.bell")}
       className={glass + " relative grid size-11 place-items-center [&>svg]:size-[18px]"}
@@ -168,7 +168,7 @@ function Bell() {
 export function BoardFrame({
   side: _asked,
   settings: inSettingsScreen,
-  services: inServices,
+  services: inServicesScreen,
   messages: inMessages,
   waitingHere = 0,
   waiting = 0,
@@ -215,12 +215,26 @@ export function BoardFrame({
   const name = inOrg ? me!.tenant_name : brand.shortName;
   const where = inOrg ? role : `${t("board.person")} · ${role}`;
   const unread = useUnreadMessages();
-  const inSettings = !!inSettingsScreen || pathname.startsWith("/me/settings");
+  // The person's settings are «Миний тохиргоо»'s rows (the profile, the e-ID record, /me/settings/…); services hold signing.
+  const inSettings = !!inSettingsScreen || /^\/me\/(settings|profile|eid)(\/|$)/.test(pathname);
+  const inServices = !!inServicesScreen || /^\/me\/(services|sign)(\/|$)/.test(pathname);
   // Four sections on both sides, «Харилцагчид» first (the messenger, its partners and requests its filters),
   // then «Үйлчилгээ», «Самбар» (the overview and the report, ./dash-menu), «Тохиргоо».
   const tabs: [string, string, boolean, number, React.ReactNode][] = [
-    ["/me/messages", t("messages.view.title"), !!inMessages, unread, <Handshake key="i" />],
-    ["/board/services", t("board.services"), !!inServices, 0, <LayoutGrid key="i" />],
+    [
+      side === "org" ? withOrgId(me?.tenant_id, "/org/messages") : "/me/messages",
+      t("messages.view.title"),
+      !!inMessages,
+      unread,
+      <Handshake key="i" />,
+    ],
+    [
+      side === "org" ? withOrgId(me?.tenant_id, "/org/services") : "/me/services",
+      t("board.services"),
+      inServices,
+      0,
+      <LayoutGrid key="i" />,
+    ],
     [
       // In an organisation the bar leads to its screens, which are the shell's (docs/PORTALS.md).
       side === "org" ? withOrgId(me?.tenant_id, "/org/dashboard") : "/me/dashboard",
@@ -230,7 +244,7 @@ export function BoardFrame({
       <Gauge key="i" />,
     ],
     [
-      side === "org" ? withOrgId(me?.tenant_id, "/org/settings/general") : "/board/settings",
+      side === "org" ? withOrgId(me?.tenant_id, "/org/settings/general") : "/me/profile",
       t("board.settings"),
       inSettings,
       0,

@@ -154,7 +154,8 @@ export function MessagesShell({
 }) {
   const { t } = useI18n();
   const pathname = usePathname();
-  const open = PAGES[pathname];
+  // An organisation's are at /org/<id>/messages/…, the same pages.
+  const open = PAGES[(pathname ?? "").replace(/^\/org\/[^/]+\/messages/, "/me/messages")];
   // As Messenger: the whole screen, the title on the list itself — on a phone edge to edge, no card around it.
   return (
     <div className="-m-4 grid sm:-mx-6 sm:-mb-6 md:mx-0 md:-mt-8 md:-mb-16 h-[calc(100dvh-8.25rem)] max-md:h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] min-h-[28rem] overflow-hidden bg-surface grid-cols-[minmax(0,1fr)] md:grid-cols-[380px_minmax(0,1fr)] md:h-[calc(100dvh-4.5rem)]">

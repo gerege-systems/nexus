@@ -95,13 +95,15 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 		menus = append(menus,
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Personal", Icon: "boxes", Order: 10, Labels: person}),
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/me/dashboard", Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
-			platform(messagesItem(platformGroup)),
-			platform(servicesItem(platformGroup)),
+			platform(messagesItem(platformGroup, "/me/messages")),
+			platform(servicesItem(platformGroup, "/me/services")),
 			// The profile and the e-ID record are the dashboard's «Профайл» tab.
 			// «Тохиргоо» is a group of its own, as an organisation's is: the profile, the look, the connectors.
 			// No App Store: a person installs nothing — the store is an organisation's.
 			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "My settings", Icon: "settings", Order: 20, Labels: mySettings}),
 			platform(nexus.MenuDefinition{ID: "platform_profile", ParentID: SettingsGroupID, Label: "Personal info", Path: "/me/profile", Icon: "user-round", Order: 5, Labels: profileEID}),
+			// The phone and the address, each proven by a code.
+			platform(nexus.MenuDefinition{ID: "platform_verify", ParentID: SettingsGroupID, Label: "Verification", Path: "/me/settings/verify", Icon: "badge-check", Order: 6, Labels: verify}),
 			platform(nexus.MenuDefinition{ID: "platform_appearance", ParentID: SettingsGroupID, Label: "Appearance", Path: "/me/settings/appearance", Icon: "contrast", Order: 20, Labels: lookLanguage}),
 			// The organisations the person belongs to (register, join, open) and how they sign in, each a screen of its own.
 			platform(nexus.MenuDefinition{ID: "platform_organisations", ParentID: SettingsGroupID, Label: "My organisations", Path: "/me/settings/organisations", Icon: "building-2", Order: 21, Labels: myOrganisations}),
@@ -110,13 +112,15 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			// (frontend features/integrations); Token Hub is the assistant's (/work/connectors).
 			platform(nexus.MenuDefinition{ID: "platform_integrations", ParentID: SettingsGroupID, Label: "Connections", Path: "/me/settings/integrations", Icon: "link", Order: 25, Labels: connections}),
 			platform(nexus.MenuDefinition{ID: "platform_storage", ParentID: SettingsGroupID, Label: "Storage", Path: "/me/settings/storage", Icon: "hard-drive", Order: 26, Labels: storage}),
+			// Why and how to install the web app on this device.
+			platform(nexus.MenuDefinition{ID: "platform_install", ParentID: SettingsGroupID, Label: "Install as an app", Path: "/me/settings/install", Icon: "monitor-down", Order: 30, Labels: installApp}),
 		)
 	} else {
 		menus = append(menus,
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Organisation", Icon: "boxes", Order: 10, Labels: organisation}),
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: orgPath("/org/dashboard"), Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
-			platform(messagesItem(platformGroup)),
-			platform(servicesItem(platformGroup)),
+			platform(messagesItem(platformGroup, orgPath("/org/messages"))),
+			platform(servicesItem(platformGroup, orgPath("/org/services"))),
 			// «Удирдлага» is the organisation's control panel, a group of its own beside «Байгууллага»:
 			// the record, the members and their door, access, the connectors, the plan, and the
 			// App Store last (docs/PORTALS.md, step 3). HandleMenus shows the record and the plan to
@@ -440,6 +444,8 @@ var (
 	serviceAccess   = map[string]string{"mn": "Үйлчилгээний хүртээл"}
 	services        = map[string]string{"mn": "Үйлчилгээ"}
 	profileEID      = map[string]string{"mn": "Миний мэдээлэл"}
+	verify          = map[string]string{"mn": "Баталгаажуулалт"}
+	installApp      = map[string]string{"mn": "Апп болгож суулгах"}
 	lookLanguage    = map[string]string{"mn": "Харагдах байдал"}
 	connections     = map[string]string{"mn": "Холболт"}
 	myOrganisations = map[string]string{"mn": "Харьяалагдах байгууллага"}
@@ -458,15 +464,16 @@ var (
 )
 
 // messagesItem is «Харилцагчид», in either workspace, as a messenger has it: the conversations, the
-// partners and the requests both ways as filters of one list (frontend features/messages).
-func messagesItem(group string) nexus.MenuDefinition {
-	return nexus.MenuDefinition{ID: MessagesItemID, ParentID: group, Label: "Contacts", Path: "/me/messages", Icon: "message-circle", Order: 4, Labels: messages}
+// partners and the requests both ways as filters of one list (frontend features/messages). At the
+// workspace's own address: a person's /me/messages, an organisation's /org/<id>/messages.
+func messagesItem(group, path string) nexus.MenuDefinition {
+	return nexus.MenuDefinition{ID: MessagesItemID, ParentID: group, Label: "Contacts", Path: path, Icon: "message-circle", Order: 4, Labels: messages}
 }
 
 // servicesItem is «Үйлчилгээ», in either workspace: every service the
 // installed apps offer a citizen (MenuDefinition.Place "services"), as cards.
-func servicesItem(group string) nexus.MenuDefinition {
-	return nexus.MenuDefinition{ID: ServicesItemID, ParentID: group, Label: "Services", Path: "/me/services", Icon: "layout-grid", Order: 5, Labels: services}
+func servicesItem(group, path string) nexus.MenuDefinition {
+	return nexus.MenuDefinition{ID: ServicesItemID, ParentID: group, Label: "Services", Path: path, Icon: "layout-grid", Order: 5, Labels: services}
 }
 
 // nameFor resolves a locale label the same way LocalizedLabel does, for the

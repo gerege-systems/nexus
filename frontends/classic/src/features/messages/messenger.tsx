@@ -14,7 +14,7 @@
 // The list is read again on the live stream (shared/live); what the open thread does is patched in place.
 
 import { useContext, useEffect, useState, type ReactNode } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CircleCheck, Mail, MessageCircle, MessagesSquare, UserPlus, Users } from "lucide-react";
 
 import { Alert, Button, Skeleton, cn } from "@gerege-systems/ui";
@@ -43,8 +43,6 @@ import { useShareRequests } from "@/features/profile-detail/profile-detail";
 import { useRequests } from "./requests";
 import { Thread } from "./thread";
 
-const PATH = "/me/messages";
-
 /** What a conversation is called, to this reader. */
 export function titleOf(c: Conversation, home: boolean, me: string | undefined): string {
   if (c.kind === "org") return home ? c.tenant_name : c.citizen_name || c.title;
@@ -62,6 +60,8 @@ export function Messenger() {
   const { t } = useI18n();
   const router = useRouter();
   const search = useSearchParams();
+  // The person's (/me/messages) or an organisation's (/org/<id>/messages): the links stay where it is.
+  const PATH = (usePathname() ?? "").match(/^.*?\/messages(?=\/|$)/)?.[0] ?? "/me/messages";
   const openId = search.get("c") ?? "";
   // A notification names the workspace its conversation is read in (&w=, messages.go).
   const wanted = search.get("w") ?? "";

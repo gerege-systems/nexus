@@ -2,7 +2,7 @@
 
 import { MeReport } from "@/portals/me/board/me-report";
 
-/** «2 самбар» › «Тайлан» (the person's). */
+/** «Самбар» › «Тайлан»: the person's own activity. */
 export default function MeReportPage() {
   return <MeReport />;
 }

@@ -20,11 +20,12 @@ const TWINS: [string, string][] = [
   ["/me/dashboard", "/org/dashboard"],
   ["/me/profile", "/org/settings/general"],
   ["/me/settings", "/org/settings"],
-  // The person's settings in the board's frame, beside the organisation's in the shell.
-  ["/board/settings", "/org/settings"],
+  // The screens both portals have: the person's at /me, an organisation's under its id.
+  ["/me/messages", "/org/messages"],
+  ["/me/services", "/org/services"],
+  // Signing is the person's own: an organisation has its services, not this one of them.
+  ["/me/services/sign", "/org/services"],
 ];
-// The board's screens are the person's (not in the menu): the ones that stay when the session comes home.
-const BOARD_PERSON = ["/board/services", "/board/report", "/board/notifications", "/board/settings"];
 
 /** The dashboard of a workspace of this kind: the organisation's (under its id), or the person's own (a home, no workspace, not known yet). */
 export function dashboardFor(kind: string | undefined, id?: string): string {
@@ -37,7 +38,7 @@ const segments = (path: string) => path.split("/").filter(Boolean);
 /** The path in the other kind of workspace: the twin's prefix swapped in, or the path itself. */
 function twin(path: string, toHome: boolean): string {
   // The longest prefix of the side the path is on first (/me/settings/… before /me/settings); on a tie
-  // the earlier pair, so /org/settings comes home to /me/settings rather than the board's.
+  // the earlier pair.
   const pairs = TWINS.map(([person, org]) => (toHome ? [org, person] : [person, org]));
   for (const [from, to] of pairs.sort((a, b) => b[0].length - a[0].length)) {
     if (under(path, from)) return to + path.slice(from.length);
@@ -62,8 +63,6 @@ export function nearest(path: string, rows: string[]): string | null {
 /** `id` is the workspace being switched to: an organisation's screens are addressed under it. */
 export function landingAfterSwitch(path: string, toHome: boolean, menuPaths: string[], id = ""): string {
   const dashboard = toHome ? "/me/dashboard" : withOrgId(id, "/org/dashboard");
-  // Coming home onto one of the person's board screens: it stays. Any other board address goes to the home.
-  if (toHome && under(path, "/board")) return BOARD_PERSON.some((p) => under(path, p)) ? path : dashboard;
   // The screen without the organisation it was in; the one switched to goes in when it is an organisation's.
   const logical = twin(withoutOrgId(path), toHome);
   const target = toHome ? logical : withOrgId(id, logical);

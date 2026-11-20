@@ -333,14 +333,22 @@ shell-д (`shell/layout.tsx`, `portals/me/board/board-shell.tsx`).
 
 | Зам | Файл (`src/portals/me/`) | Юу |
 | --- | --- | --- |
-| `/me/dashboard` | `board/board-shell.tsx`, `home/` | Нүүр |
-| `/board/services` | `board/services.tsx`, `board/catalog.tsx` | Үйлчилгээ: хувийн, байгууллагын, аппуудын |
-| `/board/report` | `board/me-report.tsx` | Тайлан |
-| `/board/settings/…` | `board/me-settings.tsx`, `board/me-profile.tsx`, `board/me-install.tsx` | Тохиргоо |
-| `/board/notifications` | `board/notifications.tsx` | Мэдэгдэл (хонх) |
+Толгойн дөрвөн хэсэг — Харилцагчид, Үйлчилгээ, Самбар, Тохиргоо — бүгд `/me/…` дэлгэц рүү хөтөлнө; хажуугийн цэс нь
+нээлттэй дэлгэцийн цэсний бүлэг (Тохиргоонд «Миний тохиргоо»), эсвэл аппын дэлгэцүүд.
+
+| Зам | Файл (`src/portals/me/`) | Юу |
+| --- | --- | --- |
+| `/me/dashboard`, `/me/report` | `board/board-shell.tsx`, `home/`, `board/me-report.tsx` | Самбар: Тойм, Тайлан |
+| `/me/messages` | `features/messages` | Харилцагчид; мэдэгдэл (хонх) нь `/me/messages/notifications` |
+| `/me/services`, `/me/services/sign` | `board/services.tsx`, `board/catalog.tsx` | Үйлчилгээ: хувийн, байгууллагын, аппуудын |
+| `/me/profile`, `/me/settings/…` | `profile/`, `board/me-profile.tsx`, `board/me-install.tsx` | Тохиргоо (цэс нь backend-ийн «Миний тохиргоо» бүлэг) |
 | — | `board/frame.tsx`, `board/side-menu.tsx`, `board/report.tsx`, `board/workspace-popup.tsx` | толгой, зүүн цэс, тайлангийн загвар, ажлын орчин |
 
-`/board`-оос гадуур өөрийн хаягаар дэлгэц гаргадаг distribution (жишээ нь `/home`, `/<handle>`)
+Хуучин `/board/*` хаяг бүр `/me/*` руу чиглэнэ (`next.config.ts`). Харилцагчид ба Үйлчилгээ хоёр порталд хоёуланд
+байдаг: хүнийх `/me/…`, байгууллагынх `/org/<id>/messages`, `/org/<id>/services`; байгууллагад байгаа session
+`/me/messages`-ийг нээвэл байгууллагын хаяг руу шилжинэ.
+
+Өөрийн хаягаар дэлгэц гаргадаг distribution (жишээ нь `/home`, `/<handle>`)
 `portals/me/board/board-shell.tsx`-ийн `ownsPath(pathname)`-д тэдгээрийг нэрлэнэ: shell тэр замд цэсээ зурахгүй,
 хуудас өөрийн frame-ээ зурна. Хүний бусад дэлгэц самбарын хүрээнд нээгдэнэ. Дахин deploy хэрэггүй.
 

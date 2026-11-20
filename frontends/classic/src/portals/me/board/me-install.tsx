@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * «Апп болгож суулгах» of the person's settings (/board/settings/install): why install, and how on
+ * «Апп болгож суулгах» of the person's settings (/me/settings/install): why install, and how on
  * this device (src/shared/pwa) — the browser's own install dialog where there is one, the Share →
  * «Add to Home Screen» steps on an iPhone or iPad, and each browser's menu where neither is offered.
  * A page rather than a box floating over every screen.
