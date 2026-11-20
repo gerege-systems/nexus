@@ -15,7 +15,7 @@ export default function ProfileDetailsMoved() {
   const router = useRouter();
   const { me } = useAccess();
   useEffect(() => {
-    if (me) router.replace(isHome({ kind: me.workspace_kind }) ? "/account/profile" : "/settings/general");
+    if (me) router.replace(isHome({ kind: me.workspace_kind }) ? "/me/profile" : "/org/settings/general");
   }, [me, router]);
   return null;
 }

@@ -1,5 +1,5 @@
 /**
- * home — the person's home after sign-in (/account/dashboard, src/portals/me/home).
+ * home — the person's home after sign-in (/me/dashboard, src/portals/me/home).
  *
  * The platform's own screen, so these are core words, compiled into
  * TranslationKey like auth's. They are not in auth.ts on purpose: that file is

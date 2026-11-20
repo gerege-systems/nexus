@@ -48,11 +48,11 @@ import { isEmbedHost } from "@/shared/miniapp-guest";
 const MOVED: Record<string, string> = {
   // The organisation's signing screens and the person's «Баримтын сан» are gone (2026-11-12): an old link
   // lands on signing a PDF. The API kept its /api/v1/esign prefix — the signing rail apps use.
-  "/esign": "/account/sign",
-  "/signing": "/account/sign",
-  "/account/library": "/account/sign",
+  "/esign": "/me/sign",
+  "/signing": "/me/sign",
+  "/me/library": "/me/sign",
   // «Түншлэлийн хүсэлт» became a base service of «Үйлчилгээний хүртээл» (2026-11-12).
-  "/settings/partners": "/settings/services",
+  "/org/settings/partners": "/org/settings/services",
 };
 
 /**
@@ -246,7 +246,7 @@ export function proxy(request: NextRequest) {
   }
 
   // The console's apps on hosts of their own: the monitoring app and the data
-  // warehouse (app/dwh, on reports.* — /reports is the workspace's own screen).
+  // warehouse (app/dwh, on reports.* — /org/reports is the workspace's own screen).
   for (const [configured, prefix] of [
     [process.env.MONITOR_HOST, "/monitoring"],
     [process.env.REPORTS_HOST, "/dwh"],

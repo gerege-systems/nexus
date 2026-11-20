@@ -92,7 +92,7 @@ export function BoardNotifications() {
   const unread = all.filter((n) => !n.read_at).length;
   const open = (n: MyNotification) => {
     if (!n.read_at) void api.markNotificationRead(n.id).catch(() => {});
-    if (!openNotificationLink(n.link, router.push)) router.push("/account/messages?f=requests");
+    if (!openNotificationLink(n.link, router.push)) router.push("/me/messages?f=requests");
   };
   const readAll = async () => {
     await api.markAllNotificationsRead().catch(() => {});

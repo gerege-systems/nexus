@@ -55,7 +55,7 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
     [members, setMembers] = useState<Member[]>([]);
   const [queue, setQueue] = useState<JoinRequest[]>([]);
   const [selected, setSelected] = useState(""),
-    [solo] = useState(() => isAdmin && window.location.pathname === "/settings/members"),
+    [solo] = useState(() => isAdmin && window.location.pathname === "/org/settings/members"),
     [tab, setTab] = useState<Tab>(isAdmin ? (solo ? "members" : "roles") : "requests"),
     [loading, setLoading] = useState(true),
     [saving, setSaving] = useState(false),

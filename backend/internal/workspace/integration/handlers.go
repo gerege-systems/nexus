@@ -25,10 +25,10 @@ import (
 
 // screenPath is where an organisation's connectors live: «Холболт» (their files are «Файлын сан»'s).
 // The OAuth callback returns the browser there with the outcome in the query.
-const screenPath = "/settings/integrations"
+const screenPath = "/org/settings/integrations"
 
 // homeScreenPath is a person's own: their home's «Миний тохиргоо» › «Холболт».
-const homeScreenPath = "/account/settings/integrations"
+const homeScreenPath = "/me/settings/integrations"
 
 // aiScreenPath is Token Hub's: the assistant's own connections (/work/connectors), in either workspace.
 const aiScreenPath = "/work/connectors"

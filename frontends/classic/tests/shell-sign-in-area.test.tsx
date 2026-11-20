@@ -161,7 +161,7 @@ test("a home is the person's portal: the board's frame, its sections in the bar 
       app_name: "Платформ",
       parent_id: "platform_modules",
       label: "Хянах самбар",
-      path: "/account/dashboard",
+      path: "/me/dashboard",
       icon: "gauge",
       order: 10,
       app_order: 1,
@@ -172,7 +172,7 @@ test("a home is the person's portal: the board's frame, its sections in the bar 
       app_name: "Платформ",
       parent_id: "platform_modules",
       label: "Профайл",
-      path: "/account/profile",
+      path: "/me/profile",
       icon: "circle-user",
       order: 20,
       app_order: 1,
@@ -183,14 +183,14 @@ test("a home is the person's portal: the board's frame, its sections in the bar 
       app_name: "Платформ",
       parent_id: "platform_modules",
       label: "Тохиргоо",
-      path: "/settings/appearance",
+      path: "/org/settings/appearance",
       icon: "settings",
       order: 30,
       app_order: 1,
     },
   ] as never);
 
-  shellAt("/account/dashboard");
+  shellAt("/me/dashboard");
 
   // The person's screens stand in the board's frame (portals/me/board): its bar names the sections,
   // «Нүүр» is the home where signing in lands, the settings are the board's own.
@@ -198,7 +198,7 @@ test("a home is the person's portal: the board's frame, its sections in the bar 
   expect(document.querySelector("[data-board-head]")).not.toBeNull();
   expect(railTiles()).toHaveLength(0);
   const hrefs = (name: string) => screen.getAllByRole("link", { name: new RegExp(name) }).map((a) => a.getAttribute("href"));
-  expect(hrefs("board\\.home")).toContain("/account/dashboard");
+  expect(hrefs("board\\.home")).toContain("/me/dashboard");
   expect(hrefs("board\\.settings")).toContain("/board/settings");
   expect(hrefs("board\\.services")).toContain("/board/services");
   // A person has no App Store (backend workspace/menu gives a home no store row).
@@ -225,7 +225,7 @@ test("an organisation's Platform carries the chrome app without a tile of its ow
       app_name: "Платформ",
       parent_id: "platform_modules",
       label: "Хянах самбар",
-      path: "/organisation/dashboard",
+      path: "/org/dashboard",
       icon: "gauge",
       order: 10,
       app_order: 1,
@@ -277,7 +277,7 @@ test("an organisation's Platform carries the chrome app without a tile of its ow
     },
   ] as never);
 
-  shellAt("/organisation/dashboard");
+  shellAt("/org/dashboard");
 
   // The rail's mark is the brand's logo, no longer a switcher (the profile dropdown's card changes the
   // workspace); Platform's tile is the way to the dashboard.

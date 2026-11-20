@@ -8,7 +8,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-const nav = vi.hoisted(() => ({ path: "/account/dashboard" }));
+const nav = vi.hoisted(() => ({ path: "/me/dashboard" }));
 const platform = { app_id: "nexus.platform", app_name: "Платформ", app_order: 1 };
 const app = { app_id: "acme.leave", app_name: "Чөлөө", app_order: 50 };
 const api = vi.hoisted(() => ({
@@ -53,7 +53,7 @@ beforeEach(() => {
       id: "platform_dashboard",
       parent_id: "platform_modules",
       label: "Хянах самбар",
-      path: "/account/dashboard",
+      path: "/me/dashboard",
       icon: "gauge",
       order: 10,
     },
@@ -62,7 +62,7 @@ beforeEach(() => {
       id: "platform_appearance",
       parent_id: "settings_modules",
       label: "Ерөнхий",
-      path: "/account/settings",
+      path: "/me/settings",
       icon: "sliders-horizontal",
       order: 10,
     },
@@ -91,7 +91,7 @@ const draw = async () => {
 };
 
 test("Platform's panel is its own menu: an app's groups are on the app's tile", async () => {
-  nav.path = "/account/dashboard";
+  nav.path = "/me/dashboard";
   await draw();
   await screen.findAllByText("Миний гэр");
   const headings = [...document.querySelectorAll("h3")].map((node) => node.textContent);
@@ -107,7 +107,7 @@ test("an app's screen shows only that app's menu", async () => {
 });
 
 test("an app's settings row is in its own panel's «Тохиргоо», not Platform's", async () => {
-  nav.path = "/account/dashboard";
+  nav.path = "/me/dashboard";
   const first = await draw();
   await screen.findAllByText("Ерөнхий");
   expect(screen.queryByText("Чөлөөний дүрэм")).toBeNull();
@@ -122,7 +122,7 @@ test("an app's settings row is in its own panel's «Тохиргоо», not Plat
 
 test("without the rail the panel is Platform's; an app's row moves the panel on to its menu, and back", async () => {
   localStorage.setItem("gerege_app_rail", "false");
-  nav.path = "/account/dashboard";
+  nav.path = "/me/dashboard";
   await draw();
   await screen.findAllByText("Ерөнхий");
   const user = userEvent.setup();

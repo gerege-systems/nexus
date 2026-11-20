@@ -315,7 +315,7 @@ main h2 {
   color: var(--tone-fg) !important;
 }
 
-/* The organisation's front page (app/organisation/dashboard): flat, as
+/* The organisation's front page (app/(organisation)/org/dashboard): flat, as
    its design draws it — solid colours, no washes or glows. */
 .org-step {
   transition: border-color 0.15s;

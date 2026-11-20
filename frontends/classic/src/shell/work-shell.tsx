@@ -259,7 +259,7 @@ export function WorkShell({
           Not in an app (desktop, phone), which is Work and nothing else. */}
       {!inApp && (
         <Link
-          href="/account/dashboard"
+          href="/me/dashboard"
           aria-label={t("home.work.dashboard")}
           title={t("home.work.dashboard")}
           className="fixed top-2.5 right-4 z-40 grid size-9 place-items-center rounded-full lg:top-4 lg:right-5 lg:size-11 border border-line bg-background text-accent no-underline shadow-[0_4px_14px_rgba(15,26,74,0.10)] outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"

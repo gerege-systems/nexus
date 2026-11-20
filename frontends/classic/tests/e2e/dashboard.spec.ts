@@ -1,7 +1,7 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 
 /**
- * The person's home (/account/dashboard) in a real browser.
+ * The person's home (/me/dashboard) in a real browser.
  *
  * What jsdom cannot answer: that a tab's panel slides in from the side it sits
  * on — and stays put for a person who asked for less motion — and that a

@@ -76,7 +76,7 @@ export default function manifest(): MetadataRoute.Manifest {
     // (contract.mn) puts its marketing page at "/", and an installed app that
     // opens onto an advert is a website in a window. Signed out, the shell
     // sends this to /login?next=… and back.
-    start_url: "/account/dashboard",
+    start_url: "/me/dashboard",
     scope: "/",
     display: "standalone",
     orientation: "any",

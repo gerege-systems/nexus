@@ -6,7 +6,7 @@
  * All rights reserved.
  */
 
-// «Удирдлага» › «Үйлчилгээний хүртээл» (/settings/services): who each of the
+// «Удирдлага» › «Үйлчилгээний хүртээл» (/org/settings/services): who each of the
 // organisation's services is for — its staff (the default), its partners, or everyone
 // (migration 00204). An administrator's, as its API is. `base` is the platform's own services
 // («Суурь үйлчилгээ»), each row a feature of its own, set above the apps'.

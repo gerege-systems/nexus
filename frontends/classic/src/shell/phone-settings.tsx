@@ -24,7 +24,7 @@ import { api } from "@/shell/api";
 import type { PhoneMenuGroup } from "@/shell/phone-frame";
 import { initialsOf } from "@/shell/user-menu";
 
-export const NOTIFICATIONS_HREF = "/account/messages/notifications";
+export const NOTIFICATIONS_HREF = "/me/messages/notifications";
 const TONES = ["blue", "teal", "violet", "amber", "sky", "red"];
 
 const group = "m-0 flex list-none flex-col overflow-hidden rounded-[14px] bg-surface p-0";
@@ -75,7 +75,7 @@ export function PhoneSettings({ groups, account }: { groups: PhoneMenuGroup[]; a
     .map((g) => ({ ...g, items: g.items.filter((item) => !needle || item.label.toLowerCase().includes(needle)) }))
     .filter((g) => g.items.length);
   // The language is a row of the person's own settings, beside «Харагдах байдал» (the last group without it).
-  const own = groups.find((g) => g.items.some((item) => item.href.endsWith("/settings/appearance"))) ?? groups[groups.length - 1];
+  const own = groups.find((g) => g.items.some((item) => item.href.endsWith("/org/settings/appearance"))) ?? groups[groups.length - 1];
   const showLanguage = !needle || languageLabel.toLowerCase().includes(needle);
   const languageRow = (
     <li className="group/row relative">

@@ -13,11 +13,11 @@
 
 // A person's screen and an organisation's that are the same row, by path prefix.
 const TWINS: [string, string][] = [
-  ["/account/dashboard", "/organisation/dashboard"],
-  ["/account/profile", "/settings/general"],
-  ["/account/settings", "/settings"],
+  ["/me/dashboard", "/org/dashboard"],
+  ["/me/profile", "/org/settings/general"],
+  ["/me/settings", "/org/settings"],
   // The person's settings in the board's frame, beside the organisation's in the shell.
-  ["/board/settings", "/settings"],
+  ["/board/settings", "/org/settings"],
 ];
 // The board's screens are the person's (not in the menu): the ones that stay when the session comes home.
 const BOARD_PERSON = ["/board/services", "/board/report", "/board/notifications", "/board/settings"];
@@ -27,9 +27,10 @@ const segments = (path: string) => path.split("/").filter(Boolean);
 
 /** The path in the other kind of workspace: the twin's prefix swapped in, or the path itself. */
 function twin(path: string, toHome: boolean): string {
-  // The longest prefix first: /account/settings/… before /account/settings.
-  for (const [person, org] of [...TWINS].sort((a, b) => b[0].length - a[0].length)) {
-    const [from, to] = toHome ? [org, person] : [person, org];
+  // The longest prefix of the side the path is on first (/me/settings/… before /me/settings); on a tie
+  // the earlier pair, so /org/settings comes home to /me/settings rather than the board's.
+  const pairs = TWINS.map(([person, org]) => (toHome ? [org, person] : [person, org]));
+  for (const [from, to] of pairs.sort((a, b) => b[0].length - a[0].length)) {
     if (under(path, from)) return to + path.slice(from.length);
   }
   return path;
@@ -50,7 +51,7 @@ export function nearest(path: string, rows: string[]): string | null {
 }
 
 export function landingAfterSwitch(path: string, toHome: boolean, menuPaths: string[]): string {
-  const dashboard = toHome ? "/account/dashboard" : "/organisation/dashboard";
+  const dashboard = toHome ? "/me/dashboard" : "/org/dashboard";
   // Coming home onto one of the person's board screens: it stays. Any other board address goes to the home.
   if (toHome && under(path, "/board")) return BOARD_PERSON.some((p) => under(path, p)) ? path : dashboard;
   const target = twin(path, toHome);

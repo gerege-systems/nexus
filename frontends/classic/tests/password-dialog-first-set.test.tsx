@@ -1,7 +1,7 @@
 /**
  * Setting a first password from the profile.
  *
- * The parents (the profile's SecurityCard, /account/dashboard) flip `has_password` in
+ * The parents (the profile's SecurityCard, /me/dashboard) flip `has_password` in
  * onSaved while the dialog is still open, so the prop the dialog was opened
  * with changes under it. The dialog is about the act the person started — set,
  * not change — and its title and success line must keep saying so.

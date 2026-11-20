@@ -86,27 +86,27 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 	if personal {
 		menus = append(menus,
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Personal", Icon: "boxes", Order: 10, Labels: person}),
-			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/account/dashboard", Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
+			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/me/dashboard", Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
 			platform(messagesItem(platformGroup)),
 			platform(servicesItem(platformGroup)),
 			// The profile and the e-ID record are the dashboard's «Профайл» tab.
 			// «Тохиргоо» is a group of its own, as an organisation's is: the profile, the look, the connectors.
 			// No App Store: a person installs nothing — the store is an organisation's.
 			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "My settings", Icon: "settings", Order: 20, Labels: mySettings}),
-			platform(nexus.MenuDefinition{ID: "platform_profile", ParentID: SettingsGroupID, Label: "Personal info", Path: "/account/profile", Icon: "user-round", Order: 5, Labels: profileEID}),
-			platform(nexus.MenuDefinition{ID: "platform_appearance", ParentID: SettingsGroupID, Label: "Appearance", Path: "/account/settings/appearance", Icon: "contrast", Order: 20, Labels: lookLanguage}),
+			platform(nexus.MenuDefinition{ID: "platform_profile", ParentID: SettingsGroupID, Label: "Personal info", Path: "/me/profile", Icon: "user-round", Order: 5, Labels: profileEID}),
+			platform(nexus.MenuDefinition{ID: "platform_appearance", ParentID: SettingsGroupID, Label: "Appearance", Path: "/me/settings/appearance", Icon: "contrast", Order: 20, Labels: lookLanguage}),
 			// The organisations the person belongs to (register, join, open) and how they sign in, each a screen of its own.
-			platform(nexus.MenuDefinition{ID: "platform_organisations", ParentID: SettingsGroupID, Label: "My organisations", Path: "/account/settings/organisations", Icon: "building-2", Order: 21, Labels: myOrganisations}),
-			platform(nexus.MenuDefinition{ID: "platform_security", ParentID: SettingsGroupID, Label: "Security", Path: "/account/settings/security", Icon: "lock", Order: 22, Labels: security}),
+			platform(nexus.MenuDefinition{ID: "platform_organisations", ParentID: SettingsGroupID, Label: "My organisations", Path: "/me/settings/organisations", Icon: "building-2", Order: 21, Labels: myOrganisations}),
+			platform(nexus.MenuDefinition{ID: "platform_security", ParentID: SettingsGroupID, Label: "Security", Path: "/me/settings/security", Icon: "lock", Order: 22, Labels: security}),
 			// The person's own Drive, Dropbox and Meet: connected in «Холболт», their files in «Файлын сан»
 			// (frontend features/integrations); Token Hub is the assistant's (/work/connectors).
-			platform(nexus.MenuDefinition{ID: "platform_integrations", ParentID: SettingsGroupID, Label: "Connections", Path: "/account/settings/integrations", Icon: "link", Order: 25, Labels: connections}),
-			platform(nexus.MenuDefinition{ID: "platform_storage", ParentID: SettingsGroupID, Label: "Storage", Path: "/account/settings/storage", Icon: "hard-drive", Order: 26, Labels: storage}),
+			platform(nexus.MenuDefinition{ID: "platform_integrations", ParentID: SettingsGroupID, Label: "Connections", Path: "/me/settings/integrations", Icon: "link", Order: 25, Labels: connections}),
+			platform(nexus.MenuDefinition{ID: "platform_storage", ParentID: SettingsGroupID, Label: "Storage", Path: "/me/settings/storage", Icon: "hard-drive", Order: 26, Labels: storage}),
 		)
 	} else {
 		menus = append(menus,
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Organisation", Icon: "boxes", Order: 10, Labels: organisation}),
-			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/organisation/dashboard", Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
+			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/org/dashboard", Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
 			platform(messagesItem(platformGroup)),
 			platform(servicesItem(platformGroup)),
 			// «Удирдлага» is the organisation's control panel, a group of its own beside «Байгууллага»:
@@ -114,16 +114,16 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			// App Store last (docs/PORTALS.md, step 3). HandleMenus shows the record and the plan to
 			// whoever may manage access, the rest to an administrator, as their APIs are.
 			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "Management", Icon: "settings", Order: 20, Labels: orgSettings}),
-			platform(nexus.MenuDefinition{ID: ProfileItemID, ParentID: SettingsGroupID, Label: "Organisation info", Path: "/settings/general", Icon: "landmark", Order: 10, Labels: orgProfile}),
+			platform(nexus.MenuDefinition{ID: ProfileItemID, ParentID: SettingsGroupID, Label: "Organisation info", Path: "/org/settings/general", Icon: "landmark", Order: 10, Labels: orgProfile}),
 			// The members: the access screen with its members tab alone, an admin's.
-			platform(nexus.MenuDefinition{ID: MembersItemID, ParentID: SettingsGroupID, Label: "Staff", Path: "/settings/members", Icon: "users", Order: 11, Labels: membersLabel}),
-			platform(nexus.MenuDefinition{ID: JoinItemID, ParentID: SettingsGroupID, Label: "Join QR and form", Path: "/settings/join", Icon: "qr-code", Order: 12, Labels: joinDoor}),
-			platform(nexus.MenuDefinition{ID: ServicesSettingsItemID, ParentID: SettingsGroupID, Label: "Service access", Path: "/settings/services", Icon: "layout-grid", Order: 14, Labels: serviceAccess}),
-			platform(nexus.MenuDefinition{ID: AccessItemID, ParentID: SettingsGroupID, Label: "Roles and access", Path: "/settings/access", Icon: "users", Order: 15, Labels: membersAccess}),
-			platform(nexus.MenuDefinition{ID: ConnectionsItemID, ParentID: SettingsGroupID, Label: "Connections", Path: "/settings/integrations", Icon: "link", Order: 20, Labels: connections}),
-			platform(nexus.MenuDefinition{ID: StorageItemID, ParentID: SettingsGroupID, Label: "Storage", Path: "/settings/storage", Icon: "hard-drive", Order: 21, Labels: storage}),
-			platform(nexus.MenuDefinition{ID: PlanItemID, ParentID: SettingsGroupID, Label: "Plan and limits", Path: "/settings/plan", Icon: "gauge", Order: 22, Labels: planLabel}),
-			platform(nexus.MenuDefinition{ID: APIItemID, ParentID: SettingsGroupID, Label: "API and webhooks", Path: "/settings/api", Icon: "code", Order: 25, Labels: apiWebhook}),
+			platform(nexus.MenuDefinition{ID: MembersItemID, ParentID: SettingsGroupID, Label: "Staff", Path: "/org/settings/members", Icon: "users", Order: 11, Labels: membersLabel}),
+			platform(nexus.MenuDefinition{ID: JoinItemID, ParentID: SettingsGroupID, Label: "Join QR and form", Path: "/org/settings/join", Icon: "qr-code", Order: 12, Labels: joinDoor}),
+			platform(nexus.MenuDefinition{ID: ServicesSettingsItemID, ParentID: SettingsGroupID, Label: "Service access", Path: "/org/settings/services", Icon: "layout-grid", Order: 14, Labels: serviceAccess}),
+			platform(nexus.MenuDefinition{ID: AccessItemID, ParentID: SettingsGroupID, Label: "Roles and access", Path: "/org/settings/access", Icon: "users", Order: 15, Labels: membersAccess}),
+			platform(nexus.MenuDefinition{ID: ConnectionsItemID, ParentID: SettingsGroupID, Label: "Connections", Path: "/org/settings/integrations", Icon: "link", Order: 20, Labels: connections}),
+			platform(nexus.MenuDefinition{ID: StorageItemID, ParentID: SettingsGroupID, Label: "Storage", Path: "/org/settings/storage", Icon: "hard-drive", Order: 21, Labels: storage}),
+			platform(nexus.MenuDefinition{ID: PlanItemID, ParentID: SettingsGroupID, Label: "Plan and limits", Path: "/org/settings/plan", Icon: "gauge", Order: 22, Labels: planLabel}),
+			platform(nexus.MenuDefinition{ID: APIItemID, ParentID: SettingsGroupID, Label: "API and webhooks", Path: "/org/settings/api", Icon: "code", Order: 25, Labels: apiWebhook}),
 			platform(nexus.MenuDefinition{ID: StoreItemID, ParentID: SettingsGroupID, Label: "App Store", Path: "/apps", Icon: "store", Order: 30, Labels: storeApp}),
 		)
 	}
@@ -264,7 +264,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 
 // framePath is where the shell draws a module page (MenuDefinition.Frame):
 // its frame screen, /apps/frame/<the path under /r/>. A personal caller is
-// pointed at the person tree, /account/frame/<slug>/… (it frames /r/me/<slug>/…), and an entry whose module serves
+// pointed at the person tree, /me/frame/<slug>/… (it frames /r/me/<slug>/…), and an entry whose module serves
 // no pages on the caller's surface — or names a page that is not its own — has
 // nowhere to go and is left out.
 func framePath(mod nexus.Module, item nexus.MenuDefinition, personal bool) (string, bool) {
@@ -275,7 +275,7 @@ func framePath(mod nexus.Module, item nexus.MenuDefinition, personal bool) (stri
 	rest := strings.TrimPrefix(item.Frame, "/r")
 	if personal {
 		_, ok := mod.(nexus.PersonPageServer)
-		return "/account/frame" + rest, ok
+		return "/me/frame" + rest, ok
 	}
 	_, ok := mod.(nexus.PageServer)
 	return "/apps/frame" + rest, ok
@@ -452,13 +452,13 @@ var (
 // messagesItem is «Харилцагчид», in either workspace, as a messenger has it: the conversations, the
 // partners and the requests both ways as filters of one list (frontend features/messages).
 func messagesItem(group string) nexus.MenuDefinition {
-	return nexus.MenuDefinition{ID: MessagesItemID, ParentID: group, Label: "Contacts", Path: "/account/messages", Icon: "message-circle", Order: 4, Labels: messages}
+	return nexus.MenuDefinition{ID: MessagesItemID, ParentID: group, Label: "Contacts", Path: "/me/messages", Icon: "message-circle", Order: 4, Labels: messages}
 }
 
 // servicesItem is «Үйлчилгээ», in either workspace: every service the
 // installed apps offer a citizen (MenuDefinition.Place "services"), as cards.
 func servicesItem(group string) nexus.MenuDefinition {
-	return nexus.MenuDefinition{ID: ServicesItemID, ParentID: group, Label: "Services", Path: "/account/services", Icon: "layout-grid", Order: 5, Labels: services}
+	return nexus.MenuDefinition{ID: ServicesItemID, ParentID: group, Label: "Services", Path: "/me/services", Icon: "layout-grid", Order: 5, Labels: services}
 }
 
 // nameFor resolves a locale label the same way LocalizedLabel does, for the

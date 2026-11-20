@@ -490,9 +490,9 @@ func (w workspaces) link(conversation, recipient, citizenID string) string {
 		ws = w.home
 	}
 	if ws == "" {
-		return "/account/messages?c=" + conversation
+		return "/me/messages?c=" + conversation
 	}
-	return "/account/messages?c=" + conversation + "&w=" + ws
+	return "/me/messages?c=" + conversation + "&w=" + ws
 }
 
 // ring tells each recipient once per stretch of unread: the key carries the

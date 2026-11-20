@@ -26,9 +26,9 @@ import { initialsOf } from "@/shell/user-menu";
 import { WorkspaceDialog } from "@/shell/workspace-dialog";
 import { MenuIcon } from "@/shell/icons";
 
-const MEMBERS = "/settings/access";
-const MESSAGES = "/account/messages";
-const PROFILE = "/account/profile";
+const MEMBERS = "/org/settings/access";
+const MESSAGES = "/me/messages";
+const PROFILE = "/me/profile";
 
 export function WorkspacePhone({
   admin,
@@ -130,7 +130,7 @@ export function WorkspacePhone({
   const here = { key: "here", initials: initialsOf(tenant.name), name: tenant.name, role, on: true, onPick: () => {} };
   // «Файлын сан» is a tab of its own where the workspace's files are this person's (their home, or as its
   // administrator: its API is RequireAdminOrOwnHome).
-  const storage = person ? "/account/settings/storage" : admin ? "/settings/storage" : "";
+  const storage = person ? "/me/settings/storage" : admin ? "/org/settings/storage" : "";
   // «Миний мэдээлэл», the person's details: a home's (an organisation's session would move home to show them).
   const profile = person ? PROFILE : "";
   // The chats, the files and the person's details are tabs of their own; every other row is «Тохиргоо»'s.

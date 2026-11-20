@@ -162,7 +162,7 @@ await app.close();`,
         "Claude: Settings → Connectors → Add custom connector.",
         "ChatGPT: Developer mode → Create, Authentication OAuth.",
         "Gemini CLI and Claude Code: the commands below.",
-        "Items land in the bell and «From AI» (/account/received).",
+        "Items land in the bell and «From AI» (/me/received).",
       ],
       code: `# Gemini CLI
 gemini mcp add --transport http nexus https://mcp.nexus.gerege.net/mcp

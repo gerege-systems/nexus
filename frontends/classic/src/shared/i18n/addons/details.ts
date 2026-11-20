@@ -1,5 +1,5 @@
 /**
- * details — «Мэдээлэл ба хуваалцалт» (/account/profile-details, src/features/profile-detail):
+ * details — «Мэдээлэл ба хуваалцалт» (/me/profile-details, src/features/profile-detail):
  * coded details filled once, shared with partners by consent (migration 00205).
  */
 export const details = {

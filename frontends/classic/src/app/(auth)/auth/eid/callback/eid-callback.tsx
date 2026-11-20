@@ -53,7 +53,7 @@ export function consoleReturn(search: string, consoleHost: string, protocol: str
  * the signing page that opened e-ID's app picks its ceremony up again.
  */
 export function signReturn(search: string): string | null {
-  return new URLSearchParams(search).get("flow") === "pdfsign" ? "/account/sign" : null;
+  return new URLSearchParams(search).get("flow") === "pdfsign" ? "/me/sign" : null;
 }
 
 /**
@@ -92,5 +92,5 @@ export default function EIDCallback({
     if (forward) location.replace(forward);
   }, [forward]);
   if (forward) return <EidWait title={t("auth.callback.verifying")} text={t("auth.callback.checking", { eid: eid.name })} />;
-  return <EIDReturn finish={finish} signedIn={api.getMe} fallback={home || "/account/dashboard"} again="/login" />;
+  return <EIDReturn finish={finish} signedIn={api.getMe} fallback={home || "/me/dashboard"} again="/login" />;
 }

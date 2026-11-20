@@ -17,7 +17,7 @@ import { api } from "@/shell/api";
 import { ScreenTitle } from "@/shell/page-header";
 import { useAccess } from "@/shell/permissions";
 
-/** «Элсэх QR ба маягт» (/settings/join): the organisation's door, an administrator's as its API is. */
+/** «Элсэх QR ба маягт» (/org/settings/join): the organisation's door, an administrator's as its API is. */
 export function JoinSettings() {
   const { t } = useI18n();
   const { isAdmin } = useAccess();

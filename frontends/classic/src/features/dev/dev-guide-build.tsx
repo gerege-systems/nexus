@@ -247,10 +247,10 @@ export default function DevGuideBuild() {
               title: say("Илгээх", "Submit"),
               text: pick(
                 <>
-                  Manifest-ийг тамгалж {c("/account/publishing")}-ээр илгээнэ → {c("in_review")}.
+                  Manifest-ийг тамгалж {c("/me/publishing")}-ээр илгээнэ → {c("in_review")}.
                 </>,
                 <>
-                  Seal the manifest and submit it at {c("/account/publishing")} → {c("in_review")}.
+                  Seal the manifest and submit it at {c("/me/publishing")} → {c("in_review")}.
                 </>,
               ),
             },

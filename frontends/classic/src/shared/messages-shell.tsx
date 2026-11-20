@@ -21,8 +21,8 @@ import type { MyNotification } from "@/shared/api/client";
 
 // The pages reached from the frame's head (the bell, the AI's mark): each names itself; the rest is «Харилцагчид».
 const PAGES: Record<string, { label: TranslationKey; sub: TranslationKey }> = {
-  "/account/messages/notifications": { label: "web.notifications.title", sub: "messages.sub.notifications" },
-  "/account/messages/received": { label: "home.received.title", sub: "messages.sub.received" },
+  "/me/messages/notifications": { label: "web.notifications.title", sub: "messages.sub.notifications" },
+  "/me/messages/received": { label: "home.received.title", sub: "messages.sub.received" },
 };
 
 /** Kept for the distributions that provide it (contract.mn's focus frame): «Мессеж» has no tabs to draw beside now. */

@@ -28,7 +28,7 @@ export default function BindPage() {
   } | null>(null);
   const [error, setError] = useState("");
   const [consented, setConsented] = useState(false);
-  const [next, setNext] = useState("/account/profile");
+  const [next, setNext] = useState("/me/profile");
   const read = useRef(false);
 
   useEffect(() => {

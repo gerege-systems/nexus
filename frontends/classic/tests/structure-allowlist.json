@@ -40,10 +40,10 @@
     "src/portals/admin/console/operator-dashboard.tsx → src/portals/me/home/cards.tsx": "the console's dashboard drawn with the user dashboard's activity card"
   },
   "long": {
-    "src/app/(account)/account/settings/appearance/page.tsx": 871,
+    "src/app/(account)/me/settings/appearance/page.tsx": 871,
     "src/app/(apps)/apps/appstore/publisher/page.tsx": 626,
-    "src/app/(organisation)/reports/page.tsx": 871,
-    "src/app/(organisation)/settings/access/page.tsx": 798,
+    "src/app/(organisation)/org/reports/page.tsx": 871,
+    "src/app/(organisation)/org/settings/access/page.tsx": 798,
     "src/app/cp/tenants/[id]/page.tsx": 1006,
     "src/app/cp/tenants/page.tsx": 656,
     "src/app/globals.css": 2187,
@@ -66,8 +66,8 @@
     "src/shell/layout.tsx": 1474
   },
   "thickPages": {
-    "src/app/(account)/account/(home)/eid/page.tsx": 37,
-    "src/app/(account)/account/settings/appearance/page.tsx": 871,
+    "src/app/(account)/me/(home)/eid/page.tsx": 37,
+    "src/app/(account)/me/settings/appearance/page.tsx": 871,
     "src/app/(apps)/apps/appstore/publisher/page.tsx": 626,
     "src/app/(apps)/apps/appstore/registry/page.tsx": 388,
     "src/app/(apps)/apps/appstore/review/page.tsx": 269,
@@ -95,8 +95,8 @@
     "src/app/(admin)/monitoring/infra/page.tsx": 32,
     "src/app/(admin)/monitoring/page.tsx": 64,
     "src/app/(lines)/embed/page.tsx": 132,
-    "src/app/(organisation)/reports/page.tsx": 871,
-    "src/app/(organisation)/settings/access/page.tsx": 798,
+    "src/app/(organisation)/org/reports/page.tsx": 871,
+    "src/app/(organisation)/org/settings/access/page.tsx": 798,
     "src/app/(public)/join/[slug]/page.tsx": 164,
     "src/app/cp/announcements/page.tsx": 261,
     "src/app/cp/operators/page.tsx": 380,
@@ -123,8 +123,8 @@
   },
   "namePrefixes": ["src/shared/i18n/"],
   "handLoaded": {
-    "src/app/(organisation)/reports/page.tsx": "reloads when the app filter changes, and one load fills reports plus schedules",
-    "src/app/(organisation)/settings/access/page.tsx": "branches on isAdmin, loads the join queue as a separate best-effort request and resets the selected role",
+    "src/app/(organisation)/org/reports/page.tsx": "reloads when the app filter changes, and one load fills reports plus schedules",
+    "src/app/(organisation)/org/settings/access/page.tsx": "branches on isAdmin, loads the join queue as a separate best-effort request and resets the selected role",
     "src/portals/admin/console/app-store.tsx": "reloads after each action without swapping the list for the loading state; useResource.reload would",
     "src/app/cp/tenants/page.tsx": "debounced search that aborts the previous query; reloads when the query changes",
     "src/features/auth/eid/person-record.tsx": "reloads when the flow filter changes and appends pages",

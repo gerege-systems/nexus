@@ -47,7 +47,7 @@ mn, en хоёуланг агуулна — `npm run i18n:check` (CI) шалга�
 `layout.tsx`-ээс** import хийгдэнэ — `src/shared/i18n/index.tsx`-ээс биш:
 
 ```tsx
-// app/(account)/account/sign/layout.tsx
+// app/(account)/me/sign/layout.tsx
 import "@/shared/i18n/apps/esign";
 ```
 

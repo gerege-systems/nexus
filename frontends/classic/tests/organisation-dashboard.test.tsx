@@ -52,7 +52,7 @@ vi.mock("@/shell/api", () => ({
   },
 }));
 
-import Page from "@/app/(organisation)/organisation/dashboard/page";
+import Page from "@/app/(organisation)/org/dashboard/page";
 
 afterEach(cleanup);
 

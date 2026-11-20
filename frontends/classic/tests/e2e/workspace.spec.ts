@@ -93,8 +93,8 @@ test("a password sign-in reaches the shell, and the account menu switches organi
   await page.getByRole("button", { name: "Нэвтрэх", exact: true }).click();
 
   // Into the shell, which names the organisation the session is in.
-  // /profile is the old address of the home; next.config redirects it to /account/dashboard.
-  await expect(page).toHaveURL(/\/account\/dashboard$/);
+  // /profile is the old address of the home; next.config redirects it to /me/dashboard.
+  await expect(page).toHaveURL(/\/me\/dashboard$/);
   // The workspace is the account menu's card (as contract.mn's): it names where the session is.
   const account = page.getByRole("button", { name: new RegExp(PERSON.name) }).first();
   await expect(account).toBeVisible();
@@ -112,6 +112,6 @@ test("a password sign-in reaches the shell, and the account menu switches organi
   expect((await switched).postDataJSON()).toEqual({ tenant_id: "t2" });
 
   // A workspace opens on its first row: an organisation's «Самбар».
-  await expect(page).toHaveURL(/\/organisation\/dashboard$/);
+  await expect(page).toHaveURL(/\/org\/dashboard$/);
   expect(state.switchedTo).toBe("t2");
 });

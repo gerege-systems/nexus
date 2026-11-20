@@ -1,5 +1,5 @@
 /**
- * offerings — who an organisation's services are for (/settings/services) and
+ * offerings — who an organisation's services are for (/org/settings/services) and
  * other organisations' services on «Үйлчилгээ» (src/portals/me/home).
  */
 export const offerings = {

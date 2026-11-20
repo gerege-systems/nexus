@@ -24,7 +24,7 @@ export default function UserSignIn({
 }) {
   const { t } = useI18n();
   const brand = useBrand();
-  const NEXT = next || brand.homeUrl || "/account/dashboard";
+  const NEXT = next || brand.homeUrl || "/me/dashboard";
   return (
     <SignInCardDialog
       open={open}

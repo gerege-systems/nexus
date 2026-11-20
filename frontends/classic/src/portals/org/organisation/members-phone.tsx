@@ -6,7 +6,7 @@
  * All rights reserved.
  */
 
-// /settings/access on a phone (the 2026-10 prototype's «Гишүүд»): the members
+// /org/settings/access on a phone (the 2026-10 prototype's «Гишүүд»): the members
 // as person rows under the organisation's join link, a member's sheet with
 // their roles to switch, the join requests to answer, and the roles' rights
 // (the board's own panel, which stacks to one column at this width).

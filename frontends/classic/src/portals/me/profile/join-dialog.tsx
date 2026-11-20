@@ -81,7 +81,7 @@ export function AskToJoinDialog({ onClose, onAsked }: { onClose: () => void; onA
     setFailed("");
     try {
       const { id } = await openOrgConversation(orgSlug);
-      router.push(`/account/messages?c=${id}`);
+      router.push(`/me/messages?c=${id}`);
       onClose();
     } catch (err: unknown) {
       setFailed(describeError(err, t));

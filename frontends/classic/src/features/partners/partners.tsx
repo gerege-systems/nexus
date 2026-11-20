@@ -9,7 +9,7 @@
 // «Харилцагчид» inside «Мессеж» (features/messages/messenger), as a messenger keeps its contacts beside the
 // chats: the partners are a filter of the one list, the one picked on the right with what can be done with
 // it; a connection request either way is a row of «Хүсэлт». A partner is outside the wall — the staff are
-// the members (/settings/members); a member cannot be their own organisation's partner.
+// the members (/org/settings/members); a member cannot be their own organisation's partner.
 
 import { useState } from "react";
 import { ListPlus } from "lucide-react";

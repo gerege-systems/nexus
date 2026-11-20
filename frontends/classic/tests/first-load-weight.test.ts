@@ -86,7 +86,7 @@ test("charts and QR codes are fetched when they are drawn", () => {
   // recharts is ~100 KB and qrcode.react ~15 KB; each is drawn on one screen
   // after the data it shows has arrived, so each is a next/dynamic import.
   const lazy: [string[], string][] = [
-    [["src", "app", "(organisation)", "reports", "page.tsx"], "recharts"],
+    [["src", "app", "(organisation)", "org", "reports", "page.tsx"], "recharts"],
     [["src", "app", "cp", "tenants", "[id]", "usage", "page.tsx"], "recharts"],
     [["src", "portals", "admin", "console", "setup-wizard.tsx"], "qrcode.react"],
     [["src", "app", "cp", "operators", "page.tsx"], "qrcode.react"],

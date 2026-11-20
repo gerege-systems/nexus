@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * «Багц ба хязгаар» (/settings/plan): the limits the platform's operator set and where the
+ * «Багц ба хязгаар» (/org/settings/plan): the limits the platform's operator set and where the
  * organisation stands against each (GET /tenant/plan). Read only: paying is an app's business, not
  * the core's.
  */

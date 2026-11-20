@@ -109,7 +109,7 @@ function AccountMenu() {
         // The board's own screens, not the Classic ones the menu offers by default.
         links={[
           {
-            href: home ? "/board/settings" : "/settings/general",
+            href: home ? "/board/settings" : "/org/settings/general",
             label: t("board.settings"),
             icon: <Settings aria-hidden />,
           },
@@ -181,7 +181,7 @@ export function BoardFrame({
   settings?: boolean;
   /** «Үйлчилгээ» (./services), on either side: the bar marks it. */
   services?: boolean;
-  /** «Харилцаа» (/account/messages, every tab of it): the bar marks it. */
+  /** «Харилцаа» (/me/messages, every tab of it): the bar marks it. */
   messages?: boolean;
   /** What waits on the person in this organisation, on «Хийх». */
   waitingHere?: number;
@@ -214,21 +214,21 @@ export function BoardFrame({
   const name = inOrg ? me!.tenant_name : brand.shortName;
   const where = inOrg ? role : `${t("board.person")} · ${role}`;
   const unread = useUnreadMessages();
-  const inSettings = !!inSettingsScreen || pathname.startsWith("/account/settings");
+  const inSettings = !!inSettingsScreen || pathname.startsWith("/me/settings");
   // Four sections on both sides, «Харилцагчид» first (the messenger, its partners and requests its filters),
   // then «Үйлчилгээ», «Самбар» (the overview and the report, ./dash-menu), «Тохиргоо».
   const tabs: [string, string, boolean, number, React.ReactNode][] = [
-    ["/account/messages", t("messages.view.title"), !!inMessages, unread, <Handshake key="i" />],
+    ["/me/messages", t("messages.view.title"), !!inMessages, unread, <Handshake key="i" />],
     ["/board/services", t("board.services"), !!inServices, 0, <LayoutGrid key="i" />],
     [
       // In an organisation the bar leads to its screens, which are the shell's (docs/PORTALS.md).
-      side === "org" ? "/organisation/dashboard" : "/account/dashboard",
+      side === "org" ? "/org/dashboard" : "/me/dashboard",
       t("board.home"),
       !inSettings && !inServices && !inMessages,
       side === "org" ? waitingHere : waiting,
       <Gauge key="i" />,
     ],
-    [side === "org" ? "/settings/general" : "/board/settings", t("board.settings"), inSettings, 0, <Settings key="i" />],
+    [side === "org" ? "/org/settings/general" : "/board/settings", t("board.settings"), inSettings, 0, <Settings key="i" />],
   ];
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground [--board:var(--accent)]">
@@ -237,7 +237,7 @@ export function BoardFrame({
       <header data-board-head className="sticky top-0 z-30 bg-[var(--board)] pt-[env(safe-area-inset-top)] text-on-accent">
         <div className="mx-auto flex min-h-[72px] w-full max-w-[1240px] flex-nowrap items-center gap-x-4 px-4 sm:px-6 lg:gap-x-8">
           {/* One width whatever the line under it says, so the sections never move between screens. */}
-          <Link href="/account/messages" className="flex w-[200px] min-w-0 shrink items-center gap-2.5">
+          <Link href="/me/messages" className="flex w-[200px] min-w-0 shrink items-center gap-2.5">
             {/* An organisation's letters on a white tile; at home the deployment's logo on a white disc, so a logo
                 in the brand's own colour stands off the bar. */}
             {inOrg ? (
@@ -314,7 +314,7 @@ export function BoardFrame({
             {/* What the person's AI assistants sent («Мессеж» › «AI-аас ирсэн»): theirs alone, beside the bell. */}
             {side === "me" ? (
               <Link
-                href="/account/messages/received"
+                href="/me/messages/received"
                 aria-label={t("home.received.title")}
                 title={t("home.received.title")}
                 className={glass + " grid size-11 place-items-center [&>svg]:size-[18px]"}

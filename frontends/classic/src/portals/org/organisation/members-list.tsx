@@ -6,7 +6,7 @@
  * All rights reserved.
  */
 
-// /settings/members («Ажилтан») on a wide screen: each member and the roles they hold, a chip per active role.
+// /org/settings/members («Ажилтан») on a wide screen: each member and the roles they hold, a chip per active role.
 // Granting `admin` is asked about by the screen (onToggleRole); this list only draws the chips.
 
 import { Checkbox, cn } from "@gerege-systems/ui";

@@ -1,5 +1,5 @@
 /**
- * messages — «Мессеж» (/account/messages, src/features/messages): conversations
+ * messages — «Мессеж» (/me/messages, src/features/messages): conversations
  * between a citizen and an organisation, and among an organisation's staff.
  */
 export const messages = {

@@ -17,7 +17,7 @@ import { api } from "@/shell/api";
 /**
  * «Ажилтан урих» on the members page: inviting is sharing the organisation's door,
  * its join link (/join/<slug>, join-door.tsx) — copied here, or as a QR on
- * «Элсэх QR ба маягт» (/settings/join). There is no adding somebody directly.
+ * «Элсэх QR ба маягт» (/org/settings/join). There is no adding somebody directly.
  */
 export function InviteButton() {
   const { t } = useI18n();
@@ -51,7 +51,7 @@ export function InviteButton() {
             {copied ? t("join.message.copied") : t("join.action.copy_link")}
           </Button>
           <Button size="sm" variant="outline" className="flex-1" asChild>
-            <Link href="/settings/join">
+            <Link href="/org/settings/join">
               <QrCode className="size-4" /> {t("join.view.door_title")}
             </Link>
           </Button>

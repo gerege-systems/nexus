@@ -178,7 +178,7 @@ function ShareCard({
   // Whose move it was, on its side: a request is the asker's; one given back, the giver's.
   const theirMove = s.reciprocal ? !owner : owner;
   const tone = all ? "border-success-border" : owner ? "border-foreground/70" : "border-warning-border";
-  const profile = home ? "/account/profile" : "/settings/general";
+  const profile = home ? "/me/profile" : "/org/settings/general";
 
   return (
     <div className={cn("flex max-w-[360px] flex-col gap-1", theirMove ? "self-start" : "self-end")}>

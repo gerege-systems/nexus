@@ -108,7 +108,7 @@ export default function Part11() {
             </svg>
           </span>
           <code className="[align-self:flex-start] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:#5b3fc4] [background:#f4f0fe] [padding:3px_8px] [border-radius:6px]">
-            {"/account"}
+            {"/me"}
           </code>
         </div>
         <div className="[position:relative] [display:flex] [flex-direction:column] [gap:8px]">

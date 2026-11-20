@@ -152,10 +152,10 @@ export const web = {
   },
   "web.services.store": { mn: "Апп Дэлгүүр", en: "App Store" },
   "web.services.none": { mn: "Одоогоор үйлчилгээ зарласан апп алга.", en: "No app offers a service yet." },
-  // «Хүсэлт»: the Inbox and the Outbox as its tabs (app/(account)/account/messages).
+  // «Хүсэлт»: the Inbox and the Outbox as its tabs (app/(account)/me/messages).
   "web.requests.title": { mn: "Үйл явдал", en: "Activity" },
   "web.requests.sub": { mn: "Танд ирсэн, таны илгээсэн бүхэн нэг дор.", en: "What came to you and what you sent, in one place." },
-  // The Inbox (src/portals/me/home/inbox, /account/messages/inbox; the console's /cp/inbox).
+  // The Inbox (src/portals/me/home/inbox, /me/messages/inbox; the console's /cp/inbox).
   "web.inbox.requests": { mn: "Хүсэлт", en: "Requests" },
   "web.inbox.join_requests": { mn: "Нэгдэх хүсэлт", en: "Requests to join" },
   "web.inbox.sent_sub": { mn: "Таны бусдаас хүссэн зүйл, түүний хариу.", en: "What you asked of others, and their answers." },
@@ -350,7 +350,7 @@ export const web = {
   // The switcher's second line for a personal workspace. Its slug is derived
   // from a user id and says nothing, so the row says what it is instead.
   "web.label.my_home": { mn: "Хувь хүн", en: "Personal" },
-  // The organisation's «Тохиргоо» screen's two tabs (app/(organisation)/settings/layout.tsx).
+  // The organisation's «Тохиргоо» screen's two tabs (app/(organisation)/org/settings/layout.tsx).
   "web.settings.tabs": { mn: "Тохиргооны хэсгүүд", en: "Settings sections" },
   "web.settings.tab.general": { mn: "Бүртгэл", en: "Record" },
   "web.settings.tab.access": { mn: "Эрхийн тохиргоо", en: "Roles and access" },
@@ -365,7 +365,7 @@ export const web = {
     mn: "Нэвтрэх нэр, нууц үг, passkey, и-мэйлээр ирэх мэдэгдэл.",
     en: "Your username, password, passkeys and e-mail notifications.",
   },
-  // The person's own «Тохиргоо» (app/(account)/account/settings/layout.tsx).
+  // The person's own «Тохиргоо» (app/(account)/me/settings/layout.tsx).
   "web.settings.tab.appearance": { mn: "Харагдах байдал", en: "Appearance" },
   "web.settings.tab.account": { mn: "Бүртгэл", en: "Account" },
   "web.settings.prefs.title": { mn: "Хувийн тохиргоо", en: "Preferences" },

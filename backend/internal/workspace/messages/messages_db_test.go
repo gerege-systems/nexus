@@ -156,7 +156,7 @@ func (w *world) rings(user, workspace, conv string) int {
 	var n int
 	if err := w.plain.QueryRow(context.Background(),
 		`SELECT count(*) FROM registry.notifications WHERE user_id=$1::uuid AND kind='message' AND link=$2`,
-		user, "/account/messages?c="+conv+"&w="+workspace).Scan(&n); err != nil {
+		user, "/me/messages?c="+conv+"&w="+workspace).Scan(&n); err != nil {
 		w.t.Fatal(err)
 	}
 	return n

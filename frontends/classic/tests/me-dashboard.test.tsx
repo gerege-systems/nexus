@@ -1,5 +1,5 @@
 /**
- * /account/dashboard — хүний нэвтэрсний дараах гэр (src/portals/me/home).
+ * /me/dashboard — хүний нэвтэрсний дараах гэр (src/portals/me/home).
  *
  * Санхүүгийн тоймын бүтэц: бүртгэлийн картууд, сүүлийн үйлдэл, мэдэгдэл.
  * Хуучин самбарын зүйлс (статистик, сүүлийн үйлдэл, нууц үг, e-ID) шинэ
@@ -25,7 +25,7 @@ vi.mock("next/navigation", async () => {
         nav.listeners.forEach((l) => l());
       },
     }),
-    usePathname: () => "/account/dashboard",
+    usePathname: () => "/me/dashboard",
     useSearchParams: () => {
       const search = React.useSyncExternalStore(
         (l) => {
@@ -128,8 +128,8 @@ vi.mock("@/shell/api", () => ({
 beforeEach(() => {
   nav.search = "";
 });
-import MyDashboardPage from "@/app/(account)/account/(home)/dashboard/page";
-import ProfilePage from "@/app/(account)/account/(home)/profile/page";
+import MyDashboardPage from "@/app/(account)/me/(home)/dashboard/page";
+import ProfilePage from "@/app/(account)/me/(home)/profile/page";
 import { MyOrganisations } from "@/portals/me/profile/account-screens";
 import { Notifications } from "@/portals/me/home/notifications";
 import { resetAccess } from "@/shell/access";
@@ -197,7 +197,7 @@ test("Нүүр: мэндчилгээ, хийх зүйл, апп, шинэ зүй
   render(<MyDashboardPage />);
   expect(await screen.findByRole("heading", { name: /Сайн байна уу, Батболд/ })).toBeDefined();
   expect(await screen.findByText("Мөнгө илгээх")).toBeDefined();
-  expect(screen.getByRole("link", { name: /Апп нэмэх/ }).getAttribute("href")).toBe("/account/apps");
+  expect(screen.getByRole("link", { name: /Апп нэмэх/ }).getAttribute("href")).toBe("/me/apps");
   expect(await screen.findByText("Гэрэгэ")).toBeDefined();
 });
 

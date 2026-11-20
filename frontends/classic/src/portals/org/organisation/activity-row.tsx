@@ -6,7 +6,7 @@
 
 // One entry of an organisation's trail, as the dashboard draws it: its mark,
 // what happened, what it carried, who and when. Shared by the overview's
-// recent list and the activity tab (app/(organisation)/organisation/dashboard).
+// recent list and the activity tab (app/(organisation)/org/dashboard).
 
 import React from "react";
 import { ChevronDown } from "lucide-react";

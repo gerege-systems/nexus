@@ -5,7 +5,7 @@ import { Landmark } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
 import { ScreenTitle } from "@/shell/page-header";
 
-/** The organisation's record (its door is /settings/join); a phone shows it the same way, under the settings' tray. */
+/** The organisation's record (its door is /org/settings/join); a phone shows it the same way, under the settings' tray. */
 export default function OrganisationGeneralSettingsPage() {
   const { t } = useI18n();
   return (

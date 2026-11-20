@@ -110,7 +110,7 @@ export default function UserMenu({
   const role =
     subtitle ??
     (user ? t(isHome({ kind: user.workspace_kind }) ? "web.role.owner" : user.is_admin ? "web.role.admin" : "web.role.member") : "");
-  const profileHref = isHome({ kind: user?.workspace_kind }) || !user?.tenant_name ? "/account/profile" : "/settings/general";
+  const profileHref = isHome({ kind: user?.workspace_kind }) || !user?.tenant_name ? "/me/profile" : "/org/settings/general";
   const rows = links ?? [
     // «Тохиргоо» lands on the profile: a person's own, or the organisation's (its settings' first row).
     { href: profileHref, label: t("web.menu.settings"), icon: <Settings aria-hidden /> },

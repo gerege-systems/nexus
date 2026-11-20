@@ -122,7 +122,7 @@ export function OrganisationOnly({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * HomeOnly is OrganisationOnly's mirror: the person's own screens (/account — the
+ * HomeOnly is OrganisationOnly's mirror: the person's own screens (/me — the
  * home, the profile) are the home's, so opened from inside an organisation —
  * the account menu's «Миний профайл», a link — the session moves to the home
  * and stays on the same page, instead of showing the home's screen with the

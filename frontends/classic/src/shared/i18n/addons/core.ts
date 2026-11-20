@@ -6,7 +6,7 @@
  * registration number is called a registration number, not a "company code".
  */
 export const core = {
-  // The Organisation profile app's front page (/organisation/dashboard), the
+  // The Organisation profile app's front page (/org/dashboard), the
   // organisation's counterpart of the person's /me and the operator's
   // /cp/profile: who this organisation is, and what has happened in it lately.
   "core.dashboard.lede": {

@@ -6,7 +6,7 @@
  * All rights reserved.
  */
 
-// An organisation's «Самбар» (/organisation/dashboard), drawn as a person's (portals/me/home/home-board) on a
+// An organisation's «Самбар» (/org/dashboard), drawn as a person's (portals/me/home/home-board) on a
 // computer and a phone alike: the title and a line under it; what is left to set up (an administrator's, only
 // while something is); four figures; the actions month by month and by kind; then the trail. Everything is read
 // from the organisation as it is: a step is done when what it asks for exists, the profile figure counts
@@ -88,14 +88,14 @@ export function OrganisationBoard() {
           icon: <ClipboardCheck />,
           title: t("core.dashboard.setup.profile_t"),
           action: t("core.dashboard.cta.fill"),
-          href: "/settings/general",
+          href: "/org/settings/general",
         },
         data.members <= 1 && {
           tone: "blue",
           icon: <Users />,
           title: t("core.dashboard.setup.members_t"),
           action: t("core.dashboard.cta.invite"),
-          href: "/settings/members",
+          href: "/org/settings/members",
         },
         data.apps === 0 && {
           tone: "violet",

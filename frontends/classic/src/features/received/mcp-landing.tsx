@@ -86,7 +86,7 @@ export default function McpLanding() {
     {
       tone: "teal",
       icon: I.bell,
-      chip: "/account/messages/received",
+      chip: "/me/messages/received",
       title: say("Хонх дуугарна", "The bell rings"),
       text: say(
         "Ирсэн зүйл «AI-аас ирсэн» хэсэгт гарчиг, хэнээс, хэзээтэйгээ орж, хонхонд мэдэгдэл гарна. Хуулж, устгаж болно.",

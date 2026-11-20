@@ -2,7 +2,7 @@
 
 /**
  * The person's portal: every screen a person opens at home, in the board's frame (shell/layout.tsx
- * hands them here instead of drawing the workspace shell). The person's own screens (/account/…)
+ * hands them here instead of drawing the workspace shell). The person's own screens (/me/…)
  * stand under «Би», an app's screens with the app's own menu beside them. An organisation's screens
  * are the workspace shell's, never this frame's.
  */
@@ -81,17 +81,17 @@ function WithSide({
 }
 
 /** The person's home, where signing in lands. */
-export const PERSON_HOME = "/account/dashboard";
+export const PERSON_HOME = "/me/dashboard";
 
 export function BoardShell({ pathname, menus, children }: { pathname: string; menus: BoardMenu[]; children: React.ReactNode }) {
   const { me } = useAccess();
   const { t } = useI18n();
   const asks = useAsks();
   // «Харилцагчид» is a section of the bar, the messenger the whole width: its partners and requests are its own filters.
-  const messages = pathname === "/account/messages" || pathname.startsWith("/account/messages/");
+  const messages = pathname === "/me/messages" || pathname.startsWith("/me/messages/");
   const home = pathname === PERSON_HOME;
   // An app's screens under the app's own name; the person's own under «Би».
-  const app = pathname.startsWith("/account") ? undefined : appRows(pathname, menus).rows[0]?.app_name;
+  const app = pathname.startsWith("/me") ? undefined : appRows(pathname, menus).rows[0]?.app_name;
   return (
     <BoardFrame side="me" me={me?.name || ""} waiting={asks?.length ?? 0} messages={messages} wide={home}>
       {messages ? (

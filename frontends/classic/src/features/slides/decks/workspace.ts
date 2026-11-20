@@ -226,7 +226,7 @@ const deck: Deck = {
         {
           tag: "Classic",
           title: "Цөмийн самбар",
-          text: "`/account/dashboard`, `/organisation/dashboard` — ажлын орчны цэс дотор.",
+          text: "`/me/dashboard`, `/org/dashboard` — ажлын орчны цэс дотор.",
         },
         { tag: "Easy", title: "Суурь жишээ", text: "Нүүр · Үйлчилгээ · Тайлан · Тохиргоо. Толгой, цэс, өнгө бүгд distribution-ийх." },
         { tag: "Нөхцөл 1", title: "Орчин өөрөө солигдохгүй", text: "Хуудас солиход хувийн / байгууллагын орчин хэвээр." },

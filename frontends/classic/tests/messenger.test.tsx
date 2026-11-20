@@ -1,5 +1,5 @@
 /**
- * «Мессеж» (/account/messages, src/features/messages): the conversation list
+ * «Мессеж» (/me/messages, src/features/messages): the conversation list
  * beside the open thread (?c=), a composer that sends on Enter, a retry for a
  * message that did not go, what came after the last one read on the live stream, and a
  * notification's conversation from another workspace offering the switch.
@@ -14,7 +14,7 @@ const params = vi.hoisted(() => ({ value: new URLSearchParams() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace }),
   useSearchParams: () => params.value,
-  usePathname: () => "/account/messages",
+  usePathname: () => "/me/messages",
 }));
 vi.mock("@/shared/api/messages", async (original) => ({
   ...(await original<typeof import("@/shared/api/messages")>()),
@@ -178,7 +178,7 @@ test("on a phone, a ?c= that is not in the list still has a way back", async () 
   render(<Messenger />);
   expect(await screen.findByText("messages.view.not_found")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "messages.action.back" }));
-  expect(replace).toHaveBeenCalledWith("/account/messages");
+  expect(replace).toHaveBeenCalledWith("/me/messages");
 });
 
 test("staff with the reply right can block a citizen's thread", async () => {
@@ -260,7 +260,7 @@ test("an ended partnership's conversation is read, not written", async () => {
 test("a computer opens on the first conversation; with none, it says there are none", async () => {
   messagesApi.conversations.mockResolvedValue([org]);
   const first = render(<Messenger />);
-  await waitFor(() => expect(replace).toHaveBeenCalledWith("/account/messages?c=c1"));
+  await waitFor(() => expect(replace).toHaveBeenCalledWith("/me/messages?c=c1"));
   first.unmount();
   replace.mockClear();
   messagesApi.conversations.mockResolvedValue([]);

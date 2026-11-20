@@ -226,7 +226,7 @@ const deck: Deck = {
         {
           tag: "Classic",
           title: "Core dashboard",
-          text: "`/account/dashboard`, `/organisation/dashboard` — inside the workspace menu.",
+          text: "`/me/dashboard`, `/org/dashboard` — inside the workspace menu.",
         },
         {
           tag: "Easy",

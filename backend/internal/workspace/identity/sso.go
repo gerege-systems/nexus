@@ -39,7 +39,7 @@ import (
 // Their Inbox («Хүсэлт» › Ирсэн), the first screen of every workspace: what
 // waits on them is what somebody who just signed in most needs to see. A person heading for a particular
 // screen still gets it: `next` is honoured, and this is only the fallback.
-const defaultLandingPath = "/account/dashboard"
+const defaultLandingPath = "/me/dashboard"
 
 // SsoClientEnabled reports whether this deployment signs people in elsewhere.
 func (h *Handlers) SsoClientEnabled() bool {

@@ -6,7 +6,7 @@
  * All rights reserved.
  */
 
-// The organisation dashboard's Үйл явдал tab (app/(organisation)/organisation/dashboard).
+// The organisation dashboard's Үйл явдал tab (app/(organisation)/org/dashboard).
 
 import React, { useMemo, useState } from "react";
 import { Search, ShieldCheck } from "lucide-react";

@@ -399,7 +399,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // No fallback: an app that owns no part of this route is not this page's
   // app, whichever it is. The profiles used to stand in here, which made them
   // built-ins in all but name; the App Store is the one built-in now.
-  // The person's own screens under /account (the App Store, e-ID…) are
+  // The person's own screens under /me (the App Store, e-ID…) are
   // in no app's menu — the server sends a home no store app — so they stand
   // under Platform's panel, not an empty one. So does an organisation's /apps.
   // The app whose entry matches longest owns the page: Platform's App Store row
@@ -420,7 +420,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         : undefined;
   const pageApp =
     (ownerApp && apps.find((app) => app.id === ownerApp)) ||
-    ((isUnder(pathname, "/account") || isUnder(pathname, "/apps")) && apps.find((app) => app.id === PLATFORM_APP)) ||
+    ((isUnder(pathname, "/me") || isUnder(pathname, "/apps")) && apps.find((app) => app.id === PLATFORM_APP)) ||
     null;
   const selected = pageApp;
   // Without the rail an app's menu is a panel of its own (AppsTree → AppPanelHead): the page's app opens it.
@@ -1095,7 +1095,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 {/* What the person's AI assistants sent («Мессеж» › «AI-аас ирсэн»): theirs alone, beside the bell. */}
                 {homeKind ? (
                   <Link
-                    href="/account/messages/received"
+                    href="/me/messages/received"
                     aria-label={t("home.received.title")}
                     title={t("home.received.title")}
                     className="grid size-[42px] place-items-center rounded-[12px]! border border-line bg-surface text-muted outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"

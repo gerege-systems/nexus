@@ -5,7 +5,7 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * A compiled module's person page inside the shell: /account/frame/<slug>/… frames
+ * A compiled module's person page inside the shell: /me/frame/<slug>/… frames
  * /r/me/<slug>/… (internal/workspace/menu framePath). An organisation's are
  * /apps/frame/<slug>/….
  */

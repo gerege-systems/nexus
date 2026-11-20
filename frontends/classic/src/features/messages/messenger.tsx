@@ -6,7 +6,7 @@
  * All rights reserved.
  */
 
-// «Мессеж» (/account/messages): the conversation list beside the open thread, picked by ?c=. In a home, the
+// «Мессеж» (/me/messages): the conversation list beside the open thread, picked by ?c=. In a home, the
 // citizen's threads with organisations; in an organisation, its staff's and the citizens' the person may see.
 // On a phone the thread takes the list's place. One list, no other screens (2026-11-14): what waits on an answer
 // (a connection, an app's request) on top, then the conversations, then a partner not written to yet. A request
@@ -43,7 +43,7 @@ import { useShareRequests } from "@/features/profile-detail/profile-detail";
 import { useRequests } from "./requests";
 import { Thread } from "./thread";
 
-const PATH = "/account/messages";
+const PATH = "/me/messages";
 
 /** What a conversation is called, to this reader. */
 export function titleOf(c: Conversation, home: boolean, me: string | undefined): string {
