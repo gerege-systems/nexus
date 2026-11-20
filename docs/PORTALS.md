@@ -1,0 +1,146 @@
+# Гурван портал руу шилжих төлөвлөгөө
+
+Энэ бол **зорилго ба ажлын дараалал** — бусад баримтаас ялгаатай нь одоогийн байдал биш, хүрэх байдлыг
+тодорхойлно. Алхам бүр дууссаны дараа «Төлөв» багана шинэчлэгдэж, эцэст нь энэ баримт
+[Архитектур](ARCHITECTURE.md)-т шингээд устна.
+
+[Баримтын төв](README.md) · [Архитектур](ARCHITECTURE.md) · [Distribution](DISTRIBUTION.md)
+
+---
+
+## Яагаад
+
+Backend гурван урсгалтай (хүн, байгууллага, оператор) бөгөөд хилээ тестээр сахидаг
+([Архитектур — Нэг бинарь, гурван урсгал](ARCHITECTURE.md#нэг-бинарь-гурван-урсгал)). Frontend ижил гурван
+зүйлийг долоон route бүлгээр (`(account)`, `(organisation)`, `(work)`, `(apps)`, `(board)`, `(console)`, `cp`),
+хоёр горимоор (Classic, Easy) дүрсэлдэг байсан бөгөөд «console» гэдэг үг хоёр өөр зүйлийг нэрлэдэг:
+операторын консол (`/cp`) ба түүний аппууд (`(console)`: backups, dwh, monitoring).
+
+Үр дүн нь: хүний нүүр хоёр (`/account/dashboard`, `/board`), байгууллагын тохиргоо хоёр
+(`/settings/*`, `/board/org/settings/*`), тайлан хоёр, гишүүдийн жагсаалт хоёр.
+
+## Хүрэх бүтэц
+
+| Портал | Хэнд | Хаяг | API | Нэвтрэлт | Хүрээ |
+| --- | --- | --- | --- | --- | --- |
+| Хүний портал | Хүн өөрөө | `nexus.gerege.net/me` | `/api/v1/me` | `session_token` | Самбарын хүрээ (`features/board/frame.tsx`): дээд мөр, утсан дээр доод таб |
+| Байгууллагын портал | Гишүүн ба админ | `nexus.gerege.net/org` | `/api/v1` | `session_token` | Ажлын shell (`shell/layout.tsx`): rail, зүүн цэс |
+| Админ консол | Суулгацын оператор | `admin.nexus.gerege.net` | `/api/platform/v1` | `cp_session` | Консолын хүрээ (`features/console/console.tsx`) |
+
+Байгууллагын портал хоёр хэсэгтэй: **Ажил** (суулгасан аппууд, `/work`, мессеж) ба **Удирдлага** (гишүүд,
+эрх, апп суулгалт, интеграц, API, хадгалалт, тайлан, audit). Удирдлага бол байгууллагын control panel;
+зөвхөн эрхтэй хүнд харагдана.
+
+### Дүрэм
+
+1. **Нэг ойлголт, нэг үг.** Интерфэйс ба замд «байгууллага / org». «Console» зөвхөн операторынх.
+2. **Хүрээг session шийднэ, сонголт биш.** Гэртээ байгаа хүн самбарын хүрээнд, байгууллагад байгаа хүн shell-д.
+   Хүн, суулгац аль аль нь үүнийг сольдоггүй.
+3. **Порталууд бие биенээ import хийхгүй**; дундын зүйл `src/shared`, `src/shell`-д. `tests/structure.test.mjs`
+   шалгана (backend-ийн `internal/planes_test.go`-той ижил санаа).
+4. **Эрхийг сервер шийднэ.** Цэсэнд нуух нь тав тух; API өөрөө шалгана.
+5. **Операторын хил хөдлөхгүй.** Тусдаа бүртгэл, cookie, DB role, хост, impersonation-ий audit хэвээр.
+
+## Алхмууд
+
+Алхам бүр тусдаа commit (боломжтой бол тусдаа PR), `changelog.d/`-ийн фрагменттэй. Салбар: `refactor/three-portals`.
+
+| # | Алхам | Хаяг өөрчлөгдөх үү | Төлөв |
+| --- | --- | --- | --- |
+| 1 | Classic / Easy сонголтыг нэг болгох | `/board` → `/account/dashboard` | Хийгдсэн (2026-11-20) |
+| 1b | Backend-ээс `platform.dashboard` тохиргоог хасах | Үгүй | Хүлээгдэж буй |
+| 2 | Файлуудыг `src/portals/{me,org,admin}` руу зөөх, import-ийн хилийн тест | Үгүй | Хүлээгдэж буй |
+| 3 | Байгууллагын удирдлагыг нэг хэсэгт цуглуулах, давхардлыг арилгах | `/board/org/*` → shell-ийн дэлгэц | Хүлээгдэж буй |
+| 4 | `(console)`-ийн аппуудыг админ консолын апп болгох | Үгүй | Хүлээгдэж буй |
+| 5 | Хаягийг `/me`, `/org` болгох, native клиентүүдийг шинэчлэх | Тийм | Хүлээгдэж буй |
+| 6 | Баримт ба `CLAUDE.md`-ийг шинэ бүтцээр засах | Үгүй | Хүлээгдэж буй |
+
+### 1. Classic / Easy сонголтыг нэг болгох — хийгдсэн
+
+- Гэртээ байгаа хүний (`workspace_kind = personal`) бүх дэлгэц самбарын хүрээнд; байгууллагын бүх дэлгэц shell-д
+  (`shell/layout.tsx`, `features/board/board-shell.tsx`).
+- Хүний нүүр нэг: `/account/dashboard` (v1.118.0-ийн загвар, `features/home`), самбарын хүрээн дотор, хажуудаа
+  «Тойм / Тайлан» цэстэй. `/board` түүн рүү чиглэнэ; самбарын өөрийн нүүр (`features/board/me.tsx`) устсан.
+- Устсан: бүртгэлийн цэсний «Самбар: Classic | Easy», `shared/dashboard-choice.ts`, `boardFor`,
+  `NEXT_PUBLIC_BOARD_HOME`.
+- Ажлын орчин солиход: гэрээс байгууллага руу — shell-ийн дэлгэц; буцаад гэртээ — хүний самбарын дэлгэц хэвээр
+  (`shell/switch-landing.ts`).
+- Засвар: самбарын хүрээнд Maintenance, зарлал, impersonation-ий туузууд зурагддаг болсон (өмнө нь Easy-д
+  зурагддаггүй байв).
+
+**Зориуд үлдээсэн:**
+
+- `/auth/me` `dashboard` талбарыг илгээсээр байгаа, frontend уншихгүй (1b).
+- `/board/org/*` ба `features/board`-ийн байгууллагын файлууд (`org.tsx`, `overview.tsx`, `people.tsx`,
+  `billing.tsx`, `settings.tsx`, `pulse.tsx`) хаягаараа нээгдсээр байгаа, гэхдээ аль ч цэснээс хүрэхгүй. 3-р алхам
+  тэдгээрийг shell-ийн дэлгэцтэй харьцуулж, давтагдаагүй чадварыг нь зөөсний дараа устгана.
+
+### 1b. Backend-ээс `platform.dashboard`-ыг хасах
+
+- `backend/internal/platform/settings/keys.go` (`Dashboard`, `PLATFORM_DASHBOARD`),
+  `backend/internal/workspace/auth/me.go` (`Dashboard` талбар, `dashboardOf`),
+  `backend/internal/workspace/auth/testdata/me.json`, AI-ийн мэдлэгийн багц (`knowledge/pack.json`, тест нь
+  `platform.dashboard`-ыг нэрлэдэг), `.env.example`.
+- Frontend: `shell/access.ts`-ийн `Identity.dashboard`, `cp.setting.platform.dashboard` орчуулга.
+  `tests/me-contract.test.tsx` хоёр талыг тулгадаг тул хоёулаа нэг commit-д.
+- Шалгах: `go test ./...` (migration-тэй), vitest.
+
+### 2. Порталын хавтас
+
+- `src/features/*` ба `src/app/*`-ийн файлуудыг эзэмшигч порталаар нь `src/portals/me`, `src/portals/org`,
+  `src/portals/admin` руу зөөнө. Route бүлгүүд (`src/app`) хаягаа хадгална.
+- `features/console` + `app/cp` → `portals/admin`. `features/board`-ийн хувийн хэсэг + `features/home` +
+  `features/profile*` → `portals/me`. `features/organisation` + `(organisation)` → `portals/org`.
+- `tests/structure.test.mjs`-д «портал нөгөө порталыг import хийхгүй» дүрэм; одоогийн зөрчлүүдийг
+  `structure-allowlist.json`-д шалтгаантай нь бүртгэж, дараагийн алхмуудад цөөрүүлнэ.
+
+### 3. Байгууллагын удирдлага
+
+| Одоо | Удирдлага дахь хэсэг |
+| --- | --- |
+| `settings/general`, байгууллагын профайл | Ерөнхий |
+| `settings/members`, урилга, `settings/join`; `board/people.tsx` | Гишүүд ба элсэлт |
+| `settings/access` | Эрх |
+| `settings/services`, `apps/appstore` | Апп ба үйлчилгээ |
+| `settings/integrations`, `settings/api`, `apps/sso-clients`; `/work`-ийн `api-keys`, `usage`, `channels` | Интеграц ба API |
+| `settings/storage` | Хадгалалт |
+| `organisation/dashboard`; `board/org.tsx`, `board/pulse.tsx` | Тойм ба audit |
+| `reports`; `board/overview.tsx` | Тайлан |
+| `board/billing.tsx` | Харьцуулж шийднэ: shell-д ижил дэлгэц байхгүй бол зөөнө |
+
+Дараа нь `/board/org/*` устаж, хуучин хаягууд нь шинэ дэлгэц рүү чиглэнэ. Операторын консолд байгаа, байгууллагын
+талд дутуу зүйлс (хэрэглээний график, бүрэн audit trail) байгууллагын хүрээтэй endpoint шаардаж магадгүй — эхлээд
+`internal/server/testdata/routes.txt`-ээс шалгана.
+
+### 4. Консолын аппууд
+
+`(console)` (backups, dwh, monitoring) → админ консолын апп, `portals/admin` дор. Тэдгээр нь өөрийн хост
+(`backups.*`, `reports.*`, `monitoring.*`) дээр ажилладаг тул хост ба session-ий зохицуулалт
+([Дэд домэйнууд](systems/SUBDOMAINS.md)) хэвээр; зөвхөн кодын байрлал ба нэр өөрчлөгдөнө.
+
+### 5. Хаяг
+
+- `/account/*` → `/me/*`, `/organisation/*` + `/settings/*` + `/reports` → `/org/*`; хуучин хаяг бүр
+  `next.config.ts`-д redirect-тэй (суулгасан native аппын хуучин хувилбар, имэйл ба мэдэгдлийн холбоос).
+  Одоо `/me` → `/account` чиглүүлэлт байгаа — урвуулна.
+- Backend: цэсний зам (`internal/workspace/menu/menu.go`), мэдэгдлийн холбоос, нэвтрэлтийн `next`.
+- Native: [Bridge гэрээ](SHELL_CONTRACT.md), `native-apps/shared`, `apple-app-site-association`, PWA-ийн
+  `start_url`.
+- Хамгийн эрсдэлтэй алхам: тусдаа PR, staging дээр native клиент бүрээр шалгана.
+
+### 6. Баримт
+
+[Архитектур](ARCHITECTURE.md), [Диаграмм](DIAGRAMS.md), [Distribution](DISTRIBUTION.md) (Easy горимын хэсэг),
+[Операторын консол](systems/CONSOLE.md), `frontends/README.md`, `CLAUDE.md` (Easy горимын дүрэм). Хүсвэл
+`backend/internal/console` → `internal/operator`.
+
+## Шалгах жагсаалт (алхам бүрд)
+
+```bash
+cd frontends/classic
+npx tsc --noEmit && npm run lint && npm test
+npm run i18n:check && npm run api:check && npm run links:check && npm run host:check
+npm run test:e2e
+```
+
+Backend хөндөгдсөн бол `go test ./...`; баримт хөндөгдсөн бол `node scripts/check-doc-links.mjs`.
