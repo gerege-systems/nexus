@@ -35,7 +35,7 @@ func TestSearchFindsTheAnswer(t *testing.T) {
 		{"PDF гарын үсэг зурах", "гарын үсэг"},
 		{"distribution өөрийн самбар board", "board"},
 		{"contract.mn гэрээ", "contract.mn"},
-		{"platform.dashboard тохиргоо", "platform.dashboard"},
+		{"platform.access_mode тохиргоо", "platform.access_mode"},
 	} {
 		hits := Search(c.query, 4)
 		if len(hits) == 0 {

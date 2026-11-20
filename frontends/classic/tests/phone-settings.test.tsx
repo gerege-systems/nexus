@@ -10,7 +10,7 @@ import userEvent from "@testing-library/user-event";
 const api = vi.hoisted(() => ({ getMyUnreadCount: vi.fn(async () => ({ unread: 3 })), updatePreferences: vi.fn() }));
 
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
-vi.mock("next/navigation", () => ({ usePathname: () => "/account/services" }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/me/services" }));
 vi.mock("@/shell/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/shell/api")>()),
   api,
@@ -33,21 +33,21 @@ test("«Тохиргоо» lists every place as a row, and the search narrows th
         {
           heading: "Хувь хүн",
           items: [
-            { href: "/account/dashboard", label: "Самбар", icon: <i />, on: false },
-            { href: "/account/services", label: "Үйлчилгээ", icon: <i />, on: true },
+            { href: "/me/dashboard", label: "Самбар", icon: <i />, on: false },
+            { href: "/me/services", label: "Үйлчилгээ", icon: <i />, on: true },
           ],
         },
-        { heading: "Миний тохиргоо", items: [{ href: "/account/settings/storage", label: "Файлын сан", icon: <i />, on: false }] },
+        { heading: "Миний тохиргоо", items: [{ href: "/me/settings/storage", label: "Файлын сан", icon: <i />, on: false }] },
       ]}
       account={account()}
     />,
   );
   const hrefs = () => screen.getAllByRole("link").map((a) => a.getAttribute("href"));
   // The account's notifications row comes last, under the places.
-  expect(hrefs()).toEqual(["/account/dashboard", "/account/services", "/account/settings/storage", "/account/messages/notifications"]);
+  expect(hrefs()).toEqual(["/me/dashboard", "/me/services", "/me/settings/storage", "/me/messages/notifications"]);
   expect(screen.getByRole("link", { name: /Үйлчилгээ/ }).getAttribute("aria-current")).toBe("page");
   await user.type(screen.getByRole("searchbox"), "файл");
-  expect(hrefs()).toEqual(["/account/settings/storage"]);
+  expect(hrefs()).toEqual(["/me/settings/storage"]);
 });
 
 test("under the places, the account: the workspace, notifications with the count, and signing out", async () => {
@@ -56,10 +56,25 @@ test("under the places, the account: the workspace, notifications with the count
   const onLogout = vi.fn();
   render(<PhoneSettings groups={[]} account={account(onSwitch, onLogout)} />);
   const bell = screen.getByRole("link", { name: /web.notifications.title/ });
-  expect(bell.getAttribute("href")).toBe("/account/messages/notifications");
+  expect(bell.getAttribute("href")).toBe("/me/messages/notifications");
   await waitFor(() => expect(bell.textContent).toContain("3"));
   await user.click(screen.getByRole("button", { name: /Демо ХХК/ }));
   expect(onSwitch).toHaveBeenCalledOnce();
   await user.click(screen.getByRole("button", { name: "web.action.logout" }));
   expect(onLogout).toHaveBeenCalledOnce();
+});
+
+test("the language is a row of the group that holds «Харагдах байдал», wherever that group stands", () => {
+  render(
+    <PhoneSettings
+      groups={[
+        { heading: "Миний тохиргоо", items: [{ href: "/me/settings/appearance", label: "Харагдах байдал", icon: <i />, on: false }] },
+        { heading: "Апп", items: [{ href: "/apps/x", label: "X", icon: <i />, on: false }] },
+      ]}
+      account={account()}
+    />,
+  );
+  const language = screen.getByLabelText("base.field.language");
+  const look = screen.getByRole("link", { name: "Харагдах байдал" });
+  expect(language.closest("ul")).toBe(look.closest("ul"));
 });

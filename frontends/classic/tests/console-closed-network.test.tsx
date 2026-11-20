@@ -12,14 +12,14 @@ import type { ReactNode } from "react";
 const stub = vi.hoisted(() => ({ eidAvailable: vi.fn() }));
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/", useSearchParams: () => new URLSearchParams() }));
-vi.mock("@/features/console/api", () => ({
+vi.mock("@/portals/admin/console/api", () => ({
   consoleAPI: () => "https://admin.example/api/platform/v1",
   cp: { eidAvailable: stub.eidAvailable },
 }));
 
 import { ApiError } from "@/shared/api/request";
 import { I18nProvider } from "@/shared/i18n";
-import { ConsoleSignIn } from "@/features/console/console-sign-in";
+import { ConsoleSignIn } from "@/portals/admin/console/console-sign-in";
 
 const Door = ({ eid, form }: { eid: ReactNode; form: ReactNode }) => (
   <div>

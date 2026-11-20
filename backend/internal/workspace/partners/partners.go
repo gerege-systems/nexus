@@ -460,9 +460,9 @@ func (s *Store) ring(ctx context.Context, claims auth.UserClaims, id, what strin
 		body = map[string]string{"mn": us + " таны харилцагч боллоо", "en": us + " is now your connection"}
 	}
 	// «Харилцагчид» (frontend features/messages): a request under its «Хүсэлт», a new partner under its «Харилцагчид».
-	link := "/account/messages?f=requests&w="
+	link := "/me/messages?f=requests&w="
 	if what == "accepted" {
-		link = "/account/messages?f=partners&w="
+		link = "/me/messages?f=partners&w="
 	}
 	for _, rc := range to {
 		n := nexus.Notification{

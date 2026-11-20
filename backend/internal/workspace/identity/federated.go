@@ -108,7 +108,7 @@ func (f federated) Link(w http.ResponseWriter, r *http.Request, key string, id n
 	if !ok {
 		return
 	}
-	f.h.linkSocialToCurrentAccount(w, r, asSocial(b), proven(id), ssoclient.SafeNext(next, "/account/dashboard"))
+	f.h.linkSocialToCurrentAccount(w, r, asSocial(b), proven(id), ssoclient.SafeNext(next, "/me/dashboard"))
 }
 
 func (f federated) Fail(w http.ResponseWriter, r *http.Request, key, reason string, link bool) {

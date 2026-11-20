@@ -130,9 +130,10 @@ func checkBuiltInRows(t *testing.T, menus []nexus.MenuDefinition, want []builtIn
 type builtInRow struct{ app, id, parent, path, label, icon string }
 
 // With nothing installed, an organisation caller's menu is the built-in
-// Platform: «Байгууллага» (the dashboard) and «Тохиргоо» (Ерөнхий — the record and
-// access control —, the connectors, and the App Store last) — HandleMenus hides
-// each from those without it.
+// Platform: «Байгууллага» (its work: the dashboard, messages, services) and
+// «Удирдлага» (the record, the members, access, the connectors, the plan, and the
+// App Store last) — HandleMenus hides each from those without it. The
+// organisation's rows are under its id (/org/<id>/…; "tenant" here).
 func TestAnOrganisationCallerWithNothingInstalledGetsPlatformAndSettings(t *testing.T) {
 	menus, err := menu.GetTenantMenus(context.Background(),
 		enabledStore{}, "tenant", "user-1", "mn", false)
@@ -142,18 +143,19 @@ func TestAnOrganisationCallerWithNothingInstalledGetsPlatformAndSettings(t *test
 	checkBuiltInRows(t, menus, []builtInRow{
 		// Groups before their items: the order GetTenantMenus sorts into.
 		{coreapps.PlatformID, "platform_modules", "", "", "Байгууллага", "boxes"},
-		{coreapps.PlatformID, menu.SettingsGroupID, "", "", "Байгууллагын тохиргоо", "settings"},
-		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/organisation/dashboard", "Самбар", "layout-dashboard"},
-		{coreapps.PlatformID, menu.MessagesItemID, "platform_modules", "/account/messages", "Харилцагчид", "message-circle"},
-		{coreapps.PlatformID, menu.ServicesItemID, "platform_modules", "/account/services", "Үйлчилгээ", "layout-grid"},
-		{coreapps.PlatformID, menu.MembersItemID, "platform_modules", "/settings/members", "Ажилтан", "users"},
-		{coreapps.PlatformID, menu.ProfileItemID, menu.SettingsGroupID, "/settings/general", "Байгууллагын мэдээлэл", "landmark"},
-		{coreapps.PlatformID, menu.JoinItemID, menu.SettingsGroupID, "/settings/join", "Элсэх QR ба маягт", "qr-code"},
-		{coreapps.PlatformID, menu.ServicesSettingsItemID, menu.SettingsGroupID, "/settings/services", "Үйлчилгээний хүртээл", "layout-grid"},
-		{coreapps.PlatformID, menu.AccessItemID, menu.SettingsGroupID, "/settings/access", "Дүр ба эрх", "users"},
-		{coreapps.PlatformID, menu.ConnectionsItemID, menu.SettingsGroupID, "/settings/integrations", "Холболт", "link"},
-		{coreapps.PlatformID, menu.StorageItemID, menu.SettingsGroupID, "/settings/storage", "Файлын сан", "hard-drive"},
-		{coreapps.PlatformID, menu.APIItemID, menu.SettingsGroupID, "/settings/api", "API ба Webhook", "code"},
+		{coreapps.PlatformID, menu.SettingsGroupID, "", "", "Удирдлага", "settings"},
+		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/org/tenant/dashboard", "Самбар", "layout-dashboard"},
+		{coreapps.PlatformID, menu.MessagesItemID, "platform_modules", "/me/messages", "Харилцагчид", "message-circle"},
+		{coreapps.PlatformID, menu.ServicesItemID, "platform_modules", "/me/services", "Үйлчилгээ", "layout-grid"},
+		{coreapps.PlatformID, menu.ProfileItemID, menu.SettingsGroupID, "/org/tenant/settings/general", "Байгууллагын мэдээлэл", "landmark"},
+		{coreapps.PlatformID, menu.MembersItemID, menu.SettingsGroupID, "/org/tenant/settings/members", "Ажилтан", "users"},
+		{coreapps.PlatformID, menu.JoinItemID, menu.SettingsGroupID, "/org/tenant/settings/join", "Элсэх QR ба маягт", "qr-code"},
+		{coreapps.PlatformID, menu.ServicesSettingsItemID, menu.SettingsGroupID, "/org/tenant/settings/services", "Үйлчилгээний хүртээл", "layout-grid"},
+		{coreapps.PlatformID, menu.AccessItemID, menu.SettingsGroupID, "/org/tenant/settings/access", "Дүр ба эрх", "users"},
+		{coreapps.PlatformID, menu.ConnectionsItemID, menu.SettingsGroupID, "/org/tenant/settings/integrations", "Холболт", "link"},
+		{coreapps.PlatformID, menu.StorageItemID, menu.SettingsGroupID, "/org/tenant/settings/storage", "Файлын сан", "hard-drive"},
+		{coreapps.PlatformID, menu.PlanItemID, menu.SettingsGroupID, "/org/tenant/settings/plan", "Багц ба хязгаар", "gauge"},
+		{coreapps.PlatformID, menu.APIItemID, menu.SettingsGroupID, "/org/tenant/settings/api", "API ба Webhook", "code"},
 		{coreapps.PlatformID, menu.StoreItemID, menu.SettingsGroupID, "/apps", "Апп Дэлгүүр", "store"},
 	})
 	if menus[0].AppName != "Самбар" || menus[0].AppIcon != "layout-dashboard" {
@@ -173,15 +175,15 @@ func TestAHomeCallerWithNothingInstalledGetsPlatformAndSettings(t *testing.T) {
 	checkBuiltInRows(t, menus, []builtInRow{
 		{coreapps.PlatformID, "platform_modules", "", "", "Хувь хүн", "boxes"},
 		{coreapps.PlatformID, menu.SettingsGroupID, "", "", "Миний тохиргоо", "settings"},
-		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/account/dashboard", "Самбар", "layout-dashboard"},
-		{coreapps.PlatformID, menu.MessagesItemID, "platform_modules", "/account/messages", "Харилцагчид", "message-circle"},
-		{coreapps.PlatformID, menu.ServicesItemID, "platform_modules", "/account/services", "Үйлчилгээ", "layout-grid"},
-		{coreapps.PlatformID, "platform_profile", menu.SettingsGroupID, "/account/profile", "Миний мэдээлэл", "user-round"},
-		{coreapps.PlatformID, "platform_appearance", menu.SettingsGroupID, "/account/settings/appearance", "Харагдах байдал", "contrast"},
-		{coreapps.PlatformID, "platform_organisations", menu.SettingsGroupID, "/account/settings/organisations", "Харьяалагдах байгууллага", "building-2"},
-		{coreapps.PlatformID, "platform_security", menu.SettingsGroupID, "/account/settings/security", "Аюулгүй байдал", "lock"},
-		{coreapps.PlatformID, "platform_integrations", menu.SettingsGroupID, "/account/settings/integrations", "Холболт", "link"},
-		{coreapps.PlatformID, "platform_storage", menu.SettingsGroupID, "/account/settings/storage", "Файлын сан", "hard-drive"},
+		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/me/dashboard", "Самбар", "layout-dashboard"},
+		{coreapps.PlatformID, menu.MessagesItemID, "platform_modules", "/me/messages", "Харилцагчид", "message-circle"},
+		{coreapps.PlatformID, menu.ServicesItemID, "platform_modules", "/me/services", "Үйлчилгээ", "layout-grid"},
+		{coreapps.PlatformID, "platform_profile", menu.SettingsGroupID, "/me/profile", "Миний мэдээлэл", "user-round"},
+		{coreapps.PlatformID, "platform_appearance", menu.SettingsGroupID, "/me/settings/appearance", "Харагдах байдал", "contrast"},
+		{coreapps.PlatformID, "platform_organisations", menu.SettingsGroupID, "/me/settings/organisations", "Харьяалагдах байгууллага", "building-2"},
+		{coreapps.PlatformID, "platform_security", menu.SettingsGroupID, "/me/settings/security", "Аюулгүй байдал", "lock"},
+		{coreapps.PlatformID, "platform_integrations", menu.SettingsGroupID, "/me/settings/integrations", "Холболт", "link"},
+		{coreapps.PlatformID, "platform_storage", menu.SettingsGroupID, "/me/settings/storage", "Файлын сан", "hard-drive"},
 	})
 	if menus[0].AppName != "Самбар" || menus[0].AppIcon != "layout-dashboard" {
 		t.Fatalf("the platform tile should be Самбар/layout-dashboard, got %+v", menus[0])
@@ -276,7 +278,9 @@ func TestAnOrganisationCallerGetsNeitherThePersonScreensNorPersonApps(t *testing
 		t.Fatalf("menus: %v", err)
 	}
 	for _, m := range menus {
-		if strings.HasPrefix(m.Path, "/me/") || m.AppID == mod.ID() {
+		// Messages and services are both kinds' rows, at the person's address; nothing else of /me is.
+		shared := m.ID == menu.MessagesItemID || m.ID == menu.ServicesItemID
+		if (strings.HasPrefix(m.Path, "/me/") && !shared) || m.AppID == mod.ID() {
 			t.Fatalf("expected no person screens or person-app entries for an organisation caller, got %+v in %+v", m, menus)
 		}
 	}

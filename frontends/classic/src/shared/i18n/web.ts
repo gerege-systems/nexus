@@ -74,7 +74,7 @@ export const web = {
   "web.phone.no_events": { mn: "Энэ төрлийн үйлдэл алга.", en: "No actions of this kind." },
   "web.phone.health": { mn: "Эрүүл мэнд", en: "Health" },
   "web.phone.back": { mn: "Буцах", en: "Back" },
-  // «Байгууллагад нэгдэх» (src/features/profile/join-dialog).
+  // «Байгууллагад нэгдэх» (src/portals/me/profile/join-dialog).
   "me.join.sub": {
     mn: "Байгууллагын QR-ыг уншуулах, урилгын код, холбоос оруулах эсвэл бүртгэлтэй байгууллагаас сонгоод хүсэлт илгээнэ.",
     en: "Scan the organisation's QR, enter an invitation code or link, or pick a registered organisation, then ask.",
@@ -106,7 +106,7 @@ export const web = {
     mn: "Хүсэлт илгээгдлээ. «Хүсэлт» → «Илгээсэн»-ээс хариуг нь харна.",
     en: "Sent. Its answer will be in Requests → Outbox.",
   },
-  // «Үйлчилгээ»: the apps' services for a citizen (src/features/home/services).
+  // «Үйлчилгээ»: the apps' services for a citizen (src/portals/me/home/services).
   "web.services.title": { mn: "Үйлчилгээ", en: "Services" },
   "web.services.sub": {
     mn: "Суусан аппуудын танд үзүүлэх бүх үйлчилгээ, нэг дор.",
@@ -152,10 +152,10 @@ export const web = {
   },
   "web.services.store": { mn: "Апп Дэлгүүр", en: "App Store" },
   "web.services.none": { mn: "Одоогоор үйлчилгээ зарласан апп алга.", en: "No app offers a service yet." },
-  // «Хүсэлт»: the Inbox and the Outbox as its tabs (app/(account)/account/messages).
+  // «Хүсэлт»: the Inbox and the Outbox as its tabs (app/(account)/me/messages).
   "web.requests.title": { mn: "Үйл явдал", en: "Activity" },
   "web.requests.sub": { mn: "Танд ирсэн, таны илгээсэн бүхэн нэг дор.", en: "What came to you and what you sent, in one place." },
-  // The Inbox (src/features/home/inbox, /account/messages/inbox; the console's /cp/inbox).
+  // The Inbox (src/portals/me/home/inbox, /me/messages/inbox; the console's /cp/inbox).
   "web.inbox.requests": { mn: "Хүсэлт", en: "Requests" },
   "web.inbox.join_requests": { mn: "Нэгдэх хүсэлт", en: "Requests to join" },
   "web.inbox.sent_sub": { mn: "Таны бусдаас хүссэн зүйл, түүний хариу.", en: "What you asked of others, and their answers." },
@@ -182,7 +182,7 @@ export const web = {
   "web.inbox.state.in_progress": { mn: "Шийдэгдэж буй", en: "In progress" },
   "web.inbox.state.done": { mn: "Гүйцэтгэсэн", en: "Done" },
   "web.inbox.state.cancelled": { mn: "Цуцалсан", en: "Cancelled" },
-  // The org App Store and the members on a phone (src/features/store/store-phone, src/features/organisation/members-phone).
+  // The org App Store and the members on a phone (src/features/store/store-phone, src/portals/org/organisation/members-phone).
   "web.phone.store.title": { mn: "Апп Дэлгүүр", en: "App Store" },
   "web.phone.store.sub": { mn: "Гарын үсэгтэй, баталгаат аппууд", en: "Signed, verified apps" },
   "web.phone.store.get": { mn: "Авах", en: "Get" },
@@ -335,6 +335,18 @@ export const web = {
     mn: "Та одоо хувийн гэртээ байна, харьяалагдах байгууллага алга.",
     en: "You are in your personal home and belong to no organisation.",
   },
+  // An /org/<id>/… link to an organisation other than the session's (portals/org/organisation/org-address).
+  "web.org_link.title": { mn: "Өөр байгууллагын хуудас", en: "A page of another organisation" },
+  "web.org_link.body": {
+    mn: "Энэ холбоос таны одоо ажиллаж буй орчноос өөр байгууллагын хуудсыг нээнэ. Тэр байгууллага руу шилжих үү?",
+    en: "This link opens a page of an organisation other than the one you are working in. Switch to it?",
+  },
+  "web.org_link.switch": { mn: "Тэр байгууллага руу шилжих", en: "Switch to that organisation" },
+  "web.org_link.stay": { mn: "Одоогийн орчинд үлдэх", en: "Stay where I am" },
+  "web.org_link.denied": {
+    mn: "Та энэ байгууллагад хандах эрхгүй, эсвэл ийм байгууллага байхгүй.",
+    en: "You have no access to this organisation, or there is no such organisation.",
+  },
   "web.message.only_tenant_hint": {
     mn: "Өөр байгууллага таныг урих эсвэл нэгдэх хүсэлтийг тань батлахад энд нэмэгдэнэ.",
     en: "Another organisation appears here once it invites you or approves your request to join.",
@@ -350,7 +362,7 @@ export const web = {
   // The switcher's second line for a personal workspace. Its slug is derived
   // from a user id and says nothing, so the row says what it is instead.
   "web.label.my_home": { mn: "Хувь хүн", en: "Personal" },
-  // The organisation's «Тохиргоо» screen's two tabs (app/(organisation)/settings/layout.tsx).
+  // The organisation's «Тохиргоо» screen's two tabs (app/(organisation)/org/[org]/settings/layout.tsx).
   "web.settings.tabs": { mn: "Тохиргооны хэсгүүд", en: "Settings sections" },
   "web.settings.tab.general": { mn: "Бүртгэл", en: "Record" },
   "web.settings.tab.access": { mn: "Эрхийн тохиргоо", en: "Roles and access" },
@@ -365,7 +377,7 @@ export const web = {
     mn: "Нэвтрэх нэр, нууц үг, passkey, и-мэйлээр ирэх мэдэгдэл.",
     en: "Your username, password, passkeys and e-mail notifications.",
   },
-  // The person's own «Тохиргоо» (app/(account)/account/settings/layout.tsx).
+  // The person's own «Тохиргоо» (app/(account)/me/settings/layout.tsx).
   "web.settings.tab.appearance": { mn: "Харагдах байдал", en: "Appearance" },
   "web.settings.tab.account": { mn: "Бүртгэл", en: "Account" },
   "web.settings.prefs.title": { mn: "Хувийн тохиргоо", en: "Preferences" },
@@ -409,7 +421,6 @@ export const web = {
   // The dashboard design switcher (UserMenu) and the 2026-10 single-sidebar shell (components/ShellV2).
   "web.label.home": { mn: "Нүүр", en: "Home" },
   // The account menu's dashboard choice: Classic (the shell's) or Focus (the board).
-  "web.field.dashboard": { mn: "Самбар", en: "Dashboard" },
   // The «багангүй» v2 sidebar's sections and the bar's search.
   "web.action.new_organisation": { mn: "Байгууллага", en: "Organisation" },
   "web.settings.profile.title": { mn: "Байгууллагын мэдээлэл", en: "Organisation info" },
@@ -421,7 +432,6 @@ export const web = {
   "web.settings.security.sub": { mn: "Таны мэдээлэл, нэвтрэх арга, мэдэгдэл", en: "Your details, how you sign in, what you hear about" },
   "web.action.back": { mn: "Буцах", en: "Back" },
   "web.label.my_apps": { mn: "Миний аппууд", en: "My apps" },
-  "web.label.org_settings": { mn: "Байгууллагын тохиргоо", en: "Organisation settings" },
   "web.label.my_settings": { mn: "Миний тохиргоо", en: "My settings" },
   "web.label.org_profile": { mn: "Байгууллагын профайл", en: "Organisation profile" },
   "web.label.home_sub": { mn: "e-ID, миний аппууд", en: "e-ID, my apps" },

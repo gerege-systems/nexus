@@ -15,6 +15,5 @@
     { "kind": "info", "title": "Шинэ хувилбар гарлаа", "body": "" }
   ],
   "impersonated": false,
-  "edge_views": false,
-  "dashboard": "classic"
+  "edge_views": false
 }

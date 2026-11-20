@@ -2,7 +2,7 @@
 
 /**
  * The operator's own front page, in the user dashboard's design: a greeting,
- * the figures and what they did lately (features/console/operator-dashboard).
+ * the figures and what they did lately (portals/admin/console/operator-dashboard).
  * Their account — name, password, e-ID — is Тохиргоо › Бүртгэл
  * (/cp/config/account). The full history is the second tab.
  */
@@ -11,8 +11,8 @@ import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Skeleton, Tabs, TabsContent } from "@gerege-systems/ui";
 
-import { OperatorActivity, OperatorOverview } from "@/features/console/operator-dashboard";
-import { cp, type MyActivity } from "@/features/console/api";
+import { OperatorActivity, OperatorOverview } from "@/portals/admin/console/operator-dashboard";
+import { cp, type MyActivity } from "@/portals/admin/console/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 
@@ -68,7 +68,7 @@ function ProfileDashboard() {
     );
   }
 
-  // The greeting and the tabs are the console frame's, over this page and the health (features/console/dashboard-tabs).
+  // The greeting and the tabs are the console frame's, over this page and the health (portals/admin/console/dashboard-tabs).
   return (
     <div className="w-full space-y-6">
       <Tabs value={tab}>

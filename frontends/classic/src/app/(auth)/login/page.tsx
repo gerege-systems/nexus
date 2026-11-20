@@ -18,7 +18,7 @@ import { GoogleMark, SocialMark } from "@/shell/provider-mark";
 import { getPasskey, passkeyCancelled, passkeysSupported } from "@/features/auth/passkey";
 import { safeReturnPath } from "@/shared/safe-return-path.mjs";
 import { CodeBox, Newcomer } from "@/features/auth/login-extras";
-import { PASSWORD_MAX_LENGTH } from "@/features/profile/password-dialog";
+import { PASSWORD_MAX_LENGTH } from "@/portals/me/profile/password-dialog";
 
 // The login field takes a username (at most 32, migration 00122) or an e-mail
 // address — registry.users.email is varchar(320) — so the e-mail bounds it.
@@ -56,7 +56,7 @@ const SSO_ERRORS: Record<string, TranslationKey> = {
 export default function LoginPage() {
   const router = useRouter();
   const { t } = useI18n();
-  const home = useBrand().homeUrl || "/account/dashboard";
+  const home = useBrand().homeUrl || "/dashboard";
   const [next, setNext] = useState(home),
     [login, setLogin] = useState(""),
     [password, setPassword] = useState(""),

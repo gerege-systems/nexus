@@ -7,7 +7,7 @@
 
 | Хувилбар | Юу | Хэн ашигладаг |
 | --- | --- | --- |
-| [`classic/`](classic/) | Next.js 16 App Router: Classic ба Easy (`/board`) горим, консол, мониторинг, тайлан, нөөц, `/docs` | цөмийн nexus.gerege.net |
+| [`classic/`](classic/) | Next.js 16 App Router: хүний портал (самбарын хүрээ), байгууллагын портал (shell), консол, мониторинг, тайлан, нөөц, `/docs` | цөмийн nexus.gerege.net |
 
 Хувилбар бүр:
 

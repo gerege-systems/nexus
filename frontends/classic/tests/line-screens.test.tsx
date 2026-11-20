@@ -87,7 +87,7 @@ test("киоск хүнийг нуугдмал харуулна — бүтэн �
 test("платформын өөрийн цэс шугамын апп болж гарахгүй", async () => {
   const { appsFromMenus } = await import("@/features/line/use-line-data");
   const apps = appsFromMenus([
-    { id: "p1", app_id: "nexus.platform", app_name: "Платформ", label: "Самбар", path: "/account/dashboard", icon: "gauge", order: 10 },
+    { id: "p1", app_id: "nexus.platform", app_name: "Платформ", label: "Самбар", path: "/me/dashboard", icon: "gauge", order: 10 },
     { id: "d1", app_id: "documents", app_name: "Баримт", label: "Баримт", path: "/documents", icon: "file-text", order: 1 },
   ]);
   expect(apps.map((app) => app.name)).toEqual(["Баримт"]);

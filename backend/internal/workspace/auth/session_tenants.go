@@ -10,6 +10,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/secrethash"
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -86,6 +87,12 @@ func (s *SessionStore) TenantsForUser(ctx context.Context, userID string) ([]Ten
 func (s *SessionStore) SwitchTenant(ctx context.Context, token, tenantID string) (string, time.Time, error) {
 	if token == "" {
 		return "", time.Time{}, ErrSessionInvalid
+	}
+	// An id that is not one is answered as one you hold no membership in, not as a failed query: an
+	// /org/<id>/… address is anybody's to type (docs/PORTALS.md, step 7), and what it gets back must not
+	// tell an organisation that exists from one that does not, or from a typo.
+	if _, err := uuid.Parse(tenantID); err != nil {
+		return "", time.Time{}, ErrNotAMember
 	}
 
 	tx, err := s.db.Begin(ctx)

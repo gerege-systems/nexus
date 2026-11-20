@@ -16,13 +16,13 @@
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { Search, ShieldCheck, UserPlus } from "lucide-react";
 
-import { useAction } from "@/features/console/action";
-import { useConsole } from "@/features/console/console";
-import AuditTrail from "@/features/console/audit-trail";
-import { HandoverDialog, ROLES } from "@/features/console/operator-handover";
-import OperatorsPhone from "@/features/console/phone/operators-phone";
+import { useAction } from "@/portals/admin/console/action";
+import { useConsole } from "@/portals/admin/console/console";
+import AuditTrail from "@/portals/admin/console/audit-trail";
+import { HandoverDialog, ROLES } from "@/portals/admin/console/operator-handover";
+import OperatorsPhone from "@/portals/admin/console/phone/operators-phone";
 import { usePhone } from "@/shared/hooks/use-phone";
-import { cp, type CreatedOperator, type OperatorSummary } from "@/features/console/api";
+import { cp, type CreatedOperator, type OperatorSummary } from "@/portals/admin/console/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import {

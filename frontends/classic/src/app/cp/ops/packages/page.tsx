@@ -12,7 +12,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Package as PackageIcon, RefreshCw } from "lucide-react";
 
-import { cp, type PackageApp } from "@/features/console/api";
+import { cp, type PackageApp } from "@/portals/admin/console/api";
 import { describeError } from "@/shared/api/error";
 import { Badge, Button, Card, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";

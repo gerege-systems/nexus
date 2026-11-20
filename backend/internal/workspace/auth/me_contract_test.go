@@ -118,7 +118,6 @@ func TestMeIsTheFixtureTheShellIsDrawnFrom(t *testing.T) {
 			{Kind: "warning", Title: "Баасан гарагт шинэчлэл хийнэ", Body: "20:00–21:00 цагт удаан байж магадгүй."},
 			{Kind: "info", Title: "Шинэ хувилбар гарлаа"},
 		},
-		Dashboard: dashboardOf(""),
 	}
 	if want := wireFixture(t, "me.json"); !reflect.DeepEqual(onTheWire(t, got), want) {
 		t.Errorf("/me is no longer testdata/me.json, which the shell is tested against.\n got: %v\nwant: %v\n"+

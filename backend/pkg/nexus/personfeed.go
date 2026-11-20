@@ -95,7 +95,7 @@ type PersonItem struct {
 	// Long values are refused rather than truncated: see the note above.
 	Answer string
 
-	// Screen is the app's own page for this one request ("/account/<app>?id=…"):
+	// Screen is the app's own page for this one request ("/me/<app>?id=…"):
 	// where both sides read it and where it is decided. Decide is the app's
 	// API that takes a simple decision — POST {"status", "answer"} — so the
 	// organisation can finish the request from its «Хүсэлт» list; empty when it

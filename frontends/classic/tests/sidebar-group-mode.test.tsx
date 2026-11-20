@@ -24,7 +24,7 @@ import {
   type GroupState,
 } from "@/shell/group-mode";
 
-const route = vi.hoisted(() => ({ pathname: "/account/dashboard", push: vi.fn() }));
+const route = vi.hoisted(() => ({ pathname: "/me/dashboard", push: vi.fn() }));
 const api = vi.hoisted(() => ({
   getMyUnreadCount: vi.fn(async () => ({ unread: 0 })),
   getTenants: vi.fn(async () => ({ tenants: [], active: "" })),
@@ -46,7 +46,7 @@ const api = vi.hoisted(() => ({
       app_name: "Платформ",
       parent_id: "home",
       label: "Хянах самбар",
-      path: "/account/dashboard",
+      path: "/me/dashboard",
       icon: "gauge",
       order: 10,
       app_order: 1,
@@ -58,7 +58,7 @@ const api = vi.hoisted(() => ({
       app_name: "Платформ",
       parent_id: "work",
       label: "Даалгавар",
-      path: "/account/tasks",
+      path: "/me/tasks",
       icon: "list",
       order: 10,
       app_order: 1,
@@ -70,7 +70,7 @@ const api = vi.hoisted(() => ({
       app_name: "Платформ",
       parent_id: "docs",
       label: "Ирсэн",
-      path: "/account/inbox",
+      path: "/me/inbox",
       icon: "inbox",
       order: 10,
       app_order: 1,
@@ -171,7 +171,7 @@ beforeEach(() => {
   resetAccess();
   localStorage.clear();
   localStorage.setItem("gerege_app_rail", "true"); // the rail shown: these are the app's own panel
-  route.pathname = "/account/dashboard";
+  route.pathname = "/me/dashboard";
   // jsdom lays nothing out and has no scrollTo on elements.
   Element.prototype.scrollTo ??= () => {};
   // Wide enough that the menu button folds the panel instead of opening a drawer.
@@ -240,7 +240,7 @@ test("a list of shut groups stored before the modes existed is still honoured", 
 
 test("in closed mode a page in a shut group opens that group", async () => {
   localStorage.setItem("gerege_sidebar_groups_mode", JSON.stringify("closed"));
-  route.pathname = "/account/inbox";
+  route.pathname = "/me/inbox";
   renderShell();
   await screen.findByRole("group", { name: "web.menu_mode.label" });
   await waitFor(() => expect(expanded("Баримт")).toBe("true"));

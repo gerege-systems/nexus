@@ -6,8 +6,8 @@
  * All rights reserved.
  */
 
-// «Самбар»'s parts, a person's (features/home/home-board) and an organisation's
-// (features/organisation/org-board) alike: a figure, a panel, the months as columns,
+// «Самбар»'s parts, a person's (portals/me/home/home-board) and an organisation's
+// (portals/org/organisation/org-board) alike: a figure, a panel, the months as columns,
 // the kinds as shares, and the to-do rows. Data comes from the caller; nothing here asks.
 
 import Link from "next/link";

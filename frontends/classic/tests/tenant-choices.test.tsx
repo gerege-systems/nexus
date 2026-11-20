@@ -17,7 +17,7 @@ const api = vi.hoisted(() => ({
   foundOrganisation: vi.fn(async () => ({ workspace_id: "t3", workspace_name: "Туршилт ХХК" })),
   getMyItems: vi.fn(async () => ({ items: [] as unknown[] })),
   // The new workspace's menu, read after the switch to land on its nearest row (shell/switch-landing).
-  getMenus: vi.fn(async () => [{ path: "/organisation/dashboard" }, { path: "/account/partners" }]),
+  getMenus: vi.fn(async () => [{ path: "/org/t2/dashboard" }, { path: "/me/partners" }]),
 }));
 
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
@@ -73,7 +73,7 @@ test("choosing another organisation switches the session to it, then reloads int
 
   await waitFor(() => expect(api.switchTenant).toHaveBeenCalledWith("t2"));
   expect(api.setActiveTenants).not.toHaveBeenCalled();
-  await waitFor(() => expect(navigation.assign).toHaveBeenCalledWith("/organisation/dashboard"));
+  await waitFor(() => expect(navigation.assign).toHaveBeenCalledWith("/org/t2/dashboard"));
 });
 
 test("choosing the current organisation asks the server nothing", async () => {

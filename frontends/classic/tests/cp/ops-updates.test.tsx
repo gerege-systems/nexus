@@ -12,7 +12,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import type { CorePendingUpdate, CoreUpdates, ListedApp } from "@/features/console/api";
+import type { CorePendingUpdate, CoreUpdates, ListedApp } from "@/portals/admin/console/api";
 import { signedInAs, signedOut } from "../helpers/console";
 
 const api = vi.hoisted(() => ({
@@ -22,14 +22,14 @@ const api = vi.hoisted(() => ({
 }));
 
 vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
-vi.mock("@/features/console/console", () => import("../helpers/console"));
-vi.mock("@/features/console/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/features/console/api")>()),
+vi.mock("@/portals/admin/console/console", () => import("../helpers/console"));
+vi.mock("@/portals/admin/console/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/portals/admin/console/api")>()),
   cp: api,
 }));
 
 import Updates from "@/app/cp/ops/updates/page";
-import { RequestFailed } from "@/features/console/api";
+import { RequestFailed } from "@/portals/admin/console/api";
 
 function aPending(overrides: Partial<CorePendingUpdate> = {}): CorePendingUpdate {
   return {

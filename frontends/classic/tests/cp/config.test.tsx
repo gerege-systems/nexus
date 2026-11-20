@@ -22,14 +22,14 @@ const api = vi.hoisted(() => ({
 }));
 
 vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
-vi.mock("@/features/console/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/features/console/api")>()),
+vi.mock("@/portals/admin/console/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/portals/admin/console/api")>()),
   cp: api,
 }));
 
-import type { Credential, Setting } from "@/features/console/api";
+import type { Credential, Setting } from "@/portals/admin/console/api";
 import Config from "@/app/cp/config/page";
-import ConfigSection from "@/features/console/config-section";
+import ConfigSection from "@/portals/admin/console/config-section";
 
 // Typed as the API's own records so that a row overriding one field — a
 // credential that came from the environment, a setting still at its default —
@@ -206,7 +206,7 @@ test("e-ID, then who may come in, lead the sign-in page", async () => {
 });
 
 test("every setting and key lands on the page its name says", async () => {
-  const { settingSection, credentialSection } = await import("@/features/console/config-section");
+  const { settingSection, credentialSection } = await import("@/portals/admin/console/config-section");
   expect(settingSection("auth.google_login")).toBe("signin");
   expect(settingSection("platform.access_mode")).toBe("signin");
   expect(settingSection("ai.provider")).toBe("ai");

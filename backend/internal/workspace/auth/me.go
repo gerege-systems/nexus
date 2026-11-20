@@ -105,9 +105,6 @@ func (h *Handlers) HandleMe(w http.ResponseWriter, r *http.Request) {
 		Impersonated: claims.Impersonated,
 		// Whether the rail offers the device lines' screens (edgeViews).
 		EdgeViews: edgeViews(),
-		// The deployment's default dashboard: "classic" or "custom" (settings.Dashboard; the
-		// older values "core", "board" and "focus" read as these). A person may choose the other.
-		Dashboard: dashboardOf(settings.Get(settings.Dashboard)),
 	})
 }
 
@@ -133,16 +130,6 @@ type meResponse struct {
 	Notices       []Notice `json:"notices"`
 	Impersonated  bool     `json:"impersonated"`
 	EdgeViews     bool     `json:"edge_views"`
-	Dashboard     string   `json:"dashboard"`
-}
-
-// dashboardOf names the deployment's default dashboard, reading the older values ("core",
-// "board", 1.122's "focus") as the names that replaced them.
-func dashboardOf(v string) string {
-	if v == "custom" || v == "focus" || v == "board" {
-		return "custom"
-	}
-	return "classic"
 }
 
 // edgeViews is whether the rail offers the device lines' screens: the

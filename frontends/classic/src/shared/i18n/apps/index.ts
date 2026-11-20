@@ -21,7 +21,7 @@
  *
  *   storefront    src/shared/i18n/index.tsx — src/features/landing/Storefront.tsx is
  *                 the signed-out page, so this one is in every chunk by design
- *   esign         app/(account)/account/sign, the board's
+ *   esign         app/(account)/me/sign, the board's
  *                 sign service (src/features/esign); /esign and /signing only redirect
  *   reports       app/reports
  *   integrations  app/settings/storage, work/connectors
@@ -32,9 +32,9 @@
  *                 (re-exports those screens), app/oauth (consent reads oauth.*)
  *   cp            app/cp via ControlPlaneDictionary.tsx, app/dev via
  *                 DeveloperDictionary.tsx
- *                 (src/features/console/Console frames both)
+ *                 (src/portals/admin/console/Console frames both)
  *   developer     app/dev via DeveloperDictionary.tsx
- *   setup         src/features/console/SetupWizard (the console's first-run door)
+ *   setup         src/portals/admin/console/SetupWizard (the console's first-run door)
  *
  * A distribution's own frontend entry registers more dictionaries the same way,
  * without touching this file, index.tsx or core.ts. This barrel stays as the

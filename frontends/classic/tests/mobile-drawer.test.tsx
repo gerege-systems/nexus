@@ -19,7 +19,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-const route = vi.hoisted(() => ({ pathname: "/account/dashboard", push: vi.fn() }));
+const route = vi.hoisted(() => ({ pathname: "/me/dashboard", push: vi.fn() }));
 const shell = vi.hoisted(() => ({ inShell: false }));
 const api = vi.hoisted(() => ({
   getMyUnreadCount: vi.fn(async () => ({ unread: 0 })),
@@ -41,7 +41,7 @@ const api = vi.hoisted(() => ({
       app_name: "Платформ",
       parent_id: "platform_modules",
       label: "Хянах самбар",
-      path: "/account/dashboard",
+      path: "/me/dashboard",
       icon: "gauge",
       order: 10,
       app_order: 1,
@@ -52,7 +52,7 @@ const api = vi.hoisted(() => ({
       app_name: "Платформ",
       parent_id: "platform_modules",
       label: "Миний данс",
-      path: "/account/profile",
+      path: "/me/profile",
       icon: "circle-user",
       order: 20,
       app_order: 1,
@@ -73,7 +73,7 @@ const api = vi.hoisted(() => ({
       app_name: "Тохиргоо",
       parent_id: "settings_modules",
       label: "Харагдац",
-      path: "/settings/appearance",
+      path: "/org/settings/appearance",
       icon: "palette",
       order: 20,
       app_order: 1000,
@@ -154,8 +154,8 @@ test("the hamburger opens a drawer that carries the current app's screens", asyn
     within(drawer)
       .getByRole("link", { name: /Миний данс/ })
       .getAttribute("href"),
-  ).toBe("/account/profile");
-  expect(within(drawer).getByRole("link", { name: "Тохиргоо" }).getAttribute("href")).toBe("/settings/appearance");
+  ).toBe("/me/profile");
+  expect(within(drawer).getByRole("link", { name: "Тохиргоо" }).getAttribute("href")).toBe("/org/settings/appearance");
   await waitFor(() => expect(hamburger.getAttribute("aria-expanded")).toBe("true"));
 
   // Escape closes it, as it does every other layer in the shell.
@@ -186,5 +186,5 @@ test("inside the native shell the panel is part of the layout, never a drawer", 
 
   expect(screen.queryByRole("button", { name: "web.action.toggle_menu" })).toBeNull();
   expect(screen.queryByRole("dialog")).toBeNull();
-  expect(screen.getByRole("link", { name: /Миний данс/ }).getAttribute("href")).toBe("/account/profile");
+  expect(screen.getByRole("link", { name: /Миний данс/ }).getAttribute("href")).toBe("/me/profile");
 });

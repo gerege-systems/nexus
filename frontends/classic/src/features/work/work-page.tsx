@@ -9,7 +9,7 @@
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { ErrorState, Skeleton } from "@gerege-systems/ui";
-import { usePersonHome } from "@/features/home/use-person-home";
+import { usePersonHome } from "@/portals/me/home/use-person-home";
 import { WorkHome } from "./work-home";
 
 /** «Work»'s page: a new task at /work, a kept one at /work/t/<id>. */

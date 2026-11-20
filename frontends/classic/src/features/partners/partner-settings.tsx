@@ -6,7 +6,7 @@
  * All rights reserved.
  */
 
-// «Түншлэлийн хүсэлт», a base service of «Үйлчилгээний хүртээл» (/settings/services): how the
+// «Түншлэлийн хүсэлт», a base service of «Үйлчилгээний хүртээл» (/org/settings/services): how the
 // organisation takes partnership requests (migration 00203) — and only those, not the join or
 // service requests of «Харилцаа». Whoever holds partners.manage sets it.
 

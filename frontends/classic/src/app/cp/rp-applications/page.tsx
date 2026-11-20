@@ -9,12 +9,12 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 
-import { cp, type RPApplication } from "@/features/console/api";
+import { cp, type RPApplication } from "@/portals/admin/console/api";
 import { describeError } from "@/shared/api/error";
 import { formatMoment } from "@/shared/datetime";
 import { usePhone } from "@/shared/hooks/use-phone";
-import DecideDialog, { type Decision } from "@/features/console/rp-decide-dialog";
-import RPPhone from "@/features/console/phone/rp-phone";
+import DecideDialog, { type Decision } from "@/portals/admin/console/rp-decide-dialog";
+import RPPhone from "@/portals/admin/console/phone/rp-phone";
 import { useI18n } from "@/shared/i18n";
 import {
   Badge,

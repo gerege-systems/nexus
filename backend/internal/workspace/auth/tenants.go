@@ -32,18 +32,19 @@ import (
 // It is returned by FirstOrganisationFor and by nothing on the sign-in path.
 var ErrNoOrganisation = errors.New("this account does not belong to any organisation")
 
-// FirstTenantFor is the workspace a session for this person opens in: their
-// own home («Миний гэр»), unless the deployment says otherwise
-// (settings.SignInLanding, below).
+// FirstTenantFor is the workspace a session for this person opens in: the one
+// they last worked in (LastTenantFor), else their own home («Миний гэр»),
+// unless the deployment says otherwise (settings.SignInLanding, below).
 //
 // Where the door opens and whether somebody has a personal space are two
 // questions, and they were run together four times — an employee got no home,
 // then everybody got one only if they worked nowhere, and so on. The home is
-// now made for everybody and is also where every sign-in lands, however many
-// organisations the person belongs to (product decision, 2026-09-25): one
-// predictable starting point, and the organisations are one click away in the
-// switcher beside it. The cost, a click for whoever signs in to do their work,
-// was weighed and accepted.
+// made for everybody. Every sign-in landed there from 2026-09-25 — one
+// predictable starting point, the organisations a click away — until
+// 2026-11-20 (docs/PORTALS.md, step 7): somebody who works in their
+// organisation every day was making that click every morning, so the session
+// now opens where the last one was. A first sign-in, or one after the last
+// session has been swept (a week past its expiry), still opens at home.
 //
 // An organisation is only the fallback when the home cannot be made. Somebody
 // with an organisation to open should not be kept out of it because the
@@ -56,14 +57,18 @@ var ErrNoOrganisation = errors.New("this account does not belong to any organisa
 // would otherwise be.
 //
 // A deployment where everybody signs in to work in one organisation — a
-// kiosk's administration — sets AUTH_SIGNIN_LANDING=organisation, and the
-// session opens in the oldest organisation the person belongs to. Somebody
-// who belongs to none still opens at home, so the setting never turns
-// anybody away. The home is made either way: the switcher lists it only once
-// it exists, and a person who always lands in their organisation would
-// otherwise never get one to switch to.
+// kiosk's administration — sets AUTH_SIGNIN_LANDING=organisation, and a
+// session with nowhere to return to opens in the oldest organisation the
+// person belongs to. Somebody who belongs to none still opens at home, so the
+// setting never turns anybody away. The home is made either way: the switcher
+// lists it only once it exists, and a person who always lands in their
+// organisation would otherwise never get one to switch to.
 func (h *Handlers) FirstTenantFor(ctx context.Context, userID string) (string, error) {
 	home, homeErr := h.HomeFor(ctx, userID)
+
+	if last := h.LastTenantFor(ctx, userID); last != "" {
+		return last, nil
+	}
 
 	if settings.Get(settings.SignInLanding) == settings.LandingOrganisation {
 		tenantID, err := h.FirstOrganisationFor(ctx, userID)
@@ -93,6 +98,43 @@ func (h *Handlers) FirstTenantFor(ctx context.Context, userID string) (string, e
 		return "", err
 	}
 	return "", homeErr
+}
+
+// LastTenantFor is the workspace this person last worked in: the one their
+// newest session was in. "" when there is none to return to.
+//
+// A session row is the record already kept: a switch rotates the token into a
+// new row (SessionStore.SwitchTenant), so the newest row is the last workspace
+// chosen, and no column has to be kept in step with it. It lasts as long as
+// housekeeping keeps the row, a week past its expiry.
+//
+// Passed over for the session before: one an operator opened
+// (impersonated_by) — that was their visit, not the person's work —, one in a
+// workspace the person is no longer an active member of, which the session's
+// own check would refuse on the first request, and one in a workspace that is
+// suspended or being deleted, which IssueSession would refuse: a person must
+// still be able to sign in when the organisation they last used has been
+// closed. With none left, the sign-in opens where it would have before.
+func (h *Handlers) LastTenantFor(ctx context.Context, userID string) string {
+	var tenantID string
+	err := h.db.QueryRow(ctx,
+		`SELECT s.tenant_id::text
+		   FROM workspace.sessions s
+		  WHERE s.user_id = $1::uuid AND s.tenant_id IS NOT NULL AND s.impersonated_by IS NULL
+		    AND EXISTS (SELECT 1 FROM workspace.memberships m
+		                 WHERE m.user_id = s.user_id AND m.tenant_id = s.tenant_id AND m.active)
+		    AND EXISTS (SELECT 1 FROM registry.tenants t
+		                 WHERE t.id = s.tenant_id AND t.suspended_at IS NULL AND t.deletion_scheduled_at IS NULL)
+		  ORDER BY s.created_at DESC
+		  LIMIT 1`, userID).Scan(&tenantID)
+	if err != nil {
+		if !errors.Is(err, pgx.ErrNoRows) {
+			// A sign-in still opens, at home: where it lands is a convenience.
+			slog.Warn("could not read where this person last worked", "user_id", userID, "error", err)
+		}
+		return ""
+	}
+	return tenantID
 }
 
 // FirstOrganisationFor is the oldest organisation this person belongs to.

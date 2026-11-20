@@ -42,8 +42,7 @@ import { AppRail, BOXED, ExternalAnchor, MenuGroup, ModuleStrip, NavLink, type T
 import { isPublicPath } from "@/shell/public-routes";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { WorkShell } from "@/shell/work-shell";
-import { BoardAccount, BoardShell, ownsPath } from "@/features/board/board-shell";
-import { useDashboard } from "@/shared/dashboard-choice";
+import { BoardAccount, BoardShell, ownsPath } from "@/portals/me/board/board-shell";
 import { useGroupMode } from "@/shell/group-mode";
 import { GroupModeSwitch } from "@/shell/group-mode-switch";
 import { WorkAreaMark } from "@/shell/work-area-mark";
@@ -158,26 +157,9 @@ const UNORDERED = 999;
  * groups (a library `Sidebar`), above both the `TopNav` with the organisation
  * switcher, the search and the account menu. Below `lg` the rail and panel
  * fold into a `Sheet` drawer behind the hamburger, and the apps become a tab
- * bar along the bottom of the screen. The console (src/features/console/Console)
+ * bar along the bottom of the screen. The console (src/portals/admin/console/Console)
  * draws the same arrangement from the same parts.
  */
-/**
- * Where a Classic dashboard opens for a person working in Custom — the board's home, on either side; null elsewhere.
- * «Харилцаа» (/account/messages) unless the distribution names its own home at build time
- * (NEXT_PUBLIC_BOARD_HOME, a path on this site: docs/DISTRIBUTION.md «Easy горим»).
- */
-export function boardFor(pathname: string, dashboard: string | undefined) {
-  if (dashboard !== "custom" && dashboard !== "focus" && dashboard !== "board") return null;
-  if (pathname === "/account/dashboard" || pathname === "/organisation/dashboard") return boardHome();
-  return null;
-}
-
-/** NEXT_PUBLIC_BOARD_HOME when it is a path on this site; anything else ("//host", a URL) is not a home. */
-function boardHome() {
-  const home = process.env.NEXT_PUBLIC_BOARD_HOME ?? "";
-  return /^\/(?![/\\])[^\s\\]*$/.test(home) ? home : "/account/messages";
-}
-
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [menus, setMenus] = useState<MenuItem[]>([]),
     [user, setUser] = useState<Identity | null>(null),
@@ -296,14 +278,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     };
     // pathname зориуд орхигдсон, дээрх тайлбарыг үз.
   }, [router, isPublic, locale, authNonce]);
-  // Custom (the board, /board, features/board — a distribution's own design) — the person's choice in the account menu, else the
-  // console's platform.dashboard: the Classic dashboards, where sign-in, the workspace switcher and
-  // old links all arrive, open the board's side instead.
-  const dashboard = useDashboard(user?.dashboard);
-  useEffect(() => {
-    const to = boardFor(pathname, dashboard);
-    if (to) router.replace(to);
-  }, [pathname, dashboard, router]);
   // Бүрхүүлийн цэс, toolbar, deep link нь ижил гэрээгээр ажлын мужтай ярина.
   useEffect(() => {
     if (!shell) return;
@@ -388,7 +362,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       order: m.parent_id ? m.order : 100 + m.order,
     }));
     // An app's settings rows (place "settings") stay in its own panel's «Тохиргоо» (panelMenus), not
-    // Platform's; its Inbox and Outbox screens are tabs of the platform's (features/home/inbox, outbox).
+    // Platform's; its Inbox and Outbox screens are tabs of the platform's (portals/me/home/inbox, outbox).
     const own = menus.filter((m) => !(PLACES.includes(m.place ?? "") && (orgProfile || m.place !== "settings")));
     [...own.filter((m) => m.app_id && !(orgProfile && m.app_chrome)), ...folded].forEach((m) =>
       groups.set(m.app_id!, [...(groups.get(m.app_id!) || []), m]),
@@ -425,7 +399,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // No fallback: an app that owns no part of this route is not this page's
   // app, whichever it is. The profiles used to stand in here, which made them
   // built-ins in all but name; the App Store is the one built-in now.
-  // The person's own screens under /account (the App Store, e-ID…) are
+  // The person's own screens under /me (the App Store, e-ID…) are
   // in no app's menu — the server sends a home no store app — so they stand
   // under Platform's panel, not an empty one. So does an organisation's /apps.
   // The app whose entry matches longest owns the page: Platform's App Store row
@@ -446,7 +420,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         : undefined;
   const pageApp =
     (ownerApp && apps.find((app) => app.id === ownerApp)) ||
-    ((isUnder(pathname, "/account") || isUnder(pathname, "/apps")) && apps.find((app) => app.id === PLATFORM_APP)) ||
+    ((isUnder(pathname, "/me") || isUnder(pathname, "/apps")) && apps.find((app) => app.id === PLATFORM_APP)) ||
     null;
   const selected = pageApp;
   // Without the rail an app's menu is a panel of its own (AppsTree → AppPanelHead): the page's app opens it.
@@ -862,11 +836,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // native тал эзэмшинэ. Хажуугийн цэс нь ЭНД үлдэнэ: тэр бол ажлын мужийн
   // доторх навигаци бөгөөд аль апп идэвхтэй, ямар эрхтэй, ямар хэлээр гэдгийг
   // web тал аль хэдийн мэддэг.
-  // «2 самбар» (/board, src/features/board): a distribution's dashboard, its frame its own — and any other
-  // path the distribution's board says it draws itself (board-shell.tsx ownsPath), in either design.
+  // The board's own screens (/board, src/portals/me/board) draw their frame themselves.
   if (ownsPath(pathname))
     return (
       <BoardAccount user={user} onLogout={logout}>
+        {banners}
         {children}
       </BoardAccount>
     );
@@ -935,10 +909,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </div>
     );
 
-  // Custom: every screen in the board's frame, the account menu in its bar.
-  if (dashboard === "custom")
+  // The person's portal: at home every screen stands in the board's frame, the account menu in its bar.
+  // An organisation's screens are the workspace shell's, below.
+  if (homeKind)
     return (
       <BoardAccount user={user} onLogout={logout}>
+        {banners}
         <BoardShell pathname={pathname} menus={menus}>
           {children}
         </BoardShell>
@@ -1008,7 +984,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Sidebar
           aria-label={t("web.label.app_menu")}
           header={
-            // As the Easy board's bar (features/board/frame.tsx): an organisation's letters and its name over
+            // As the Easy board's bar (portals/me/board/frame.tsx): an organisation's letters and its name over
             // the rest (role, members); the platform's logo and name only in a person's own, over «Хувь хүн · Эзэн». Changing
             // it is the profile dropdown's card (UserMenu, WorkspaceDialog).
             <div className="flex min-w-0 items-center gap-2.5">
@@ -1119,7 +1095,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 {/* What the person's AI assistants sent («Мессеж» › «AI-аас ирсэн»): theirs alone, beside the bell. */}
                 {homeKind ? (
                   <Link
-                    href="/account/messages/received"
+                    href="/me/messages/received"
                     aria-label={t("home.received.title")}
                     title={t("home.received.title")}
                     className="grid size-[42px] place-items-center rounded-[12px]! border border-line bg-surface text-muted outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"

@@ -29,13 +29,13 @@ import {
   Wrench,
 } from "lucide-react";
 
-import { useConsole } from "@/features/console/console";
-import { useAction } from "@/features/console/action";
-import { AllowedAppsPicker, type AllowedAppsValue } from "@/features/console/allowed-apps";
-import { cp, type AppAccess, type Quota, type TenantDetail, type VerifiedPerson } from "@/features/console/api";
+import { useConsole } from "@/portals/admin/console/console";
+import { useAction } from "@/portals/admin/console/action";
+import { AllowedAppsPicker, type AllowedAppsValue } from "@/portals/admin/console/allowed-apps";
+import { cp, type AppAccess, type Quota, type TenantDetail, type VerifiedPerson } from "@/portals/admin/console/api";
 import { describeError, errorStatus } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
-import { auditAction, auditReason } from "@/features/console/audit-action";
+import { auditAction, auditReason } from "@/shared/audit-action";
 import {
   Badge,
   Button,

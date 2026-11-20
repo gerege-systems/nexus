@@ -8,11 +8,11 @@
 // registered with the console's own (src/shared/i18n/apps/cp.ts). Each
 // screen's keys are a block of their own.
 export const cpMobile = {
-  // ── the console's Inbox (src/features/console/operator-dashboard.tsx OperatorInbox)
+  // ── the console's Inbox (src/portals/admin/console/operator-dashboard.tsx OperatorInbox)
   "cp.section.inbox": { mn: "Ирсэн", en: "Inbox" },
   "cp.inbox.no_requests": { mn: "Хүлээгдэж буй хүсэлт алга.", en: "Nothing is waiting for a decision." },
   "cp.inbox.sub": { mn: "Платформын анхаарах ёстой дохиолол, нэг дор.", en: "What the platform needs you to look at, in one place." },
-  // ── operators (src/features/console/phone/operators-phone.tsx)
+  // ── operators (src/portals/admin/console/phone/operators-phone.tsx)
   "cp.m.ops.sub": { mn: "Платформыг удирдах эрхтэй хүмүүс", en: "The people allowed to run the platform" },
   "cp.m.ops.invite": { mn: "Урих", en: "Invite" },
   "cp.m.ops.search": { mn: "Нэр, и-мэйлээр хайх", en: "Search by name or e-mail" },
@@ -48,7 +48,7 @@ export const cpMobile = {
   "cp.m.ops.change_role": { mn: "Эрх өөрчлөх", en: "Change role" },
   "cp.m.ops.events": { mn: "Үйл явдал", en: "Activity" },
   "cp.m.ops.suspend": { mn: "Түдгэлзүүлэх", en: "Suspend" },
-  // ── people (src/features/console/phone/people-phone.tsx)
+  // ── people (src/portals/admin/console/phone/people-phone.tsx)
   "cp.m.people.sub": { mn: "Платформын бүх данс", en: "Every account on the platform" },
   "cp.m.people.count": { mn: "{n} хэрэглэгч", en: "{n} users" },
   "cp.m.people.empty": { mn: "Хэрэглэгч олдсонгүй", en: "No users found" },
@@ -57,7 +57,7 @@ export const cpMobile = {
   "cp.m.people.unlinked": { mn: "Холбоогүй", en: "Not linked" },
   "cp.m.people.last_active": { mn: "Сүүлд идэвхтэй", en: "Last active" },
   "cp.m.people.details": { mn: "Дэлгэрэнгүй", en: "Details" },
-  // ── organisations (src/features/console/phone/tenants-phone.tsx)
+  // ── organisations (src/portals/admin/console/phone/tenants-phone.tsx)
   "cp.m.tenants.sub": { mn: "Платформд бүртгэлтэй tenant-ууд", en: "The tenants registered on the platform" },
   "cp.m.tenants.add": { mn: "Нэмэх", en: "Add" },
   "cp.m.tenants.count": { mn: "{n} байгууллага", en: "{n} organisations" },
@@ -68,7 +68,7 @@ export const cpMobile = {
   "cp.m.tenants.open": { mn: "Самбар нээх", en: "Open" },
   "cp.m.tenants.none_here": { mn: "Энэ ангилалд байгууллага алга", en: "No organisations in this state" },
   "cp.m.tenants.other_filter": { mn: "Өөр шүүлтүүр сонгоно уу.", en: "Choose another filter." },
-  // ── RP applications (src/features/console/phone/rp-phone.tsx)
+  // ── RP applications (src/portals/admin/console/phone/rp-phone.tsx)
   "cp.m.rp.sub": { mn: "Relying party холболтын хүсэлтүүд", en: "Requests to connect as a relying party" },
   "cp.m.rp.count": { mn: "{n} өргөдөл", en: "{n} applications" },
   "cp.m.rp.none_pending": { mn: "Хүлээгдэж буй өргөдөл алга", en: "No pending applications" },
@@ -76,15 +76,15 @@ export const cpMobile = {
     mn: "Гадны систем Gerege Nexus-ээр нэвтрэлт холбохыг хүсэхэд энд харагдана.",
     en: "An outside system asking to sign people in with Gerege Nexus shows up here.",
   },
-  // ── health (src/features/console/phone/health-phone.tsx)
+  // ── health (src/portals/admin/console/phone/health-phone.tsx)
   "cp.m.health.api": { mn: "API", en: "API" },
   "cp.m.health.checked": { mn: "Сүүлд шалгасан {time}", en: "Checked at {time}" },
-  // ── settings (src/features/console/phone/settings-phone.tsx)
+  // ── settings (src/portals/admin/console/phone/settings-phone.tsx)
   "cp.m.settings.dark": { mn: "Харанхуй горим", en: "Dark mode" },
   "cp.m.settings.eid": { mn: "e-ID Mongolia", en: "e-ID Mongolia" },
   "cp.m.settings.history": { mn: "Үйл явдлын түүх", en: "Activity history" },
   "cp.m.settings.platform_config": { mn: "Платформын тохиргоо", en: "Platform settings" },
-  // ── who may use an app (src/features/console/app-audience.tsx)
+  // ── who may use an app (src/portals/admin/console/app-audience.tsx)
   "cp.apps.audience.button": { mn: "Эрх", en: "Access" },
   "cp.apps.audience.title": { mn: "Хэн ашиглах вэ", en: "Who may use it" },
   "cp.apps.audience.everyone": { mn: "Бүгд", en: "Everyone" },

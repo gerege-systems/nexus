@@ -19,7 +19,7 @@ import { WorkspaceDialog } from "@/shell/workspace-dialog";
 import { HelpRow, LogoutItem, TextSizeItems, WorkspaceCard } from "@/shell/account-menu-parts";
 import { LOGOUT_CARD, LogoutCardBody } from "@/shell/logout-card";
 import { isHome } from "@/shell/workspace-kind.mjs";
-import { chooseDashboard, useDashboard } from "@/shared/dashboard-choice";
+import { withOrgId } from "@/shared/org-path";
 
 /**
  * Two letters, not one.
@@ -79,7 +79,6 @@ export default function UserMenu({
     tenant_id?: string;
     tenant_name?: string;
     workspace_kind?: string;
-    dashboard?: string;
   } | null;
   onLogout: () => void;
   /** Rows above the preferences; defaults to the workspace's own pair. */
@@ -112,7 +111,8 @@ export default function UserMenu({
   const role =
     subtitle ??
     (user ? t(isHome({ kind: user.workspace_kind }) ? "web.role.owner" : user.is_admin ? "web.role.admin" : "web.role.member") : "");
-  const profileHref = isHome({ kind: user?.workspace_kind }) || !user?.tenant_name ? "/account/profile" : "/settings/general";
+  const profileHref =
+    isHome({ kind: user?.workspace_kind }) || !user?.tenant_name ? "/me/profile" : withOrgId(user?.tenant_id, "/org/settings/general");
   const rows = links ?? [
     // «Тохиргоо» lands on the profile: a person's own, or the organisation's (its settings' first row).
     { href: profileHref, label: t("web.menu.settings"), icon: <Settings aria-hidden /> },
@@ -121,15 +121,6 @@ export default function UserMenu({
   // the other — and a menu that shuts on the first pick makes the second a
   // whole reopening.
   const keepOpen = (event: Event) => event.preventDefault();
-  const dashboard = useDashboard(user?.dashboard);
-  // The dashboard choice (shared/dashboard-choice). Leaving Custom from the board opens its Classic
-  // counterpart; into Custom, the shell moves the Classic dashboards to the board and frames the rest.
-  const pickDashboard = (value: "classic" | "custom") => {
-    chooseDashboard(value);
-    const path = window.location.pathname;
-    if (value === "classic" && /^\/board(\/|$)/.test(path))
-      window.location.assign(path.startsWith("/board/org") ? "/organisation/dashboard" : "/account/dashboard");
-  };
   // Language and colour mode as segments, the design's two rows instead of
   // five: menu items still, so the arrow keys walk them like the rest.
   const segment = (on: boolean) =>
@@ -259,7 +250,7 @@ export default function UserMenu({
               </Link>
             </DropdownMenuItem>
           ))}
-          {/* Language, mode and board: each a label over a full-width row of named choices. */}
+          {/* Language, mode and text size: each a label over a full-width row of named choices. */}
           <div className="flex flex-col gap-1.5 px-2.5 py-1">
             <span className={label}>{t("base.field.language")}</span>
             <span className={track}>
@@ -303,25 +294,6 @@ export default function UserMenu({
             <span className={label}>{t("web.field.text_size")}</span>
             <span className={track}>
               <TextSizeItems className={quick} onSelect={keepOpen} />
-            </span>
-          </div>
-          <div className="flex flex-col gap-1.5 px-2.5 py-1">
-            <span className={label}>{t("web.field.dashboard")}</span>
-            <span className={track}>
-              {(["classic", "custom"] as const).map((value) => (
-                <DropdownMenuItem
-                  key={value}
-                  role="menuitemradio"
-                  aria-checked={dashboard === value}
-                  onSelect={(event) => {
-                    keepOpen(event);
-                    pickDashboard(value);
-                  }}
-                  className={quick(dashboard === value)}
-                >
-                  {value === "classic" ? "Classic" : "Easy"}
-                </DropdownMenuItem>
-              ))}
             </span>
           </div>
           <DropdownMenuSeparator className="mx-1" />
@@ -463,27 +435,6 @@ export default function UserMenu({
             </DropdownMenuLabel>
             <div className="flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1">
               <TextSizeItems className={segment} onSelect={keepOpen} />
-            </div>
-          </div>
-          <div className="flex flex-col gap-2 px-1.5 pt-1 pb-2.5">
-            <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
-              {t("web.field.dashboard")}
-            </DropdownMenuLabel>
-            <div className="flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1">
-              {(["classic", "custom"] as const).map((value) => (
-                <DropdownMenuItem
-                  key={value}
-                  role="menuitemradio"
-                  aria-checked={dashboard === value}
-                  onSelect={(event) => {
-                    keepOpen(event);
-                    pickDashboard(value);
-                  }}
-                  className={segment(dashboard === value)}
-                >
-                  <span className="truncate">{value === "classic" ? "Classic" : "Easy"}</span>
-                </DropdownMenuItem>
-              ))}
             </div>
           </div>
 

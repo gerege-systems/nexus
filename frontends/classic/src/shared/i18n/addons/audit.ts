@@ -1,5 +1,5 @@
 /**
- * audit — The audit trail in words (src/features/console/audit-action.ts). Every screen that
+ * audit — The audit trail in words (src/shared/audit-action.ts). Every screen that
  * shows the trail reads these — the console, /me, the organisation dashboard —
  * so they are core rather than the console's; the keys keep their cp. prefix.
  */

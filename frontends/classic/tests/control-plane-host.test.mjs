@@ -70,7 +70,7 @@ test("the developer host admits /dev, the login, the API and the authorization s
   ]) {
     assert.equal(dev("DEVELOPER.LOCALHOST.", path), "allow", path);
   }
-  for (const path of ["/cp", "/settings", "/devx", "/apps/sso-clients/api-keys", "/robots.txt"]) {
+  for (const path of ["/cp", "/org/settings", "/devx", "/apps/sso-clients/api-keys", "/robots.txt"]) {
     assert.equal(dev("developer.localhost", path), "not-found", path);
   }
   assert.equal(dev("gerege.localhost", "/dev"), "foreign");
@@ -98,10 +98,10 @@ test("the reports host owns /dwh and nothing else; /dwh is nowhere else", () => 
   assert.equal(consoleAppHostDecision(host, host, "/", "/dwh"), "rewrite");
   assert.equal(consoleAppHostDecision(host, host, "/dwh", "/dwh"), "redirect");
   assert.equal(consoleAppHostDecision(host, host, "/dwh/ask", "/dwh"), "allow");
-  assert.equal(consoleAppHostDecision(host, host, "/reports", "/dwh"), "not-found");
+  assert.equal(consoleAppHostDecision(host, host, "/org/reports", "/dwh"), "not-found");
   assert.equal(consoleAppHostDecision(host, host, "/monitoring", "/dwh"), "not-found");
   assert.equal(consoleAppHostDecision("nexus.example.test", host, "/dwh", "/dwh"), "foreign");
-  assert.equal(consoleAppHostDecision("nexus.example.test", host, "/reports", "/dwh"), "other-host");
+  assert.equal(consoleAppHostDecision("nexus.example.test", host, "/org/reports", "/dwh"), "other-host");
 });
 
 test("the monitoring app reaches the console's API on the console's host", () => {

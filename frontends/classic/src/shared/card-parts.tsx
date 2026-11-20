@@ -18,7 +18,7 @@ import { toneAt, type Tone } from "@/shared/tones";
  * with the first one filled, a stat card that arrives in its turn.
  *
  * They started life inside the wallet (its screens have since left the core)
- * and moved here when the person's home (/account/dashboard) took the same
+ * and moved here when the person's home (/me/dashboard) took the same
  * layout.
  */
 

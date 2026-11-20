@@ -1,7 +1,7 @@
 /**
  * Setting a first password from the profile.
  *
- * The parents (the profile's SecurityCard, /account/dashboard) flip `has_password` in
+ * The parents (the profile's SecurityCard, /me/dashboard) flip `has_password` in
  * onSaved while the dialog is still open, so the prop the dialog was opened
  * with changes under it. The dialog is about the act the person started — set,
  * not change — and its title and success line must keep saying so.
@@ -20,7 +20,7 @@ vi.mock("@/shell/api", async (importOriginal) => ({
   api,
 }));
 
-import { PASSWORD_MAX_LENGTH, PasswordDialog } from "@/features/profile/password-dialog";
+import { PASSWORD_MAX_LENGTH, PasswordDialog } from "@/portals/me/profile/password-dialog";
 
 /** What the parents do: onSaved marks the account as having a password. */
 function Parent() {

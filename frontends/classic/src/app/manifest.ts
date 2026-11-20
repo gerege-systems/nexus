@@ -75,8 +75,8 @@ export default function manifest(): MetadataRoute.Manifest {
     // The person's own home, never the public landing page: a distribution
     // (contract.mn) puts its marketing page at "/", and an installed app that
     // opens onto an advert is a website in a window. Signed out, the shell
-    // sends this to /login?next=… and back; in Easy mode it becomes /board.
-    start_url: "/account/dashboard",
+    // sends this to /login?next=… and back.
+    start_url: "/dashboard",
     scope: "/",
     display: "standalone",
     orientation: "any",

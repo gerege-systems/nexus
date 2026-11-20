@@ -7,7 +7,7 @@
 /**
  * Where the shell draws a person-surface app's own screen, by catalogue slug.
  *
- * A person reaches their apps from their home dashboard (src/features/profile/
+ * A person reaches their apps from their home dashboard (src/portals/me/profile/
  * PersonApps.tsx), not from the rail: the home menu leaves out any module that
  * declares a MenuPermission (backend workspace/menu), as an app with a back
  * office does for that back office. So the way in is here, and it is listed

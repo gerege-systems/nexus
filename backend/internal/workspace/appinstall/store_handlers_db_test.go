@@ -14,6 +14,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -75,7 +76,7 @@ func TestHandleMenusForAHomeCallerDoesNotFailOnAnEmptyTenant(t *testing.T) {
 
 	found := false
 	for _, m := range menus {
-		if m.Path == "/account/dashboard" {
+		if m.Path == "/me/dashboard" {
 			found = true
 			break
 		}
@@ -119,10 +120,12 @@ func TestHandleMenusForAnOrgCallerStillFiltersByPermission(t *testing.T) {
 		if m.ID == menu.StoreItemID || m.ID == menu.ConnectionsItemID {
 			t.Fatalf("a member who is not an admin should not see the App Store or the connectors, got %+v", m)
 		}
-		// «Ерөнхий» is for whoever may manage access; a member with no grant is not,
-		// and with none of its rows left the «Тохиргоо» heading goes too.
-		if m.ID == menu.AccessItemID || m.ID == menu.SettingsGroupID {
-			t.Fatalf("a member with no grant should not see Тохиргоо, got %+v", m)
+		// «Удирдлага» — the record and the plan for whoever may manage access, the members
+		// and access control for an admin — is not for a member with no grant, and with
+		// none of its rows left the heading goes too.
+		if m.ID == menu.AccessItemID || m.ID == menu.MembersItemID || m.ID == menu.ProfileItemID ||
+			m.ID == menu.PlanItemID || m.ID == menu.SettingsGroupID {
+			t.Fatalf("a member with no grant should not see Удирдлага, got %+v", m)
 		}
 	}
 }
@@ -164,10 +167,10 @@ func TestHandleMenusForAPersonalWorkspaceGetsTheProfileMenu(t *testing.T) {
 
 	profile, org := false, false
 	for _, m := range menus {
-		if m.Path == "/account/dashboard" {
+		if m.Path == "/me/dashboard" {
 			profile = true
 		}
-		if m.Path == "/organisation/dashboard" || m.Path == "/apps" {
+		if strings.HasPrefix(m.Path, "/org/") || m.Path == "/apps" {
 			org = true
 		}
 	}

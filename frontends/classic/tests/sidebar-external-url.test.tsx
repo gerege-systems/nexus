@@ -27,7 +27,7 @@ const api = vi.hoisted(() => ({
       app_name: "Профайл",
       parent_id: "profile_modules",
       label: "Хянах самбар",
-      path: "/account/dashboard",
+      path: "/me/dashboard",
       icon: "gauge",
       order: 10,
       app_order: 1,
@@ -72,7 +72,7 @@ const api = vi.hoisted(() => ({
 
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/account/dashboard",
+  usePathname: () => "/me/dashboard",
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), back: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
 }));
@@ -93,7 +93,7 @@ import { TooltipProvider } from "@gerege-systems/ui";
 import { ThemeProvider } from "@/shell/theme";
 import { resetAccess } from "@/shell/access";
 import { httpUrl } from "@/shared/external-url";
-import Layout, { boardFor } from "@/shell/layout";
+import Layout from "@/shell/layout";
 
 beforeEach(() => {
   resetAccess();
@@ -139,25 +139,4 @@ test("the sidebar links an https entry and drops a javascript: one", async () =>
   for (const link of screen.queryAllByRole("link")) {
     expect(link.getAttribute("href") ?? "").not.toMatch(/^\s*javascript:/i);
   }
-});
-
-test("Classic dashboards open the board for a person in Custom (platform.dashboard or their choice)", () => {
-  expect(boardFor("/account/dashboard", "board")).toBe("/account/messages");
-  expect(boardFor("/organisation/dashboard", "board")).toBe("/account/messages");
-  expect(boardFor("/account/profile", "board")).toBeNull();
-  expect(boardFor("/account/dashboard", "core")).toBeNull();
-  expect(boardFor("/account/dashboard", undefined)).toBeNull();
-  // Custom is the name since 1.123; "focus" (1.122) and "board" are older values of the same choice.
-  expect(boardFor("/account/dashboard", "custom")).toBe("/account/messages");
-  expect(boardFor("/account/dashboard", "focus")).toBe("/account/messages");
-  expect(boardFor("/organisation/dashboard", "classic")).toBeNull();
-  // A distribution's own home (NEXT_PUBLIC_BOARD_HOME), and only a path on this site.
-  vi.stubEnv("NEXT_PUBLIC_BOARD_HOME", "/home");
-  expect(boardFor("/account/dashboard", "custom")).toBe("/home");
-  expect(boardFor("/organisation/dashboard", "custom")).toBe("/home");
-  for (const outside of ["//evil.mn", "https://evil.mn", "/\\evil.mn", "home"]) {
-    vi.stubEnv("NEXT_PUBLIC_BOARD_HOME", outside);
-    expect(boardFor("/account/dashboard", "custom")).toBe("/account/messages");
-  }
-  vi.unstubAllEnvs();
 });

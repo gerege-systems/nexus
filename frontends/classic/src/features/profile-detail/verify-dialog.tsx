@@ -11,8 +11,8 @@
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@gerege-systems/ui";
 import { keepTypedInput } from "@/shared/dialog";
-import { EmailRow } from "@/features/profile/email-row";
-import { PhoneRow } from "@/features/profile/phone-row";
+import { EmailRow } from "@/portals/me/profile/email-row";
+import { PhoneRow } from "@/portals/me/profile/phone-row";
 import { useI18n } from "@/shared/i18n";
 import { OrgEmail } from "./org-email";
 

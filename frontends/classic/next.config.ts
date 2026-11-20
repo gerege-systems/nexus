@@ -36,37 +36,43 @@ const nextConfig: NextConfig = {
   // (query kept) and a signed-out reader lands on the sign-in page.
   async redirects() {
     return [
-      { source: "/me/profile", destination: "/account/dashboard?tab=profile", permanent: false },
       // The docs site's decks moved from /docs/slides to /docs/presentations (2026-11-19).
       { source: "/docs/slides", destination: "/docs/presentations", permanent: true },
       { source: "/docs/slides/:path*", destination: "/docs/presentations/:path*", permanent: true },
       // A person has no App Store (an organisation's is /apps): its old address goes home.
-      { source: "/account/apps", destination: "/account/dashboard", permanent: false },
+      { source: "/:portal(account|me)/apps", destination: "/me/dashboard", permanent: false },
       // «Аюулгүй байдал» (sign-in methods, passkeys, mail, leaving) and its phone and e-mail pages are gone (2026-11-12).
-      { source: "/account/settings", destination: "/account/profile", permanent: false },
-      { source: "/account/settings/:part(phone|email)", destination: "/account/profile", permanent: false },
+      { source: "/:portal(account|me)/settings", destination: "/me/profile", permanent: false },
+      { source: "/:portal(account|me)/settings/:part(phone|email)", destination: "/me/profile", permanent: false },
       { source: "/board/settings/security", destination: "/board/settings", permanent: false },
-      // «AI-аас ирсэн» is a tab of «Мессеж» now; one item still opens at /account/received/<id>.
-      { source: "/account/received", destination: "/account/messages/received", permanent: false },
+      // «AI-аас ирсэн» is a tab of «Мессеж» now; one item still opens at /me/received/<id>.
+      { source: "/:portal(account|me)/received", destination: "/me/messages/received", permanent: false },
       // «Үйл явдал» became «Мессеж»'s tabs; its «Ирсэн», «Илгээсэн» tabs are «Мессеж» › «Хүсэлт» now (2026-11-14).
-      { source: "/account/requests", destination: "/account/messages?f=requests", permanent: false },
-      { source: "/account/requests/outbox", destination: "/account/messages?f=requests", permanent: false },
-      { source: "/account/requests/:tab(notifications|received)", destination: "/account/messages/:tab", permanent: false },
-      { source: "/account/messages/:box(inbox|outbox)", destination: "/account/messages?f=requests", permanent: false },
+      { source: "/:portal(account|me)/requests", destination: "/me/messages?f=requests", permanent: false },
+      { source: "/:portal(account|me)/requests/outbox", destination: "/me/messages?f=requests", permanent: false },
+      { source: "/:portal(account|me)/requests/:tab(notifications|received)", destination: "/me/messages/:tab", permanent: false },
+      { source: "/:portal(account|me)/messages/:box(inbox|outbox)", destination: "/me/messages?f=requests", permanent: false },
       // A person's «API ба Webhook» is gone (2026-11-14); an organisation's stays (/settings/api).
-      { source: "/account/settings/api", destination: "/account/settings/integrations", permanent: false },
+      { source: "/:portal(account|me)/settings/api", destination: "/me/settings/integrations", permanent: false },
       // The board's «Холболт» is «Файлын сан» there; Token Hub is the assistant's «Холболт» (2026-11-14).
       { source: "/board/settings/integrations", destination: "/board/settings/storage", permanent: false },
-      { source: "/board/org/settings/integrations", destination: "/board/org/settings/storage", permanent: false },
       // «Мэдээлэл ба хуваалцалт» is part of the board's profile (2026-11-14).
       { source: "/board/settings/details", destination: "/board/settings", permanent: false },
-      { source: "/board/org/settings/details", destination: "/board/org/settings", permanent: false },
+      // The organisation's side of the board is gone: its screens are the shell's (docs/PORTALS.md, step 3, 2026-11-20).
+      { source: "/board/org", destination: "/org/dashboard", permanent: false },
+      { source: "/board/org/settings/:part(profile|details)?", destination: "/org/settings/general", permanent: false },
+      { source: "/board/org/settings/door", destination: "/org/settings/join", permanent: false },
+      { source: "/board/org/settings/access", destination: "/org/settings/access", permanent: false },
+      { source: "/board/org/settings/billing", destination: "/org/settings/plan", permanent: false },
+      { source: "/board/org/settings/:part(storage|integrations)", destination: "/org/settings/storage", permanent: false },
+      { source: "/board/org/settings/api", destination: "/org/settings/api", permanent: false },
+      { source: "/board/org/:path*", destination: "/org/dashboard", permanent: false },
       // «Харилцагчид» is a filter of «Мессеж» (2026-11-14); a notification's ?w= goes along.
-      { source: "/account/partners", destination: "/account/messages?f=partners", permanent: false },
-      { source: "/me", destination: "/account", permanent: false },
-      { source: "/me/:path*", destination: "/account/:path*", permanent: false },
-      { source: "/my", destination: "/account", permanent: false },
-      { source: "/my/:path*", destination: "/account/:path*", permanent: false },
+      { source: "/:portal(account|me)/partners", destination: "/me/messages?f=partners", permanent: false },
+      // The person's home is one screen (/me/dashboard) in the board's frame; the board had a home of its own (2026-11-20).
+      { source: "/board", destination: "/me/dashboard", permanent: false },
+      { source: "/my", destination: "/me", permanent: false },
+      { source: "/my/:path*", destination: "/me/:path*", permanent: false },
       // The old landing's pages, and the three public pages that became sections of
       // /about (2026-11): each lands on its section in one step, not through another.
       { source: "/platform", destination: "/about#subsystems", permanent: false },
@@ -74,23 +80,24 @@ const nextConfig: NextConfig = {
       { source: "/subsystems", destination: "/about#subsystems", permanent: false },
       { source: "/identity", destination: "/about#identity", permanent: false },
       { source: "/security", destination: "/about#security", permanent: false },
-      // Ирсэн and Илгээсэн are «Хүсэлт»'s tabs (app/(account)/account/requests).
-      { source: "/account/inbox", destination: "/account/requests", permanent: false },
-      { source: "/account/outbox", destination: "/account/requests/outbox", permanent: false },
-      // Everything the person owns is under /account (/my from 1.55.0): their look,
-      // e-ID and module pages. The old addresses keep working.
-      { source: "/settings/appearance", destination: "/account/settings/appearance", permanent: false },
+      // Ирсэн and Илгээсэн are «Хүсэлт»'s tabs (app/(account)/me/requests).
+      { source: "/:portal(account|me)/inbox", destination: "/me/requests", permanent: false },
+      { source: "/:portal(account|me)/outbox", destination: "/me/requests/outbox", permanent: false },
+      // Everything the person owns is under /me (/my from 1.55.0, /account from 1.60, /me again from
+      // 1.176 — docs/PORTALS.md): their look, e-ID and module pages. The old addresses keep working.
+      { source: "/settings/appearance", destination: "/me/settings/appearance", permanent: false },
       // The organisation's «Тохиргоо» is its two tabs; the menu names the screen, the first tab answers.
-      { source: "/settings", destination: "/settings/general", permanent: false },
+      { source: "/settings", destination: "/org/settings/general", permanent: false },
+      { source: "/org/settings", destination: "/org/settings/general", permanent: false },
       // The console's Платформ is one page of sections now; each old screen lands on its own.
       { source: "/cp/config/signin", destination: "/cp/config#signin", permanent: false },
       { source: "/cp/config/ai", destination: "/cp/config#ai", permanent: false },
       { source: "/cp/config/monitoring", destination: "/cp/config#monitoring", permanent: false },
       { source: "/cp/config/integrations", destination: "/cp/config#integrations", permanent: false },
       { source: "/cp/assistant", destination: "/cp/config#assistant", permanent: false },
-      { source: "/module/eid", destination: "/account/eid", permanent: false },
-      { source: "/module/eid/:path*", destination: "/account/eid/:path*", permanent: false },
-      { source: "/module/frame/me/:path*", destination: "/account/frame/:path*", permanent: false },
+      { source: "/module/eid", destination: "/me/eid", permanent: false },
+      { source: "/module/eid/:path*", destination: "/me/eid/:path*", permanent: false },
+      { source: "/module/frame/me/:path*", destination: "/me/frame/:path*", permanent: false },
       // A package's screens are /app/<slug>/… (1.57.1); the query comes along.
       { source: "/module/app/:path*", destination: "/apps/:path*", permanent: false },
       // App screens are /apps/<app>/… (1.81.0): compiled modules' /module/…
@@ -106,24 +113,42 @@ const nextConfig: NextConfig = {
       // Pages that were only a redirect, gathered here (2026-10-29) so app/ holds
       // screens: the old account page and the platform's own "after signing
       // in" fallback, the organisation's profile, e-signing.
-      { source: "/profile", destination: "/account/dashboard", permanent: false },
-      { source: "/profile/eid", destination: "/account/eid", permanent: false },
-      { source: "/organisation", destination: "/organisation/dashboard", permanent: false },
+      { source: "/profile", destination: "/me/dashboard", permanent: false },
+      { source: "/profile/eid", destination: "/me/eid", permanent: false },
+      { source: "/organisation", destination: "/org/dashboard", permanent: false },
+      { source: "/org", destination: "/org/dashboard", permanent: false },
       { source: "/esign", destination: "/signing", permanent: false },
+      // The three portals' addresses (docs/PORTALS.md, step 5, 2026-11-20): a person's screens under /me, an
+      // organisation's under /org. Last, so each older move above lands in one step; a mail, a notification or
+      // an installed app's older build that names the old address still arrives.
+      { source: "/account", destination: "/me", permanent: false },
+      { source: "/account/:path*", destination: "/me/:path*", permanent: false },
+      { source: "/organisation/:path*", destination: "/org/:path*", permanent: false },
+      { source: "/settings/:path*", destination: "/org/settings/:path*", permanent: false },
+      { source: "/reports", destination: "/org/reports", permanent: false },
+      { source: "/reports/:path*", destination: "/org/reports/:path*", permanent: false },
     ];
   },
   async rewrites() {
+    // An organisation's screen named without its id (/org/settings/access: an older link, a redirect above)
+    // is the session's organisation's: drawn under ANY_ORG ("_"), whose layout puts the id in the address
+    // (src/shared/org-path.ts — ORG_SECTIONS there are the three words here).
+    const orgWithoutId = [
+      { source: "/org/:section(dashboard|settings|reports)", destination: "/org/_/:section" },
+      { source: "/org/:section(dashboard|settings|reports)/:rest*", destination: "/org/_/:section/:rest*" },
+    ];
     // API_INTERNAL_URL too, so a line subdomain (kiosk.localhost) can call /api
     // same-origin in development, as nginx gives it in production.
     const api = process.env.NODE_ENV === "development" ? apiOrigin(process.env.NEXT_PUBLIC_API_URL || process.env.API_INTERNAL_URL) : null;
-    if (!api) return [];
     return {
-      beforeFiles: [],
+      beforeFiles: orgWithoutId,
       afterFiles: [],
-      fallback: [
-        { source: "/r/:path*", destination: `${api}/r/:path*` },
-        { source: "/api/:path*", destination: `${api}/api/:path*` },
-      ],
+      fallback: api
+        ? [
+            { source: "/r/:path*", destination: `${api}/r/:path*` },
+            { source: "/api/:path*", destination: `${api}/api/:path*` },
+          ]
+        : [],
     };
   },
 };

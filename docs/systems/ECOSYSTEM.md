@@ -34,9 +34,9 @@ Distribution нь Nexus-ийн цөмийг Go хамаарал хэлбэрээ
   (`/verify/<код>`). Бүртгэлийн дэвтэр, хураамж, SMS, хяналтын байгууллагын хэрэгсэлтэй.
 - **App Store:** аппуудыг нийтэлж, байгууллагууд суулгадаг. Хөгжүүлэгч аппаа App Store-д илгээж нийтэлнэ
   ([App Store](APP_STORE.md), [Апп хөгжүүлэх](../APPS.md)).
-- Цөм хоёр горимтой: **Classic** (цөмийн, цэс доторх) ба **Easy** (`/board`) — Easy горимыг distribution бүр
-  дураараа өөрчилж, өөрийнхөөрөө customize хийж болно. Анхдагчийг консолын `platform.dashboard` (`classic` | `custom`) шийднэ, хүн бүр
-  бүртгэлийн цэснээс сольж болно ([Distribution](../DISTRIBUTION.md#easy-горим-board)).
+- Хүний дэлгэцүүд самбарын хүрээнд (`/board`), байгууллагынх ажлын shell-д зурагдана; хүрээг session шийднэ.
+  Самбарыг distribution бүр дураараа өөрчилж, өөрийнхөөрөө customize хийж болно
+  ([Distribution](../DISTRIBUTION.md#хүний-портал-me)).
 
 ## e-ID Mongolia: итгэлцлийн суурь
 

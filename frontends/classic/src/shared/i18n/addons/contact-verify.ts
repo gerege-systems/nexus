@@ -12,7 +12,7 @@ export const contactVerify = {
   },
 
   // Профайлын утас: SMS-ээр илгээсэн кодоор баталгаажуулна
-  // (features/profile/phone-row.tsx, backend/internal/workspace/profile/phone.go).
+  // (portals/me/profile/phone-row.tsx, backend/internal/workspace/profile/phone.go).
   "profile.phone.label": { mn: "Утас", en: "Phone" },
   "profile.phone.page_sub": {
     mn: "Утасны дугаараа SMS-ээр ирсэн кодоор баталгаажуулна. Баталгаажсан дугаар нэг л хүнийх байна.",

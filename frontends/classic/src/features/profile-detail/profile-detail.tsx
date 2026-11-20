@@ -7,8 +7,8 @@
  */
 
 // A person's or an organisation's details, under one platform-wide code each, filled in once (migration
-// 00205): «Миний мэдээлэл» (features/home/profile-screen) and «Байгууллагын мэдээлэл»
-// (features/organisation/organisation-profile) draw them, how complete they are, edited in place.
+// 00205): «Миний мэдээлэл» (portals/me/home/profile-screen) and «Байгууллагын мэдээлэл»
+// (portals/org/organisation/organisation-profile) draw them, how complete they are, edited in place.
 // The requests for them from partners, either way, are rows of «Харилцагчид» › «Хүсэлт» (useShareRequests).
 
 import { useState } from "react";

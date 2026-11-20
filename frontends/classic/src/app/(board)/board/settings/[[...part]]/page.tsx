@@ -5,16 +5,16 @@ import { notFound } from "next/navigation";
 // The screen is the account route's page, without that route's layout: its dictionary is loaded here.
 import "@/shared/i18n/apps/integrations";
 import { Storage } from "@/features/integrations/storage";
-import ProfilePage from "@/app/(account)/account/(home)/profile/page";
-import { InstallApp } from "@/features/board/me-install";
-import { BoardVerify } from "@/features/board/me-profile";
-import { ME_PARTS, MeSettingsFrame, type MePart } from "@/features/board/me-settings";
+import ProfilePage from "@/app/(account)/me/(home)/profile/page";
+import { InstallApp } from "@/portals/me/board/me-install";
+import { BoardVerify } from "@/portals/me/board/me-profile";
+import { ME_PARTS, MeSettingsFrame, type MePart } from "@/portals/me/board/me-settings";
 
 const SCREENS: Record<MePart, () => React.ReactNode> = {
   // The core's own «Миний мэдээлэл», as it is.
   profile: ProfilePage,
   verify: BoardVerify,
-  storage: () => <Storage connections="/account/settings/integrations" />,
+  storage: () => <Storage connections="/me/settings/integrations" />,
   install: InstallApp,
 };
 

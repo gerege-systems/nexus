@@ -37,7 +37,7 @@ import (
 
 // Path is where a request to share details opens, in either workspace: «Харилцагчид» › «Хүсэлт»
 // (frontend features/messages), the share picked by its key.
-const Path = "/account/messages?f=requests&r=share:"
+const Path = "/me/messages?f=requests&r=share:"
 
 // Store is the profile details over the pool dbguard binds.
 type Store struct {

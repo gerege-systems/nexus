@@ -185,7 +185,7 @@ host  →  https://embed.<домэйн>/?host=<id>#tgWebAppData=…      (Telegr
                                          #nexus_launch=…&nexus_host=…  (Nexus/SDK)
 /embed  POST /api/v1/auth/embed/exchange {host, payload}
           ├─ 401  гарын үсэг/хугацаа буруу
-          ├─ {"status":"signed_in"}  → /account/dashboard
+          ├─ {"status":"signed_in"}  → /me/dashboard
           └─ {"status":"bind","bind_url":"/login/bind?b=…"}  → e-ID-ээр нэг удаа холбоно
 ```
 

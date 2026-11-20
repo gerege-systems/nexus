@@ -17,7 +17,7 @@
 ## Юу, хаана
 
 `DEVELOPER_HOST` (жишээ нь `developer.gerege.mn`) дээр `/dev` замд. Консолын frame-ийг
-(`features/console/console.tsx`, `DeveloperConsole`-оор) ашигладаг ч өөр session-тэй: консол `/api/platform/v1`-ээс операторыг
+(`portals/admin/console/console.tsx`, `DeveloperConsole`-оор) ашигладаг ч өөр session-тэй: консол `/api/platform/v1`-ээс операторыг
 асууж өөрийн формоор нэвтрүүлдэг бол хөгжүүлэгчийн сайт `/api/v1/auth/me`-ээс асууж, танихгүй хүнийг
 платформын e-ID нэвтрэлт рүү явуулна (`DeveloperLanding` хаалга; заавар хуудсууд нээлттэй — доор). Ганц app-тай тул rail-гүй, нэг эвхэгддэг sidebar-тай.
 
@@ -109,7 +109,7 @@ frame-д нь зурна (`DEV_GUIDES`).
 | `/dev/apps/signing-keys` | Гарын үсгийн түлхүүр | Provider-ийн id_token түлхүүрүүд (`kid`, алгоритм, идэвхтэй/тэтгэвэрт), `jwks_uri` |
 | `/dev/apps/audit` | Хэрэглээ | Клиент бүрийн идэвхтэй access/refresh token, зөвшөөрсөн хэрэглэгч; token цуцлах, зөвшөөрөл буцаах |
 | `/dev/ca` | e-ID CA | RP болох өргөдөл ба «Миний өргөдлүүд» |
-| `/dev/inbox` | Мэдэгдэл | Хүний аппуудын мэдэгдэл (`GET /me/notifications`) — `/account/messages/inbox` энэ хост дээр байхгүй тул |
+| `/dev/inbox` | Мэдэгдэл | Хүний аппуудын мэдэгдэл (`GET /me/notifications`) — `/me/messages/inbox` энэ хост дээр байхгүй тул |
 | `/dev/workspace` | Ажлын талбар | Аль байгууллагад ажиллах: клиент ба түлхүүр байгууллагынх тул session-ийн байгууллагыг солих, хуулийн этгээдгүй бол sandbox нээх |
 | `/dev/docs` | Баримт | Docs сайт ба заавар руу карт, гарын авлага (`BRAND_DOCS_URL`), OIDC цэгүүд, scope-ууд, e-ID, SDK |
 

@@ -59,14 +59,6 @@ const (
 	// click from the workspace rail, so people can see them without the device.
 	EdgeViews = "platform.edge_views"
 
-	// Dashboard is the dashboard people start in: «Classic», the workspace
-	// shell's (/account/dashboard, /organisation/dashboard), or «Custom», the
-	// board in a frame of its own (/board, frontend src/features/board) that a
-	// distribution replaces with its own design. The
-	// deployment's default, chosen in the console; a person may choose the
-	// other in their account menu (kept in their browser).
-	Dashboard = "platform.dashboard"
-
 	// AITTSModel is the Gemini model the voice features ask. Beside AIModel,
 	// and separate from it, because the two move for different reasons: the
 	// chat model changes when a better one ships, the voice model when the
@@ -304,19 +296,6 @@ func init() {
 		Default: "false",
 		Description: "Платформ даяар зөвхөн унших горим. Хэрэглэгчид нэвтэрч, харж чадах " +
 			"ч юу ч өөрчилж чадахгүй. Операторын консол үүнд хамаарахгүй.",
-	})
-
-	Register(Spec{
-		Key:  Dashboard,
-		Kind: KindEnum,
-		// focus is custom's name in 1.122: kept valid so a deployment that set it keeps its board.
-		Options: []string{"classic", "custom", "focus"},
-		Default: "classic",
-		Env:     "PLATFORM_DASHBOARD",
-		Description: "Хүмүүсийн эхлэх самбар. classic — ажлын орчны цэс доторх самбар (/account/dashboard, " +
-			"/organisation/dashboard). custom — distribution өөрийнхөөрөө зурдаг, цэсгүй самбар (/board, /board/org): Classic самбарын " +
-			"хаяг тийш шилжиж, бусад дэлгэц Custom-ийн frame-д нээгдэнэ. focus — custom-ийн хуучин нэр (1.122), ижил. Хүн бүр бүртгэлийн цэснээс өөрөө сольж болно " +
-			"(хөтөч дээрээ хадгалагдана); энэ бол анхдагч нь.",
 	})
 
 	Register(Spec{

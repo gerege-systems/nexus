@@ -244,7 +244,7 @@ function withFieldLinks(detail: React.ReactNode): React.ReactNode {
     i % 2 === 1 ? (
       <Link
         key={i}
-        href={`${part.startsWith("org.") ? "/settings/general" : "/account/profile"}?edit=${encodeURIComponent(part)}`}
+        href={`${part.startsWith("org.") ? "/org/settings/general" : "/me/profile"}?edit=${encodeURIComponent(part)}`}
         className="mx-0.5 inline-flex items-center rounded-full border border-line bg-background-muted px-2.5 py-0.5 font-mono text-[13px] font-semibold text-accent no-underline hover:border-accent"
       >
         {part}

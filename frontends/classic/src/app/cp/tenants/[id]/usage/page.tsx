@@ -20,7 +20,7 @@ import { useParams } from "next/navigation";
 import { ArrowLeft, Download } from "lucide-react";
 import dynamic from "next/dynamic";
 
-import { cp, type Usage, type UsageSeries } from "@/features/console/api";
+import { cp, type Usage, type UsageSeries } from "@/portals/admin/console/api";
 import { describeError } from "@/shared/api/error";
 import { Badge, Card, CardHeader, Skeleton, Spinner } from "@gerege-systems/ui";
 import { formatMoment } from "@/shared/datetime";

@@ -7,7 +7,7 @@
  *
  * A compiled module's own page inside the workspace shell. The menu points an
  * entry with MenuDefinition.Frame here (internal/workspace/menu): /apps/frame/
- * <slug>/… frames /r/<slug>/…; a person page is /account/frame/<slug>/… (app/my).
+ * <slug>/… frames /r/<slug>/…; a person page is /me/frame/<slug>/… (app/my).
  */
 
 import { useParams } from "next/navigation";

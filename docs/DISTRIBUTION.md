@@ -16,10 +16,10 @@
 > үед татаж, дээр нь давхарлах (`prepare-core.sh`, `overlay-core.sh`, `REPLACES`) **больсон**: цөмд засаад
 > distribution-д дахин засах ажил байхгүй. Цөмөөс frontend хамаарах ганц зүйл бол API. Дэлгэрэнгүй: [Frontend](#frontend).
 
-> **ДҮРЭМ — Easy горим.** Цөм хоёр горимтой: **Classic** (цөмийн, цэс доторх) ба **Easy** (`/board`).
-> **Easy горимыг distribution бүр дураараа өөрчилж, өөрийнхөөрөө customize хийж болно** — толгой, цэс, дэлгэц,
-> өнгө, бүтэц бүгд distribution-ийх; цөмийн өгдөг нь платформын суурь жишээ. Цөмд зөвхөн ажлын орчин өөрөө
-> солигдохгүй байх ба эрхийг сервер шийдэх нөхцөл үлдэнэ. Дэлгэрэнгүй: [Easy горим](#easy-горим-board).
+> **ДҮРЭМ — хүний портал.** Frontend гурван порталтай: хүний (`/me`, самбарын хүрээ), байгууллагын (`/org`, shell),
+> админ консол (`admin.*`). **Хүний порталыг distribution бүр дураараа өөрчилж, өөрийнхөөрөө customize хийж болно** —
+> толгой, цэс, дэлгэц, өнгө, бүтэц бүгд distribution-ийх; цөмийн өгдөг нь платформын суурь жишээ. Цөмд зөвхөн ажлын
+> орчин өөрөө солигдохгүй байх ба эрхийг сервер шийдэх нөхцөл үлдэнэ. Дэлгэрэнгүй: [Хүний портал](#хүний-портал-me).
 
 ---
 
@@ -162,8 +162,8 @@ distribution-ий `deploy/Dockerfile`). `-X` буруу замыг нэрлэв�
    хариулж байгаа эсэх. Deploy унавал log-ийг уншиж шалтгааныг засна; гараар давтан ажиллуулахгүй.
 5. **Хэрэглэгчид бодит хугацаа хэл:** PR-ийн CI ~10–12 мин, merge-ээс prod хэдэн минут.
 
-Цөмийн өөрчлөлтүүдээс distribution-д хамаатай нь: хүний хуудсууд `app/my/...` (`/me/...`
-нь цөмийн `next.config`-оор `/account/...` руу 307); нэршил — зурган гарын үсэг «Цахим гарын
+Цөмийн өөрчлөлтүүдээс distribution-д хамаатай нь: хүний хуудсууд `/me/...` (`app/(account)/me`; хуучин `/account/...`,
+`/my/...` нь цөмийн `next.config`-оор `/me/...` руу 307), байгууллагынх `/org/...`; нэршил — зурган гарын үсэг «Цахим гарын
 үсэг», e-ID-ийнх «Тоон гарын үсэг».
 
 ## Өмнөх цөм рүү буцаах
@@ -263,7 +263,7 @@ deployment-ийн accent дарагдана. Бүгд асах үед нэг у�
 | Хуудас | Файл | Гэрээ |
 | --- | --- | --- |
 | Нүүр хуудас | `src/app/page.tsx` | `export const dynamic = "force-dynamic"`, `export default async function LandingPage()` |
-| Консол (admin) | `src/features/console/console-landing.tsx` | `export default function …({ eid, form })` |
+| Консол (admin) | `src/portals/admin/console/console-landing.tsx` | `export default function …({ eid, form })` |
 | Мониторинг | `src/features/monitor/monitor-landing.tsx` | ижил; сонголтоор `eidOn` |
 | Тайлан (DWH) | `src/features/dwh/dwh-landing.tsx` | ижил; сонголтоор `eidOn` |
 | Нөөц | `src/features/backups/backups-landing.tsx` | ижил; сонголтоор `eidOn` |
@@ -271,7 +271,7 @@ deployment-ийн accent дарагдана. Бүгд асах үед нэг у�
 Консол аппын хуудас нь нэвтрээгүй хүнд харагдах нүүр. Цөм `form`, `eid`-ийг өгнө,
 хуудас байрлуулна. Мониторинг, тайлан, нөөцөд цөм `eidOn`-ийг (консол операторыг e-ID-ээр
 нэвтрүүлдэг эсэх) нэмж өгнө — хуудас e-ID-ийн товч зурах эсэхээ үүгээр шийднэ; авахгүй хуудас ч хэвээр ажиллана. Консол (admin) дээр `form` нь нууц үг + TOTP маягт, `eid` нь e-ID — хоёул
-операторын нэвтрэх widget-д (`OperatorCard`, `features/console/operator-card.tsx`). Мониторинг,
+операторын нэвтрэх widget-д (`OperatorCard`, `portals/admin/console/operator-card.tsx`). Мониторинг,
 тайлан, нөөцөд тусдаа нэвтрэлт байхгүй: `form` нь «Консолоор нэвтрэх» товч, хуудасны бусад
 нэвтрэх товч ч мөн адил `openOperatorSignIn()`-ийг дуудна — хуудас шилжихгүй, тэр widget popup
 болж гарч (`SignInPopup`) консолын нэг session-д нэвтрэнэ. `/cp?next=<хаяг>`-аар ирсэн хүнд
@@ -296,65 +296,57 @@ deployment-ийн accent дарагдана. Бүгд асах үед нэг у�
 
 Өгөөгүй бол дэлгэц цөмийнхөөрөө үлдэнэ.
 
-### Easy горим (`/board`)
+### Хүний портал (`/me`)
 
-Цөм хоёр горимтой:
+Frontend гурван порталтай ([Архитектур — Нэг бинарь, гурван урсгал](ARCHITECTURE.md#нэг-бинарь-гурван-урсгал)):
 
-- **Classic** — цөмийн самбар (`/account/dashboard`, `/organisation/dashboard`), ажлын орчны цэс (shell) дотор.
-- **Easy** — `/board` дээрх, shell ороохгүй горим (`shell/layout.tsx`, `/work` шиг): нэг дээд мөр
-  «Нүүр · Үйлчилгээ · Тайлан · Тохиргоо», хонх, бүртгэлийн цэс; утсан дээр доод таб мөр.
+| Портал | Хаяг | Хүрээ | Код |
+| --- | --- | --- | --- |
+| Хүний | `/me/*`, `/board/*` | Самбарын хүрээ: нэг дээд мөр, хонх, бүртгэлийн цэс; утсан дээр доод таб | `src/portals/me` |
+| Байгууллагын | `/org/<id>/*` | Ажлын shell: rail, зүүн цэс, «Удирдлага» | `src/portals/org` |
+| Админ консол | `admin.*/cp`, консолын аппын хост | Консолын хүрээ | `src/portals/admin` |
 
-#### ДҮРЭМ: Easy горимыг distribution бүр дураараа өөрчилнө
+Хүрээг session шийднэ, сонголт биш: гэртээ байгаа хүний бүх дэлгэц самбарын хүрээнд, байгууллагад байгаа хүнийх
+shell-д (`shell/layout.tsx`, `portals/me/board/board-shell.tsx`).
 
-**Easy горимыг distribution бүр дураараа өөрчилж, өөрийнхөөрөө customize хийж болно.** Цөмийн өгдөг Easy горим бол
-бизнесийн функцгүй, зөвхөн платформын нийтлэг зүйлсээр барьсан **суурь жишээ**. Distribution:
+#### ДҮРЭМ: хүний порталыг distribution бүр дураараа өөрчилнө
 
-- `src/features/board/` доорх аль ч файлыг **сольж, засаж, устгаж** болно — толгой (`frame.tsx`), нүүр (`me.tsx`,
-  `org.tsx`), тайлан, үйлчилгээ, тохиргоо, мэдэгдэл, загвар (`report.tsx`, `side-menu.tsx`) бүгд.
-- `src/app/(board)/board/` доор **өөрийн дэлгэц нэмж**, цөмийнхийг сольж болно.
-- Цэсний бүтэц, хэсгүүдийн нэр, өнгө, хэмжээ, үйлчилгээний каталог (`catalog.tsx`), тайлангийн үзүүлэлтийг өөрийн
-  бизнесээр (гэрээ, тамга, төлбөр гэх мэт) дүүргэж болно — бизнесийн дэлгэц distribution-д байх ёстой газар нь энэ.
-- Цөмийн шинэчлэлт Easy горимын distribution-ий өөрчлөлтийг дарахгүй: frontend нь distribution-ий өөрийн хуулбар.
+**Хүний порталыг distribution бүр дураараа өөрчилж, өөрийнхөөрөө customize хийж болно.** Цөмийн өгдөг нь бизнесийн
+функцгүй, зөвхөн платформын нийтлэг зүйлсээр барьсан **суурь жишээ**. Distribution:
+
+- `src/portals/me/` доорх аль ч файлыг **сольж, засаж, устгаж** болно — толгой (`board/frame.tsx`), нүүр (`home/`),
+  тайлан, үйлчилгээ, тохиргоо, мэдэгдэл, загвар (`board/report.tsx`, `board/side-menu.tsx`) бүгд.
+- `src/app/(board)/board/`, `src/app/(account)/me/` доор **өөрийн дэлгэц нэмж**, цөмийнхийг сольж болно.
+- Цэсний бүтэц, хэсгүүдийн нэр, өнгө, хэмжээ, үйлчилгээний каталог (`board/catalog.tsx`), тайлангийн үзүүлэлтийг
+  өөрийн бизнесээр (гэрээ, тамга, төлбөр гэх мэт) дүүргэж болно — бизнесийн дэлгэц distribution-д байх ёстой газар нь энэ.
+- Цөмийн шинэчлэлт distribution-ий өөрчлөлтийг дарахгүй: frontend нь distribution-ий өөрийн хуулбар.
 
 Цөм хоёр зүйлийг л баталгаажуулна, distribution эдгээрийг эвдэхгүй байх ёстой:
 
 1. **Ажлын орчин өөрөө солигдохгүй.** Хуудас, цэс, үйлчилгээ рүү шилжихэд session-ий ажлын орчин (хувийн /
-   байгууллага) хэвээр; зөвхөн хэрэглэгч «Ажлын орчин»-оос сонгоход солигдоно (`workspace-popup.tsx`).
+   байгууллага) хэвээр; зөвхөн хэрэглэгч «Ажлын орчин»-оос сонгоход солигдоно (`board/workspace-popup.tsx`).
 2. **Эрхийг сервер шийднэ.** Цэсэнд нуух нь зөвхөн тав тух; API нь эрхээ өөрөө шалгадаг тул нуусан товчоор аюулгүй
    байдал хамгаалагдахгүй.
 
 Цөм нэвтрэлт (нэвтрээгүй бол `/login`), API (`@/shell/api`), брэнд (`useBrand`), бүртгэлийн цэсийг (`AccountContext`)
 өгнө.
 
-| Зам | Файл | Юу |
+| Зам | Файл (`src/portals/me/`) | Юу |
 | --- | --- | --- |
-| `/board` · `/board/org` | `me.tsx` · `org.tsx` (+ `pulse.tsx`) | Нүүр: хувийн / байгууллагын |
-| `/board/services` | `services.tsx`, `catalog.tsx` | Үйлчилгээ: хувийн, байгууллагын, аппуудын |
-| `/board/report` · `/board/org/overview` | `me-report.tsx` · `overview.tsx` | Тайлан |
-| `/board/settings/…` · `/board/org/settings/…` | `me-settings.tsx`, `me-profile.tsx`, `me-install.tsx` · `settings.tsx`, `people.tsx`, `billing.tsx` | Тохиргоо |
-| `/board/notifications` | `notifications.tsx` | Мэдэгдэл (хонх) |
-| — | `frame.tsx`, `side-menu.tsx`, `report.tsx`, `workspace-popup.tsx` | толгой, зүүн цэс, тайлангийн загвар, ажлын орчин |
+| `/me/dashboard` | `board/board-shell.tsx`, `home/` | Нүүр |
+| `/board/services` | `board/services.tsx`, `board/catalog.tsx` | Үйлчилгээ: хувийн, байгууллагын, аппуудын |
+| `/board/report` | `board/me-report.tsx` | Тайлан |
+| `/board/settings/…` | `board/me-settings.tsx`, `board/me-profile.tsx`, `board/me-install.tsx` | Тохиргоо |
+| `/board/notifications` | `board/notifications.tsx` | Мэдэгдэл (хонх) |
+| — | `board/frame.tsx`, `board/side-menu.tsx`, `board/report.tsx`, `board/workspace-popup.tsx` | толгой, зүүн цэс, тайлангийн загвар, ажлын орчин |
 
-**Distribution хийх зүйл:**
-
-1. Дээрх файлуудыг өөрийн загвараар **сольж**, `src/app/(board)/board/` доор хүссэн дэлгэцээ **нэмнэ**.
-2. Анхдагчаа Easy болгоно: консолын **Тохиргоо → `platform.dashboard` = `custom`** эсвэл
-   `PLATFORM_DASHBOARD=custom` (дотоод утга нь `custom` хэвээр; 1.122-ийн `focus` мөн уншигдана).
-3. Хүн бүр бүртгэлийн цэсний **«Самбар: Classic | Easy»**-оор өөрөө сольж болно (хөтөч дээрээ хадгалагдана);
-   `platform.dashboard` бол зөвхөн анхдагч нь.
-
-Easy үед Classic самбарын хаяг (`/account/dashboard`, `/organisation/dashboard`) самбарын нүүр рүү
-шилжиж, нэвтрэлт, хуучин холбоос бүгд board-д ирнэ. Нүүр нь анхдагчаар «Харилцаа» (`/account/messages`);
-distribution өөрийн нүүрийг frontend-ийн build arg `NEXT_PUBLIC_BOARD_HOME`-оор (энэ сайт дээрх зам, жишээ нь `/home`)
-заана. Өөр origin, `//host` хүлээн авахгүй — анхдагч руу буцна (`shell/layout.tsx` `boardFor`).
 `/board`-оос гадуур өөрийн хаягаар дэлгэц гаргадаг distribution (жишээ нь `/home`, `/<handle>`)
-`features/board/board-shell.tsx`-ийн `ownsPath(pathname)`-д тэдгээрийг нэрлэнэ: shell тэр замд Classic, Custom
-аль алинд нь цэсээ зурахгүй, хуудас өөрийн frame-ээ зурна. Цөмийн бусад дэлгэц Easy-ийн frame-д нээгдэнэ
-(`features/board/board-shell.tsx`). Дахин deploy хэрэггүй.
+`portals/me/board/board-shell.tsx`-ийн `ownsPath(pathname)`-д тэдгээрийг нэрлэнэ: shell тэр замд цэсээ зурахгүй,
+хуудас өөрийн frame-ээ зурна. Хүний бусад дэлгэц самбарын хүрээнд нээгдэнэ. Дахин deploy хэрэггүй.
 
-#### Цөмийн дэлгэц Easy горимд
+#### Цөмийн дэлгэц самбарын хүрээнд
 
-Easy горимд distribution цөмийн дэлгэцүүдийг (харилцаа, профайл, мэдээлэл ба хуваалцалт, тохиргоо г.м.)
+Distribution цөмийн дэлгэцүүдийг (харилцаа, профайл, мэдээлэл ба хуваалцалт, тохиргоо г.м.)
 өөрийн самбар дотор шууд ашигладаг. Тэд distribution-ий загвараар харагдахын тулд:
 
 1. **Token.** Цөмийн дэлгэцүүд өнгөө зөвхөн token-оос авна (hex бичихгүй). `brand/theme.css`-д `:root`-ийн
@@ -362,7 +354,7 @@ Easy горимд distribution цөмийн дэлгэцүүдийг (харил
    `--background`, `--card`, `--border`, `--ring` болон `--color-success-solid`, `--color-warning-solid`,
    `--color-danger-solid`, `--color-line`, `--color-line-strong`, `--color-subtle`, `--color-accent-border` г.м.
    Булан, сүүдэр, фонт нь Tailwind-ийн `--radius-*`, `--shadow-*`, `--font-sans`.
-2. **Залгаас.** Самбарын ажлын хэсэг (`features/board/frame.tsx`-ийн `<main>`) `data-board-area` шинжтэй. Цөмийн
+2. **Залгаас.** Самбарын ажлын хэсэг (`portals/me/board/frame.tsx`-ийн `<main>`) `data-board-area` шинжтэй. Цөмийн
    дэлгэцийг зөвхөн тэнд өөрчлөх бол сонгогчоо түүгээр эхлүүлнэ:
 
    ```css

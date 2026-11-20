@@ -1,11 +1,16 @@
 // The shape of src/: who may import whom, how long a file may grow, how files
 // are named.
 //
-//   src/shared    imports nothing above it (no shell, no feature)
-//   src/shell     the frame; it composes features, and each feature it
+//   src/shared    imports nothing above it (no shell, no feature, no portal)
+//   src/shell     the frame; it composes features and portals, and each one it
 //                 reaches into is listed with the reason
-//   src/features  one folder per feature; a feature reaching into another is
-//                 listed with the reason
+//   src/features  one folder per capability more than one portal uses; a
+//                 feature reaching into another, or into a portal, is listed
+//                 with the reason
+//   src/portals   me (a person's), org (an organisation's), admin (the
+//                 operator's console): each composes features freely, and one
+//                 reaching into another is listed with the reason
+//                 (docs/PORTALS.md; the backend's planes_test.go is the same idea)
 //   src/app       routes; may import anything
 //
 // The lists in structure-allowlist.json only shrink: an entry that is no
@@ -39,11 +44,14 @@ function resolve(from, specifier) {
   return null;
 }
 
-/** "shared", "shell", "app", or "feature:<name>". */
+/** "shared", "shell", "app", "feature:<name>" or "portal:<name>". */
 function layer(path) {
   const [, top, name] = path.split("/");
-  return top === "features" ? `feature:${name}` : top;
+  if (top === "features") return `feature:${name}`;
+  if (top === "portals") return `portal:${name}`;
+  return top;
 }
+const reachable = (b) => b.startsWith("feature:") || b.startsWith("portal:");
 
 const edges = files.flatMap((from) =>
   [...readFileSync(join(frontend, from), "utf8").matchAll(SPECIFIER)]
@@ -62,17 +70,17 @@ function againstList(found, listed, what) {
   assert.deepEqual(stale, [], `${what} listed in structure-allowlist.json that no longer exist — delete the entries`);
 }
 
-test("shared imports neither the shell nor a feature", () => {
-  const bad = edges.filter((e) => e.a === "shared" && (e.b === "shell" || e.b.startsWith("feature:")));
+test("shared imports neither the shell, a feature nor a portal", () => {
+  const bad = edges.filter((e) => e.a === "shared" && (e.b === "shell" || reachable(e.b)));
   assert.deepEqual(
     bad.map((e) => `${e.from} → ${e.to}`),
     [],
   );
 });
 
-test("the shell reaches into a feature only where listed", () => {
-  const found = new Set(edges.filter((e) => e.a === "shell" && e.b.startsWith("feature:")).map((e) => `${e.from} → ${e.to}`));
-  againstList(found, allow.shellFeature, "shell → feature imports");
+test("the shell reaches into a feature or a portal only where listed", () => {
+  const found = new Set(edges.filter((e) => e.a === "shell" && reachable(e.b)).map((e) => `${e.from} → ${e.to}`));
+  againstList(found, allow.shellFeature, "shell → feature/portal imports");
 });
 
 test("a feature reaches into another only where listed", () => {
@@ -80,6 +88,18 @@ test("a feature reaches into another only where listed", () => {
     edges.filter((e) => e.a.startsWith("feature:") && e.b.startsWith("feature:") && e.a !== e.b).map((e) => `${e.from} → ${e.to}`),
   );
   againstList(found, allow.crossFeature, "cross-feature imports");
+});
+
+test("a feature reaches into a portal only where listed", () => {
+  const found = new Set(edges.filter((e) => e.a.startsWith("feature:") && e.b.startsWith("portal:")).map((e) => `${e.from} → ${e.to}`));
+  againstList(found, allow.featurePortal, "feature → portal imports");
+});
+
+test("a portal reaches into another only where listed", () => {
+  const found = new Set(
+    edges.filter((e) => e.a.startsWith("portal:") && e.b.startsWith("portal:") && e.a !== e.b).map((e) => `${e.from} → ${e.to}`),
+  );
+  againstList(found, allow.crossPortal, "cross-portal imports");
 });
 
 function lines(path) {

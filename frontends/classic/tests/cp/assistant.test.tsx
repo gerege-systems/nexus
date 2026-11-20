@@ -24,12 +24,12 @@ const api = vi.hoisted(() => ({
 }));
 
 vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
-vi.mock("@/features/console/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/features/console/api")>()),
+vi.mock("@/portals/admin/console/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/portals/admin/console/api")>()),
   cp: api,
 }));
 
-import Assistant from "@/features/console/assistant-settings";
+import Assistant from "@/portals/admin/console/assistant-settings";
 
 function loaded({ prompts = [aPrompt()], knowledge = [aKnowledge()] } = {}) {
   api.prompts.mockResolvedValue({ prompts });

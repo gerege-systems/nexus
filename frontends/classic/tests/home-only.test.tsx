@@ -1,5 +1,5 @@
 /**
- * The person's own screens (/account) opened from inside an organisation — the
+ * The person's own screens (/me) opened from inside an organisation — the
  * account menu's «Миний профайл» — move the session home and stay on the page,
  * rather than showing the home's screen in the organisation's frame.
  */

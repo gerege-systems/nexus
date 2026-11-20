@@ -38,11 +38,11 @@ vi.mock("@/features/auth/eid-widget", () => ({
     return <div data-testid="eid-widget" />;
   },
 }));
-vi.mock("@/features/console/setup-wizard", () => ({ default: () => <div data-testid="setup-wizard" /> }));
+vi.mock("@/portals/admin/console/setup-wizard", () => ({ default: () => <div data-testid="setup-wizard" /> }));
 // The panel's foot asks the API's /health for the version; nothing to say here.
 vi.mock("@/shell/api", () => ({ api: { platformHealth: async () => null } }));
-vi.mock("@/features/console/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/features/console/api")>()),
+vi.mock("@/portals/admin/console/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/portals/admin/console/api")>()),
   cp: api,
 }));
 vi.mock("next/navigation", () => ({
@@ -53,9 +53,9 @@ vi.mock("next/navigation", () => ({
 
 import { TooltipProvider } from "@gerege-systems/ui";
 
-import { Unauthorized } from "@/features/console/api";
+import { Unauthorized } from "@/portals/admin/console/api";
 import { ThemeProvider } from "@/shell/theme";
-import Console, { useReloadConsoleApps } from "@/features/console/console";
+import Console, { useReloadConsoleApps } from "@/portals/admin/console/console";
 import { consoleTiles } from "../helpers/fixtures";
 
 const OPERATOR = { id: "op-me", email: "me@example.test", name: "Мөнх Оператор", role: "superadmin" as const };
@@ -205,7 +205,7 @@ test("a group folded in a previous session comes back folded", async () => {
   // A folded group's destinations are inert, so Tab cannot walk into one.
   expect(screen.getByRole("link", { name: "cp.section.alerts" }).closest("[inert]")).toBeTruthy();
   expect(screen.getByRole("button", { name: "cp.app.platform", expanded: true })).toBeTruthy();
-  // The health is also Хянах самбар's third tab over /cp (features/console/dashboard-tabs).
+  // The health is also Хянах самбар's third tab over /cp (portals/admin/console/dashboard-tabs).
   expect(screen.getAllByRole("link", { name: "cp.section.health" }).length).toBeGreaterThan(0);
 });
 

@@ -97,7 +97,7 @@ func TestTheAppRailIsOrderedByTheManifests(t *testing.T) {
 	// the rail without pretending it is not installed.
 	// All three for the same reason, and it is not the organisation's: none has
 	// a screen of its own. The assistant is reached from the shell's chat
-	// affordance, the connectors from /settings/integrations, and a staff PIN
+	// affordance, the connectors from /org/settings/integrations, and a staff PIN
 	// is set from the member's row in Access control — all three shell screens.
 	// A tile on the rail would open nothing in every case.
 	wantChrome := []string{}

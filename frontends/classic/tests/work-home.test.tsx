@@ -32,7 +32,7 @@ const tasks = vi.hoisted(() => ({
 vi.mock("@/shell/api", () => ({ api: { chatAI, ...tasks } }));
 
 import { WorkHome } from "@/features/work/work-home";
-import type { PersonHomeData } from "@/features/home/use-person-home";
+import type { PersonHomeData } from "@/portals/me/home/use-person-home";
 
 function data(over: Partial<PersonHomeData> = {}): PersonHomeData {
   return {
@@ -103,7 +103,7 @@ test("unread notifications are what is waiting", () => {
     kind: "k",
     title: "Гэрээ батлах",
     body: "",
-    link: "/account/messages?f=requests",
+    link: "/me/messages?f=requests",
     created_at: "",
     read_at: null,
   };

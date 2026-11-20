@@ -1,5 +1,5 @@
 "use client";
-import { cp } from "@/features/console/api";
+import { cp } from "@/portals/admin/console/api";
 import EIDReturn, { type EIDFinish } from "@/features/auth/eid-return";
 
 /**

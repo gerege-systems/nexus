@@ -23,14 +23,14 @@ const api = vi.hoisted(() => ({
 vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
 // Эдгээр дэлгэц хайлт, шүүлтүүрээ хаягтаа хадгалдаг тул router хэрэгтэй.
 vi.mock("next/navigation", () => import("../helpers/navigation"));
-vi.mock("@/features/console/console", () => import("../helpers/console"));
-vi.mock("@/features/console/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/features/console/api")>()),
+vi.mock("@/portals/admin/console/console", () => import("../helpers/console"));
+vi.mock("@/portals/admin/console/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/portals/admin/console/api")>()),
   cp: api,
 }));
 
 import Tenants from "@/app/cp/tenants/page";
-import AuditTrail from "@/features/console/audit-trail";
+import AuditTrail from "@/portals/admin/console/audit-trail";
 
 function aTenantSummary(overrides: Record<string, unknown> = {}) {
   return {
@@ -197,7 +197,7 @@ test("an empty trail and an unread trail are not the same screen", async () => {
 });
 
 test("the audit CSV quotes every field and defuses a formula", async () => {
-  const { auditCSV } = await import("@/features/console/audit-action");
+  const { auditCSV } = await import("@/shared/audit-action");
   const csv = auditCSV([
     {
       id: "a1",

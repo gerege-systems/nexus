@@ -1,10 +1,10 @@
 /**
- * /account/dashboard — хүний нэвтэрсний дараах гэр (src/features/home).
+ * /me/dashboard — хүний нэвтэрсний дараах гэр (src/portals/me/home).
  *
  * Санхүүгийн тоймын бүтэц: бүртгэлийн картууд, сүүлийн үйлдэл, мэдэгдэл.
  * Хуучин самбарын зүйлс (статистик, сүүлийн үйлдэл, нууц үг, e-ID) шинэ
  * байршилдаа үлдсэн эсэхийг ч шалгана. Таних
- * тэмдэг/байгууллагын хэсгүүд src/features/profile/*.tsx-д өөрийн туршилттай.
+ * тэмдэг/байгууллагын хэсгүүд src/portals/me/profile/*.tsx-д өөрийн туршилттай.
  */
 import { beforeEach, expect, test, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -25,7 +25,7 @@ vi.mock("next/navigation", async () => {
         nav.listeners.forEach((l) => l());
       },
     }),
-    usePathname: () => "/account/dashboard",
+    usePathname: () => "/me/dashboard",
     useSearchParams: () => {
       const search = React.useSyncExternalStore(
         (l) => {
@@ -128,10 +128,10 @@ vi.mock("@/shell/api", () => ({
 beforeEach(() => {
   nav.search = "";
 });
-import MyDashboardPage from "@/app/(account)/account/(home)/dashboard/page";
-import ProfilePage from "@/app/(account)/account/(home)/profile/page";
-import { MyOrganisations } from "@/features/profile/account-screens";
-import { Notifications } from "@/features/home/notifications";
+import MyDashboardPage from "@/app/(account)/me/(home)/dashboard/page";
+import ProfilePage from "@/app/(account)/me/(home)/profile/page";
+import { MyOrganisations } from "@/portals/me/profile/account-screens";
+import { Notifications } from "@/portals/me/home/notifications";
 import { resetAccess } from "@/shell/access";
 
 const PROFILE = {
@@ -197,12 +197,12 @@ test("Нүүр: мэндчилгээ, хийх зүйл, апп, шинэ зүй
   render(<MyDashboardPage />);
   expect(await screen.findByRole("heading", { name: /Сайн байна уу, Батболд/ })).toBeDefined();
   expect(await screen.findByText("Мөнгө илгээх")).toBeDefined();
-  expect(screen.getByRole("link", { name: /Апп нэмэх/ }).getAttribute("href")).toBe("/account/apps");
+  expect(screen.getByRole("link", { name: /Апп нэмэх/ }).getAttribute("href")).toBe("/me/apps");
   expect(await screen.findByText("Гэрэгэ")).toBeDefined();
 });
 
 test("мэдэгдэл дарахад уншсан болгож, холбоос руу нь очно", async () => {
-  // Мэдэгдэл «Мессеж»-ийн «Мэдэгдэл» табад (features/home/notifications).
+  // Мэдэгдэл «Мессеж»-ийн «Мэдэгдэл» табад (portals/me/home/notifications).
   render(<Notifications />);
   fireEvent.click(await screen.findByRole("button", { name: /Баримтад гарын үсэг зурлаа/ }));
   expect(stub.markNotificationRead).toHaveBeenCalledWith("n-1");
@@ -214,7 +214,7 @@ test("мэдэгдэл дарахад уншсан болгож, холбоос 
 test("Профайл ба e-ID: байгууллага, хувийн тохиргоо, нэвтрэх аргын картгүй", async () => {
   render(<ProfilePage />);
   expect(await screen.findByRole("heading", { name: "Миний мэдээлэл" })).toBeDefined();
-  // The organisations and signing in are «Миний тохиргоо»'s screens now (features/profile/account-screens).
+  // The organisations and signing in are «Миний тохиргоо»'s screens now (portals/me/profile/account-screens).
   expect(screen.queryByText("Гэрэгэ")).toBeNull();
   expect(screen.queryByRole("heading", { name: "web.settings.prefs.title" })).toBeNull();
   expect(screen.queryByRole("heading", { name: "profile.credentials.title" })).toBeNull();

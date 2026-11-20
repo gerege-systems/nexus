@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 /**
  * Back to the console app that sent the operator here to sign in
- * (features/console/operator-sign-in.tsx): `/cp?next=<address>`. Mounted inside
+ * (portals/admin/console/operator-sign-in.tsx): `/cp?next=<address>`. Mounted inside
  * the console's frame, so only once somebody is signed in. Only a console
  * app's own host is a place to go back to — any other `next` is ignored, or
  * this would be an open redirect with the console's name on it.

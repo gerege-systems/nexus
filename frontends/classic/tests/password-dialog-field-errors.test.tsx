@@ -20,7 +20,7 @@ vi.mock("@/shell/api", async (importOriginal) => ({
   api,
 }));
 
-import { PasswordDialog } from "@/features/profile/password-dialog";
+import { PasswordDialog } from "@/portals/me/profile/password-dialog";
 
 /** The text of everything the field says describes it. */
 const described = (field: HTMLElement) =>

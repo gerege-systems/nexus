@@ -6,6 +6,113 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.176.0] - 2026-11-20
+
+### Changed — classic: frontend-ийн код гурван порталын хавтаст (2026-11-20)
+
+- **Юу:** хүний (`src/portals/me`: самбар, нүүр, профайл), байгууллагын (`src/portals/org`), админ консолын
+  (`src/portals/admin`) код өөр өөрийн хавтаст. Олон портал ашигладаг чадвар `src/features`-д үлдсэн. Хаяг өөрчлөгдөөгүй.
+- **Хил:** `tests/structure.test.mjs` портал хоорондын ба feature → порталын import-ийг зөвхөн
+  `structure-allowlist.json`-д шалтгаантай нь бүртгэсэн газар зөвшөөрнө (backend-ийн `planes_test.go`-той ижил санаа).
+- **Яагаад:** [Гурван портал](docs/PORTALS.md)-ын 2-р алхам.
+- **Distribution-д:** өөрийн `frontend/`-д эдгээр файлыг засаж байгаа бол замууд нь шилжсэн: `features/board|home|profile`
+  → `portals/me/…`, `features/organisation` → `portals/org/organisation`, `features/console` → `portals/admin/console`,
+  `features/console/audit-action.ts` → `shared/audit-action.ts`. `node scripts/move-files.mjs` нэг map-аар зөөнө.
+
+### Docs — гурван портал (2026-11-20)
+
+- [Архитектур](docs/ARCHITECTURE.md#нэг-бинарь-гурван-урсгал)-т frontend-ийн гурван портал (хавтас, хаяг, хүрээ, хил).
+- [Distribution](docs/DISTRIBUTION.md#хүний-портал-me): «Easy горим» → «Хүний портал»; хуучирсан Classic / Easy
+  тайлбар устсан. `CLAUDE.md`, [Операторын консол](docs/systems/CONSOLE.md), баримт дахь хуудасны зам шинэчлэгдсэн.
+  [Гурван портал](docs/PORTALS.md)-ын 6-р алхам.
+
+### Changed — хаяг: хүний дэлгэц `/me`, байгууллагынх `/org` (2026-11-20)
+
+- **Юу:** `/account/*` → `/me/*`; `/organisation/dashboard` → `/org/dashboard`; `/settings/*` → `/org/settings/*`;
+  `/reports` → `/org/reports`. Хуучин хаяг бүр (имэйл, мэдэгдэл, хуучин native build, хавчуурга) шинэ рүүгээ нэг
+  алхмаар, query-тойгоо очно. API-ийн зам өөрчлөгдөөгүй.
+- **Засагдсан:** байгууллагын тохиргооноос гэртээ ирэхэд ажлын орчин солих нь зарим тохиолдолд хүний тохиргооны
+  оронд хүний нүүр рүү очдог байв (`shell/switch-landing.ts`).
+- **Яагаад:** [Гурван портал](docs/PORTALS.md)-ын 5-р алхам.
+- **Distribution-д:** өөрийн `frontend/`-д хуудасны зам (`/account/…`, `/settings/…`) нэрлэсэн бол шинэчил — хуучин нь
+  redirect-ээр ажилласаар байгаа ч нэг алхам нэмэгдэнэ. Апп цэсний зам (`Path`) `/account/…`-ийг нэрлэсэн бол мөн.
+  Шалгах: staging дээр native клиент бүрээр нэвтрэх, мэдэгдэл нээх, ажлын орчин солих.
+
+### Changed — байгууллага: «Удирдлага» нэг бүлэгт, самбарын байгууллагын тал устсан (2026-11-20)
+
+- **Юу:** байгууллагын цэсний «Байгууллагын тохиргоо» бүлэг **«Удирдлага»** болж, «Ажилтан» түүн рүү шилжсэн. Шинэ
+  дэлгэц **«Багц ба хязгаар»** (`/settings/plan`): операторын тогтоосон хязгаар ба байгууллагын хэрэглээ
+  (`GET /tenant/plan`), эрх удирдах эрхтэйд (admin, manager).
+- **Устсан:** самбарын байгууллагын тал `/board/org/*` — нүүр, тойм, гишүүд, тохиргоо, төлбөр. Ижил чадвар shell-ийн
+  дэлгэцүүдэд аль хэдийн байсан; хуучин хаяг бүр тохирох дэлгэц рүү чиглэнэ (`next.config.ts`).
+- **Яагаад:** байгууллагын тохиргоо, тайлан, гишүүдийн жагсаалт хоёр хоёр хувилбартай байв —
+  [Гурван портал](docs/PORTALS.md)-ын 3-р алхам.
+- **Хаана:** `backend/internal/workspace/menu/menu.go` (`PlanItemID`), `appinstall/store_menus.go`,
+  `frontends/classic/src/portals/org/organisation/plan-limits.tsx`, `src/app/(organisation)/settings/plan`,
+  `src/portals/me/board/frame.tsx`, `next.config.ts`.
+
+### Changed — хаяг: байгууллагын дэлгэц id-тайгаа, `/org/<id>/…` (2026-11-20)
+
+- **Юу:** байгууллагын дэлгэц бүр түүний id-тай хаягтай (`/org/<id>/settings/access`). Мэдэгдэл, имэйл, хуваалцсан
+  холбоос зөв байгууллагад нээгдэнэ. Хаягийн байгууллага session-ийнхээс өөр бол хуудас тэр рүү шилжихийг санал
+  болгоно — чимээгүй шилжихгүй; эрхгүй эсвэл байхгүй байгууллагад ижил хариу. Id-гүй хуучин хаяг (`/org/…`,
+  `/settings/…`) session-ий байгууллага руу очно.
+- **Засагдсан:** `POST /api/v1/auth/switch-tenant` хэлбэр буруу id-д 500 буцаадаг байв — одоо гишүүн биштэй ижил 403.
+- **Яагаад:** [Гурван портал](docs/PORTALS.md)-ын 7-р алхам.
+- **Distribution-д:** өөрийн `frontend/`-д байгууллагын дэлгэц рүү холбоос бол `withOrgId` / `useOrgPath`
+  (`src/shared/org-path.ts`, `src/shell/access.ts`) ашигла; id-гүй холбоос ажилласаар байгаа ч нэг алхам нэмэгдэнэ.
+  Апп цэс `/org/…` замыг шууд нэрлэдэггүй тул нөлөөгүй.
+
+### Changed — classic: Classic / Easy сонголт нэг боллоо — хүний дэлгэц самбарын хүрээнд, байгууллагынх shell-д (2026-11-20)
+
+- **Юу:** гэртээ байгаа хүний бүх дэлгэц самбарын хүрээнд (дээд мөр, утсан дээр доод таб), байгууллагын бүх дэлгэц
+  ажлын shell-д зурагдана. Хүрээг session шийднэ: бүртгэлийн цэсний «Самбар: Classic | Easy» сонголт, суулгацын
+  анхдагч (`platform.dashboard`)-ийг frontend уншихаа больсон. Хүний нүүр нэг — `/account/dashboard` (v1.118.0-ийн
+  загвар), хажуудаа «Тойм / Тайлан» цэстэй; `/board` түүн рүү чиглэнэ.
+- **Яагаад:** хүний нүүр, тохиргоо, тайлан хоёр хоёр хувилбартай байсан. Гурван портал (хүн, байгууллага,
+  админ консол) руу шилжих эхний алхам — [төлөвлөгөө](docs/PORTALS.md).
+- **Хаана:** `frontends/classic/src/shell/layout.tsx`, `shell/switch-landing.ts`, `shell/user-menu.tsx`,
+  `features/board/board-shell.tsx`, `frame.tsx`, `dash-menu.tsx`, `next.config.ts`. Устсан:
+  `shared/dashboard-choice.ts`, `features/board/me.tsx`, `app/(board)/board/page.tsx`, `boardFor`,
+  build arg `NEXT_PUBLIC_BOARD_HOME`.
+- **Засагдсан:** самбарын хүрээнд Maintenance, зарлал, impersonation-ий туузууд зурагддаг болсон — өмнө нь Easy-д
+  зурагддаггүй байв.
+- **Шалгасан:** vitest, `tsc`, eslint, i18n / api / links / host / pwa шалгалт, `next build`, Playwright e2e.
+- **Үлдсэн:** backend `/auth/me`-д `dashboard` талбарыг, консолд `platform.dashboard` тохиргоог хэвээр илгээж
+  байгаа (үйлчлэхгүй) — төлөвлөгөөний 1b. `/board/org/*` хаягаараа нээгдсээр байгаа, цэснээс хүрэхгүй — 3-р алхам.
+
+### Removed — платформ: `platform.dashboard` тохиргоо (2026-11-20)
+
+- **Юу:** консолын «Самбар» (`platform.dashboard`) тохиргоо, `PLATFORM_DASHBOARD` орчны хувьсагч, `/auth/me`-ийн
+  `dashboard` талбар устсан. Хүний дэлгэц самбарын хүрээнд, байгууллагынх shell-д — хүрээг session шийднэ.
+- **Яагаад:** Classic / Easy сонголт нэг болсноос хойш (өмнөх алхам) frontend үүнийг уншихаа больсон байв.
+  [Гурван портал](docs/PORTALS.md)-ын 1b алхам.
+- **Хаана:** `backend/internal/platform/settings/keys.go`, `internal/workspace/auth/me.go` (+ `testdata/me.json`),
+  `frontends/classic/src/shell/access.ts`, `.env.example`, AI-ийн мэдлэгийн багц.
+- **Distribution-д:** `PLATFORM_DASHBOARD`-ийг тохируулсан бол хасаж болно — уншигдахгүй. DB-д хадгалсан утга
+  хор хөнөөлгүй үлдэнэ.
+
+### Changed — нэвтрэлт: сүүлд ажилласан орчинд нээгдэнэ (2026-11-20)
+
+- **Юу:** нэвтрэлт session-ийг хүний сүүлд ажилласан орчинд (байгууллага эсвэл гэр) нээнэ — өдөр бүр байгууллагадаа
+  ажилладаг хүн нэвтрэх бүртээ гэрээсээ шилжихгүй. Сүүлийн орчин нь хамгийн сүүлийн session-ийнх (ажлын орчин
+  солиход шинэ мөр бичигддэг): операторын impersonation, гарсан гишүүнчлэл, түдгэлзсэн байгууллага алгасагдана.
+  Анх нэвтрэх эсвэл сүүлийн session цэвэрлэгдсэн бол (хугацаа дууссанаас долоо хоногийн дараа) гэрт нээгдэнэ.
+- **Буух газар:** `?next=`-гүй нэвтрэлт `/dashboard` руу — тэр нь session-ий орчны самбар (`/me/dashboard` эсвэл
+  `/org/dashboard`) руу чиглэнэ. PWA-ийн `start_url` мөн `/dashboard`.
+- **Яагаад:** 2026-09-25-ны «бүх нэвтрэлт гэрт» шийдвэрийн үнэ (өглөө бүрийн нэг товшилт) өдөр тутмын ажилд хэт
+  өндөр байв. [Гурван портал](docs/PORTALS.md)-ын 7-р алхам.
+- **Хаана:** `backend/internal/workspace/auth/tenants.go` (`LastTenantFor`), `identity/sso.go`,
+  `frontends/classic/src/app/(auth)/dashboard`, `shell/switch-landing.ts` (`dashboardFor`).
+
+### Changed — classic: консолын аппууд админ порталд (2026-11-20)
+
+- **Юу:** нөөцлөлт, агуулах (DWH), мониторингийн апп `src/portals/admin/{backups,dwh,monitor}`-д; route бүлэг
+  `(console)` → `(admin)`. Хаяг, хост, session өөрчлөгдөөгүй.
+- **Яагаад:** «console» гэдэг үг хоёр өөр зүйлийг нэрлэж байв — одоо зөвхөн операторын консол.
+  [Гурван портал](docs/PORTALS.md)-ын 4-р алхам.
+- **Distribution-д:** `features/backups|dwh|monitor` → `portals/admin/…`, `app/(console)` → `app/(admin)`.
+
 ## [1.175.0] - 2026-11-20
 
 ### Removed — Баримтын сан цөмөөс гарлаа, гарын үсгийн рэйл үлдлээ (2026-11-20)

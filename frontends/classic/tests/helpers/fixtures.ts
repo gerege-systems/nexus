@@ -16,7 +16,7 @@ import type {
   PlatformUsage,
   Prompt,
   ReportSchedule,
-} from "@/features/console/api";
+} from "@/portals/admin/console/api";
 
 export function anOperator(overrides: Partial<OperatorSummary> = {}): OperatorSummary {
   return {
