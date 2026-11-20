@@ -48,7 +48,7 @@ Backend гурван урсгалтай (хүн, байгууллага, опе�
 | # | Алхам | Хаяг өөрчлөгдөх үү | Төлөв |
 | --- | --- | --- | --- |
 | 1 | Classic / Easy сонголтыг нэг болгох | `/board` → `/account/dashboard` | Хийгдсэн (2026-11-20) |
-| 1b | Backend-ээс `platform.dashboard` тохиргоог хасах | Үгүй | Хүлээгдэж буй |
+| 1b | Backend-ээс `platform.dashboard` тохиргоог хасах | Үгүй | Хийгдсэн (2026-11-20) |
 | 2 | Файлуудыг `src/portals/{me,org,admin}` руу зөөх, import-ийн хилийн тест | Үгүй | Хүлээгдэж буй |
 | 3 | Байгууллагын удирдлагыг нэг хэсэгт цуглуулах, давхардлыг арилгах | `/board/org/*` → shell-ийн дэлгэц | Хүлээгдэж буй |
 | 4 | `(console)`-ийн аппуудыг админ консолын апп болгох | Үгүй | Хүлээгдэж буй |
@@ -70,12 +70,15 @@ Backend гурван урсгалтай (хүн, байгууллага, опе�
 
 **Зориуд үлдээсэн:**
 
-- `/auth/me` `dashboard` талбарыг илгээсээр байгаа, frontend уншихгүй (1b).
 - `/board/org/*` ба `features/board`-ийн байгууллагын файлууд (`org.tsx`, `overview.tsx`, `people.tsx`,
   `billing.tsx`, `settings.tsx`, `pulse.tsx`) хаягаараа нээгдсээр байгаа, гэхдээ аль ч цэснээс хүрэхгүй. 3-р алхам
   тэдгээрийг shell-ийн дэлгэцтэй харьцуулж, давтагдаагүй чадварыг нь зөөсний дараа устгана.
 
-### 1b. Backend-ээс `platform.dashboard`-ыг хасах
+### 1b. Backend-ээс `platform.dashboard`-ыг хасах — хийгдсэн
+
+Тохиргоо, `/auth/me`-ийн `dashboard` талбар, `PLATFORM_DASHBOARD` устсан. Өмнө нь хадгалсан
+`registry.platform_settings`-ийн мөр үлдэж болох ч уншигдахгүй (бүртгэлгүй түлхүүрийг `settings.Load` үл тоомсорлоно).
+
 
 - `backend/internal/platform/settings/keys.go` (`Dashboard`, `PLATFORM_DASHBOARD`),
   `backend/internal/workspace/auth/me.go` (`Dashboard` талбар, `dashboardOf`),

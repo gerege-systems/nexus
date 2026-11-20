@@ -351,7 +351,7 @@
  },
  {
   "title": "Distribution › Easy горим (`/board`)",
-  "content": "Цөм хоёр горимтой:\n\n- **Classic** — цөмийн самбар (`/account/dashboard`, `/organisation/dashboard`), ажлын орчны цэс (shell) дотор.\n- **Easy** — `/board` дээрх, shell ороохгүй горим (`shell/layout.tsx`, `/work` шиг): нэг дээд мөр\n  «Нүүр · Үйлчилгээ · Тайлан · Тохиргоо», хонх, бүртгэлийн цэс; утсан дээр доод таб мөр.",
+  "content": "\u003e **2026-11-20 — шилжилтийн үе.** Classic / Easy сонголт байхгүй болсон: гэртээ байгаа хүний бүх дэлгэц самбарын\n\u003e хүрээнд, байгууллагын бүх дэлгэц ажлын shell-д зурагдана. Доорх хэсгийн «Самбар: Classic | Easy»,\n\u003e `NEXT_PUBLIC_BOARD_HOME`, `/board/org`-ийн тухай өгүүлбэрүүд хуучирсан бөгөөд\n\u003e [Гурван портал руу шилжих төлөвлөгөө](PORTALS.md)-ний 6-р алхамд дахин бичигдэнэ.\n\nЦөм хоёр горимтой:\n\n- **Classic** — цөмийн самбар (`/account/dashboard`, `/organisation/dashboard`), ажлын орчны цэс (shell) дотор.\n- **Easy** — `/board` дээрх, shell ороохгүй горим (`shell/layout.tsx`, `/work` шиг): нэг дээд мөр\n  «Нүүр · Үйлчилгээ · Тайлан · Тохиргоо», хонх, бүртгэлийн цэс; утсан дээр доод таб мөр.",
   "source": "docs/DISTRIBUTION.md"
  },
  {
@@ -361,12 +361,7 @@
  },
  {
   "title": "Distribution › ДҮРЭМ: Easy горимыг distribution бүр дураараа өөрчилнө",
-  "content": "| Зам | Файл | Юу |\n| --- | --- | --- |\n| `/board` · `/board/org` | `me.tsx` · `org.tsx` (+ `pulse.tsx`) | Нүүр: хувийн / байгууллагын |\n| `/board/services` | `services.tsx`, `catalog.tsx` | Үйлчилгээ: хувийн, байгууллагын, аппуудын |\n| `/board/report` · `/board/org/overview` | `me-report.tsx` · `overview.tsx` | Тайлан |\n| `/board/settings/…` · `/board/org/settings/…` | `me-settings.tsx`, `me-profile.tsx`, `me-install.tsx` · `settings.tsx`, `people.tsx`, `billing.tsx` | Тохиргоо |\n| `/board/notifications` | `notifications.tsx` | Мэдэгдэл (хонх) |\n| — | `frame.tsx`, `side-menu.tsx`, `report.tsx`, `workspace-popup.tsx` | толгой, зүүн цэс, тайлангийн загвар, ажлын орчин |\n\n**Distribution хийх зүйл:**\n\n1. Дээрх файлуудыг өөрийн загвараар **сольж**, `src/app/(board)/board/` доор хүссэн дэлгэцээ **нэмнэ**.\n2. Анхдагчаа Easy болгоно: консолын **Тохиргоо → `platform.dashboard` = `custom`** эсвэл\n   `PLATFORM_DASHBOARD=custom` (дотоод утга нь `custom` хэвээр; 1.122-ийн `focus` мөн уншигдана).\n3. Хүн бүр бүртгэлийн цэсний **«Самбар: Classic | Easy»**-оор өөрөө сольж болно (хөтөч дээрээ хадгалагдана);\n   `platform.dashboard` бол зөвхөн анхдагч нь.",
-  "source": "docs/DISTRIBUTION.md"
- },
- {
-  "title": "Distribution › ДҮРЭМ: Easy горимыг distribution бүр дураараа өөрчилнө",
-  "content": "Easy үед Classic самбарын хаяг (`/account/dashboard`, `/organisation/dashboard`) самбарын нүүр рүү\nшилжиж, нэвтрэлт, хуучин холбоос бүгд board-д ирнэ. Нүүр нь анхдагчаар «Харилцаа» (`/account/messages`);\ndistribution өөрийн нүүрийг frontend-ийн build arg `NEXT_PUBLIC_BOARD_HOME`-оор (энэ сайт дээрх зам, жишээ нь `/home`)\nзаана. Өөр origin, `//host` хүлээн авахгүй — анхдагч руу буцна (`shell/layout.tsx` `boardFor`).\n`/board`-оос гадуур өөрийн хаягаар дэлгэц гаргадаг distribution (жишээ нь `/home`, `/\u003chandle\u003e`)\n`features/board/board-shell.tsx`-ийн `ownsPath(pathname)`-д тэдгээрийг нэрлэнэ: shell тэр замд Classic, Custom\nаль алинд нь цэсээ зурахгүй, хуудас өөрийн frame-ээ зурна. Цөмийн бусад дэлгэц Easy-ийн frame-д нээгдэнэ\n(`features/board/board-shell.tsx`). Дахин deploy хэрэггүй.",
+  "content": "| Зам | Файл | Юу |\n| --- | --- | --- |\n| `/board` · `/board/org` | `me.tsx` · `org.tsx` (+ `pulse.tsx`) | Нүүр: хувийн / байгууллагын |\n| `/board/services` | `services.tsx`, `catalog.tsx` | Үйлчилгээ: хувийн, байгууллагын, аппуудын |\n| `/board/report` · `/board/org/overview` | `me-report.tsx` · `overview.tsx` | Тайлан |\n| `/board/settings/…` · `/board/org/settings/…` | `me-settings.tsx`, `me-profile.tsx`, `me-install.tsx` · `settings.tsx`, `people.tsx`, `billing.tsx` | Тохиргоо |\n| `/board/notifications` | `notifications.tsx` | Мэдэгдэл (хонх) |\n| — | `frame.tsx`, `side-menu.tsx`, `report.tsx`, `workspace-popup.tsx` | толгой, зүүн цэс, тайлангийн загвар, ажлын орчин |\n\n**Distribution хийх зүйл:**\n\n1. Дээрх файлуудыг өөрийн загвараар **сольж**, `src/app/(board)/board/` доор хүссэн дэлгэцээ **нэмнэ**.\n\nEasy үед Classic самбарын хаяг (`/account/dashboard`, `/organisation/dashboard`) самбарын нүүр рүү\nшилжиж, нэвтрэлт, хуучин холбоос бүгд board-д ирнэ. Нүүр нь анхдагчаар «Харилцаа» (`/account/messages`);\ndistribution өөрийн нүүрийг frontend-ийн build arg `NEXT_PUBLIC_BOARD_HOME`-оор (энэ сайт дээрх зам, жишээ нь `/home`)\nзаана. Өөр origin, `//host` хүлээн авахгүй — анхдагч руу буцна (`shell/layout.tsx` `boardFor`).\n`/board`-оос гадуур өөрийн хаягаар дэлгэц гаргадаг distribution (жишээ нь `/home`, `/\u003chandle\u003e`)\n`features/board/board-shell.tsx`-ийн `ownsPath(pathname)`-д тэдгээрийг нэрлэнэ: shell тэр замд Classic, Custom\nаль алинд нь цэсээ зурахгүй, хуудас өөрийн frame-ээ зурна. Цөмийн бусад дэлгэц Easy-ийн frame-д нээгдэнэ\n(`features/board/board-shell.tsx`). Дахин deploy хэрэггүй.",
   "source": "docs/DISTRIBUTION.md"
  },
  {
@@ -1265,6 +1260,71 @@
   "source": "docs/PARTNERS.md"
  },
  {
+  "title": "Гурван портал руу шилжих төлөвлөгөө",
+  "content": "Энэ бол **зорилго ба ажлын дараалал** — бусад баримтаас ялгаатай нь одоогийн байдал биш, хүрэх байдлыг\nтодорхойлно. Алхам бүр дууссаны дараа «Төлөв» багана шинэчлэгдэж, эцэст нь энэ баримт\n[Архитектур](ARCHITECTURE.md)-т шингээд устна.\n\n[Баримтын төв](README.md) · [Архитектур](ARCHITECTURE.md) · [Distribution](DISTRIBUTION.md)\n\n---",
+  "source": "docs/PORTALS.md"
+ },
+ {
+  "title": "Гурван портал руу шилжих төлөвлөгөө › Яагаад",
+  "content": "Backend гурван урсгалтай (хүн, байгууллага, оператор) бөгөөд хилээ тестээр сахидаг\n([Архитектур — Нэг бинарь, гурван урсгал](ARCHITECTURE.md#нэг-бинарь-гурван-урсгал)). Frontend ижил гурван\nзүйлийг долоон route бүлгээр (`(account)`, `(organisation)`, `(work)`, `(apps)`, `(board)`, `(console)`, `cp`),\nхоёр горимоор (Classic, Easy) дүрсэлдэг байсан бөгөөд «console» гэдэг үг хоёр өөр зүйлийг нэрлэдэг:\nоператорын консол (`/cp`) ба түүний аппууд (`(console)`: backups, dwh, monitoring).\n\nҮр дүн нь: хүний нүүр хоёр (`/account/dashboard`, `/board`), байгууллагын тохиргоо хоёр\n(`/settings/*`, `/board/org/settings/*`), тайлан хоёр, гишүүдийн жагсаалт хоёр.",
+  "source": "docs/PORTALS.md"
+ },
+ {
+  "title": "Гурван портал руу шилжих төлөвлөгөө › Хүрэх бүтэц",
+  "content": "| Портал | Хэнд | Хаяг | API | Нэвтрэлт | Хүрээ |\n| --- | --- | --- | --- | --- | --- |\n| Хүний портал | Хүн өөрөө | `nexus.gerege.net/me` | `/api/v1/me` | `session_token` | Самбарын хүрээ (`features/board/frame.tsx`): дээд мөр, утсан дээр доод таб |\n| Байгууллагын портал | Гишүүн ба админ | `nexus.gerege.net/org` | `/api/v1` | `session_token` | Ажлын shell (`shell/layout.tsx`): rail, зүүн цэс |\n| Админ консол | Суулгацын оператор | `admin.nexus.gerege.net` | `/api/platform/v1` | `cp_session` | Консолын хүрээ (`features/console/console.tsx`) |\n\nБайгууллагын портал хоёр хэсэгтэй: **Ажил** (суулгасан аппууд, `/work`, мессеж) ба **Удирдлага** (гишүүд,\nэрх, апп суулгалт, интеграц, API, хадгалалт, тайлан, audit). Удирдлага бол байгууллагын control panel;\nзөвхөн эрхтэй хүнд харагдана.",
+  "source": "docs/PORTALS.md"
+ },
+ {
+  "title": "Гурван портал руу шилжих төлөвлөгөө › Дүрэм",
+  "content": "1. **Нэг ойлголт, нэг үг.** Интерфэйс ба замд «байгууллага / org». «Console» зөвхөн операторынх.\n2. **Хүрээг session шийднэ, сонголт биш.** Гэртээ байгаа хүн самбарын хүрээнд, байгууллагад байгаа хүн shell-д.\n   Хүн, суулгац аль аль нь үүнийг сольдоггүй.\n3. **Порталууд бие биенээ import хийхгүй**; дундын зүйл `src/shared`, `src/shell`-д. `tests/structure.test.mjs`\n   шалгана (backend-ийн `internal/planes_test.go`-той ижил санаа).\n4. **Эрхийг сервер шийднэ.** Цэсэнд нуух нь тав тух; API өөрөө шалгана.\n5. **Операторын хил хөдлөхгүй.** Тусдаа бүртгэл, cookie, DB role, хост, impersonation-ий audit хэвээр.",
+  "source": "docs/PORTALS.md"
+ },
+ {
+  "title": "Гурван портал руу шилжих төлөвлөгөө › Алхмууд",
+  "content": "Алхам бүр тусдаа commit (боломжтой бол тусдаа PR), `changelog.d/`-ийн фрагменттэй. Салбар: `refactor/three-portals`.\n\n| # | Алхам | Хаяг өөрчлөгдөх үү | Төлөв |\n| --- | --- | --- | --- |\n| 1 | Classic / Easy сонголтыг нэг болгох | `/board` → `/account/dashboard` | Хийгдсэн (2026-11-20) |\n| 1b | Backend-ээс `platform.dashboard` тохиргоог хасах | Үгүй | Хийгдсэн (2026-11-20) |\n| 2 | Файлуудыг `src/portals/{me,org,admin}` руу зөөх, import-ийн хилийн тест | Үгүй | Хүлээгдэж буй |\n| 3 | Байгууллагын удирдлагыг нэг хэсэгт цуглуулах, давхардлыг арилгах | `/board/org/*` → shell-ийн дэлгэц | Хүлээгдэж буй |\n| 4 | `(console)`-ийн аппуудыг админ консолын апп болгох | Үгүй | Хүлээгдэж буй |\n| 5 | Хаягийг `/me`, `/org` болгох, native клиентүүдийг шинэчлэх | Тийм | Хүлээгдэж буй |\n| 6 | Баримт ба `CLAUDE.md`-ийг шинэ бүтцээр засах | Үгүй | Хүлээгдэж буй |",
+  "source": "docs/PORTALS.md"
+ },
+ {
+  "title": "Гурван портал руу шилжих төлөвлөгөө › 1. Classic / Easy сонголтыг нэг болгох — хийгдсэн",
+  "content": "- Гэртээ байгаа хүний (`workspace_kind = personal`) бүх дэлгэц самбарын хүрээнд; байгууллагын бүх дэлгэц shell-д\n  (`shell/layout.tsx`, `features/board/board-shell.tsx`).\n- Хүний нүүр нэг: `/account/dashboard` (v1.118.0-ийн загвар, `features/home`), самбарын хүрээн дотор, хажуудаа\n  «Тойм / Тайлан» цэстэй. `/board` түүн рүү чиглэнэ; самбарын өөрийн нүүр (`features/board/me.tsx`) устсан.\n- Устсан: бүртгэлийн цэсний «Самбар: Classic | Easy», `shared/dashboard-choice.ts`, `boardFor`,\n  `NEXT_PUBLIC_BOARD_HOME`.\n- Ажлын орчин солиход: гэрээс байгууллага руу — shell-ийн дэлгэц; буцаад гэртээ — хүний самбарын дэлгэц хэвээр\n  (`shell/switch-landing.ts`).\n- Засвар: самбарын хүрээнд Maintenance, зарлал, impersonation-ий туузууд зурагддаг болсон (өмнө нь Easy-д\n  зурагддаггүй байв).\n\n**Зориуд үлдээсэн:**\n\n- `/board/org/*` ба `features/board`-ийн байгууллагын файлууд (`org.tsx`, `overview.tsx`, `people.tsx`,\n  `billing.tsx`, `settings.tsx`, `pulse.tsx`) хаягаараа нээгдсээр байгаа, гэхдээ аль ч цэснээс хүрэхгүй. 3-р алхам\n  тэдгээрийг shell-ийн дэлгэцтэй харьцуулж, давтагдаагүй чадварыг нь зөөсний дараа устгана.",
+  "source": "docs/PORTALS.md"
+ },
+ {
+  "title": "Гурван портал руу шилжих төлөвлөгөө › 1b. Backend-ээс `platform.dashboard`-ыг хасах — хийгдсэн",
+  "content": "Тохиргоо, `/auth/me`-ийн `dashboard` талбар, `PLATFORM_DASHBOARD` устсан. Өмнө нь хадгалсан\n`registry.platform_settings`-ийн мөр үлдэж болох ч уншигдахгүй (бүртгэлгүй түлхүүрийг `settings.Load` үл тоомсорлоно).\n\n\n- `backend/internal/platform/settings/keys.go` (`Dashboard`, `PLATFORM_DASHBOARD`),\n  `backend/internal/workspace/auth/me.go` (`Dashboard` талбар, `dashboardOf`),\n  `backend/internal/workspace/auth/testdata/me.json`, AI-ийн мэдлэгийн багц (`knowledge/pack.json`, тест нь\n  `platform.dashboard`-ыг нэрлэдэг), `.env.example`.\n- Frontend: `shell/access.ts`-ийн `Identity.dashboard`, `cp.setting.platform.dashboard` орчуулга.\n  `tests/me-contract.test.tsx` хоёр талыг тулгадаг тул хоёулаа нэг commit-д.\n- Шалгах: `go test ./...` (migration-тэй), vitest.",
+  "source": "docs/PORTALS.md"
+ },
+ {
+  "title": "Гурван портал руу шилжих төлөвлөгөө › 2. Порталын хавтас",
+  "content": "- `src/features/*` ба `src/app/*`-ийн файлуудыг эзэмшигч порталаар нь `src/portals/me`, `src/portals/org`,\n  `src/portals/admin` руу зөөнө. Route бүлгүүд (`src/app`) хаягаа хадгална.\n- `features/console` + `app/cp` → `portals/admin`. `features/board`-ийн хувийн хэсэг + `features/home` +\n  `features/profile*` → `portals/me`. `features/organisation` + `(organisation)` → `portals/org`.\n- `tests/structure.test.mjs`-д «портал нөгөө порталыг import хийхгүй» дүрэм; одоогийн зөрчлүүдийг\n  `structure-allowlist.json`-д шалтгаантай нь бүртгэж, дараагийн алхмуудад цөөрүүлнэ.",
+  "source": "docs/PORTALS.md"
+ },
+ {
+  "title": "Гурван портал руу шилжих төлөвлөгөө › 3. Байгууллагын удирдлага",
+  "content": "| Одоо | Удирдлага дахь хэсэг |\n| --- | --- |\n| `settings/general`, байгууллагын профайл | Ерөнхий |\n| `settings/members`, урилга, `settings/join`; `board/people.tsx` | Гишүүд ба элсэлт |\n| `settings/access` | Эрх |\n| `settings/services`, `apps/appstore` | Апп ба үйлчилгээ |\n| `settings/integrations`, `settings/api`, `apps/sso-clients`; `/work`-ийн `api-keys`, `usage`, `channels` | Интеграц ба API |\n| `settings/storage` | Хадгалалт |\n| `organisation/dashboard`; `board/org.tsx`, `board/pulse.tsx` | Тойм ба audit |\n| `reports`; `board/overview.tsx` | Тайлан |\n| `board/billing.tsx` | Харьцуулж шийднэ: shell-д ижил дэлгэц байхгүй бол зөөнө |\n\nДараа нь `/board/org/*` устаж, хуучин хаягууд нь шинэ дэлгэц рүү чиглэнэ. Операторын консолд байгаа, байгууллагын\nталд дутуу зүйлс (хэрэглээний график, бүрэн audit trail) байгууллагын хүрээтэй endpoint шаардаж магадгүй — эхлээд\n`internal/server/testdata/routes.txt`-ээс шалгана.",
+  "source": "docs/PORTALS.md"
+ },
+ {
+  "title": "Гурван портал руу шилжих төлөвлөгөө › 4. Консолын аппууд",
+  "content": "`(console)` (backups, dwh, monitoring) → админ консолын апп, `portals/admin` дор. Тэдгээр нь өөрийн хост\n(`backups.*`, `reports.*`, `monitoring.*`) дээр ажилладаг тул хост ба session-ий зохицуулалт\n([Дэд домэйнууд](systems/SUBDOMAINS.md)) хэвээр; зөвхөн кодын байрлал ба нэр өөрчлөгдөнө.",
+  "source": "docs/PORTALS.md"
+ },
+ {
+  "title": "Гурван портал руу шилжих төлөвлөгөө › 5. Хаяг",
+  "content": "- `/account/*` → `/me/*`, `/organisation/*` + `/settings/*` + `/reports` → `/org/*`; хуучин хаяг бүр\n  `next.config.ts`-д redirect-тэй (суулгасан native аппын хуучин хувилбар, имэйл ба мэдэгдлийн холбоос).\n  Одоо `/me` → `/account` чиглүүлэлт байгаа — урвуулна.\n- Backend: цэсний зам (`internal/workspace/menu/menu.go`), мэдэгдлийн холбоос, нэвтрэлтийн `next`.\n- Native: [Bridge гэрээ](SHELL_CONTRACT.md), `native-apps/shared`, `apple-app-site-association`, PWA-ийн\n  `start_url`.\n- Хамгийн эрсдэлтэй алхам: тусдаа PR, staging дээр native клиент бүрээр шалгана.",
+  "source": "docs/PORTALS.md"
+ },
+ {
+  "title": "Гурван портал руу шилжих төлөвлөгөө › 6. Баримт",
+  "content": "[Архитектур](ARCHITECTURE.md), [Диаграмм](DIAGRAMS.md), [Distribution](DISTRIBUTION.md) (Easy горимын хэсэг),\n[Операторын консол](systems/CONSOLE.md), `frontends/README.md`, `CLAUDE.md` (Easy горимын дүрэм). Хүсвэл\n`backend/internal/console` → `internal/operator`.",
+  "source": "docs/PORTALS.md"
+ },
+ {
+  "title": "Гурван портал руу шилжих төлөвлөгөө › Шалгах жагсаалт (алхам бүрд)",
+  "content": "```bash\ncd frontends/classic\nnpx tsc --noEmit \u0026\u0026 npm run lint \u0026\u0026 npm test\nnpm run i18n:check \u0026\u0026 npm run api:check \u0026\u0026 npm run links:check \u0026\u0026 npm run host:check\nnpm run test:e2e\n```\n\nBackend хөндөгдсөн бол `go test ./...`; баримт хөндөгдсөн бол `node scripts/check-doc-links.mjs`.",
+  "source": "docs/PORTALS.md"
+ },
+ {
   "title": "Мэдээлэл ба хуваалцалт: нэг удаа бөглөөд хаа сайгүй ашиглах",
   "content": "Хувь хүн, байгууллага гэрээ, албан бичиг, гишүүнчлэлийн бүртгэл г.м.-д хэрэгтэй мэдээллээ **платформ\nдаяар нэг кодтой** нэг газар хадгална (migration 00205). Түнш нь маягт бөглүүлэхийн оронд түүнийг\n**зөвшөөрлөөр** хүснэ. Дэлхийн жишиг: Сингапурын MyInfo (код бүр нэг утгатай, зөвшөөрлөөр хуваалцана),\nЭстонийн X-Road «нэг удаа» зарчим, Эстонийн Data Tracker (хэн хэзээ уншсаныг эзэн нь харна).\n\nТусдаа дэлгэц байхгүй (2026-11-14): мэдээлэл нь профайлтай нэг дэлгэц — хувь хүнийх «Миний мэдээлэл»\n(`/account/profile`, Google-ийн «Personal info» шиг), байгууллагынх «Байгууллагын мэдээлэл» (`/settings/general`).\nТэнд хэр бөглөснөө харж, мөр бүрийг газар дээр нь засна. Хуваалцах хүсэлт хоёр чиглэлдээ тэр харилцагчийн\nчатад карт болж явна (`/account/messages`). Хуучин `/account/profile-details` тийш шилжинэ.",
   "source": "docs/PROFILE_DETAILS.md"
@@ -1346,7 +1406,7 @@
  },
  {
   "title": "Баримт бичгийн төв › Платформ",
-  "content": "| Баримт | Юу хариулах вэ |\n| --- | --- |\n| [Архитектур](ARCHITECTURE.md) | Нэг бинарь дотор яагаад гурван урсгал байдаг, гурван schema юу эзэмшдэг, өгөгдөл хэрхэн тусгаарлагддаг |\n| [Архитектурын диаграмм](DIAGRAMS.md) | C4 (контекст, контейнер, бүрэлдэхүүн), давхарга, байршуулалт, ERD, sequence, use case, activity, төлөв, class, DFD — Mermaid |\n| [Танилт ба эрх](IDENTITY.md) | Хэн нэвтэрч байна, ямар замаар, хэр удаан, юу хийж чадах |",
+  "content": "| Баримт | Юу хариулах вэ |\n| --- | --- |\n| [Архитектур](ARCHITECTURE.md) | Нэг бинарь дотор яагаад гурван урсгал байдаг, гурван schema юу эзэмшдэг, өгөгдөл хэрхэн тусгаарлагддаг |\n| [Архитектурын диаграмм](DIAGRAMS.md) | C4 (контекст, контейнер, бүрэлдэхүүн), давхарга, байршуулалт, ERD, sequence, use case, activity, төлөв, class, DFD — Mermaid |\n| [Танилт ба эрх](IDENTITY.md) | Хэн нэвтэрч байна, ямар замаар, хэр удаан, юу хийж чадах |\n| [Гурван портал руу шилжих төлөвлөгөө](PORTALS.md) | Хүний портал, байгууллагын портал, админ консол: хүрэх бүтэц, алхмууд, төлөв |",
   "source": "docs/README.md"
  },
  {
@@ -2771,7 +2831,7 @@
  },
  {
   "title": "Gerege-ийн экосистем: Nexus ба түүнийг хүрээлэх системүүд › Distribution: Nexus дээр бүтээгдсэн бүтээгдэхүүнүүд",
-  "content": "Distribution нь Nexus-ийн цөмийг Go хамаарал хэлбэрээр (`core.lock`) ашиглаж, өөрийн модуль, дэлгэц, брэндийг\nнэмдэг тусдаа бүтээгдэхүүн. Цөмийн шинэчлэл бүр distribution-д хувилбарын tag-аар хүрнэ.\n\n- **Gerege Documents — contract.mn:** e-ID-ээр гэрээ байгуулах SaaS. Гэрээг загвараас эсвэл PDF-ээс үүсгэж,\n  талуудыг регистрээр нэрлэнэ; тал бүр утсан дээрээ e-ID-ийн PIN2-оор PAdES гарын үсэг зурна (дараалан, нэг нэгээр).\n  Эцсийн PDF платформоос гадуур шалгагдана; гэрээний төлөвийг `https://contract.mn/verify/\u003cкод\u003e` дээр хэн ч харна.\n  Word загвар зохиох, стандарт хэлбэрт оруулах, гарын үсгийн хэсгийг автоматаар бүтээх боломжтой.\n- **e-Notary — enotary.mn:** нотариатын цахим платформ. Иргэн баримтаа бичиж эсвэл оруулж, талуудыг нэрлээд\n  нотариатын газар сонгоно; тал бүр e-ID-ээр зөвшөөрнө; нотариат платформ дээрх видео дуудлагаар уулзаж,\n  бүртгэлийн дугаартай акт бэлтгэнэ; тал бүр, хамгийн сүүлд нотариат гарын үсэг зурж, акт бүртгэгдэнэ\n  (`/verify/\u003cкод\u003e`). Бүртгэлийн дэвтэр, хураамж, SMS, хяналтын байгууллагын хэрэгсэлтэй.\n- **App Store:** аппуудыг нийтэлж, байгууллагууд суулгадаг. Хөгжүүлэгч аппаа App Store-д илгээж нийтэлнэ\n  ([App Store](APP_STORE.md), [Апп хөгжүүлэх](../APPS.md)).\n- Цөм хоёр горимтой: **Classic** (цөмийн, цэс доторх) ба **Easy** (`/board`) — Easy горимыг distribution бүр\n  дураараа өөрчилж, өөрийнхөөрөө customize хийж болно. Анхдагчийг консолын `platform.dashboard` (`classic` | `custom`) шийднэ, хүн бүр\n  бүртгэлийн цэснээс сольж болно ([Distribution](../DISTRIBUTION.md#easy-горим-board)).",
+  "content": "Distribution нь Nexus-ийн цөмийг Go хамаарал хэлбэрээр (`core.lock`) ашиглаж, өөрийн модуль, дэлгэц, брэндийг\nнэмдэг тусдаа бүтээгдэхүүн. Цөмийн шинэчлэл бүр distribution-д хувилбарын tag-аар хүрнэ.\n\n- **Gerege Documents — contract.mn:** e-ID-ээр гэрээ байгуулах SaaS. Гэрээг загвараас эсвэл PDF-ээс үүсгэж,\n  талуудыг регистрээр нэрлэнэ; тал бүр утсан дээрээ e-ID-ийн PIN2-оор PAdES гарын үсэг зурна (дараалан, нэг нэгээр).\n  Эцсийн PDF платформоос гадуур шалгагдана; гэрээний төлөвийг `https://contract.mn/verify/\u003cкод\u003e` дээр хэн ч харна.\n  Word загвар зохиох, стандарт хэлбэрт оруулах, гарын үсгийн хэсгийг автоматаар бүтээх боломжтой.\n- **e-Notary — enotary.mn:** нотариатын цахим платформ. Иргэн баримтаа бичиж эсвэл оруулж, талуудыг нэрлээд\n  нотариатын газар сонгоно; тал бүр e-ID-ээр зөвшөөрнө; нотариат платформ дээрх видео дуудлагаар уулзаж,\n  бүртгэлийн дугаартай акт бэлтгэнэ; тал бүр, хамгийн сүүлд нотариат гарын үсэг зурж, акт бүртгэгдэнэ\n  (`/verify/\u003cкод\u003e`). Бүртгэлийн дэвтэр, хураамж, SMS, хяналтын байгууллагын хэрэгсэлтэй.\n- **App Store:** аппуудыг нийтэлж, байгууллагууд суулгадаг. Хөгжүүлэгч аппаа App Store-д илгээж нийтэлнэ\n  ([App Store](APP_STORE.md), [Апп хөгжүүлэх](../APPS.md)).\n- Хүний дэлгэцүүд самбарын хүрээнд (`/board`), байгууллагынх ажлын shell-д зурагдана; хүрээг session шийднэ.\n  Самбарыг distribution бүр дураараа өөрчилж, өөрийнхөөрөө customize хийж болно\n  ([Distribution](../DISTRIBUTION.md#easy-горим-board)).",
   "source": "docs/systems/ECOSYSTEM.md"
  },
  {
@@ -3406,12 +3466,12 @@
  },
  {
   "title": "Консолын тохиргоо",
-  "content": "- connector.webhook_shown (bool, анхдагч \"true\", env CONNECTOR_WEBHOOK_SHOWN): Webhook хүлээн авагч-ийг байгууллагын Холболтууд дэлгэцэд харуулах эсэх. Унтраавал жагсаалтаас нуугдаж, байгууллага шинээр бүртгэж чадахгүй.\n\n- observability.alertmanager_url (string, анхдагч \"\", env ALERTMANAGER_URL): Консол идэвхтэй дохиог хаанаас уншихыг заана. Хоосон бол тэр хэсэг унтарна.\n\n- observability.grafana_url (string, анхдагч \"\", env GRAFANA_URL): Консолын хяналтын самбар руу чиглэсэн шууд холбоос хаашаа заахыг тодорхойлно. Хоосон бол холбоос гарахгүй.\n\n- observability.prometheus_url (string, анхдагч \"\", env PROMETHEUS_URL): Консол энэ суулгацын хэмжүүрийг хаанаас уншихыг заана. Хоосон бол хэмжүүрийн хэсэг «тохируулаагүй» гэж харагдана.\n\n- platform.access_mode (enum, анхдагч \"private\", env PLATFORM_ACCESS_MODE, сонголт: private, public): Хаалттай (private) горимд зөвхөн урьдчилан бүртгэгдсэн хүн нэвтэрнэ: e-ID, SSO-гоор баталгаажсан ч бүртгэлгүй хүнд шинэ данс үүсэхгүй. Нээлттэй (public) горимд анх удаа нэвтэрсэн хүнд данс автоматаар үүснэ.\n\n- platform.dashboard (enum, анхдагч \"classic\", env PLATFORM_DASHBOARD, сонголт: classic, custom, focus): Хүмүүсийн эхлэх самбар. classic — ажлын орчны цэс доторх самбар (/account/dashboard, /organisation/dashboard). custom — distribution өөрийнхөөрөө зурдаг, цэсгүй самбар (/board, /board/org): Classic самбарын хаяг тийш шилжиж, бусад дэлгэц Custom-ийн frame-д нээгдэнэ. focus — custom-ийн хуучин нэр (1.122), ижил. Хүн бүр бүртгэлийн цэснээс өөрөө сольж болно (хөтөч дээрээ хадгалагдана); энэ бол анхдагч нь.",
+  "content": "- connector.webhook_shown (bool, анхдагч \"true\", env CONNECTOR_WEBHOOK_SHOWN): Webhook хүлээн авагч-ийг байгууллагын Холболтууд дэлгэцэд харуулах эсэх. Унтраавал жагсаалтаас нуугдаж, байгууллага шинээр бүртгэж чадахгүй.\n\n- observability.alertmanager_url (string, анхдагч \"\", env ALERTMANAGER_URL): Консол идэвхтэй дохиог хаанаас уншихыг заана. Хоосон бол тэр хэсэг унтарна.\n\n- observability.grafana_url (string, анхдагч \"\", env GRAFANA_URL): Консолын хяналтын самбар руу чиглэсэн шууд холбоос хаашаа заахыг тодорхойлно. Хоосон бол холбоос гарахгүй.\n\n- observability.prometheus_url (string, анхдагч \"\", env PROMETHEUS_URL): Консол энэ суулгацын хэмжүүрийг хаанаас уншихыг заана. Хоосон бол хэмжүүрийн хэсэг «тохируулаагүй» гэж харагдана.\n\n- platform.access_mode (enum, анхдагч \"private\", env PLATFORM_ACCESS_MODE, сонголт: private, public): Хаалттай (private) горимд зөвхөн урьдчилан бүртгэгдсэн хүн нэвтэрнэ: e-ID, SSO-гоор баталгаажсан ч бүртгэлгүй хүнд шинэ данс үүсэхгүй. Нээлттэй (public) горимд анх удаа нэвтэрсэн хүнд данс автоматаар үүснэ.\n\n- platform.edge_views (bool, анхдагч \"false\"): Ажлын орчны зүүн самбарт edge харагдацын (desktop, mobile, kiosk) товч гаргах эсэх. Асаавал гэрэл/харанхуй горимын товчны оронд платформын цонхны дүрс гарч, дарахад харагдац бүр карт болж, картаа дарахад бүтэн дэлгэцээр нээгдэнэ.\n\n- platform.launched (bool, анхдагч \"true\"): Нийтийн сайт нээлттэй эсэх. Анхны тохиргоо үүнийг хаадаг; консолын «Эхлүүлэх» хуудаснаас нээнэ. Хаалттай үед хэн ч нэвтэрч чадахгүй, сайт «Тохиргоо хийгдэж байна» гэж харуулна. Операторын консол үүнд хамаарахгүй.\n\n- platform.maintenance (bool, анхдагч \"false\"): Платформ даяар зөвхөн унших горим. Хэрэглэгчид нэвтэрч, харж чадах ч юу ч өөрчилж чадахгүй. Операторын консол үүнд хамаарахгүй.",
   "source": "backend/internal/platform/settings"
  },
  {
   "title": "Консолын тохиргоо",
-  "content": "- platform.edge_views (bool, анхдагч \"false\"): Ажлын орчны зүүн самбарт edge харагдацын (desktop, mobile, kiosk) товч гаргах эсэх. Асаавал гэрэл/харанхуй горимын товчны оронд платформын цонхны дүрс гарч, дарахад харагдац бүр карт болж, картаа дарахад бүтэн дэлгэцээр нээгдэнэ.\n\n- platform.launched (bool, анхдагч \"true\"): Нийтийн сайт нээлттэй эсэх. Анхны тохиргоо үүнийг хаадаг; консолын «Эхлүүлэх» хуудаснаас нээнэ. Хаалттай үед хэн ч нэвтэрч чадахгүй, сайт «Тохиргоо хийгдэж байна» гэж харуулна. Операторын консол үүнд хамаарахгүй.\n\n- platform.maintenance (bool, анхдагч \"false\"): Платформ даяар зөвхөн унших горим. Хэрэглэгчид нэвтэрч, харж чадах ч юу ч өөрчилж чадахгүй. Операторын консол үүнд хамаарахгүй.\n\n- platform.maintenance_message (string, анхдагч \"\"): Засварын горимд хэрэглэгчдэд харагдах мессеж. Хоосон бол ерөнхий текст.\n\n- session.idle_timeout (duration, анхдагч \"90m\", env SESSION_IDLE_TIMEOUT): Session хэдэн хугацаанд ашиглагдаагүй бол дуусах вэ. 0 нь хугацаагүй.",
+  "content": "- platform.maintenance_message (string, анхдагч \"\"): Засварын горимд хэрэглэгчдэд харагдах мессеж. Хоосон бол ерөнхий текст.\n\n- session.idle_timeout (duration, анхдагч \"90m\", env SESSION_IDLE_TIMEOUT): Session хэдэн хугацаанд ашиглагдаагүй бол дуусах вэ. 0 нь хугацаагүй.",
   "source": "backend/internal/platform/settings"
  },
  {

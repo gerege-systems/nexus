@@ -7,8 +7,8 @@
  * only the account menu's «Ажлын орчин» (./workspace-popup) moves it. An organisation's screen
  * opened from the person's home says so (NoOrg) rather than switching on its own.
  *
- * OrgFrame is the organisation's side of the board — the bar names its sections — and frames
- * every organisation screen too while the console's platform.dashboard is "board" (./board-shell).
+ * OrgFrame is the organisation's side of the board — the bar names its sections. Nothing links
+ * here any more: an organisation's screens are the shell's (docs/PORTALS.md, step 3).
  */
 
 import React, { useEffect, useState } from "react";
