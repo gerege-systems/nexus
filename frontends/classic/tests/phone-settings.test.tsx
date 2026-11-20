@@ -63,3 +63,18 @@ test("under the places, the account: the workspace, notifications with the count
   await user.click(screen.getByRole("button", { name: "web.action.logout" }));
   expect(onLogout).toHaveBeenCalledOnce();
 });
+
+test("the language is a row of the group that holds «Харагдах байдал», wherever that group stands", () => {
+  render(
+    <PhoneSettings
+      groups={[
+        { heading: "Миний тохиргоо", items: [{ href: "/me/settings/appearance", label: "Харагдах байдал", icon: <i />, on: false }] },
+        { heading: "Апп", items: [{ href: "/apps/x", label: "X", icon: <i />, on: false }] },
+      ]}
+      account={account()}
+    />,
+  );
+  const language = screen.getByLabelText("base.field.language");
+  const look = screen.getByRole("link", { name: "Харагдах байдал" });
+  expect(language.closest("ul")).toBe(look.closest("ul"));
+});

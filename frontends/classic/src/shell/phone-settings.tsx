@@ -75,7 +75,7 @@ export function PhoneSettings({ groups, account }: { groups: PhoneMenuGroup[]; a
     .map((g) => ({ ...g, items: g.items.filter((item) => !needle || item.label.toLowerCase().includes(needle)) }))
     .filter((g) => g.items.length);
   // The language is a row of the person's own settings, beside «Харагдах байдал» (the last group without it).
-  const own = groups.find((g) => g.items.some((item) => item.href.endsWith("/org/settings/appearance"))) ?? groups[groups.length - 1];
+  const own = groups.find((g) => g.items.some((item) => item.href.endsWith("/settings/appearance"))) ?? groups[groups.length - 1];
   const showLanguage = !needle || languageLabel.toLowerCase().includes(needle);
   const languageRow = (
     <li className="group/row relative">

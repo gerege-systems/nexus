@@ -91,7 +91,7 @@ export function BoardShell({ pathname, menus, children }: { pathname: string; me
   const messages = pathname === "/me/messages" || pathname.startsWith("/me/messages/");
   const home = pathname === PERSON_HOME;
   // An app's screens under the app's own name; the person's own under «Би».
-  const app = pathname.startsWith("/me") ? undefined : appRows(pathname, menus).rows[0]?.app_name;
+  const app = pathname === "/me" || pathname.startsWith("/me/") ? undefined : appRows(pathname, menus).rows[0]?.app_name;
   return (
     <BoardFrame side="me" me={me?.name || ""} waiting={asks?.length ?? 0} messages={messages} wide={home}>
       {messages ? (
