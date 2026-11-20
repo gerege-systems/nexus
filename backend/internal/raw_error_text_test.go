@@ -87,7 +87,6 @@ var errorTextInAnswers = map[string]string{
 	"internal/workspace/profile/directory.go: HandlePublishService":         "ErrLocalCodeIsPrivate, returned bare",
 	"internal/workspace/profile/directory.go: HandleWithdrawService":        "ErrNoSuchService, returned bare",
 	"internal/workspace/profile/organisation.go: HandleUpdateTenantProfile": "joinform.Normalize: which field of the form the administrator wrote is wrong",
-	"internal/workspace/signing/store_documents.go: createDocument":         "quota.Storage refuses only with the quota's own sentence and numbers; a check that cannot run allows",
 	"internal/workspace/ssoprovider/token.go: grantClientCredentials":       "resolveScopes: the scope the client asked for and may not have",
 }
 

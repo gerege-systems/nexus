@@ -10,17 +10,21 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
-	"github.com/gerege-systems/nexus/backend/internal/workspace/quota"
 	"github.com/jackc/pgx/v5"
 )
 
-// documentColumns is the projection every document listing shares. Blob
-// columns are deliberately absent: a listing that selected original_pdf would
-// pull megabytes per row across the wire to render a table of filenames.
+// The rows of workspace.esign_documents, as the rail still signs them.
+//
+// The store's intake, listing, download and archive went on 2026-11-20 with the
+// documents feature (docs/APPS.md §0): a ceremony takes its PDF in the request.
+// What is left signs a row that is already here — the HSM rail, a batch, a
+// ceremony started with document_id — and reads it back to say it is signed.
+
+// documentColumns is the projection a document read shares. Blob columns are
+// deliberately absent.
 const documentColumns = `
 	id::text, tenant_id::text, title, file_name, status, provider, page_count, byte_size,
 	COALESCE(checksum, ''), COALESCE(signer_name, ''), COALESCE(signer_reg_no, ''),
@@ -39,48 +43,6 @@ func scanDocument(row pgx.Row) (*Document, error) {
 	return &d, nil
 }
 
-// ─── Documents ───────────────────────────────────────────────────────────────
-
-func (s *store) listDocuments(ctx context.Context, tenantID, status, search string, limit, offset int) ([]Document, int, error) {
-	where := []string{"tenant_id = $1", "deleted_at IS NULL"}
-	args := []any{tenantID}
-
-	if status != "" {
-		args = append(args, status)
-		where = append(where, fmt.Sprintf("status = $%d", len(args)))
-	}
-	if search != "" {
-		args = append(args, "%"+strings.ToLower(search)+"%")
-		where = append(where, fmt.Sprintf("(lower(title) LIKE $%d OR lower(file_name) LIKE $%d)", len(args), len(args)))
-	}
-	clause := strings.Join(where, " AND ")
-
-	var total int
-	if err := s.db.QueryRow(ctx, `SELECT COUNT(*) FROM workspace.esign_documents WHERE `+clause, args...).Scan(&total); err != nil {
-		return nil, 0, err
-	}
-
-	args = append(args, limit, offset)
-	rows, err := s.db.Query(ctx, `SELECT `+documentColumns+`
-		FROM workspace.esign_documents WHERE `+clause+`
-		ORDER BY created_at DESC
-		LIMIT $`+fmt.Sprint(len(args)-1)+` OFFSET $`+fmt.Sprint(len(args)), args...)
-	if err != nil {
-		return nil, 0, err
-	}
-	list, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (Document, error) {
-		d, err := scanDocument(row)
-		if err != nil {
-			return Document{}, err
-		}
-		return *d, nil
-	})
-	if err != nil {
-		return nil, 0, err
-	}
-	return list, total, nil
-}
-
 func (s *store) getDocument(ctx context.Context, tenantID, id string) (*Document, error) {
 	doc, err := scanDocument(s.db.QueryRow(ctx,
 		`SELECT `+documentColumns+` FROM workspace.esign_documents
@@ -89,55 +51,6 @@ func (s *store) getDocument(ctx context.Context, tenantID, id string) (*Document
 		return nil, notFound("document not found")
 	}
 	return doc, err
-}
-
-func (s *store) createDocument(ctx context.Context, tenantID, uploadedBy, title, fileName, checksum string, pageCount uint, pdf []byte) (*Document, error) {
-	// The organisation's storage limit, where one is set and enforced. It is
-	// checked wherever a file is kept — here and in the modules' file store
-	// (internal/workspace/files) — and it is a check rather than a
-	// cleanup because refusing an upload is recoverable and deleting one is
-	// not.
-	if err := quota.Storage(ctx, s.db, tenantID, int64(len(pdf))); err != nil {
-		return nil, badRequest("storage_limit_reached",
-			"Байгууллагын хадгалалтын хязгаар дүүрсэн байна: "+err.Error())
-	}
-	// uploadedBy is nullable: a document can be created by a service token
-	// that has no user row behind it.
-	var uploader *string
-	if uploadedBy != "" {
-		uploader = &uploadedBy
-	}
-	return scanDocument(s.db.QueryRow(ctx,
-		`INSERT INTO workspace.esign_documents
-		     (tenant_id, title, file_name, page_count, original_pdf, checksum, byte_size, uploaded_by)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-		 RETURNING `+documentColumns,
-		tenantID, title, fileName, pageCount, pdf, checksum, len(pdf), uploader))
-}
-
-// documentPDF reads one blob. variant selects original or signed.
-func (s *store) documentPDF(ctx context.Context, tenantID, id, variant string) ([]byte, string, error) {
-	column := "original_pdf"
-	if variant == "signed" {
-		column = "signed_pdf"
-	}
-	var pdf []byte
-	var fileName string
-	// The column name is chosen from a closed set above and never interpolated
-	// from caller input.
-	err := s.db.QueryRow(ctx,
-		`SELECT `+column+`, file_name FROM workspace.esign_documents
-		 WHERE id = $1 AND tenant_id = $2 AND deleted_at IS NULL`, id, tenantID).Scan(&pdf, &fileName)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return nil, "", notFound("document not found")
-	}
-	if err != nil {
-		return nil, "", err
-	}
-	if len(pdf) == 0 {
-		return nil, "", notFound("this document has no " + variant + " copy")
-	}
-	return pdf, fileName, nil
 }
 
 // documentForSigning loads the bytes and asserts the document is still
@@ -255,19 +168,4 @@ type signedDocument struct {
 	OnBehalfOfEtsi   string
 	OnBehalfOfName   string
 	CertificateLevel string
-}
-
-// softDeleteDocument archives rather than removes. A signed PDF is evidence,
-// and a tenant clearing their list must not destroy it.
-func (s *store) softDeleteDocument(ctx context.Context, tenantID, id string) error {
-	tag, err := s.db.Exec(ctx,
-		`UPDATE workspace.esign_documents SET deleted_at = NOW()
-		 WHERE id = $1 AND tenant_id = $2 AND deleted_at IS NULL`, id, tenantID)
-	if err != nil {
-		return err
-	}
-	if tag.RowsAffected() == 0 {
-		return notFound("document not found")
-	}
-	return nil
 }

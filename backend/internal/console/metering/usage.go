@@ -115,7 +115,7 @@ func (s *Service) UsageFor(ctx context.Context, tenantID string) (Usage, error) 
 			}
 			series.MonthToDate = series.Total
 			series.Limit = quota.MaxStorageMB
-			// A hard limit refuses an e-sign upload (internal/workspace/quota.Storage).
+			// A hard limit refuses a file upload (internal/workspace/quota.Storage).
 			series.Enforced = quota.Enforcement == tenants.EnforcementHard
 		case usagemetric.AICalls:
 			for _, point := range series.Points {

@@ -88,6 +88,22 @@ func ceremonyID(t *testing.T) string {
 	return id
 }
 
+// createDocument puts a row in workspace.esign_documents, as the store's
+// intake did until 2026-11-20. The rail no longer takes documents in, but it
+// still signs the rows that are there, so the tests make them this way.
+func (s *store) createDocument(ctx context.Context, tenantID, uploadedBy, title, fileName, checksum string, pageCount uint, pdf []byte) (*Document, error) {
+	var uploader *string
+	if uploadedBy != "" {
+		uploader = &uploadedBy
+	}
+	return scanDocument(s.db.QueryRow(ctx,
+		`INSERT INTO workspace.esign_documents
+		     (tenant_id, title, file_name, page_count, original_pdf, checksum, byte_size, uploaded_by)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+		 RETURNING `+documentColumns,
+		tenantID, title, fileName, pageCount, pdf, checksum, len(pdf), uploader))
+}
+
 func document(t *testing.T, s *store, tenantID, title string) *Document {
 	t.Helper()
 	doc, err := s.createDocument(actingIn(tenantID), tenantID, "", title, title+".pdf",
@@ -112,19 +128,8 @@ func TestADocumentIsInvisibleToAnotherOrganisation(t *testing.T) {
 	if _, err := s.getDocument(actingIn(theirs), theirs, doc.ID); err == nil {
 		t.Error("a sibling organisation read the document")
 	}
-	if _, _, err := s.documentPDF(actingIn(theirs), theirs, doc.ID, "original"); err == nil {
+	if _, _, _, err := s.documentForSigning(actingIn(theirs), theirs, doc.ID); err == nil {
 		t.Error("a sibling organisation read the file")
-	}
-	if err := s.softDeleteDocument(actingIn(theirs), theirs, doc.ID); err == nil {
-		t.Error("a sibling organisation deleted the document")
-	}
-
-	list, total, err := s.listDocuments(actingIn(theirs), theirs, "", "", 50, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if total != 0 || len(list) != 0 {
-		t.Errorf("a sibling organisation's listing has %d rows (total %d)", len(list), total)
 	}
 }
 
@@ -170,50 +175,6 @@ func TestABatchRefusesADocumentThatIsAlreadySigned(t *testing.T) {
 	}
 	if _, err := s.createBatch(actingIn(mine), mine, "", "again", "EID", []string{doc.ID}); err == nil {
 		t.Error("a signed document was put in a batch to be signed again")
-	}
-}
-
-// "A signed PDF is evidence, and a tenant clearing their list must not destroy
-// it" — softDeleteDocument's own comment.
-func TestDeletingADocumentArchivesTheEvidence(t *testing.T) {
-	s, pool := boundStore(t)
-	ctx := context.Background()
-	mine := tenant(t, pool, "archive")
-	doc := document(t, s, mine, "receipt")
-	if _, err := s.markSigned(actingIn(mine), mine, doc.ID, signedDocument{
-		Provider: "EID", SignedPDF: []byte("%PDF-1.4 signed evidence"), SignerName: "Б. Баяр",
-		SignerRegNo: "УБ00000000",
-	}); err != nil {
-		t.Fatalf("sign the document: %v", err)
-	}
-	if err := s.softDeleteDocument(actingIn(mine), mine, doc.ID); err != nil {
-		t.Fatalf("delete the document: %v", err)
-	}
-
-	if _, err := s.getDocument(actingIn(mine), mine, doc.ID); err == nil {
-		t.Error("a deleted document is still readable through the app")
-	}
-	_, total, err := s.listDocuments(actingIn(mine), mine, "", "", 50, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if total != 0 {
-		t.Errorf("a deleted document is still in the listing (%d rows)", total)
-	}
-
-	var kept []byte
-	if err := pool.QueryRow(ctx,
-		`SELECT signed_pdf FROM workspace.esign_documents WHERE id = $1::uuid`, doc.ID).Scan(&kept); err != nil {
-		t.Fatalf("the row itself is gone: %v", err)
-	}
-	if len(kept) == 0 {
-		t.Error("the signed file was destroyed by a delete that promised to archive it")
-	}
-
-	// Deleting it twice is not an error the second time round for the caller to
-	// interpret as "somebody else's document": it is the same not-found.
-	if err := s.softDeleteDocument(actingIn(mine), mine, doc.ID); err == nil {
-		t.Error("deleting an already deleted document reported success")
 	}
 }
 
@@ -331,47 +292,6 @@ func TestSigningRecordsTheSignerAndTouchesNobodyElsesRow(t *testing.T) {
 	}
 }
 
-// The listing's filters are SQL, and a filter that quietly matches everything
-// is a screen that shows another status than the one asked for.
-func TestTheListingFiltersByStatusAndSearchesTitleAndFileName(t *testing.T) {
-	s, pool := boundStore(t)
-	mine := tenant(t, pool, "listing")
-	first := document(t, s, mine, "gerege-invoice")
-	document(t, s, mine, "other-paper")
-
-	if _, err := s.markSigned(actingIn(mine), mine, first.ID, signedDocument{
-		Provider: "EID", SignedPDF: []byte("%PDF-1.4"), SignerName: "Б. Баяр",
-		SignerRegNo: "УБ00000000",
-	}); err != nil {
-		t.Fatal(err)
-	}
-
-	signed, total, err := s.listDocuments(actingIn(mine), mine, "SIGNED", "", 50, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if total != 1 || len(signed) != 1 || signed[0].ID != first.ID {
-		t.Errorf("the status filter returned %d rows (total %d)", len(signed), total)
-	}
-
-	// Case-insensitive, and it reaches the file name as well as the title.
-	found, total, err := s.listDocuments(actingIn(mine), mine, "", "GEREGE", 50, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if total != 1 || len(found) != 1 || found[0].ID != first.ID {
-		t.Errorf("the search returned %d rows (total %d)", len(found), total)
-	}
-
-	none, total, err := s.listDocuments(actingIn(mine), mine, "", "nothing-like-this", 50, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if total != 0 || len(none) != 0 {
-		t.Errorf("a search for nothing returned %d rows (total %d)", len(none), total)
-	}
-}
-
 // A retry must never sign twice. The HSM rail can reach markSigned twice for one
 // document — a browser that lost the first response and asked again — and the
 // second write has to leave the first signature alone and say what is there.
@@ -399,8 +319,9 @@ func TestASecondSignatureLeavesTheFirstInPlace(t *testing.T) {
 		t.Errorf("the conflict does not carry the document as first signed: %+v", already.Document)
 	}
 
-	stored, _, err := s.documentPDF(actingIn(mine), mine, doc.ID, "signed")
-	if err != nil {
+	var stored []byte
+	if err := pool.QueryRow(context.Background(),
+		`SELECT signed_pdf FROM workspace.esign_documents WHERE id = $1::uuid`, doc.ID).Scan(&stored); err != nil {
 		t.Fatal(err)
 	}
 	if !bytes.Equal(stored, first) {

@@ -65,10 +65,6 @@
   DirectoryPerson.UserID string
   DirectoryPerson.WorkspaceID string
   DirectoryPerson.WorkspaceName string
-  DocumentDraft.Title string
-  DocumentDraft.Type string
-  DocumentFiler.Document(ctx context.Context, workspaceID, documentID string) (FiledDocument, error)
-  DocumentFiler.File(ctx context.Context, workspaceID string, draft DocumentDraft) (FiledDocument, error)
   DocumentSignatureRequest.DisplayText string
   DocumentSignatureRequest.FileName string
   DocumentSignatureRequest.FullName string
@@ -112,13 +108,6 @@
   FileStore.Open(ctx context.Context, workspaceID, id string) (FileRef, io.ReadCloser, error)
   FileStore.Put(ctx context.Context, workspaceID, name, contentType string, r io.Reader) (FileRef, error)
   FileStore.Stat(ctx context.Context, workspaceID, id string) (FileRef, error)
-  FiledDocument.ID string
-  FiledDocument.RequiredSignatures int
-  FiledDocument.SignatureCount int
-  FiledDocument.SignedAt *time.Time
-  FiledDocument.Status string
-  FiledDocument.Title string
-  FiledDocument.Type string
   FreshSignInChecker.SignedInWithin(ctx context.Context, token string, within time.Duration) (at time.Time, fresh bool, err error)
   GroupOrganisation.ID string
   GroupOrganisation.Kind string
@@ -491,7 +480,6 @@ const SignatureFailed
 const SignatureRejected
 const SignatureRunning
 func (*EmailRateLimitedError) Error() string
-func (FiledDocument) Signed() bool
 func (MenuDefinition) LocalizedLabel(locale string) string
 func (MenuDefinition) ValidateBadge() error
 func (MenuDefinition) ValidateFrame(appID string) error
@@ -523,7 +511,6 @@ func ClientIP(r *http.Request) netip.Addr
 func Collect(rows Rows, scan func() (map[string]any, error)) ([]map[string]any, error)
 func ConsoleBase(id string) (ConsoleBaseApp, bool)
 func ConsoleBases() []ConsoleBaseApp
-func Documents() (DocumentFiler, error)
 func EID() (EIDSigner, error)
 func EIDClientCertFiles() (certFile, keyFile string)
 func EIDTransport() http.RoundTripper
@@ -575,7 +562,6 @@ func SigningRailsOf() (SigningRails, error)
 func TimezoneName() string
 func Today() time.Time
 func UseAuditSink(sink AuditSink)
-func UseDocumentFiler(filer DocumentFiler)
 func UseReportSink(sink func(Report))
 func UserFromContext(ctx context.Context) (UserClaims, error)
 func ValidateNotificationLink(link string) error
@@ -612,8 +598,6 @@ type Dependency struct
 type Directory interface
 type DirectoryMembership struct
 type DirectoryPerson struct
-type DocumentDraft struct
-type DocumentFiler interface
 type DocumentSignatureRequest struct
 type EIDSigner interface
 type EmailRateLimitedError struct
@@ -625,7 +609,6 @@ type FederatedSignIn interface
 type FileRef struct
 type FileScanner interface
 type FileStore interface
-type FiledDocument struct
 type FreshSignInChecker interface
 type GroupOrganisation struct
 type InstalledApps func(ctx context.Context, workspaceID string) (map[string]bool, error)
@@ -710,7 +693,6 @@ var ErrFileTooLarge
 var ErrFileType
 var ErrForbidden
 var ErrListedOrganisationNotFound
-var ErrNoDocumentFiler
 var ErrNoEID
 var ErrNoFileStore
 var ErrNoOrganisationRegister

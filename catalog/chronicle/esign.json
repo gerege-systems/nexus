@@ -4,8 +4,8 @@
     "on": "2026-08-15",
     "into": "io.gerege.nexus.documents",
     "note": {
-      "mn": "Энэ апп 2026-08-15-нд Баримт бичиг аппын дотор орсон. Файл нь устгагдаагүй: доорх хоёр хувилбар үнэхээр гарсан, тэднийг арилгах нь илүү цэвэрхэн лавлах биш, худал лавлах болно. Цаашдын түүх catalog/chronicle/documents.json дотор.",
-      "en": "This app moved inside Documents on 2026-08-15. The file is kept rather than deleted: the two versions below really shipped, and removing them would buy a tidier directory at the price of a record that is no longer true. The history continues in catalog/chronicle/documents.json."
+      "mn": "Энэ апп 2026-08-15-нд Баримт бичиг аппын дотор орсон. Файл нь устгагдаагүй: доорх хоёр хувилбар үнэхээр гарсан, тэднийг арилгах нь илүү цэвэрхэн лавлах биш, худал лавлах болно. Баримт бичиг апп 2026-11-07-нд цөмөөс гарсан (бизнесийн апп distribution-д амьдарна); гарын үсгийн рэйл платформын чадвар болж үлдсэн (docs/SIGNING.md).",
+      "en": "This app moved inside Documents on 2026-08-15. The file is kept rather than deleted: the two versions below really shipped, and removing them would buy a tidier directory at the price of a record that is no longer true. Documents left the core on 2026-11-07 (business apps live in distributions); the signing rail stayed as a platform capability (docs/SIGNING.md)."
     }
   },
   "entries": [

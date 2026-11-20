@@ -13,7 +13,6 @@ DELETE /api/platform/v1/tenants/{id}/deletion
 DELETE /api/v1/admin/access/invitations/{id}
 DELETE /api/v1/admin/access/roles/{id}
 DELETE /api/v1/apps/{slug}/*
-DELETE /api/v1/esign/documents/{id}
 DELETE /api/v1/integrations/{id}
 DELETE /api/v1/me/api-keys/{id}
 DELETE /api/v1/me/channels/{kind}
@@ -124,9 +123,6 @@ GET /api/v1/auth/x/link
 GET /api/v1/auth/x/start
 GET /api/v1/esign/batches
 GET /api/v1/esign/batches/{id}
-GET /api/v1/esign/documents
-GET /api/v1/esign/documents/{id}
-GET /api/v1/esign/documents/{id}/download
 GET /api/v1/esign/logs
 GET /api/v1/esign/logs/export
 GET /api/v1/esign/organizations
@@ -318,8 +314,6 @@ POST /api/v1/esign/batches
 POST /api/v1/esign/batches/{id}/cancel
 POST /api/v1/esign/batches/{id}/run
 POST /api/v1/esign/cert/check
-POST /api/v1/esign/documents
-POST /api/v1/esign/documents/upload
 POST /api/v1/esign/documents/{id}/sign
 POST /api/v1/esign/settings/hsm/test
 POST /api/v1/esign/sign/init

@@ -744,7 +744,7 @@ func TestNotesAreIsolated(t *testing.T) {
 | `nexus.RequirePermission` | Эрхийн middleware |
 | `nexus.PublicRead` | Нэвтрээгүй route-ийн зөвхөн уншдаг холболт (`gerege_nexus_public`) |
 | `nexus.RateLimit`, `nexus.QuotaGate` | Хязгаарлалт |
-| `nexus.Documents`, `nexus.RecordSigned` | Гарын үсгийн зам |
+| `nexus.RecordSigned` | Гарын үсгийн хэмжүүр (`nexus.Documents` 2026-11-20-нд хасагдсан — баримтын сан distribution-д, [SIGNING](SIGNING.md)) |
 | `nexus.Signer`, `nexus.OrganisationSigner` | e-ID гарын үсэг — хувь хүний, байгууллагын нэрийн өмнөөс ([SIGNING](SIGNING.md)) |
 | `nexus.Files` | Файл, нотолгоо хадгалах (доор) |
 | `nexus.EID` | e-ID гарын үсгийн рэйл (`EIDSigner`) |

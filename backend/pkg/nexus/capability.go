@@ -18,7 +18,7 @@ import (
 // Before this, adding a capability meant writing the same pair of functions
 // again — a package-level variable, a mutex, a Use* that sets it and a getter
 // that returns it or a sentinel error. It had been written four times in this
-// package (DocumentFiler, AuditSink, ReportSink and one since removed), and
+// package (AuditSink, ReportSink and two since removed), and
 // nothing about any of them was specific to what it carried.
 //
 // That would only be repetition. What made it worth replacing is the two ways
