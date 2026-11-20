@@ -12,8 +12,9 @@
 # Being here does not mean "do not change this". It means the change is worth a
 # second pair of eyes asking whether it belongs in the core at all.
 #
-# Owner: @erdenebatt. A person rather than a team, and the reason is worth
-# writing down because the obvious fix does not work.
+# Owners: @erdenebatt and @craftzbay, on every line — the two authors of 97% of
+# the commits, both with write access. Two named people rather than a team, and
+# the reason is worth writing down because the obvious fix did not work.
 #
 # A team was tried. @gerege-systems/core-team held no write access, and GitHub
 # resolves an owner it cannot write to as no owner at all — every line was an
@@ -25,32 +26,17 @@
 # problem: the team's other member was an account with no commits here and no
 # activity anywhere since 2020. It was removed and the team with it.
 #
-# So a person, and this file is a request rather than a gate. GitHub never asks
-# a pull request's own author to review it, and 615 of this repository's commits
-# are the owner's, so on a branch pushed from here it requests nothing. Where it
-# works is the case this repository is open for: somebody else's pull request
-# now reaches the owner by name instead of by whoever happens to look.
+# Two owners on every line, never one. GitHub never lets a pull request's
+# author approve it, and code-owner review is required (below), so a line with
+# its author as the sole owner is a merge that can never happen — protection
+# binds administrators too. Adding a path? Name both.
 #
-# Making it a gate needs a second reviewer, not a settings change. A sole owner
-# who is also the author is a requirement that can never be satisfied — the only
-# way through would be an admin bypass on every pull request, which teaches
-# everybody to bypass. When there are two people who read this code, put them in
-# a team, give the team write access, and turn on required code-owner reviews.
+# What does gate a merge is the branch protection on main, set on 2026-11-12,
+# code-owner review added on 2026-11-20:
 #
-# The second person now exists for the paths where a mistake leaks one tenant's
-# rows to another or lets the wrong person in: the security section at the end
-# names @erdenebatt and @craftzbay (the two authors of 97% of the commits, both
-# with write access). Two named owners rather than a team, so neither the
-# access problem nor the stale-member problem above comes back. Each author's
-# pull request there reaches the other one; required code-owner reviews in the
-# branch protection is what turns that request into a gate.
-#
-# What does gate a merge is the branch protection on main, set on 2026-11-12:
-#
-#   - A pull request is required, with 0 approving reviews. Zero because of
-#     the paragraph above: a sole owner cannot approve their own pull request,
-#     so one required approval would stop every merge or be bypassed on every
-#     merge. Code-owner review is not required, for the same reason.
+#   - A pull request is required. A change to a path below needs the approval
+#     of one of its owners other than the author; any other change needs none
+#     (0 required approving reviews).
 #   - Fourteen status checks must pass, by job name:
 #       ci.yml              Lint, Test (1/4), Test (2/4), Test (3/4),
 #                           Test (4/4), Frontend Build, Shellcheck
@@ -89,19 +75,19 @@
 #
 # The golden file beside it is part of the same review: its diff is the plain
 # statement of what the contract gained or lost.
-/backend/pkg/nexus/ @erdenebatt
+/backend/pkg/nexus/ @erdenebatt @craftzbay
 
 # The rest of the published surface: the app manifest schema every catalogue
 # entry is validated against, and the entry point a distribution's main.go
 # calls.
-/backend/pkg/catalog/ @erdenebatt
-/backend/pkg/host/ @erdenebatt
-/backend/internal/server/ @erdenebatt
+/backend/pkg/catalog/ @erdenebatt @craftzbay
+/backend/pkg/host/ @erdenebatt @craftzbay
+/backend/internal/server/ @erdenebatt @craftzbay
 
 # What a tenant gets when it installs an app: which permissions exist and which
 # system roles they reach by default (12 commits). A line here changes who can
 # do what, in every deployment, and no test failure looks like it.
-/backend/internal/workspace/appinstall/ @erdenebatt
+/backend/internal/workspace/appinstall/ @erdenebatt @craftzbay
 
 # The platform's schema. 104 tables, and the row-level policies that are the
 # whole of tenant isolation. An app's table added here is an app's table the
@@ -112,12 +98,12 @@
 # the API client (40 commits), the translation dictionary that every app is
 # spliced into by hand (its locale files, 21 commits each), and the shell that
 # names each app's icon and position in a list in its own source.
-/frontends/classic/src/shell/api.ts @erdenebatt
-/frontends/classic/src/shared/i18n/index.tsx @erdenebatt
-/frontends/classic/src/shell/layout.tsx @erdenebatt
+/frontends/classic/src/shell/api.ts @erdenebatt @craftzbay
+/frontends/classic/src/shared/i18n/index.tsx @erdenebatt @craftzbay
+/frontends/classic/src/shell/layout.tsx @erdenebatt @craftzbay
 
 # The bundled catalogue (20 commits). What this binary claims it can install.
-/catalog/ @erdenebatt
+/catalog/ @erdenebatt @craftzbay
 
 # Security: where a mistake is not a bug but a breach. dbguard binds every
 # connection to its tenant (SET ROLE + RLS); auth and ssoprovider decide who is
