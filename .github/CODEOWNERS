@@ -37,6 +37,14 @@
 # everybody to bypass. When there are two people who read this code, put them in
 # a team, give the team write access, and turn on required code-owner reviews.
 #
+# The second person now exists for the paths where a mistake leaks one tenant's
+# rows to another or lets the wrong person in: the security section at the end
+# names @erdenebatt and @craftzbay (the two authors of 97% of the commits, both
+# with write access). Two named owners rather than a team, so neither the
+# access problem nor the stale-member problem above comes back. Each author's
+# pull request there reaches the other one; required code-owner reviews in the
+# branch protection is what turns that request into a gate.
+#
 # What does gate a merge is the branch protection on main, set on 2026-11-12:
 #
 #   - A pull request is required, with 0 approving reviews. Zero because of
@@ -98,7 +106,7 @@
 # The platform's schema. 104 tables, and the row-level policies that are the
 # whole of tenant isolation. An app's table added here is an app's table the
 # core now carries forever.
-/backend/db/migrations/ @erdenebatt
+/backend/db/migrations/ @erdenebatt @craftzbay
 
 # The frontend's three shared files, and the three at the top of §2.1's table:
 # the API client (40 commits), the translation dictionary that every app is
@@ -110,3 +118,13 @@
 
 # The bundled catalogue (20 commits). What this binary claims it can install.
 /catalog/ @erdenebatt
+
+# Security: where a mistake is not a bug but a breach. dbguard binds every
+# connection to its tenant (SET ROLE + RLS); auth and ssoprovider decide who is
+# signed in; eid is the national e-ID rail, sign-in and signatures both. Two
+# owners, so the author's pull request always reaches the other one.
+/backend/internal/platform/dbguard/ @erdenebatt @craftzbay
+/backend/internal/platform/eid/ @erdenebatt @craftzbay
+/backend/internal/workspace/auth/ @erdenebatt @craftzbay
+/backend/internal/workspace/ssoprovider/ @erdenebatt @craftzbay
+/backend/internal/workspace/identity/eid/ @erdenebatt @craftzbay
