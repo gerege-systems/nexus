@@ -98,7 +98,7 @@ test("a 403 after the starting tab spent the session goes to the Inbox, not to a
   await act(async () => {
     await vi.advanceTimersByTimeAsync(10);
   });
-  expect(replace).toHaveBeenCalledWith("/me/dashboard");
+  expect(replace).toHaveBeenCalledWith("/dashboard");
   expect(screen.queryByText("web.eid.returned_elsewhere")).toBeNull();
   expect(localStorage.getItem(EID_SESSION_KEY)).toBeNull();
   // It stopped asking.
@@ -151,7 +151,7 @@ test("no id, or someone else's, in a browser already signed in goes to the Inbox
   await act(async () => {
     await vi.advanceTimersByTimeAsync(10);
   });
-  expect(replace).toHaveBeenCalledWith("/me/dashboard");
+  expect(replace).toHaveBeenCalledWith("/dashboard");
   expect(screen.queryByText("auth.callback.missing")).toBeNull();
 
   replace = watchNavigation("?sessionId=somebody-elses");
@@ -159,7 +159,7 @@ test("no id, or someone else's, in a browser already signed in goes to the Inbox
   await act(async () => {
     await vi.advanceTimersByTimeAsync(10);
   });
-  expect(replace).toHaveBeenCalledWith("/me/dashboard");
+  expect(replace).toHaveBeenCalledWith("/dashboard");
   expect(stub.pollEID).not.toHaveBeenCalled();
 });
 
@@ -190,7 +190,7 @@ test("COMPLETE goes where the starting tab was headed, through safeReturnPath", 
   expect(localStorage.getItem(EID_SESSION_KEY)).toBeNull();
 });
 
-test("a next that is not a same-origin path falls back to /me/dashboard", async () => {
+test("a next that is not a same-origin path falls back to /dashboard", async () => {
   localStorage.setItem(EID_SESSION_KEY, JSON.stringify({ session_id: "s-1", next: "//evil.example/x" }));
   const replace = watchNavigation("?sessionId=s-1");
   stub.pollEID.mockResolvedValue({ state: "COMPLETE" });
@@ -198,10 +198,10 @@ test("a next that is not a same-origin path falls back to /me/dashboard", async 
   await act(async () => {
     await vi.advanceTimersByTimeAsync(10);
   });
-  expect(replace).toHaveBeenCalledWith("/me/dashboard");
+  expect(replace).toHaveBeenCalledWith("/dashboard");
 });
 
-test("the old plain-string note still works, and goes to /me/dashboard", async () => {
+test("the old plain-string note still works, and goes to /dashboard", async () => {
   const replace = watchNavigation("?sessionId=s-1");
   stub.pollEID.mockResolvedValue({ state: "COMPLETE" });
   render(<EIDCallback />);
@@ -209,7 +209,7 @@ test("the old plain-string note still works, and goes to /me/dashboard", async (
     await vi.advanceTimersByTimeAsync(10);
   });
   expect(stub.pollEID).toHaveBeenCalledTimes(1);
-  expect(replace).toHaveBeenCalledWith("/me/dashboard");
+  expect(replace).toHaveBeenCalledWith("/dashboard");
 });
 
 test("the 403 path also goes to the noted next", async () => {

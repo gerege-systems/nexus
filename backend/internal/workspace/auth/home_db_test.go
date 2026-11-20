@@ -160,11 +160,12 @@ func TestAPersonalWorkspaceIsSeededWithOneRole(t *testing.T) {
 	}
 }
 
-// Somebody who works somewhere opens there, and still has their own space.
+// Somebody who works somewhere still has their own space, and a first sign-in
+// opens there.
 //
-// Every sign-in opens at home, even for somebody who works somewhere
-// (2026-09-25). The organisation is still theirs — two memberships, so the
-// switcher offers it — but the door opens on «Миний гэр».
+// The organisation is theirs — two memberships, so the switcher offers it —
+// but with no session to return to the door opens on «Миний гэр»; after that,
+// where the last session was (TestASignInOpensWhereTheLastSessionWas).
 func TestAMemberOfAnOrganisationOpensAtHomeAndKeepsTheirOrganisation(t *testing.T) {
 	pool := openPool(t)
 	h := handlersFor(pool)
@@ -401,6 +402,143 @@ func TestALandingOfOrganisationOpensTheOrganisation(t *testing.T) {
 		}
 		if opened != kept {
 			t.Errorf("opened %q, want the organisation they still belong to %q (not %q)", opened, kept, gone)
+		}
+	})
+}
+
+// The session opens where the last one was (docs/PORTALS.md, step 7): somebody
+// who works in their organisation every day does not switch to it every
+// morning. The home stays the door for a first sign-in, and the newest session
+// is passed over when it was an operator's visit or its workspace is no longer
+// the person's to open.
+func TestASignInOpensWhereTheLastSessionWas(t *testing.T) {
+	pool := openPool(t)
+	ctx := context.Background()
+
+	newOrg := func(t *testing.T) string {
+		t.Helper()
+		suffix := strings.ReplaceAll(uuid.NewString(), "-", "")[:12]
+		var orgID string
+		if err := pool.QueryRow(ctx,
+			`INSERT INTO registry.tenants (slug, name) VALUES ($1,$1) RETURNING id::text`,
+			"last-"+suffix).Scan(&orgID); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _, _ = pool.Exec(context.Background(), `DELETE FROM registry.tenants WHERE id=$1`, orgID) })
+		return orgID
+	}
+	join := func(t *testing.T, orgID, userID string) {
+		t.Helper()
+		if _, err := pool.Exec(ctx,
+			`INSERT INTO workspace.memberships (tenant_id, user_id) VALUES ($1::uuid,$2::uuid)`, orgID, userID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// A session as the store writes one, ago before now; by an operator when impersonated.
+	session := func(t *testing.T, userID, tenantID string, ago time.Duration, impersonated bool) {
+		t.Helper()
+		var operator any
+		if impersonated {
+			operator = uuid.NewString()
+		}
+		if _, err := pool.Exec(ctx,
+			`INSERT INTO workspace.sessions (token_hash, user_id, tenant_id, created_at, expires_at, impersonated_by)
+			 VALUES ($1, $2::uuid, $3::uuid, NOW() - $4::interval, NOW() + INTERVAL '1 hour', $5::uuid)`,
+			strings.Repeat("0", 32)+strings.ReplaceAll(uuid.NewString(), "-", ""), userID, tenantID,
+			ago.String(), operator); err != nil {
+			t.Fatal(err)
+		}
+	}
+	opens := func(t *testing.T, userID string) string {
+		t.Helper()
+		opened, err := handlersFor(pool).FirstTenantFor(ctx, userID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return opened
+	}
+
+	t.Run("a first sign-in opens at home", func(t *testing.T) {
+		userID := seedPerson(t, pool)
+		join(t, newOrg(t), userID)
+		home, err := handlersFor(pool).HomeFor(ctx, userID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := opens(t, userID); got != home {
+			t.Errorf("opened %q, want the home %q", got, home)
+		}
+	})
+
+	t.Run("the organisation the last session was in", func(t *testing.T) {
+		userID := seedPerson(t, pool)
+		first, last := newOrg(t), newOrg(t)
+		join(t, first, userID)
+		join(t, last, userID)
+		session(t, userID, first, 2*time.Hour, false)
+		session(t, userID, last, time.Hour, false)
+		if got := opens(t, userID); got != last {
+			t.Errorf("opened %q, want the last one worked in %q", got, last)
+		}
+	})
+
+	t.Run("an operator's visit is not the person's work", func(t *testing.T) {
+		userID := seedPerson(t, pool)
+		worked, visited := newOrg(t), newOrg(t)
+		join(t, worked, userID)
+		join(t, visited, userID)
+		session(t, userID, worked, 2*time.Hour, false)
+		session(t, userID, visited, time.Hour, true)
+		if got := opens(t, userID); got != worked {
+			t.Errorf("opened %q, want %q, where the person last worked (not the operator's %q)", got, worked, visited)
+		}
+	})
+
+	t.Run("a workspace they have left is passed over", func(t *testing.T) {
+		userID := seedPerson(t, pool)
+		kept, left := newOrg(t), newOrg(t)
+		join(t, kept, userID)
+		join(t, left, userID)
+		session(t, userID, kept, 2*time.Hour, false)
+		session(t, userID, left, time.Hour, false)
+		if _, err := pool.Exec(ctx, `UPDATE workspace.memberships SET active = false WHERE user_id = $1::uuid AND tenant_id = $2::uuid`,
+			userID, left); err != nil {
+			t.Fatal(err)
+		}
+		if got := opens(t, userID); got != kept {
+			t.Errorf("opened %q, want %q (not %q, which they left)", got, kept, left)
+		}
+	})
+
+	t.Run("a suspended organisation is not the door", func(t *testing.T) {
+		userID := seedPerson(t, pool)
+		closed := newOrg(t)
+		join(t, closed, userID)
+		session(t, userID, closed, time.Hour, false)
+		if _, err := pool.Exec(ctx, `UPDATE registry.tenants SET suspended_at = NOW() WHERE id = $1::uuid`, closed); err != nil {
+			t.Fatal(err)
+		}
+		home, err := handlersFor(pool).HomeFor(ctx, userID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := opens(t, userID); got != home {
+			t.Errorf("opened %q, want the home %q: the organisation is suspended", got, home)
+		}
+	})
+
+	t.Run("the home, when that is where they were", func(t *testing.T) {
+		userID := seedPerson(t, pool)
+		org := newOrg(t)
+		join(t, org, userID)
+		home, err := handlersFor(pool).HomeFor(ctx, userID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		session(t, userID, org, 2*time.Hour, false)
+		session(t, userID, home, time.Hour, false)
+		if got := opens(t, userID); got != home {
+			t.Errorf("opened %q, want the home %q, where the last session was", got, home)
 		}
 	})
 }

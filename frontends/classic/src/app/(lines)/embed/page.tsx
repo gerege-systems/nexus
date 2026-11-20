@@ -59,7 +59,7 @@ export default function EmbedPage() {
         return;
       }
       resetAccess();
-      router.replace("/me/dashboard");
+      router.replace("/dashboard");
     })();
     return () => {
       cancelled = true;
@@ -92,7 +92,7 @@ export default function EmbedPage() {
           // own button (public/eid-login.js): pressed, a dialog with the QR
           // code — landing on the mini app's home.
           <div className="mx-auto w-full max-w-[320px]">
-            <EIDWidget next="/me/dashboard" />
+            <EIDWidget next="/dashboard" />
           </div>
         ) : failure ? (
           <>

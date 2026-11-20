@@ -11,6 +11,8 @@
  * The menu is read after the switch, so it is the new workspace's own.
  */
 
+import { organisationScreensVisible, PERSONAL } from "@/shell/workspace-kind.mjs";
+
 // A person's screen and an organisation's that are the same row, by path prefix.
 const TWINS: [string, string][] = [
   ["/me/dashboard", "/org/dashboard"],
@@ -21,6 +23,11 @@ const TWINS: [string, string][] = [
 ];
 // The board's screens are the person's (not in the menu): the ones that stay when the session comes home.
 const BOARD_PERSON = ["/board/services", "/board/report", "/board/notifications", "/board/settings"];
+
+/** The dashboard of a workspace of this kind: the organisation's, or the person's own (a home, no workspace, not known yet). */
+export function dashboardFor(kind: string | undefined): string {
+  return organisationScreensVisible(kind) ? "/org/dashboard" : "/me/dashboard";
+}
 
 const under = (path: string, root: string) => path === root || path.startsWith(`${root}/`);
 const segments = (path: string) => path.split("/").filter(Boolean);
@@ -51,7 +58,7 @@ export function nearest(path: string, rows: string[]): string | null {
 }
 
 export function landingAfterSwitch(path: string, toHome: boolean, menuPaths: string[]): string {
-  const dashboard = toHome ? "/me/dashboard" : "/org/dashboard";
+  const dashboard = dashboardFor(toHome ? PERSONAL : "organisation");
   // Coming home onto one of the person's board screens: it stays. Any other board address goes to the home.
   if (toHome && under(path, "/board")) return BOARD_PERSON.some((p) => under(path, p)) ? path : dashboard;
   const target = twin(path, toHome);

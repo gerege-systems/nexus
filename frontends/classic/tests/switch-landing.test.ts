@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { landingAfterSwitch } from "@/shell/switch-landing";
+import { dashboardFor, landingAfterSwitch } from "@/shell/switch-landing";
 
 const PERSON = ["/me/dashboard", "/me/messages", "/me/profile", "/me/settings/integrations"];
 const ORG = ["/org/dashboard", "/me/messages", "/org/settings/general", "/org/settings/integrations", "/org/settings/members"];
@@ -21,4 +21,9 @@ test("хүний самбарын дэлгэцүүд: байгууллага р�
   // Coming home: a person's board screen stays, anything else of the board is the home.
   expect(landingAfterSwitch("/board/services", true, PERSON)).toBe("/board/services");
   expect(landingAfterSwitch("/board/org/settings/billing", true, PERSON)).toBe("/me/dashboard");
+});
+
+test("a workspace's dashboard by its kind: an organisation's, else the person's own", () => {
+  expect(dashboardFor("organisation")).toBe("/org/dashboard");
+  for (const kind of ["personal", "none", "", undefined]) expect(dashboardFor(kind)).toBe("/me/dashboard");
 });

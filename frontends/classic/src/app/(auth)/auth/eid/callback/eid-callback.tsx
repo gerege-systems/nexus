@@ -92,5 +92,5 @@ export default function EIDCallback({
     if (forward) location.replace(forward);
   }, [forward]);
   if (forward) return <EidWait title={t("auth.callback.verifying")} text={t("auth.callback.checking", { eid: eid.name })} />;
-  return <EIDReturn finish={finish} signedIn={api.getMe} fallback={home || "/me/dashboard"} again="/login" />;
+  return <EIDReturn finish={finish} signedIn={api.getMe} fallback={home || "/dashboard"} again="/login" />;
 }

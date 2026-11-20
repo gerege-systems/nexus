@@ -36,10 +36,12 @@ import (
 // defaultLandingPath is where somebody who signed in without asking for
 // anywhere in particular ends up.
 //
-// Their Inbox («Хүсэлт» › Ирсэн), the first screen of every workspace: what
-// waits on them is what somebody who just signed in most needs to see. A person heading for a particular
-// screen still gets it: `next` is honoured, and this is only the fallback.
-const defaultLandingPath = "/me/dashboard"
+// The dashboard of the workspace the session opened in — the person's own, or
+// the organisation they last worked in (auth.FirstTenantFor) — which the
+// frontend's /dashboard resolves, since only the session knows which it is. A
+// person heading for a particular screen still gets it: `next` is honoured, and
+// this is only the fallback.
+const defaultLandingPath = "/dashboard"
 
 // SsoClientEnabled reports whether this deployment signs people in elsewhere.
 func (h *Handlers) SsoClientEnabled() bool {
