@@ -209,7 +209,7 @@ func (alreadyInstalledModule) RegisterRoutes(chi.Router, func(http.Handler) http
 // registration: every app in this repository is still in db/migrations.
 func TestAModuleWithoutMigrationsInstallsQuietly(t *testing.T) {
 	installer := NewAppInstaller(nil, nil, "1.0.0")
-	if err := installer.runModuleMigrations(context.Background(), "io.gerege.nexus.documents"); err != nil {
+	if err := installer.runModuleMigrations(context.Background(), "io.example.no-migrations"); err != nil {
 		t.Errorf("a module with no registered migrations was refused: %v", err)
 	}
 }

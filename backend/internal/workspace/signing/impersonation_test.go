@@ -22,7 +22,7 @@ func TestAnImpersonatedSessionCannotReachTheSigningRails(t *testing.T) {
 		{http.MethodPost, "/api/v1/esign/sign/init"},
 		{http.MethodPost, "/api/v1/esign/documents/doc-1/sign"},
 		{http.MethodPost, "/api/v1/esign/cert/check"},
-		{http.MethodGet, "/api/v1/esign/documents"},
+		{http.MethodGet, "/api/v1/esign/signed"},
 	} {
 		router := chi.NewRouter()
 		(&Rails{}).Mount(router, impersonated)

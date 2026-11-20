@@ -20,7 +20,6 @@ func TestRequestBodyLimit(t *testing.T) {
 		method, path string
 		want         int64
 	}{
-		{http.MethodPost, "/api/v1/esign/documents/upload", signing.MaxUploadBody},
 		{http.MethodPost, "/api/v1/esign/sign/init", signing.MaxUploadBody},
 		{http.MethodPost, "/api/v1/esign/documents/abc/sign", signing.MaxUploadBody},
 		{http.MethodPut, "/api/v1/esign/documents", httpx.DefaultMaxBody},

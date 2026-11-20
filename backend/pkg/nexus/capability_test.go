@@ -67,8 +67,7 @@ func TestTheLastCapabilityProvidedWins(t *testing.T) {
 
 // Providing nil withdraws the capability rather than storing an empty one.
 //
-// This is how a test undoes its own Provide, and how UseDocumentFiler(nil) —
-// which several tests still call — has always behaved.
+// This is how a test undoes its own Provide.
 func TestProvidingNilWithdrawsTheCapability(t *testing.T) {
 	nexus.Provide[pricer](fixedPrice{3})
 	nexus.Provide[pricer](nil)

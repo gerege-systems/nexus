@@ -13,7 +13,7 @@
 //
 // Every limit's soft/hard rule is here (decide): the member count (Users,
 // checked inside the joining transaction), AI calls (AICalls, behind
-// auth's QuotaRail) and storage (Storage, signing's uploads). The console's
+// auth's QuotaRail) and storage (Storage, the file store's uploads). The console's
 // own add-member screen keeps a copy of the member rule because the operator
 // plane may not import this one.
 package quota

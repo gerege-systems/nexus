@@ -15,7 +15,6 @@
 import { ApiError, request as send, type RequestOptions } from "@/shared/api/request";
 
 export type Provider = "EID" | "HSM";
-export type DocumentStatus = "PENDING" | "SIGNED";
 
 /**
  * The vocabulary the signing view polls for. "stamping" is a signature the
@@ -29,26 +28,6 @@ export type BatchItemStatus = "PENDING" | "RUNNING" | "SIGNED" | "FAILED" | "SKI
 
 export type LogAction = "CERT_CHECK" | "SIGN" | "SIGN_START" | "BATCH_SIGN" | "DOWNLOAD";
 export type LogOutcome = "OK" | "FAILED" | "REJECTED" | "EXPIRED" | "CANCELLED" | "UNVERIFIED";
-
-export interface EsignDocument {
-  id: string;
-  tenant_id: string;
-  title: string;
-  file_name: string;
-  status: DocumentStatus;
-  provider: Provider;
-  page_count: number;
-  byte_size: number;
-  checksum?: string;
-  signer_name?: string;
-  signer_reg_no?: string;
-  signer_phone?: string;
-  signer_etsi?: string;
-  on_behalf_of_name?: string;
-  certificate_level?: string;
-  signed_at: string | null;
-  created_at: string;
-}
 
 export interface SignSession {
   session_id: string;
@@ -261,32 +240,6 @@ export interface LogFilter {
 }
 
 export const esign = {
-  // ─── Documents ────────────────────────────────────────────────────────────
-  documents: (params: { status?: string; q?: string; limit?: number; offset?: number } = {}) =>
-    request<Page<EsignDocument>>(`/esign/documents${toQuery({ ...params, paginated: true })}`),
-
-  document: (id: string) => request<EsignDocument>(`/esign/documents/${id}`),
-
-  /**
-   * Uploads through multipart rather than base64. The older JSON route still
-   * exists for API clients, but sending a 25MB PDF as base64 costs a third
-   * more bytes and forces the whole file through a string in the browser.
-   *
-   * No timeout, here and on the other multipart calls below: how long a file
-   * takes to go up is the person's link, not a server that stopped answering.
-   */
-  upload: async (file: File, title: string): Promise<EsignDocument> => {
-    const form = new FormData();
-    form.set("file", file, file.name);
-    if (title) form.set("title", title);
-
-    return request<EsignDocument>("/esign/documents/upload", { method: "POST", body: form, timeout: false });
-  },
-
-  remove: (id: string) => request<void>(`/esign/documents/${id}`, { method: "DELETE" }),
-
-  downloadDocument: (id: string, variant: "original" | "signed") => download(`/esign/documents/${id}/download?variant=${variant}`),
-
   // ─── Gerege ID rail ────────────────────────────────────────────────────
 
   /** Starts a ceremony for a freshly picked file. */

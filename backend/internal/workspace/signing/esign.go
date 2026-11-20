@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * The PDF signing rails. Two of them share one document store:
+ * The PDF signing rails. There are two:
  *
  *   HSM — Gerege eSign hardware module. The citizen proves a certificate with
  *         phone + civil ID, draws a signature, and the HSM stamps it. Fully
@@ -35,7 +35,10 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"mime"
 	"net/http"
+	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -57,8 +60,8 @@ import (
 // for it, and the rail does not reach into a sibling package to file a PDF.
 //
 // What the rail still does is the whole of what it is for: make the signature,
-// keep the signed PDF, and answer /esign/documents/{id}/download with it.
-// Anything that wants that PDF somewhere else fetches it and puts it there.
+// keep the signed PDF, and answer /esign/sign/{id}/download with it. Anything
+// that wants that PDF somewhere else fetches it and puts it there.
 
 type Rails struct {
 	db    nexus.DB
@@ -99,13 +102,10 @@ func (m *Rails) mount(r chi.Router, tenantAuthMiddleware func(http.Handler) http
 		// organisation's work an impersonation was granted to look at.
 		er.Use(auth.RefuseImpersonated)
 
-		// Documents
-		er.Get("/documents", m.listDocumentsHandler)
-		er.Post("/documents", m.uploadDocumentHandler)
-		er.Post("/documents/upload", m.uploadMultipartHandler)
-		er.Get("/documents/{id}", m.getDocumentHandler)
-		er.Delete("/documents/{id}", m.deleteDocumentHandler)
-		er.Get("/documents/{id}/download", m.downloadDocumentHandler)
+		// The document store's intake, listing and download went on 2026-11-20:
+		// documents are a distribution's business, not the platform's (docs/APPS.md §0).
+		// A ceremony takes its PDF in the request (/sign/init); the rows already in
+		// esign_documents can still be signed below and through document_id.
 
 		// HSM rail
 		er.Post("/cert/check", m.checkCertHandler)
@@ -290,6 +290,79 @@ func parseTime(raw string) *time.Time {
 func decodeJSON(r *http.Request, out any) error {
 	if err := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 1<<20)).Decode(out); err != nil {
 		return badRequest("INVALID_BODY", "the request body is not valid JSON")
+	}
+	return nil
+}
+
+// ─── PDF helpers ─────────────────────────────────────────────────────────────
+
+// validatePDF rejects anything that is not a PDF before it reaches the signing
+// service. The magic-number check is cheap and stops the obvious case — an
+// image or an archive renamed .pdf — from becoming a confusing upstream error
+// minutes later during a signing ceremony.
+func validatePDF(pdf []byte) error {
+	if len(pdf) < 5 || string(pdf[:5]) != "%PDF-" {
+		return badRequest("NOT_A_PDF", "the file is not a valid PDF document")
+	}
+	// A PDF without a trailer is truncated, which the signing service accepts
+	// and then produces an unopenable result from.
+	if !strings.Contains(string(pdf[max(0, len(pdf)-2048):]), "%%EOF") {
+		return badRequest("TRUNCATED_PDF", "the PDF appears to be truncated or corrupt")
+	}
+	return nil
+}
+
+// unsafeFileName strips anything that could escape a directory or break a
+// Content-Disposition header.
+var unsafeFileName = regexp.MustCompile(`[^\p{L}\p{N}._\- ]+`)
+
+func sanitizeFileName(name string) string {
+	name = filepath.Base(strings.TrimSpace(name))
+	name = unsafeFileName.ReplaceAllString(name, "")
+	name = strings.TrimSpace(strings.Trim(name, "."))
+	if name == "" {
+		return "document.pdf"
+	}
+	if !strings.HasSuffix(strings.ToLower(name), ".pdf") {
+		name += ".pdf"
+	}
+	if len([]rune(name)) > 120 {
+		name = string([]rune(name)[:116]) + ".pdf"
+	}
+	return name
+}
+
+func signedName(fileName string) string {
+	base := strings.TrimSuffix(fileName, filepath.Ext(fileName))
+	return base + "-signed.pdf"
+}
+
+// writePDF streams a document with a header that survives non-ASCII names.
+// A bare filename= with Cyrillic in it is mangled by every browser, so the
+// RFC 5987 filename* form carries the real name and the ASCII fallback keeps
+// older clients working.
+func writePDF(w http.ResponseWriter, fileName string, pdf []byte) {
+	ascii := strings.Map(func(r rune) rune {
+		if r < 32 || r > 126 || r == '"' || r == '\\' {
+			return '_'
+		}
+		return r
+	}, fileName)
+
+	w.Header().Set("Content-Type", "application/pdf")
+	w.Header().Set("Content-Length", strconv.Itoa(len(pdf)))
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Content-Disposition",
+		`attachment; filename="`+ascii+`"; filename*=`+mime.BEncoding.Encode("UTF-8", fileName))
+	_, _ = w.Write(pdf)
+}
+
+// decodeLargeJSON reads an intake body. The cap allows for base64 inflating
+// the PDF by a third plus the surrounding JSON.
+func decodeLargeJSON(r *http.Request, out any) error {
+	r.Body = http.MaxBytesReader(nil, r.Body, maxUploadBody)
+	if err := json.NewDecoder(r.Body).Decode(out); err != nil {
+		return badRequest("INVALID_BODY", "the request body is not valid JSON or exceeds the size limit")
 	}
 	return nil
 }

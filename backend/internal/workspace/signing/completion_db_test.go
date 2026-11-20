@@ -264,7 +264,9 @@ func TestACeremonyCompletesWhenItsDocumentWasArchived(t *testing.T) {
 	mine := tenant(t, pool, "archived")
 	doc := document(t, s, mine, "contract")
 	session := stampingCeremony(t, s, mine, doc.ID, "contract.pdf")
-	if err := s.softDeleteDocument(ctx, mine, doc.ID); err != nil {
+	// Archived as the store did before its intake left (2026-11-20): rows
+	// archived then are still in the table.
+	if _, err := pool.Exec(ctx, `UPDATE workspace.esign_documents SET deleted_at = NOW() WHERE id = $1::uuid`, doc.ID); err != nil {
 		t.Fatal(err)
 	}
 

@@ -91,7 +91,6 @@ var workspaceLayerExceptions = map[string]map[string]string{
 	},
 	"signing": {
 		"identity": "identity/eidmongolia, the document-signing RP (not a sign-in rail; it owns registry.eid_sign_state, see its package doc)",
-		"quota":    "the signature allowance check",
 	},
 	"ssoprovider": {
 		"audit": "audit.Record for consents, token revocations and client changes",

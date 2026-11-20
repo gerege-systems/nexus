@@ -83,7 +83,7 @@ var (
 
 // ProvideAssistant registers a module as a source of assistant tools.
 //
-// Keyed by module id rather than by type, because unlike DocumentFiler or AuditSink
+// Keyed by module id rather than by type, because unlike AuditSink
 // there is no reason for a deployment to have only one: every app with data
 // worth asking about can lend some. Registering the same id twice replaces what
 // it had, and is logged for the same reason Provide logs it.

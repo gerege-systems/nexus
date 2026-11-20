@@ -8,7 +8,6 @@ package canary
 
 import (
 	"context"
-	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -82,11 +81,6 @@ func TestAMissingCapabilityIsAnErrorAndNotAZeroValue(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "absent") {
 		t.Errorf("the error does not name the missing type: %v", err)
-	}
-
-	// And the sentinel accessors keep answering the way v1 promised.
-	if _, err := nexus.Documents(); !errors.Is(err, nexus.ErrNoDocumentFiler) {
-		t.Errorf("Documents with no filer returned %v, want ErrNoDocumentFiler", err)
 	}
 }
 
