@@ -25,6 +25,7 @@ import { useI18n } from "@/shared/i18n";
 import { useLive } from "@/shared/live";
 import { ShareFoot, type ThreadCard } from "@/shared/messages-shell";
 import { useAccess } from "@/shell/access";
+import { withOrgId } from "@/shared/org-path";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { detailsApi, labelOf, ORG_RECORD, type Field, type Share, type Value } from "./api";
 import { placeCodes } from "./address-row";
@@ -178,7 +179,7 @@ function ShareCard({
   // Whose move it was, on its side: a request is the asker's; one given back, the giver's.
   const theirMove = s.reciprocal ? !owner : owner;
   const tone = all ? "border-success-border" : owner ? "border-foreground/70" : "border-warning-border";
-  const profile = home ? "/me/profile" : "/org/settings/general";
+  const profile = home ? "/me/profile" : withOrgId(me?.tenant_id, "/org/settings/general");
 
   return (
     <div className={cn("flex max-w-[360px] flex-col gap-1", theirMove ? "self-start" : "self-end")}>

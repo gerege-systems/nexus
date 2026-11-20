@@ -14,6 +14,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -169,7 +170,7 @@ func TestHandleMenusForAPersonalWorkspaceGetsTheProfileMenu(t *testing.T) {
 		if m.Path == "/me/dashboard" {
 			profile = true
 		}
-		if m.Path == "/org/dashboard" || m.Path == "/apps" {
+		if strings.HasPrefix(m.Path, "/org/") || m.Path == "/apps" {
 			org = true
 		}
 	}

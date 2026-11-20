@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "@/shell/api";
+import { withOrgId } from "@/shared/org-path";
+import { organisationScreensVisible } from "@/shell/workspace-kind.mjs";
 
 // What GET /auth/me answers (backend workspace/auth meResponse). tests/me-contract.test.tsx holds these
 // names to the fixture the backend's own test pins, so a field renamed on one side fails on the other.
@@ -96,4 +98,14 @@ export function useAccess(probe = true) {
     isAdmin: me?.is_admin === true,
     can: (code: string) => me?.is_admin === true || granted.has(code),
   };
+}
+
+/**
+ * The session organisation's address for one of its screens: /org/settings/access → /org/<id>/settings/access
+ * (src/shared/org-path.ts). Outside an organisation, the address as it is.
+ */
+export function useOrgPath(): (path: string) => string {
+  const { me } = useAccess();
+  const id = organisationScreensVisible(me?.workspace_kind) ? me?.tenant_id : undefined;
+  return useCallback((path: string) => withOrgId(id, path), [id]);
 }

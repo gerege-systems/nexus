@@ -25,6 +25,7 @@ import type { Tile } from "@/shell/shell-parts";
 import { initialsOf } from "@/shell/user-menu";
 import { WorkspaceDialog } from "@/shell/workspace-dialog";
 import { MenuIcon } from "@/shell/icons";
+import { withOrgId } from "@/shared/org-path";
 
 const MEMBERS = "/org/settings/access";
 const MESSAGES = "/me/messages";
@@ -81,7 +82,7 @@ export function WorkspacePhone({
           label: m.label,
           icon: <MenuIcon name={m.icon} />,
           on: m.path === lit,
-          badge: m.path === MEMBERS ? (memberCount ?? undefined) : undefined,
+          badge: m.path === withOrgId(tenant.id, MEMBERS) ? (memberCount ?? undefined) : undefined,
         })),
     }))
     .filter((group) => group.items.length);
@@ -130,7 +131,7 @@ export function WorkspacePhone({
   const here = { key: "here", initials: initialsOf(tenant.name), name: tenant.name, role, on: true, onPick: () => {} };
   // «Файлын сан» is a tab of its own where the workspace's files are this person's (their home, or as its
   // administrator: its API is RequireAdminOrOwnHome).
-  const storage = person ? "/me/settings/storage" : admin ? "/org/settings/storage" : "";
+  const storage = person ? "/me/settings/storage" : admin ? withOrgId(tenant.id, "/org/settings/storage") : "";
   // «Миний мэдээлэл», the person's details: a home's (an organisation's session would move home to show them).
   const profile = person ? PROFILE : "";
   // The chats, the files and the person's details are tabs of their own; every other row is «Тохиргоо»'s.

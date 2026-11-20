@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 import { useAccess } from "@/shell/access";
+import { withOrgId } from "@/shared/org-path";
 import { isHome } from "@/shell/workspace-kind.mjs";
 
 /**
@@ -15,7 +16,7 @@ export default function ProfileDetailsMoved() {
   const router = useRouter();
   const { me } = useAccess();
   useEffect(() => {
-    if (me) router.replace(isHome({ kind: me.workspace_kind }) ? "/me/profile" : "/org/settings/general");
+    if (me) router.replace(isHome({ kind: me.workspace_kind }) ? "/me/profile" : withOrgId(me.tenant_id, "/org/settings/general"));
   }, [me, router]);
   return null;
 }

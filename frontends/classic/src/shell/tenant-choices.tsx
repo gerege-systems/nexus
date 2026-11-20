@@ -135,7 +135,7 @@ export function useTenants(active: boolean) {
         const home = (tenants || []).some((option) => option.id === id && isHome(option));
         const menus = await api.getMenus().catch(() => []);
         const rows = menus.map((m) => m.path).filter((path): path is string => !!path);
-        window.location.assign(landingAfterSwitch(window.location.pathname, home, rows));
+        window.location.assign(landingAfterSwitch(window.location.pathname, home, rows, id));
       } catch (error) {
         setSwitching(false);
         setFailed(describeError(error, t));

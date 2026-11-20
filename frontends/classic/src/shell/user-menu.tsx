@@ -19,6 +19,7 @@ import { WorkspaceDialog } from "@/shell/workspace-dialog";
 import { HelpRow, LogoutItem, TextSizeItems, WorkspaceCard } from "@/shell/account-menu-parts";
 import { LOGOUT_CARD, LogoutCardBody } from "@/shell/logout-card";
 import { isHome } from "@/shell/workspace-kind.mjs";
+import { withOrgId } from "@/shared/org-path";
 
 /**
  * Two letters, not one.
@@ -110,7 +111,8 @@ export default function UserMenu({
   const role =
     subtitle ??
     (user ? t(isHome({ kind: user.workspace_kind }) ? "web.role.owner" : user.is_admin ? "web.role.admin" : "web.role.member") : "");
-  const profileHref = isHome({ kind: user?.workspace_kind }) || !user?.tenant_name ? "/me/profile" : "/org/settings/general";
+  const profileHref =
+    isHome({ kind: user?.workspace_kind }) || !user?.tenant_name ? "/me/profile" : withOrgId(user?.tenant_id, "/org/settings/general");
   const rows = links ?? [
     // «Тохиргоо» lands on the profile: a person's own, or the organisation's (its settings' first row).
     { href: profileHref, label: t("web.menu.settings"), icon: <Settings aria-hidden /> },

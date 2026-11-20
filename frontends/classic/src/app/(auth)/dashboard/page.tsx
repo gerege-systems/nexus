@@ -15,7 +15,7 @@ export default function DashboardPage() {
   const { ready, me } = useAccess();
   const router = useRouter();
   useEffect(() => {
-    if (ready) router.replace(me ? dashboardFor(me.workspace_kind) : "/login?next=/dashboard");
+    if (ready) router.replace(me ? dashboardFor(me.workspace_kind, me.tenant_id) : "/login?next=/dashboard");
   }, [ready, me, router]);
   return <Spinner />;
 }

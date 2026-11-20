@@ -24,7 +24,7 @@ import { todayLine } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { useSay } from "@/shared/landing-kit";
 import { profileCompleteness, type Organisation } from "@/shared/org-profile";
-import { useAccess } from "@/shell/access";
+import { useAccess, useOrgPath } from "@/shell/access";
 import { api } from "@/shell/api";
 import { ActivityTab } from "./activity-tab";
 
@@ -34,6 +34,7 @@ export function OrganisationBoard() {
   const { t } = useI18n();
   const say = useSay();
   const { isAdmin } = useAccess();
+  const orgPath = useOrgPath();
   const [organisation, setOrganisation] = useState<Organisation | null>(null);
   const [data, setData] = useState<Dashboard | null>(null);
   const [failure, setFailure] = useState("");
@@ -88,14 +89,14 @@ export function OrganisationBoard() {
           icon: <ClipboardCheck />,
           title: t("core.dashboard.setup.profile_t"),
           action: t("core.dashboard.cta.fill"),
-          href: "/org/settings/general",
+          href: orgPath("/org/settings/general"),
         },
         data.members <= 1 && {
           tone: "blue",
           icon: <Users />,
           title: t("core.dashboard.setup.members_t"),
           action: t("core.dashboard.cta.invite"),
-          href: "/org/settings/members",
+          href: orgPath("/org/settings/members"),
         },
         data.apps === 0 && {
           tone: "violet",

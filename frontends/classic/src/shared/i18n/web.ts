@@ -335,6 +335,18 @@ export const web = {
     mn: "Та одоо хувийн гэртээ байна, харьяалагдах байгууллага алга.",
     en: "You are in your personal home and belong to no organisation.",
   },
+  // An /org/<id>/… link to an organisation other than the session's (portals/org/organisation/org-address).
+  "web.org_link.title": { mn: "Өөр байгууллагын хуудас", en: "A page of another organisation" },
+  "web.org_link.body": {
+    mn: "Энэ холбоос таны одоо ажиллаж буй орчноос өөр байгууллагын хуудсыг нээнэ. Тэр байгууллага руу шилжих үү?",
+    en: "This link opens a page of an organisation other than the one you are working in. Switch to it?",
+  },
+  "web.org_link.switch": { mn: "Тэр байгууллага руу шилжих", en: "Switch to that organisation" },
+  "web.org_link.stay": { mn: "Одоогийн орчинд үлдэх", en: "Stay where I am" },
+  "web.org_link.denied": {
+    mn: "Та энэ байгууллагад хандах эрхгүй, эсвэл ийм байгууллага байхгүй.",
+    en: "You have no access to this organisation, or there is no such organisation.",
+  },
   "web.message.only_tenant_hint": {
     mn: "Өөр байгууллага таныг урих эсвэл нэгдэх хүсэлтийг тань батлахад энд нэмэгдэнэ.",
     en: "Another organisation appears here once it invites you or approves your request to join.",
@@ -350,7 +362,7 @@ export const web = {
   // The switcher's second line for a personal workspace. Its slug is derived
   // from a user id and says nothing, so the row says what it is instead.
   "web.label.my_home": { mn: "Хувь хүн", en: "Personal" },
-  // The organisation's «Тохиргоо» screen's two tabs (app/(organisation)/org/settings/layout.tsx).
+  // The organisation's «Тохиргоо» screen's two tabs (app/(organisation)/org/[org]/settings/layout.tsx).
   "web.settings.tabs": { mn: "Тохиргооны хэсгүүд", en: "Settings sections" },
   "web.settings.tab.general": { mn: "Бүртгэл", en: "Record" },
   "web.settings.tab.access": { mn: "Эрхийн тохиргоо", en: "Roles and access" },

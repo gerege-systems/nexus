@@ -132,7 +132,8 @@ type builtInRow struct{ app, id, parent, path, label, icon string }
 // With nothing installed, an organisation caller's menu is the built-in
 // Platform: «Байгууллага» (its work: the dashboard, messages, services) and
 // «Удирдлага» (the record, the members, access, the connectors, the plan, and the
-// App Store last) — HandleMenus hides each from those without it.
+// App Store last) — HandleMenus hides each from those without it. The
+// organisation's rows are under its id (/org/<id>/…; "tenant" here).
 func TestAnOrganisationCallerWithNothingInstalledGetsPlatformAndSettings(t *testing.T) {
 	menus, err := menu.GetTenantMenus(context.Background(),
 		enabledStore{}, "tenant", "user-1", "mn", false)
@@ -143,18 +144,18 @@ func TestAnOrganisationCallerWithNothingInstalledGetsPlatformAndSettings(t *test
 		// Groups before their items: the order GetTenantMenus sorts into.
 		{coreapps.PlatformID, "platform_modules", "", "", "Байгууллага", "boxes"},
 		{coreapps.PlatformID, menu.SettingsGroupID, "", "", "Удирдлага", "settings"},
-		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/org/dashboard", "Самбар", "layout-dashboard"},
+		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/org/tenant/dashboard", "Самбар", "layout-dashboard"},
 		{coreapps.PlatformID, menu.MessagesItemID, "platform_modules", "/me/messages", "Харилцагчид", "message-circle"},
 		{coreapps.PlatformID, menu.ServicesItemID, "platform_modules", "/me/services", "Үйлчилгээ", "layout-grid"},
-		{coreapps.PlatformID, menu.ProfileItemID, menu.SettingsGroupID, "/org/settings/general", "Байгууллагын мэдээлэл", "landmark"},
-		{coreapps.PlatformID, menu.MembersItemID, menu.SettingsGroupID, "/org/settings/members", "Ажилтан", "users"},
-		{coreapps.PlatformID, menu.JoinItemID, menu.SettingsGroupID, "/org/settings/join", "Элсэх QR ба маягт", "qr-code"},
-		{coreapps.PlatformID, menu.ServicesSettingsItemID, menu.SettingsGroupID, "/org/settings/services", "Үйлчилгээний хүртээл", "layout-grid"},
-		{coreapps.PlatformID, menu.AccessItemID, menu.SettingsGroupID, "/org/settings/access", "Дүр ба эрх", "users"},
-		{coreapps.PlatformID, menu.ConnectionsItemID, menu.SettingsGroupID, "/org/settings/integrations", "Холболт", "link"},
-		{coreapps.PlatformID, menu.StorageItemID, menu.SettingsGroupID, "/org/settings/storage", "Файлын сан", "hard-drive"},
-		{coreapps.PlatformID, menu.PlanItemID, menu.SettingsGroupID, "/org/settings/plan", "Багц ба хязгаар", "gauge"},
-		{coreapps.PlatformID, menu.APIItemID, menu.SettingsGroupID, "/org/settings/api", "API ба Webhook", "code"},
+		{coreapps.PlatformID, menu.ProfileItemID, menu.SettingsGroupID, "/org/tenant/settings/general", "Байгууллагын мэдээлэл", "landmark"},
+		{coreapps.PlatformID, menu.MembersItemID, menu.SettingsGroupID, "/org/tenant/settings/members", "Ажилтан", "users"},
+		{coreapps.PlatformID, menu.JoinItemID, menu.SettingsGroupID, "/org/tenant/settings/join", "Элсэх QR ба маягт", "qr-code"},
+		{coreapps.PlatformID, menu.ServicesSettingsItemID, menu.SettingsGroupID, "/org/tenant/settings/services", "Үйлчилгээний хүртээл", "layout-grid"},
+		{coreapps.PlatformID, menu.AccessItemID, menu.SettingsGroupID, "/org/tenant/settings/access", "Дүр ба эрх", "users"},
+		{coreapps.PlatformID, menu.ConnectionsItemID, menu.SettingsGroupID, "/org/tenant/settings/integrations", "Холболт", "link"},
+		{coreapps.PlatformID, menu.StorageItemID, menu.SettingsGroupID, "/org/tenant/settings/storage", "Файлын сан", "hard-drive"},
+		{coreapps.PlatformID, menu.PlanItemID, menu.SettingsGroupID, "/org/tenant/settings/plan", "Багц ба хязгаар", "gauge"},
+		{coreapps.PlatformID, menu.APIItemID, menu.SettingsGroupID, "/org/tenant/settings/api", "API ба Webhook", "code"},
 		{coreapps.PlatformID, menu.StoreItemID, menu.SettingsGroupID, "/apps", "Апп Дэлгүүр", "store"},
 	})
 	if menus[0].AppName != "Самбар" || menus[0].AppIcon != "layout-dashboard" {

@@ -23,6 +23,7 @@ import { MESSAGES_READ, getUnreadMessages } from "@/shared/api/messages";
 import { onLive } from "@/shared/live";
 import { api, type MyNotification } from "@/shell/api";
 import { useAccess } from "@/shell/access";
+import { withOrgId } from "@/shared/org-path";
 import UserMenu from "@/shell/user-menu";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { WorkspacePopup } from "./workspace-popup";
@@ -109,7 +110,7 @@ function AccountMenu() {
         // The board's own screens, not the Classic ones the menu offers by default.
         links={[
           {
-            href: home ? "/board/settings" : "/org/settings/general",
+            href: home ? "/board/settings" : withOrgId(me?.tenant_id, "/org/settings/general"),
             label: t("board.settings"),
             icon: <Settings aria-hidden />,
           },
@@ -222,13 +223,19 @@ export function BoardFrame({
     ["/board/services", t("board.services"), !!inServices, 0, <LayoutGrid key="i" />],
     [
       // In an organisation the bar leads to its screens, which are the shell's (docs/PORTALS.md).
-      side === "org" ? "/org/dashboard" : "/me/dashboard",
+      side === "org" ? withOrgId(me?.tenant_id, "/org/dashboard") : "/me/dashboard",
       t("board.home"),
       !inSettings && !inServices && !inMessages,
       side === "org" ? waitingHere : waiting,
       <Gauge key="i" />,
     ],
-    [side === "org" ? "/org/settings/general" : "/board/settings", t("board.settings"), inSettings, 0, <Settings key="i" />],
+    [
+      side === "org" ? withOrgId(me?.tenant_id, "/org/settings/general") : "/board/settings",
+      t("board.settings"),
+      inSettings,
+      0,
+      <Settings key="i" />,
+    ],
   ];
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground [--board:var(--accent)]">

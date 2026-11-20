@@ -13,6 +13,7 @@ import { QrCode, UserPlus } from "lucide-react";
 import { Button, Popover, PopoverContent, PopoverTrigger } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
 import { api } from "@/shell/api";
+import { useOrgPath } from "@/shell/access";
 
 /**
  * «Ажилтан урих» on the members page: inviting is sharing the organisation's door,
@@ -23,6 +24,7 @@ export function InviteButton() {
   const { t } = useI18n();
   const [link, setLink] = useState("");
   const [copied, setCopied] = useState(false);
+  const orgPath = useOrgPath();
   useEffect(() => {
     api
       .getOrganisation()
@@ -51,7 +53,7 @@ export function InviteButton() {
             {copied ? t("join.message.copied") : t("join.action.copy_link")}
           </Button>
           <Button size="sm" variant="outline" className="flex-1" asChild>
-            <Link href="/org/settings/join">
+            <Link href={orgPath("/org/settings/join")}>
               <QrCode className="size-4" /> {t("join.view.door_title")}
             </Link>
           </Button>

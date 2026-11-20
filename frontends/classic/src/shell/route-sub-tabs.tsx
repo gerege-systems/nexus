@@ -12,6 +12,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
 import { SETTINGS_TABS } from "@/shared/settings-tabs";
+import { orgIdIn, withOrgId, withoutOrgId } from "@/shared/org-path";
 import { useAccess } from "@/shell/permissions";
 
 /** A settings entry's tabs, which are routes of their own (shared/settings-tabs), listed under it as SubTabs lists ?tab= ones. */
@@ -30,7 +31,10 @@ export function RouteSubTabs({
   const { t } = useI18n();
   const pathname = usePathname();
   const { isAdmin } = useAccess();
-  const tabs = (SETTINGS_TABS[path] || []).filter((tab) => !tab.admin || isAdmin);
+  // The menu names an organisation's screens under its id; the tabs are listed without it (src/shared/org-path.ts).
+  const tabs = (SETTINGS_TABS[withoutOrgId(path)] || [])
+    .filter((tab) => !tab.admin || isAdmin)
+    .map((tab) => ({ ...tab, href: withOrgId(orgIdIn(path), tab.href) }));
   if (path !== here || tabs.length < 2) return null;
   const list = (
     <ul className="ms-[21px] mt-0.5 mb-1 flex flex-col gap-0.5 border-s-[1.5px] border-line ps-3">

@@ -99,6 +99,13 @@ func TestSwitchingToATenantYouAreNotInIsRefused(t *testing.T) {
 	if _, _, err := store.SwitchTenant(ctx, token, stranger); !errors.Is(err, auth.ErrNotAMember) {
 		t.Fatalf("err=%v want=%v", err, auth.ErrNotAMember)
 	}
+	// One that does not exist, and one that is not an id at all, are refused the same way: an /org/<id>/…
+	// address must not tell them from an organisation that is somebody else's.
+	for _, other := range []string{uuid.NewString(), "not-an-id"} {
+		if _, _, err := store.SwitchTenant(ctx, token, other); !errors.Is(err, auth.ErrNotAMember) {
+			t.Fatalf("%q: err=%v want=%v", other, err, auth.ErrNotAMember)
+		}
+	}
 
 	claims, err := store.Resolve(ctx, token)
 	if err != nil {

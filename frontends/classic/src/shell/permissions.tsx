@@ -10,12 +10,14 @@
  */
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { Building2, Lock } from "lucide-react";
 import { Alert, Button, ErrorState, Spinner } from "@gerege-systems/ui";
 import { useTenants } from "@/shell/tenant-choices";
 import { useAccess as useIdentity } from "@/shell/access";
 import { useI18n } from "@/shared/i18n";
 import { homeScreensVisible, organisationScreensVisible, isHome } from "@/shell/workspace-kind.mjs";
+import { ANY_ORG, orgIdIn } from "@/shared/org-path";
 
 type Access = { loading: boolean; allowed: boolean; isAdmin: boolean };
 
@@ -84,7 +86,10 @@ export function AdminOnly() {
 export function OrganisationOnly({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
   const identity = useIdentity();
-  const atHome = identity.ready && homeScreensVisible(identity.me?.workspace_kind);
+  // An address that names its organisation (/org/<id>/…) is the screen's to answer, which offers that one
+  // rather than any (portals/org/organisation/org-address).
+  const named = orgIdIn(usePathname() ?? "");
+  const atHome = identity.ready && homeScreensVisible(identity.me?.workspace_kind) && (!named || named === ANY_ORG);
   const { tenants, switching, failed, switchTo } = useTenants(atHome);
   const organisations = tenants?.filter((option) => !isHome(option)) ?? null;
   const only = organisations?.length === 1 ? organisations[0].id : "";

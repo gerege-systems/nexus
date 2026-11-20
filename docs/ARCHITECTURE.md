@@ -105,7 +105,7 @@ block-beta
 | DB role | `gerege_nexus_tenant` | `gerege_nexus_operator` | `gerege_nexus_tenant` |
 | Go багц | `internal/workspace/*` | `internal/console/*` | `internal/workspace/person` |
 | Frontend портал | `src/portals/org` | `src/portals/admin` | `src/portals/me` |
-| Хуудасны хаяг | `/org/*` | `/cp/*`, консолын аппын хост | `/me/*`, `/board/*` |
+| Хуудасны хаяг | `/org/<id>/*` (байгууллагын id) | `/cp/*`, консолын аппын хост | `/me/*`, `/board/*` |
 | Хүрээ | Ажлын shell (`shell/layout.tsx`) | Консолын хүрээ (`portals/admin/console/console.tsx`) | Самбарын хүрээ (`portals/me/board/frame.tsx`) |
 
 Замын бүрэн жагсаалт [`internal/server/testdata/routes.txt`](../backend/internal/server/testdata/routes.txt)
@@ -134,7 +134,10 @@ Frontend ижил хуваалттай: портал бүр өөрийн хав�
 `frontends/classic/tests/structure.test.mjs` шалгана — зөрчил бүр `structure-allowlist.json`-д шалтгаантайгаа
 бүртгэгдэж, жагсаалт зөвхөн багасна. Олон портал ашигладаг чадвар (мессеж, апп дэлгүүр, e-ID, гарын үсэг)
 `src/features`-д, хүрээ `src/shell`-д. Хүрээг session шийднэ: гэртээ байгаа хүн самбарын хүрээнд, байгууллагад
-байгаа хүн shell-д; хуудас солих нь ажлын орчныг солихгүй. Байгууллагын удирдлага (гишүүд, эрх, холболт, багц,
+байгаа хүн shell-д; хуудас солих нь ажлын орчныг солихгүй. Байгууллагын хаяг түүний id-тай
+(`/org/<id>/…`, `src/shared/org-path.ts`): хаягийн id session-ийнхээс өөр бол хуудас шилжихийг санал болгоно, чимээгүй
+шилжихгүй. Нэвтрэлт хүний сүүлд ажилласан орчинд нээгдэнэ (`auth.FirstTenantFor`), `?next=`-гүй бол `/dashboard`
+тэр орчны самбар руу. Байгууллагын удирдлага (гишүүд, эрх, холболт, багц,
 апп суулгалт) shell-ийн «Удирдлага» бүлэгт нэг дор.
 
 ```mermaid

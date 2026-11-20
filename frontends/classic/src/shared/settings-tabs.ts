@@ -8,7 +8,7 @@ import type { TabLink } from "@/shared/tab-links";
 
 /**
  * The settings screens' tabs, by the menu entry that opens them: the screens'
- * own tab bars (app/(organisation)/org/settings)
+ * own tab bars (app/(organisation)/org/[org]/settings)
  * and the sidebar, which lists them under that entry as it lists the
  * dashboard's, read the same list. `admin` is an administrator's only.
  */

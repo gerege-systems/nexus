@@ -83,6 +83,14 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 		return label(def, coreapps.PlatformID, platformName, platformOrder, platformIcon)
 	}
 	const platformGroup = "platform_modules"
+	// An organisation's screens are addressed under its id (/org/<id>/…, docs/PORTALS.md step 7): a menu
+	// row, like a link in a mail, names the organisation it is for.
+	orgPath := func(path string) string {
+		if tenantID == "" {
+			return path
+		}
+		return "/org/" + tenantID + strings.TrimPrefix(path, "/org")
+	}
 	if personal {
 		menus = append(menus,
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Personal", Icon: "boxes", Order: 10, Labels: person}),
@@ -106,7 +114,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 	} else {
 		menus = append(menus,
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Organisation", Icon: "boxes", Order: 10, Labels: organisation}),
-			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/org/dashboard", Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
+			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: orgPath("/org/dashboard"), Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
 			platform(messagesItem(platformGroup)),
 			platform(servicesItem(platformGroup)),
 			// «Удирдлага» is the organisation's control panel, a group of its own beside «Байгууллага»:
@@ -114,16 +122,16 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			// App Store last (docs/PORTALS.md, step 3). HandleMenus shows the record and the plan to
 			// whoever may manage access, the rest to an administrator, as their APIs are.
 			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "Management", Icon: "settings", Order: 20, Labels: orgSettings}),
-			platform(nexus.MenuDefinition{ID: ProfileItemID, ParentID: SettingsGroupID, Label: "Organisation info", Path: "/org/settings/general", Icon: "landmark", Order: 10, Labels: orgProfile}),
+			platform(nexus.MenuDefinition{ID: ProfileItemID, ParentID: SettingsGroupID, Label: "Organisation info", Path: orgPath("/org/settings/general"), Icon: "landmark", Order: 10, Labels: orgProfile}),
 			// The members: the access screen with its members tab alone, an admin's.
-			platform(nexus.MenuDefinition{ID: MembersItemID, ParentID: SettingsGroupID, Label: "Staff", Path: "/org/settings/members", Icon: "users", Order: 11, Labels: membersLabel}),
-			platform(nexus.MenuDefinition{ID: JoinItemID, ParentID: SettingsGroupID, Label: "Join QR and form", Path: "/org/settings/join", Icon: "qr-code", Order: 12, Labels: joinDoor}),
-			platform(nexus.MenuDefinition{ID: ServicesSettingsItemID, ParentID: SettingsGroupID, Label: "Service access", Path: "/org/settings/services", Icon: "layout-grid", Order: 14, Labels: serviceAccess}),
-			platform(nexus.MenuDefinition{ID: AccessItemID, ParentID: SettingsGroupID, Label: "Roles and access", Path: "/org/settings/access", Icon: "users", Order: 15, Labels: membersAccess}),
-			platform(nexus.MenuDefinition{ID: ConnectionsItemID, ParentID: SettingsGroupID, Label: "Connections", Path: "/org/settings/integrations", Icon: "link", Order: 20, Labels: connections}),
-			platform(nexus.MenuDefinition{ID: StorageItemID, ParentID: SettingsGroupID, Label: "Storage", Path: "/org/settings/storage", Icon: "hard-drive", Order: 21, Labels: storage}),
-			platform(nexus.MenuDefinition{ID: PlanItemID, ParentID: SettingsGroupID, Label: "Plan and limits", Path: "/org/settings/plan", Icon: "gauge", Order: 22, Labels: planLabel}),
-			platform(nexus.MenuDefinition{ID: APIItemID, ParentID: SettingsGroupID, Label: "API and webhooks", Path: "/org/settings/api", Icon: "code", Order: 25, Labels: apiWebhook}),
+			platform(nexus.MenuDefinition{ID: MembersItemID, ParentID: SettingsGroupID, Label: "Staff", Path: orgPath("/org/settings/members"), Icon: "users", Order: 11, Labels: membersLabel}),
+			platform(nexus.MenuDefinition{ID: JoinItemID, ParentID: SettingsGroupID, Label: "Join QR and form", Path: orgPath("/org/settings/join"), Icon: "qr-code", Order: 12, Labels: joinDoor}),
+			platform(nexus.MenuDefinition{ID: ServicesSettingsItemID, ParentID: SettingsGroupID, Label: "Service access", Path: orgPath("/org/settings/services"), Icon: "layout-grid", Order: 14, Labels: serviceAccess}),
+			platform(nexus.MenuDefinition{ID: AccessItemID, ParentID: SettingsGroupID, Label: "Roles and access", Path: orgPath("/org/settings/access"), Icon: "users", Order: 15, Labels: membersAccess}),
+			platform(nexus.MenuDefinition{ID: ConnectionsItemID, ParentID: SettingsGroupID, Label: "Connections", Path: orgPath("/org/settings/integrations"), Icon: "link", Order: 20, Labels: connections}),
+			platform(nexus.MenuDefinition{ID: StorageItemID, ParentID: SettingsGroupID, Label: "Storage", Path: orgPath("/org/settings/storage"), Icon: "hard-drive", Order: 21, Labels: storage}),
+			platform(nexus.MenuDefinition{ID: PlanItemID, ParentID: SettingsGroupID, Label: "Plan and limits", Path: orgPath("/org/settings/plan"), Icon: "gauge", Order: 22, Labels: planLabel}),
+			platform(nexus.MenuDefinition{ID: APIItemID, ParentID: SettingsGroupID, Label: "API and webhooks", Path: orgPath("/org/settings/api"), Icon: "code", Order: 25, Labels: apiWebhook}),
 			platform(nexus.MenuDefinition{ID: StoreItemID, ParentID: SettingsGroupID, Label: "App Store", Path: "/apps", Icon: "store", Order: 30, Labels: storeApp}),
 		)
 	}

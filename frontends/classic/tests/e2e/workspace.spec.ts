@@ -112,6 +112,6 @@ test("a password sign-in reaches the shell, and the account menu switches organi
   expect((await switched).postDataJSON()).toEqual({ tenant_id: "t2" });
 
   // A workspace opens on its first row: an organisation's «Самбар».
-  await expect(page).toHaveURL(/\/org\/dashboard$/);
+  await expect(page).toHaveURL(/\/org\/[^/]+\/dashboard$/);
   expect(state.switchedTo).toBe("t2");
 });

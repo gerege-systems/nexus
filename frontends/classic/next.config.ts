@@ -130,17 +130,25 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
+    // An organisation's screen named without its id (/org/settings/access: an older link, a redirect above)
+    // is the session's organisation's: drawn under ANY_ORG ("_"), whose layout puts the id in the address
+    // (src/shared/org-path.ts — ORG_SECTIONS there are the three words here).
+    const orgWithoutId = [
+      { source: "/org/:section(dashboard|settings|reports)", destination: "/org/_/:section" },
+      { source: "/org/:section(dashboard|settings|reports)/:rest*", destination: "/org/_/:section/:rest*" },
+    ];
     // API_INTERNAL_URL too, so a line subdomain (kiosk.localhost) can call /api
     // same-origin in development, as nginx gives it in production.
     const api = process.env.NODE_ENV === "development" ? apiOrigin(process.env.NEXT_PUBLIC_API_URL || process.env.API_INTERNAL_URL) : null;
-    if (!api) return [];
     return {
-      beforeFiles: [],
+      beforeFiles: orgWithoutId,
       afterFiles: [],
-      fallback: [
-        { source: "/r/:path*", destination: `${api}/r/:path*` },
-        { source: "/api/:path*", destination: `${api}/api/:path*` },
-      ],
+      fallback: api
+        ? [
+            { source: "/r/:path*", destination: `${api}/r/:path*` },
+            { source: "/api/:path*", destination: `${api}/api/:path*` },
+          ]
+        : [],
     };
   },
 };

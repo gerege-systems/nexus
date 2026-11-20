@@ -17,6 +17,7 @@ vi.mock("@/portals/org/organisation/organisation-profile", () => ({ default: () 
 const access = vi.hoisted(() => ({ isAdmin: true }));
 vi.mock("@/shell/access", () => ({
   useAccess: () => ({ me: { name: "Dev Admin" }, isAdmin: access.isAdmin, can: () => access.isAdmin }),
+  useOrgPath: () => (path: string) => path,
 }));
 const org = {
   tenant_id: "t1",
@@ -52,7 +53,7 @@ vi.mock("@/shell/api", () => ({
   },
 }));
 
-import Page from "@/app/(organisation)/org/dashboard/page";
+import Page from "@/app/(organisation)/org/[org]/dashboard/page";
 
 afterEach(cleanup);
 

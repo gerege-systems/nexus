@@ -142,20 +142,27 @@ type ConnectResult struct {
 // screenFor is where the callback returns the browser: a home's own connectors screen when the connect
 // began in a person's home, the organisation's otherwise (an unknown or expired state included); Token
 // Hub's is the assistant's screen in either.
+//
+// An organisation's screen is addressed under its id (/org/<id>/…, docs/PORTALS.md step 7), so the browser
+// comes back to the organisation the connect was for, whichever the session stands in by then; with the
+// state unknown, the address without one, which the frontend reads as the session's organisation.
 func (m *Manager) screenFor(ctx context.Context, state string) string {
 	var personal bool
-	var provider string
+	var provider, tenantID string
 	_ = m.store.db.QueryRow(ctx,
-		`SELECT t.kind = 'personal', COALESCE(i.provider::text, '')
+		`SELECT t.kind = 'personal', COALESCE(i.provider::text, ''), t.id::text
 		   FROM workspace.integration_oauth_states s
 		   JOIN registry.tenants t ON t.id = s.tenant_id
 		   LEFT JOIN workspace.integrations i ON i.id = s.integration_id
-		  WHERE s.state = $1`, state).Scan(&personal, &provider)
+		  WHERE s.state = $1`, state).Scan(&personal, &provider, &tenantID)
 	if provider == "tokenhub" {
 		return aiScreenPath
 	}
 	if personal {
 		return homeScreenPath
+	}
+	if tenantID != "" {
+		return "/org/" + tenantID + strings.TrimPrefix(screenPath, "/org")
 	}
 	return screenPath
 }

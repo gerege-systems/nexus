@@ -28,7 +28,7 @@ vi.mock("@/shell/api", () => ({
 // The members tab's invitations (member-invitations.test.tsx covers them).
 vi.mock("@/portals/org/organisation/api", () => ({ invitationsApi: { list: vi.fn(async () => ({ invitations: [] })) } }));
 
-import AccessSettingsPage from "@/app/(organisation)/org/settings/access/page";
+import AccessSettingsPage from "@/app/(organisation)/org/[org]/settings/access/page";
 import { resetAccess } from "@/shell/access";
 
 // The identity is cached per module; each test is a different person.
