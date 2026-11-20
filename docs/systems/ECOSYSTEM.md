@@ -36,7 +36,7 @@ Distribution нь Nexus-ийн цөмийг Go хамаарал хэлбэрээ
   ([App Store](APP_STORE.md), [Апп хөгжүүлэх](../APPS.md)).
 - Хүний дэлгэцүүд самбарын хүрээнд (`/board`), байгууллагынх ажлын shell-д зурагдана; хүрээг session шийднэ.
   Самбарыг distribution бүр дураараа өөрчилж, өөрийнхөөрөө customize хийж болно
-  ([Distribution](../DISTRIBUTION.md#easy-горим-board)).
+  ([Distribution](../DISTRIBUTION.md#хүний-портал-me)).
 
 ## e-ID Mongolia: итгэлцлийн суурь
 

@@ -330,7 +330,7 @@ export function BoardFrame({
       </header>
       {below}
       {/* data-board-area: where the core's own screens stand in this frame — a distribution's theme.css
-          restyles them under it (docs/DISTRIBUTION.md, «Цөмийн дэлгэц Easy горимд»). */}
+          restyles them under it (docs/DISTRIBUTION.md, «Цөмийн дэлгэц самбарын хүрээнд»). */}
       <main
         id="main"
         data-board-area

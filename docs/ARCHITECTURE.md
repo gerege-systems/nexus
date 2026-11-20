@@ -30,7 +30,7 @@ block-beta
   end
   block:L3
     columns 6
-    h3["Frontend<br/>Next.js"] F1["Ажлын орон зай"] F2["Хүний орон зай"] F3["Консол"] F4["Консолын апп"] F5["Баримт"]
+    h3["Frontend<br/>Next.js"] F1["Байгууллагын портал · /org"] F2["Хүний портал · /me"] F3["Админ консол · /cp"] F4["Консолын апп"] F5["Баримт"]
   end
   block:L4
     columns 6
@@ -104,6 +104,9 @@ block-beta
 | Бүртгэл | `registry.users` + `workspace.memberships` | `operator.operator_accounts` | `registry.users` |
 | DB role | `gerege_nexus_tenant` | `gerege_nexus_operator` | `gerege_nexus_tenant` |
 | Go багц | `internal/workspace/*` | `internal/console/*` | `internal/workspace/person` |
+| Frontend портал | `src/portals/org` | `src/portals/admin` | `src/portals/me` |
+| Хуудасны хаяг | `/org/*` | `/cp/*`, консолын аппын хост | `/me/*`, `/board/*` |
+| Хүрээ | Ажлын shell (`shell/layout.tsx`) | Консолын хүрээ (`portals/admin/console/console.tsx`) | Самбарын хүрээ (`portals/me/board/frame.tsx`) |
 
 Замын бүрэн жагсаалт [`internal/server/testdata/routes.txt`](../backend/internal/server/testdata/routes.txt)
 — 367 өөр замын 95 нь `/api/platform/*` (операторынх); тоолох арга доор.
@@ -126,6 +129,13 @@ impersonation урсгалыг ашиглана — тэр нь бүртгэгд
 workspace ↮ operator-ыг `internal/planes_test.go`, person ↮ workspace-ийн бусад багц ба
 person ↮ operator-ыг `internal/workspace_layers_test.go`.
 Энэ бол баримтын амлалт биш, тестийн батламж.
+
+Frontend ижил хуваалттай: портал бүр өөрийн хавтас, хаяг, хүрээтэй, хоорондоо import хийхгүйг
+`frontends/classic/tests/structure.test.mjs` шалгана — зөрчил бүр `structure-allowlist.json`-д шалтгаантайгаа
+бүртгэгдэж, жагсаалт зөвхөн багасна. Олон портал ашигладаг чадвар (мессеж, апп дэлгүүр, e-ID, гарын үсэг)
+`src/features`-д, хүрээ `src/shell`-д. Хүрээг session шийднэ: гэртээ байгаа хүн самбарын хүрээнд, байгууллагад
+байгаа хүн shell-д; хуудас солих нь ажлын орчныг солихгүй. Байгууллагын удирдлага (гишүүд, эрх, холболт, багц,
+апп суулгалт) shell-ийн «Удирдлага» бүлэгт нэг дор.
 
 ```mermaid
 flowchart LR

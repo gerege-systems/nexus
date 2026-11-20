@@ -773,7 +773,7 @@ origin-ы iframe-д, өөрийн Layout дотор (цэс, tenant сэлгэг
 | Бүрхүүлийн зам | Frame-ийн хаяг | Gate |
 | --- | --- | --- |
 | `/apps/frame/<slug>/<rest>` | `/r/<slug>/<rest>` | workspace (байгууллага) |
-| `/account/frame/<slug>/<rest>` | `/r/me/<slug>/<rest>` | person |
+| `/me/frame/<slug>/<rest>` | `/r/me/<slug>/<rest>` | person |
 | `/cp/apps/<slug>/<rest>` | `/r/cp/<slug>/<rest>` | консол (оператор) |
 
 Бүрхүүл frame-ийн замын хэсэг бүрийг `[A-Za-z0-9._~-]`-ээр шалгаж, `.`/`..`-г
