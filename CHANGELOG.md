@@ -6,6 +6,56 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.175.0] - 2026-11-20
+
+### Removed — Баримтын сан цөмөөс гарлаа, гарын үсгийн рэйл үлдлээ (2026-11-20)
+
+- **Юу:** цөм бол зөвхөн платформ — бизнесийн функцгүй. Баримт, гэрээ distribution-д амьдарна (жишээ нь
+  DocaryS-ийн «Гэрээ» модуль), цөм тэдэнд гарын үсгийн рэйлийг л өгнө ([APPS.md §0](docs/APPS.md#0-хатуу-дүрэм-nexus-дээр-бизнесийн-апп-хөгжүүлэхгүй),
+  [SIGNING.md](docs/SIGNING.md)).
+- **Хасагдсан:**
+  - `pkg/nexus`: `DocumentFiler`, `DocumentDraft`, `FiledDocument`, `Documents()`, `UseDocumentFiler`,
+    `ErrNoDocumentFiler` (`documents.go`). Цөмд түүнийг өгдөг юм байгаагүй. **SDK-ийн эвдэх өөрчлөлт:**
+    `nexus.Documents()`-ийг дуудсан модуль баримтаа өөрөө хадгалж, `nexus.Signer` /
+    `nexus.OrganisationSigner`-ээр гарын үсэг зуруулна (`testdata/api.txt`, `api_changes.txt`).
+  - `/api/v1/esign`: `GET/POST /documents`, `POST /documents/upload`, `GET/DELETE /documents/{id}`,
+    `GET /documents/{id}/download` (`handlers_documents.go`; `store_documents.go`-ийн `listDocuments`,
+    `createDocument`, `documentPDF`, `softDeleteDocument`).
+  - `frontends/classic`: `esign` API клиентийн `documents`, `document`, `upload`, `remove`,
+    `downloadDocument`, `EsignDocument` — дуудагч байгаагүй.
+- **Үлдсэн (рэйл):** e-ID ёслол (`/esign/sign/*`, PDF-ээ хүсэлтдээ авна), HSM, тамга, багц, байгууллагын
+  нэрийн өмнөөс зурах, `/esign/signed`, лог, тохиргоо, `nexus.Signer`. `workspace.esign_documents`-д өмнө
+  орсон мөрийг HSM (`/esign/documents/{id}/sign`), багц, `document_id`-тэй ёслол гарын үсэг зуруулсаар.
+  Хүснэгт, өгөгдөл устаагүй (migration байхгүй); шинэ мөр орох зам л байхгүй болсон.
+- **Шалгасан:** `go build`, `go vet`, `go test ./...` (шинэ migrate хийсэн DB дээр), canary;
+  classic: `tsc`, `eslint`, vitest 674/674, `api:check`, `i18n:check`.
+
+### Changed — Frontend нь distribution-ийх: `frontends/<нэр>/` хувилбарууд (2026-11-19)
+
+- **Юу:** `frontend/` → `frontends/classic/`. Цөм frontend-ийн бие даасан жишээ хувилбаруудыг `frontends/`-д барина
+  ([frontends/README.md](frontends/README.md)). Distribution нэгийг нь өөрийн `frontend/` руу нэг удаа хуулж,
+  түүнээс хойш өөрөө засна; цөмийн frontend-ийг build-ийн үед давхарлах (overlay, `REPLACES`) больсон.
+- **Яагаад:** цөмд засаад distribution бүрт дахин засах, overlay-ийн гэрээг (`replaceable-pages.test.mjs`) барих ажил.
+- **Хаана:** CI, `docker-compose.yml`, `makefile`, `.gitignore`, `.dockerignore`, `CODEOWNERS`; хувилбар хавтаснаасаа
+  гадна юу ч уншихгүйгээр build болно — цөмийн Go эх уншдаг тест `vitest.config.mts`-ийн `coreContract`-оор
+  алгасагдана, `/docs` нь `docs/` байхгүй үед хоосон (`generate-docs.mjs --if-source`).
+  [DISTRIBUTION.md — Frontend](docs/DISTRIBUTION.md#frontend).
+- **Distribution-д:** цөмийн энэ tag руу ахиулахад `.build/core/frontend` байхгүй болно. Түүнээс өмнө
+  overlay хийгдсэн frontend-ээ өөрийн `frontend/` болгон commit хийж, `prepare-core.sh`/`overlay-core.sh`-ийн
+  frontend хэсэг, `REPLACES`-ийг устгана. Образын нэр (`ghcr.io/…/nexus/frontend`) өөрчлөгдөөгүй.
+- **Шалгасан:** цөмд vitest 673/673, `tsc`, lint, `next build`, `generate-icon-map --check`, Go тест; хувилбарыг
+  цөмгүй хавтсанд хуулж vitest 653/653 (гэрээний 5 файл алгасагдав), `next build` амжилттай.
+
+### Changed — classic: хүний «Нүүр» v1.118.0-ийн загвар руу буцлаа (2026-11-19)
+
+- **Юу:** `/account/dashboard` дахин мэндчилгээ, шуурхай үйлдлийн дөрвөн карт, хэтэвчийн жишээ карт, «Танд хийх
+  зүйл», «Миний аппууд», «Мэдэгдэл / Миний үйлдэл» таб, «Харьяалагдах байгууллага»-тай — v1.118.0 шиг. Цэс (зүүн
+  талын бүрхүүл) одоогийнхоороо.
+- **Хаана:** `frontends/classic/src/features/home/` — `home-board.tsx`, `cards.tsx`, `use-live.ts`,
+  `use-person-home.ts`-ийн `refresh` (минут тутам шинэчлэх) v1.118.0-оос. «Харьяалагдах байгууллага» нь одоогийн
+  хэлбэрээрээ (хүний гэр жагсаалтад орохгүй).
+- **Шалгасан:** vitest 674/674 (`me-dashboard.test.tsx`-ийн самбарын тестүүд v1.118.0-ийнхоор), `tsc`, i18n, `next build`.
+
 ## [1.174.0] - 2026-11-19
 
 ### Changed — 1.173.0-ийн утасны толгойн өөрчлөлт буцав (2026-11-19)
