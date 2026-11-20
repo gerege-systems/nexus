@@ -28,7 +28,7 @@
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
-| `BACKUPS_HOST` | frontend — [`proxy.ts`](../../frontends/classic/src/proxy.ts), [`app/(console)/backups/layout.tsx`](../../frontends/classic/src/app/%28console%29/backups/layout.tsx) | анхдагчгүй; local-д `backups.nexus.localhost` | App-ийн хост |
+| `BACKUPS_HOST` | frontend — [`proxy.ts`](../../frontends/classic/src/proxy.ts), [`app/(admin)/backups/layout.tsx`](../../frontends/classic/src/app/%28admin%29/backups/layout.tsx) | анхдагчгүй; local-д `backups.nexus.localhost` | App-ийн хост |
 | `CONTROL_PLANE_HOST` | frontend ба backend | local-д `admin.nexus.localhost` | Хөтөч консолын API-г энэ хост дээр дуудна |
 | `NEXT_PUBLIC_CONTROL_PLANE_API_URL` | frontend (`monitorAPIBase`) | local-д `http://admin.nexus.localhost:8080/api/platform/v1` | Үнэмлэхүй URL бол түүнийг шууд хэрэглэнэ |
 | `ALLOWED_ORIGINS` | backend | local-д `http://backups.nexus.localhost:3000` багтсан | Консолын API-д энэ хостоос credentials-тэй хүсэлт |
@@ -57,14 +57,14 @@ Production-д: nginx `backups.<домэйн>` → frontend, frontend env-д `BAC
 
 | Зам | Файл | Юу |
 | --- | --- | --- |
-| `/backups` | [`page.tsx`](../../frontends/classic/src/app/%28console%29/backups/page.tsx) | Тойм: эхэнд дүгнэлт («Нөөц хэвийн» / «Анхаарах зүйл байна»), дараа нь сүүлийн нөөц хэдэн цагийн өмнө, хэмжээ, сүүлийн сэргээлтийн туршилт, 30 хоногийн амжилт (`амжилттай/нийт`), нөөцийн хэмжээ хугацаагаар |
-| `/backups/history` | [`history/page.tsx`](../../frontends/classic/src/app/%28console%29/backups/history/page.tsx) | Ажиллалт бүр, шинэ нь дээрээ: цаг, төрөл, үргэлжилсэн хугацаа, хэмжээ, төлөв, `detail` ба бүртгэсэн оператор. Төрлөөр шүүнэ (бүгд / `backup` / `restore_test`) |
-| `/backups/restore` | [`restore/page.tsx`](../../frontends/classic/src/app/%28console%29/backups/restore/page.tsx) | Сүүлийн туршилтаас хэдэн хоног өнгөрсөн, бүртгэлтэй туршилтын тоо, жагсаалт; «Сэргээлтийн туршилт бүртгэх» товч |
+| `/backups` | [`page.tsx`](../../frontends/classic/src/app/%28admin%29/backups/page.tsx) | Тойм: эхэнд дүгнэлт («Нөөц хэвийн» / «Анхаарах зүйл байна»), дараа нь сүүлийн нөөц хэдэн цагийн өмнө, хэмжээ, сүүлийн сэргээлтийн туршилт, 30 хоногийн амжилт (`амжилттай/нийт`), нөөцийн хэмжээ хугацаагаар |
+| `/backups/history` | [`history/page.tsx`](../../frontends/classic/src/app/%28admin%29/backups/history/page.tsx) | Ажиллалт бүр, шинэ нь дээрээ: цаг, төрөл, үргэлжилсэн хугацаа, хэмжээ, төлөв, `detail` ба бүртгэсэн оператор. Төрлөөр шүүнэ (бүгд / `backup` / `restore_test`) |
+| `/backups/restore` | [`restore/page.tsx`](../../frontends/classic/src/app/%28admin%29/backups/restore/page.tsx) | Сүүлийн туршилтаас хэдэн хоног өнгөрсөн, бүртгэлтэй туршилтын тоо, жагсаалт; «Сэргээлтийн туршилт бүртгэх» товч |
 
 ### Дүрэм: 26 цаг / 30 хоног
 
 Тоймын дүгнэлт гурван нөхцөлөөс «хэвийн» болно (`BACKUP_HOURS = 26`, `RESTORE_TEST_DAYS = 30` —
-[`features/backups/use-backups.ts`](../../frontends/classic/src/features/backups/use-backups.ts); тойм сүүлийн 200 мөрийг уншина):
+[`portals/admin/backups/use-backups.ts`](../../frontends/classic/src/portals/admin/backups/use-backups.ts); тойм сүүлийн 200 мөрийг уншина):
 
 | Нөхцөл | Хэвийн |
 | --- | --- |

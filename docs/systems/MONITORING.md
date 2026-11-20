@@ -25,7 +25,7 @@
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
-| `MONITOR_HOST` | frontend — [`proxy.ts`](../../frontends/classic/src/proxy.ts), [`app/(console)/monitoring/layout.tsx`](../../frontends/classic/src/app/%28console%29/monitoring/layout.tsx) | анхдагчгүй; local-д `monitoring.nexus.localhost` (`docker-compose.yml`, `makefile`) | App-ийн хост. Нэр нь `MONITOR_HOST` хэвээр, утга нь `monitoring.*` |
+| `MONITOR_HOST` | frontend — [`proxy.ts`](../../frontends/classic/src/proxy.ts), [`app/(admin)/monitoring/layout.tsx`](../../frontends/classic/src/app/%28admin%29/monitoring/layout.tsx) | анхдагчгүй; local-д `monitoring.nexus.localhost` (`docker-compose.yml`, `makefile`) | App-ийн хост. Нэр нь `MONITOR_HOST` хэвээр, утга нь `monitoring.*` |
 | `CONTROL_PLANE_HOST` | frontend ба backend | local-д `admin.nexus.localhost` | Хөтөч API-г энэ хост дээр дуудна (`monitorAPIBase`) |
 | `NEXT_PUBLIC_CONTROL_PLANE_API_URL` | frontend (`monitorAPIBase`) | local-д `http://admin.nexus.localhost:8080/api/platform/v1` | Үнэмлэхүй URL тавьсан бол түүнийг шууд хэрэглэнэ |
 | `ALLOWED_ORIGINS` | backend | local-д `http://monitoring.nexus.localhost:3000` багтсан | Консолын API-д мониторингийн хостоос credentials-тэй хүсэлт зөвшөөрөх |
@@ -81,14 +81,14 @@ CSP-ийн `connect-src`-д `https://${CONTROL_PLANE_HOST}` нэмэгдэнэ �
 
 | Зам | Файл | Юу харуулна | Эх |
 | --- | --- | --- | --- |
-| `/monitoring` | [`page.tsx`](../../frontends/classic/src/app/%28console%29/monitoring/page.tsx) | Тойм: RPS, алдааны хувь (босго 1%), p95, идэвхтэй дохионы тоо; RPS, алдаа, p95, CPU, санах ойн график | `/health` + `rps`, `error_rate`, `p95`, `cpu`, `memory` |
-| `/monitoring/api` | [`api/page.tsx`](../../frontends/classic/src/app/%28console%29/monitoring/api/page.tsx) | Хүсэлт хариултын төлөвийн кодоор, RPS, алдаа, p95 | `requests_by_status`, `rps`, `error_rate`, `p95` |
-| `/monitoring/external` | [`external/page.tsx`](../../frontends/classic/src/app/%28console%29/monitoring/external/page.tsx) | Гадаад систем бүр өөрийн шугамаар — алдааны хувь ба p95 | `external_error_rate`, `external_p95` |
-| `/monitoring/infra` | [`infra/page.tsx`](../../frontends/classic/src/app/%28console%29/monitoring/infra/page.tsx) | CPU, санах ой, диск, Postgres-ийн холболт (%) | `cpu`, `memory`, `disk`, `postgres_connections` |
-| `/monitoring/alerts` | [`alerts/page.tsx`](../../frontends/classic/src/app/%28console%29/monitoring/alerts/page.tsx) | Alertmanager одоо юу дуугарч байгаа: нэр, тайлбар, severity, чимээгүйлсэн эсэх, эхэлсэн цаг | `/health` → `alerts` |
+| `/monitoring` | [`page.tsx`](../../frontends/classic/src/app/%28admin%29/monitoring/page.tsx) | Тойм: RPS, алдааны хувь (босго 1%), p95, идэвхтэй дохионы тоо; RPS, алдаа, p95, CPU, санах ойн график | `/health` + `rps`, `error_rate`, `p95`, `cpu`, `memory` |
+| `/monitoring/api` | [`api/page.tsx`](../../frontends/classic/src/app/%28admin%29/monitoring/api/page.tsx) | Хүсэлт хариултын төлөвийн кодоор, RPS, алдаа, p95 | `requests_by_status`, `rps`, `error_rate`, `p95` |
+| `/monitoring/external` | [`external/page.tsx`](../../frontends/classic/src/app/%28admin%29/monitoring/external/page.tsx) | Гадаад систем бүр өөрийн шугамаар — алдааны хувь ба p95 | `external_error_rate`, `external_p95` |
+| `/monitoring/infra` | [`infra/page.tsx`](../../frontends/classic/src/app/%28admin%29/monitoring/infra/page.tsx) | CPU, санах ой, диск, Postgres-ийн холболт (%) | `cpu`, `memory`, `disk`, `postgres_connections` |
+| `/monitoring/alerts` | [`alerts/page.tsx`](../../frontends/classic/src/app/%28admin%29/monitoring/alerts/page.tsx) | Alertmanager одоо юу дуугарч байгаа: нэр, тайлбар, severity, чимээгүйлсэн эсэх, эхэлсэн цаг | `/health` → `alerts` |
 
 Дохионы жагсаалтад чимээгүйлээгүй нь эхэндээ, дотроо `severity = page` эхэндээ. Хугацааны
-сонголт ба `ChartCard` нь `features/monitor/parts`-аас; графикууд минут тутам шинэчлэгдэнэ (1.62.0).
+сонголт ба `ChartCard` нь `portals/admin/monitor/parts`-аас; графикууд минут тутам шинэчлэгдэнэ (1.62.0).
 
 ## Backend
 
@@ -153,7 +153,7 @@ series or range`.
 1.63.0 (2026-10-28): «monitor» биш «monitoring» — app-ийн нэртэй тааруулав. Хост production-д
 хараахан нээгдээгүй байсан тул хуучин хаягаас шилжүүлэлт **байхгүй**: `proxy.ts`-ийн `MOVED`-д
 `/monitor` ороогүй, `/monitor` нь энгийн 404. Хувьсагчийн нэр `MONITOR_HOST`, компонентын хавтас
-`features/monitor/*` хэвээр.
+`portals/admin/monitor/*` хэвээр.
 
 ## Local-д
 

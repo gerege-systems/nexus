@@ -165,7 +165,7 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
 
 Консолын session зээлдэг app-ийн жишээгээр (changelog 1.64.0 нөөцлөлтийн app яг ингэж нэмэгдсэн):
 
-1. `frontends/classic/src/app/(console)/<угтвар>/layout.tsx` — `consoleAppAddresses(process.env.<NEW>_HOST, "/<угтвар>")`,
+1. `frontends/classic/src/app/(admin)/<угтвар>/layout.tsx` — `consoleAppAddresses(process.env.<NEW>_HOST, "/<угтвар>")`,
    `portals/admin/console/app-frame.tsx`-ээр frame. Workspace-ийн замтай давхцахгүй угтвар сонго (`/reports`
    workspace-ийнх тул DWH `/dwh` дээр).
 2. `frontends/classic/src/proxy.ts` — консолын appын давталтад `[process.env.<NEW>_HOST, "/<угтвар>"]`; session

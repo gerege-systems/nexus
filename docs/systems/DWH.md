@@ -4,7 +4,7 @@
 асуултыг AI-аар SQL болгон хариулдаг консолын app. Кодоос уншиж бичсэн (2026-11-19) — зорилго биш,
 одоогийн байдал. Эх сурвалж:
 [`backend/internal/console/dwh`](../../backend/internal/console/dwh/dwh.go),
-[`frontends/classic/src/app/(console)/dwh`](../../frontends/classic/src/app/%28console%29/dwh/layout.tsx),
+[`frontends/classic/src/app/(admin)/dwh`](../../frontends/classic/src/app/%28admin%29/dwh/layout.tsx),
 [`frontends/classic/src/shell/control-plane-host.mjs`](../../frontends/classic/src/shell/control-plane-host.mjs),
 [`frontends/classic/src/portals/admin/console/console-app.ts`](../../frontends/classic/src/portals/admin/console/console-app.ts).
 
@@ -39,13 +39,13 @@
 | Энэ хост, `/dwh…` эсвэл `/brand/…` | зөвшөөрнө, CSP-тэй |
 | Энэ хост, бусад бүх зам | 404 |
 
-Энэ хост өөрийн API үйлчлэхгүй — `/api` ч энд 404. `app/(console)/dwh/layout.tsx` (`consoleAppAddresses`) нь
+Энэ хост өөрийн API үйлчлэхгүй — `/api` ч энд 404. `app/(admin)/dwh/layout.tsx` (`consoleAppAddresses`) нь
 дахин шалгана: хост таарахгүй бол `notFound()`; `REPORTS_HOST` тохируулаагүй бол **production-д app
 байхгүй** (404), development-д ямар ч хост дээр нээгдэнэ.
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
-| `REPORTS_HOST` | `frontends/classic/src/proxy.ts`, `app/(console)/dwh/layout.tsx` | анхдагчгүй; `docker-compose.yml`-д `reports.nexus.localhost`, `makefile`-д `DEV_REPORTS_HOST ?= reports.nexus.localhost` | Агуулахын хост. Хоосон бол production-д app байхгүй |
+| `REPORTS_HOST` | `frontends/classic/src/proxy.ts`, `app/(admin)/dwh/layout.tsx` | анхдагчгүй; `docker-compose.yml`-д `reports.nexus.localhost`, `makefile`-д `DEV_REPORTS_HOST ?= reports.nexus.localhost` | Агуулахын хост. Хоосон бол production-д app байхгүй |
 | `CONTROL_PLANE_HOST` | `portals/admin/console/console-app.ts` → `monitorAPIBase` | — | Консолын хост: хөтөч API-г тэнд дуудна, «Миний данс» `/cp/profile` руу |
 | `NEXT_PUBLIC_CONTROL_PLANE_API_URL` | `monitorAPIBase` | — | Үнэмлэхүй (`http(s)://…`) өгвөл түүнийг ашиглана (development-д) |
 | `ALLOWED_ORIGINS` | консолын API | — | `https://reports.<домэйн>`-ийг агуулах ёстой, эс бөгөөс credentialed дуудлагад хариу өгөхгүй |

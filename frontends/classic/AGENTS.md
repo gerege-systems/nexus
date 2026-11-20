@@ -19,7 +19,7 @@ Folders in parentheses are route groups: they sort the tree and never appear in 
 | `(organisation)` | an organisation's own settings, reports and home                             | `/settings`, `/reports`, `/organisation/dashboard` |
 | `(work)`         | «Work», the assistant's dashboard, in its own frame (`shell/work-shell.tsx`) | `/work`                                            |
 | `(board)`        | the deployment's own dashboard («Easy» mode), in the board's frame           | `/board/services`, `/board/settings`               |
-| `(console)`      | platform console apps on hosts of their own                                  | `/monitoring`, `/dwh`, `/backups`                  |
+| `(admin)`        | the admin console's apps on hosts of their own (code: `src/portals/admin`)   | `/monitoring`, `/dwh`, `/backups`                  |
 | `(auth)`         | signing in, an operator's handover                                           | `/login`, `/oauth`, `/auth/…`, `/impersonate`      |
 | `(public)`       | readable without signing in                                                  | `/docs`, `/join`, `/about`                         |
 | `(lines)`        | screens a host rewrites to                                                   | `/edge/…`, `/embed`, `/kiosk`                      |

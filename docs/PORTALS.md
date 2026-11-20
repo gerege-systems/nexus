@@ -51,7 +51,7 @@ Backend гурван урсгалтай (хүн, байгууллага, опе�
 | 1b | Backend-ээс `platform.dashboard` тохиргоог хасах | Үгүй | Хийгдсэн (2026-11-20) |
 | 2 | Файлуудыг `src/portals/{me,org,admin}` руу зөөх, import-ийн хилийн тест | Үгүй | Хийгдсэн (2026-11-20) |
 | 3 | Байгууллагын удирдлагыг нэг хэсэгт цуглуулах, давхардлыг арилгах | `/board/org/*` → shell-ийн дэлгэц | Хийгдсэн (2026-11-20) |
-| 4 | `(console)`-ийн аппуудыг админ консолын апп болгох | Үгүй | Хүлээгдэж буй |
+| 4 | `(console)`-ийн аппуудыг админ консолын апп болгох | Үгүй | Хийгдсэн (2026-11-20) |
 | 5 | Хаягийг `/me`, `/org` болгох, native клиентүүдийг шинэчлэх | Тийм | Хүлээгдэж буй |
 | 6 | Баримт ба `CLAUDE.md`-ийг шинэ бүтцээр засах | Үгүй | Хүлээгдэж буй |
 
@@ -94,14 +94,13 @@ Backend гурван урсгалтай (хүн, байгууллага, опе�
 | --- | --- |
 | `src/portals/me/` | `board` (хүний самбарын хүрээ, цэс, тайлан, тохиргоо), `home`, `profile` |
 | `src/portals/org/` | `organisation` (хуучин `/board/org/*`-ийн 6 файл 3-р алхамд устсан) |
-| `src/portals/admin/` | `console` |
+| `src/portals/admin/` | `console`; 4-р алхмаас `backups`, `dwh`, `monitor` |
 | `src/shared/audit-action.ts` | аудитын үйлдлийн нэр: гурван портал бүгд хэрэглэдэг тул консолоос гарсан |
-| `src/features/` | олон портал ашигладаг чадвар хэвээр (`messages`, `store`, `auth`, `esign`, `profile-detail`, …); `backups`, `dwh`, `monitor` — 4-р алхам |
+| `src/features/` | олон портал ашигладаг чадвар хэвээр (`messages`, `store`, `auth`, `esign`, `profile-detail`, …) |
 
 `tests/structure.test.mjs`: портал нөгөө порталыг (`crossPortal`), feature порталыг (`featurePortal`) зөвхөн
 `structure-allowlist.json`-д шалтгаантай нь бүртгэсэн газар import хийнэ. Портал feature-ийг чөлөөтэй ашиглана.
-Үлдсэн зөрчлүүд: консолын аппууд → `admin/console` (4-р алхам),
-`work` → `me/home`-ийн өгөгдөл, `profile-detail` → `me/profile`-ийн баталгаажуулах мөр, консолын самбар →
+Үлдсэн зөрчлүүд: `work` → `me/home`-ийн өгөгдөл, `profile-detail` → `me/profile`-ийн баталгаажуулах мөр, консолын самбар →
 `me/home`-ийн карт.
 
 Анхны төлөвлөгөө:
@@ -150,7 +149,15 @@ Backend гурван урсгалтай (хүн, байгууллага, опе�
 талд дутуу зүйлс (хэрэглээний график, бүрэн audit trail) байгууллагын хүрээтэй endpoint шаардаж магадгүй — эхлээд
 `internal/server/testdata/routes.txt`-ээс шалгана.
 
-### 4. Консолын аппууд
+### 4. Консолын аппууд — хийгдсэн
+
+`features/{backups,dwh,monitor}` → `portals/admin/{backups,dwh,monitor}`; route бүлэг `(console)` → `(admin)` —
+«console» гэдэг үг одоо зөвхөн операторын консолыг (`/cp`, `portals/admin/console`) нэрлэнэ. Хаяг (`/backups`, `/dwh`,
+`/monitoring`), хост ба session-ий зохицуулалт өөрчлөгдөөгүй. Эдгээр аппын `admin/console` руу хийх import одоо нэг
+порталын дотор тул allowlist-ээс 14 мөр хасагдсан.
+
+Анхны төлөвлөгөө:
+
 
 `(console)` (backups, dwh, monitoring) → админ консолын апп, `portals/admin` дор. Тэдгээр нь өөрийн хост
 (`backups.*`, `reports.*`, `monitoring.*`) дээр ажилладаг тул хост ба session-ий зохицуулалт

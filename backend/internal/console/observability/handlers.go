@@ -293,6 +293,6 @@ func (s *Service) Routes(r chi.Router) {
 	r.With(s.op.RequireCapability(operator.CapTenantRead)).Get("/health", s.handleHealth)
 	// Which scheduled report is the one the front page is counting.
 	r.With(s.op.RequireCapability(operator.CapTenantRead)).Get("/report-schedules", s.handleSchedules)
-	// The monitoring app's charts (frontends/classic/src/app/(console)/monitoring): named series over a window.
+	// The monitoring app's charts (frontends/classic/src/app/(admin)/monitoring): named series over a window.
 	r.With(s.op.RequireCapability(operator.CapTenantRead)).Get("/metrics/series", s.handleSeries)
 }
