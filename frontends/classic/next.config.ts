@@ -63,6 +63,8 @@ const nextConfig: NextConfig = {
       { source: "/board/org/settings/details", destination: "/board/org/settings", permanent: false },
       // «Харилцагчид» is a filter of «Мессеж» (2026-11-14); a notification's ?w= goes along.
       { source: "/account/partners", destination: "/account/messages?f=partners", permanent: false },
+      // The person's home is one screen (/account/dashboard) in the board's frame; the board had a home of its own (2026-11-20).
+      { source: "/board", destination: "/account/dashboard", permanent: false },
       { source: "/me", destination: "/account", permanent: false },
       { source: "/me/:path*", destination: "/account/:path*", permanent: false },
       { source: "/my", destination: "/account", permanent: false },

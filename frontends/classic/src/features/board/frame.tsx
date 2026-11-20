@@ -224,7 +224,7 @@ export function BoardFrame({
     ["/account/messages", t("messages.view.title"), !!inMessages, unread, <Handshake key="i" />],
     ["/board/services", t("board.services"), !!inServices, 0, <LayoutGrid key="i" />],
     [
-      side === "org" ? "/board/org" : "/board",
+      side === "org" ? "/board/org" : "/account/dashboard",
       t("board.home"),
       !inSettings && !inServices && !inMessages,
       side === "org" ? waitingHere : waiting,

@@ -17,6 +17,8 @@ const api = vi.hoisted(() => ({
   // matters — the shell sends only a 401 to sign in; anything else is a
   // request that failed, and it offers a retry instead.
   getMyUnreadCount: vi.fn(async () => ({ unread: 0 })),
+  // The board's frame (a person at home) counts what waits on them.
+  getMyNotifications: vi.fn(async () => ({ items: [] })),
   getMe: vi.fn(async () => {
     throw Object.assign(new Error("unauthorized"), { status: 401 });
   }),
@@ -134,8 +136,8 @@ test("a request that failed for another reason is not a sign-out", async () => {
   });
 });
 
-test("a home's Platform has no tile — its rail tile leads to its dashboard; its settings are in the panel, its App Store a row of them", async () => {
-  localStorage.setItem("gerege_app_rail", "true"); // the rail shown: without it the panel is AppsTree's
+test("a home is the person's portal: the board's frame, its sections in the bar — no rail, no workspace panel, no App Store", async () => {
+  localStorage.setItem("gerege_app_rail", "true"); // even with the rail asked for: it is the workspace shell's, an organisation's
   // The menu workspace/menu/menu.go sends a home: one Platform app holding the
   // person's own screens, its Тохиргоо under the dashboard — a person installs
   // nothing. Not *Once*: next/navigation's useRouter() mock returns a fresh
@@ -190,15 +192,15 @@ test("a home's Platform has no tile — its rail tile leads to its dashboard; it
 
   shellAt("/account/dashboard");
 
-  // Platform is a built-in app: the rail's first tile, its panel the workspace's own menu.
-  // The rail's mark is the brand's logo, no longer a switcher (the profile dropdown's card changes the
-  // workspace); Platform's tile is the way to the dashboard.
-  await waitFor(() => expect(railTiles().length).toBeGreaterThan(0));
-  expect(document.querySelector("button[data-brand]")).toBeNull();
-  // Platform's tile only.
-  expect(railTiles().map((a) => a.getAttribute("href"))).toEqual(["/account/dashboard"]);
-  expect(screen.getByRole("link", { name: /Тохиргоо/ }).getAttribute("href")).toBe("/settings/appearance");
-  expect(screen.getByRole("link", { name: /Профайл/ }).getAttribute("href")).toBe("/account/profile");
+  // The person's screens stand in the board's frame (features/board): its bar names the sections,
+  // «Нүүр» is the home where signing in lands, the settings are the board's own.
+  await screen.findByText("дэлгэцийн агуулга");
+  expect(document.querySelector("[data-board-head]")).not.toBeNull();
+  expect(railTiles()).toHaveLength(0);
+  const hrefs = (name: string) => screen.getAllByRole("link", { name: new RegExp(name) }).map((a) => a.getAttribute("href"));
+  expect(hrefs("board\\.home")).toContain("/account/dashboard");
+  expect(hrefs("board\\.settings")).toContain("/board/settings");
+  expect(hrefs("board\\.services")).toContain("/board/services");
   // A person has no App Store (backend workspace/menu gives a home no store row).
   expect(screen.queryAllByRole("link", { name: /web\.label\.store_short|web\.menu\.app_store|Дэлгүүр/ })).toHaveLength(0);
 });

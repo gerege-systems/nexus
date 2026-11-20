@@ -93,7 +93,8 @@ test("on a phone the page never scrolls sideways", async ({ browser, baseURL }) 
   const page = await context.newPage();
   await stubHome(page, { apps: [] });
   await page.goto(home(baseURL));
-  await expect(page.getByText(ME.name).first()).toBeVisible();
+  // The greeting, not the first mention of the name: the bar's account pill holds it too, folded away on a phone.
+  await expect(page.getByRole("heading", { name: `Сайн байна уу, ${ME.name}` })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
   // Nor is anything cut off: the shell's panes hide their overflow, so a card

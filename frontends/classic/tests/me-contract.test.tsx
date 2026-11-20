@@ -21,6 +21,8 @@ import { render, screen } from "@testing-library/react";
 const route = vi.hoisted(() => ({ pathname: "/account/dashboard", push: vi.fn() }));
 const api = vi.hoisted(() => ({
   getMyUnreadCount: vi.fn(async () => ({ unread: 0 })),
+  // The board's frame (a person at home) counts what waits on them.
+  getMyNotifications: vi.fn(async () => ({ items: [] })),
   getMe: vi.fn(),
   // A home's menu (backend workspace/menu): the fixture is a person in their own home.
   getMenus: vi.fn(async () => [

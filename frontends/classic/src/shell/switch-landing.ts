@@ -7,7 +7,8 @@
 /**
  * Where a workspace switch lands: on the same screen when the new workspace has it, else on its twin
  * (a person's «Профайл» ↔ an organisation's), else on the nearest row of the new workspace's menu,
- * else its dashboard. The menu is read after the switch, so it is the new workspace's own.
+ * else its dashboard. A person's screens stand in the board's frame, an organisation's in the shell.
+ * The menu is read after the switch, so it is the new workspace's own.
  */
 
 // A person's screen and an organisation's that are the same row, by path prefix.
@@ -15,14 +16,11 @@ const TWINS: [string, string][] = [
   ["/account/dashboard", "/organisation/dashboard"],
   ["/account/profile", "/settings/general"],
   ["/account/settings", "/settings"],
-  ["/board/settings", "/board/org/settings"],
+  // The person's settings in the board's frame, beside the organisation's in the shell.
+  ["/board/settings", "/settings"],
 ];
-// The board's own screens (not in the menu): the parts each side has.
-const BOARD_PERSON = ["/board", "/board/services", "/board/report", "/board/notifications", "/board/settings"];
-const BOARD_PARTS = {
-  person: ["verify", "integrations", "install"],
-  org: ["access", "door", "billing", "storage", "integrations", "api"],
-};
+// The board's screens are the person's (not in the menu): the ones that stay when the session comes home.
+const BOARD_PERSON = ["/board/services", "/board/report", "/board/notifications", "/board/settings"];
 
 const under = (path: string, root: string) => path === root || path.startsWith(`${root}/`);
 const segments = (path: string) => path.split("/").filter(Boolean);
@@ -35,18 +33,6 @@ function twin(path: string, toHome: boolean): string {
     if (under(path, from)) return to + path.slice(from.length);
   }
   return path;
-}
-
-/** The board: its sections are the same on both sides, its settings' parts are not. */
-function boardLanding(path: string, toHome: boolean): string {
-  const target = twin(path, toHome);
-  const settings = toHome ? "/board/settings" : "/board/org/settings";
-  if (under(target, settings)) {
-    const part = segments(target.slice(settings.length))[0];
-    return part && BOARD_PARTS[toHome ? "person" : "org"].includes(part) ? `${settings}/${part}` : settings;
-  }
-  if (toHome) return BOARD_PERSON.some((p) => under(target, p) && p !== "/board") ? target : "/board";
-  return under(target, "/board/org") || target === "/board/services" ? target : "/board/org";
 }
 
 /** The menu row closest to `path`: the most leading path segments in common, at least one. */
@@ -65,7 +51,8 @@ export function nearest(path: string, rows: string[]): string | null {
 
 export function landingAfterSwitch(path: string, toHome: boolean, menuPaths: string[]): string {
   const dashboard = toHome ? "/account/dashboard" : "/organisation/dashboard";
-  if (under(path, "/board")) return boardLanding(path, toHome);
+  // Coming home onto one of the person's board screens: it stays. Any other board address goes to the home.
+  if (toHome && under(path, "/board")) return BOARD_PERSON.some((p) => under(path, p)) ? path : dashboard;
   const target = twin(path, toHome);
   if (menuPaths.some((row) => under(target, row))) return target;
   return nearest(target, menuPaths) ?? dashboard;

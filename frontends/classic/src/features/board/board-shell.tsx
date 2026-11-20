@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * Every screen in the board's frame while the console's platform.dashboard is "board"
- * (shell/layout.tsx hands them here instead of drawing the workspace shell): the person's own
- * screens (/account/…) on «Би», the organisation's on «Байгууллага» under its section, and an
- * app's screens with the app's own menu as one more row.
+ * The person's portal: every screen a person opens at home, in the board's frame (shell/layout.tsx
+ * hands them here instead of drawing the workspace shell). The person's own screens (/account/…)
+ * stand under «Би», an app's screens with the app's own menu beside them. An organisation's screens
+ * are the workspace shell's, never this frame's.
  */
 
 import React from "react";
@@ -13,14 +13,11 @@ import { cn } from "@gerege-systems/ui";
 
 import { useI18n } from "@/shared/i18n";
 import { useAccess } from "@/shell/access";
-import { isHome } from "@/shell/workspace-kind.mjs";
+import { DashMenu } from "./dash-menu";
 import { AccountContext, BoardFrame, useAsks, type Account } from "./frame";
+import { WithMenu } from "./side-menu";
 
-/**
- * The paths the board draws in its own frame, whichever design the person is in: the shell steps aside for
- * them (shell/layout.tsx). The core's are /board and under it; a distribution that serves screens of its own
- * at other addresses (gerege.mn's /home, /<handle>) replaces this file and names them here.
- */
+/** The paths the board draws in a frame of its own (/board and under it): the shell steps aside for them. */
 export function ownsPath(pathname: string): boolean {
   return /^\/board(\/|$)/.test(pathname);
 }
@@ -29,16 +26,8 @@ export function ownsPath(pathname: string): boolean {
 export function BoardAccount({ user, onLogout, children }: { user: Account["user"]; onLogout: () => void; children: React.ReactNode }) {
   return <AccountContext.Provider value={{ user, onLogout }}>{children}</AccountContext.Provider>;
 }
-import { OrgFrame, type Section } from "./org";
 
-export type BoardMenu = { app_id?: string; label: string; path?: string; order: number };
-
-function sectionOf(pathname: string): Section {
-  if (pathname.startsWith("/settings/access") || pathname.startsWith("/settings/members")) return "people";
-  if (pathname.startsWith("/reports")) return "reports";
-  if (pathname.startsWith("/settings") || pathname.startsWith("/organisation")) return "manage";
-  return null;
-}
+export type BoardMenu = { app_id?: string; app_name?: string; label: string; path?: string; order: number };
 
 /** The open app's screens (its menu rows with a page), as the shell's panel lists them. */
 function appRows(pathname: string, menus: BoardMenu[]) {
@@ -91,39 +80,31 @@ function WithSide({
   );
 }
 
+/** The person's home, where signing in lands. */
+export const PERSON_HOME = "/account/dashboard";
+
 export function BoardShell({ pathname, menus, children }: { pathname: string; menus: BoardMenu[]; children: React.ReactNode }) {
   const { me } = useAccess();
   const { t } = useI18n();
   const asks = useAsks();
-  // The person's own screens, framed on the side the session really stands on: never a switch.
-  const home = !me || isHome({ kind: me.workspace_kind });
   // «Харилцагчид» is a section of the bar, the messenger the whole width: its partners and requests are its own filters.
   const messages = pathname === "/account/messages" || pathname.startsWith("/account/messages/");
-  if (pathname.startsWith("/account"))
-    return (
-      <BoardFrame
-        side={home ? "me" : "org"}
-        me={me?.name || ""}
-        waiting={asks?.length ?? 0}
-        waitingHere={(asks ?? []).filter((n) => n.sender === me?.tenant_name).length}
-        messages={messages}
-      >
-        {messages ? (
-          children
-        ) : (
-          <WithSide label={t("board.person")} pathname={pathname} menus={menus}>
-            {children}
-          </WithSide>
-        )}
-      </BoardFrame>
-    );
+  const home = pathname === PERSON_HOME;
+  // An app's screens under the app's own name; the person's own under «Би».
+  const app = pathname.startsWith("/account") ? undefined : appRows(pathname, menus).rows[0]?.app_name;
   return (
-    <OrgFrame current={sectionOf(pathname)}>
-      {() => (
-        <WithSide label={t("board.org")} pathname={pathname} menus={menus}>
+    <BoardFrame side="me" me={me?.name || ""} waiting={asks?.length ?? 0} messages={messages} wide={home}>
+      {messages ? (
+        children
+      ) : home ? (
+        // The home beside the way to the person's report, as the board's own screens stand; the wide frame
+        // leaves its cards the room the workspace shell gave them.
+        <WithMenu menu={<DashMenu side="me" current="home" />}>{children}</WithMenu>
+      ) : (
+        <WithSide label={app || t("board.person")} pathname={pathname} menus={menus}>
           {children}
         </WithSide>
       )}
-    </OrgFrame>
+    </BoardFrame>
   );
 }

@@ -19,7 +19,7 @@ export interface Identity {
   sandbox?: boolean;
   /** The rail offers the device lines' screens (console: platform.edge_views). */
   edge_views?: boolean;
-  /** Which dashboard the deployment works in (console: platform.dashboard): the core's, or its own /board. */
+  /** No longer read: a person's screens are the board's, an organisation's the shell's. /auth/me still sends it (console: platform.dashboard). */
   dashboard?: "classic" | "custom";
   permissions?: string[];
   impersonated?: boolean;

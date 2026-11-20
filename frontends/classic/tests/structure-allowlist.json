@@ -8,13 +8,12 @@
     "src/shell/api.ts → src/features/store/api/appstore.ts": "the aggregate api object (old lib/api.ts) re-exports feature clients; plan 3b dissolves it",
     "src/shell/api.ts → src/features/store/api/store.ts": "the aggregate api object (old lib/api.ts) re-exports feature clients; plan 3b dissolves it",
     "src/shell/api.ts → src/features/work/api.ts": "the aggregate api object (old lib/api.ts) re-exports feature clients; plan 3b dissolves it",
-    "src/shell/layout.tsx → src/features/board/board-shell.tsx": "the console's platform.dashboard = board: the board frames every screen",
+    "src/shell/layout.tsx → src/features/board/board-shell.tsx": "the person's portal: at home the board frames every screen",
     "src/shell/tenant-switcher.tsx → src/features/profile/organisations-section.tsx": "the organisation switcher's foot opens «join» and «register» (the profile's dialogs)",
     "src/shell/work-shell.tsx → src/features/profile/organisations-section.tsx": "«Work» opens «register an organisation» on ?found=1 (a native sign-in's «Байгууллага»)"
   },
   "crossFeature": {
     "src/features/board/settings.tsx → src/features/organisation/join-door.tsx": "the board's settings show the organisation's door as the core's do",
-    "src/features/board/me.tsx → src/features/console/audit-action.ts": "the person's home names their latest actions as the console does",
     "src/features/board/me-report.tsx → src/features/console/audit-action.ts": "the person's report names actions as the console and the organisation dashboard do",
     "src/features/board/me-profile.tsx → src/features/profile/email-row.tsx": "the board's verification screen holds the core's code-checked address row",
     "src/features/board/me-profile.tsx → src/features/profile/phone-row.tsx": "the board's verification screen holds the core's code-checked phone row",

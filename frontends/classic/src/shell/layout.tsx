@@ -43,7 +43,6 @@ import { isPublicPath } from "@/shell/public-routes";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { WorkShell } from "@/shell/work-shell";
 import { BoardAccount, BoardShell, ownsPath } from "@/features/board/board-shell";
-import { useDashboard } from "@/shared/dashboard-choice";
 import { useGroupMode } from "@/shell/group-mode";
 import { GroupModeSwitch } from "@/shell/group-mode-switch";
 import { WorkAreaMark } from "@/shell/work-area-mark";
@@ -161,23 +160,6 @@ const UNORDERED = 999;
  * bar along the bottom of the screen. The console (src/features/console/Console)
  * draws the same arrangement from the same parts.
  */
-/**
- * Where a Classic dashboard opens for a person working in Custom — the board's home, on either side; null elsewhere.
- * «Харилцаа» (/account/messages) unless the distribution names its own home at build time
- * (NEXT_PUBLIC_BOARD_HOME, a path on this site: docs/DISTRIBUTION.md «Easy горим»).
- */
-export function boardFor(pathname: string, dashboard: string | undefined) {
-  if (dashboard !== "custom" && dashboard !== "focus" && dashboard !== "board") return null;
-  if (pathname === "/account/dashboard" || pathname === "/organisation/dashboard") return boardHome();
-  return null;
-}
-
-/** NEXT_PUBLIC_BOARD_HOME when it is a path on this site; anything else ("//host", a URL) is not a home. */
-function boardHome() {
-  const home = process.env.NEXT_PUBLIC_BOARD_HOME ?? "";
-  return /^\/(?![/\\])[^\s\\]*$/.test(home) ? home : "/account/messages";
-}
-
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [menus, setMenus] = useState<MenuItem[]>([]),
     [user, setUser] = useState<Identity | null>(null),
@@ -296,14 +278,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     };
     // pathname зориуд орхигдсон, дээрх тайлбарыг үз.
   }, [router, isPublic, locale, authNonce]);
-  // Custom (the board, /board, features/board — a distribution's own design) — the person's choice in the account menu, else the
-  // console's platform.dashboard: the Classic dashboards, where sign-in, the workspace switcher and
-  // old links all arrive, open the board's side instead.
-  const dashboard = useDashboard(user?.dashboard);
-  useEffect(() => {
-    const to = boardFor(pathname, dashboard);
-    if (to) router.replace(to);
-  }, [pathname, dashboard, router]);
   // Бүрхүүлийн цэс, toolbar, deep link нь ижил гэрээгээр ажлын мужтай ярина.
   useEffect(() => {
     if (!shell) return;
@@ -862,11 +836,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // native тал эзэмшинэ. Хажуугийн цэс нь ЭНД үлдэнэ: тэр бол ажлын мужийн
   // доторх навигаци бөгөөд аль апп идэвхтэй, ямар эрхтэй, ямар хэлээр гэдгийг
   // web тал аль хэдийн мэддэг.
-  // «2 самбар» (/board, src/features/board): a distribution's dashboard, its frame its own — and any other
-  // path the distribution's board says it draws itself (board-shell.tsx ownsPath), in either design.
+  // The board's own screens (/board, src/features/board) draw their frame themselves.
   if (ownsPath(pathname))
     return (
       <BoardAccount user={user} onLogout={logout}>
+        {banners}
         {children}
       </BoardAccount>
     );
@@ -935,10 +909,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </div>
     );
 
-  // Custom: every screen in the board's frame, the account menu in its bar.
-  if (dashboard === "custom")
+  // The person's portal: at home every screen stands in the board's frame, the account menu in its bar.
+  // An organisation's screens are the workspace shell's, below.
+  if (homeKind)
     return (
       <BoardAccount user={user} onLogout={logout}>
+        {banners}
         <BoardShell pathname={pathname} menus={menus}>
           {children}
         </BoardShell>
