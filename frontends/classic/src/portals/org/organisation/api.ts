@@ -26,3 +26,14 @@ export const invitationsApi = {
     request<{ id: string; expires_at: string }>("/admin/access/invitations", { method: "POST", body: JSON.stringify(data) }),
   revoke: (id: string) => request<{ status: string }>(`/admin/access/invitations/${encodeURIComponent(id)}`, { method: "DELETE" }),
 };
+
+// The organisation's limits (set by the operator) and where it stands against each: any member.
+// max null is no limit. Users now, storage (MB) at the last measurement, AI calls this month.
+export const planApi = {
+  get: () =>
+    request<{
+      hard: boolean;
+      limits: Array<{ metric: "users" | "storage_mb" | "ai_calls"; max: number | null; used: number }>;
+      actions_this_month: number;
+    }>("/tenant/plan"),
+};

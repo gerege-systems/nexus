@@ -13,11 +13,11 @@ import { SideMenu, type SideItem } from "./side-menu";
 
 export type DashPart = "home" | "report";
 
-export function DashMenu({ side, current }: { side: "me" | "org"; current: DashPart }) {
+export function DashMenu({ current }: { current: DashPart }) {
   const { t } = useI18n();
   const items: SideItem[] = [
-    { key: "home", href: side === "org" ? "/board/org" : "/account/dashboard", icon: <LayoutDashboard />, label: t("board.dash.home") },
-    { key: "report", href: side === "org" ? "/board/org/overview" : "/board/report", icon: <ChartColumn />, label: t("board.report") },
+    { key: "home", href: "/account/dashboard", icon: <LayoutDashboard />, label: t("board.dash.home") },
+    { key: "report", href: "/board/report", icon: <ChartColumn />, label: t("board.report") },
   ];
   return <SideMenu label={t("board.home")} current={current} items={items} />;
 }

@@ -420,7 +420,6 @@ export const web = {
   "web.settings.security.sub": { mn: "Таны мэдээлэл, нэвтрэх арга, мэдэгдэл", en: "Your details, how you sign in, what you hear about" },
   "web.action.back": { mn: "Буцах", en: "Back" },
   "web.label.my_apps": { mn: "Миний аппууд", en: "My apps" },
-  "web.label.org_settings": { mn: "Байгууллагын тохиргоо", en: "Organisation settings" },
   "web.label.my_settings": { mn: "Миний тохиргоо", en: "My settings" },
   "web.label.org_profile": { mn: "Байгууллагын профайл", en: "Organisation profile" },
   "web.label.home_sub": { mn: "e-ID, миний аппууд", en: "e-ID, my apps" },

@@ -68,10 +68,11 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 	//   - a home holds the person's own screens: their dashboard (the profile and
 	//     e-ID are its tabs), and how the shell looks to them. A person has no store — the
 	//     apps are an organisation's decision.
-	//   - an organisation holds what its admins and managers run: its dashboard
-	//     (the profile is its tab) and, in a «Тохиргоо» group, access control, the
-	//     connectors and the App Store. HandleMenus hides each from a member
-	//     without the right to it.
+	//   - an organisation holds its work (the dashboard, messages, services) and,
+	//     in «Удирдлага», what its admins and managers run: the record, the
+	//     members and their door, access control, the connectors, the plan's
+	//     limits and the App Store (docs/PORTALS.md). HandleMenus hides each from
+	//     a member without the right to it.
 	label := func(def nexus.MenuDefinition, appID, appName string, appOrder int, appIcon string) nexus.MenuDefinition {
 		def.AppID, def.AppName, def.AppOrder, def.AppIcon = appID, appName, appOrder, appIcon
 		return localized(def, locale)
@@ -108,19 +109,20 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/organisation/dashboard", Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
 			platform(messagesItem(platformGroup)),
 			platform(servicesItem(platformGroup)),
-			// The members, under the services: the access screen with its members tab alone, an admin's.
-			platform(nexus.MenuDefinition{ID: MembersItemID, ParentID: platformGroup, Label: "Staff", Path: "/settings/members", Icon: "users", Order: 6, Labels: membersLabel}),
-			// «Тохиргоо» is a group of its own beside «Байгууллага»: «Ерөнхий» (the
-			// record and access control as its tabs, app/(organisation)/settings/layout.tsx),
-			// the connectors, and the App Store last. HandleMenus shows «Ерөнхий» to whoever
-			// may manage access, the other two to an administrator, as their APIs are.
-			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "Organisation settings", Icon: "settings", Order: 20, Labels: orgSettings}),
+			// «Удирдлага» is the organisation's control panel, a group of its own beside «Байгууллага»:
+			// the record, the members and their door, access, the connectors, the plan, and the
+			// App Store last (docs/PORTALS.md, step 3). HandleMenus shows the record and the plan to
+			// whoever may manage access, the rest to an administrator, as their APIs are.
+			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "Management", Icon: "settings", Order: 20, Labels: orgSettings}),
 			platform(nexus.MenuDefinition{ID: ProfileItemID, ParentID: SettingsGroupID, Label: "Organisation info", Path: "/settings/general", Icon: "landmark", Order: 10, Labels: orgProfile}),
+			// The members: the access screen with its members tab alone, an admin's.
+			platform(nexus.MenuDefinition{ID: MembersItemID, ParentID: SettingsGroupID, Label: "Staff", Path: "/settings/members", Icon: "users", Order: 11, Labels: membersLabel}),
 			platform(nexus.MenuDefinition{ID: JoinItemID, ParentID: SettingsGroupID, Label: "Join QR and form", Path: "/settings/join", Icon: "qr-code", Order: 12, Labels: joinDoor}),
 			platform(nexus.MenuDefinition{ID: ServicesSettingsItemID, ParentID: SettingsGroupID, Label: "Service access", Path: "/settings/services", Icon: "layout-grid", Order: 14, Labels: serviceAccess}),
 			platform(nexus.MenuDefinition{ID: AccessItemID, ParentID: SettingsGroupID, Label: "Roles and access", Path: "/settings/access", Icon: "users", Order: 15, Labels: membersAccess}),
 			platform(nexus.MenuDefinition{ID: ConnectionsItemID, ParentID: SettingsGroupID, Label: "Connections", Path: "/settings/integrations", Icon: "link", Order: 20, Labels: connections}),
 			platform(nexus.MenuDefinition{ID: StorageItemID, ParentID: SettingsGroupID, Label: "Storage", Path: "/settings/storage", Icon: "hard-drive", Order: 21, Labels: storage}),
+			platform(nexus.MenuDefinition{ID: PlanItemID, ParentID: SettingsGroupID, Label: "Plan and limits", Path: "/settings/plan", Icon: "gauge", Order: 22, Labels: planLabel}),
 			platform(nexus.MenuDefinition{ID: APIItemID, ParentID: SettingsGroupID, Label: "API and webhooks", Path: "/settings/api", Icon: "code", Order: 25, Labels: apiWebhook}),
 			platform(nexus.MenuDefinition{ID: StoreItemID, ParentID: SettingsGroupID, Label: "App Store", Path: "/apps", Icon: "store", Order: 30, Labels: storeApp}),
 		)
@@ -388,12 +390,12 @@ func placed(item nexus.MenuDefinition) bool {
 // The platform's own settings group: whose settings they are, the person's or the organisation's.
 var (
 	mySettings  = map[string]string{"mn": "Миний тохиргоо"}
-	orgSettings = map[string]string{"mn": "Байгууллагын тохиргоо"}
+	orgSettings = map[string]string{"mn": "Удирдлага"}
 )
 
-// SettingsGroupID is the organisation's «Тохиргоо» group. ProfileItemID (the
-// record) is shown only to a member who may manage the organisation's access
-// (AccessPermission): admin and manager. AccessItemID (roles and access),
+// SettingsGroupID is the organisation's «Удирдлага» group. ProfileItemID (the
+// record) and PlanItemID (the plan's limits) are shown only to a member who may
+// manage the organisation's access (AccessPermission): admin and manager. AccessItemID (roles and access),
 // JoinItemID, ConnectionsItemID, StorageItemID, APIItemID, StoreItemID and MembersItemID — the connectors, the API keys
 // and webhook, the App Store, the members and the roles, the door — are shown to admins only: their APIs are RequireAdmin.
 const (
@@ -409,11 +411,13 @@ const (
 	StoreItemID   = "store_apps"
 	// JoinItemID is the organisation's door — its join QR, policy and form — an admin's, as its API is.
 	JoinItemID = "settings_join"
-	// MembersItemID is an organisation's «Ажилтан» (its staff; partners are «Харилцагчид») under «Үйлчилгээ», an admin's as the members tab is.
+	// PlanItemID is «Багц ба хязгаар»: the operator's limits for the organisation and where it stands.
+	PlanItemID = "settings_plan"
+	// MembersItemID is an organisation's «Ажилтан» (its staff; partners are «Харилцагчид») in «Удирдлага», an admin's as the members tab is.
 	MembersItemID = "platform_members"
 	// MessagesItemID is «Харилцагчид»: a citizen's and an organisation's conversations, partners and requests.
 	MessagesItemID = "platform_messages"
-	// ServicesSettingsItemID is «Байгууллагын тохиргоо» › «Үйлчилгээний хүртээл»: who each
+	// ServicesSettingsItemID is «Удирдлага» › «Үйлчилгээний хүртээл»: who each
 	// service is for (00204), an administrator's as its API is.
 	ServicesSettingsItemID = "settings_services"
 	// ServicesItemID is «Үйлчилгээ»: the apps' services for a citizen.
@@ -438,6 +442,7 @@ var (
 	joinDoor        = map[string]string{"mn": "Элсэх QR ба маягт"}
 	membersAccess   = map[string]string{"mn": "Дүр ба эрх"}
 	membersLabel    = map[string]string{"mn": "Ажилтан"}
+	planLabel       = map[string]string{"mn": "Багц ба хязгаар"}
 	storeApp        = map[string]string{"mn": "Апп Дэлгүүр"}
 	person          = map[string]string{"mn": "Хувь хүн"}
 	organisation    = map[string]string{"mn": "Байгууллага"}

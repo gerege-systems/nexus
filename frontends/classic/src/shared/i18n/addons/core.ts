@@ -137,6 +137,21 @@ export const core = {
     en: "It is every member's actions, so it is open to the organisation's admins only. You can see the count above.",
   },
   // Quick links.
+  // «Багц ба хязгаар» (portals/org/organisation/plan-limits): the operator's limits for the organisation.
+  "core.plan.title": { mn: "Багц ба хязгаар", en: "Plan and limits" },
+  "core.plan.sub": { mn: "Танай багцын хязгаар ба энэ сарын хэрэглээ", en: "Your plan's limits and this month's use" },
+  "core.plan.users": { mn: "Хэрэглэгч", en: "Users" },
+  "core.plan.storage_mb": { mn: "Хадгалах сан", en: "Storage" },
+  "core.plan.ai_calls": { mn: "AI дуудлага (энэ сар)", en: "AI calls (this month)" },
+  "core.plan.unlimited": { mn: "Хязгааргүй", en: "Unlimited" },
+  "core.plan.of": { mn: "{used} / {max}", en: "{used} of {max}" },
+  "core.plan.hard": { mn: "Хязгаарт хүрэхэд шинээр нэмэхийг зөвшөөрөхгүй.", en: "At a limit, nothing more is admitted." },
+  "core.plan.soft": { mn: "Хязгаар давахад анхааруулна, хаахгүй.", en: "Past a limit you are warned, not stopped." },
+  "core.plan.actions": { mn: "Энэ сарын үйлдэл", en: "Actions this month" },
+  "core.plan.note": {
+    mn: "Багц, хязгаарыг платформын оператор тогтооно. Өөрчлүүлэх бол оператортой холбогдоно уу.",
+    en: "The plan and its limits are set by the platform's operator. Ask them to change it.",
+  },
   "core.dashboard.members": { mn: "Гишүүд", en: "Members" },
   "core.dashboard.apps": { mn: "Идэвхтэй апп", en: "Active apps" },
   "core.dashboard.actions_7d": { mn: "Сүүлийн 7 хоногийн үйлдэл", en: "Actions in the last 7 days" },

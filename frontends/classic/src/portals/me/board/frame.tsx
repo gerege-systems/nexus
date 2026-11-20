@@ -109,7 +109,7 @@ function AccountMenu() {
         // The board's own screens, not the Classic ones the menu offers by default.
         links={[
           {
-            href: home ? "/board/settings" : "/board/org/settings",
+            href: home ? "/board/settings" : "/settings/general",
             label: t("board.settings"),
             icon: <Settings aria-hidden />,
           },
@@ -169,7 +169,6 @@ export function BoardFrame({
   settings: inSettingsScreen,
   services: inServices,
   messages: inMessages,
-  section,
   waitingHere = 0,
   waiting = 0,
   aside,
@@ -184,8 +183,6 @@ export function BoardFrame({
   services?: boolean;
   /** «Харилцаа» (/account/messages, every tab of it): the bar marks it. */
   messages?: boolean;
-  /** The organisation's section open now (org.tsx), which the bar marks. */
-  section?: "todo" | "overview" | "people" | "reports" | "manage" | null;
   /** What waits on the person in this organisation, on «Хийх». */
   waitingHere?: number;
   /** A core screen inside the board: its own width, not the board's column. */
@@ -217,20 +214,21 @@ export function BoardFrame({
   const name = inOrg ? me!.tenant_name : brand.shortName;
   const where = inOrg ? role : `${t("board.person")} · ${role}`;
   const unread = useUnreadMessages();
-  const inSettings = !!inSettingsScreen || pathname.startsWith("/account/settings") || section === "manage" || section === "people";
+  const inSettings = !!inSettingsScreen || pathname.startsWith("/account/settings");
   // Four sections on both sides, «Харилцагчид» first (the messenger, its partners and requests its filters),
   // then «Үйлчилгээ», «Самбар» (the overview and the report, ./dash-menu), «Тохиргоо».
   const tabs: [string, string, boolean, number, React.ReactNode][] = [
     ["/account/messages", t("messages.view.title"), !!inMessages, unread, <Handshake key="i" />],
     ["/board/services", t("board.services"), !!inServices, 0, <LayoutGrid key="i" />],
     [
-      side === "org" ? "/board/org" : "/account/dashboard",
+      // In an organisation the bar leads to its screens, which are the shell's (docs/PORTALS.md).
+      side === "org" ? "/organisation/dashboard" : "/account/dashboard",
       t("board.home"),
       !inSettings && !inServices && !inMessages,
       side === "org" ? waitingHere : waiting,
       <Gauge key="i" />,
     ],
-    [side === "org" ? "/board/org/settings" : "/board/settings", t("board.settings"), inSettings, 0, <Settings key="i" />],
+    [side === "org" ? "/settings/general" : "/board/settings", t("board.settings"), inSettings, 0, <Settings key="i" />],
   ];
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground [--board:var(--accent)]">

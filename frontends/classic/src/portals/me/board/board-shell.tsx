@@ -99,7 +99,7 @@ export function BoardShell({ pathname, menus, children }: { pathname: string; me
       ) : home ? (
         // The home beside the way to the person's report, as the board's own screens stand; the wide frame
         // leaves its cards the room the workspace shell gave them.
-        <WithMenu menu={<DashMenu side="me" current="home" />}>{children}</WithMenu>
+        <WithMenu menu={<DashMenu current="home" />}>{children}</WithMenu>
       ) : (
         <WithSide label={app || t("board.person")} pathname={pathname} menus={menus}>
           {children}

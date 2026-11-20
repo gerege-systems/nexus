@@ -333,10 +333,10 @@ deployment-ийн accent дарагдана. Бүгд асах үед нэг у�
 
 | Зам | Файл | Юу |
 | --- | --- | --- |
-| `/board` · `/board/org` | `me.tsx` · `org.tsx` (+ `pulse.tsx`) | Нүүр: хувийн / байгууллагын |
+| `/account/dashboard` | `board-shell.tsx` (+ `portals/me/home`) | Нүүр |
 | `/board/services` | `services.tsx`, `catalog.tsx` | Үйлчилгээ: хувийн, байгууллагын, аппуудын |
-| `/board/report` · `/board/org/overview` | `me-report.tsx` · `overview.tsx` | Тайлан |
-| `/board/settings/…` · `/board/org/settings/…` | `me-settings.tsx`, `me-profile.tsx`, `me-install.tsx` · `settings.tsx`, `people.tsx`, `billing.tsx` | Тохиргоо |
+| `/board/report` | `me-report.tsx` | Тайлан |
+| `/board/settings/…` | `me-settings.tsx`, `me-profile.tsx`, `me-install.tsx` | Тохиргоо |
 | `/board/notifications` | `notifications.tsx` | Мэдэгдэл (хонх) |
 | — | `frame.tsx`, `side-menu.tsx`, `report.tsx`, `workspace-popup.tsx` | толгой, зүүн цэс, тайлангийн загвар, ажлын орчин |
 

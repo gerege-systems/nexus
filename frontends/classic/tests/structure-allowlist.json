@@ -51,19 +51,7 @@
     "src/features/work/work-page.tsx → src/portals/me/home/use-person-home.ts": "Work's page reads the person home's data"
   },
   "crossPortal": {
-    "src/portals/admin/console/operator-dashboard.tsx → src/portals/me/home/cards.tsx": "the console's dashboard drawn with the user dashboard's activity card",
-    "src/portals/org/board/billing.tsx → src/portals/me/board/api.ts": "the organisation's old board screens, drawn in the person's board frame; step 3 of docs/PORTALS.md deletes them",
-    "src/portals/org/board/org.tsx → src/portals/me/board/frame.tsx": "the organisation's old board screens, drawn in the person's board frame; step 3 of docs/PORTALS.md deletes them",
-    "src/portals/org/board/org.tsx → src/portals/me/board/dash-menu.tsx": "the organisation's old board screens, drawn in the person's board frame; step 3 of docs/PORTALS.md deletes them",
-    "src/portals/org/board/org.tsx → src/portals/me/board/side-menu.tsx": "the organisation's old board screens, drawn in the person's board frame; step 3 of docs/PORTALS.md deletes them",
-    "src/portals/org/board/overview.tsx → src/portals/me/board/dash-menu.tsx": "the organisation's old board screens, drawn in the person's board frame; step 3 of docs/PORTALS.md deletes them",
-    "src/portals/org/board/overview.tsx → src/portals/me/board/side-menu.tsx": "the organisation's old board screens, drawn in the person's board frame; step 3 of docs/PORTALS.md deletes them",
-    "src/portals/org/board/overview.tsx → src/portals/me/board/report.tsx": "the organisation's old board screens, drawn in the person's board frame; step 3 of docs/PORTALS.md deletes them",
-    "src/portals/org/board/people.tsx → src/portals/me/board/frame.tsx": "the organisation's old board screens, drawn in the person's board frame; step 3 of docs/PORTALS.md deletes them",
-    "src/portals/org/board/pulse.tsx → src/portals/me/board/frame.tsx": "the organisation's old board screens, drawn in the person's board frame; step 3 of docs/PORTALS.md deletes them",
-    "src/portals/org/board/pulse.tsx → src/portals/me/board/report.tsx": "the organisation's old board screens, drawn in the person's board frame; step 3 of docs/PORTALS.md deletes them",
-    "src/portals/org/board/settings.tsx → src/portals/me/board/report.tsx": "the organisation's old board screens, drawn in the person's board frame; step 3 of docs/PORTALS.md deletes them",
-    "src/portals/org/board/settings.tsx → src/portals/me/board/side-menu.tsx": "the organisation's old board screens, drawn in the person's board frame; step 3 of docs/PORTALS.md deletes them"
+    "src/portals/admin/console/operator-dashboard.tsx → src/portals/me/home/cards.tsx": "the console's dashboard drawn with the user dashboard's activity card"
   },
   "long": {
     "src/app/(account)/account/settings/appearance/page.tsx": 871,

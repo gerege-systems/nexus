@@ -48,7 +48,7 @@ export function MeReport() {
 
   return (
     <BoardFrame side="me" me="" waiting={asks?.length ?? 0}>
-      <WithMenu menu={<DashMenu side="me" current="report" />}>
+      <WithMenu menu={<DashMenu current="report" />}>
         <ReportHead
           title={t("board.report.title")}
           sub={t("board.report.sub")}

@@ -57,10 +57,17 @@ const nextConfig: NextConfig = {
       { source: "/account/settings/api", destination: "/account/settings/integrations", permanent: false },
       // The board's «Холболт» is «Файлын сан» there; Token Hub is the assistant's «Холболт» (2026-11-14).
       { source: "/board/settings/integrations", destination: "/board/settings/storage", permanent: false },
-      { source: "/board/org/settings/integrations", destination: "/board/org/settings/storage", permanent: false },
       // «Мэдээлэл ба хуваалцалт» is part of the board's profile (2026-11-14).
       { source: "/board/settings/details", destination: "/board/settings", permanent: false },
-      { source: "/board/org/settings/details", destination: "/board/org/settings", permanent: false },
+      // The organisation's side of the board is gone: its screens are the shell's (docs/PORTALS.md, step 3, 2026-11-20).
+      { source: "/board/org", destination: "/organisation/dashboard", permanent: false },
+      { source: "/board/org/settings/:part(profile|details)?", destination: "/settings/general", permanent: false },
+      { source: "/board/org/settings/door", destination: "/settings/join", permanent: false },
+      { source: "/board/org/settings/access", destination: "/settings/access", permanent: false },
+      { source: "/board/org/settings/billing", destination: "/settings/plan", permanent: false },
+      { source: "/board/org/settings/:part(storage|integrations)", destination: "/settings/storage", permanent: false },
+      { source: "/board/org/settings/api", destination: "/settings/api", permanent: false },
+      { source: "/board/org/:path*", destination: "/organisation/dashboard", permanent: false },
       // «Харилцагчид» is a filter of «Мессеж» (2026-11-14); a notification's ?w= goes along.
       { source: "/account/partners", destination: "/account/messages?f=partners", permanent: false },
       // The person's home is one screen (/account/dashboard) in the board's frame; the board had a home of its own (2026-11-20).

@@ -119,10 +119,12 @@ func TestHandleMenusForAnOrgCallerStillFiltersByPermission(t *testing.T) {
 		if m.ID == menu.StoreItemID || m.ID == menu.ConnectionsItemID {
 			t.Fatalf("a member who is not an admin should not see the App Store or the connectors, got %+v", m)
 		}
-		// «Ерөнхий» is for whoever may manage access; a member with no grant is not,
-		// and with none of its rows left the «Тохиргоо» heading goes too.
-		if m.ID == menu.AccessItemID || m.ID == menu.SettingsGroupID {
-			t.Fatalf("a member with no grant should not see Тохиргоо, got %+v", m)
+		// «Удирдлага» — the record and the plan for whoever may manage access, the members
+		// and access control for an admin — is not for a member with no grant, and with
+		// none of its rows left the heading goes too.
+		if m.ID == menu.AccessItemID || m.ID == menu.MembersItemID || m.ID == menu.ProfileItemID ||
+			m.ID == menu.PlanItemID || m.ID == menu.SettingsGroupID {
+			t.Fatalf("a member with no grant should not see Удирдлага, got %+v", m)
 		}
 	}
 }
