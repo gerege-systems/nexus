@@ -13,10 +13,10 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Building2, Plus, Search } from "lucide-react";
 
-import { useConsole } from "@/features/console/console";
-import { AllowedAppsPicker, type AllowedAppsValue } from "@/features/console/allowed-apps";
+import { useConsole } from "@/portals/admin/console/console";
+import { AllowedAppsPicker, type AllowedAppsValue } from "@/portals/admin/console/allowed-apps";
 import EIDWidget from "@/features/auth/eid-widget";
-import Stat from "@/features/console/stat";
+import Stat from "@/portals/admin/console/stat";
 import {
   BASE,
   cp,
@@ -24,7 +24,7 @@ import {
   type OrganisationApp,
   type TenantSummary,
   type VerifiedPerson,
-} from "@/features/console/api";
+} from "@/portals/admin/console/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { keepTypedInput } from "@/shared/dialog";
@@ -50,7 +50,7 @@ import {
 import { formatMoment } from "@/shared/datetime";
 import { useUrlState } from "@/shared/hooks/url-state";
 import { usePhone } from "@/shared/hooks/use-phone";
-import TenantsPhone from "@/features/console/phone/tenants-phone";
+import TenantsPhone from "@/portals/admin/console/phone/tenants-phone";
 
 export default function Tenants() {
   const { t } = useI18n();

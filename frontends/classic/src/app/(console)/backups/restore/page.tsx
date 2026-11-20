@@ -3,11 +3,11 @@
 import { ShieldCheck } from "lucide-react";
 import { Button } from "@gerege-systems/ui";
 
-import { useAction } from "@/features/console/action";
-import { useConsole } from "@/features/console/console";
+import { useAction } from "@/portals/admin/console/action";
+import { useConsole } from "@/portals/admin/console/console";
 import { RESTORE_TEST_DAYS, daysSince, useBackups } from "@/features/backups/use-backups";
 import { Figure, MonitorHead, MonitorNotice } from "@/features/monitor/parts";
-import { cp } from "@/features/console/api";
+import { cp } from "@/portals/admin/console/api";
 import { formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 

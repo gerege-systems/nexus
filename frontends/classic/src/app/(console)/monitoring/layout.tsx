@@ -1,6 +1,6 @@
 import MonitorConsole from "@/features/monitor/monitor-console";
 import ControlPlaneDictionary from "@/shared/i18n/apps/ControlPlaneDictionary";
-import { consoleAppAddresses } from "@/features/console/console-app";
+import { consoleAppAddresses } from "@/portals/admin/console/console-app";
 import "./monitor.css";
 
 /**

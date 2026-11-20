@@ -32,9 +32,9 @@
  *                 (re-exports those screens), app/oauth (consent reads oauth.*)
  *   cp            app/cp via ControlPlaneDictionary.tsx, app/dev via
  *                 DeveloperDictionary.tsx
- *                 (src/features/console/Console frames both)
+ *                 (src/portals/admin/console/Console frames both)
  *   developer     app/dev via DeveloperDictionary.tsx
- *   setup         src/features/console/SetupWizard (the console's first-run door)
+ *   setup         src/portals/admin/console/SetupWizard (the console's first-run door)
  *
  * A distribution's own frontend entry registers more dictionaries the same way,
  * without touching this file, index.tsx or core.ts. This barrel stays as the

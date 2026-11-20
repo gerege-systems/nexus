@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { ownsPath } from "@/features/board/board-shell";
+import { ownsPath } from "@/portals/me/board/board-shell";
 
 // The board draws /board and under it in a frame of its own; every other path is the shell's to frame.
 test("the core's board owns /board and nothing else", () => {

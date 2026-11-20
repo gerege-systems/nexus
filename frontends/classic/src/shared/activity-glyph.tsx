@@ -5,7 +5,7 @@
  */
 
 // An audit entry's mark, as every trail draws it: the organisation's
-// (features/organisation/activity-row) and the person's (features/home/cards).
+// (portals/org/organisation/activity-row) and the person's (portals/me/home/cards).
 
 import React from "react";
 import { Activity, LayoutGrid, LogIn, Pencil, ShieldCheck, UserPlus, X } from "lucide-react";

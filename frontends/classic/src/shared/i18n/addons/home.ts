@@ -1,5 +1,5 @@
 /**
- * home — the person's home after sign-in (/account/dashboard, src/features/home).
+ * home — the person's home after sign-in (/account/dashboard, src/portals/me/home).
  *
  * The platform's own screen, so these are core words, compiled into
  * TranslationKey like auth's. They are not in auth.ts on purpose: that file is
@@ -142,7 +142,7 @@ export const home = {
     en: "Organisations find their answers to you by that number",
   },
   "home.eid.gain_3": { mn: "Нууц үггүйгээр, утаснаасаа батлан нэвтэрнэ", en: "Sign in from your phone, with no password" },
-  // The 2026-10 home (src/features/home/PersonHomeV2).
+  // The 2026-10 home (src/portals/me/home/PersonHomeV2).
   "home.todo.title": { mn: "Танд хийх зүйл", en: "To do" },
   "home.todo.eid_d": { mn: "Таны данс одоогоор e-ID холбоогүй", en: "Your account has no e-ID linked yet" },
   "home.todo.passkey_t": { mn: "Passkey нэмэх", en: "Add a passkey" },
@@ -162,7 +162,7 @@ export const home = {
   },
   "home.band.go": { mn: "Аюулгүй байдал руу", en: "Go to security" },
   "home.back": { mn: "← Нүүр", en: "← Home" },
-  // The «багангүй» v2 home (src/features/home/PersonHomeV2).
+  // The «багангүй» v2 home (src/portals/me/home/PersonHomeV2).
   "home.v2.todo.eid_d": { mn: "Бүртгэлээ баталгаажуулна", en: "Verify your account" },
   "home.v2.todo.passkey_d": { mn: "Нууц үггүйгээр нэвтэрнэ · хамгаалалт {n}/4", en: "Sign in without a password · protection {n}/4" },
   "home.v2.all": { mn: "Бүгд", en: "All" },

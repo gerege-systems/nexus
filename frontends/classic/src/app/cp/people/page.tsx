@@ -14,15 +14,15 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Users } from "lucide-react";
 import Link from "next/link";
 
-import { cp, type Roster } from "@/features/console/api";
+import { cp, type Roster } from "@/portals/admin/console/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
-import Stat from "@/features/console/stat";
+import Stat from "@/portals/admin/console/stat";
 import { Badge, Card, CardHeader, Input, Spinner, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 import { formatMoment } from "@/shared/datetime";
 import { useUrlState } from "@/shared/hooks/url-state";
 import { usePhone } from "@/shared/hooks/use-phone";
-import PeoplePhone from "@/features/console/phone/people-phone";
+import PeoplePhone from "@/portals/admin/console/phone/people-phone";
 
 const FILTERS = ["", "verified", "locked", "homeless"] as const;
 

@@ -73,7 +73,7 @@ export const cp = {
   "cp.section.activity": { mn: "Сүүлийн идэвх", en: "Recent activity" },
   "cp.section.operator_actions": { mn: "Операторын үйлдэл", en: "Operator actions" },
   "cp.section.audit": { mn: "Аудит", en: "Audit" },
-  // The audit tab (src/features/console/audit-trail.tsx).
+  // The audit tab (src/portals/admin/console/audit-trail.tsx).
   "cp.audit.after": { mn: "Дараа", en: "After" },
   "cp.audit.append_only": { mn: "Өөрчлөгдөшгүй мөр", en: "Append-only ledger" },
   "cp.audit.before": { mn: "Өмнө", en: "Before" },
@@ -104,7 +104,7 @@ export const cp = {
   },
   "cp.message.never": { mn: "Хэзээ ч", en: "Never" },
 
-  // Тохиргоо, түлхүүр бүрийн нэр (app/cp/config, src/features/console/config-label.ts).
+  // Тохиргоо, түлхүүр бүрийн нэр (app/cp/config, src/portals/admin/console/config-label.ts).
   "cp.setting.ai.model": { mn: "Copilot-ийн загвар", en: "Copilot model" },
   "cp.setting.ai.data_policy": { mn: "AI-д өгөх өгөгдөл", en: "Data the AI may see" },
   "cp.setting.ai.provider": { mn: "AI үйлчилгээ үзүүлэгч", en: "AI provider" },
@@ -438,7 +438,7 @@ export const cp = {
   "cp.stat.rps": { mn: "Хүсэлт/сек", en: "Requests/s" },
   "cp.stat.errors": { mn: "Алдааны хувь", en: "Error rate" },
   "cp.stat.p95": { mn: "p95 хугацаа", en: "p95 latency" },
-  // The v2 front page (src/features/console/health-v2.tsx).
+  // The v2 front page (src/portals/admin/console/health-v2.tsx).
   "cp.stat.alerts": { mn: "Идэвхтэй дохио", en: "Firing alerts" },
   "cp.stat.threshold": { mn: "босго {value}", en: "threshold {value}" },
   "cp.health.ok": { mn: "Платформ хэвийн ажиллаж байна", en: "The platform is healthy" },
@@ -852,7 +852,7 @@ export const cp = {
 
   // Хэрэглэгч — платформ дээрх бүх бүртгэл, ба нэгийнх нь бүх зүйл.
   "cp.group.people": { mn: "Хэрэглэгч", en: "People" },
-  // Аудитын үйлдлийн код бүрийн нэр (src/features/console/audit-action.ts).
+  // Аудитын үйлдлийн код бүрийн нэр (src/shared/audit-action.ts).
   "cp.section.people": { mn: "Хэрэглэгчид", en: "Users" },
   "cp.hint.people": {
     mn: "Энэ суулгац дээр бүртгэлтэй бүх хүн.",

@@ -14,7 +14,7 @@
 | | |
 | --- | --- |
 | Хост | `admin.nexus.gerege.net` ([OPERATIONS.md](../OPERATIONS.md)); `CONTROL_PLANE_HOST` |
-| Frontend | [`frontends/classic/src/app/cp`](../../frontends/classic/src/app/cp), frame нь [`features/console/console.tsx`](../../frontends/classic/src/features/console/console.tsx) |
+| Frontend | [`frontends/classic/src/app/cp`](../../frontends/classic/src/app/cp), frame нь [`portals/admin/console/console.tsx`](../../frontends/classic/src/portals/admin/console/console.tsx) |
 | API | `/api/platform/v1/*` — [`backend/internal/console/service.go`](../../backend/internal/console/service.go) |
 | Session | `cp_session` — host-only, `HttpOnly`, `SameSite=Strict`, production-д `Secure`; 8 цаг (`SessionTTL`), 30 минут идэвхгүй бол дуусна (`SessionIdleTimeout`) |
 | DB role | `gerege_nexus_operator` (`dbguard.AsOperator`) |
@@ -69,10 +69,10 @@ Frontend талд `app/cp/layout.tsx` ижил хостын шалгалтыг s
   route step-up шаардахгүй** — `Session.SteppedUp`-ийг ямар ч хаалга дууддаггүй: 2026-10-04-нөөс үйлдэл
   бүрт код асуухгүй, хамгаалалт нь нэвтрэлтийн хоёр хүчин зүйл ба role ([Ажиллагаа](../OPERATIONS.md)).
   Handler-уудын тайлбар дахь «second factor» нь хуучирсан.
-- **Хаалганы хуудас** — `features/console/console-landing.tsx`: консол юу хийдгийг платформын landing
+- **Хаалганы хуудас** — `portals/admin/console/console-landing.tsx`: консол юу хийдгийг платформын landing
   загвараар, доор нь нэвтрэх карт (нууц үг / e-ID хоёр tab, e-ID байхгүй бол нууц үг л).
 - **Анхны оператор** — шинэ суулгацад нэвтрэх формын оронд эхлүүлэх шидтэн
-  (`features/console/setup-wizard.tsx`, `backend/internal/console/setup`: системийн шалгалт → superadmin
+  (`portals/admin/console/setup-wizard.tsx`, `backend/internal/console/setup`: системийн шалгалт → superadmin
   данс → authenticator). Эсвэл хост дээр `backend/cmd/operator-bootstrap`. Дараагийнхыг консол өөрөө
   үүсгэнэ (`/cp/operators`).
   Шидтэний алхам бүр (`/checks`, `/enrol`, `/complete`) `X-Setup-Token` толгой шаардана: шинэ суулгацад
@@ -147,7 +147,7 @@ Ops-ийг устгавал tile нуугдана, route нь хэвээр (`/cp
 | Зам | Юу |
 | --- | --- |
 | `/cp/config/account` | «Бүртгэл»: операторын өөрийн данс — нэр, нууц үг, e-ID (`/cp/profile/account` → `/cp/profile`) |
-| `/cp/config` | «Платформ»: тохиргоо ба нууц түлхүүр нэг хуудсанд хэсгээр — ерөнхий, нэвтрэлт, AI ба туслахын prompt/мэдлэг, мониторинг, интеграц (`features/console/platform-settings.tsx`) |
+| `/cp/config` | «Платформ»: тохиргоо ба нууц түлхүүр нэг хуудсанд хэсгээр — ерөнхий, нэвтрэлт, AI ба туслахын prompt/мэдлэг, мониторинг, интеграц (`portals/admin/console/platform-settings.tsx`) |
 | `/cp/announcements` | Баннер — бүгдэд эсвэл нэг байгууллагад, хоёр огнооны хооронд |
 | `/cp/ops/updates` | Цөмийн шинэчлэлийн PR/MR, CI, merge хүсэх товч |
 | `/cp/apps` | Консолын App Store: суурь, цөмийн суулгадаг, каталогийн appууд — цэсний сүүлийн мөр |
@@ -198,4 +198,4 @@ Ops-ийг устгавал tile нуугдана, route нь хэвээр (`/cp
 
 Тэдний origin консолын `ALLOWED_ORIGINS`-д байх ёстой. Консол хаалттай (`CONTROL_PLANE_HOST` хоосон,
 хаягийн жагсаалтад ороогүй, эсвэл унасан) бол тэд ч нэвтэрч чадахгүй. Хөгжүүлэгчийн сайт
-([DEVELOPER.md](DEVELOPER.md)) ижил frame-ийг (`features/console/console.tsx`) ашигладаг ч session нь платформынх.
+([DEVELOPER.md](DEVELOPER.md)) ижил frame-ийг (`portals/admin/console/console.tsx`) ашигладаг ч session нь платформынх.

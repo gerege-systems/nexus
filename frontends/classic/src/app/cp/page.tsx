@@ -31,15 +31,15 @@ import {
   Timer,
 } from "lucide-react";
 import { CardHead, StatCard } from "@/shared/card-parts";
-import { useConsole } from "@/features/console/console";
-import { useAction } from "@/features/console/action";
-import { cp, type Overview } from "@/features/console/api";
+import { useConsole } from "@/portals/admin/console/console";
+import { useAction } from "@/portals/admin/console/action";
+import { cp, type Overview } from "@/portals/admin/console/api";
 import { describeError } from "@/shared/api/error";
 import { Badge, Card, Spinner, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 import { formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
-import { jobDetail, jobName } from "@/features/console/cp-jobs";
-import HealthPhone from "@/features/console/phone/health-phone";
+import { jobDetail, jobName } from "@/portals/admin/console/cp-jobs";
+import HealthPhone from "@/portals/admin/console/phone/health-phone";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { usePoll } from "@/shared/hooks/use-poll";
 

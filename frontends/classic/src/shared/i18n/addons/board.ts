@@ -1,5 +1,5 @@
 /**
- * board — «2 самбар» (/board, src/features/board): the person's board and the organisation's,
+ * board — «2 самбар» (/board, src/portals/me/board): the person's board and the organisation's,
  * in a frame of their own. A distribution builds its own screens there.
  */
 export const board = {

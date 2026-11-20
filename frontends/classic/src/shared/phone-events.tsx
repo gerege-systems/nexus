@@ -28,7 +28,7 @@ export function PhoneEvents<E extends Entry>({
   when,
 }: {
   entries: E[];
-  /** What happened, in words (features/console/audit-action). */
+  /** What happened, in words (shared/audit-action). */
   title: (entry: E) => string;
   who: (entry: E) => string;
   when: (entry: E) => string;

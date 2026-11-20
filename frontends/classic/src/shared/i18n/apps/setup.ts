@@ -7,5 +7,5 @@
 import { setup } from "../addons/setup";
 import { registerDictionary, source } from "../registry";
 
-// The installer runs once per deployment. Registered from src/features/console/setup-wizard.tsx.
+// The installer runs once per deployment. Registered from src/portals/admin/console/setup-wizard.tsx.
 registerDictionary("setup", source(setup));

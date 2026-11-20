@@ -192,7 +192,7 @@ test("a home is the person's portal: the board's frame, its sections in the bar 
 
   shellAt("/account/dashboard");
 
-  // The person's screens stand in the board's frame (features/board): its bar names the sections,
+  // The person's screens stand in the board's frame (portals/me/board): its bar names the sections,
   // «Нүүр» is the home where signing in lands, the settings are the board's own.
   await screen.findByText("дэлгэцийн агуулга");
   expect(document.querySelector("[data-board-head]")).not.toBeNull();

@@ -41,8 +41,8 @@ Production-д: nginx `backups.<домэйн>` → frontend, frontend env-д `BAC
 ## Хост ба нэвтрэлт
 
 Мониторинг ба дата агуулахтай ижил загвар — нэг код хуваалцана:
-[`features/console/console-app.ts`](../../frontends/classic/src/features/console/console-app.ts) (хостын шалгалт, API-ийн хаяг) ба
-[`features/console/app-frame.tsx`](../../frontends/classic/src/features/console/app-frame.tsx) (session-тэй frame).
+[`portals/admin/console/console-app.ts`](../../frontends/classic/src/portals/admin/console/console-app.ts) (хостын шалгалт, API-ийн хаяг) ба
+[`portals/admin/console/app-frame.tsx`](../../frontends/classic/src/portals/admin/console/app-frame.tsx) (session-тэй frame).
 
 - `consoleAppHostDecision(…, "/backups")` ([`shell/control-plane-host.mjs`](../../frontends/classic/src/shell/control-plane-host.mjs)):
   нөөцлөлтийн хост дээр `/` нь `/backups`-ийг хаяг өөрчлөхгүйгээр үзүүлнэ (rewrite), яг `/backups` → 308
@@ -105,7 +105,7 @@ Production-д: nginx `backups.<домэйн>` → frontend, frontend env-д `BAC
   (`target_type: platform`, `target_id: backups`, `after.detail`) нэг транзакцид бичигдэнэ — нэг нь
   нөгөөгүйгээр үлдэхгүй. Аудитын мөр log-д ч `CONTROL_PLANE_AUDIT` болж гарна.
 - **Баталгаажуулалт.** Товч консолын `useAction` dialog-оор асууна
-  ([`features/console/action.tsx`](../../frontends/classic/src/features/console/action.tsx)). App одоогоор `detail` ба
+  ([`portals/admin/console/action.tsx`](../../frontends/classic/src/portals/admin/console/action.tsx)). App одоогоор `detail` ба
   `reason`-ийг хоосон илгээнэ (`cp.recordRestoreTest("")`).
 - **Устгах, засах зам байхгүй.** API-д түүхийн мөр устгах, өөрчлөх endpoint алга — зөвхөн унших ба
   нэг төрлийн мөр нэмэх.

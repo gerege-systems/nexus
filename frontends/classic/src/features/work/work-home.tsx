@@ -17,7 +17,7 @@ import { useBrand } from "@/shared/brand-context";
 import { describeCode } from "@/shared/api/error";
 import { shownEmail } from "@/shared/shown-email";
 import { formatDay, weekdayOf } from "@/shared/datetime";
-import type { PersonHomeData } from "@/features/home/use-person-home";
+import type { PersonHomeData } from "@/portals/me/home/use-person-home";
 import { WorkSplit } from "./work-canvas";
 import { WorkComposer, type Audio, type ComposerSkill } from "./work-composer";
 import { WorkConfirm } from "./work-confirm";

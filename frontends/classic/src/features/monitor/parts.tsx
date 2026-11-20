@@ -9,7 +9,7 @@
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { LineChart, Skeleton, cn, type ChartSeries } from "@gerege-systems/ui";
 
-import { cp, type Overview, type Series, type SeriesAnswer, type SeriesName, type SeriesRange } from "@/features/console/api";
+import { cp, type Overview, type Series, type SeriesAnswer, type SeriesName, type SeriesRange } from "@/portals/admin/console/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { usePoll } from "@/shared/hooks/use-poll";

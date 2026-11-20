@@ -8,7 +8,7 @@
 // answer reads as {}, and a 401 is an Unauthorized.
 
 import { afterEach, expect, test, vi } from "vitest";
-import { Unauthorized, request } from "@/features/console/api";
+import { Unauthorized, request } from "@/portals/admin/console/api";
 
 afterEach(() => vi.unstubAllGlobals());
 

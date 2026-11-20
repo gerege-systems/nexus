@@ -13,13 +13,13 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { RefreshCw, Timer } from "lucide-react";
 
-import { cp, type Overview } from "@/features/console/api";
+import { cp, type Overview } from "@/portals/admin/console/api";
 import { describeError } from "@/shared/api/error";
 import { Badge, Card, CardHeader, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 import { formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
-import { jobDetail, jobName } from "@/features/console/cp-jobs";
-import ScheduledReports from "@/features/console/scheduled-reports";
+import { jobDetail, jobName } from "@/portals/admin/console/cp-jobs";
+import ScheduledReports from "@/portals/admin/console/scheduled-reports";
 
 export default function Jobs() {
   const { t } = useI18n();

@@ -2,13 +2,13 @@
 
 /**
  * The backups app's frame (backups.*): the console's own, with this app's
- * menu, signed in with the console's operator session (src/features/console/AppFrame).
+ * menu, signed in with the console's operator session (src/portals/admin/console/AppFrame).
  */
 
 import { DatabaseBackup, History, ShieldCheck } from "lucide-react";
 
-import ConsoleAppFrame from "@/features/console/app-frame";
-import type { ConsoleApp } from "@/features/console/console";
+import ConsoleAppFrame from "@/portals/admin/console/app-frame";
+import type { ConsoleApp } from "@/portals/admin/console/console";
 import BackupsLanding from "@/features/backups/backups-landing";
 
 const APPS: ConsoleApp[] = [

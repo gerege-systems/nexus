@@ -49,7 +49,7 @@ Backend гурван урсгалтай (хүн, байгууллага, опе�
 | --- | --- | --- | --- |
 | 1 | Classic / Easy сонголтыг нэг болгох | `/board` → `/account/dashboard` | Хийгдсэн (2026-11-20) |
 | 1b | Backend-ээс `platform.dashboard` тохиргоог хасах | Үгүй | Хийгдсэн (2026-11-20) |
-| 2 | Файлуудыг `src/portals/{me,org,admin}` руу зөөх, import-ийн хилийн тест | Үгүй | Хүлээгдэж буй |
+| 2 | Файлуудыг `src/portals/{me,org,admin}` руу зөөх, import-ийн хилийн тест | Үгүй | Хийгдсэн (2026-11-20) |
 | 3 | Байгууллагын удирдлагыг нэг хэсэгт цуглуулах, давхардлыг арилгах | `/board/org/*` → shell-ийн дэлгэц | Хүлээгдэж буй |
 | 4 | `(console)`-ийн аппуудыг админ консолын апп болгох | Үгүй | Хүлээгдэж буй |
 | 5 | Хаягийг `/me`, `/org` болгох, native клиентүүдийг шинэчлэх | Тийм | Хүлээгдэж буй |
@@ -88,7 +88,24 @@ Backend гурван урсгалтай (хүн, байгууллага, опе�
   `tests/me-contract.test.tsx` хоёр талыг тулгадаг тул хоёулаа нэг commit-д.
 - Шалгах: `go test ./...` (migration-тэй), vitest.
 
-### 2. Порталын хавтас
+### 2. Порталын хавтас — хийгдсэн
+
+| Хаана | Юу |
+| --- | --- |
+| `src/portals/me/` | `board` (хүний самбарын хүрээ, цэс, тайлан, тохиргоо), `home`, `profile` |
+| `src/portals/org/` | `organisation`, `board` (хуучин `/board/org/*`-ийн 6 файл — 3-р алхамд устна) |
+| `src/portals/admin/` | `console` |
+| `src/shared/audit-action.ts` | аудитын үйлдлийн нэр: гурван портал бүгд хэрэглэдэг тул консолоос гарсан |
+| `src/features/` | олон портал ашигладаг чадвар хэвээр (`messages`, `store`, `auth`, `esign`, `profile-detail`, …); `backups`, `dwh`, `monitor` — 4-р алхам |
+
+`tests/structure.test.mjs`: портал нөгөө порталыг (`crossPortal`), feature порталыг (`featurePortal`) зөвхөн
+`structure-allowlist.json`-д шалтгаантай нь бүртгэсэн газар import хийнэ. Портал feature-ийг чөлөөтэй ашиглана.
+Үлдсэн зөрчлүүд: `org/board` → `me/board`-ийн хүрээ (3-р алхам), консолын аппууд → `admin/console` (4-р алхам),
+`work` → `me/home`-ийн өгөгдөл, `profile-detail` → `me/profile`-ийн баталгаажуулах мөр, консолын самбар →
+`me/home`-ийн карт.
+
+Анхны төлөвлөгөө:
+
 
 - `src/features/*` ба `src/app/*`-ийн файлуудыг эзэмшигч порталаар нь `src/portals/me`, `src/portals/org`,
   `src/portals/admin` руу зөөнө. Route бүлгүүд (`src/app`) хаягаа хадгална.

@@ -8,8 +8,8 @@
 
 import { BrainCircuit, ChartColumn, Database, DatabaseZap } from "lucide-react";
 
-import ConsoleAppFrame from "@/features/console/app-frame";
-import type { ConsoleApp } from "@/features/console/console";
+import ConsoleAppFrame from "@/portals/admin/console/app-frame";
+import type { ConsoleApp } from "@/portals/admin/console/console";
 import DwhLanding from "@/features/dwh/dwh-landing";
 
 const APPS: ConsoleApp[] = [

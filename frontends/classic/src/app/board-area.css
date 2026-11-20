@@ -1,5 +1,5 @@
 /*
- * The core's screens inside the Easy board (features/board/frame.tsx, data-board-area) in the board's own
+ * The core's screens inside the Easy board (portals/me/board/frame.tsx, data-board-area) in the board's own
  * look: its titles (28px, heavy, no icon tile) and its 18px cards. Unlayered, so it outranks the library's
  * and Tailwind's classes; inside :where(), so it weighs nothing — a distribution's theme.css overrides it.
  */

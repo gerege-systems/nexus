@@ -16,9 +16,9 @@ import Link from "next/link";
 import { CircleCheck, CircleDashed, CircleAlert } from "lucide-react";
 import { Badge, Button, Card, Skeleton } from "@gerege-systems/ui";
 
-import { useAction } from "@/features/console/action";
-import { useReloadConsoleLaunch } from "@/features/console/console";
-import { cp, type LaunchItem, type LaunchState } from "@/features/console/api";
+import { useAction } from "@/portals/admin/console/action";
+import { useReloadConsoleLaunch } from "@/portals/admin/console/console";
+import { cp, type LaunchItem, type LaunchState } from "@/portals/admin/console/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 

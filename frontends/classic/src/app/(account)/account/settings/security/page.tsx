@@ -1,8 +1,8 @@
 "use client";
 
-import { Security } from "@/features/profile/account-screens";
+import { Security } from "@/portals/me/profile/account-screens";
 
-/** «Миний тохиргоо» › «Аюулгүй байдал» (features/profile/account-screens). */
+/** «Миний тохиргоо» › «Аюулгүй байдал» (portals/me/profile/account-screens). */
 export default function SecurityPage() {
   return <Security />;
 }

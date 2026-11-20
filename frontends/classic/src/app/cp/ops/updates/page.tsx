@@ -21,9 +21,9 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ExternalLink, GitPullRequestArrow, RefreshCw } from "lucide-react";
 
-import { useAction } from "@/features/console/action";
-import { useConsole } from "@/features/console/console";
-import { cp, type CorePendingUpdate, type CoreUpdates, type ListedApp } from "@/features/console/api";
+import { useAction } from "@/portals/admin/console/action";
+import { useConsole } from "@/portals/admin/console/console";
+import { cp, type CorePendingUpdate, type CoreUpdates, type ListedApp } from "@/portals/admin/console/api";
 import { describeError } from "@/shared/api/error";
 import {
   Alert,

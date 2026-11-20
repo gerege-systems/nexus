@@ -2,7 +2,7 @@
 
 /**
  * The classic shell's parts, shared by the workspace (src/shell/layout.tsx)
- * and the operator console (src/features/console/Console.tsx): one rail, one menu
+ * and the operator console (src/portals/admin/console/Console.tsx): one rail, one menu
  * group, one menu row, so the two shells cannot drift apart.
  */
 

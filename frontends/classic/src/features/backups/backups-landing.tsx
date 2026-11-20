@@ -6,8 +6,8 @@ import { ArrowRight } from "lucide-react";
 
 import { BrandAccent } from "@/shared/brand-accent";
 import LanguageSwitcher from "@/shell/language-switcher";
-import { openOperatorSignIn } from "@/features/console/operator-card";
-import { DoorSignIn } from "@/features/console/console-landing";
+import { openOperatorSignIn } from "@/portals/admin/console/operator-card";
+import { DoorSignIn } from "@/portals/admin/console/console-landing";
 import { Glyph, I, Tag, Tick, min, useSay, type Tone } from "@/shared/landing-kit";
 import { useBrand } from "@/shared/brand-context";
 

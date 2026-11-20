@@ -4,7 +4,7 @@ import { LineChart, type ChartSeries } from "@gerege-systems/ui";
 
 import { Figure, MonitorHead, MonitorNotice } from "@/features/monitor/parts";
 import { useOverview } from "@/features/dwh/use-overview";
-import type { DwhPoint } from "@/features/console/api";
+import type { DwhPoint } from "@/portals/admin/console/api";
 import { formatNumber } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 

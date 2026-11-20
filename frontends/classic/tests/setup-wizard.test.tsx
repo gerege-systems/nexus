@@ -1,5 +1,5 @@
 /**
- * The console's first-run wizard (src/features/console/SetupWizard): the setup token, the system check,
+ * The console's first-run wizard (src/portals/admin/console/SetupWizard): the setup token, the system check,
  * the console's first operator, its authenticator — then the console's sign-in. Nothing is written
  * until the last step, and every step sends the token.
  */
@@ -16,13 +16,13 @@ const cp = vi.hoisted(() => ({
 
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 vi.mock("next/dynamic", () => ({ default: () => () => null }));
-vi.mock("@/features/console/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/features/console/api")>()),
+vi.mock("@/portals/admin/console/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/portals/admin/console/api")>()),
   cp,
 }));
 vi.mock("@/shell/language-switcher", () => ({ default: () => null }));
 
-import SetupWizard from "@/features/console/setup-wizard";
+import SetupWizard from "@/portals/admin/console/setup-wizard";
 import { ApiError } from "@/shared/api/request";
 
 const onDone = vi.fn();

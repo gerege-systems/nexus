@@ -16,8 +16,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { I18nProvider } from "@/shared/i18n";
-import { ConsolePhone } from "@/features/console/console-phone";
-import type { ConsoleApp } from "@/features/console/console";
+import { ConsolePhone } from "@/portals/admin/console/console-phone";
+import type { ConsoleApp } from "@/portals/admin/console/console";
 
 Element.prototype.scrollTo = () => {}; // jsdom has none
 

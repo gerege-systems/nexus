@@ -6,9 +6,9 @@ import "@/shared/i18n/apps/integrations";
 import ApiPage from "@/app/(organisation)/settings/api/page";
 import GeneralPage from "@/app/(organisation)/settings/general/page";
 import StoragePage from "@/app/(organisation)/settings/storage/page";
-import { BoardBilling } from "@/features/board/billing";
-import { BoardPeople } from "@/features/board/people";
-import { ORG_PARTS, SettingsBoard, type OrgPart } from "@/features/board/settings";
+import { BoardBilling } from "@/portals/org/board/billing";
+import { BoardPeople } from "@/portals/org/board/people";
+import { ORG_PARTS, SettingsBoard, type OrgPart } from "@/portals/org/board/settings";
 
 const CORE: Partial<Record<OrgPart, () => React.ReactNode>> = {
   profile: GeneralPage,

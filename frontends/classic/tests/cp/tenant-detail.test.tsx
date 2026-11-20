@@ -47,9 +47,9 @@ function anAccess(overrides: Record<string, unknown> = {}) {
 }
 
 vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
-vi.mock("@/features/console/console", () => import("../helpers/console"));
-vi.mock("@/features/console/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/features/console/api")>()),
+vi.mock("@/portals/admin/console/console", () => import("../helpers/console"));
+vi.mock("@/portals/admin/console/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/portals/admin/console/api")>()),
   cp: api,
 }));
 vi.mock("next/navigation", () => ({ useParams: () => ({ id: "ten-1" }) }));

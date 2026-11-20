@@ -7,7 +7,7 @@ import { EIDError, SummaryCards, type Summary, type TP } from "@/features/auth/e
 
 /**
  * Миний e-ID: CA-ийн summary нэг дуудлагаар, карт бүр өөрийн хуудас руу.
- * Хянах самбарын «Миний e-ID» таб (src/features/home/PersonHome) мөн үүнийг зурна.
+ * Хянах самбарын «Миний e-ID» таб (src/portals/me/home/PersonHome) мөн үүнийг зурна.
  */
 export default function EIDDashboard() {
   const { t } = useI18n();

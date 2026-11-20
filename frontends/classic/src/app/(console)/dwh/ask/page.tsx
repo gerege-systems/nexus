@@ -5,7 +5,7 @@ import { Sparkles } from "lucide-react";
 import { Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 
 import { MonitorHead, MonitorNotice } from "@/features/monitor/parts";
-import { cp, type DwhAnswer } from "@/features/console/api";
+import { cp, type DwhAnswer } from "@/portals/admin/console/api";
 import { describeError, errorStatus } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 

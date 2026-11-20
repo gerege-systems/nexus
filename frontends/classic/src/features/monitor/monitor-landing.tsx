@@ -6,14 +6,14 @@ import { ArrowRight } from "lucide-react";
 
 import { BrandAccent } from "@/shared/brand-accent";
 import LanguageSwitcher from "@/shell/language-switcher";
-import { openOperatorSignIn } from "@/features/console/operator-card";
-import { DoorSignIn } from "@/features/console/console-landing";
+import { openOperatorSignIn } from "@/portals/admin/console/operator-card";
+import { DoorSignIn } from "@/portals/admin/console/console-landing";
 import { Glyph, I, Tag, Tick, min, useSay, type Tone } from "@/shared/landing-kit";
 import { useBrand } from "@/shared/brand-context";
 
 /**
  * The monitoring app's front door (monitoring.*), in the console door's
- * vocabulary (src/features/console/ConsoleLanding): what it shows, and the operators'
+ * vocabulary (src/portals/admin/console/ConsoleLanding): what it shows, and the operators'
  * way in at its foot — the console's own form and session, so an operator signs
  * in here with the account they use there.
  *

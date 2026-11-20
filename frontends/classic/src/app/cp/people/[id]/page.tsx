@@ -19,7 +19,7 @@ import { ArrowLeft, KeyRound, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
-import { cp, type PersonDetail } from "@/features/console/api";
+import { cp, type PersonDetail } from "@/portals/admin/console/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { Badge, Card, CardHeader, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";

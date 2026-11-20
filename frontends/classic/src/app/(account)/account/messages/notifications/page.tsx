@@ -1,8 +1,8 @@
 "use client";
 
-import { Notifications } from "@/features/home/notifications";
+import { Notifications } from "@/portals/me/home/notifications";
 
-/** «Мессеж» → «Мэдэгдэл»: what the person's apps told them (features/home/notifications). */
+/** «Мессеж» → «Мэдэгдэл»: what the person's apps told them (portals/me/home/notifications). */
 export default function MessagesNotificationsPage() {
   return <Notifications />;
 }

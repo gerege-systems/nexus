@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronsUpDown, Plus } from "lucide-react";
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, cn } from "@gerege-systems/ui";
-import { AskToJoinDialog, FoundOrganisationDialog } from "@/features/profile/organisations-section";
+import { AskToJoinDialog, FoundOrganisationDialog } from "@/portals/me/profile/organisations-section";
 
 import { useI18n } from "@/shared/i18n";
 import { TenantChoices, forgetTenants, useTenants } from "@/shell/tenant-choices";

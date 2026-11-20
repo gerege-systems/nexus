@@ -1,8 +1,8 @@
 "use client";
 
-import { Services } from "@/features/home/services";
+import { Services } from "@/portals/me/home/services";
 
-/** «Үйлчилгээ»: every service the installed apps offer a citizen (features/home/services). */
+/** «Үйлчилгээ»: every service the installed apps offer a citizen (portals/me/home/services). */
 export default function ServicesPage() {
   return <Services />;
 }

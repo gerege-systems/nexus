@@ -198,7 +198,7 @@ export const core = {
   "core.field.khoroo": { mn: "Баг / хороо", en: "Khoroo" },
   "core.field.address_line": { mn: "Дэлгэрэнгүй хаяг", en: "Address" },
   "core.field.admin_code": { mn: "Засаг захиргааны код", en: "Administrative unit code" },
-  // The profile's «register» and «join» buttons, side by side (features/profile/organisations-section).
+  // The profile's «register» and «join» buttons, side by side (portals/me/profile/organisations-section).
   "me.view.found_short": { mn: "Бүртгүүлэх", en: "Register" },
   "me.view.ask_short": { mn: "Нэгдэх", en: "Join" },
   "core.unit.search": { mn: "Нэрээр хайх…", en: "Search by name…" },

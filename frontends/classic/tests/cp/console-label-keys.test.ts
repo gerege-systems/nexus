@@ -2,7 +2,7 @@
 //
 // The console's rail is drawn from two places that have to agree with a
 // third: the Go builtin/core apps (backend/internal/console/apps/builtin.go)
-// and the console frame's own offline fallback (src/features/console/Console.tsx)
+// and the console frame's own offline fallback (src/portals/admin/console/Console.tsx)
 // both name translation keys, and every one they name has to exist in
 // src/shared/i18n/addons/cp.ts — or the rail shows the raw key instead of a word.
 
@@ -15,7 +15,7 @@ const root = join(import.meta.dirname, "..", "..");
 
 const builtinSource = readFileSync(join(root, "..", "..", "backend", "internal", "console", "apps", "builtin.go"), "utf8");
 // The frame's fallback rail lives with Settings' own parts (settings-nav.tsx).
-const consoleSource = readFileSync(join(root, "src", "features", "console", "settings-nav.tsx"), "utf8");
+const consoleSource = readFileSync(join(root, "src", "portals", "admin", "console", "settings-nav.tsx"), "utf8");
 // The console's dictionary is addons/cp.ts and its phone screens' addons/cp-mobile.ts, registered together (src/shared/i18n/apps/cp.ts).
 const i18nSource = ["cp.ts", "cp-mobile.ts"]
   .map((file) => readFileSync(join(root, "src", "shared", "i18n", "addons", file), "utf8"))

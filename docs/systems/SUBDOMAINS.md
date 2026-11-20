@@ -60,7 +60,7 @@ changelog зөвхөн `<нэр>.<домэйн>` жишээ өгнө. Хөгжү
 - **`Vary: Host`** шийдвэр бүрийн хариунд (redirect, allow, 404) тавигдана — нэг URL хостоос хамаарч өөр
   хариутай тул завсрын кэш хольж болохгүй.
 - **Хувьсагч хоосон.** Proxy `other-host` гээд алгасна; дараа нь layout шийднэ:
-  `app/cp/layout.tsx`, `app/dev/layout.tsx` ба [`features/console/console-app.ts`](../../frontends/classic/src/features/console/console-app.ts)
+  `app/cp/layout.tsx`, `app/dev/layout.tsx` ба [`portals/admin/console/console-app.ts`](../../frontends/classic/src/portals/admin/console/console-app.ts)
   (`monitoring`, `dwh`, `backups`) нь `NODE_ENV=production` үед `notFound()` — тохируулаагүй
   суулгацад тэр app **байхгүй**. Production биш үед аль ч хост дээр нээгдэнэ (`npm run dev`-д).
   `app/(public)/docs/layout.tsx` ба `app/(public)/assistants` хостыг шалгадаггүй: `DOCS_HOST`,
@@ -88,11 +88,11 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
 `monitoring.*`, `reports.*`, `backups.*` өөрийн session, өөрийн API-гүй. Оператор консолын API-д,
 **консолын хост дээр** нэвтэрнэ, учир нь `cp_session` тэнд л байдаг, API өөр хаана ч хариулдаггүй.
 
-- **Сервер тал** — [`features/console/console-app.ts`](../../frontends/classic/src/features/console/console-app.ts) `consoleAppAddresses`:
+- **Сервер тал** — [`portals/admin/console/console-app.ts`](../../frontends/classic/src/portals/admin/console/console-app.ts) `consoleAppAddresses`:
   хостын хамгаалалт, API-ийн хаяг (`monitorAPIBase`: `https://<CONTROL_PLANE_HOST>/api/platform/v1`,
   эсвэл бүрэн `NEXT_PUBLIC_CONTROL_PLANE_API_URL` өгсөн бол түүнийг) ба «Миний данс» холбоос
   (консолын `/cp/profile`).
-- **Клиент тал** — [`features/console/app-frame.tsx`](../../frontends/classic/src/features/console/app-frame.tsx):
+- **Клиент тал** — [`portals/admin/console/app-frame.tsx`](../../frontends/classic/src/portals/admin/console/app-frame.tsx):
   консолын frame, appын цэс, `cp.me()`-ээр session; appын нүүрэн дээрх «Консолоор нэвтрэх» нь консолын
   нэвтрэх widget-ийг (нууц үг + TOTP, e-ID байвал e-ID) popup болгож нээнэ (`SignInPopup`). e-ID-ийн
   ижил төхөөрөмжийн буцалт консолын хост дээр (`/cp?next=<appын хаяг>`) буудаг тул `app/cp/layout.tsx`-ийн
@@ -166,7 +166,7 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
 Консолын session зээлдэг app-ийн жишээгээр (changelog 1.64.0 нөөцлөлтийн app яг ингэж нэмэгдсэн):
 
 1. `frontends/classic/src/app/(console)/<угтвар>/layout.tsx` — `consoleAppAddresses(process.env.<NEW>_HOST, "/<угтвар>")`,
-   `features/console/app-frame.tsx`-ээр frame. Workspace-ийн замтай давхцахгүй угтвар сонго (`/reports`
+   `portals/admin/console/app-frame.tsx`-ээр frame. Workspace-ийн замтай давхцахгүй угтвар сонго (`/reports`
    workspace-ийнх тул DWH `/dwh` дээр).
 2. `frontends/classic/src/proxy.ts` — консолын appын давталтад `[process.env.<NEW>_HOST, "/<угтвар>"]`; session
    зээлдэг бол CSP-ийн `external` нөхцөлд `<NEW>_HOST`, `app/cp/layout.tsx`-ийн `appHosts()`-д (e-ID буцалт).

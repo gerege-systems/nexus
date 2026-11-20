@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { cp, type BackupEntry, type Overview } from "@/features/console/api";
+import { cp, type BackupEntry, type Overview } from "@/portals/admin/console/api";
 import { describeError } from "@/shared/api/error";
 import { usePoll } from "@/shared/hooks/use-poll";
 import { useI18n } from "@/shared/i18n";

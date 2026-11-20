@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The monitoring app's frame: the console's own (src/features/console/Console.tsx),
+ * The monitoring app's frame: the console's own (src/portals/admin/console/Console.tsx),
  * with this app's menu, and the operator's session read from the console's API
  * on the console's host. Signing in is the console's form inside this app's
  * door (MonitorLanding); signing out ends the same session the console has.
@@ -9,8 +9,8 @@
 
 import { Activity, BellRing, Gauge, Globe, Server } from "lucide-react";
 
-import ConsoleAppFrame from "@/features/console/app-frame";
-import type { ConsoleApp } from "@/features/console/console";
+import ConsoleAppFrame from "@/portals/admin/console/app-frame";
+import type { ConsoleApp } from "@/portals/admin/console/console";
 import MonitorLanding from "@/features/monitor/monitor-landing";
 
 const APPS: ConsoleApp[] = [

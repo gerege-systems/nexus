@@ -1,6 +1,6 @@
 "use client";
 
-import OrganisationProfile from "@/features/organisation/organisation-profile";
+import OrganisationProfile from "@/portals/org/organisation/organisation-profile";
 import { Landmark } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
 import { ScreenTitle } from "@/shell/page-header";

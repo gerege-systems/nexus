@@ -40,7 +40,7 @@ export type SignInCardProps = {
  * The sign-in widget: one card — its head with the deployment's mark, what the
  * door is and its host; the password and e-ID as two tabs where the door has
  * both, the one it has where it has one; a line at its foot. The operator's
- * console (src/features/console/operator-card.tsx) and the public sites (the
+ * console (src/portals/admin/console/operator-card.tsx) and the public sites (the
  * home page, the developer site) draw the same card with their own words.
  */
 export function SignInCard({

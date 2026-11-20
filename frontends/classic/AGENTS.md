@@ -29,19 +29,22 @@ redirects is not a page: add it to `redirects()` in `next.config.ts`.
 
 ## Where code goes in `src/`
 
-| Folder                 | What                                                                                             | May import                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `src/app/`             | routes: `page.tsx`, `layout.tsx`, `route.ts`, and a route's own small parts                      | anything                                                                                  |
-| `src/features/<name>/` | one feature: its screens, components, `api.ts` (or `api/<x>.ts`) and helpers only it uses        | `shared/`, `shell/`; another feature only where `tests/structure-allowlist.json` lists it |
-| `src/shell/`           | the frame: layout, menus, user menu, notifications, theme, icons, permissions                    | `shared/`; a feature's panel only where listed                                            |
-| `src/shared/`          | what two or more of the above use: the API client, i18n, hooks, motion kit, brand, small helpers | nothing above it                                                                          |
+| Folder                  | What                                                                                                                                | May import                                                                                            |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `src/app/`              | routes: `page.tsx`, `layout.tsx`, `route.ts`, and a route's own small parts                                                         | anything                                                                                              |
+| `src/portals/<portal>/` | `me` (a person's), `org` (an organisation's), `admin` (the operator's console): each portal's screens, by area (`portals/me/home/`) | `shared/`, `shell/`, any feature; another portal only where `tests/structure-allowlist.json` lists it |
+| `src/features/<name>/`  | a capability more than one portal uses: its screens, components, `api.ts` (or `api/<x>.ts`) and helpers                             | `shared/`, `shell/`; another feature, or a portal, only where listed                                  |
+| `src/shell/`            | the frame: layout, menus, user menu, notifications, theme, icons, permissions                                                       | `shared/`; a feature's or a portal's panel only where listed                                          |
+| `src/shared/`           | what two or more of the above use: the API client, i18n, hooks, motion kit, brand, small helpers                                    | nothing above it                                                                                      |
 
-A file's home follows who imports it: one feature → that feature; two or more,
-or the shell and a feature → `shared/`. `proxy.ts` and the `instrumentation`
+A file's home follows who imports it: one portal → that portal; one feature →
+that feature; two or more portals, or the shell and a feature → `shared/`
+([Three portals](../../docs/PORTALS.md)). `proxy.ts` and the `instrumentation`
 files sit in `src/`, where Next looks for them.
 
-**Adding a feature:** create `src/features/<name>/`, keep its API client in
-`api.ts` there, and import it from the route's `page.tsx`.
+**Adding a screen:** put it under the portal it belongs to (`src/portals/<portal>/<area>/`);
+a capability that more than one portal draws goes in `src/features/<name>/`, its API
+client in `api.ts` there. Import it from the route's `page.tsx`.
 
 **Rules a test holds** (`tests/structure.test.mjs`): the layering above; no file
 over 500 lines and no `page.tsx` over 30 unless listed (a listed file may not

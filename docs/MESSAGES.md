@@ -94,7 +94,7 @@ LISTEN хийж тухайн хүний Server-Sent Events урсгалд дам
 | --- | --- |
 | Нээлттэй thread | `messages` сэдэв ирэхэд `?after=<cursor>` |
 | Яриаг жагсаалт | `messages`, `partners` сэдэв ирэхэд (`GET /messages/conversations`); нээлттэй thread уншсан, бичсэн, блоклосныг мөрөнд нь шууд тусгана |
-| Уншаагүй тоо | Хуудас нээгдэхэд ба яриа уншмагц (`GET /messages/unread`): board-ын header (`features/board/frame.tsx`) |
+| Уншаагүй тоо | Хуудас нээгдэхэд ба яриа уншмагц (`GET /messages/unread`): board-ын header (`portals/me/board/frame.tsx`) |
 
 Урсгал тасарвал хөтөч өөрөө дахин холбогдож (сервер 3 секунд хүлээхийг хүснэ), хуудас харагдах болмогц
 бүх сонсогч дахин уншина.

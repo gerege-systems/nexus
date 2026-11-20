@@ -18,7 +18,7 @@ import { GoogleMark, SocialMark } from "@/shell/provider-mark";
 import { getPasskey, passkeyCancelled, passkeysSupported } from "@/features/auth/passkey";
 import { safeReturnPath } from "@/shared/safe-return-path.mjs";
 import { CodeBox, Newcomer } from "@/features/auth/login-extras";
-import { PASSWORD_MAX_LENGTH } from "@/features/profile/password-dialog";
+import { PASSWORD_MAX_LENGTH } from "@/portals/me/profile/password-dialog";
 
 // The login field takes a username (at most 32, migration 00122) or an e-mail
 // address — registry.users.email is varchar(320) — so the e-mail bounds it.

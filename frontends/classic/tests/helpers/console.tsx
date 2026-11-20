@@ -6,15 +6,15 @@
  * Every /cp page reads `useConsole()` for who is looking at it, and half of
  * what those pages decide — whether the role dropdown is drawn at all, whose
  * row says "you" instead of offering a disable button — is decided from it.
- * The frame itself is `src/features/console/Console`, which signs in against the API;
+ * The frame itself is `src/portals/admin/console/Console`, which signs in against the API;
  * a page test that had to go through it would be testing the sign-in form for
  * the fifteenth time.
  *
- * `vi.mock("@/features/console/console", () => import("./console"))`, then
+ * `vi.mock("@/portals/admin/console/console", () => import("./console"))`, then
  * `signedInAs({ role: "auditor" })` before the render.
  */
 
-import type { Operator, OperatorRole } from "@/features/console/api";
+import type { Operator, OperatorRole } from "@/portals/admin/console/api";
 
 const DEFAULT: Operator = {
   id: "op-me",

@@ -74,7 +74,7 @@ export const web = {
   "web.phone.no_events": { mn: "Энэ төрлийн үйлдэл алга.", en: "No actions of this kind." },
   "web.phone.health": { mn: "Эрүүл мэнд", en: "Health" },
   "web.phone.back": { mn: "Буцах", en: "Back" },
-  // «Байгууллагад нэгдэх» (src/features/profile/join-dialog).
+  // «Байгууллагад нэгдэх» (src/portals/me/profile/join-dialog).
   "me.join.sub": {
     mn: "Байгууллагын QR-ыг уншуулах, урилгын код, холбоос оруулах эсвэл бүртгэлтэй байгууллагаас сонгоод хүсэлт илгээнэ.",
     en: "Scan the organisation's QR, enter an invitation code or link, or pick a registered organisation, then ask.",
@@ -106,7 +106,7 @@ export const web = {
     mn: "Хүсэлт илгээгдлээ. «Хүсэлт» → «Илгээсэн»-ээс хариуг нь харна.",
     en: "Sent. Its answer will be in Requests → Outbox.",
   },
-  // «Үйлчилгээ»: the apps' services for a citizen (src/features/home/services).
+  // «Үйлчилгээ»: the apps' services for a citizen (src/portals/me/home/services).
   "web.services.title": { mn: "Үйлчилгээ", en: "Services" },
   "web.services.sub": {
     mn: "Суусан аппуудын танд үзүүлэх бүх үйлчилгээ, нэг дор.",
@@ -155,7 +155,7 @@ export const web = {
   // «Хүсэлт»: the Inbox and the Outbox as its tabs (app/(account)/account/messages).
   "web.requests.title": { mn: "Үйл явдал", en: "Activity" },
   "web.requests.sub": { mn: "Танд ирсэн, таны илгээсэн бүхэн нэг дор.", en: "What came to you and what you sent, in one place." },
-  // The Inbox (src/features/home/inbox, /account/messages/inbox; the console's /cp/inbox).
+  // The Inbox (src/portals/me/home/inbox, /account/messages/inbox; the console's /cp/inbox).
   "web.inbox.requests": { mn: "Хүсэлт", en: "Requests" },
   "web.inbox.join_requests": { mn: "Нэгдэх хүсэлт", en: "Requests to join" },
   "web.inbox.sent_sub": { mn: "Таны бусдаас хүссэн зүйл, түүний хариу.", en: "What you asked of others, and their answers." },
@@ -182,7 +182,7 @@ export const web = {
   "web.inbox.state.in_progress": { mn: "Шийдэгдэж буй", en: "In progress" },
   "web.inbox.state.done": { mn: "Гүйцэтгэсэн", en: "Done" },
   "web.inbox.state.cancelled": { mn: "Цуцалсан", en: "Cancelled" },
-  // The org App Store and the members on a phone (src/features/store/store-phone, src/features/organisation/members-phone).
+  // The org App Store and the members on a phone (src/features/store/store-phone, src/portals/org/organisation/members-phone).
   "web.phone.store.title": { mn: "Апп Дэлгүүр", en: "App Store" },
   "web.phone.store.sub": { mn: "Гарын үсэгтэй, баталгаат аппууд", en: "Signed, verified apps" },
   "web.phone.store.get": { mn: "Авах", en: "Get" },

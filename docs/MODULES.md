@@ -537,7 +537,7 @@ Distribution өөрийн person app-ийг хүн бүрт анхдагчаар
 `POST /person/apps/<slug>/install`-ыг санал болгож болно, гэхдээ ердийн зам нь
 distribution-ий `host.Options.DefaultPersonApps`.
 
-**Хүний гэр.** `/account/dashboard` нь санхүүгийн тоймын бүтэцтэй (`src/features/home`):
+**Хүний гэр.** `/account/dashboard` нь санхүүгийн тоймын бүтэцтэй (`src/portals/me/home`):
 бүртгэлийн картууд, сүүлийн үйлдэл, мэдэгдэл, «Миний аппууд». Апп гэрт карт нэмэх
 бол эхлээд `holds(apps, slug)` (`shared/person-screens.ts`, `GET /person/apps`), дараа нь `next/dynamic`-аар
 аппын chunk — барихгүй хүнд тэр аппын route руу ганц ч хүсэлтгүй. Нийтлэг картын хэлбэр (`IconChip`, `PillAction`, `StatCard`)

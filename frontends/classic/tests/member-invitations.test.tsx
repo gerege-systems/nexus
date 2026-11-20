@@ -1,5 +1,5 @@
 /**
- * The «Ажилтан» screen's invitations (src/features/organisation/member-invitations.tsx): an administrator invites a
+ * The «Ажилтан» screen's invitations (src/portals/org/organisation/member-invitations.tsx): an administrator invites a
  * person by registration number and name, sees the pending invitations the server lists (masked), and revokes one.
  */
 import { beforeEach, expect, test, vi } from "vitest";
@@ -9,10 +9,10 @@ import userEvent from "@testing-library/user-event";
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 
 const stub = vi.hoisted(() => ({ list: vi.fn(), create: vi.fn(), revoke: vi.fn() }));
-vi.mock("@/features/organisation/api", () => ({ invitationsApi: stub }));
+vi.mock("@/portals/org/organisation/api", () => ({ invitationsApi: stub }));
 
-import { MemberInvitations } from "@/features/organisation/member-invitations";
-import type { Role } from "@/features/organisation/members-phone";
+import { MemberInvitations } from "@/portals/org/organisation/member-invitations";
+import type { Role } from "@/portals/org/organisation/members-phone";
 
 const roles: Role[] = [
   { id: "r-clerk", code: "clerk", name: "Clerk", description: "", active: true, system: false, permissions: [] },

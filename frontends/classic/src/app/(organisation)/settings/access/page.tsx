@@ -24,10 +24,11 @@ import { Building2, Check, DoorOpen, FileText, Grid3x3, Info, Plus, Puzzle, Sear
 import { initialsOf } from "@/shell/user-menu";
 import { toneFor, type Tone } from "@/shared/tones";
 import { usePhone } from "@/shared/hooks/use-phone";
-import { RoleMatrix } from "@/features/organisation/role-matrix";
-import { MembersList } from "@/features/organisation/members-list";
-import { MemberInvitations } from "@/features/organisation/member-invitations";
-import { MembersPhone, roleLook, type JoinRequest, type Member, type Permission, type Role } from "@/features/organisation/members-phone";
+import { RoleMatrix } from "@/portals/org/organisation/role-matrix";
+import { MembersList } from "@/portals/org/organisation/members-list";
+import { MemberInvitations } from "@/portals/org/organisation/member-invitations";
+import { MembersPhone, roleLook } from "@/portals/org/organisation/members-phone";
+import type { JoinRequest, Member, Permission, Role } from "@/portals/org/organisation/members-phone";
 
 type Tab = "roles" | "matrix" | "members" | "requests";
 

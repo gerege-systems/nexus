@@ -12,7 +12,7 @@
 // workspace, the account menu, whose row opens the sheet that changes it); the work area; the places along the bottom; the
 // menu as a drawer from the left, opened by the brand's mark — who is signed in, the workspace, the
 // screens in groups, the dark mode and signing out, the version — and the
-// workspace sheet. What goes in it is the caller's (features/console/console-phone,
+// workspace sheet. What goes in it is the caller's (portals/admin/console/console-phone,
 // shell/workspace-phone).
 
 import { useEffect, useRef, useState, type ReactNode } from "react";

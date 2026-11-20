@@ -6,7 +6,7 @@ import { ArrowRight } from "lucide-react";
 
 import { BrandAccent } from "@/shared/brand-accent";
 import LanguageSwitcher from "@/shell/language-switcher";
-import { OperatorCard, openOperatorSignIn } from "@/features/console/operator-card";
+import { OperatorCard, openOperatorSignIn } from "@/portals/admin/console/operator-card";
 import { Glyph, I, Tag, Tick, useSay, type Say, type Tone } from "@/shared/landing-kit";
 import { useBrand } from "@/shared/brand-context";
 import "./dwh-landing.css";

@@ -13,8 +13,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { DatabaseBackup, RefreshCw, ShieldCheck } from "lucide-react";
 
-import { useAction } from "@/features/console/action";
-import { cp, type BackupEntry, type Overview } from "@/features/console/api";
+import { useAction } from "@/portals/admin/console/action";
+import { cp, type BackupEntry, type Overview } from "@/portals/admin/console/api";
 import { describeError } from "@/shared/api/error";
 import { Badge, Card, CardHeader, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 import { formatMoment } from "@/shared/datetime";

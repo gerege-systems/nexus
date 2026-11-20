@@ -1,6 +1,6 @@
 /**
  * offerings — who an organisation's services are for (/settings/services) and
- * other organisations' services on «Үйлчилгээ» (src/features/home).
+ * other organisations' services on «Үйлчилгээ» (src/portals/me/home).
  */
 export const offerings = {
   "offerings.audience.staff": { mn: "Ажилтан", en: "Staff" },

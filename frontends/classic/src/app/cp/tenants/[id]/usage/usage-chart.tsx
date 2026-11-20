@@ -8,7 +8,7 @@
 
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-import type { UsageSeries } from "@/features/console/api";
+import type { UsageSeries } from "@/portals/admin/console/api";
 
 export default function UsageChart({ points, asLine }: { points: UsageSeries["points"]; asLine: boolean }) {
   return (

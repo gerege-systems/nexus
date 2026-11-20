@@ -18,7 +18,7 @@ import { asksSomething } from "@/shared/notification-asks";
 import { WorkUserMenu } from "@/shell/work-user-menu";
 import { WorkTaskList } from "@/shell/work-tasks";
 import { WorkSettings } from "@/shell/work-settings";
-import { FoundOrganisationDialog } from "@/features/profile/organisations-section";
+import { FoundOrganisationDialog } from "@/portals/me/profile/organisations-section";
 
 const HOME = "/work";
 const WIDTH = { min: 220, start: 280, max: 420 };

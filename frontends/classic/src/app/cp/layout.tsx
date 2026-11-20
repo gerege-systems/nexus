@@ -1,9 +1,9 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
-import Console from "@/features/console/console";
+import Console from "@/portals/admin/console/console";
 import { ReturnToApp } from "@/app/cp/return-to-app";
-import { RootAdminPrompt } from "@/features/console/root-admin-prompt";
+import { RootAdminPrompt } from "@/portals/admin/console/root-admin-prompt";
 import ControlPlaneDictionary from "@/shared/i18n/apps/ControlPlaneDictionary";
 import { stripPort } from "@/shell/control-plane-host.mjs";
 

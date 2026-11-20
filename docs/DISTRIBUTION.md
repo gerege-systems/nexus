@@ -263,7 +263,7 @@ deployment-ийн accent дарагдана. Бүгд асах үед нэг у�
 | Хуудас | Файл | Гэрээ |
 | --- | --- | --- |
 | Нүүр хуудас | `src/app/page.tsx` | `export const dynamic = "force-dynamic"`, `export default async function LandingPage()` |
-| Консол (admin) | `src/features/console/console-landing.tsx` | `export default function …({ eid, form })` |
+| Консол (admin) | `src/portals/admin/console/console-landing.tsx` | `export default function …({ eid, form })` |
 | Мониторинг | `src/features/monitor/monitor-landing.tsx` | ижил; сонголтоор `eidOn` |
 | Тайлан (DWH) | `src/features/dwh/dwh-landing.tsx` | ижил; сонголтоор `eidOn` |
 | Нөөц | `src/features/backups/backups-landing.tsx` | ижил; сонголтоор `eidOn` |
@@ -271,7 +271,7 @@ deployment-ийн accent дарагдана. Бүгд асах үед нэг у�
 Консол аппын хуудас нь нэвтрээгүй хүнд харагдах нүүр. Цөм `form`, `eid`-ийг өгнө,
 хуудас байрлуулна. Мониторинг, тайлан, нөөцөд цөм `eidOn`-ийг (консол операторыг e-ID-ээр
 нэвтрүүлдэг эсэх) нэмж өгнө — хуудас e-ID-ийн товч зурах эсэхээ үүгээр шийднэ; авахгүй хуудас ч хэвээр ажиллана. Консол (admin) дээр `form` нь нууц үг + TOTP маягт, `eid` нь e-ID — хоёул
-операторын нэвтрэх widget-д (`OperatorCard`, `features/console/operator-card.tsx`). Мониторинг,
+операторын нэвтрэх widget-д (`OperatorCard`, `portals/admin/console/operator-card.tsx`). Мониторинг,
 тайлан, нөөцөд тусдаа нэвтрэлт байхгүй: `form` нь «Консолоор нэвтрэх» товч, хуудасны бусад
 нэвтрэх товч ч мөн адил `openOperatorSignIn()`-ийг дуудна — хуудас шилжихгүй, тэр widget popup
 болж гарч (`SignInPopup`) консолын нэг session-д нэвтрэнэ. `/cp?next=<хаяг>`-аар ирсэн хүнд
@@ -314,7 +314,7 @@ deployment-ийн accent дарагдана. Бүгд асах үед нэг у�
 **Easy горимыг distribution бүр дураараа өөрчилж, өөрийнхөөрөө customize хийж болно.** Цөмийн өгдөг Easy горим бол
 бизнесийн функцгүй, зөвхөн платформын нийтлэг зүйлсээр барьсан **суурь жишээ**. Distribution:
 
-- `src/features/board/` доорх аль ч файлыг **сольж, засаж, устгаж** болно — толгой (`frame.tsx`), нүүр (`me.tsx`,
+- `src/portals/me/board/` доорх аль ч файлыг **сольж, засаж, устгаж** болно — толгой (`frame.tsx`), нүүр (`me.tsx`,
   `org.tsx`), тайлан, үйлчилгээ, тохиргоо, мэдэгдэл, загвар (`report.tsx`, `side-menu.tsx`) бүгд.
 - `src/app/(board)/board/` доор **өөрийн дэлгэц нэмж**, цөмийнхийг сольж болно.
 - Цэсний бүтэц, хэсгүүдийн нэр, өнгө, хэмжээ, үйлчилгээний каталог (`catalog.tsx`), тайлангийн үзүүлэлтийг өөрийн
@@ -349,9 +349,9 @@ Easy үед Classic самбарын хаяг (`/account/dashboard`, `/organisat
 distribution өөрийн нүүрийг frontend-ийн build arg `NEXT_PUBLIC_BOARD_HOME`-оор (энэ сайт дээрх зам, жишээ нь `/home`)
 заана. Өөр origin, `//host` хүлээн авахгүй — анхдагч руу буцна (`shell/layout.tsx` `boardFor`).
 `/board`-оос гадуур өөрийн хаягаар дэлгэц гаргадаг distribution (жишээ нь `/home`, `/<handle>`)
-`features/board/board-shell.tsx`-ийн `ownsPath(pathname)`-д тэдгээрийг нэрлэнэ: shell тэр замд Classic, Custom
+`portals/me/board/board-shell.tsx`-ийн `ownsPath(pathname)`-д тэдгээрийг нэрлэнэ: shell тэр замд Classic, Custom
 аль алинд нь цэсээ зурахгүй, хуудас өөрийн frame-ээ зурна. Цөмийн бусад дэлгэц Easy-ийн frame-д нээгдэнэ
-(`features/board/board-shell.tsx`). Дахин deploy хэрэггүй.
+(`portals/me/board/board-shell.tsx`). Дахин deploy хэрэггүй.
 
 #### Цөмийн дэлгэц Easy горимд
 
@@ -363,7 +363,7 @@ Easy горимд distribution цөмийн дэлгэцүүдийг (харил
    `--background`, `--card`, `--border`, `--ring` болон `--color-success-solid`, `--color-warning-solid`,
    `--color-danger-solid`, `--color-line`, `--color-line-strong`, `--color-subtle`, `--color-accent-border` г.м.
    Булан, сүүдэр, фонт нь Tailwind-ийн `--radius-*`, `--shadow-*`, `--font-sans`.
-2. **Залгаас.** Самбарын ажлын хэсэг (`features/board/frame.tsx`-ийн `<main>`) `data-board-area` шинжтэй. Цөмийн
+2. **Залгаас.** Самбарын ажлын хэсэг (`portals/me/board/frame.tsx`-ийн `<main>`) `data-board-area` шинжтэй. Цөмийн
    дэлгэцийг зөвхөн тэнд өөрчлөх бол сонгогчоо түүгээр эхлүүлнэ:
 
    ```css

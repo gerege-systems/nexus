@@ -42,7 +42,7 @@ import { AppRail, BOXED, ExternalAnchor, MenuGroup, ModuleStrip, NavLink, type T
 import { isPublicPath } from "@/shell/public-routes";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { WorkShell } from "@/shell/work-shell";
-import { BoardAccount, BoardShell, ownsPath } from "@/features/board/board-shell";
+import { BoardAccount, BoardShell, ownsPath } from "@/portals/me/board/board-shell";
 import { useGroupMode } from "@/shell/group-mode";
 import { GroupModeSwitch } from "@/shell/group-mode-switch";
 import { WorkAreaMark } from "@/shell/work-area-mark";
@@ -157,7 +157,7 @@ const UNORDERED = 999;
  * groups (a library `Sidebar`), above both the `TopNav` with the organisation
  * switcher, the search and the account menu. Below `lg` the rail and panel
  * fold into a `Sheet` drawer behind the hamburger, and the apps become a tab
- * bar along the bottom of the screen. The console (src/features/console/Console)
+ * bar along the bottom of the screen. The console (src/portals/admin/console/Console)
  * draws the same arrangement from the same parts.
  */
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -362,7 +362,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       order: m.parent_id ? m.order : 100 + m.order,
     }));
     // An app's settings rows (place "settings") stay in its own panel's «Тохиргоо» (panelMenus), not
-    // Platform's; its Inbox and Outbox screens are tabs of the platform's (features/home/inbox, outbox).
+    // Platform's; its Inbox and Outbox screens are tabs of the platform's (portals/me/home/inbox, outbox).
     const own = menus.filter((m) => !(PLACES.includes(m.place ?? "") && (orgProfile || m.place !== "settings")));
     [...own.filter((m) => m.app_id && !(orgProfile && m.app_chrome)), ...folded].forEach((m) =>
       groups.set(m.app_id!, [...(groups.get(m.app_id!) || []), m]),
@@ -836,7 +836,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // native тал эзэмшинэ. Хажуугийн цэс нь ЭНД үлдэнэ: тэр бол ажлын мужийн
   // доторх навигаци бөгөөд аль апп идэвхтэй, ямар эрхтэй, ямар хэлээр гэдгийг
   // web тал аль хэдийн мэддэг.
-  // The board's own screens (/board, src/features/board) draw their frame themselves.
+  // The board's own screens (/board, src/portals/me/board) draw their frame themselves.
   if (ownsPath(pathname))
     return (
       <BoardAccount user={user} onLogout={logout}>
@@ -984,7 +984,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Sidebar
           aria-label={t("web.label.app_menu")}
           header={
-            // As the Easy board's bar (features/board/frame.tsx): an organisation's letters and its name over
+            // As the Easy board's bar (portals/me/board/frame.tsx): an organisation's letters and its name over
             // the rest (role, members); the platform's logo and name only in a person's own, over «Хувь хүн · Эзэн». Changing
             // it is the profile dropdown's card (UserMenu, WorkspaceDialog).
             <div className="flex min-w-0 items-center gap-2.5">

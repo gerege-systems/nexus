@@ -180,7 +180,7 @@ export function EIDError({ error, T }: { error: unknown } & TP) {
 }
 
 /**
- * Хянах самбарын «Миний e-ID» таб — тоймын хэв (src/features/home/cards.tsx):
+ * Хянах самбарын «Миний e-ID» таб — тоймын хэв (src/portals/me/home/cards.tsx):
  * хүний том карт гурван үйлдэлтэй, хажууд нь дөрвөн тоон карт, бүр өөрийн
  * хуудас руу.
  */

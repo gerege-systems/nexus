@@ -17,7 +17,7 @@
 болсон.
 
 Өөрийн session, өөрийн API байхгүй: дэлгэц нь консолын frame
-([`features/console/app-frame.tsx`](../../frontends/classic/src/features/console/app-frame.tsx)), өгөгдөл ба нэвтрэлт нь
+([`portals/admin/console/app-frame.tsx`](../../frontends/classic/src/portals/admin/console/app-frame.tsx)), өгөгдөл ба нэвтрэлт нь
 консолын API (`/api/platform/v1`) консолын хост дээр. Тиймээс тусдаа хост нь зөвхөн хаяг —
 консолын эрх, аудит, хаягийн жагсаалт бүгд хэвээр үйлчилнэ.
 
@@ -46,7 +46,7 @@ frontend, frontend env-д `MONITOR_HOST`, консолын API-ийн `ALLOWED_O
 
 | Нөхцөл | Хариу |
 | --- | --- |
-| `MONITOR_HOST` хоосон | proxy шийдэхгүй; layout ([`features/console/console-app.ts`](../../frontends/classic/src/features/console/console-app.ts)) production-д 404, бусад орчинд нээлттэй |
+| `MONITOR_HOST` хоосон | proxy шийдэхгүй; layout ([`portals/admin/console/console-app.ts`](../../frontends/classic/src/portals/admin/console/console-app.ts)) production-д 404, бусад орчинд нээлттэй |
 | Мониторингийн хост, `/` | `/monitoring`-ийг хаяг өөрчлөхгүйгээр (rewrite); `/monitoring` → 308 `/` |
 | Мониторингийн хост, `/monitoring/*` эсвэл `/brand/*` | зөвшөөрнө (CSP nonce-той) |
 | Мониторингийн хост, өөр зам (үүнд `/api` ч орно) | 404 |

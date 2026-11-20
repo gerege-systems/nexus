@@ -17,7 +17,7 @@ import type { JoinDoor, JoinField } from "@/shared/api/client";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { useProfilePrefill } from "@/shared/profile-prefill";
-import { JoinSignIn } from "@/features/organisation/join-sign-in";
+import { JoinSignIn } from "@/portals/org/organisation/join-sign-in";
 const INPUT_TYPE: Partial<Record<JoinField["type"], string>> = { phone: "tel", email: "email", date: "date", number: "number" };
 
 export default function JoinPage() {

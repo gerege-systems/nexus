@@ -6,7 +6,7 @@ import { Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow }
 
 import { MonitorHead, MonitorNotice } from "@/features/monitor/parts";
 import { useOverview } from "@/features/dwh/use-overview";
-import { cp } from "@/features/console/api";
+import { cp } from "@/portals/admin/console/api";
 import { describeError } from "@/shared/api/error";
 import { formatMoment, formatNumber } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";

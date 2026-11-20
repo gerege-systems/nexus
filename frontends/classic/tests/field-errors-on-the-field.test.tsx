@@ -26,10 +26,10 @@ vi.mock("@/features/auth/api", async (importOriginal) => ({
   redeemCode: auth.redeemCode,
 }));
 // The address row loads the person's own address; it is not what is asked here.
-vi.mock("@/features/profile/email-row", () => ({ EmailRow: () => null }));
+vi.mock("@/portals/me/profile/email-row", () => ({ EmailRow: () => null }));
 
 import SetPasswordPage from "@/app/(auth)/login/set-password/page";
-import { UsernameForm } from "@/features/profile/security-card";
+import { UsernameForm } from "@/portals/me/profile/security-card";
 import { ApiError } from "@/shared/api/request";
 
 /** The text of everything the field says describes it. */

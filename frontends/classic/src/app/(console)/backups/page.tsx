@@ -5,7 +5,7 @@ import { cn } from "@gerege-systems/ui";
 
 import { BACKUP_HOURS, RESTORE_TEST_DAYS, asMB, daysSince, hoursSince, useBackups } from "@/features/backups/use-backups";
 import { ChartCard, Figure, MonitorHead, MonitorNotice } from "@/features/monitor/parts";
-import type { Series } from "@/features/console/api";
+import type { Series } from "@/portals/admin/console/api";
 import { formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 

@@ -17,7 +17,7 @@
 ## Юу, хаана
 
 `DEVELOPER_HOST` (жишээ нь `developer.gerege.mn`) дээр `/dev` замд. Консолын frame-ийг
-(`features/console/console.tsx`, `DeveloperConsole`-оор) ашигладаг ч өөр session-тэй: консол `/api/platform/v1`-ээс операторыг
+(`portals/admin/console/console.tsx`, `DeveloperConsole`-оор) ашигладаг ч өөр session-тэй: консол `/api/platform/v1`-ээс операторыг
 асууж өөрийн формоор нэвтрүүлдэг бол хөгжүүлэгчийн сайт `/api/v1/auth/me`-ээс асууж, танихгүй хүнийг
 платформын e-ID нэвтрэлт рүү явуулна (`DeveloperLanding` хаалга; заавар хуудсууд нээлттэй — доор). Ганц app-тай тул rail-гүй, нэг эвхэгддэг sidebar-тай.
 
