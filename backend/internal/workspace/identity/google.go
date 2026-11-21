@@ -126,7 +126,7 @@ func (h *Handlers) HandleGoogleLinkStart(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	beginOIDC(w, r, h.googleLogin, ssoclient.GoogleFlow, ssoclient.Flow{Next: "/me/dashboard", Link: true},
+	beginOIDC(w, r, h.googleLogin, ssoclient.GoogleFlow, ssoclient.Flow{Next: "/account/dashboard", Link: true},
 		"could not start a Google link", h.failGoogleLink)
 }
 
@@ -217,7 +217,7 @@ func (h *Handlers) HandleGoogleCallback(w http.ResponseWriter, r *http.Request) 
 	// verified is no more usable as a label on somebody's profile than it is
 	// as a way in.
 	if flow.Link {
-		h.linkGoogleToCurrentAccount(w, r, identity, ssoclient.SafeNext(flow.Next, "/me/dashboard"))
+		h.linkGoogleToCurrentAccount(w, r, identity, ssoclient.SafeNext(flow.Next, "/account/dashboard"))
 		return
 	}
 

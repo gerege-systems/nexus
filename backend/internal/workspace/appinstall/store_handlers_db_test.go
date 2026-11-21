@@ -76,7 +76,7 @@ func TestHandleMenusForAHomeCallerDoesNotFailOnAnEmptyTenant(t *testing.T) {
 
 	found := false
 	for _, m := range menus {
-		if m.Path == "/me/dashboard" {
+		if m.Path == "/account/dashboard" {
 			found = true
 			break
 		}
@@ -167,7 +167,7 @@ func TestHandleMenusForAPersonalWorkspaceGetsTheProfileMenu(t *testing.T) {
 
 	profile, org := false, false
 	for _, m := range menus {
-		if m.Path == "/me/dashboard" {
+		if m.Path == "/account/dashboard" {
 			profile = true
 		}
 		if strings.HasPrefix(m.Path, "/org/") || m.Path == "/apps" {

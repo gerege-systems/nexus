@@ -103,7 +103,7 @@ test("unread notifications are what is waiting", () => {
     kind: "k",
     title: "Гэрээ батлах",
     body: "",
-    link: "/me/messages?f=requests",
+    link: "/account/messages?f=requests",
     created_at: "",
     read_at: null,
   };

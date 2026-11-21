@@ -40,7 +40,7 @@
     "src/portals/admin/console/operator-dashboard.tsx → src/portals/me/home/cards.tsx": "the console's dashboard drawn with the user dashboard's activity card"
   },
   "long": {
-    "src/app/(account)/me/settings/appearance/page.tsx": 871,
+    "src/app/(account)/account/settings/appearance/page.tsx": 871,
     "src/app/(apps)/apps/appstore/publisher/page.tsx": 626,
     "src/app/(organisation)/org/[org]/reports/page.tsx": 871,
     "src/app/(organisation)/org/[org]/settings/access/page.tsx": 798,
@@ -66,8 +66,8 @@
     "src/shell/layout.tsx": 1474
   },
   "thickPages": {
-    "src/app/(account)/me/(home)/eid/page.tsx": 37,
-    "src/app/(account)/me/settings/appearance/page.tsx": 871,
+    "src/app/(account)/account/(home)/eid/page.tsx": 37,
+    "src/app/(account)/account/settings/appearance/page.tsx": 871,
     "src/app/(apps)/apps/appstore/publisher/page.tsx": 626,
     "src/app/(apps)/apps/appstore/registry/page.tsx": 388,
     "src/app/(apps)/apps/appstore/review/page.tsx": 269,

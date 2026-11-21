@@ -61,7 +61,7 @@ export function Services() {
     { initial: [] as Service[] },
   );
   const services: Service[] = [
-    // A home's own: signing any PDF with the person's e-ID (/me/sign).
+    // A home's own: signing any PDF with the person's e-ID (/account/sign).
     ...(home
       ? [
           {
@@ -70,7 +70,7 @@ export function Services() {
             description: t("web.services.sign_desc"),
             icon: "pen-line",
             order: 1,
-            path: "/me/sign",
+            path: "/account/sign",
           },
         ]
       : []),

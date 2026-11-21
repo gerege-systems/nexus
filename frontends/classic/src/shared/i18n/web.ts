@@ -152,7 +152,7 @@ export const web = {
   },
   "web.services.store": { mn: "Апп Дэлгүүр", en: "App Store" },
   "web.services.none": { mn: "Одоогоор үйлчилгээ зарласан апп алга.", en: "No app offers a service yet." },
-  // «Хүсэлт»: the Inbox and the Outbox as its tabs (app/(account)/me/messages).
+  // «Хүсэлт»: the Inbox and the Outbox as its tabs (app/(account)/account/messages).
   "web.requests.title": { mn: "Үйл явдал", en: "Activity" },
   "web.requests.sub": { mn: "Танд ирсэн, таны илгээсэн бүхэн нэг дор.", en: "What came to you and what you sent, in one place." },
   // The Inbox (src/portals/me/home/inbox, /me/messages/inbox; the console's /cp/inbox).
@@ -270,7 +270,7 @@ export const web = {
   "web.view.tenants": { mn: "Байгууллагууд", en: "Organisations" },
   "web.view.personal": { mn: "Хувийн", en: "Personal" },
   "web.view.my_requests": { mn: "Миний хүсэлтүүд", en: "My requests" },
-  "web.label.home_hint": { mn: "e-ID, миний аппууд", en: "e-ID, my apps" },
+  "web.action.go_home": { mn: "Хувийн орчин руу очих", en: "Go to your personal space" },
   "web.message.join_pending": { mn: "Нэгдэх хүсэлт · админ шийдэхийг хүлээж байна", en: "Request to join · waiting for an admin" },
   "web.label.keys_choose": { mn: "сонгох", en: "choose" },
   "web.label.keys_switch": { mn: "шилжих", en: "switch" },
@@ -335,7 +335,7 @@ export const web = {
     mn: "Та одоо хувийн гэртээ байна, харьяалагдах байгууллага алга.",
     en: "You are in your personal home and belong to no organisation.",
   },
-  // An /org/<id>/… link to an organisation other than the session's (portals/org/organisation/org-address).
+  // An /org/<slug>/… link to an organisation other than the session's (portals/org/organisation/org-address).
   "web.org_link.title": { mn: "Өөр байгууллагын хуудас", en: "A page of another organisation" },
   "web.org_link.body": {
     mn: "Энэ холбоос таны одоо ажиллаж буй орчноос өөр байгууллагын хуудсыг нээнэ. Тэр байгууллага руу шилжих үү?",
@@ -377,7 +377,7 @@ export const web = {
     mn: "Нэвтрэх нэр, нууц үг, passkey, и-мэйлээр ирэх мэдэгдэл.",
     en: "Your username, password, passkeys and e-mail notifications.",
   },
-  // The person's own «Тохиргоо» (app/(account)/me/settings/layout.tsx).
+  // The person's own «Тохиргоо» (app/(account)/account/settings/layout.tsx).
   "web.settings.tab.appearance": { mn: "Харагдах байдал", en: "Appearance" },
   "web.settings.tab.account": { mn: "Бүртгэл", en: "Account" },
   "web.settings.prefs.title": { mn: "Хувийн тохиргоо", en: "Preferences" },

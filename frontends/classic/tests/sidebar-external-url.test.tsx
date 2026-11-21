@@ -27,7 +27,7 @@ const api = vi.hoisted(() => ({
       app_name: "Профайл",
       parent_id: "profile_modules",
       label: "Хянах самбар",
-      path: "/me/dashboard",
+      path: "/account/dashboard",
       icon: "gauge",
       order: 10,
       app_order: 1,
@@ -72,7 +72,7 @@ const api = vi.hoisted(() => ({
 
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/me/dashboard",
+  usePathname: () => "/account/dashboard",
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), back: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
 }));

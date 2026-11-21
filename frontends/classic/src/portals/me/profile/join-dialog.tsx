@@ -81,7 +81,7 @@ export function AskToJoinDialog({ onClose, onAsked }: { onClose: () => void; onA
     setFailed("");
     try {
       const { id } = await openOrgConversation(orgSlug);
-      router.push(`/me/messages?c=${id}`);
+      router.push(`/account/messages?c=${id}`);
       onClose();
     } catch (err: unknown) {
       setFailed(describeError(err, t));
@@ -102,7 +102,7 @@ export function AskToJoinDialog({ onClose, onAsked }: { onClose: () => void; onA
             <Alert variant="success" live>
               <span className="flex flex-wrap items-center gap-3">
                 <span className="flex-1">{t("me.message.joined", { name: joined.name })}</span>
-                <Button size="sm" onClick={() => void api.switchTenant(joined.id).then(() => window.location.assign("/"))}>
+                <Button size="sm" onClick={() => void api.switchTenant(joined.id).then(() => window.location.assign("/dashboard"))}>
                   {t("me.action.open_workspace")}
                 </Button>
               </span>

@@ -40,7 +40,7 @@ export type BoardMenu = {
 };
 
 /** The bar's own sections (frame.tsx): a menu row that leads to one is not said again beside the screen. */
-const SECTIONS = ["/me/dashboard", "/me/messages", "/me/services"];
+const SECTIONS = ["/account/dashboard", "/account/messages", "/account/services"];
 /** The platform's own rows: grouped as the menu groups them («Миний тохиргоо»), not all under one app. */
 const PLATFORM = "nexus.platform";
 
@@ -92,21 +92,20 @@ function WithSide({ pathname, menus, children }: { pathname: string; menus: Boar
 }
 
 /** The person's home, where signing in lands. */
-export const PERSON_HOME = "/me/dashboard";
+export const PERSON_HOME = "/account/dashboard";
 
 export function BoardShell({ pathname, menus, children }: { pathname: string; menus: BoardMenu[]; children: React.ReactNode }) {
   const { me } = useAccess();
   const asks = useAsks();
   // «Харилцагчид» is a section of the bar, the messenger the whole width: its partners and requests are its own filters.
-  const messages = pathname === "/me/messages" || pathname.startsWith("/me/messages/");
+  const messages = pathname === "/account/messages" || pathname.startsWith("/account/messages/");
   // «Самбар»: the overview and the report, the bar's section with its own two-row menu.
-  const dash = pathname === PERSON_HOME ? "home" : pathname === "/me/report" ? "report" : null;
+  const dash = pathname === PERSON_HOME ? "home" : pathname === "/account/report" ? "report" : null;
   return (
-    <BoardFrame side="me" me={me?.name || ""} waiting={asks?.length ?? 0} messages={messages} wide={dash === "home"}>
+    <BoardFrame side="me" me={me?.name || ""} waiting={asks?.length ?? 0} messages={messages}>
       {messages ? (
         children
       ) : dash ? (
-        // The wide frame leaves the home's cards the room the workspace shell gave them.
         <WithMenu menu={<DashMenu current={dash} />}>{children}</WithMenu>
       ) : (
         <WithSide pathname={pathname} menus={menus}>

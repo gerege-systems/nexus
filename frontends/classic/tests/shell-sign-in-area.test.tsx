@@ -161,7 +161,7 @@ test("a home is the person's portal: the board's frame, its sections in the bar 
       app_name: "Платформ",
       parent_id: "platform_modules",
       label: "Хянах самбар",
-      path: "/me/dashboard",
+      path: "/account/dashboard",
       icon: "gauge",
       order: 10,
       app_order: 1,
@@ -172,7 +172,7 @@ test("a home is the person's portal: the board's frame, its sections in the bar 
       app_name: "Платформ",
       parent_id: "platform_modules",
       label: "Профайл",
-      path: "/me/profile",
+      path: "/account/profile",
       icon: "circle-user",
       order: 20,
       app_order: 1,
@@ -190,7 +190,7 @@ test("a home is the person's portal: the board's frame, its sections in the bar 
     },
   ] as never);
 
-  shellAt("/me/dashboard");
+  shellAt("/account/dashboard");
 
   // The person's screens stand in the board's frame (portals/me/board): its bar names the sections,
   // «Самбар» is the home where signing in lands; every section is under /me.
@@ -198,9 +198,9 @@ test("a home is the person's portal: the board's frame, its sections in the bar 
   expect(document.querySelector("[data-board-head]")).not.toBeNull();
   expect(railTiles()).toHaveLength(0);
   const hrefs = (name: string) => screen.getAllByRole("link", { name: new RegExp(name) }).map((a) => a.getAttribute("href"));
-  expect(hrefs("board\\.home")).toContain("/me/dashboard");
-  expect(hrefs("board\\.settings")).toContain("/me/profile");
-  expect(hrefs("board\\.services")).toContain("/me/services");
+  expect(hrefs("board\\.home")).toContain("/account/dashboard");
+  expect(hrefs("board\\.settings")).toContain("/account/profile");
+  expect(hrefs("board\\.services")).toContain("/account/services");
   // A person has no App Store (backend workspace/menu gives a home no store row).
   expect(screen.queryAllByRole("link", { name: /web\.label\.store_short|web\.menu\.app_store|Дэлгүүр/ })).toHaveLength(0);
 });

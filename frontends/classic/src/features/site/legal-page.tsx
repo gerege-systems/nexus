@@ -89,7 +89,7 @@ export function DataDeletionPage() {
       <h2>Facebook холболтоо салгах</h2>
       <ul>
         <li>
-          Нэвтэрч ороод <a href="/me/settings">Тохиргоо</a> → нэвтрэх аргууд хэсгээс Facebook-ийг «Салгах». Бидэнд хадгалагдсан таны
+          Нэвтэрч ороод <a href="/account/settings">Тохиргоо</a> → нэвтрэх аргууд хэсгээс Facebook-ийг «Салгах». Бидэнд хадгалагдсан таны
           Facebook ID, нэр тэр даруй устна.
         </li>
         <li>Эсвэл Facebook дээр: Settings &amp; privacy → Settings → Apps and websites → энэ аппыг «Remove».</li>
@@ -103,8 +103,8 @@ export function DataDeletionPage() {
       <h2>Remove the Facebook connection</h2>
       <ul>
         <li>
-          Sign in, open <a href="/me/settings">Settings</a> → sign-in methods and choose “Unlink” next to Facebook. Your Facebook ID and
-          name stored with us are deleted immediately.
+          Sign in, open <a href="/account/settings">Settings</a> → sign-in methods and choose “Unlink” next to Facebook. Your Facebook ID
+          and name stored with us are deleted immediately.
         </li>
         <li>Or on Facebook: Settings &amp; privacy → Settings → Apps and websites → “Remove” this app.</li>
       </ul>

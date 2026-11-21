@@ -25,7 +25,7 @@ vi.mock("next/navigation", async () => {
         nav.listeners.forEach((l) => l());
       },
     }),
-    usePathname: () => "/me/dashboard",
+    usePathname: () => "/account/dashboard",
     useSearchParams: () => {
       const search = React.useSyncExternalStore(
         (l) => {
@@ -128,8 +128,8 @@ vi.mock("@/shell/api", () => ({
 beforeEach(() => {
   nav.search = "";
 });
-import MyDashboardPage from "@/app/(account)/me/(home)/dashboard/page";
-import ProfilePage from "@/app/(account)/me/(home)/profile/page";
+import MyDashboardPage from "@/app/(account)/account/(home)/dashboard/page";
+import ProfilePage from "@/app/(account)/account/(home)/profile/page";
 import { MyOrganisations } from "@/portals/me/profile/account-screens";
 import { Notifications } from "@/portals/me/home/notifications";
 import { resetAccess } from "@/shell/access";
@@ -197,7 +197,7 @@ test("Нүүр: мэндчилгээ, хийх зүйл, апп, шинэ зүй
   render(<MyDashboardPage />);
   expect(await screen.findByRole("heading", { name: /Сайн байна уу, Батболд/ })).toBeDefined();
   expect(await screen.findByText("Мөнгө илгээх")).toBeDefined();
-  expect(screen.getByRole("link", { name: /Апп нэмэх/ }).getAttribute("href")).toBe("/me/apps");
+  expect(screen.getByRole("link", { name: /Апп нэмэх/ }).getAttribute("href")).toBe("/account/apps");
   expect(await screen.findByText("Гэрэгэ")).toBeDefined();
 });
 
@@ -231,7 +231,7 @@ test("sandbox-гүй хүнд «Хувийн байгууллага нээх»: 
   await user.click(await within(panel).findByRole("button", { name: "me.action.found_sandbox" }));
   await waitFor(() => expect(api.switchTenant).toHaveBeenCalledWith("t-sbx"));
   expect(stub.openSandbox).toHaveBeenCalledTimes(1);
-  await waitFor(() => expect(assign).toHaveBeenCalledWith("/"));
+  await waitFor(() => expect(assign).toHaveBeenCalledWith("/dashboard"));
   vi.unstubAllGlobals();
 });
 
@@ -244,7 +244,7 @@ test("sandbox-тай бол жагсаалтад slug-аараа, нээх то�
   render(<MyOrganisations />);
   const panel = document.body;
   expect(await within(panel).findByText("sbx-abcdefghij")).toBeDefined();
-  expect(await within(panel).findByRole("button", { name: "me.action.open_sandbox" })).toBeDefined();
+  expect(await within(panel).findByRole("button", { name: "Батболд — me.action.open_workspace" })).toBeDefined();
   expect(within(panel).queryByRole("button", { name: "me.action.found_sandbox" })).toBeNull();
   expect(stub.openSandbox).not.toHaveBeenCalled();
 });

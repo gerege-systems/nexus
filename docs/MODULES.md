@@ -137,7 +137,7 @@ Distribution icon нэмэх:
 ### Платформын байр (`place`): Ирсэн, Илгээсэн, Тохиргоо
 
 **Дүрэм:** апп өөрийн Inbox, Outbox, Тохиргоо цэс зурахгүй. Платформын хүсэлт нэг
-жагсаалт: «Мессеж»-ийн «Хүсэлт» шүүлтүүр (`/me/messages?f=requests`) — ирсэн, илгээсэн
+жагсаалт: «Мессеж»-ийн «Хүсэлт» шүүлтүүр (`/account/messages?f=requests`) — ирсэн, илгээсэн
 хоёулаа, мөр бүр аль чиглэлд явсныг хэлнэ ([REQUESTS.md](REQUESTS.md)). Апп өөрийн
 бүтэн жагсаалт, тохиргооны дэлгэцээ `place`-ээр зарлана (`nexus.PlaceInbox`, `PlaceOutbox`,
 `PlaceSettings`, `PlaceServices`). Мэдэгдэл (зөвхөн мэдээлдэг зүйл) хонхонд гарна.
@@ -156,7 +156,7 @@ Distribution icon нэмэх:
 - **Дүрэм:** апп өөрийн хийж чадах, иргэнд чиглэсэн **бүх** үйлчилгээгээ `place: "services"`-ээр
   зарлана. Нэг үйлчилгээ нь нэг мөр бөгөөд `description`/`descriptions`-ээр card дээр нэг
   мөр тайлбар өгнө. «Үйлчилгээ» нь бүх workspace-ийн цэсэнд, утасны доод tab-д байнга харагдана
-  (`/me/services`).
+  (`/account/services`).
 - «Үйлчилгээ»-ний card бүрийг хэнд харуулахыг (ажилтан, түнш, нийтэд) байгууллага
   «Үйлчилгээний хандалт» (`/org/settings/services`, migration 00204) дээр шийднэ.
 - Платформд үл мэдэгдэх утга (`"place": "home"`) энгийн цэсний мөр гэж тооцогдоно.
@@ -327,7 +327,7 @@ tile, цэс, `/api/platform/v1/apps/{id}` доорх API нь солигдон�
 `coreapps.PlatformID`) — `app_installations` мөр шаарддаггүй, агуулга нь ажлын мужийн
 төрлөөс хамаарна:
 
-- **Хүний гэр:** «Хувийн» (самбар `/me/dashboard`, харилцагчид `/me/messages`,
+- **Хүний гэр:** «Хувийн» (самбар `/account/dashboard`, харилцагчид `/account/messages`,
   үйлчилгээ) ба «Миний тохиргоо» (хувийн мэдээлэл, харагдац, миний байгууллагууд,
   аюулгүй байдал, холболт, файлын сан). App Store байхгүй.
 - **Байгууллага:** «Байгууллага» (самбар `/org/dashboard`, харилцагчид,
@@ -368,7 +368,7 @@ slug нь нөөцлөгдсөн (эхлэх үед panic).
 Цэсэнд `MenuDefinition.Frame`-ээр холбоно: `Frame: "/r/units/list"`. Платформ
 түүнийг `ValidateFrame`-ээр шалгаад (өөрийн `/r/<slug>/` дор, scheme, `?`, `#`,
 `//`, `..` байхгүй) `Path`-ийг бүрхүүлийн frame дэлгэц `/apps/frame/units/list`
-болгоно. Хувь хүний (personal) дуудагчид ижил мөр `/me/frame/units/list`
+болгоно. Хувь хүний (personal) дуудагчид ижил мөр `/account/frame/units/list`
 → `/r/me/units/list` руу заана. App тухайн гадаргуунд хуудас үйлчилдэггүй
 бол, эсвэл `Frame` буруу бол мөр цэснээс хасагдана. `Frame` manifest-ээс
 уншигддаггүй (`json:"-"`): гадаад апп энэ замыг авахгүй, тэдэнд
@@ -431,7 +431,7 @@ addEventListener("message", (e) => {
 ## Гурван түвшний App Store: console / workspace / person
 
 App Store нэг биш, гурав: консол өөрийн (`/cp/apps`, дээрх хэсэг), байгууллагын
-өөрийн (`/apps`) ба одоо хүн өөрийнхөө өөрийн (`/me/apps`). Аль нь ч бусдынхыг
+өөрийн (`/apps`) ба одоо хүн өөрийнхөө өөрийн (`/account/apps`). Аль нь ч бусдынхыг
 дуурайдаггүй — гурвуулаа `catalog.CatalogApp`-аас ирдэг ижил каталогийг өөр өөр
 шүүлтүүрээр харна.
 
@@ -454,7 +454,7 @@ Manifest `"surfaces": [...]`-ээр аль хэлбэрт нь өөрийгөө 
   `person_store.go`-гийн `personApp`): `HasSurface(catalog.SurfacePerson)`;
   таарахгүй бол суулгах/идэвхжүүлэх/устгах/түүх — бүх бичих зам
   `ErrNotPersonApp` → 404 буцаана, каталогт байхгүй slug-тай адилхан.
-  2026-10-21-ээс хойш хүнд дэлгүүрийн дэлгэц (`/me/apps`) байхгүй: person-surface
+  2026-10-21-ээс хойш хүнд дэлгүүрийн дэлгэц (`/account/apps`) байхгүй: person-surface
   аппыг дистрибуц `DefaultPersonApps`-аар хүн бүрд суулгана (power-grid-mn-ийн
   PowerGrid App). API (`/person/apps*`) ба person gate хэвээр.
 
@@ -531,13 +531,13 @@ Distribution өөрийн person app-ийг хүн бүрт анхдагчаар
 
 **Хүн аппдаа хаанаас хүрэх вэ.** Гэрийн цэс `MenuPermission` зарласан app-ийг
 бүхэлд нь алгасдаг (дээрх хэсэг), арын албатай апп түүнийг арын албандаа зарладаг.
-Тиймээс хүний орох хаалга нь `/me/dashboard`-ийн «Миний аппууд»: `GET /person/apps`
+Тиймээс хүний орох хаалга нь `/account/dashboard`-ийн «Миний аппууд»: `GET /person/apps`
 суусан, идэвхтэй гэж хэлсэн, `shared/person-screens.ts`-д замтай апп л tile болно.
 Хүнд суулгаагүй бол person gate 403 буцаана; дэлгэц нь тэр үед
 `POST /person/apps/<slug>/install`-ыг санал болгож болно, гэхдээ ердийн зам нь
 distribution-ий `host.Options.DefaultPersonApps`.
 
-**Хүний гэр.** `/me/dashboard` нь санхүүгийн тоймын бүтэцтэй (`src/portals/me/home`):
+**Хүний гэр.** `/account/dashboard` нь санхүүгийн тоймын бүтэцтэй (`src/portals/me/home`):
 бүртгэлийн картууд, сүүлийн үйлдэл, мэдэгдэл, «Миний аппууд». Апп гэрт карт нэмэх
 бол эхлээд `holds(apps, slug)` (`shared/person-screens.ts`, `GET /person/apps`), дараа нь `next/dynamic`-аар
 аппын chunk — барихгүй хүнд тэр аппын route руу ганц ч хүсэлтгүй. Нийтлэг картын хэлбэр (`IconChip`, `PillAction`, `StatCard`)

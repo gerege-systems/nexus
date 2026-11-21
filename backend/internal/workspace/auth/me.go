@@ -30,15 +30,15 @@ func (h *Handlers) HandleMe(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var name, email string
-	var tenantName, workspaceKind string
+	var tenantName, tenantSlug, workspaceKind string
 	var sandbox bool
 	_ = h.db.QueryRow(r.Context(), `SELECT name, email FROM registry.users WHERE id = $1`, claims.UserID).Scan(&name, &email)
 	// kind comes back with the name because the shell decides which of two
 	// layouts to draw from it, and a second round trip for one word on the
 	// request every screen makes first is a second round trip on every screen.
 	if claims.WorkspaceID != "" {
-		_ = h.db.QueryRow(r.Context(), `SELECT name, kind, sandbox FROM registry.tenants WHERE id = $1`,
-			claims.WorkspaceID).Scan(&tenantName, &workspaceKind, &sandbox)
+		_ = h.db.QueryRow(r.Context(), `SELECT name, slug, kind, sandbox FROM registry.tenants WHERE id = $1`,
+			claims.WorkspaceID).Scan(&tenantName, &tenantSlug, &workspaceKind, &sandbox)
 	} else {
 		// Signed in and standing in no workspace, which since 00094 is what
 		// belonging to no organisation looks like.
@@ -80,6 +80,7 @@ func (h *Handlers) HandleMe(w http.ResponseWriter, r *http.Request) {
 		ID:         claims.UserID,
 		TenantID:   claims.WorkspaceID,
 		TenantName: tenantName,
+		TenantSlug: tenantSlug,
 		// "organisation", "personal", or "none" for a session standing in no
 		// workspace at all. The wire keeps saying tenant for the two fields
 		// above, which existed before the word changed; this one is new, so it
@@ -117,9 +118,11 @@ func (h *Handlers) HandleMe(w http.ResponseWriter, r *http.Request) {
 // go out as "Notices", so the banner it feeds was never drawn, and nothing on
 // either side of the wire said so.
 type meResponse struct {
-	ID            string   `json:"id"`
-	TenantID      string   `json:"tenant_id"`
-	TenantName    string   `json:"tenant_name"`
+	ID         string `json:"id"`
+	TenantID   string `json:"tenant_id"`
+	TenantName string `json:"tenant_name"`
+	// TenantSlug is the workspace's address: an organisation's screens are /org/<slug>/….
+	TenantSlug    string   `json:"tenant_slug"`
 	WorkspaceKind string   `json:"workspace_kind"`
 	Sandbox       bool     `json:"sandbox"`
 	Name          string   `json:"name"`

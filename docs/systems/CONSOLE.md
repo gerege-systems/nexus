@@ -162,7 +162,7 @@ Ops-ийг устгавал tile нуугдана, route нь хэвээр (`/cp
 
 | Багц | Юу | Гол route (`/api/platform/v1`) |
 | --- | --- | --- |
-| `operator` | Данс, role, session, TOTP, e-ID, impersonation, дөрвөн middleware, `Do` | `/session`, `/session/eid*`, `/me`, `/step-up`, `/me/eid` |
+| `operator` | Данс, role, session, TOTP, e-ID, impersonation, дөрвөн middleware, `Do` | `/session`, `/session/eid*`, `/me`, `/step-up`, `/account/eid` |
 | `operators` | Оператор нэмэх, role, идэвхгүй болгох (`operator.write`, audit) | `/operators…`, `/me/password`, `/me/name`, `/me/activity` |
 | `tenants` | Байгууллагын амьдрал: нээх (ганцаар, `bulk`), түдгэлзүүлэх, засвар, экспорт, 30 хоногийн устгал, quota, appууд, гишүүд ба role, impersonate; хөгжүүлэгч байгууллагын анхны админ | `/tenants…`, `/deletions`, `/directory/*`, `/root-admin` |
 | `support` | Түгжээ тайлах, session дуусгах, нэвтрэх холбоос — route-гүй, бусдад үйлчилнэ | — |

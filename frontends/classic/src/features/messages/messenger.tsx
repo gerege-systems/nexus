@@ -6,7 +6,7 @@
  * All rights reserved.
  */
 
-// «Мессеж» (/me/messages): the conversation list beside the open thread, picked by ?c=. In a home, the
+// «Мессеж» (/account/messages): the conversation list beside the open thread, picked by ?c=. In a home, the
 // citizen's threads with organisations; in an organisation, its staff's and the citizens' the person may see.
 // On a phone the thread takes the list's place. One list, no other screens (2026-11-14): what waits on an answer
 // (a connection, an app's request) on top, then the conversations, then a partner not written to yet. A request
@@ -60,8 +60,8 @@ export function Messenger() {
   const { t } = useI18n();
   const router = useRouter();
   const search = useSearchParams();
-  // The person's (/me/messages) or an organisation's (/org/<id>/messages): the links stay where it is.
-  const PATH = (usePathname() ?? "").match(/^.*?\/messages(?=\/|$)/)?.[0] ?? "/me/messages";
+  // The person's (/account/messages) or an organisation's (/org/<slug>/messages): the links stay where it is.
+  const PATH = (usePathname() ?? "").match(/^.*?\/messages(?=\/|$)/)?.[0] ?? "/account/messages";
   const openId = search.get("c") ?? "";
   // A notification names the workspace its conversation is read in (&w=, messages.go).
   const wanted = search.get("w") ?? "";

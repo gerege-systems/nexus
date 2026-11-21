@@ -194,9 +194,9 @@ export function SummaryCards({ s, T }: { s: Summary } & TP) {
     </>
   );
   const stats: [string, ReactNode, string, ReactNode, ReactNode?][] = [
-    ["/me/eid/certificates", <FileKey2 key="i" />, T("profile.eid.stat.certs_valid"), of(s.certificates.valid, s.certificates.total)],
+    ["/account/eid/certificates", <FileKey2 key="i" />, T("profile.eid.stat.certs_valid"), of(s.certificates.valid, s.certificates.total)],
     [
-      "/me/eid/activity",
+      "/account/eid/activity",
       <LogIn key="i" />,
       T("profile.eid.stat.auth"),
       s.activity.authentication,
@@ -204,8 +204,8 @@ export function SummaryCards({ s, T }: { s: Summary } & TP) {
         {T("profile.eid.stat.sign")}: {s.activity.signature}
       </p>,
     ],
-    ["/me/eid/devices", <Smartphone key="i" />, T("profile.eid.stat.devices"), of(s.devicesActive, s.devicesTotal)],
-    ["/me/eid/representations", <Building2 key="i" />, T("profile.eid.stat.orgs"), s.representationCount],
+    ["/account/eid/devices", <Smartphone key="i" />, T("profile.eid.stat.devices"), of(s.devicesActive, s.devicesTotal)],
+    ["/account/eid/representations", <Building2 key="i" />, T("profile.eid.stat.orgs"), s.representationCount],
   ];
   return (
     <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -232,13 +232,13 @@ export function SummaryCards({ s, T }: { s: Summary } & TP) {
           </div>
         </div>
         <div className="mt-auto grid grid-cols-3 gap-2">
-          <PillAction primary icon={<FileKey2 />} href="/me/eid/certificates">
+          <PillAction primary icon={<FileKey2 />} href="/account/eid/certificates">
             {T("profile.eid.tab.certificates")}
           </PillAction>
-          <PillAction icon={<LogIn />} href="/me/eid/activity">
+          <PillAction icon={<LogIn />} href="/account/eid/activity">
             {T("profile.eid.tab.activity")}
           </PillAction>
-          <PillAction icon={<Baby />} href="/me/eid/children">
+          <PillAction icon={<Baby />} href="/account/eid/children">
             {T("profile.eid.tab.children")}
           </PillAction>
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronsUpDown, Plus } from "lucide-react";
+import { ChevronDown, ChevronsUpDown, Plus } from "lucide-react";
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, cn } from "@gerege-systems/ui";
 import { AskToJoinDialog, FoundOrganisationDialog } from "@/portals/me/profile/organisations-section";
 
@@ -49,18 +49,11 @@ export function TenantSwitcher({
   const label = `${currentName} — ${t("web.action.switch_tenant")}`;
   const panel = variant === "panel",
     mark = variant === "mark";
-  // The card's name and its line under it: the role as a badge, then the rest.
+  // The card's name and its line under it (role · members), as the panel's header draws a home's.
   const named = (
-    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-      <b className="truncate text-sm leading-[1.2] text-foreground">{currentName}</b>
-      {sub && (
-        <span className="flex min-w-0 items-center gap-1.5 text-xs text-subtle">
-          <span className="shrink-0 rounded-[5px] bg-surface px-1.5 py-px text-[11px] font-bold text-accent-subtle-foreground">
-            {sub.split(" · ")[0]}
-          </span>
-          <span className="truncate">{sub.split(" · ").slice(1).join(" · ")}</span>
-        </span>
-      )}
+    <span className="flex min-w-0 flex-1 flex-col leading-[1.2]">
+      <b className="truncate text-sm text-foreground">{currentName}</b>
+      {sub && <span className="truncate text-xs text-subtle">{sub}</span>}
     </span>
   );
   if (panel && still)
@@ -87,7 +80,8 @@ export function TenantSwitcher({
             className={cn(
               "flex min-w-0 items-center gap-2 rounded-md text-start outline-none",
               panel
-                ? "w-full gap-2.5 rounded-[14px] border border-accent-border bg-accent-soft p-1.5 hover:bg-accent-soft! dark:border-accent/40"
+                ? // The account menu's trigger in the top bar (UserMenu), the same card: the letters, the name over the role.
+                  "group w-full gap-2.5 rounded-[14px] border border-accent-border py-1 ps-1 pe-2.5 dark:border-accent/40"
                 : mark
                   ? "size-11 justify-center rounded-[12px]"
                   : "h-11 px-1.5",
@@ -100,12 +94,10 @@ export function TenantSwitcher({
               ? named
               : !mark && <span className="hidden max-w-56 truncate text-sm font-semibold text-foreground md:block">{currentName}</span>}
             {panel ? (
-              <span
+              <ChevronDown
+                className="size-3.5 shrink-0 text-foreground-subtle transition-transform group-data-[state=open]:rotate-180"
                 aria-hidden
-                className="grid size-7 shrink-0 place-items-center rounded-[8px] border border-accent-border bg-surface dark:border-line"
-              >
-                <ChevronsUpDown className="size-3.5 text-foreground-subtle" />
-              </span>
+              />
             ) : (
               !mark && <ChevronsUpDown className="hidden size-4 shrink-0 text-foreground-subtle md:block" aria-hidden />
             )}

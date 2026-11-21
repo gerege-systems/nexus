@@ -95,7 +95,7 @@ func TestAPersonalCallerIsFramedIntoThePersonTree(t *testing.T) {
 			personPath = m.Path
 		}
 	}
-	if personPath != "/me/frame/units/list" {
+	if personPath != "/account/frame/units/list" {
 		t.Fatalf("the person entry points at %q, want /me/frame/units/list", personPath)
 	}
 }

@@ -26,7 +26,6 @@ import { useAccess } from "@/shell/access";
 import { withOrgId } from "@/shared/org-path";
 import UserMenu from "@/shell/user-menu";
 import { isHome } from "@/shell/workspace-kind.mjs";
-import { WorkspacePopup } from "./workspace-popup";
 import { tabPill, tabPillItem, tabPillOff, tabPillRaised } from "@/shared/tab-pill";
 import { tileOff, tileOn, tray } from "./side-menu";
 
@@ -84,12 +83,11 @@ function useUnreadMessages() {
   return unread;
 }
 
-/** The account: who, the workspace with a way to change it (./workspace-popup), the rest. */
+/** The account: who and the rest. An organisation is opened from «Миний тохиргоо» › «Харьяалагдах байгууллага». */
 function AccountMenu() {
   const account = useContext(AccountContext);
   const { me } = useAccess();
   const { t } = useI18n();
-  const [switching, setSwitching] = useState(false);
   if (!account) return null;
   const home = !me || isHome({ kind: me.workspace_kind });
   return (
@@ -97,7 +95,7 @@ function AccountMenu() {
     // and from lg up the name, in the bar's own on-colour.
     <span
       className={cn(
-        "[&>button]:h-11 [&>button]:rounded-xl [&>button]:border-on-accent/25 [&>button]:bg-on-accent/12 [&>button]:p-1 [&>button]:pe-2.5 [&>button]:text-on-accent [&>button]:shadow-none [&>button:hover]:bg-on-accent/20 [&>button[data-state=open]]:border-on-accent/40 [&>button[data-state=open]]:bg-on-accent/20",
+        "[&>button]:h-11 [&>button]:rounded-[14px]! [&>button]:border-on-accent/25 [&>button]:bg-on-accent/12 [&>button]:p-1 [&>button]:pe-2.5 [&>button]:text-on-accent [&>button]:shadow-none [&>button:hover]:bg-on-accent/20 [&>button[data-state=open]]:border-on-accent/40 [&>button[data-state=open]]:bg-on-accent/20",
         "[&>button_*]:text-on-accent [&>button>span:first-child]:size-9 [&>button>span:first-child]:rounded-full [&>button>span:first-child]:bg-on-accent/15",
         // The name and address from lg up, as the shell shows them: below that the bar keeps one line.
         "[&>button>span:nth-child(2)_b]:max-w-48",
@@ -110,14 +108,12 @@ function AccountMenu() {
         // The board's own screens, not the Classic ones the menu offers by default.
         links={[
           {
-            href: home ? "/me/profile" : withOrgId(me?.tenant_id, "/org/settings/general"),
+            href: home ? "/account/profile" : withOrgId(me?.tenant_slug, "/org/settings/general"),
             label: t("board.settings"),
             icon: <Settings aria-hidden />,
           },
         ]}
-        workspace={{ name: home ? t("board.ws.home") : me?.tenant_name || "", home, onSwitch: () => setSwitching(true) }}
       />
-      <WorkspacePopup open={switching} current={me?.tenant_id} onClose={() => setSwitching(false)} />
     </span>
   );
 }
@@ -150,7 +146,7 @@ function Bell() {
   }, []);
   return (
     <Link
-      href="/me/messages/notifications"
+      href="/account/messages/notifications"
       aria-label={t("board.bell")}
       title={t("board.bell")}
       className={glass + " relative grid size-11 place-items-center [&>svg]:size-[18px]"}
@@ -174,7 +170,6 @@ export function BoardFrame({
   waiting = 0,
   aside,
   below,
-  wide,
   children,
 }: {
   side: "me" | "org";
@@ -182,12 +177,10 @@ export function BoardFrame({
   settings?: boolean;
   /** «Үйлчилгээ» (./services), on either side: the bar marks it. */
   services?: boolean;
-  /** «Харилцаа» (/me/messages, every tab of it): the bar marks it. */
+  /** «Харилцаа» (/account/messages, every tab of it): the bar marks it. */
   messages?: boolean;
   /** What waits on the person in this organisation, on «Хийх». */
   waitingHere?: number;
-  /** A core screen inside the board: its own width, not the board's column. */
-  wide?: boolean;
   /** The person's name: the account menu says it now; kept for the screens that pass it. */
   me: string;
   /** What waits in the organisations, on the «Байгууллага» section. */
@@ -216,35 +209,35 @@ export function BoardFrame({
   const where = inOrg ? role : `${t("board.person")} · ${role}`;
   const unread = useUnreadMessages();
   // The person's settings are «Миний тохиргоо»'s rows (the profile, the e-ID record, /me/settings/…); services hold signing.
-  const inSettings = !!inSettingsScreen || /^\/me\/(settings|profile|eid)(\/|$)/.test(pathname);
-  const inServices = !!inServicesScreen || /^\/me\/(services|sign)(\/|$)/.test(pathname);
-  // Four sections on both sides, «Харилцагчид» first (the messenger, its partners and requests its filters),
-  // then «Үйлчилгээ», «Самбар» (the overview and the report, ./dash-menu), «Тохиргоо».
+  const inSettings = !!inSettingsScreen || /^\/account\/(settings|profile|eid)(\/|$)/.test(pathname);
+  const inServices = !!inServicesScreen || /^\/account\/(services|sign)(\/|$)/.test(pathname);
+  // Four sections on both sides, «Самбар» first (the overview and the report, ./dash-menu), then «Харилцагчид»
+  // (the messenger, its partners and requests its filters), «Үйлчилгээ», «Тохиргоо».
   const tabs: [string, string, boolean, number, React.ReactNode][] = [
     [
-      side === "org" ? withOrgId(me?.tenant_id, "/org/messages") : "/me/messages",
-      t("messages.view.title"),
-      !!inMessages,
-      unread,
-      <Handshake key="i" />,
-    ],
-    [
-      side === "org" ? withOrgId(me?.tenant_id, "/org/services") : "/me/services",
-      t("board.services"),
-      inServices,
-      0,
-      <LayoutGrid key="i" />,
-    ],
-    [
       // In an organisation the bar leads to its screens, which are the shell's (docs/PORTALS.md).
-      side === "org" ? withOrgId(me?.tenant_id, "/org/dashboard") : "/me/dashboard",
+      side === "org" ? withOrgId(me?.tenant_slug, "/org/dashboard") : "/account/dashboard",
       t("board.home"),
       !inSettings && !inServices && !inMessages,
       side === "org" ? waitingHere : waiting,
       <Gauge key="i" />,
     ],
     [
-      side === "org" ? withOrgId(me?.tenant_id, "/org/settings/general") : "/me/profile",
+      side === "org" ? withOrgId(me?.tenant_slug, "/org/messages") : "/account/messages",
+      t("messages.view.title"),
+      !!inMessages,
+      unread,
+      <Handshake key="i" />,
+    ],
+    [
+      side === "org" ? withOrgId(me?.tenant_slug, "/org/services") : "/account/services",
+      t("board.services"),
+      inServices,
+      0,
+      <LayoutGrid key="i" />,
+    ],
+    [
+      side === "org" ? withOrgId(me?.tenant_slug, "/org/settings/general") : "/account/profile",
       t("board.settings"),
       inSettings,
       0,
@@ -256,9 +249,10 @@ export function BoardFrame({
       {/* Held at the top while the page scrolls, on a phone too: where you are never scrolls away. In the
           deployment's own colour, as Contract MN's bar: the brand is the frame, the page the work. */}
       <header data-board-head className="sticky top-0 z-30 bg-[var(--board)] pt-[env(safe-area-inset-top)] text-on-accent">
+        {/* As wide as the work area under it, so the logo and the account stand over its edges. */}
         <div className="mx-auto flex min-h-[72px] w-full max-w-[1240px] flex-nowrap items-center gap-x-4 px-4 sm:px-6 lg:gap-x-8">
           {/* One width whatever the line under it says, so the sections never move between screens. */}
-          <Link href="/me/messages" className="flex w-[200px] min-w-0 shrink items-center gap-2.5">
+          <Link href="/account/messages" className="flex w-[200px] min-w-0 shrink items-center gap-2.5">
             {/* An organisation's letters on a white tile; at home the deployment's logo on a white disc, so a logo
                 in the brand's own colour stands off the bar. */}
             {inOrg ? (
@@ -335,7 +329,7 @@ export function BoardFrame({
             {/* What the person's AI assistants sent («Мессеж» › «AI-аас ирсэн»): theirs alone, beside the bell. */}
             {side === "me" ? (
               <Link
-                href="/me/messages/received"
+                href="/account/messages/received"
                 aria-label={t("home.received.title")}
                 title={t("home.received.title")}
                 className={glass + " grid size-11 place-items-center [&>svg]:size-[18px]"}
@@ -357,7 +351,8 @@ export function BoardFrame({
         data-board-area
         className={cn(
           "mx-auto flex w-full flex-col gap-4 px-4 pt-8 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-6 md:pb-16",
-          wide ? "max-w-[1440px]" : "max-w-[1240px]",
+          // One width for every screen in the frame, the header's too.
+          "max-w-[1240px]",
         )}
       >
         {children}

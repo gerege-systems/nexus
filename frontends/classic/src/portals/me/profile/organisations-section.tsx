@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Building2, FlaskConical, Plus } from "lucide-react";
+import { Building2, ChevronRight, FlaskConical, Plus } from "lucide-react";
 import { Alert, Button, Card, Input, Dialog, DialogContent, DialogTitle, DialogDescription } from "@gerege-systems/ui";
 import { HomeCardHead } from "@/portals/me/home/cards";
 import { keepTypedInput } from "@/shared/dialog";
@@ -44,6 +44,18 @@ export function OrganisationsSection({ organisations, askToJoin }: Pick<Profile,
     };
   }, []);
 
+  async function enter(id: string) {
+    setSandboxBusy(true);
+    setSandboxFailed("");
+    try {
+      await api.switchTenant(id);
+      window.location.assign(homeAfterSwitch());
+    } catch (err: unknown) {
+      setSandboxFailed(describeError(err, t));
+      setSandboxBusy(false);
+    }
+  }
+
   // Opens the sandbox if there is none yet, then moves the session into it —
   // the same landing as a freshly founded organisation.
   async function enterSandbox() {
@@ -52,7 +64,7 @@ export function OrganisationsSection({ organisations, askToJoin }: Pick<Profile,
     try {
       const opened = sandbox ?? (await api.openSandbox());
       await api.switchTenant(opened.workspace_id);
-      window.location.assign("/");
+      window.location.assign(homeAfterSwitch());
     } catch (err: unknown) {
       setSandboxFailed(describeError(err, t));
       setSandboxBusy(false);
@@ -78,18 +90,21 @@ export function OrganisationsSection({ organisations, askToJoin }: Pick<Profile,
           <ul className="profile__list md:grid-cols-2">
             {organisations.map((o) => (
               <li key={o.id}>
-                <div className="profile__row">
+                {/* The whole row opens it: the session moves into the organisation, at its dashboard. */}
+                <button
+                  type="button"
+                  disabled={sandboxBusy}
+                  onClick={() => void (o.id === sandbox?.workspace_id ? enterSandbox() : enter(o.id))}
+                  aria-label={`${o.name} — ${t("me.action.open_workspace")}`}
+                  className="profile__row w-full cursor-pointer text-start outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
                   <span className="profile__icon">{o.id === sandbox?.workspace_id ? <FlaskConical /> : <Building2 />}</span>
                   <div className="profile__grow">
                     <b className="truncate">{o.name}</b>
                     <span>{o.slug}</span>
                   </div>
-                  {o.id === sandbox?.workspace_id && (
-                    <Button size="sm" variant="outline" loading={sandboxBusy} onClick={() => void enterSandbox()}>
-                      {t("me.action.open_sandbox")}
-                    </Button>
-                  )}
-                </div>
+                  <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle" />
+                </button>
               </li>
             ))}
             {organisations.length === 0 && <li className="text-sm text-muted">{t("profile.message.no_organisations")}</li>}
@@ -156,9 +171,9 @@ type Representation = {
 };
 
 /** Why a representation has no register button, if it has none. */
-/** Where an organisation opens: «Work» stays in Work (a native app's window), elsewhere its home. */
+/** Where an organisation opens: «Work» stays in Work (a native app's window), elsewhere its dashboard (app/(auth)/dashboard). */
 function homeAfterSwitch() {
-  return window.location.pathname.startsWith("/work") ? "/work" : "/";
+  return window.location.pathname.startsWith("/work") ? "/work" : "/dashboard";
 }
 
 function representationNote(rep: Representation, t: (key: DictionaryKey) => string) {

@@ -169,7 +169,7 @@ export type EIDFlow = {
   approve?: (sessionID: string) => Promise<unknown>; // the mock rail's «Dev нэвтрэх», where not the core API's
 };
 export default function EIDLogin({
-  next = "/me/profile",
+  next = "/account/profile",
   compact = false,
   variant = "card",
   binding,

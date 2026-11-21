@@ -91,9 +91,10 @@ func (h *Handlers) visibleMenus(w http.ResponseWriter, r *http.Request) ([]nexus
 	// at all (kind='none', tenant id "") is personal too. Default to personal
 	// so the only way to get the organisation menu is to positively be one.
 	personal := true
+	var slug string
 	if tenantID != "" {
 		var kind string
-		if kindErr := h.db.QueryRow(r.Context(), `SELECT kind FROM registry.tenants WHERE id = $1`, tenantID).Scan(&kind); kindErr == nil {
+		if kindErr := h.db.QueryRow(r.Context(), `SELECT kind, slug FROM registry.tenants WHERE id = $1`, tenantID).Scan(&kind, &slug); kindErr == nil {
 			personal = kind != "organisation"
 		}
 	}
@@ -102,6 +103,10 @@ func (h *Handlers) visibleMenus(w http.ResponseWriter, r *http.Request) ([]nexus
 	if err != nil {
 		httpx.ServerError(w, r, err, "failed to fetch menus")
 		return nil, false
+	}
+	// An organisation's address is its slug (/org/<slug>/…, short and unchanging), not the id the menu was built with.
+	if !personal && slug != "" {
+		menus = menu.AtAddress(menus, tenantID, slug)
 	}
 	if !claims.IsAdmin {
 		// A personal caller holds no organisation permissions to look up. For a

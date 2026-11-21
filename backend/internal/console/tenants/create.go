@@ -114,7 +114,7 @@ func (s *Service) CreateTenant(ctx context.Context, sess operator.Session, param
 	switch {
 	case name == "":
 		return CreatedTenant{}, ErrNameRequired
-	case !slugPattern.MatchString(slug):
+	case !slugPattern.MatchString(slug) || reservedSlug[slug]:
 		return CreatedTenant{}, ErrInvalidSlug
 	case adminEmail == "" || !strings.Contains(adminEmail, "@"):
 		return CreatedTenant{}, ErrAdminEmailRequired

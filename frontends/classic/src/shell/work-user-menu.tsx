@@ -132,7 +132,7 @@ export function WorkUserMenu({
         </DropdownMenuSub>
 
         <DropdownMenuItem asChild className={cn(item, "min-h-12")}>
-          <Link href="/me/dashboard">
+          <Link href="/account/dashboard">
             <ShieldCheck aria-hidden className={eid ? "text-success!" : undefined} />
             <span className="flex flex-col">
               <span>e-ID</span>

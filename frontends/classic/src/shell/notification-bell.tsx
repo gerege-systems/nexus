@@ -83,7 +83,7 @@ export default function NotificationBell({
     // A request (an ask) opens on «Ирсэн хүсэлт», where every one of them is answered; the rest on their link.
     if (asksSomething(item)) {
       setOpen(false);
-      router.push("/me/messages?f=requests");
+      router.push("/account/messages?f=requests");
     } else if (openNotificationLink(item.link, router.push)) {
       setOpen(false);
     }
@@ -221,7 +221,7 @@ export default function NotificationBell({
               type="button"
               onClick={() => {
                 setOpen(false);
-                router.push("/me/messages/notifications");
+                router.push("/account/messages/notifications");
               }}
               className="text-[13px] font-bold text-accent"
             >
@@ -359,7 +359,7 @@ export default function NotificationBell({
             type="button"
             onClick={() => {
               setOpen(false);
-              router.push("/me/messages/notifications");
+              router.push("/account/messages/notifications");
             }}
             className="text-[13px] font-bold text-accent"
           >

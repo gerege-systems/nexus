@@ -81,7 +81,7 @@ test("a device line draws its own home rather than the web sign-in screen", () =
 });
 
 test("everything behind the door still asks who is asking", () => {
-  for (const path of ["/profile", "/org/settings/access", "/apps", "/me", "/organisation", "/apps/x"]) {
+  for (const path of ["/profile", "/org/settings/access", "/apps", "/account", "/organisation", "/apps/x"]) {
     expect(isPublicPath(path), path).toBe(false);
   }
   // A look-alike is not the sign-in area: only what is under it is.

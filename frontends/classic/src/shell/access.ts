@@ -16,6 +16,8 @@ export interface Identity {
   email?: string;
   tenant_id?: string;
   tenant_name?: string;
+  /** The workspace's address: an organisation's screens are /org/<slug>/… (src/shared/org-path.ts). */
+  tenant_slug?: string;
   workspace_kind?: string;
   /** The workspace is a person's test organisation (POST /me/sandbox). */
   sandbox?: boolean;
@@ -101,11 +103,11 @@ export function useAccess(probe = true) {
 }
 
 /**
- * The session organisation's address for one of its screens: /org/settings/access → /org/<id>/settings/access
+ * The session organisation's address for one of its screens: /org/settings/access → /org/<slug>/settings/access
  * (src/shared/org-path.ts). Outside an organisation, the address as it is.
  */
 export function useOrgPath(): (path: string) => string {
   const { me } = useAccess();
-  const id = organisationScreensVisible(me?.workspace_kind) ? me?.tenant_id : undefined;
+  const id = organisationScreensVisible(me?.workspace_kind) ? me?.tenant_slug : undefined;
   return useCallback((path: string) => withOrgId(id, path), [id]);
 }

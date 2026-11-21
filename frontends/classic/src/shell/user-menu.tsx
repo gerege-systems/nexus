@@ -15,11 +15,11 @@ import {
 import { api } from "@/shell/api";
 import { LOCALES, TranslationKey, useI18n } from "@/shared/i18n";
 import { ColorMode, useTheme } from "@/shell/theme";
-import { WorkspaceDialog } from "@/shell/workspace-dialog";
 import { HelpRow, LogoutItem, TextSizeItems, WorkspaceCard } from "@/shell/account-menu-parts";
 import { LOGOUT_CARD, LogoutCardBody } from "@/shell/logout-card";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { withOrgId } from "@/shared/org-path";
+import { useTenants } from "@/shell/tenant-choices";
 
 /**
  * Two letters, not one.
@@ -78,6 +78,7 @@ export default function UserMenu({
     is_admin?: boolean;
     tenant_id?: string;
     tenant_name?: string;
+    tenant_slug?: string;
     workspace_kind?: string;
   } | null;
   onLogout: () => void;
@@ -100,19 +101,19 @@ export default function UserMenu({
   };
   const theme = useTheme();
   const [open, setOpen] = useState(false);
-  const [switching, setSwitching] = useState(false);
-  // The workspace card as contract.mn's (features/contract/bar): a person's own is «Хувийн», as «Хувь хүн»;
-  // an organisation by its name, as an administrator or a member.
   const homeHere = isHome({ kind: user?.workspace_kind });
-  const workspaceName = homeHere ? t("web.label.personal") : user?.tenant_name || "";
-  const workspaceRole = homeHere ? t("web.label.my_home") : t(user?.is_admin ? "web.role.admin" : "web.role.member");
+  // The account menu's one way between workspaces: home. Another organisation is the sidebar's card (TenantSwitcher).
+  const { tenants, switchTo } = useTenants(open && !homeHere);
+  const homeId = tenants?.find((option) => isHome(option))?.id ?? "";
 
   const initials = initialsOf(user?.name || user?.email || "G");
   const role =
     subtitle ??
     (user ? t(isHome({ kind: user.workspace_kind }) ? "web.role.owner" : user.is_admin ? "web.role.admin" : "web.role.member") : "");
   const profileHref =
-    isHome({ kind: user?.workspace_kind }) || !user?.tenant_name ? "/me/profile" : withOrgId(user?.tenant_id, "/org/settings/general");
+    isHome({ kind: user?.workspace_kind }) || !user?.tenant_name
+      ? "/account/profile"
+      : withOrgId(user?.tenant_slug, "/org/settings/general");
   const rows = links ?? [
     // «Тохиргоо» lands on the profile: a person's own, or the organisation's (its settings' first row).
     { href: profileHref, label: t("web.menu.settings"), icon: <Settings aria-hidden /> },
@@ -350,15 +351,15 @@ export default function UserMenu({
               <span className="flex min-w-0 flex-col gap-0.5">
                 <b className="truncate text-[15px] text-foreground">{user?.name}</b>
                 {/* Without a workspace card, the role stands under the name. */}
-                {role && !user?.tenant_name ? <span className="truncate text-[13px] text-subtle">{role}</span> : null}
+                {role && (!user?.tenant_name || homeHere) ? <span className="truncate text-[13px] text-subtle">{role}</span> : null}
               </span>
             </span>
-            {user?.tenant_name ? (
+            {user?.tenant_name && !homeHere ? (
               <WorkspaceCard
-                initials={initialsOf(homeHere ? user?.name : workspaceName)}
-                name={workspaceName}
-                role={workspaceRole}
-                onSwitch={() => setSwitching(true)}
+                initials={initialsOf(user?.name)}
+                name={t("web.action.go_home")}
+                role={t("web.label.my_home")}
+                onSwitch={() => homeId && void switchTo(homeId)}
               />
             ) : null}
           </div>
@@ -443,7 +444,6 @@ export default function UserMenu({
           {logout}
         </DropdownMenuContent>
       </DropdownMenu>
-      <WorkspaceDialog open={switching} onOpenChange={setSwitching} current={user?.tenant_id} />
     </>
   );
 }

@@ -111,7 +111,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
       icon: <PenLine />,
       title: say(`${unread} шинэ зүйл хүлээж байна`, `${unread} new things waiting`),
       sub: say("Үйл явдал дээр хариулна", "Answer them in Activity"),
-      href: "/me/requests",
+      href: "/account/requests",
       action: say("Харах", "Open"),
     },
     !eid && {
@@ -119,7 +119,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
       icon: <IdCard />,
       title: say("eID-ээ холбох", "Link your eID"),
       sub: say("Данс тань баталгаажаагүй", "Your account is not verified"),
-      href: "/me/profile",
+      href: "/account/profile",
       action: say("Холбох", "Link"),
     },
     passkeys === 0 && {
@@ -127,7 +127,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
       icon: <KeyRound />,
       title: say("Passkey нэмэх", "Add a passkey"),
       sub: say("Хурууны хээ, царай эсвэл PIN", "Fingerprint, face or PIN"),
-      href: "/me/settings",
+      href: "/account/settings",
       action: say("Нэмэх", "Add"),
     },
     twoFactor === false && {
@@ -135,7 +135,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
       icon: <ShieldCheck />,
       title: say("Хоёр шатлалт баталгаажуулалт", "Two-step verification"),
       sub: say("Authenticator апп-аар хамгаалах", "Protect with an authenticator app"),
-      href: "/me/settings",
+      href: "/account/settings",
       action: say("Асаах", "Turn on"),
     },
   ].filter(Boolean) as { tone: Tone; icon: React.ReactNode; title: string; sub: string; href: string; action: string }[];
@@ -148,7 +148,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
       icon: <PenLine />,
       title: say("Гарын үсэг зурах", "Sign"),
       sub: say("Хүлээж буй баримтууд", "Documents waiting"),
-      href: "/me/requests",
+      href: "/account/requests",
     },
     {
       tone: "blue" as Tone,
@@ -266,7 +266,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
             title={say("Миний аппууд", "My apps")}
             count={apps.length || undefined}
             action={
-              <Link href="/me/apps" className={pill}>
+              <Link href="/account/apps" className={pill}>
                 {say("Апп Дэлгүүр", "App Store")} <ArrowRight className="size-3.5" aria-hidden />
               </Link>
             }
@@ -285,7 +285,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
               </Link>
             ))}
             <Link
-              href="/me/apps"
+              href="/account/apps"
               className="flex items-center gap-3 rounded-2xl border border-dashed border-line-strong p-3 text-muted hover:bg-background-muted"
             >
               <span
@@ -339,7 +339,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
                 icon={<ShieldCheck />}
                 title={say("Нэвтрэлт ба хамгаалалт", "Sign-in and protection")}
                 action={
-                  <Link href="/me/settings" className={pill}>
+                  <Link href="/account/settings" className={pill}>
                     {say("Тохируулах", "Set up")} <ArrowRight className="size-3.5" aria-hidden />
                   </Link>
                 }

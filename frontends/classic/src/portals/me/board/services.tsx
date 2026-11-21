@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * «Үйлчилгээ» (/me/services): what the person can start here, drawn by the board. The
+ * «Үйлчилгээ» (/account/services): what the person can start here, drawn by the board. The
  * platform's own services first (./catalog) — the person's in any workspace, the organisation's
  * in one — then every service the installed apps offer (MenuDefinition.Place "services") and the
- * requests they take, grouped by app. Signing opens in the board (/me/services/sign). Opening a
+ * requests they take, grouped by app. Signing opens in the board (/account/services/sign). Opening a
  * service never changes the workspace.
  */
 
@@ -77,14 +77,21 @@ function ServicesMenu({ apps, current }: { apps: Service[] | null; current: stri
       note={t("board.services.note")}
       current={current}
       items={[
-        { key: "all", href: "/me/services", icon: <LayoutGrid />, label: t("board.services.all") },
-        { key: "personal", href: "/me/services?g=personal", icon: <UserRound />, label: t("board.services.personal") },
+        { key: "all", href: "/account/services", icon: <LayoutGrid />, label: t("board.services.all") },
+        { key: "personal", href: "/account/services?g=personal", icon: <UserRound />, label: t("board.services.personal") },
         ...(home
           ? []
-          : [{ key: "organisation", href: "/me/services?g=organisation", icon: <Building2 />, label: t("board.services.organisation") }]),
+          : [
+              {
+                key: "organisation",
+                href: "/account/services?g=organisation",
+                icon: <Building2 />,
+                label: t("board.services.organisation"),
+              },
+            ]),
         ...names.map((name) => ({
           key: `app:${name}`,
-          href: `/me/services?g=${encodeURIComponent(`app:${name}`)}`,
+          href: `/account/services?g=${encodeURIComponent(`app:${name}`)}`,
           icon: <MenuIcon name={(apps ?? []).find((s) => (s.app_name || "") === name)?.icon} />,
           label: name || t("board.services.apps"),
         })),
@@ -199,7 +206,7 @@ export function BoardSignService() {
     <>
       <WithMenu menu={<ServicesMenu apps={apps} current="personal" />}>
         <Link
-          href="/me/services?g=personal"
+          href="/account/services?g=personal"
           className="flex items-center gap-1.5 self-start text-[13.5px] font-bold text-subtle hover:text-foreground"
         >
           <ArrowLeft aria-hidden className="size-4" />

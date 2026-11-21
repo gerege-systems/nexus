@@ -17,7 +17,7 @@ const api = vi.hoisted(() => ({
   foundOrganisation: vi.fn(async () => ({ workspace_id: "t3", workspace_name: "Туршилт ХХК" })),
   getMyItems: vi.fn(async () => ({ items: [] as unknown[] })),
   // The new workspace's menu, read after the switch to land on its nearest row (shell/switch-landing).
-  getMenus: vi.fn(async () => [{ path: "/org/t2/dashboard" }, { path: "/me/partners" }]),
+  getMenus: vi.fn(async () => [{ path: "/org/t2/dashboard" }, { path: "/account/partners" }]),
 }));
 
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
@@ -73,7 +73,7 @@ test("choosing another organisation switches the session to it, then reloads int
 
   await waitFor(() => expect(api.switchTenant).toHaveBeenCalledWith("t2"));
   expect(api.setActiveTenants).not.toHaveBeenCalled();
-  await waitFor(() => expect(navigation.assign).toHaveBeenCalledWith("/org/t2/dashboard"));
+  await waitFor(() => expect(navigation.assign).toHaveBeenCalledWith("/org/second/dashboard"));
 });
 
 test("choosing the current organisation asks the server nothing", async () => {
@@ -86,7 +86,7 @@ test("choosing the current organisation asks the server nothing", async () => {
   expect(api.switchTenant).not.toHaveBeenCalled();
 });
 
-test("the home leads as «Миний гэр» (⌘1), the organisations follow, a pending ask is listed", async () => {
+test("the organisations are listed from ⌘1 without the home (going home is the profile card), a pending ask too", async () => {
   api.getTenants.mockResolvedValue({
     current: "t1",
     tenants: [{ id: "h1", name: "Отгонбаяр Баярсайхан", slug: "home-abc", kind: "personal" }, ...TENANTS],
@@ -100,22 +100,20 @@ test("the home leads as «Миний гэр» (⌘1), the organisations follow, 
   });
   render(<Switcher current="t1" />);
 
-  const home = await screen.findByRole("menuitem", { name: /web\.label\.my_home/ });
-  expect(home.textContent).not.toContain("Отгонбаяр");
-  expect(home.textContent).toContain("⌘1");
-  expect((await screen.findByRole("menuitem", { name: /Хоёрдугаар ХХК/ })).textContent).toContain("⌘3");
+  expect((await screen.findByRole("menuitem", { name: /Хоёрдугаар ХХК/ })).textContent).toContain("⌘2");
+  expect(screen.queryByRole("menuitem", { name: /web\.label\.my_home|Отгонбаяр/ })).toBeNull();
   expect(await screen.findByText("Монгол Ачаа ХХК")).toBeTruthy();
   expect(screen.queryByText("Хуучин ХХК")).toBeNull();
   expect(screen.queryByRole("menuitemcheckbox")).toBeNull();
 });
 
-test("⌘2… chooses an organisation while the menu is open", async () => {
+test("⌘1… chooses an organisation while the menu is open", async () => {
   api.getTenants.mockResolvedValue({ current: "t1", tenants: TENANTS, active: ["t1"] });
   const person = userEvent.setup();
   render(<Switcher current="t1" />);
   await screen.findByRole("menuitem", { name: /Хоёрдугаар ХХК/ });
 
-  await person.keyboard("{Meta>}3{/Meta}");
+  await person.keyboard("{Meta>}2{/Meta}");
 
   await waitFor(() => expect(api.switchTenant).toHaveBeenCalledWith("t2"));
 });

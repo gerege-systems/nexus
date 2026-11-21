@@ -130,7 +130,7 @@ func (h *Handlers) socialLinkStart(s ssoclient.Social) http.HandlerFunc {
 			failSocialLink(w, r, "impersonated")
 			return
 		}
-		beginOIDC(w, r, provider, s.Flow(), ssoclient.Flow{Next: "/me/dashboard", Link: true},
+		beginOIDC(w, r, provider, s.Flow(), ssoclient.Flow{Next: "/account/dashboard", Link: true},
 			"could not start a "+s.Name+" link", failSocialLink)
 	}
 }
@@ -178,7 +178,7 @@ func (h *Handlers) socialCallback(s ssoclient.Social) http.HandlerFunc {
 		}
 
 		if flow.Link {
-			h.linkSocialToCurrentAccount(w, r, s, identity, ssoclient.SafeNext(flow.Next, "/me/dashboard"))
+			h.linkSocialToCurrentAccount(w, r, s, identity, ssoclient.SafeNext(flow.Next, "/account/dashboard"))
 			return
 		}
 		h.signInSocial(w, r, s, identity, flow.Next, fail)
