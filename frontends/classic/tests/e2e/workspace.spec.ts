@@ -4,7 +4,7 @@ import { expect, test, type Page, type Route } from "@playwright/test";
  * The product, from the door to a second organisation, in a real browser.
  *
  * Sign in with a password → land in the shell → switch organisation from the
- * header. Each step is a hand-off jsdom cannot make: `router.push` into a
+ * sidebar's organisation card. Each step is a hand-off jsdom cannot make: `router.push` into a
  * layout that asks /auth/me for itself, a Radix menu opened with a real
  * pointer, and a switch that ends in a full page load.
  *
@@ -50,6 +50,7 @@ async function stubApi(page: Page) {
         ...PERSON,
         tenant_id: state.tenant.id,
         tenant_name: state.tenant.name,
+        tenant_slug: state.tenant.slug,
         workspace_kind: "organisation",
         is_admin: true,
         permissions: ["apps.read", "access.manage"],
@@ -81,7 +82,7 @@ async function stubApi(page: Page) {
   return state;
 }
 
-test("a password sign-in reaches the shell, and the account menu switches organisation", async ({ page, baseURL }) => {
+test("a password sign-in reaches the shell, and the sidebar's organisation card switches organisation", async ({ page, baseURL }) => {
   const port = new URL(baseURL!).port;
   const state = await stubApi(page);
 
@@ -95,23 +96,20 @@ test("a password sign-in reaches the shell, and the account menu switches organi
   // Into the shell, which names the organisation the session is in.
   // /profile is the old address of the home; next.config redirects it to /me/dashboard.
   await expect(page).toHaveURL(/\/account\/dashboard$/);
-  // The workspace is the account menu's card (as contract.mn's): it names where the session is.
-  const account = page.getByRole("button", { name: new RegExp(PERSON.name) }).first();
-  await expect(account).toBeVisible();
-  await account.click();
-  const card = page.getByRole("menuitem", { name: /Ажлын орчин солих/ });
-  await expect(card).toHaveAccessibleName(new RegExp(TENANTS[0].name));
-
-  // Switch: the card opens the popup; picking one asks the server, and the page reloads into it.
+  // In an organisation the sidebar's card names it and changes it (shell/tenant-switcher); the account menu's
+  // card only goes home.
+  await page.goto(`http://localhost:${port}/org/dashboard`);
+  await expect(page).toHaveURL(new RegExp(`/org/${TENANTS[0].slug}/dashboard$`));
+  const card = page.getByRole("button", { name: new RegExp(`${TENANTS[0].name} — `) }).first();
+  await expect(card).toBeVisible();
   await card.click();
+
+  // Picking one asks the server, and the page reloads into it.
   const switched = page.waitForRequest((request) => request.url().endsWith("/auth/switch-tenant") && request.method() === "POST");
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: new RegExp(TENANTS[1].name) })
-    .click();
+  await page.getByRole("menuitem", { name: new RegExp(TENANTS[1].name) }).click();
   expect((await switched).postDataJSON()).toEqual({ tenant_id: "t2" });
 
-  // A workspace opens on its first row: an organisation's «Самбар».
-  await expect(page).toHaveURL(/\/org\/[^/]+\/dashboard$/);
+  // A workspace opens on its first row: an organisation's «Самбар», at its address.
+  await expect(page).toHaveURL(new RegExp(`/org/${TENANTS[1].slug}/dashboard$`));
   expect(state.switchedTo).toBe("t2");
 });

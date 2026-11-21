@@ -18,11 +18,10 @@ import { useI18n } from "@/shared/i18n";
 import { DEFAULT_LOOK, useTheme } from "@/shell/theme";
 
 export function WorkspaceCard({ initials, name, role, onSwitch }: { initials: string; name: string; role: string; onSwitch: () => void }) {
-  const { t } = useI18n();
   return (
     <DropdownMenuItem
       onSelect={onSwitch}
-      aria-label={`${name} — ${t("web.phone.switch_workspace")}`}
+      aria-label={name}
       className="flex min-w-0 items-center gap-2.5 rounded-[14px]! border border-accent/30 bg-accent-soft p-[6px] pe-3 data-[highlighted]:border-accent"
     >
       <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-surface text-xs font-extrabold text-accent">
