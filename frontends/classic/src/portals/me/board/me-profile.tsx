@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * «Баталгаажуулалт» of the person's settings (/board/settings/verify), drawn by the board. «Профайл» and
- * «Мэдээлэл ба хуваалцалт» are the core's own screens (app/(board)/board/settings).
+ * «Баталгаажуулалт» of the person's settings (/me/settings/verify). «Профайл» and
+ * «Мэдээлэл ба хуваалцалт» are the core's own screens (/me/profile).
  */
 
 import React from "react";

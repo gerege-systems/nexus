@@ -1,8 +1,13 @@
 "use client";
 
-import { Services } from "@/portals/me/home/services";
+import { Suspense } from "react";
+import { BoardServices } from "@/portals/me/board/services";
 
-/** «Үйлчилгээ»: every service the installed apps offer a citizen (portals/me/home/services). */
+/** «Үйлчилгээ» at home: the person's own services and their organisations' (portals/me/board/services). */
 export default function ServicesPage() {
-  return <Services />;
+  return (
+    <Suspense>
+      <BoardServices />
+    </Suspense>
+  );
 }

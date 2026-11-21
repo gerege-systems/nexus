@@ -836,7 +836,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // native тал эзэмшинэ. Хажуугийн цэс нь ЭНД үлдэнэ: тэр бол ажлын мужийн
   // доторх навигаци бөгөөд аль апп идэвхтэй, ямар эрхтэй, ямар хэлээр гэдгийг
   // web тал аль хэдийн мэддэг.
-  // The board's own screens (/board, src/portals/me/board) draw their frame themselves.
+  // A distribution's own screens (ownsPath) draw their frame themselves.
   if (ownsPath(pathname))
     return (
       <BoardAccount user={user} onLogout={logout}>

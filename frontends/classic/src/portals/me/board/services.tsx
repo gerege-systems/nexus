@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * «Үйлчилгээ» (/board/services): what the person can start here, drawn by the board. The
+ * «Үйлчилгээ» (/me/services): what the person can start here, drawn by the board. The
  * platform's own services first (./catalog) — the person's in any workspace, the organisation's
  * in one — then every service the installed apps offer (MenuDefinition.Place "services") and the
- * requests they take, grouped by app. Signing opens in the board (/board/services/sign). Opening a
+ * requests they take, grouped by app. Signing opens in the board (/me/services/sign). Opening a
  * service never changes the workspace.
  */
 
@@ -21,7 +21,6 @@ import { api } from "@/shell/api";
 import { MenuIcon } from "@/shell/icons";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { ORGANISATION, PERSONAL, useJoinDialogs, type PlatformService } from "./catalog";
-import { BoardFrame, useAsks } from "./frame";
 import { SideMenu, WithMenu } from "./side-menu";
 
 type Service = { id: string; label: string; description?: string; icon?: string; path?: string; external_url?: string; app_name?: string };
@@ -30,25 +29,6 @@ type Service = { id: string; label: string; description?: string; icon?: string;
 function useWhere() {
   const { me, isAdmin } = useAccess();
   return { me, isAdmin, home: !me || isHome({ kind: me.workspace_kind }) };
-}
-
-/** The board's frame for a services screen, on whichever side the session stands. */
-function Frame({ children }: { children: React.ReactNode }) {
-  const { me, isAdmin, home } = useWhere();
-  const { t } = useI18n();
-  const asks = useAsks();
-  return (
-    <BoardFrame
-      side={home ? "me" : "org"}
-      me=""
-      services
-      waiting={asks?.length ?? 0}
-      waitingHere={(asks ?? []).filter((n) => n.sender === me?.tenant_name).length}
-      sub={home ? undefined : `${me?.tenant_name} · ${t(isAdmin ? "board.role.admin" : "board.role.member")}`}
-    >
-      {children}
-    </BoardFrame>
-  );
 }
 
 const cardClass =
@@ -97,16 +77,14 @@ function ServicesMenu({ apps, current }: { apps: Service[] | null; current: stri
       note={t("board.services.note")}
       current={current}
       items={[
-        { key: "all", href: "/board/services", icon: <LayoutGrid />, label: t("board.services.all") },
-        { key: "personal", href: "/board/services?g=personal", icon: <UserRound />, label: t("board.services.personal") },
+        { key: "all", href: "/me/services", icon: <LayoutGrid />, label: t("board.services.all") },
+        { key: "personal", href: "/me/services?g=personal", icon: <UserRound />, label: t("board.services.personal") },
         ...(home
           ? []
-          : [
-              { key: "organisation", href: "/board/services?g=organisation", icon: <Building2 />, label: t("board.services.organisation") },
-            ]),
+          : [{ key: "organisation", href: "/me/services?g=organisation", icon: <Building2 />, label: t("board.services.organisation") }]),
         ...names.map((name) => ({
           key: `app:${name}`,
-          href: `/board/services?g=${encodeURIComponent(`app:${name}`)}`,
+          href: `/me/services?g=${encodeURIComponent(`app:${name}`)}`,
           icon: <MenuIcon name={(apps ?? []).find((s) => (s.app_name || "") === name)?.icon} />,
           label: name || t("board.services.apps"),
         })),
@@ -164,7 +142,7 @@ export function BoardServices() {
     ) : null;
 
   return (
-    <Frame>
+    <>
       <WithMenu menu={<ServicesMenu apps={apps} current={g} />}>
         <div className="flex flex-wrap items-center gap-3">
           <div className="mr-auto flex flex-col gap-1">
@@ -209,7 +187,7 @@ export function BoardServices() {
         ) : null}
         {dialogs.node}
       </WithMenu>
-    </Frame>
+    </>
   );
 }
 
@@ -218,10 +196,10 @@ export function BoardSignService() {
   const { t } = useI18n();
   const apps = useApps();
   return (
-    <Frame>
+    <>
       <WithMenu menu={<ServicesMenu apps={apps} current="personal" />}>
         <Link
-          href="/board/services?g=personal"
+          href="/me/services?g=personal"
           className="flex items-center gap-1.5 self-start text-[13.5px] font-bold text-subtle hover:text-foreground"
         >
           <ArrowLeft aria-hidden className="size-4" />
@@ -236,6 +214,6 @@ export function BoardSignService() {
         </div>
         <EidSignView />
       </WithMenu>
-    </Frame>
+    </>
   );
 }

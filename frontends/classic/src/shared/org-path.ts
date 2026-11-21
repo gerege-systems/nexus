@@ -16,7 +16,7 @@
  */
 
 /** The screens under /org, by their first segment. A second segment that is none of these is an id. */
-export const ORG_SECTIONS = ["dashboard", "settings", "reports"] as const;
+export const ORG_SECTIONS = ["dashboard", "settings", "reports", "messages", "services"] as const;
 
 /** What an address without an id is rewritten to: «the session's organisation, whichever it is». */
 export const ANY_ORG = "_";

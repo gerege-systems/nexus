@@ -9,15 +9,15 @@
  * control.
  */
 
-import { useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { Suspense, useEffect } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Building2, Lock } from "lucide-react";
 import { Alert, Button, ErrorState, Spinner } from "@gerege-systems/ui";
 import { useTenants } from "@/shell/tenant-choices";
 import { useAccess as useIdentity } from "@/shell/access";
 import { useI18n } from "@/shared/i18n";
 import { homeScreensVisible, organisationScreensVisible, isHome } from "@/shell/workspace-kind.mjs";
-import { ANY_ORG, orgIdIn } from "@/shared/org-path";
+import { ANY_ORG, orgIdIn, withOrgId } from "@/shared/org-path";
 
 type Access = { loading: boolean; allowed: boolean; isAdmin: boolean };
 
@@ -159,4 +159,36 @@ export function HomeOnly({ children }: { children: React.ReactNode }) {
     );
   }
   return <Spinner />;
+}
+
+/**
+ * MovesToOrganisation is for the screens both portals have (messages, services): the person's at /me/…, an
+ * organisation's at /org/<id>/…. Opened at /me/… while the session stands in an organisation — an older link,
+ * a notification — the address becomes the organisation's, the rest of it kept. A link that names another
+ * workspace (&w=, a notification's) is the screen's to follow: it moves there first, and lands back here.
+ * `exact`: only the screen itself moves; the ones under it are the person's alone.
+ */
+export function MovesToOrganisation(props: { exact?: string; children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<Spinner />}>
+      <Moves {...props} />
+    </Suspense>
+  );
+}
+
+function Moves({ exact, children }: { exact?: string; children: React.ReactNode }) {
+  const identity = useIdentity();
+  const pathname = usePathname() ?? "";
+  const router = useRouter();
+  const w = useSearchParams().get("w") ?? "";
+  const id = identity.me?.tenant_id ?? "";
+  const inOrganisation = identity.ready && organisationScreensVisible(identity.me?.workspace_kind) && (!exact || pathname === exact);
+  const moves = inOrganisation && (!w || w === id);
+
+  useEffect(() => {
+    if (moves) router.replace(withOrgId(id, pathname.replace(/^\/me(?=\/|$)/, "/org")) + window.location.search + window.location.hash);
+  }, [moves, id, pathname, router]);
+
+  if (!identity.ready || moves) return <Spinner />;
+  return <>{children}</>;
 }

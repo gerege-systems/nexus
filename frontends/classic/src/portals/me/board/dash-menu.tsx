@@ -17,7 +17,7 @@ export function DashMenu({ current }: { current: DashPart }) {
   const { t } = useI18n();
   const items: SideItem[] = [
     { key: "home", href: "/me/dashboard", icon: <LayoutDashboard />, label: t("board.dash.home") },
-    { key: "report", href: "/board/report", icon: <ChartColumn />, label: t("board.report") },
+    { key: "report", href: "/me/report", icon: <ChartColumn />, label: t("board.report") },
   ];
   return <SideMenu label={t("board.home")} current={current} items={items} />;
 }

@@ -193,14 +193,14 @@ test("a home is the person's portal: the board's frame, its sections in the bar 
   shellAt("/me/dashboard");
 
   // The person's screens stand in the board's frame (portals/me/board): its bar names the sections,
-  // «Нүүр» is the home where signing in lands, the settings are the board's own.
+  // «Самбар» is the home where signing in lands; every section is under /me.
   await screen.findByText("дэлгэцийн агуулга");
   expect(document.querySelector("[data-board-head]")).not.toBeNull();
   expect(railTiles()).toHaveLength(0);
   const hrefs = (name: string) => screen.getAllByRole("link", { name: new RegExp(name) }).map((a) => a.getAttribute("href"));
   expect(hrefs("board\\.home")).toContain("/me/dashboard");
-  expect(hrefs("board\\.settings")).toContain("/board/settings");
-  expect(hrefs("board\\.services")).toContain("/board/services");
+  expect(hrefs("board\\.settings")).toContain("/me/profile");
+  expect(hrefs("board\\.services")).toContain("/me/services");
   // A person has no App Store (backend workspace/menu gives a home no store row).
   expect(screen.queryAllByRole("link", { name: /web\.label\.store_short|web\.menu\.app_store|Дэлгүүр/ })).toHaveLength(0);
 });

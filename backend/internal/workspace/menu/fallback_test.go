@@ -145,8 +145,8 @@ func TestAnOrganisationCallerWithNothingInstalledGetsPlatformAndSettings(t *test
 		{coreapps.PlatformID, "platform_modules", "", "", "Байгууллага", "boxes"},
 		{coreapps.PlatformID, menu.SettingsGroupID, "", "", "Удирдлага", "settings"},
 		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/org/tenant/dashboard", "Самбар", "layout-dashboard"},
-		{coreapps.PlatformID, menu.MessagesItemID, "platform_modules", "/me/messages", "Харилцагчид", "message-circle"},
-		{coreapps.PlatformID, menu.ServicesItemID, "platform_modules", "/me/services", "Үйлчилгээ", "layout-grid"},
+		{coreapps.PlatformID, menu.MessagesItemID, "platform_modules", "/org/tenant/messages", "Харилцагчид", "message-circle"},
+		{coreapps.PlatformID, menu.ServicesItemID, "platform_modules", "/org/tenant/services", "Үйлчилгээ", "layout-grid"},
 		{coreapps.PlatformID, menu.ProfileItemID, menu.SettingsGroupID, "/org/tenant/settings/general", "Байгууллагын мэдээлэл", "landmark"},
 		{coreapps.PlatformID, menu.MembersItemID, menu.SettingsGroupID, "/org/tenant/settings/members", "Ажилтан", "users"},
 		{coreapps.PlatformID, menu.JoinItemID, menu.SettingsGroupID, "/org/tenant/settings/join", "Элсэх QR ба маягт", "qr-code"},
@@ -179,11 +179,13 @@ func TestAHomeCallerWithNothingInstalledGetsPlatformAndSettings(t *testing.T) {
 		{coreapps.PlatformID, menu.MessagesItemID, "platform_modules", "/me/messages", "Харилцагчид", "message-circle"},
 		{coreapps.PlatformID, menu.ServicesItemID, "platform_modules", "/me/services", "Үйлчилгээ", "layout-grid"},
 		{coreapps.PlatformID, "platform_profile", menu.SettingsGroupID, "/me/profile", "Миний мэдээлэл", "user-round"},
+		{coreapps.PlatformID, "platform_verify", menu.SettingsGroupID, "/me/settings/verify", "Баталгаажуулалт", "badge-check"},
 		{coreapps.PlatformID, "platform_appearance", menu.SettingsGroupID, "/me/settings/appearance", "Харагдах байдал", "contrast"},
 		{coreapps.PlatformID, "platform_organisations", menu.SettingsGroupID, "/me/settings/organisations", "Харьяалагдах байгууллага", "building-2"},
 		{coreapps.PlatformID, "platform_security", menu.SettingsGroupID, "/me/settings/security", "Аюулгүй байдал", "lock"},
 		{coreapps.PlatformID, "platform_integrations", menu.SettingsGroupID, "/me/settings/integrations", "Холболт", "link"},
 		{coreapps.PlatformID, "platform_storage", menu.SettingsGroupID, "/me/settings/storage", "Файлын сан", "hard-drive"},
+		{coreapps.PlatformID, "platform_install", menu.SettingsGroupID, "/me/settings/install", "Апп болгож суулгах", "monitor-down"},
 	})
 	if menus[0].AppName != "Самбар" || menus[0].AppIcon != "layout-dashboard" {
 		t.Fatalf("the platform tile should be Самбар/layout-dashboard, got %+v", menus[0])
