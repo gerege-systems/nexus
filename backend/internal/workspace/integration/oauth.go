@@ -148,21 +148,21 @@ type ConnectResult struct {
 // state unknown, the address without one, which the frontend reads as the session's organisation.
 func (m *Manager) screenFor(ctx context.Context, state string) string {
 	var personal bool
-	var provider, tenantID string
+	var provider, address string
 	_ = m.store.db.QueryRow(ctx,
-		`SELECT t.kind = 'personal', COALESCE(i.provider::text, ''), t.id::text
+		`SELECT t.kind = 'personal', COALESCE(i.provider::text, ''), t.slug
 		   FROM workspace.integration_oauth_states s
 		   JOIN registry.tenants t ON t.id = s.tenant_id
 		   LEFT JOIN workspace.integrations i ON i.id = s.integration_id
-		  WHERE s.state = $1`, state).Scan(&personal, &provider, &tenantID)
+		  WHERE s.state = $1`, state).Scan(&personal, &provider, &address)
 	if provider == "tokenhub" {
 		return aiScreenPath
 	}
 	if personal {
 		return homeScreenPath
 	}
-	if tenantID != "" {
-		return "/org/" + tenantID + strings.TrimPrefix(screenPath, "/org")
+	if address != "" { // the organisation's address is its slug (/org/<slug>/…)
+		return "/org/" + address + strings.TrimPrefix(screenPath, "/org")
 	}
 	return screenPath
 }

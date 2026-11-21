@@ -130,7 +130,7 @@ func TestAServiceIsACardOnServices(t *testing.T) {
 		book.Description != "Цаг сонгоно" || book.Descriptions != nil {
 		t.Fatalf("the service: %+v", book)
 	}
-	if got[menu.ServicesItemID].Path != "/me/services" {
+	if got[menu.ServicesItemID].Path != "/account/services" {
 		t.Fatalf("«Үйлчилгээ»: %+v", got[menu.ServicesItemID])
 	}
 }

@@ -158,7 +158,7 @@ await app.close();`,
         "Claude: Settings → Connectors → Add custom connector.",
         "ChatGPT: Developer mode → Create, Authentication OAuth.",
         "Gemini CLI ба Claude Code: доорх тушаал.",
-        "Ирсэн зүйл хонх ба «AI-аас ирсэн» (/me/received)-д гарна.",
+        "Ирсэн зүйл хонх ба «AI-аас ирсэн» (/account/received)-д гарна.",
       ],
       code: `# Gemini CLI
 gemini mcp add --transport http nexus https://mcp.nexus.gerege.net/mcp

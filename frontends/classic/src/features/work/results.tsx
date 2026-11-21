@@ -87,7 +87,7 @@ export function WorkResults() {
             title: r.title,
             kind: r.kind === "table" ? "table" : "doc",
             at: r.created_at,
-            from: { label: r.source, href: `/me/received/${r.id}` },
+            from: { label: r.source, href: `/account/received/${r.id}` },
             body: async () => (await receivedApi.get(r.id)).body || "",
           })),
         ].sort((a, b) => b.at.localeCompare(a.at)),

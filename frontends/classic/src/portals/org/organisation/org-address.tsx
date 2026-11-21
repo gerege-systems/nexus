@@ -19,9 +19,9 @@ import { useTenants } from "@/shell/tenant-choices";
 import { organisationScreensVisible } from "@/shell/workspace-kind.mjs";
 
 /**
- * The organisation an /org/<id>/… address names, against the one the session stands in (docs/PORTALS.md,
- * step 7). The same: the screen. None (ANY_ORG, an address that came without one): the session's id is put
- * in, the rest of the address kept. Another — a link from a mail, a notification, a colleague — the screen
+ * The organisation an /org/<slug>/… address names, against the one the session stands in (docs/PORTALS.md,
+ * step 7). The same: the screen. None (ANY_ORG, an address that came without one) or its id (a link from
+ * before addresses were slugs): the session's slug is put in, the rest of the address kept. Another — a link from a mail, a notification, a colleague — the screen
  * offers to move there and does not move on its own: the frame is the session's (rule 2), and whether the
  * person may go in is the server's to say (rule 4) — a refusal reads the same for an organisation that is not
  * theirs and one that does not exist.
@@ -31,9 +31,12 @@ export function OrgAddress({ org, children }: { org: string; children: React.Rea
   const { ready, me } = useAccess();
   const pathname = usePathname() ?? "";
   const router = useRouter();
-  const { switching, failed, switchTo } = useTenants(false);
-  const here = organisationScreensVisible(me?.workspace_kind) ? (me?.tenant_id ?? "") : "";
-  const wanted = org === ANY_ORG ? "" : decodeURIComponent(org);
+  const inOrganisation = organisationScreensVisible(me?.workspace_kind);
+  const here = inOrganisation ? (me?.tenant_slug ?? "") : "";
+  const named = org === ANY_ORG ? "" : decodeURIComponent(org);
+  // The session's own organisation named by its id is the same one: its address goes in.
+  const wanted = inOrganisation && named === me?.tenant_id ? "" : named;
+  const { tenants, switching, failed, switchTo } = useTenants(ready && !!wanted && wanted !== here);
 
   useEffect(() => {
     if (ready && !wanted && here) router.replace(withOrgId(here, withoutOrgId(pathname)) + window.location.search + window.location.hash);
@@ -51,7 +54,10 @@ export function OrgAddress({ org, children }: { org: string; children: React.Rea
       description={t("web.org_link.body")}
       action={
         <div className="flex flex-col gap-2">
-          <Button disabled={switching} onClick={() => switchTo(wanted, true)}>
+          <Button
+            disabled={switching}
+            onClick={() => switchTo(tenants?.find((option) => option.slug === wanted || option.id === wanted)?.id ?? wanted, true)}
+          >
             <Building2 aria-hidden /> {t("web.org_link.switch")}
           </Button>
           <Button asChild variant="outline">

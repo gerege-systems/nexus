@@ -89,7 +89,7 @@ test("a citizen signs in by e-ID QR and lands where the sign-in was headed", asy
   const port = new URL(baseURL!).port;
   const state = await stubApi(page);
 
-  await page.goto(`http://localhost:${port}/login?next=${encodeURIComponent("/me/dashboard")}`);
+  await page.goto(`http://localhost:${port}/login?next=${encodeURIComponent("/account/dashboard")}`);
 
   const started = page.waitForRequest((request) => request.url().endsWith("/auth/eid/start") && request.method() === "POST");
   // One e-ID button (the e-ID login widget); pressed, its dialog draws the QR code straight away.
@@ -102,7 +102,7 @@ test("a citizen signs in by e-ID QR and lands where the sign-in was headed", asy
   await expect(page.locator(".eidw-digits")).toHaveText(SESSION.verification_code);
 
   // Approved on the phone: the browser follows the sign-in.
-  await expect(page).toHaveURL(/\/me\/dashboard$/);
+  await expect(page).toHaveURL(/\/account\/dashboard$/);
   expect(state.polls).toBe(3);
   expect(new Set(state.polledWith)).toEqual(new Set([SESSION.session_id]));
 });

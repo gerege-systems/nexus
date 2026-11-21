@@ -109,7 +109,7 @@ frame-д нь зурна (`DEV_GUIDES`).
 | `/dev/apps/signing-keys` | Гарын үсгийн түлхүүр | Provider-ийн id_token түлхүүрүүд (`kid`, алгоритм, идэвхтэй/тэтгэвэрт), `jwks_uri` |
 | `/dev/apps/audit` | Хэрэглээ | Клиент бүрийн идэвхтэй access/refresh token, зөвшөөрсөн хэрэглэгч; token цуцлах, зөвшөөрөл буцаах |
 | `/dev/ca` | e-ID CA | RP болох өргөдөл ба «Миний өргөдлүүд» |
-| `/dev/inbox` | Мэдэгдэл | Хүний аппуудын мэдэгдэл (`GET /me/notifications`) — `/me/messages/inbox` энэ хост дээр байхгүй тул |
+| `/dev/inbox` | Мэдэгдэл | Хүний аппуудын мэдэгдэл (`GET /me/notifications`) — `/account/messages/inbox` энэ хост дээр байхгүй тул |
 | `/dev/workspace` | Ажлын талбар | Аль байгууллагад ажиллах: клиент ба түлхүүр байгууллагынх тул session-ийн байгууллагыг солих, хуулийн этгээдгүй бол sandbox нээх |
 | `/dev/docs` | Баримт | Docs сайт ба заавар руу карт, гарын авлага (`BRAND_DOCS_URL`), OIDC цэгүүд, scope-ууд, e-ID, SDK |
 

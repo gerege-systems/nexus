@@ -28,7 +28,7 @@ import (
 const screenPath = "/org/settings/integrations"
 
 // homeScreenPath is a person's own: their home's «Миний тохиргоо» › «Холболт».
-const homeScreenPath = "/me/settings/integrations"
+const homeScreenPath = "/account/settings/integrations"
 
 // aiScreenPath is Token Hub's: the assistant's own connections (/work/connectors), in either workspace.
 const aiScreenPath = "/work/connectors"

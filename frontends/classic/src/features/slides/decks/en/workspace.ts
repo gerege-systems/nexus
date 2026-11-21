@@ -97,7 +97,7 @@ const deck: Deck = {
         "The platform gives no fixed «Modules / Settings» group.",
         "Each screen names its app group via `parent_id`.",
         "Mongolian names go in `labels`; the manifest rejects «App», «Modules».",
-        "Three App Stores: console, organisation (`/apps`), personal (`/me/apps`).",
+        "Three App Stores: console, organisation (`/apps`), personal (`/account/apps`).",
       ],
       codeLabel: "manifest.json",
       code: `"menus": [
@@ -226,7 +226,7 @@ const deck: Deck = {
         {
           tag: "Classic",
           title: "Core dashboard",
-          text: "`/me/dashboard`, `/org/dashboard` — inside the workspace menu.",
+          text: "`/account/dashboard`, `/org/dashboard` — inside the workspace menu.",
         },
         {
           tag: "Easy",

@@ -83,6 +83,10 @@ var (
 // import each other.
 var slugPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$`)
 
+// reservedSlug are the words after /org/ that name a screen rather than an organisation
+// (frontends/classic/src/shared/org-path.ts ORG_SECTIONS): an organisation's address is /org/<slug>/….
+var reservedSlug = map[string]bool{"dashboard": true, "settings": true, "reports": true, "messages": true, "services": true}
+
 // MyRepresentations lists what e-ID says this person may act for.
 func (s *Store) MyRepresentations(ctx context.Context, userID string) ([]Representation, error) {
 	etsi, err := s.personEtsi(ctx, userID)
@@ -140,7 +144,7 @@ func (s *Store) Found(ctx context.Context, userID, register, slug string) (id, n
 	if slug = strings.ToLower(strings.TrimSpace(slug)); slug == "" {
 		slug = strings.ToLower(bareRegister(register))
 	}
-	if !slugPattern.MatchString(slug) {
+	if !slugPattern.MatchString(slug) || reservedSlug[slug] {
 		return "", "", ErrBadSlug
 	}
 	reps, err := s.MyRepresentations(ctx, userID)

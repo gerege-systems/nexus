@@ -107,6 +107,7 @@ func TestMeIsTheFixtureTheShellIsDrawnFrom(t *testing.T) {
 		ID:            "5c0f6f0e-3b1a-4d52-9a7e-2f4b8c1d9e10",
 		TenantID:      "9d2e4a71-0c5b-4f3a-8b6d-7e1f2a3c4b5d",
 		TenantName:    "Батболд",
+		TenantSlug:    "home-5c0f6f0e3b1a4d529a7e2f4b8c1d9e10",
 		WorkspaceKind: "personal",
 		Name:          "Батболд",
 		Email:         "batbold@example.mn",

@@ -47,7 +47,7 @@ test("the frame's rows", async () => {
   const newTask = screen.getAllByRole("link", { name: /home.work.new/ })[0];
   expect(newTask.getAttribute("href")).toBe("/work");
   expect(newTask.getAttribute("aria-current")).toBe("page");
-  expect(screen.getAllByRole("link", { name: /home.work.dashboard/ })[0].getAttribute("href")).toBe("/me/dashboard");
+  expect(screen.getAllByRole("link", { name: /home.work.dashboard/ })[0].getAttribute("href")).toBe("/account/dashboard");
   expect(screen.getAllByRole("link", { name: /home.work.connections/ })[0].getAttribute("href")).toBe("/work/connectors");
   expect(await screen.findAllByText("1")).toHaveLength(2); // one connector, one request waiting
   expect(screen.getByText("page")).toBeTruthy();

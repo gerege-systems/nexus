@@ -468,10 +468,10 @@ read-only; түлхүүр image-ийн хэрэглэгчид уншигдах) 
 `/session/eid/start` нь санамсаргүй токен өгнө: хөтөчид HttpOnly
 `gerege_eid_flow` cookie (`/api/v1`, консолд `/api/platform/v1`), native
 клиентэд хариуны `flow_token`. Дуусгах бүх endpoint (`/auth/eid/poll`,
-`/auth/bind/eid/poll`, `/profile/identities/eid`, `/session/eid`, `/me/eid`)
+`/auth/bind/eid/poll`, `/profile/identities/eid`, `/session/eid`, `/account/eid`)
 токен шаардаж, `registry.eid_flows` (00118, одоо `00169_baseline`-д) дахь мөрийг нэг удаа зарцуулна —
 давтан poll 403. Токенгүй poll CA-аас асуухаас өмнө татгалзагдана (RUNNING
-эсэхийг ч мэдэхгүй) — ажлын талд ч, консолын `/session/eid`, `/me/eid` дээр ч. Профайлаас e-ID холбох session-ийг зөвхөн
+эсэхийг ч мэдэхгүй) — ажлын талд ч, консолын `/session/eid`, `/account/eid` дээр ч. Профайлаас e-ID холбох session-ийг зөвхөн
 `/profile/identities/eid/start` эхлүүлнэ (утсан дээр «e-ID холбох: <данс>»);
 flow нь `link:<session_id>` түлхүүрээр бичигддэг тул нийтийн
 `/auth/eid/start`-аар эхэлсэн («нэвтрэх» гэж уншигддаг) session-ийг

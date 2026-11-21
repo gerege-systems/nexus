@@ -302,8 +302,8 @@ Frontend гурван порталтай ([Архитектур — Нэг би�
 
 | Портал | Хаяг | Хүрээ | Код |
 | --- | --- | --- | --- |
-| Хүний | `/me/*`, `/board/*` | Самбарын хүрээ: нэг дээд мөр, хонх, бүртгэлийн цэс; утсан дээр доод таб | `src/portals/me` |
-| Байгууллагын | `/org/<id>/*` | Ажлын shell: rail, зүүн цэс, «Удирдлага» | `src/portals/org` |
+| Хүний | `/account/*` (хуучин `/me/*`, `/board/*` чиглэнэ) | Самбарын хүрээ: нэг дээд мөр, хонх, бүртгэлийн цэс; утсан дээр доод таб | `src/portals/me` |
+| Байгууллагын | `/org/<slug>/*` | Ажлын shell: rail, зүүн цэс, «Удирдлага» | `src/portals/org` |
 | Админ консол | `admin.*/cp`, консолын аппын хост | Консолын хүрээ | `src/portals/admin` |
 
 Хүрээг session шийднэ, сонголт биш: гэртээ байгаа хүний бүх дэлгэц самбарын хүрээнд, байгууллагад байгаа хүнийх
@@ -324,7 +324,9 @@ shell-д (`shell/layout.tsx`, `portals/me/board/board-shell.tsx`).
 Цөм хоёр зүйлийг л баталгаажуулна, distribution эдгээрийг эвдэхгүй байх ёстой:
 
 1. **Ажлын орчин өөрөө солигдохгүй.** Хуудас, цэс, үйлчилгээ рүү шилжихэд session-ий ажлын орчин (хувийн /
-   байгууллага) хэвээр; зөвхөн хэрэглэгч «Ажлын орчин»-оос сонгоход солигдоно (`board/workspace-popup.tsx`).
+   байгууллага) хэвээр; зөвхөн хэрэглэгч өөрөө сонгоход солигдоно: байгууллагад байхад хажуугийн цэсний байгууллагын
+   карт (`shell/tenant-switcher.tsx`) өөр байгууллага руу, профайлын цэсний «Хувь хүн» карт хувийн орчин руу; хувийн
+   орчноос байгууллага руу «Миний тохиргоо» › «Харьяалагдах байгууллага»-аас.
 2. **Эрхийг сервер шийднэ.** Цэсэнд нуух нь зөвхөн тав тух; API нь эрхээ өөрөө шалгадаг тул нуусан товчоор аюулгүй
    байдал хамгаалагдахгүй.
 
@@ -338,15 +340,15 @@ shell-д (`shell/layout.tsx`, `portals/me/board/board-shell.tsx`).
 
 | Зам | Файл (`src/portals/me/`) | Юу |
 | --- | --- | --- |
-| `/me/dashboard`, `/me/report` | `board/board-shell.tsx`, `home/`, `board/me-report.tsx` | Самбар: Тойм, Тайлан |
-| `/me/messages` | `features/messages` | Харилцагчид; мэдэгдэл (хонх) нь `/me/messages/notifications` |
-| `/me/services`, `/me/services/sign` | `board/services.tsx`, `board/catalog.tsx` | Үйлчилгээ: хувийн, байгууллагын, аппуудын |
-| `/me/profile`, `/me/settings/…` | `profile/`, `board/me-profile.tsx`, `board/me-install.tsx` | Тохиргоо (цэс нь backend-ийн «Миний тохиргоо» бүлэг) |
-| — | `board/frame.tsx`, `board/side-menu.tsx`, `board/report.tsx`, `board/workspace-popup.tsx` | толгой, зүүн цэс, тайлангийн загвар, ажлын орчин |
+| `/account/dashboard`, `/account/report` | `board/board-shell.tsx`, `home/`, `board/me-report.tsx` | Самбар: Тойм, Тайлан |
+| `/account/messages` | `features/messages` | Харилцагчид; мэдэгдэл (хонх) нь `/account/messages/notifications` |
+| `/account/services`, `/account/services/sign` | `board/services.tsx`, `board/catalog.tsx` | Үйлчилгээ: хувийн, байгууллагын, аппуудын |
+| `/account/profile`, `/account/settings/…` | `profile/`, `board/me-profile.tsx`, `board/me-install.tsx` | Тохиргоо (цэс нь backend-ийн «Миний тохиргоо» бүлэг) |
+| — | `board/frame.tsx`, `board/side-menu.tsx`, `board/report.tsx` | толгой, зүүн цэс, тайлангийн загвар |
 
-Хуучин `/board/*` хаяг бүр `/me/*` руу чиглэнэ (`next.config.ts`). Харилцагчид ба Үйлчилгээ хоёр порталд хоёуланд
-байдаг: хүнийх `/me/…`, байгууллагынх `/org/<id>/messages`, `/org/<id>/services`; байгууллагад байгаа session
-`/me/messages`-ийг нээвэл байгууллагын хаяг руу шилжинэ.
+Хуучин `/board/*`, `/me/*` хаяг бүр `/account/*` руу чиглэнэ (`next.config.ts`). Харилцагчид ба Үйлчилгээ хоёр порталд хоёуланд
+байдаг: хүнийх `/me/…`, байгууллагынх `/org/<slug>/messages`, `/org/<slug>/services`; байгууллагад байгаа session
+`/account/messages`-ийг нээвэл байгууллагын хаяг руу шилжинэ.
 
 Өөрийн хаягаар дэлгэц гаргадаг distribution (жишээ нь `/home`, `/<handle>`)
 `portals/me/board/board-shell.tsx`-ийн `ownsPath(pathname)`-д тэдгээрийг нэрлэнэ: shell тэр замд цэсээ зурахгүй,

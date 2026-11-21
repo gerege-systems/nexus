@@ -8,18 +8,18 @@ test("an organisation's address carries its id; code names the screen without it
   expect(withOrgId(ID, "/org/dashboard?tab=x")).toBe(`/org/${ID}/dashboard?tab=x`);
   expect(withOrgId(ID, `/org/other-id/reports`)).toBe(`/org/${ID}/reports`);
   // Not an organisation's screen, or no organisation to name: as it is.
-  expect(withOrgId(ID, "/me/profile")).toBe("/me/profile");
+  expect(withOrgId(ID, "/account/profile")).toBe("/account/profile");
   expect(withOrgId(ID, "/organisation")).toBe("/organisation");
   expect(withOrgId("", "/org/settings/access")).toBe("/org/settings/access");
 
   expect(withoutOrgId(`/org/${ID}/settings/access`)).toBe("/org/settings/access");
   expect(withoutOrgId(`/org/${ANY_ORG}/dashboard`)).toBe("/org/dashboard");
   expect(withoutOrgId("/org/settings/access")).toBe("/org/settings/access");
-  expect(withoutOrgId("/me/settings")).toBe("/me/settings");
+  expect(withoutOrgId("/account/settings")).toBe("/account/settings");
 
   expect(orgIdIn(`/org/${ID}/settings`)).toBe(ID);
   expect(orgIdIn(`/org/${ANY_ORG}/dashboard`)).toBe(ANY_ORG);
   expect(orgIdIn("/org/settings/access")).toBe("");
   expect(orgIdIn("/org/dashboard")).toBe("");
-  expect(orgIdIn("/me/dashboard")).toBe("");
+  expect(orgIdIn("/account/dashboard")).toBe("");
 });

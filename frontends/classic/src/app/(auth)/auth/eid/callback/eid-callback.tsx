@@ -53,7 +53,7 @@ export function consoleReturn(search: string, consoleHost: string, protocol: str
  * the signing page that opened e-ID's app picks its ceremony up again.
  */
 export function signReturn(search: string): string | null {
-  return new URLSearchParams(search).get("flow") === "pdfsign" ? "/me/sign" : null;
+  return new URLSearchParams(search).get("flow") === "pdfsign" ? "/account/sign" : null;
 }
 
 /**

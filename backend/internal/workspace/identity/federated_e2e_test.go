@@ -35,7 +35,7 @@ func TestADistributionsButtonLandsOnTheSocialRail(t *testing.T) {
 
 	signIn := func(id nexus.FederatedIdentity) string {
 		rec := httptest.NewRecorder()
-		fed.SignIn(rec, httptest.NewRequest(http.MethodGet, "https://nexus.test.invalid/api/v1/auth/club/callback", nil), "club", id, "/me/dashboard")
+		fed.SignIn(rec, httptest.NewRequest(http.MethodGet, "https://nexus.test.invalid/api/v1/auth/club/callback", nil), "club", id, "/account/dashboard")
 		f.callbackCookies = rec.Result().Cookies()
 		return rec.Header().Get("Location")
 	}
@@ -71,7 +71,7 @@ func TestADistributionsButtonLandsOnTheSocialRail(t *testing.T) {
 	if strings.Contains(landing, "/login/bind") || strings.Contains(landing, "sso_error") {
 		t.Fatalf("the second sign-in did not land: %s", landing)
 	}
-	if !strings.HasSuffix(landing, "/me/dashboard") {
+	if !strings.HasSuffix(landing, "/account/dashboard") {
 		t.Errorf("landed at %s, want the next it was given", landing)
 	}
 

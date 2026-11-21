@@ -40,9 +40,9 @@ signing.read    signing.sign    signing.manage
 нь шинэ нэрээр сольсон тул байгууллагуудын олгосон эрх хэвээр үлдсэн.
 
 Байгууллагын `/signing` дэлгэцүүд (PDF, багц, лог, бодлого, байршил, HSM) 2026-11-12-нд хасагдсан:
-рэйлийг аппууд `pkg/nexus`-ээр ашиглана, хувь хүн `/me/sign`-д гарын үсэг зурна.
+рэйлийг аппууд `pkg/nexus`-ээр ашиглана, хувь хүн `/account/sign`-д гарын үсэг зурна.
 Хувь хүний «Баримтын сан» (`/account/library`) мөн хасагдсан; хуучин `/signing`, `/account/library`
-холбоос `/me/sign` руу шилжинэ. Тайлан нь (`signing.signatures_by_rail`,
+холбоос `/account/sign` руу шилжинэ. Тайлан нь (`signing.signatures_by_rail`,
 `signing.signer_activity`) платформын built-in-д (`nexus.platform`) харьяалагдана, тиймээс аль ч
 байгууллагад суулгалтгүйгээр гарна.
 

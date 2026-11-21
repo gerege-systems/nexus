@@ -21,8 +21,8 @@ import type { MyNotification } from "@/shared/api/client";
 
 // The pages reached from the frame's head (the bell, the AI's mark): each names itself; the rest is «Харилцагчид».
 const PAGES: Record<string, { label: TranslationKey; sub: TranslationKey }> = {
-  "/me/messages/notifications": { label: "web.notifications.title", sub: "messages.sub.notifications" },
-  "/me/messages/received": { label: "home.received.title", sub: "messages.sub.received" },
+  "/account/messages/notifications": { label: "web.notifications.title", sub: "messages.sub.notifications" },
+  "/account/messages/received": { label: "home.received.title", sub: "messages.sub.received" },
 };
 
 /** Kept for the distributions that provide it (contract.mn's focus frame): «Мессеж» has no tabs to draw beside now. */
@@ -154,8 +154,8 @@ export function MessagesShell({
 }) {
   const { t } = useI18n();
   const pathname = usePathname();
-  // An organisation's are at /org/<id>/messages/…, the same pages.
-  const open = PAGES[(pathname ?? "").replace(/^\/org\/[^/]+\/messages/, "/me/messages")];
+  // An organisation's are at /org/<slug>/messages/…, the same pages.
+  const open = PAGES[(pathname ?? "").replace(/^\/org\/[^/]+\/messages/, "/account/messages")];
   // As Messenger: the whole screen, the title on the list itself — on a phone edge to edge, no card around it.
   return (
     <div className="-m-4 grid sm:-mx-6 sm:-mb-6 md:mx-0 md:-mt-8 md:-mb-16 h-[calc(100dvh-8.25rem)] max-md:h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] min-h-[28rem] overflow-hidden bg-surface grid-cols-[minmax(0,1fr)] md:grid-cols-[380px_minmax(0,1fr)] md:h-[calc(100dvh-4.5rem)]">

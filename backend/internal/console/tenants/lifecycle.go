@@ -33,6 +33,10 @@ import (
 // and in the OAuth issuer's audience list, so it is deliberately narrow.
 var slugPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$`)
 
+// reservedSlug are the words after /org/ that name a screen rather than an organisation
+// (frontends/classic/src/shared/org-path.ts ORG_SECTIONS): an organisation's address is /org/<slug>/….
+var reservedSlug = map[string]bool{"dashboard": true, "settings": true, "reports": true, "messages": true, "services": true}
+
 var (
 	// ErrSlugTaken is a slug another organisation already has.
 	ErrSlugTaken = errors.New("that slug is already in use")

@@ -114,6 +114,8 @@ export function useTenants(active: boolean) {
     async (id: string, stay = false) => {
       setSwitching(true);
       setFailed("");
+      // Its address (/org/<slug>/…); one registered from e-ID below gets its register as the slug.
+      const address = (tenants || []).find((option) => option.id === id)?.slug ?? (id.startsWith(EID) ? id.slice(EID.length) : "");
       try {
         // Not registered yet: register it from e-ID (its first administrator),
         // then go in as with any other.
@@ -135,7 +137,7 @@ export function useTenants(active: boolean) {
         const home = (tenants || []).some((option) => option.id === id && isHome(option));
         const menus = await api.getMenus().catch(() => []);
         const rows = menus.map((m) => m.path).filter((path): path is string => !!path);
-        window.location.assign(landingAfterSwitch(window.location.pathname, home, rows, id));
+        window.location.assign(landingAfterSwitch(window.location.pathname, home, rows, address));
       } catch (error) {
         setSwitching(false);
         setFailed(describeError(error, t));
@@ -161,8 +163,8 @@ export function useTenants(active: boolean) {
  * items, so the host's menu gives them keyboard navigation, typeahead and the
  * close-on-select every menu is expected to have.
  *
- * In sections: the person's own home (⌘1), the organisations (⌘2…⌘9), the
- * organisations they asked to join and wait for. ⌘/Ctrl and a digit chooses
+ * In sections: the organisations (⌘1…⌘9), the organisations they asked to join and wait for. The
+ * person's own home is not a row: going home is the profile dropdown's card (UserMenu). ⌘/Ctrl and a digit chooses
  * while the menu is open.
  */
 export function TenantChoices({
@@ -189,14 +191,13 @@ export function TenantChoices({
 }) {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
-  const home = (tenants || []).find((option) => isHome(option));
   const organisations = (tenants || []).filter((option) => !isHome(option));
   const needle = query.trim().toLocaleLowerCase();
   const shown = needle
     ? organisations.filter((option) => `${option.name} ${option.slug}`.toLocaleLowerCase().includes(needle))
     : organisations;
-  // ⌘1 the home, ⌘2… the organisations on screen.
-  const keyed = [home, ...shown].slice(0, 9);
+  // ⌘1… the organisations on screen.
+  const keyed = shown.slice(0, 9);
   const choose = (option: TenantOption) => (option.id === current ? onStay() : onChoose(option.id));
 
   useEffect(() => {
@@ -284,12 +285,6 @@ export function TenantChoices({
         {kbd("Esc")}
       </label>
       {tenants === null && <p className="px-2 py-1.5 text-sm text-foreground-muted">{t("base.message.loading")}</p>}
-      {home && !needle && (
-        <>
-          {heading(t("web.view.personal"))}
-          {row(home, t("web.label.home_hint"))}
-        </>
-      )}
       {tenants !== null && organisations.length > 0 && heading(t("web.view.tenants"), needle ? undefined : organisations.length)}
       {shown.map((option) => row(option, sub(option)))}
       {asks.length > 0 && !needle && (

@@ -40,7 +40,7 @@ import { usePhone } from "@/shared/hooks/use-phone";
 import { CountBadge, useBadgeCounts } from "@/shell/menu-badge";
 import { AppRail, BOXED, ExternalAnchor, MenuGroup, ModuleStrip, NavLink, type Tile } from "@/shell/shell-parts";
 import { isPublicPath } from "@/shell/public-routes";
-import { isHome } from "@/shell/workspace-kind.mjs";
+import { isHome, organisationScreensVisible } from "@/shell/workspace-kind.mjs";
 import { WorkShell } from "@/shell/work-shell";
 import { BoardAccount, BoardShell, ownsPath } from "@/portals/me/board/board-shell";
 import { useGroupMode } from "@/shell/group-mode";
@@ -319,6 +319,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const [storeVersions, setStoreVersions] = useState<Record<string, string>>({});
   const appVersions = storeVersions;
   const homeKind = isHome({ kind: user?.workspace_kind });
+  // The header's colour tells the two apart: an organisation's a deeper shade of the brand (app/shell-head.css).
+  const organisationHere = organisationScreensVisible(user?.workspace_kind);
+  useEffect(() => {
+    if (organisationHere) document.documentElement.dataset.workspace = "organisation";
+    else delete document.documentElement.dataset.workspace;
+  }, [organisationHere]);
   // The app rail, or every app in the panel's tree (AppsTree, where everybody starts): the group switch's first segment.
   const [railChoice, setRailChoice] = useState<boolean>();
   useEffect(() => setRailChoice({ true: true, false: false }[localStorage.getItem(RAIL_KEY) ?? ""]), []);
@@ -420,7 +426,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         : undefined;
   const pageApp =
     (ownerApp && apps.find((app) => app.id === ownerApp)) ||
-    ((isUnder(pathname, "/me") || isUnder(pathname, "/apps")) && apps.find((app) => app.id === PLATFORM_APP)) ||
+    ((isUnder(pathname, "/account") || isUnder(pathname, "/apps")) && apps.find((app) => app.id === PLATFORM_APP)) ||
     null;
   const selected = pageApp;
   // Without the rail an app's menu is a panel of its own (AppsTree → AppPanelHead): the page's app opens it.
@@ -928,7 +934,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <WorkspacePhone
           admin={!!user?.is_admin}
           person={homeKind}
-          tenant={{ id: user?.tenant_id, name: tenantLabel }}
+          tenant={{ id: user?.tenant_id, slug: user?.tenant_slug, name: tenantLabel }}
           user={{ name: user?.name, email: user?.email }}
           apps={appTiles.map((tile) => ({
             ...tile,
@@ -985,35 +991,33 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           aria-label={t("web.label.app_menu")}
           header={
             // As the Easy board's bar (portals/me/board/frame.tsx): an organisation's letters and its name over
-            // the rest (role, members); the platform's logo and name only in a person's own, over «Хувь хүн · Эзэн». Changing
-            // it is the profile dropdown's card (UserMenu, WorkspaceDialog).
-            <div className="flex min-w-0 items-center gap-2.5">
-              {homeKind ? (
+            // the rest (role, members); the platform's logo and name only in a person's own, over «Хувь хүн · Эзэн».
+            // In an organisation the card is the switcher to another one; going home stays the profile dropdown's card
+            // (UserMenu).
+            homeKind ? (
+              <div className="flex min-w-0 items-center gap-2.5">
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface shadow-sm">
                   {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's own logo */}
                   <img src={brand.logoUrl} alt="" className="size-9 rounded-full" />
                 </span>
-              ) : (
-                // The organisation's letters, as its card in the account menu.
-                <span
-                  aria-hidden
-                  className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface text-[13px] font-extrabold text-accent"
-                >
+                <span className="flex min-w-0 flex-col leading-tight">
+                  <b className="truncate text-[15px] font-extrabold text-foreground">{brand.shortName}</b>
+                  <span className="truncate text-xs text-subtle">{[tenantLabel, role].filter(Boolean).join(" · ")}</span>
+                </span>
+              </div>
+            ) : (
+              <TenantSwitcher current={user?.tenant_id} currentName={tenantLabel} variant="panel" sub={role}>
+                {/* The organisation's letters, as its card in the account menu. */}
+                <span aria-hidden className="initials grid size-9 shrink-0 place-items-center text-xs">
                   {initialsOf(tenantLabel)}
                 </span>
-              )}
-              <span className="flex min-w-0 flex-col leading-tight">
-                <b className="truncate text-[15px] font-extrabold text-foreground">{homeKind ? brand.shortName : tenantLabel}</b>
-                <span className="truncate text-xs text-subtle">
-                  {(homeKind ? [tenantLabel, role] : [role]).filter(Boolean).join(" · ")}
-                </span>
-              </span>
-            </div>
+              </TenantSwitcher>
+            )
           }
           // Always a foot, so its hairline stays level with the rail's.
           footer={<div className="h-9">{groupSwitch("panel", foldButton, showRail ? undefined : railButton)}</div>}
           className={cn(
-            "h-auto bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3",
+            "h-auto w-72 bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3",
             panelOpen && "lg:flex",
           )}
         >
@@ -1095,7 +1099,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 {/* What the person's AI assistants sent («Мессеж» › «AI-аас ирсэн»): theirs alone, beside the bell. */}
                 {homeKind ? (
                   <Link
-                    href="/me/messages/received"
+                    href="/account/messages/received"
                     aria-label={t("home.received.title")}
                     title={t("home.received.title")}
                     className="grid size-[42px] place-items-center rounded-[12px]! border border-line bg-surface text-muted outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"

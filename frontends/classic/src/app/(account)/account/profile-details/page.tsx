@@ -16,7 +16,7 @@ export default function ProfileDetailsMoved() {
   const router = useRouter();
   const { me } = useAccess();
   useEffect(() => {
-    if (me) router.replace(isHome({ kind: me.workspace_kind }) ? "/me/profile" : withOrgId(me.tenant_id, "/org/settings/general"));
+    if (me) router.replace(isHome({ kind: me.workspace_kind }) ? "/account/profile" : withOrgId(me.tenant_slug, "/org/settings/general"));
   }, [me, router]);
   return null;
 }

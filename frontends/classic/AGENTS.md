@@ -12,16 +12,16 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Folders in parentheses are route groups: they sort the tree and never appear in the URL.
 
-| Group            | What                                                                         | Examples                                      |
-| ---------------- | ---------------------------------------------------------------------------- | --------------------------------------------- |
-| `(account)`      | the person's portal, in the board's frame                                    | `/me/…`                                       |
-| `(apps)`         | the App Store and every app's screens                                        | `/apps`, `/apps/<app>/…`                      |
-| `(organisation)` | an organisation's portal, under its id                                       | `/org/<id>/dashboard`, `/org/<id>/settings/…` |
-| `(work)`         | «Work», the assistant's dashboard, in its own frame (`shell/work-shell.tsx`) | `/work`                                       |
-| `(admin)`        | the admin console's apps on hosts of their own (code: `src/portals/admin`)   | `/monitoring`, `/dwh`, `/backups`             |
-| `(auth)`         | signing in, an operator's handover                                           | `/login`, `/oauth`, `/auth/…`, `/impersonate` |
-| `(public)`       | readable without signing in                                                  | `/docs`, `/join`, `/about`                    |
-| `(lines)`        | screens a host rewrites to                                                   | `/edge/…`, `/embed`, `/kiosk`                 |
+| Group            | What                                                                         | Examples                                          |
+| ---------------- | ---------------------------------------------------------------------------- | ------------------------------------------------- |
+| `(account)`      | the person's portal, in the board's frame                                    | `/me/…`                                           |
+| `(apps)`         | the App Store and every app's screens                                        | `/apps`, `/apps/<app>/…`                          |
+| `(organisation)` | an organisation's portal, under its id                                       | `/org/<slug>/dashboard`, `/org/<slug>/settings/…` |
+| `(work)`         | «Work», the assistant's dashboard, in its own frame (`shell/work-shell.tsx`) | `/work`                                           |
+| `(admin)`        | the admin console's apps on hosts of their own (code: `src/portals/admin`)   | `/monitoring`, `/dwh`, `/backups`                 |
+| `(auth)`         | signing in, an operator's handover                                           | `/login`, `/oauth`, `/auth/…`, `/impersonate`     |
+| `(public)`       | readable without signing in                                                  | `/docs`, `/join`, `/about`                        |
+| `(lines)`        | screens a host rewrites to                                                   | `/edge/…`, `/embed`, `/kiosk`                     |
 
 `cp/` (platform console) and `dev/` (developers) stay at the top. A page that only
 redirects is not a page: add it to `redirects()` in `next.config.ts`.

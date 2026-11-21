@@ -27,7 +27,7 @@ export type PlatformService = {
 
 // What the classic «Үйлчилгээ» has (portals/me/home/services): a home's signing.
 export const PERSONAL: PlatformService[] = [
-  { id: "sign", icon: <PenLine />, label: "web.services.sign", desc: "web.services.sign_desc", href: "/me/services/sign" },
+  { id: "sign", icon: <PenLine />, label: "web.services.sign", desc: "web.services.sign_desc", href: "/account/services/sign" },
 ];
 
 export const ORGANISATION: PlatformService[] = [];

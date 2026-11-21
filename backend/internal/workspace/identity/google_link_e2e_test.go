@@ -306,7 +306,7 @@ func TestLinkingGoogleFromTheProfileEndToEnd(t *testing.T) {
 	if strings.Contains(landing, "link_error") {
 		t.Fatalf("the link failed: %s", landing)
 	}
-	if !strings.HasSuffix(landing, "/me/dashboard") {
+	if !strings.HasSuffix(landing, "/account/dashboard") {
 		t.Errorf("landed at %q, want the profile", landing)
 	}
 

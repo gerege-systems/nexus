@@ -24,7 +24,7 @@ import { api } from "@/shell/api";
 import type { PhoneMenuGroup } from "@/shell/phone-frame";
 import { initialsOf } from "@/shell/user-menu";
 
-export const NOTIFICATIONS_HREF = "/me/messages/notifications";
+export const NOTIFICATIONS_HREF = "/account/messages/notifications";
 const TONES = ["blue", "teal", "violet", "amber", "sky", "red"];
 
 const group = "m-0 flex list-none flex-col overflow-hidden rounded-[14px] bg-surface p-0";

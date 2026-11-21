@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * «Миний тайлан» (/me/report): what the person did in their own space — counts by period and
+ * «Миний тайлан» (/account/report): what the person did in their own space — counts by period and
  * by month, the latest actions, all as a file — laid out with the report kit (./report). No app's
  * business: the platform's own audit trail of the person.
  */

@@ -30,7 +30,9 @@ export function WorkspaceCard({ initials, name, role, onSwitch }: { initials: st
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <b className="truncate text-[13px] text-foreground">{name}</b>
-        <span className="self-start rounded-[5px] bg-surface px-1.5 py-px text-[11px] font-bold text-accent-subtle-foreground">{role}</span>
+        <span className="max-w-full self-start truncate rounded-[5px] bg-surface px-1.5 py-px text-[11px] font-bold text-accent-subtle-foreground">
+          {role}
+        </span>
       </span>
       <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle" />
     </DropdownMenuItem>

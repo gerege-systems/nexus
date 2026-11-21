@@ -8,7 +8,7 @@
 
 import { MovesToOrganisation } from "@/shell/permissions";
 
-/** The person's; an organisation's is at /org/<id>/… (MovesToOrganisation). */
+/** The person's; an organisation's is at /org/<slug>/… (MovesToOrganisation). */
 export default function PersonOrOrganisationLayout({ children }: { children: React.ReactNode }) {
-  return <MovesToOrganisation>{children}</MovesToOrganisation>;
+  return <MovesToOrganisation exact="/account/services">{children}</MovesToOrganisation>;
 }

@@ -70,7 +70,7 @@ Mini app бол шинэ төрөл биш: `type: "external"` апп, manifest-
 ```
 
 Суусан эсэхийг OIDC-ийн install gate-ийн дүрмээр шалгана: байгууллага суулгасан
-**эсвэл** `person` гадаргуутай аппыг хүн өөрөө `/me/apps`-аас суулгасан.
+**эсвэл** `person` гадаргуутай аппыг хүн өөрөө `/account/apps`-аас суулгасан.
 Impersonation дор, мөн client байхгүй/идэвхгүй эсвэл client-д бүртгэгдээгүй scope асуувал 403
 (`this application cannot be opened`). Хариу `Cache-Control: no-store`.
 

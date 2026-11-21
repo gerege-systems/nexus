@@ -13,8 +13,8 @@ import { openNotificationLink } from "@/shared/open-notification-link";
 
 test("a path on this site is followed", () => {
   const go = vi.fn();
-  expect(openNotificationLink("/me/messages/inbox?x=1", go)).toBe(true);
-  expect(go).toHaveBeenCalledWith("/me/messages/inbox?x=1");
+  expect(openNotificationLink("/account/messages/inbox?x=1", go)).toBe(true);
+  expect(go).toHaveBeenCalledWith("/account/messages/inbox?x=1");
 });
 
 test.each([

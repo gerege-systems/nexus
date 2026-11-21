@@ -84,7 +84,7 @@ func (s *Store) Receive(ctx context.Context, userID, source, title, body string)
 		UserID: userID, App: "assistant", Key: "received-" + id, Kind: "assistant.received",
 		Title: map[string]string{"mn": source + "-аас ирсэн", "en": "From " + source},
 		Body:  map[string]string{"mn": title, "en": title},
-		Link:  "/me/received/" + id,
+		Link:  "/account/received/" + id,
 	})
 	return id, nil
 }
@@ -300,7 +300,7 @@ func (s *Store) handleMCP(w http.ResponseWriter, r *http.Request, c Connector) {
 			rpcReply(w, req.ID, toolText(text, true), nil)
 			return
 		}
-		rpcReply(w, req.ID, toolText("Saved in "+config.BrandShortName()+": "+c.Issuer()+"/me/received/"+id, false), nil)
+		rpcReply(w, req.ID, toolText("Saved in "+config.BrandShortName()+": "+c.Issuer()+"/account/received/"+id, false), nil)
 	default:
 		rpcReply(w, req.ID, nil, &rpcError{-32601, "method not found"})
 	}

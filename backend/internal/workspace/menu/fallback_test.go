@@ -175,17 +175,17 @@ func TestAHomeCallerWithNothingInstalledGetsPlatformAndSettings(t *testing.T) {
 	checkBuiltInRows(t, menus, []builtInRow{
 		{coreapps.PlatformID, "platform_modules", "", "", "Хувь хүн", "boxes"},
 		{coreapps.PlatformID, menu.SettingsGroupID, "", "", "Миний тохиргоо", "settings"},
-		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/me/dashboard", "Самбар", "layout-dashboard"},
-		{coreapps.PlatformID, menu.MessagesItemID, "platform_modules", "/me/messages", "Харилцагчид", "message-circle"},
-		{coreapps.PlatformID, menu.ServicesItemID, "platform_modules", "/me/services", "Үйлчилгээ", "layout-grid"},
-		{coreapps.PlatformID, "platform_profile", menu.SettingsGroupID, "/me/profile", "Миний мэдээлэл", "user-round"},
-		{coreapps.PlatformID, "platform_verify", menu.SettingsGroupID, "/me/settings/verify", "Баталгаажуулалт", "badge-check"},
-		{coreapps.PlatformID, "platform_appearance", menu.SettingsGroupID, "/me/settings/appearance", "Харагдах байдал", "contrast"},
-		{coreapps.PlatformID, "platform_organisations", menu.SettingsGroupID, "/me/settings/organisations", "Харьяалагдах байгууллага", "building-2"},
-		{coreapps.PlatformID, "platform_security", menu.SettingsGroupID, "/me/settings/security", "Аюулгүй байдал", "lock"},
-		{coreapps.PlatformID, "platform_integrations", menu.SettingsGroupID, "/me/settings/integrations", "Холболт", "link"},
-		{coreapps.PlatformID, "platform_storage", menu.SettingsGroupID, "/me/settings/storage", "Файлын сан", "hard-drive"},
-		{coreapps.PlatformID, "platform_install", menu.SettingsGroupID, "/me/settings/install", "Апп болгож суулгах", "monitor-down"},
+		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/account/dashboard", "Самбар", "layout-dashboard"},
+		{coreapps.PlatformID, menu.MessagesItemID, "platform_modules", "/account/messages", "Харилцагчид", "message-circle"},
+		{coreapps.PlatformID, menu.ServicesItemID, "platform_modules", "/account/services", "Үйлчилгээ", "layout-grid"},
+		{coreapps.PlatformID, "platform_profile", menu.SettingsGroupID, "/account/profile", "Миний мэдээлэл", "user-round"},
+		{coreapps.PlatformID, "platform_verify", menu.SettingsGroupID, "/account/settings/verify", "Баталгаажуулалт", "badge-check"},
+		{coreapps.PlatformID, "platform_appearance", menu.SettingsGroupID, "/account/settings/appearance", "Харагдах байдал", "contrast"},
+		{coreapps.PlatformID, "platform_organisations", menu.SettingsGroupID, "/account/settings/organisations", "Харьяалагдах байгууллага", "building-2"},
+		{coreapps.PlatformID, "platform_security", menu.SettingsGroupID, "/account/settings/security", "Аюулгүй байдал", "lock"},
+		{coreapps.PlatformID, "platform_integrations", menu.SettingsGroupID, "/account/settings/integrations", "Холболт", "link"},
+		{coreapps.PlatformID, "platform_storage", menu.SettingsGroupID, "/account/settings/storage", "Файлын сан", "hard-drive"},
+		{coreapps.PlatformID, "platform_install", menu.SettingsGroupID, "/account/settings/install", "Апп болгож суулгах", "monitor-down"},
 	})
 	if menus[0].AppName != "Самбар" || menus[0].AppIcon != "layout-dashboard" {
 		t.Fatalf("the platform tile should be Самбар/layout-dashboard, got %+v", menus[0])
@@ -282,7 +282,7 @@ func TestAnOrganisationCallerGetsNeitherThePersonScreensNorPersonApps(t *testing
 	for _, m := range menus {
 		// Messages and services are both kinds' rows, at the person's address; nothing else of /me is.
 		shared := m.ID == menu.MessagesItemID || m.ID == menu.ServicesItemID
-		if (strings.HasPrefix(m.Path, "/me/") && !shared) || m.AppID == mod.ID() {
+		if (strings.HasPrefix(m.Path, "/account/") && !shared) || m.AppID == mod.ID() {
 			t.Fatalf("expected no person screens or person-app entries for an organisation caller, got %+v in %+v", m, menus)
 		}
 	}

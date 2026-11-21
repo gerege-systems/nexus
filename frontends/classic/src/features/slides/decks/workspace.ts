@@ -97,7 +97,7 @@ const deck: Deck = {
         "Платформ «Модуль / Тохиргоо» гэсэн тогтмол бүлэг өгөхгүй.",
         "Дэлгэц бүр `parent_id`-ээр өөрийн аппын бүлгийг заана.",
         "Монгол нэр `labels`-ээр; «App», «Modules» нэрийг manifest татгалзана.",
-        "App Store гурав: консол, байгууллага (`/apps`), хувь хүн (`/me/apps`).",
+        "App Store гурав: консол, байгууллага (`/apps`), хувь хүн (`/account/apps`).",
       ],
       codeLabel: "manifest.json",
       code: `"menus": [
@@ -226,7 +226,7 @@ const deck: Deck = {
         {
           tag: "Classic",
           title: "Цөмийн самбар",
-          text: "`/me/dashboard`, `/org/dashboard` — ажлын орчны цэс дотор.",
+          text: "`/account/dashboard`, `/org/dashboard` — ажлын орчны цэс дотор.",
         },
         { tag: "Easy", title: "Суурь жишээ", text: "Нүүр · Үйлчилгээ · Тайлан · Тохиргоо. Толгой, цэс, өнгө бүгд distribution-ийх." },
         { tag: "Нөхцөл 1", title: "Орчин өөрөө солигдохгүй", text: "Хуудас солиход хувийн / байгууллагын орчин хэвээр." },

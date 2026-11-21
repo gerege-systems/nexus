@@ -16,7 +16,7 @@ export default function AppStorePage() {
   const router = useRouter();
   const home = !!me && isHome({ kind: me.workspace_kind });
   useEffect(() => {
-    if (home) router.replace("/me/dashboard");
+    if (home) router.replace("/account/dashboard");
   }, [home, router]);
   if (!me || home) return null;
   return <OrganisationStore />;

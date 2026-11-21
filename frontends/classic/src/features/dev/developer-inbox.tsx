@@ -15,7 +15,7 @@ import { DevPage, DevSide, Label, PrimaryButton, SideAction, SideHint, SideInfo,
 /**
  * The developer site's inbox (developer.*): what the person's apps told them,
  * GET /me/notifications on this host — the bell's place here, since the
- * account's own (/me/messages/inbox) is not served on the developer host.
+ * account's own (/account/messages/inbox) is not served on the developer host.
  */
 export default function DeveloperInboxPage() {
   const { t } = useI18n();

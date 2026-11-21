@@ -86,7 +86,7 @@ export function AdminOnly() {
 export function OrganisationOnly({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
   const identity = useIdentity();
-  // An address that names its organisation (/org/<id>/…) is the screen's to answer, which offers that one
+  // An address that names its organisation (/org/<slug>/…) is the screen's to answer, which offers that one
   // rather than any (portals/org/organisation/org-address).
   const named = orgIdIn(usePathname() ?? "");
   const atHome = identity.ready && homeScreensVisible(identity.me?.workspace_kind) && (!named || named === ANY_ORG);
@@ -163,7 +163,7 @@ export function HomeOnly({ children }: { children: React.ReactNode }) {
 
 /**
  * MovesToOrganisation is for the screens both portals have (messages, services): the person's at /me/…, an
- * organisation's at /org/<id>/…. Opened at /me/… while the session stands in an organisation — an older link,
+ * organisation's at /org/<slug>/…. Opened at /me/… while the session stands in an organisation — an older link,
  * a notification — the address becomes the organisation's, the rest of it kept. A link that names another
  * workspace (&w=, a notification's) is the screen's to follow: it moves there first, and lands back here.
  * `exact`: only the screen itself moves; the ones under it are the person's alone.
@@ -182,12 +182,14 @@ function Moves({ exact, children }: { exact?: string; children: React.ReactNode 
   const router = useRouter();
   const w = useSearchParams().get("w") ?? "";
   const id = identity.me?.tenant_id ?? "";
+  const address = identity.me?.tenant_slug ?? "";
   const inOrganisation = identity.ready && organisationScreensVisible(identity.me?.workspace_kind) && (!exact || pathname === exact);
   const moves = inOrganisation && (!w || w === id);
 
   useEffect(() => {
-    if (moves) router.replace(withOrgId(id, pathname.replace(/^\/me(?=\/|$)/, "/org")) + window.location.search + window.location.hash);
-  }, [moves, id, pathname, router]);
+    if (moves)
+      router.replace(withOrgId(address, pathname.replace(/^\/account(?=\/|$)/, "/org")) + window.location.search + window.location.hash);
+  }, [moves, address, pathname, router]);
 
   if (!identity.ready || moves) return <Spinner />;
   return <>{children}</>;

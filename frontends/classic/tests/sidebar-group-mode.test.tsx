@@ -24,7 +24,7 @@ import {
   type GroupState,
 } from "@/shell/group-mode";
 
-const route = vi.hoisted(() => ({ pathname: "/me/dashboard", push: vi.fn() }));
+const route = vi.hoisted(() => ({ pathname: "/account/dashboard", push: vi.fn() }));
 const api = vi.hoisted(() => ({
   getMyUnreadCount: vi.fn(async () => ({ unread: 0 })),
   getTenants: vi.fn(async () => ({ tenants: [], active: "" })),
@@ -46,7 +46,7 @@ const api = vi.hoisted(() => ({
       app_name: "Платформ",
       parent_id: "home",
       label: "Хянах самбар",
-      path: "/me/dashboard",
+      path: "/account/dashboard",
       icon: "gauge",
       order: 10,
       app_order: 1,
@@ -171,7 +171,7 @@ beforeEach(() => {
   resetAccess();
   localStorage.clear();
   localStorage.setItem("gerege_app_rail", "true"); // the rail shown: these are the app's own panel
-  route.pathname = "/me/dashboard";
+  route.pathname = "/account/dashboard";
   // jsdom lays nothing out and has no scrollTo on elements.
   Element.prototype.scrollTo ??= () => {};
   // Wide enough that the menu button folds the panel instead of opening a drawer.
