@@ -204,7 +204,7 @@ Backend гурван урсгалтай (хүн, байгууллага, опе�
 
 - [Архитектур](ARCHITECTURE.md#нэг-бинарь-гурван-урсгал): гурван урсгалын хүснэгтэд frontend портал, хаяг, хүрээ; зурагт
   порталын нэр; frontend-ийн хил ба «Удирдлага»-ын тухай догол мөр.
-- [Distribution](DISTRIBUTION.md#хүний-портал-me): «Easy горим» → «Хүний портал»; Classic / Easy, `platform.dashboard`,
+- [Distribution](DISTRIBUTION.md#хүний-портал-account): «Easy горим» → «Хүний портал»; Classic / Easy, `platform.dashboard`,
   `NEXT_PUBLIC_BOARD_HOME`, `/board/org`-ийн тухай хуучирсан өгүүлбэр устсан. Холбоосууд шинэ гарчиг руу.
 - [Операторын консол](systems/CONSOLE.md): консолын аппын кодын байрлал. `CLAUDE.md`: гурван порталын дүрэм, Easy
   горимын дүрэм «хүний портал» болсон.
