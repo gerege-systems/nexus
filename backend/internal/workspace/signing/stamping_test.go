@@ -31,6 +31,7 @@ func TestASignedDocumentsRefusalsAreNamed(t *testing.T) {
 	for err, code := range map[error]string{
 		eidsign.ErrMarksOnSigned: "MARKS_ON_SIGNED",
 		fmt.Errorf("eidsign: prepare the document (PDF_PRIOR_SIGNATURE_INVALID): %w", errors.New("pades")): "PRIOR_SIGNATURE_INVALID",
+		fmt.Errorf("eidsign: prepare the document (PDF_ENCRYPTED): %w", errors.New("pades")):               "PDF_ENCRYPTED",
 	} {
 		var got *Error
 		if !errors.As(translateEIDError(err), &got) || got.Code != code {
