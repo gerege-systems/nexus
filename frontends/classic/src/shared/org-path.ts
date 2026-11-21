@@ -10,6 +10,10 @@
  * opens, and the address does not spell out whose it is. A mail, a notification or a shared link then opens
  * in the right organisation, whichever one the session stands in.
  *
+ * Only the id's first 8 characters go in the address (/org/e276a2a1/messages): a full UUID made it long, and
+ * the address only has to tell apart the organisations of the one person reading it. A full id (an older
+ * link) still names the same organisation — sameOrg compares by prefix.
+ *
  * Code names a screen by its address without the id (/org/settings/access) and adds the id where it links;
  * an address that arrives without one — an older link, a redirect — is the session's organisation's
  * (next.config.ts rewrites it to ANY_ORG; app/(organisation)/org/[org]/layout.tsx puts the id in).
@@ -33,8 +37,22 @@ export function withoutOrgId(pathname: string): string {
   return pathname.replace(WITH_ID, "/org");
 }
 
+/** How long the id is in an address. */
+const SHORT = 8;
+
+/** The id as an address carries it: its first 8 characters. */
+export function shortOrgId(id: string): string {
+  return id.slice(0, SHORT).toLowerCase();
+}
+
+/** Whether an address's id (short, or a full one from an older link) names the organisation with this id. */
+export function sameOrg(addressed: string, id: string): boolean {
+  const a = addressed.toLowerCase();
+  return a.length >= SHORT && id.toLowerCase().startsWith(a);
+}
+
 /** An organisation's screen at its address: /org/settings/access → /org/<id>/settings/access. Anything else, and no id, as it is. */
 export function withOrgId(id: string | undefined, path: string): string {
   if (!id || !(path === "/org" || path.startsWith("/org/") || path.startsWith("/org?"))) return path;
-  return `/org/${encodeURIComponent(id)}${withoutOrgId(path).slice("/org".length)}`;
+  return `/org/${encodeURIComponent(shortOrgId(id))}${withoutOrgId(path).slice("/org".length)}`;
 }

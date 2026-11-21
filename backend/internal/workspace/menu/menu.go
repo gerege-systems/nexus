@@ -89,7 +89,8 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 		if tenantID == "" {
 			return path
 		}
-		return "/org/" + tenantID + strings.TrimPrefix(path, "/org")
+		// The id's first 8 characters: unique among one person's organisations (frontends/classic/src/shared/org-path.ts).
+		return "/org/" + tenantID[:min(8, len(tenantID))] + strings.TrimPrefix(path, "/org")
 	}
 	if personal {
 		menus = append(menus,

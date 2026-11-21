@@ -21,7 +21,7 @@ vi.mock("@/shell/access", () => ({
   useAccess: () => ({ ready: true, me: { tenant_id: HERE, workspace_kind: session.kind } }),
 }));
 vi.mock("@/shell/tenant-choices", () => ({
-  useTenants: () => ({ switching: false, failed: session.failed, switchTo }),
+  useTenants: () => ({ tenants: [{ id: HERE }, { id: OTHER }], switching: false, failed: session.failed, switchTo }),
 }));
 
 import { OrgAddress } from "@/portals/org/organisation/org-address";
@@ -38,20 +38,33 @@ test("no organisation named: the session's id goes in, the rest of the address k
   nav.pathname = "/org/_/settings/access";
   nav.replace.mockClear();
   render(<OrgAddress org="_">{page}</OrgAddress>);
-  expect(nav.replace).toHaveBeenCalledWith(`/org/${HERE}/settings/access`);
+  expect(nav.replace).toHaveBeenCalledWith("/org/aaaaaaaa/settings/access");
   expect(screen.queryByText("the screen")).toBeNull();
 });
 
 test("another organisation: an offer to move there, and no move until it is taken", async () => {
   const user = userEvent.setup();
-  nav.pathname = `/org/${OTHER}/dashboard`;
+  nav.pathname = "/org/bbbbbbbb/dashboard";
   switchTo.mockClear();
-  render(<OrgAddress org={OTHER}>{page}</OrgAddress>);
+  render(<OrgAddress org="bbbbbbbb">{page}</OrgAddress>);
   expect(screen.queryByText("the screen")).toBeNull();
   expect(switchTo).not.toHaveBeenCalled();
   await user.click(screen.getByRole("button", { name: /web.org_link.switch/ }));
   expect(switchTo).toHaveBeenCalledWith(OTHER, true);
   expect(screen.getByRole("link", { name: "web.org_link.stay" }).getAttribute("href")).toBe("/dashboard");
+});
+
+test("the address's short id is the session's own organisation", () => {
+  nav.pathname = "/org/aaaaaaaa/settings/access";
+  render(<OrgAddress org="aaaaaaaa">{page}</OrgAddress>);
+  expect(screen.getByText("the screen")).toBeTruthy();
+});
+
+test("a short id that is none of the person's organisations: refused, nothing to move to", () => {
+  nav.pathname = "/org/cccccccc/dashboard";
+  render(<OrgAddress org="cccccccc">{page}</OrgAddress>);
+  expect(screen.getByRole("alert").textContent).toBe("web.org_link.denied");
+  expect((screen.getByRole("button", { name: /web.org_link.switch/ }) as HTMLButtonElement).disabled).toBe(true);
 });
 
 test("a refused move says the same for an organisation that is not yours and one that is not there", () => {

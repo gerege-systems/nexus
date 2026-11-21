@@ -162,7 +162,8 @@ func (m *Manager) screenFor(ctx context.Context, state string) string {
 		return homeScreenPath
 	}
 	if tenantID != "" {
-		return "/org/" + tenantID + strings.TrimPrefix(screenPath, "/org")
+		// The id's first 8 characters, as every /org address (frontends/classic/src/shared/org-path.ts).
+		return "/org/" + tenantID[:min(8, len(tenantID))] + strings.TrimPrefix(screenPath, "/org")
 	}
 	return screenPath
 }

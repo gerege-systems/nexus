@@ -39,14 +39,15 @@ test("a workspace's dashboard by its kind: an organisation's, else the person's 
 test("an organisation's screens are addressed under the organisation switched to", () => {
   const A = "aaaaaaaa-0000-4000-8000-000000000001";
   const B = "bbbbbbbb-0000-4000-8000-000000000002";
-  const rowsOfB = [`/org/${B}/dashboard`, `/org/${B}/settings/general`, `/org/${B}/settings/access`];
+  const b = "bbbbbbbb"; // the address carries the id's first 8 characters, as the menus do
+  const rowsOfB = [`/org/${b}/dashboard`, `/org/${b}/settings/general`, `/org/${b}/settings/access`];
   // From one organisation's screen to the same screen of another.
-  expect(landingAfterSwitch(`/org/${A}/settings/access`, false, rowsOfB, B)).toBe(`/org/${B}/settings/access`);
+  expect(landingAfterSwitch(`/org/${A}/settings/access`, false, rowsOfB, B)).toBe(`/org/${b}/settings/access`);
   // From the person's profile to the organisation's, under its id.
-  expect(landingAfterSwitch("/me/profile", false, rowsOfB, B)).toBe(`/org/${B}/settings/general`);
+  expect(landingAfterSwitch("/me/profile", false, rowsOfB, B)).toBe(`/org/${b}/settings/general`);
   // Nothing alike: the organisation's dashboard.
-  expect(landingAfterSwitch("/me/eid/devices", false, rowsOfB, B)).toBe(`/org/${B}/dashboard`);
+  expect(landingAfterSwitch("/me/eid/devices", false, rowsOfB, B)).toBe(`/org/${b}/dashboard`);
   // Coming home from an organisation's screen: the person's twin, no id.
   expect(landingAfterSwitch(`/org/${A}/dashboard`, true, ["/me/dashboard"], "home-id")).toBe("/me/dashboard");
-  expect(dashboardFor("organisation", B)).toBe(`/org/${B}/dashboard`);
+  expect(dashboardFor("organisation", B)).toBe(`/org/${b}/dashboard`);
 });

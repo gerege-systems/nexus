@@ -13,7 +13,7 @@ import { Building2 } from "lucide-react";
 import { Button, ErrorState, Spinner } from "@gerege-systems/ui";
 
 import { useI18n } from "@/shared/i18n";
-import { ANY_ORG, withOrgId, withoutOrgId } from "@/shared/org-path";
+import { ANY_ORG, sameOrg, withOrgId, withoutOrgId } from "@/shared/org-path";
 import { useAccess } from "@/shell/access";
 import { useTenants } from "@/shell/tenant-choices";
 import { organisationScreensVisible } from "@/shell/workspace-kind.mjs";
@@ -31,9 +31,12 @@ export function OrgAddress({ org, children }: { org: string; children: React.Rea
   const { ready, me } = useAccess();
   const pathname = usePathname() ?? "";
   const router = useRouter();
-  const { switching, failed, switchTo } = useTenants(false);
   const here = organisationScreensVisible(me?.workspace_kind) ? (me?.tenant_id ?? "") : "";
   const wanted = org === ANY_ORG ? "" : decodeURIComponent(org);
+  const elsewhere = ready && !!wanted && !sameOrg(wanted, here);
+  // The address carries the id's first characters; a switch needs the whole id, from the person's memberships.
+  const { tenants, switching, failed, switchTo } = useTenants(elsewhere);
+  const target = tenants?.find((option) => sameOrg(wanted, option.id))?.id ?? "";
 
   useEffect(() => {
     if (ready && !wanted && here) router.replace(withOrgId(here, withoutOrgId(pathname)) + window.location.search + window.location.hash);
@@ -42,7 +45,7 @@ export function OrgAddress({ org, children }: { org: string; children: React.Rea
   if (!ready) return <Spinner />;
   // No organisation named, and none to put in: the group's layout (OrganisationOnly) asks for one.
   if (!wanted) return here ? <Spinner /> : <>{children}</>;
-  if (wanted === here) return <>{children}</>;
+  if (!elsewhere) return <>{children}</>;
   return (
     <ErrorState
       variant="403"
@@ -51,13 +54,13 @@ export function OrgAddress({ org, children }: { org: string; children: React.Rea
       description={t("web.org_link.body")}
       action={
         <div className="flex flex-col gap-2">
-          <Button disabled={switching} onClick={() => switchTo(wanted, true)}>
+          <Button disabled={switching || !target} onClick={() => switchTo(target, true)}>
             <Building2 aria-hidden /> {t("web.org_link.switch")}
           </Button>
           <Button asChild variant="outline">
             <Link href="/dashboard">{t("web.org_link.stay")}</Link>
           </Button>
-          {failed !== "" && (
+          {(failed !== "" || (tenants !== null && !target)) && (
             <p role="alert" className="text-xs text-danger-text">
               {t("web.org_link.denied")}
             </p>
