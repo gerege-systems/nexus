@@ -66,6 +66,10 @@ func translateEIDError(err error) error {
 			Message: "this document is already signed: only an e-ID signature can be added, not a signature or stamp image",
 			Status:  http.StatusConflict,
 		}
+	case strings.Contains(err.Error(), "PDF_ENCRYPTED"):
+		// A password-protected PDF used to fall through to EID_UNAVAILABLE,
+		// telling the citizen to retry a file that can never be signed.
+		return badRequest("PDF_ENCRYPTED", "this PDF is password-protected; save it without a password and upload it again")
 	case strings.Contains(err.Error(), "PDF_PRIOR_SIGNATURE_INVALID"):
 		return badRequest("PRIOR_SIGNATURE_INVALID", "an earlier signature in this document is not valid, so it cannot be signed again")
 	case errors.Is(err, eidsign.ErrBadMark):
