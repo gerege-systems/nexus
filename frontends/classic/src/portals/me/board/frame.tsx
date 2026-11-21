@@ -250,7 +250,7 @@ export function BoardFrame({
           deployment's own colour, as Contract MN's bar: the brand is the frame, the page the work. */}
       <header data-board-head className="sticky top-0 z-30 bg-[var(--board)] pt-[env(safe-area-inset-top)] text-on-accent">
         {/* As wide as the work area under it, so the logo and the account stand over its edges. */}
-        <div className="mx-auto flex min-h-[72px] w-full max-w-[1440px] flex-nowrap items-center gap-x-4 px-4 sm:px-6 lg:gap-x-8">
+        <div className="mx-auto flex min-h-[72px] w-full max-w-[1240px] flex-nowrap items-center gap-x-4 px-4 sm:px-6 lg:gap-x-8">
           {/* One width whatever the line under it says, so the sections never move between screens. */}
           <Link href="/account/messages" className="flex w-[200px] min-w-0 shrink items-center gap-2.5">
             {/* An organisation's letters on a white tile; at home the deployment's logo on a white disc, so a logo
@@ -351,8 +351,8 @@ export function BoardFrame({
         data-board-area
         className={cn(
           "mx-auto flex w-full flex-col gap-4 px-4 pt-8 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-6 md:pb-16",
-          // One width for every screen in the frame (the overview's cards need it), the header's too.
-          "max-w-[1440px]",
+          // One width for every screen in the frame, the header's too.
+          "max-w-[1240px]",
         )}
       >
         {children}
