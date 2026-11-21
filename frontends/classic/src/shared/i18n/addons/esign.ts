@@ -276,6 +276,10 @@ export const esign = {
     mn: "Энэ баримтад өмнө нь гарын үсэг зурсан байна. Гарын үсэг, тамганы зураг нэмбэл тэр гарын үсэг хүчингүй болох тул нэмэх боломжгүй. Зургийг хасаад e-ID-ээрээ гарын үсгээ зурна уу.",
     en: "Someone has already signed this document. Adding a signature or stamp image would void their signature, so it can't be added. Remove the image and sign with your e-ID.",
   },
+  "esign.error.PDF_ENCRYPTED": {
+    mn: "Энэ PDF нууц үгээр хамгаалагдсан байна. Нууц үггүйгээр хадгалаад (жишээ нь «Хэвлэх → PDF болгож хадгалах») дахин оруулна уу.",
+    en: "This PDF is password-protected. Save it without a password (for example Print → Save as PDF) and upload it again.",
+  },
   "esign.error.PRIOR_SIGNATURE_INVALID": {
     mn: "Энэ баримт гарын үсэг зурсны дараа өөрчлөгдсөн байна, тиймээс гарын үсэг зурах боломжгүй. Өөрчлөгдөөгүй анхны хувийг сонгоно уу.",
     en: "This document was changed after it was signed, so it can't be signed. Please choose the original, unchanged copy.",
