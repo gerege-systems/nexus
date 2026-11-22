@@ -6,6 +6,8 @@ export const board = {
   "board.switch": { mn: "Самбар", en: "Board" },
   "board.home": { mn: "Нүүр", en: "Home" },
   "board.side.glance": { mn: "Тойм", en: "At a glance" },
+  "board.side.org_title": { mn: "Байгууллага", en: "Organisation" },
+  "board.side.members": { mn: "Гишүүд", en: "Members" },
   "board.side.orgs_count": { mn: "Байгууллага", en: "Organisations" },
   "board.side.orgs_note": {
     mn: "Байгууллагаа бүртгүүлэх, эсвэл урилгаар нэгдэх боломжтой. Байгууллага руу бүртгэлийн цэснээс шилжинэ.",

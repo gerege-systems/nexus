@@ -34,6 +34,8 @@ import { invokeShell, useShell, SHELL_EVENTS, SHELL_METHODS, type ShellNavigateP
 import { currentDeviceLine, type DeviceLine } from "@/shell/device-line";
 import { isEmbedHost } from "@/shared/miniapp-guest";
 import { MenuIcon } from "@/shell/icons";
+import { BOARD_SIDE } from "@/shared/board-side";
+import { OrgSide } from "@/shell/org-side";
 import { TenantSwitcher } from "@/shell/tenant-switcher";
 import { WorkspacePhone } from "@/shell/workspace-phone";
 import { usePhone } from "@/shared/hooks/use-phone";
@@ -709,6 +711,27 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // Platform's App Store row: «Апп нэмэх» at the end of the apps, in the panel's tree or as the rail's last tile.
   const store = platform?.menus.find((m) => m.icon === "store" && m.path);
   const addLabel = store ? (homeKind ? t("web.action.add_app") : store.label) : "";
+  // The bar's sections, as the person's board has its own (portals/me/board/frame): the organisation's own rows
+  // («Нүүр», «Харилцагчид», «Үйлчилгээ»), its apps, and «Удирдлага». The panel under them lists the chosen
+  // section's screens only.
+  const topRows = (platform?.menus ?? []).filter((m) => m.parent_id === "platform_modules" && m.path).sort((a, b) => a.order - b.order);
+  const manageGroup = platform?.menus.find((m) => m.id === "settings_modules");
+  const manageRows = (platform?.menus ?? []).filter((m) => m.parent_id === "settings_modules" && m.path && m !== store);
+  const appsHref = apps.find((app) => app.id !== PLATFORM_APP && app.id !== STORE_APP)?.path ?? store?.path;
+  const onRow = (m: MenuItem) => !!m.path && isUnder(pathname, m.path);
+  const section: string =
+    inApp || (store?.path && isUnder(pathname, store.path))
+      ? "apps"
+      : manageRows.some(onRow)
+        ? "manage"
+        : (topRows.filter(onRow).sort((a, b) => b.path!.length - a.path!.length)[0]?.id ?? topRows[0]?.id ?? "");
+  const sections: { id: string; label: string; href: string }[] = [
+    ...topRows.map((m) => ({ id: m.id, label: m.label, href: m.path! })),
+    ...(appsHref ? [{ id: "apps", label: t(homeKind ? "web.label.my_apps" : "web.label.apps"), href: appsHref }] : []),
+    ...(manageGroup && manageRows[0] ? [{ id: "manage", label: manageGroup.label, href: manageRows[0].path! }] : []),
+  ];
+  // An organisation's bar has them (a person's home is the board's); with the rail the panel is the app's, as before.
+  const sectioned = !homeKind && !showRail && sections.length > 1;
   const panel = (onNavigate?: () => void, slot = "panel") => {
     const draw = (list: MenuItem[], all = false) => (
       <AppMenuGroups
@@ -740,6 +763,21 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               />
               {draw(appMenus(drilled), true)}
             </>
+          ) : sectioned && section === "manage" ? (
+            // «Удирдлага»: its rows alone.
+            draw(panelMenus.filter((m) => !top(m) && m !== store && m.id !== "platform_modules"))
+          ) : sectioned && section !== "apps" ? (
+            // The organisation's own sections: its rows.
+            <div className="[&>section>h3]:hidden">{draw(panelMenus.filter(top), true)}</div>
+          ) : sectioned ? (
+            // «Аппууд»: every app, each opening onto its menu, and «Апп нэмэх».
+            <AppsTree
+              apps={items}
+              activeId={pageApp?.id}
+              label={t(homeKind ? "web.label.my_apps" : "web.label.apps")}
+              onOpen={setDrill}
+              add={store && { href: store.path!, label: addLabel }}
+            />
           ) : (
             <>
               <div className="[&>section>h3]:hidden">{draw(panelMenus.filter(top), true)}</div>
@@ -1052,7 +1090,30 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 />
                 {/* Which app the panel shows: the trail the dual shell's bar carries.
             Named here once — the panel below it lists only the screens. */}
-                <nav aria-label={t("web.label.breadcrumb")} className="ms-1 hidden min-w-0 items-center gap-2 text-sm sm:flex">
+                {/* The bar's sections from lg (the trail below it); the panel lists the chosen one's screens. */}
+                {sectioned ? (
+                  <nav aria-label={t("board.switch")} className="ms-2 hidden items-stretch gap-6 self-stretch lg:flex">
+                    {sections.map((item) => (
+                      <Link
+                        key={item.id}
+                        href={item.href}
+                        aria-current={item.id === section ? "page" : undefined}
+                        className={cn(
+                          "flex items-center text-[15px] whitespace-nowrap",
+                          item.id === section
+                            ? "font-bold text-foreground shadow-[inset_0_-3px_0_currentColor]"
+                            : "font-semibold text-subtle hover:text-foreground",
+                        )}
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </nav>
+                ) : null}
+                <nav
+                  aria-label={t("web.label.breadcrumb")}
+                  className={cn("ms-1 hidden min-w-0 items-center gap-2 text-sm sm:flex", sectioned && "lg:hidden")}
+                >
                   {crumbs.map((crumb, i) =>
                     i === crumbs.length - 1 ? (
                       <strong key={crumb} className="truncate text-foreground" aria-current="page">
@@ -1117,14 +1178,31 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           {/* `relative`, so an sr-only label deep in a long page resolves against
           this pane and not the document. Below lg the 4rem tab bar is fixed
           over the page, and the padding keeps the last row above it. */}
-          <main
-            id="main"
-            data-work-area
-            tabIndex={-1}
-            className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 pt-4 sm:p-6 sm:pt-4 lg:p-8 lg:pt-4 max-lg:pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
-          >
-            {children}
-          </main>
+          {/* The work area and, from lg, the right column (shared/board-side): what a screen picked, else the
+              organisation at a glance — as the person's board has it. Not beside the messenger, which has its own. */}
+          <div className="flex min-h-0 flex-1">
+            <main
+              id="main"
+              data-work-area
+              tabIndex={-1}
+              className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 pt-4 sm:p-6 sm:pt-4 lg:p-8 lg:pt-4 max-lg:pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
+            >
+              {children}
+            </main>
+            {!homeKind && user ? (
+              <div data-side-column className="hidden w-[340px] shrink-0 overflow-y-auto border-s border-line bg-surface lg:block">
+                <div id={BOARD_SIDE} className="peer" />
+                <div className="peer-[:not(:empty)]:hidden">
+                  <OrgSide
+                    name={tenantLabel}
+                    role={role}
+                    members={memberCount}
+                    rows={manageRows.slice(0, 4).map((m) => ({ href: m.path!, label: m.label, icon: <MenuIcon name={m.icon} /> }))}
+                  />
+                </div>
+              </div>
+            ) : null}
+          </div>
           <WorkAreaMark name={inApp ? selected!.name : brand.name} version={inApp ? (appVersions[selected!.id] ?? "") : undefined} />
         </div>
       </div>

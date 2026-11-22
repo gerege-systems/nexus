@@ -42,3 +42,8 @@
 [data-work-area] [data-messenger] {
   height: 100%;
 }
+
+/* The right column steps aside for the messenger, which has its own (shell/layout, data-side-column). */
+:has([data-messenger]) > [data-side-column] {
+  display: none;
+}

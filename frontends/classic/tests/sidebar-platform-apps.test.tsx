@@ -5,7 +5,7 @@
  */
 
 import { beforeEach, expect, test, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const nav = vi.hoisted(() => ({ path: "/account/dashboard" }));
@@ -120,21 +120,28 @@ test("an app's settings row is in its own panel's «Тохиргоо», not Plat
   expect(screen.queryByText("Ерөнхий")).toBeNull();
 });
 
-test("without the rail the panel is Platform's; an app's row moves the panel on to its menu, and back", async () => {
+test("without the rail the panel lists the bar's section: its own rows, «Удирдлага», the apps — an app's row opens its menu, and back", async () => {
   localStorage.setItem("gerege_app_rail", "false");
   nav.path = "/account/dashboard";
+  const view = await draw();
+  // «Нүүр»'s section: the organisation's own rows, not «Удирдлага»'s nor the apps.
+  expect((await screen.findAllByText("Хянах самбар")).length).toBeGreaterThan(0);
+  expect(screen.queryByRole("link", { name: /Ерөнхий/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /Чөлөө/ })).toBeNull();
+
+  // «Удирдлага»'s section: its rows.
+  nav.path = "/account/settings";
+  view.unmount();
   await draw();
-  await screen.findAllByText("Ерөнхий");
+  expect((await screen.findAllByText("Ерөнхий")).length).toBeGreaterThan(0);
+
+  // «Аппууд»: each app a row opening onto its menu, and back.
+  nav.path = "/apps/leave";
+  cleanup();
+  await draw();
   const user = userEvent.setup();
-  expect(screen.queryByText("Хүсэлтүүд")).toBeNull();
-
   await user.click(await screen.findByRole("button", { name: /Чөлөө/ }));
-
   expect(await screen.findByText("Хүсэлтүүд")).toBeTruthy();
-  expect(screen.queryByText("Ерөнхий")).toBeNull();
-
   await user.click(screen.getByRole("button", { name: "web.action.back" }));
-
-  expect(await screen.findByText("Ерөнхий")).toBeTruthy();
-  expect(screen.queryByText("Хүсэлтүүд")).toBeNull();
+  expect(await screen.findByRole("button", { name: /Чөлөө/ })).toBeTruthy();
 });
