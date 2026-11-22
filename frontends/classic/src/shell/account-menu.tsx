@@ -71,6 +71,7 @@ export function AccountMenu({
   compact = false,
   saveLocale,
   goHome,
+  goOrg,
 }: {
   user: {
     name?: string;
@@ -96,6 +97,8 @@ export function AccountMenu({
   saveLocale?: (locale: string) => void;
   /** Goes home from an organisation (a workspace's: ./user-menu); without it the menu offers no way home. */
   goHome?: () => void;
+  /** At home, goes to the organisation last worked in (./user-menu); without it the menu offers none. */
+  goOrg?: { name: string; onSwitch: () => void };
 }) {
   const { t, locale, setLocale } = useI18n();
   // The menu is where the language is chosen; the account keeps it too, for e-mails and notifications.
@@ -106,6 +109,7 @@ export function AccountMenu({
   const theme = useTheme();
   const [open, setOpen] = useState(false);
   const homeHere = isHome({ kind: user?.workspace_kind });
+  const orgHere = !homeHere && !!user?.tenant_name;
 
   const initials = initialsOf(user?.name || user?.email || "G");
   const role =
@@ -127,7 +131,7 @@ export function AccountMenu({
   // five: menu items still, so the arrow keys walk them like the rest.
   const segment = (on: boolean) =>
     cn(
-      "h-9 min-w-0 flex-1 basis-0 justify-center gap-1 overflow-hidden rounded-full! px-1 text-[13px] [&_svg]:size-3.5 [&_svg]:shrink-0",
+      "h-9 min-w-0 flex-auto justify-center gap-1 overflow-hidden rounded-full! px-1 text-[13px] [&_svg]:size-3.5 [&_svg]:shrink-0",
       on ? "bg-accent-soft font-bold text-accent-subtle-foreground data-[highlighted]:bg-accent-soft" : "font-semibold text-subtle",
     );
   const avatar = (size: string) => <span className={cn("initials grid shrink-0 place-items-center", size)}>{initials}</span>;
@@ -214,6 +218,12 @@ export function AccountMenu({
               <span className="truncate text-xs text-subtle">{user?.email}</span>
             </span>
           </div>
+          {/* At home the way to the organisation last worked in, as an organisation's menu has the way home. */}
+          {homeHere && goOrg ? (
+            <div className="px-2 pb-2">
+              <WorkspaceCard initials={initialsOf(goOrg.name)} name={t("web.action.go_org")} role={goOrg.name} onSwitch={goOrg.onSwitch} />
+            </div>
+          ) : null}
           {workspace ? (
             <div className="flex flex-col gap-1.5 px-2 pt-1.5 pb-2">
               <span className={label}>{t("web.label.workspace")}</span>
@@ -231,9 +241,7 @@ export function AccountMenu({
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <b className="truncate text-sm leading-[1.2] text-foreground">{workspace.name}</b>
-                  <span className="self-start rounded-[5px] bg-surface px-1.5 py-px text-[11px] font-bold text-accent-subtle-foreground">
-                    {role}
-                  </span>
+                  <span className="self-start text-[11px] font-bold text-accent-subtle-foreground">{role}</span>
                 </span>
                 {/* Says it is a control: the card changes the workspace, it does not only describe it. */}
                 <span aria-hidden className="flex shrink-0 items-center gap-0.5 text-xs font-bold text-accent">
@@ -343,6 +351,8 @@ export function AccountMenu({
                 role={t("web.label.my_home")}
                 onSwitch={() => goHome?.()}
               />
+            ) : homeHere && goOrg ? (
+              <WorkspaceCard initials={initialsOf(goOrg.name)} name={t("web.action.go_org")} role={goOrg.name} onSwitch={goOrg.onSwitch} />
             ) : null}
           </div>
 
@@ -368,58 +378,63 @@ export function AccountMenu({
             </div>
           )}
 
-          <DropdownMenuSeparator className="mx-1.5" />
-          <div className="flex flex-col gap-2 px-1.5 py-2.5">
-            <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
-              {t("base.field.language")}
-            </DropdownMenuLabel>
-            <div className={"flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1"}>
-              {LOCALES.map((option) => (
-                <DropdownMenuItem
-                  key={option.code}
-                  role="menuitemradio"
-                  aria-checked={locale === option.code}
-                  onSelect={(event) => {
-                    keepOpen(event);
-                    chooseLocale(option.code as typeof locale);
-                  }}
-                  className={segment(locale === option.code)}
-                >
-                  <span className="truncate">{option.label}</span>
-                </DropdownMenuItem>
-              ))}
-            </div>
-          </div>
-          <div className="flex flex-col gap-2 px-1.5 pt-1 pb-2.5">
-            <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
-              {t("web.field.theme")}
-            </DropdownMenuLabel>
-            <div className="flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1">
-              {MODES.map(({ value, icon: Icon, labelKey }) => (
-                <DropdownMenuItem
-                  key={value}
-                  role="menuitemradio"
-                  aria-checked={theme.mode === value}
-                  onSelect={(event) => {
-                    keepOpen(event);
-                    theme.updateTheme({ mode: value });
-                  }}
-                  className={segment(theme.mode === value)}
-                >
-                  <Icon aria-hidden />
-                  <span className="truncate">{t(labelKey)}</span>
-                </DropdownMenuItem>
-              ))}
-            </div>
-          </div>
-          <div className="flex flex-col gap-2 px-1.5 pt-1 pb-2.5">
-            <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
-              {t("web.field.text_size")}
-            </DropdownMenuLabel>
-            <div className="flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1">
-              <TextSizeItems className={segment} onSelect={keepOpen} />
-            </div>
-          </div>
+          {/* The language and the look are the person's, set from their own menu: an organisation's shows its rows instead. */}
+          {orgHere ? null : (
+            <>
+              <DropdownMenuSeparator className="mx-1.5" />
+              <div className="flex flex-col gap-2 px-1.5 py-2.5">
+                <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
+                  {t("base.field.language")}
+                </DropdownMenuLabel>
+                <div className={"flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1"}>
+                  {LOCALES.map((option) => (
+                    <DropdownMenuItem
+                      key={option.code}
+                      role="menuitemradio"
+                      aria-checked={locale === option.code}
+                      onSelect={(event) => {
+                        keepOpen(event);
+                        chooseLocale(option.code as typeof locale);
+                      }}
+                      className={segment(locale === option.code)}
+                    >
+                      <span className="truncate">{option.label}</span>
+                    </DropdownMenuItem>
+                  ))}
+                </div>
+              </div>
+              <div className="flex flex-col gap-2 px-1.5 pt-1 pb-2.5">
+                <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
+                  {t("web.field.theme")}
+                </DropdownMenuLabel>
+                <div className="flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1">
+                  {MODES.map(({ value, icon: Icon, labelKey }) => (
+                    <DropdownMenuItem
+                      key={value}
+                      role="menuitemradio"
+                      aria-checked={theme.mode === value}
+                      onSelect={(event) => {
+                        keepOpen(event);
+                        theme.updateTheme({ mode: value });
+                      }}
+                      className={segment(theme.mode === value)}
+                    >
+                      <Icon aria-hidden />
+                      <span className="truncate">{t(labelKey)}</span>
+                    </DropdownMenuItem>
+                  ))}
+                </div>
+              </div>
+              <div className="flex flex-col gap-2 px-1.5 pt-1 pb-2.5">
+                <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
+                  {t("web.field.text_size")}
+                </DropdownMenuLabel>
+                <div className="flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1">
+                  <TextSizeItems className={segment} onSelect={keepOpen} />
+                </div>
+              </div>
+            </>
+          )}
 
           <DropdownMenuSeparator className="mx-1.5" />
           {/* Signing out has one place, the last row, in the colour of leaving. */}

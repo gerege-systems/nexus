@@ -47,7 +47,8 @@ export function SummaryRow({
           selected ? "border-accent bg-accent-soft/50" : "border-transparent",
         )}
       >
-        <span className="min-w-0 shrink-0 text-sm text-subtle">
+        {/* A field's name is not a description: the chosen text size, only its colour muted. */}
+        <span className="min-w-0 shrink-0 text-[length:var(--fs-text)] leading-[var(--lh-text)] text-subtle">
           {label}
           {sensitive ? <Lock aria-label={t("details.sensitive")} className="ms-1 inline size-3" /> : null}
         </span>

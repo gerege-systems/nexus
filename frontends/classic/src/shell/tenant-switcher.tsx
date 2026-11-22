@@ -52,7 +52,8 @@ export function TenantSwitcher({
   // The card's name and its line under it (role · members), as the panel's header draws a home's.
   const named = (
     <span className="flex min-w-0 flex-1 flex-col leading-[1.2]">
-      <b className="truncate text-sm text-foreground">{currentName}</b>
+      {/* An organisation's name at the chosen text size (the person's a step over it, portals/me/board/frame). */}
+      <b className="truncate text-[length:var(--fs-text)] leading-[1.25] font-bold text-foreground">{currentName}</b>
       {sub && <span className="truncate text-xs text-subtle">{sub}</span>}
     </span>
   );
@@ -117,7 +118,7 @@ export function TenantSwitcher({
           {/* Somewhere new: ask to join one, or register one's own (the profile's dialogs). */}
           <div className="mt-1 grid grid-cols-2 gap-2 border-t border-line px-1 pt-2.5">
             <Button variant="outline" size="sm" onClick={() => show("join")}>
-              {t("me.view.ask_title")}
+              {t("me.view.ask_short")}
             </Button>
             <Button variant="outline" size="sm" leadingIcon={<Plus />} onClick={() => show("found")}>
               {t("web.action.new_organisation")}

@@ -182,6 +182,7 @@ export const details = {
   "details.card.gave_back": { mn: "Хариуд нь таны мэдээлэл", en: "Yours, shared back" },
   "details.card.you": { mn: "Та", en: "You" },
   "details.ask.button": { mn: "Мэдээлэл", en: "Details" },
+  "details.ask.action": { mn: "Мэдээлэл хүсэх", en: "Ask for details" },
   "details.ask.title": { mn: "Мэдээлэл хүсэх · {name}", en: "Ask {name} for details" },
   "details.ask.sub": { mn: "Түүний чатад карт болж очно", en: "Arrives in their chat as a card" },
   "details.ask.open": { mn: "Нээлттэй мэдээлэл аль хэдийн харагдана", en: "Open details are already visible" },

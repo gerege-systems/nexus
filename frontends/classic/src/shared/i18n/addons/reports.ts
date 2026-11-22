@@ -18,13 +18,9 @@ export const reports = {
   "reports.section.parameters": { mn: "Үзүүлэлт", en: "Parameters" },
   "reports.section.chart": { mn: "График", en: "Chart" },
 
+  "reports.side.sub": { mn: "Параметр, ажиллуулах, татах", en: "Parameters, run and export" },
   "reports.app.organisation": { mn: "Байгууллага", en: "Organisation" },
-  "reports.app.billing": { mn: "Нэхэмжлэх", en: "Billing" },
-  "reports.app.inventory": { mn: "Агуулах", en: "Inventory" },
-  "reports.app.esign": { mn: "Тоон гарын үсэг", en: "Digital signature" },
   "reports.app.platform": { mn: "Платформ", en: "Platform" },
-  "reports.app.contacts": { mn: "Харилцагч", en: "Contacts" },
-  "reports.app.products": { mn: "Бараа", en: "Products" },
 
   "reports.action.run": { mn: "Ажиллуулах", en: "Run" },
   "reports.action.export_xlsx": { mn: "Excel", en: "Excel" },

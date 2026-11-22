@@ -27,15 +27,16 @@ import { httpUrl } from "@/shared/external-url";
 import { useI18n } from "@/shared/i18n";
 import { RouteSubTabs } from "@/shell/route-sub-tabs";
 import { useBrand } from "@/shared/brand-context";
-import UserMenu, { initialsOf } from "@/shell/user-menu";
+import { PanelFoot } from "@/shell/brand-foot";
+import UserMenu, { initialsOf, orgQuickLinks } from "@/shell/user-menu";
 import NotificationBell from "@/shell/notification-bell";
 import { signOut } from "@/shell/sign-out";
 import { invokeShell, useShell, SHELL_EVENTS, SHELL_METHODS, type ShellNavigatePayload, type ShellSearchPayload } from "@/shell/shell";
 import { currentDeviceLine, type DeviceLine } from "@/shell/device-line";
 import { isEmbedHost } from "@/shared/miniapp-guest";
 import { MenuIcon } from "@/shell/icons";
-import { BOARD_SIDE, MenuHead, ScreenName, SideEmpty } from "@/shared/board-side";
-import { orgSectionScreens } from "@/shell/org-sections";
+import { BOARD_SIDE, MENU_FILTERS, MenuHead, ScreenName, SideEmpty } from "@/shared/board-side";
+import { orgSectionScreens, sectionNote } from "@/shell/org-sections";
 import { TenantSwitcher } from "@/shell/tenant-switcher";
 import { WorkspacePhone } from "@/shell/workspace-phone";
 import { usePhone } from "@/shared/hooks/use-phone";
@@ -169,8 +170,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false),
     [panelOpen, setPanelOpen] = useState(true);
   const [query, setQuery] = useState("");
-  // The bar's search: a square tile with the glass (as the bell beside it) that opens into the field;
-  // ⌘K / Ctrl+K opens it too. It folds back when left empty.
+  // The bar's search: a glass tile (as the bell) that opens into the field, ⌘K / Ctrl+K too; empty, it folds back.
   const searchInput = useRef<HTMLInputElement>(null);
   const searchListId = useId();
   const [searchShown, setSearchShown] = useState(false);
@@ -758,7 +758,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       ]
     : [];
   // The section's head over its screens, as the person's board's menu has one: its name.
-  const sectionHead = sectioned ? <MenuHead title={sections.find((item) => item.id === section)?.label ?? ""} /> : null;
+  const sectionHead = sectioned ? (
+    <MenuHead title={sections.find((item) => item.id === section)?.label ?? ""} sub={sectionNote(section, t)} />
+  ) : null;
   // The work area's title is the left menu's row, on that row's own path (shared/board-side ScreenName).
   const screenRows: MenuItem[] = !sectioned
     ? []
@@ -783,16 +785,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         counts={badgeCounts}
       />
     );
-    // Platform's panel, the same with the rail or without: its own rows, «Аппууд» (each app a row opening onto its
+    // A section's screens with the rail or without (a page no app owns, Тайлан, still has its menu). Platform's panel: its own rows, «Аппууд» (each app a row opening onto its
     // menu; with the rail they are its tiles instead, «Апп нэмэх» the last), then «Тохиргоо».
     const top = (m: MenuItem) => m.id === "platform_modules" || m.parent_id === "platform_modules";
     const others = apps.filter((app) => app.id !== PLATFORM_APP && app.id !== STORE_APP);
     const items = others.map((app) => ({ id: app.id, name: app.name, icon: <MenuIcon name={app.icon} /> }));
     const drilled = !showRail && others.find((app) => app.id === drill);
     return (
-      (selected || !showRail) && (
+      (selected || !showRail || (sectioned && slot === "panel" && (sectionRow || section === "manage"))) && (
         <MenuFits onChange={(fits) => setMenuFits((all) => (all[slot] === fits ? all : { ...all, [slot]: fits }))}>
-          {showRail && selected?.id !== PLATFORM_APP ? (
+          {showRail && selected && selected.id !== PLATFORM_APP ? (
             draw(panelMenus)
           ) : drilled ? (
             <>
@@ -840,6 +842,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               {draw(panelMenus.filter((m) => !top(m) && m !== store))}
             </>
           )}
+          {slot === "panel" && <div id={MENU_FILTERS} />}
         </MenuFits>
       )
     );
@@ -1081,12 +1084,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             // (UserMenu).
             homeKind ? (
               <div className="flex min-w-0 items-center gap-2.5">
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface shadow-sm">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's own logo */}
-                  <img src={brand.logoUrl} alt="" className="size-9 rounded-full" />
-                </span>
+                {/* The person's own workspace: their letters and name (the platform's is the panel's foot, shell/brand-foot). */}
+                <span className="initials grid size-10 shrink-0 place-items-center text-xs">{initialsOf(user?.name ?? "")}</span>
                 <span className="flex min-w-0 flex-col leading-tight">
-                  <b className="truncate text-[15px] font-extrabold text-foreground">{brand.shortName}</b>
+                  <b className="truncate text-[length:var(--fs-nav)] font-bold text-foreground">{user?.name || brand.shortName}</b>
                   <span className="truncate text-xs text-subtle">{[tenantLabel, role].filter(Boolean).join(" · ")}</span>
                 </span>
               </div>
@@ -1099,10 +1100,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               </TenantSwitcher>
             )
           }
-          // Always a foot, so its hairline stays level with the rail's.
-          footer={<div className="h-9">{groupSwitch("panel", foldButton, railButton)}</div>}
+          footer={<PanelFoot>{groupSwitch("panel", foldButton, railButton)}</PanelFoot>}
           className={cn(
-            "h-auto w-72 bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3",
+            "h-auto w-72 bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3 [&_[data-menu-head]]:-mt-2",
             panelOpen && "lg:flex",
           )}
         >
@@ -1147,7 +1147,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                         data-bar-section
                         aria-current={item.id === section ? "page" : undefined}
                         className={cn(
-                          "flex h-full items-center px-3 text-[15px] whitespace-nowrap",
+                          "flex h-full items-center px-3 whitespace-nowrap",
+                          homeKind ? "text-[length:var(--fs-nav)]" : "text-[length:var(--fs-text)]",
                           item.id === section
                             ? "font-bold text-foreground shadow-[inset_0_-3px_0_currentColor]"
                             : "font-semibold text-subtle hover:text-foreground",
@@ -1192,10 +1193,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     <Search aria-hidden />
                   </button>
                 )}
-                {/* Профайл нь аватарын цэсэн дотор. Толгой хэсэгт тусдаа товч байсныг
-            авав: нэвтэрсний дараа хүн профайл дээрээ бууж ирдэг болсон тул тэр
-            нь өөрөө хаана байгааг заасан хэрэг — хажууд нь бас байнга шахагдаж
-            зогсох товч илүү. */}
                 {/* «Work», the assistant's dashboard of its own (/work, src/features/work): beside the bell, as the bell is drawn. */}
                 <Link
                   href="/work"
@@ -1218,7 +1215,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 ) : null}
                 <NotificationBell appName={(id) => apps.find((app) => app.id === id)?.name} />
                 <span aria-hidden className="mx-1.5 hidden h-7 w-px bg-line sm:block" />
-                <UserMenu user={user} onLogout={logout} />
+                {/* An organisation's: over the right panel, as wide as it (app/shell-head.css data-account-side). */}
+                <div data-account-side={homeKind ? undefined : ""} className="flex">
+                  <UserMenu user={user} onLogout={logout} links={homeKind ? undefined : orgQuickLinks(manageRows, user?.tenant_slug, t)} />
+                </div>
               </>
             }
           />
@@ -1233,7 +1233,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               id="main"
               data-work-area
               tabIndex={-1}
-              className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 pt-4 outline-none sm:p-6 sm:pt-4 lg:p-8 lg:pt-4 max-lg:pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
+              className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 pt-4 outline-none sm:p-6 sm:pt-4 lg:p-8 lg:pt-3 max-lg:pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
             >
               <ScreenName.Provider value={screenName}>{children}</ScreenName.Provider>
             </main>

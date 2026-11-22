@@ -4,12 +4,22 @@
  */
 export const board = {
   "join.side.qr": { mn: "QR ба холбоос", en: "QR and link" },
+  "join.side.qr_sub": { mn: "Хэвлэх эсвэл хуваалцах", en: "To print or share" },
   "board.side.empty": { mn: "Энэ дэлгэцэд туслах зүйл одоогоор байхгүй.", en: "Nothing here to help with yet." },
   "board.side.todo": { mn: "Хийх зүйл", en: "To do" },
+  "board.side.todo_sub": { mn: "Танаас хүлээж буй алхмууд", en: "Steps waiting on you" },
   "board.side.todo_none": { mn: "Хийх зүйл байхгүй — бүгд бэлэн.", en: "Nothing to do — all set." },
   "board.side.invites": { mn: "Урилга", en: "Invitations" },
+  "board.side.invites_sub": { mn: "Хариу хүлээж буй урилгууд", en: "Invitations awaiting an answer" },
   "board.switch": { mn: "Самбар", en: "Board" },
   "board.home": { mn: "Нүүр", en: "Home" },
+  // A section's line under its name at the left menu's head, as a screen's title has one.
+  "board.note.home_org": { mn: "Байгууллагын тойм ба тайлан", en: "The organisation at a glance, and its reports" },
+  "board.note.home_me": { mn: "Таны тойм ба тайлан", en: "You at a glance, and your reports" },
+  "board.note.messages": { mn: "Чат, мэдэгдэл, AI-аас ирсэн", en: "Chats, notifications and what AI sent" },
+  "board.note.services": { mn: "Үйлчилгээ ба аппуудын дэлгэц", en: "Services, and the apps' screens" },
+  "board.note.manage": { mn: "Бүртгэл, ажилтан, эрх, холболт", en: "Record, staff, access, connections" },
+  "board.note.settings": { mn: "Мэдээлэл, харагдац, аюулгүй байдал", en: "Details, look and security" },
   "board.side.glance": { mn: "Тойм", en: "At a glance" },
   "board.side.orgs_count": { mn: "Байгууллага", en: "Organisations" },
   "board.side.orgs_note": {

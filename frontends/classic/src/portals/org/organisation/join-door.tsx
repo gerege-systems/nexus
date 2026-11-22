@@ -124,7 +124,13 @@ export function JoinDoor({
           <p className="text-xs text-muted">{t("join.view.door_hint")}</p>
         </div>
 
-        {slot ? <BoardSide title={t("join.side.qr")}>{qrBlock}</BoardSide> : qrBlock}
+        {slot ? (
+          <BoardSide title={t("join.side.qr")} sub={t("join.side.qr_sub")}>
+            {qrBlock}
+          </BoardSide>
+        ) : (
+          qrBlock
+        )}
 
         <div className="flex max-w-md flex-col gap-1.5">
           <span className="text-sm font-semibold text-foreground">{t("join.field.approval")}</span>

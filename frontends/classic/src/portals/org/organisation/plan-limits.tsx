@@ -38,7 +38,7 @@ export function PlanLimits() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
         <h1 className="m-0 text-[28px] font-extrabold tracking-[-0.02em]">
           <Named>{t("core.plan.title")}</Named>
         </h1>
@@ -96,7 +96,7 @@ export function PlanLimits() {
       ) : null}
       {/* On a computer the right panel watches the limits: what is near or over one, and what happens then. */}
       {plan && slot ? (
-        <BoardSide title={t("core.plan.side")}>
+        <BoardSide title={t("core.plan.side")} sub={t("core.plan.side_sub")}>
           {near.length ? (
             <ul className="m-0 flex list-none flex-col divide-y divide-line p-0">
               {near.map((l) => (

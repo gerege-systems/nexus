@@ -68,7 +68,7 @@ interface Props {
   onLeft: () => void;
   /** More in the «i» panel: a partner's tools (features/partners PartnerTools). */
   aside?: ReactNode;
-  /** «Мэдээлэл», floating over a partner's messages: asking them for details (features/partners AskDetails). */
+  /** «Мэдээлэл хүсэх», the right panel's action on a partner: asking them for details (features/partners AskDetails). */
   ask?: ReactNode;
 }
 
@@ -220,7 +220,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
 
   // Nothing written under the floating buttons (top right), however few the messages.
   const party = partyOf(conversation, home);
-  const floats = !!party && !!(partnerAction || ask);
+  const floats = !!party && !!partnerAction;
   // The «i» panel only when it holds more than the name the head already shows.
   // Always: «Чат устгах» is there for every conversation.
   const hasInfo = true;
@@ -275,7 +275,8 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
       {partnerInfo && party ? (
         <div className="mt-2 w-full">{partnerInfo({ name: title, kind: conversation.party_kind ?? "organisation" })}</div>
       ) : null}
-      {/* What this side can do about the partner (the messenger's PartnerTools). */}
+      {/* The panel's action on the partner (asking for details), then what else this side can do (PartnerTools). */}
+      {ask && party ? <div className="mt-4 w-full">{ask}</div> : null}
       {aside ? <div className="mt-4 w-full">{aside}</div> : null}
       <div className="mt-4 flex w-full flex-col gap-2">
         {mayBlock ? (
@@ -360,12 +361,11 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
           </Alert>
         ) : null}
         <div className="relative flex min-h-0 flex-1 flex-col">
-          {/* Floating over the messages, top right: the distribution's action on this partner (PartnerAction) and
-            «Мэдээлэл» (designs А1–А5). The composer is only what is written. */}
+          {/* Floating over the messages, top right: the distribution's action on this partner (PartnerAction); asking
+            for details is the right panel's (2026-11-22). The composer is only what is written. */}
           {floats ? (
             <div className="flex flex-none justify-end gap-3 bg-surface px-4 pt-3">
               {partnerAction?.({ name: title, kind: conversation.party_kind ?? "organisation", where: "float" })}
-              {ask}
             </div>
           ) : null}
           <div ref={scroller} onScroll={loadOlder} className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface px-4 py-4">

@@ -231,6 +231,7 @@ distribution-ий `deploy/Dockerfile`). `-X` буруу замыг нэрлэв�
 | Хувьсагч | Юу |
 | --- | --- |
 | `BRAND_NAME`, `BRAND_SHORT_NAME`, `BRAND_DESCRIPTION` | Нэр (толь бичгийн `{brand}`), товч нэр, тайлбар |
+| `BRAND_TAGLINE` | Зүүн цэсний доод хэсэгт лого, нэрийн доорх богино уриа (анхдагч «Платформ · Апп · Үйлчилгээ»; хэл тус бүрээр `brand.tagline`-аар `BRAND_COPY_FILE`-д) |
 | `BRAND_LOGO_URL`, `BRAND_ICON_URL`, `BRAND_MASKABLE_ICON_URL` | Лого, PWA icon — `/зам` эсвэл `http(s)://` л |
 | `BRAND_THEME_COLOR` | PWA manifest ба `<meta name="theme-color">`-ийн hex өнгө; бүх дэлгэцийн accent — нүүр хуудас, консол, дэд систем, апп (`app/layout.tsx` `<body class="brand-accent">`). Хэрэглэгч Тохиргоо → Харагдац дээр сонгосон accent давуу. Өгөөгүй ч `BRAND_THEME_CSS*` өгсөн бол тэр theme-ийн accent хэрэглэгдэнэ |
 | `BRAND_DOCS_URL` | Нүүр хуудасны цэс ба footer-ийн «Баримт бичиг» холбоос. Хоосон бол холбоос огт гарахгүй (платформын гарын авлага хаалттай репо) |

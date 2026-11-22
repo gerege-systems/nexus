@@ -130,7 +130,7 @@ export function ApiWebhookPage() {
   return (
     <div className="flex flex-col gap-5">
       {slot ? (
-        <BoardSide title={t("apiwebhook.keys.create")}>
+        <BoardSide title={t("apiwebhook.keys.create")} sub={t("apiwebhook.keys.create_sub")}>
           {namer}
           {secretBlock}
         </BoardSide>

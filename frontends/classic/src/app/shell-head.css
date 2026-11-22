@@ -2,54 +2,60 @@
  * The computer's header in the brand's colour, as the phone's bar (shell/phone-frame): the top bar
  * and the sidebar's head — the platform's logo, its name and the workspace — on the accent, their
  * words on it, and the bar's tiles (search, «Ажил», the bell, the account) translucent squares.
- * Only while no «Харагдах байдал» look is set: a look carries its own header colour (--shell-head,
+ * A person's workspace only: an organisation's keeps the white header (the owner, 2026-11-22). Only while no
+ * «Харагдах байдал» look is set: a look carries its own header colour (--shell-head,
  * shell/theme applyLook) and puts data-contrast on <html>, and then this steps aside.
  */
-html:not([data-contrast]) [data-slot="top-nav"][data-slot],
-html:not([data-contrast]) [data-slot="sidebar"][data-slot] > div:first-child {
+html:not([data-contrast], [data-workspace="organisation"]) [data-slot="top-nav"][data-slot],
+html:not([data-contrast], [data-workspace="organisation"]) [data-slot="sidebar"][data-slot] > div:first-child,
+html:not([data-contrast], [data-workspace="organisation"]) [data-mini-head] {
   background-color: var(--accent);
   color: var(--color-on-accent);
 }
 /* The head and the bar are one band: the bar reaches over the panel's side line, so it stops under the band. */
-html:not([data-contrast]) [data-slot="top-nav"][data-slot] {
+html:not([data-contrast], [data-workspace="organisation"]) [data-slot="top-nav"][data-slot] {
   margin-inline-start: -1px;
 }
-/* In an organisation the same brand, a deeper shade of it: which workspace this is, at a glance (shell/layout). */
-html[data-workspace="organisation"]:not([data-contrast]) [data-slot="top-nav"][data-slot],
-html[data-workspace="organisation"]:not([data-contrast]) [data-slot="sidebar"][data-slot] > div:first-child {
-  background-color: color-mix(in oklab, var(--accent) 72%, black);
-  border-bottom-color: color-mix(in oklab, var(--accent) 72%, black);
-}
 /* Only the bar's and the head's bottom edge take the blue; the panel's side line stays the frame's. */
-html:not([data-contrast]) [data-slot="top-nav"][data-slot],
-html:not([data-contrast]) [data-slot="sidebar"][data-slot] > div:first-child {
+html:not([data-contrast], [data-workspace="organisation"]) [data-slot="top-nav"][data-slot],
+html:not([data-contrast], [data-workspace="organisation"]) [data-slot="sidebar"][data-slot] > div:first-child,
+html:not([data-contrast], [data-workspace="organisation"]) [data-mini-head] {
   border-bottom-color: var(--accent);
 }
-html:not([data-contrast]) [data-slot="top-nav"] :is(.text-foreground, .text-subtle, .text-muted, .text-foreground-subtle),
-html:not([data-contrast]) [data-slot="sidebar"] > div:first-child :is(.text-foreground, .text-subtle, .text-foreground-subtle) {
+html:not([data-contrast], [data-workspace="organisation"])
+  [data-slot="top-nav"]
+  :is(.text-foreground, .text-subtle, .text-muted, .text-foreground-subtle),
+html:not([data-contrast], [data-workspace="organisation"])
+  [data-slot="sidebar"]
+  > div:first-child
+  :is(.text-foreground, .text-subtle, .text-foreground-subtle) {
   color: var(--color-on-accent);
 }
-html:not([data-contrast]) [data-slot="top-nav"] :is(.bg-surface, .bg-card, .bg-background-subtle),
-html:not([data-contrast]) [data-slot="sidebar"] > div:first-child button.bg-surface {
+html:not([data-contrast], [data-workspace="organisation"]) [data-slot="top-nav"] :is(.bg-surface, .bg-card, .bg-background-subtle),
+html:not([data-contrast], [data-workspace="organisation"]) [data-slot="sidebar"] > div:first-child button.bg-surface {
   background-color: color-mix(in oklab, var(--color-on-accent) 15%, transparent);
   border-color: color-mix(in oklab, var(--color-on-accent) 30%, transparent);
   color: var(--color-on-accent);
 }
-html:not([data-contrast]) [data-slot="top-nav"] [class*="border-"]:not(.initials),
-html:not([data-contrast]) [data-slot="sidebar"] > div:first-child button[class*="border-"] {
+html:not([data-contrast], [data-workspace="organisation"]) [data-slot="top-nav"] [class*="border-"]:not(.initials),
+html:not([data-contrast], [data-workspace="organisation"]) [data-slot="sidebar"] > div:first-child button[class*="border-"] {
   border-color: color-mix(in oklab, var(--color-on-accent) 30%, transparent);
 }
-html:not([data-contrast]) [data-slot="top-nav"] input::placeholder {
+html:not([data-contrast], [data-workspace="organisation"]) [data-slot="top-nav"] input::placeholder {
   color: color-mix(in oklab, var(--color-on-accent) 75%, transparent);
 }
 /* Hover and open, a little more of the same light rather than the page's grey under white words. */
-html:not([data-contrast]) [data-slot="top-nav"] :is(button, a):not([data-bar-section]):is(:hover, [data-state="open"]),
-html:not([data-contrast]) [data-slot="sidebar"] > div:first-child button:is(:hover, [data-state="open"]) {
+html:not([data-contrast], [data-workspace="organisation"])
+  [data-slot="top-nav"]
+  :is(button, a):not([data-bar-section]):is(:hover, [data-state="open"]),
+html:not([data-contrast], [data-workspace="organisation"]) [data-slot="sidebar"] > div:first-child button:is(:hover, [data-state="open"]) {
   background-color: color-mix(in oklab, var(--color-on-accent) 25%, transparent);
   color: var(--color-on-accent);
 }
 /* Focus on the blue: no ring, the control's own border brightened — not a white band around it. */
-html:not([data-contrast]) [data-slot="top-nav"] :is(button, a:not([data-bar-section]), input):focus-visible {
+html:not([data-contrast], [data-workspace="organisation"])
+  [data-slot="top-nav"]
+  :is(button, a:not([data-bar-section]), input):focus-visible {
   box-shadow: none;
   border-color: color-mix(in oklab, var(--color-on-accent) 70%, transparent);
 }
@@ -76,4 +82,25 @@ html:not([data-focus="strong"]) [data-slot="sidebar"] :is(a, button):not([aria-c
 }
 [data-slot="top-nav"] a[data-bar-section]:focus-visible {
   text-decoration: underline;
+}
+
+/*
+ * An organisation's account over its right panel (shell/layout, 340px), 12px inside it, as the workspace's card spans the
+ * left panel; the bar's icons end where the work area does (its 32px margin). From lg, where the panel is.
+ */
+@media (min-width: 1024px) {
+  [data-account-side] {
+    width: 328px;
+    margin-inline: 1.5rem -0.75rem;
+    padding-inline-start: 0.75rem;
+  }
+  [data-account-side] > button {
+    width: 100%;
+  }
+  [data-account-side] > button > span:nth-child(2) {
+    flex: 1;
+  }
+  :has(+ [data-account-side]) {
+    display: none !important;
+  }
 }

@@ -110,11 +110,11 @@ vi.mock("@/shell/api", () => ({
     // The board lists the person's apps from the menu.
     getMenus: vi.fn(async () => [
       {
-        id: "docs",
-        app_id: "mn.document.app",
-        app_name: "Баримт бичиг",
-        label: "Баримт",
-        path: "/apps/document/my",
+        id: "time",
+        app_id: "mn.example.timesheet",
+        app_name: "Цагийн бүртгэл",
+        label: "Цаг",
+        path: "/apps/timesheet/my",
         icon: "file",
         order: 1,
       },

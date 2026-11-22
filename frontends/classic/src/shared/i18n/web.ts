@@ -114,6 +114,7 @@ export const web = {
   },
   "web.services.platform": { mn: "Платформ", en: "Platform" },
   "web.services.search": { mn: "Үйлчилгээ хайх", en: "Search services" },
+  "web.services.search_sub": { mn: "Нэр эсвэл аппаар нь шүүнэ", en: "By name or by app" },
   "web.services.clear": { mn: "Хайлт цэвэрлэх", en: "Clear the search" },
   "web.services.apps": { mn: "Апп", en: "App" },
   "web.services.all": { mn: "Бүгд", en: "All" },
@@ -271,6 +272,7 @@ export const web = {
   "web.view.personal": { mn: "Хувийн", en: "Personal" },
   "web.view.my_requests": { mn: "Миний хүсэлтүүд", en: "My requests" },
   "web.action.go_home": { mn: "Хувийн орчин руу очих", en: "Go to your personal space" },
+  "web.action.go_org": { mn: "Байгууллагын орчин руу очих", en: "Go to your organisation" },
   "web.message.join_pending": { mn: "Нэгдэх хүсэлт · админ шийдэхийг хүлээж байна", en: "Request to join · waiting for an admin" },
   "web.label.keys_choose": { mn: "сонгох", en: "choose" },
   "web.label.keys_switch": { mn: "шилжих", en: "switch" },
@@ -422,7 +424,7 @@ export const web = {
   "web.label.home": { mn: "Нүүр", en: "Home" },
   // The account menu's dashboard choice: Classic (the shell's) or Focus (the board).
   // The «багангүй» v2 sidebar's sections and the bar's search.
-  "web.action.new_organisation": { mn: "Байгууллага", en: "Organisation" },
+  "web.action.new_organisation": { mn: "Нэмэх", en: "Add" },
   "web.settings.profile.title": { mn: "Байгууллагын мэдээлэл", en: "Organisation info" },
   "web.settings.profile.sub": {
     mn: "Байгууллагын гэрээ, албан бичиг, бүртгэлд хэрэгтэй мэдээлэл — нэг удаа бөглөнө",

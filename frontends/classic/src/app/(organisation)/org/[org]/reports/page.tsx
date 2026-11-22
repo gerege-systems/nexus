@@ -23,7 +23,7 @@ import {
   type ReportSchedule,
   type ReportSummary,
 } from "@/shell/api";
-import { describeError } from "@/shared/api/error";
+import { describeError, errorStatus } from "@/shared/api/error";
 import { formatMoment, formatMoney } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { PageHeader } from "@/shell/page-header";
@@ -65,12 +65,7 @@ const NO_CHOICE = "__none__";
 // id, which is the right answer for a third party's module.
 const APP_NAME_KEYS: Record<string, string> = {
   "io.gerege.nexus.organisation": "reports.app.organisation",
-  "io.gerege.nexus.billing": "reports.app.billing",
-  "io.gerege.nexus.inventory": "reports.app.inventory",
-  "io.gerege.nexus.esign": "reports.app.esign",
   "nexus.platform": "reports.app.platform",
-  "io.gerege.nexus.contacts": "reports.app.contacts",
-  "io.gerege.nexus.products": "reports.app.products",
 };
 
 // recharts is fetched when a chart is drawn, not with the page.
@@ -117,7 +112,8 @@ export default function ReportsPage() {
         setSchedules(scheduleList.schedules || []);
         setDeliveryConfigured(scheduleList.delivery_configured);
       } catch (err) {
-        setFailure(describeError(err, t));
+        // 404: no reports module in this deployment (it is a distribution's) — nothing to run, not a failure.
+        if (errorStatus(err) !== 404) setFailure(describeError(err, t));
       } finally {
         setLoading(false);
       }
@@ -257,7 +253,7 @@ export default function ReportsPage() {
   return (
     <div className="space-y-6">
       {slot && selected ? (
-        <BoardSide title={label(selected.titles, selected.key)}>
+        <BoardSide title={label(selected.titles, selected.key)} sub={t("reports.side.sub")}>
           {params}
           {actions}
         </BoardSide>

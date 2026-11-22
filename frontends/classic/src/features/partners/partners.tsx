@@ -171,16 +171,11 @@ export function AskDetails({ partner }: { partner: Partner }) {
   if (!isHome({ kind: me?.workspace_kind }) && !can("partners.manage")) return null;
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setAsking(true)}
-        className="group flex min-w-14 flex-col items-center gap-1 rounded-xl whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <span className="grid size-[52px] place-items-center rounded-full bg-accent text-on-accent shadow-lg group-hover:bg-accent-hover">
-          <ListPlus className="size-6" aria-hidden />
-        </span>
-        <span className="text-[12px] font-bold text-accent">{t("details.ask.button")}</span>
-      </button>
+      {/* The conversation's right panel's action (features/messages/thread), over the partner's own tools. */}
+      <Button className="w-full" onClick={() => setAsking(true)}>
+        <ListPlus className="size-4" aria-hidden />
+        {t("details.ask.action")}
+      </Button>
       <DetailsRequest partner={asking ? partner : null} onClose={() => setAsking(false)} onSent={() => setAsking(false)} />
     </>
   );

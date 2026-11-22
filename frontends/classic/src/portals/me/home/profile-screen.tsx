@@ -31,7 +31,7 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
       {/* Every detail, how complete, edited beside the list (features/profile-detail): one screen, not a profile and a details page. */}
       <ProfileDetails
         head={
-          <header className="space-y-1.5">
+          <header className="space-y-2">
             <h1 className="text-[28px] leading-[1.1] tracking-[-0.03em] text-foreground">{say("Миний мэдээлэл", "Personal info")}</h1>
             <p className="text-sm text-subtle">{t("details.view.once")}</p>
           </header>

@@ -31,7 +31,7 @@ export function ReportHead<S extends string>({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <div className="mr-auto flex min-w-0 flex-col gap-1">
+      <div className="mr-auto flex min-w-0 flex-col gap-2">
         <h1 className="m-0 text-[26px] font-extrabold tracking-[-0.02em]">{title}</h1>
         {sub ? <span className="text-[13.5px] text-subtle">{sub}</span> : null}
       </div>

@@ -158,7 +158,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
   return (
     <div className="w-full space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0 space-y-1.5">
+        <div className="min-w-0 space-y-2">
           <h1 className="truncate text-[28px] leading-[1.1] tracking-[-0.03em] text-foreground">
             {say("Сайн байна уу,", "Hello,")} {profile.name || profile.email}
           </h1>

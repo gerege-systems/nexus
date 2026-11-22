@@ -34,6 +34,8 @@ export type Brand = {
   /** What a launcher has room for under an icon. */
   shortName: string;
   description: string;
+  /** A few words under the name where the mark and the name stand together (the left menu's foot): what it is for. */
+  tagline: string;
   /** Where the mark is served from — a path on this host, or an absolute URL. */
   logoUrl: string;
   /** The browser and launcher chrome colour, as a CSS hex colour. */
@@ -128,6 +130,7 @@ export const DEFAULT_BRAND: Brand = {
   name: "Gerege Nexus",
   shortName: "Nexus",
   description: "Gerege Eco System-ийн хаалттай суурь платформ. Зөвхөн эрх олгосон байгууллага, хэрэглэгчид зориулсан нэгдсэн үйлчилгээ.",
+  tagline: "Платформ · Апп · Үйлчилгээ",
   logoUrl: "/brand.webp",
   themeColor: "#1869eb",
   accentColor: "#1869eb",
@@ -157,6 +160,7 @@ export const BRAND_COPY_KEYS = {
   name: "brand.name",
   shortName: "brand.short_name",
   description: "brand.description",
+  tagline: "brand.tagline",
   phoneTab: "brand.phone_tab",
 } as const;
 
@@ -173,6 +177,7 @@ export function localizedBrand(brand: Brand, copy: Record<string, Partial<Record
     name: pick(BRAND_COPY_KEYS.name, brand.name),
     shortName: pick(BRAND_COPY_KEYS.shortName, brand.shortName),
     description: pick(BRAND_COPY_KEYS.description, brand.description),
+    tagline: pick(BRAND_COPY_KEYS.tagline, brand.tagline),
     phoneTab: { ...brand.phoneTab, label: pick(BRAND_COPY_KEYS.phoneTab, brand.phoneTab.label) },
   };
 }

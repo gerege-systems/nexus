@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Tooltip, cn } from "@gerege-systems/ui";
 import { httpUrl } from "@/shared/external-url";
+import { BrandFoot } from "@/shell/brand-foot";
 import { MenuIcon } from "@/shell/icons";
 import { ExternalAnchor } from "@/shell/shell-parts";
 
@@ -27,7 +28,10 @@ export function MiniPanel({ tree: { here, groups }, mark, label, foot }: MiniPan
       className="hidden w-[72px] shrink-0 flex-col items-center border-r border-line lg:flex"
       style={{ background: "var(--shell-side, var(--card))" }}
     >
-      <div className="flex h-[68px] shrink-0 items-center justify-center self-stretch border-b border-line">{mark}</div>
+      {/* The open panel's head as folded: the same band in the header's colour (app/shell-head.css data-mini-head). */}
+      <div data-mini-head className="flex h-[68px] shrink-0 items-center justify-center self-stretch border-b border-line">
+        {mark}
+      </div>
       <div className="flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto py-3 [scrollbar-width:none]">
         {groups.map(({ root, items }, index) => (
           <React.Fragment key={root.id}>
@@ -57,7 +61,9 @@ export function MiniPanel({ tree: { here, groups }, mark, label, foot }: MiniPan
           </React.Fragment>
         ))}
       </div>
-      <div className="flex h-[53px] shrink-0 items-center justify-center self-stretch border-t border-line">{foot}</div>
+      {/* The open panel's foot as folded (shell/brand-foot PanelFoot): the fold button, the platform's mark under it. */}
+      <div className="flex h-12 shrink-0 items-center justify-center self-stretch border-t border-line">{foot}</div>
+      <BrandFoot compact className="self-stretch" />
     </nav>
   );
 }

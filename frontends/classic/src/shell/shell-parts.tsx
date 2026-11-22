@@ -170,7 +170,7 @@ export function AppRail({
       </div>
       {/* Level with the panel's version row (SystemFooter), on the same hairline. */}
       {brand && theme && (
-        <div className="org-rail-line flex h-[53px] shrink-0 items-center justify-center self-stretch border-t">
+        <div className="org-rail-line flex h-16 shrink-0 items-center justify-center self-stretch border-t">
           {edge || (
             <IconButton
               size="sm"

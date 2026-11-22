@@ -14,6 +14,7 @@ export function brandFromEnv(env: NodeJS.ProcessEnv = process.env): Brand {
     // this product's abbreviation under somebody else's icon.
     shortName: text(env.BRAND_SHORT_NAME) || text(env.BRAND_NAME) || DEFAULT_BRAND.shortName,
     description: text(env.BRAND_DESCRIPTION) || DEFAULT_BRAND.description,
+    tagline: text(env.BRAND_TAGLINE) || DEFAULT_BRAND.tagline,
     logoUrl: assetURL(text(env.BRAND_LOGO_URL)) || DEFAULT_BRAND.logoUrl,
     themeColor: hexColour(text(env.BRAND_THEME_COLOR)) || DEFAULT_BRAND.themeColor,
     accentColor:

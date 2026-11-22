@@ -142,5 +142,11 @@ export function MemberInvitations({ roles }: { roles: Role[] }) {
       )}
     </section>
   );
-  return side ? <BoardSide title={t("board.side.invites")}>{card}</BoardSide> : card;
+  return side ? (
+    <BoardSide title={t("board.side.invites")} sub={t("board.side.invites_sub")}>
+      {card}
+    </BoardSide>
+  ) : (
+    card
+  );
 }

@@ -12,6 +12,8 @@ import userEvent from "@testing-library/user-event";
 const api = vi.hoisted(() => ({
   getTenants: vi.fn(),
   switchTenant: vi.fn(async () => ({ tenant_id: "t2", switched: true })),
+  // The organisation switched to, its menu as its session sees it (./switch-landing): none here, so its «Нүүр».
+  getMenus: vi.fn(async () => []),
   setActiveTenants: vi.fn(async () => ({ active: [] as string[] })),
   getMyRepresentations: vi.fn(async () => ({ representations: [] as unknown[] })),
   foundOrganisation: vi.fn(async () => ({ workspace_id: "t3", workspace_name: "Туршилт ХХК" })),
