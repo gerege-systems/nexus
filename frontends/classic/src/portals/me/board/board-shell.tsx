@@ -8,14 +8,12 @@
  */
 
 import React from "react";
-import Link from "next/link";
-import { cn } from "@gerege-systems/ui";
 
 import { useAccess } from "@/shell/access";
 import { MenuIcon } from "@/shell/icons";
 import { DashMenu } from "./dash-menu";
 import { AccountContext, BoardFrame, useAsks, type Account } from "./frame";
-import { MenuHead, WithMenu } from "./side-menu";
+import { SideMenu, WithMenu } from "./side-menu";
 import { useSay } from "@/shared/landing-kit";
 
 /**
@@ -86,25 +84,13 @@ function WithSide({ pathname, menus, children }: { pathname: string; menus: Boar
   return (
     <WithMenu
       menu={
-        <nav aria-label={label} className="flex flex-col gap-1">
-          <MenuHead title={label} sub={sub} />
-          {rows.map((m) => (
-            <Link
-              key={m.path}
-              href={m.path!}
-              aria-current={m === here ? "page" : undefined}
-              className={cn(
-                "flex h-11 items-center gap-3 rounded-[10px] px-3 text-[14.5px]",
-                m === here
-                  ? "bg-[color-mix(in_srgb,var(--board)_12%,transparent)] font-bold text-foreground"
-                  : "font-semibold text-foreground/80 hover:bg-surface-hover",
-              )}
-            >
-              <MenuIcon name={m.icon} className="size-4 shrink-0" />
-              {m.label}
-            </Link>
-          ))}
-        </nav>
+        // As «Нүүр»'s and «Үйлчилгээ»'s menus (./side-menu SideMenu): a list from lg up, a tray of tiles below it.
+        <SideMenu
+          label={label}
+          sub={sub}
+          current={here?.path ?? ""}
+          items={rows.map((m) => ({ key: m.path!, href: m.path!, icon: <MenuIcon name={m.icon} />, label: m.label }))}
+        />
       }
     >
       {children}
