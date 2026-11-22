@@ -23,7 +23,8 @@ import {
   type ReportSchedule,
   type ReportSummary,
 } from "@/shell/api";
-import { describeError, errorStatus } from "@/shared/api/error";
+import { describeError } from "@/shared/api/error";
+import { isPlatformReport } from "@/features/reports/platform";
 import { formatMoment, formatMoney } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { PageHeader } from "@/shell/page-header";
@@ -53,6 +54,7 @@ import {
   DialogHeader,
   DialogTitle,
   Skeleton,
+  cn,
 } from "@gerege-systems/ui";
 import { keepTypedInput } from "@/shared/dialog";
 
@@ -112,8 +114,7 @@ export default function ReportsPage() {
         setSchedules(scheduleList.schedules || []);
         setDeliveryConfigured(scheduleList.delivery_configured);
       } catch (err) {
-        // 404: no reports module in this deployment (it is a distribution's) — nothing to run, not a failure.
-        if (errorStatus(err) !== 404) setFailure(describeError(err, t));
+        setFailure(describeError(err, t));
       } finally {
         setLoading(false);
       }
@@ -220,8 +221,11 @@ export default function ReportsPage() {
       ))}
     </div>
   ) : null;
+  // A platform report (features/reports/platform): no consolidated run, Excel or schedule.
+  const own =
+    selected && isPlatformReport(selected.key) ? "[&>:nth-child(2)]:hidden [&>:nth-child(3)]:hidden [&>:nth-child(5)]:hidden" : "";
   const actions = (
-    <div className={slot ? "flex flex-col gap-2 [&>button]:w-full" : "flex flex-wrap gap-2"}>
+    <div className={cn(slot ? "flex flex-col gap-2 [&>button]:w-full" : "flex flex-wrap gap-2", own)}>
       <Button size="sm" disabled={running} leadingIcon={<Play />} onClick={() => run(false)}>
         {t("reports.action.run")}
       </Button>
@@ -390,7 +394,7 @@ export default function ReportsPage() {
             deliveryConfigured={deliveryConfigured}
             onRemove={removeSchedule}
             onAdd={() => setScheduleOpen(true)}
-            canAdd={Boolean(selected)}
+            canAdd={Boolean(selected) && !own}
             label={label}
           />
         </section>
