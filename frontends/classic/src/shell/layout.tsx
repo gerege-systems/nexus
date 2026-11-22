@@ -785,16 +785,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         counts={badgeCounts}
       />
     );
-    // Platform's panel, the same with the rail or without: its own rows, «Аппууд» (each app a row opening onto its
+    // A section's screens with the rail or without (a page no app owns, Тайлан, still has its menu). Platform's panel: its own rows, «Аппууд» (each app a row opening onto its
     // menu; with the rail they are its tiles instead, «Апп нэмэх» the last), then «Тохиргоо».
     const top = (m: MenuItem) => m.id === "platform_modules" || m.parent_id === "platform_modules";
     const others = apps.filter((app) => app.id !== PLATFORM_APP && app.id !== STORE_APP);
     const items = others.map((app) => ({ id: app.id, name: app.name, icon: <MenuIcon name={app.icon} /> }));
     const drilled = !showRail && others.find((app) => app.id === drill);
     return (
-      (selected || !showRail) && (
+      (selected || !showRail || (sectioned && slot === "panel" && (sectionRow || section === "manage"))) && (
         <MenuFits onChange={(fits) => setMenuFits((all) => (all[slot] === fits ? all : { ...all, [slot]: fits }))}>
-          {showRail && selected?.id !== PLATFORM_APP ? (
+          {showRail && selected && selected.id !== PLATFORM_APP ? (
             draw(panelMenus)
           ) : drilled ? (
             <>

@@ -23,7 +23,7 @@ import {
   type ReportSchedule,
   type ReportSummary,
 } from "@/shell/api";
-import { describeError } from "@/shared/api/error";
+import { describeError, errorStatus } from "@/shared/api/error";
 import { formatMoment, formatMoney } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { PageHeader } from "@/shell/page-header";
@@ -112,7 +112,8 @@ export default function ReportsPage() {
         setSchedules(scheduleList.schedules || []);
         setDeliveryConfigured(scheduleList.delivery_configured);
       } catch (err) {
-        setFailure(describeError(err, t));
+        // 404: no reports module in this deployment (it is a distribution's) — nothing to run, not a failure.
+        if (errorStatus(err) !== 404) setFailure(describeError(err, t));
       } finally {
         setLoading(false);
       }
