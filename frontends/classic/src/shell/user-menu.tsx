@@ -271,26 +271,7 @@ export default function UserMenu({
               ))}
             </span>
           </div>
-          <div className="flex flex-col gap-1.5 px-2.5 py-1">
-            <span className={label}>{t("web.field.theme")}</span>
-            <span className={track}>
-              {MODES.map(({ value, icon: Icon, labelKey }) => (
-                <DropdownMenuItem
-                  key={value}
-                  role="menuitemradio"
-                  aria-checked={theme.mode === value}
-                  onSelect={(event) => {
-                    keepOpen(event);
-                    theme.updateTheme({ mode: value });
-                  }}
-                  className={quick(theme.mode === value)}
-                >
-                  <Icon aria-hidden />
-                  <span className="truncate">{t(labelKey)}</span>
-                </DropdownMenuItem>
-              ))}
-            </span>
-          </div>
+          {/* The colour scheme is «Харагдах байдал»'s (/account/settings/appearance), with the rest of the look. */}
           <div className="flex flex-col gap-1.5 px-2.5 py-1">
             <span className={label}>{t("web.field.text_size")}</span>
             <span className={track}>
