@@ -86,6 +86,16 @@ func TestTheCatalogueKeepsItsOrder(t *testing.T) {
 	pool := optest.Pool(t)
 	service := New(operator.New(pool), Deps{DB: pool})
 	tenantID, _ := optest.Tenant(t, pool)
+	// Apps of its own: the core seeds none to count on (migrations 00230/00231 took the baseline's away).
+	suffix := fmt.Sprint(time.Now().UnixNano())
+	for i := range 3 {
+		id := fmt.Sprintf("io.test.catalogue-order-%s-%d", suffix, i)
+		if _, err := pool.Exec(context.Background(),
+			`INSERT INTO registry.apps (id, slug, name) VALUES ($1, $2, $3)`, id, fmt.Sprintf("order-%s-%d", suffix, i), "Order Probe"); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _, _ = pool.Exec(context.Background(), `DELETE FROM registry.apps WHERE id = $1`, id) })
+	}
 	if _, err := pool.Exec(context.Background(),
 		`INSERT INTO workspace.app_installations (tenant_id, app_id, installed_version)
 		 SELECT $1::uuid, id, '1.0.0' FROM registry.apps ON CONFLICT DO NOTHING`, tenantID); err != nil {
