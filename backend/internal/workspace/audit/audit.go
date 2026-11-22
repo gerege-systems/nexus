@@ -37,6 +37,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/gerege-systems/nexus/backend/internal/platform/async"
 	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 )
 
@@ -130,6 +131,30 @@ func Record(ctx context.Context, tenantID, userID, action, resource string, deta
 	details = withImpersonation(ctx, details)
 	logEvent(tenantID, userID, action, resource, details)
 	persist(ctx, tenantID, userID, action, resource, details)
+	tell(ctx, AuditEvent{TenantID: tenantID, UserID: userID, Action: action, Resource: resource, Details: details, Timestamp: time.Now().UTC()})
+}
+
+// listener hears every act recorded after the fact (Record) for an organisation: the organisation's
+// webhooks (integration.Manager.DispatchEvent, wired in server/app). Nil until OnRecord is called.
+//
+// Only Record's acts, not RecordTx's: those are told before their transaction commits, and an event
+// a subscriber hears for a change that then rolls back is worse than one it never hears.
+var listener func(ctx context.Context, e AuditEvent)
+
+// OnRecord sets who hears the organisation's acts recorded after the fact. Called once, from server
+// construction, before any request is served (as UseDatabase).
+func OnRecord(f func(ctx context.Context, e AuditEvent)) { listener = f }
+
+// tell passes an organisation's act to the listener off the request path: the act is done, its
+// subscribers need not hold up the answer to it. The request's values go with it (the tenant binding
+// the listener reads under), its cancellation does not.
+func tell(ctx context.Context, e AuditEvent) {
+	if listener == nil || e.TenantID == NoTenant {
+		return
+	}
+	hear := listener
+	bound := context.WithoutCancel(ctx)
+	async.Go("audit-listener", func() { hear(bound, e) })
 }
 
 // RecordTx stores the event inside tx, the transaction that makes the change it

@@ -43,6 +43,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/workspace/accounts"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ai"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/appinstall"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/emailverify"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity"
@@ -338,6 +339,17 @@ func (s *Service) buildPackages(federatedSignIn, googleLogin *ssoclient.Client) 
 	s.integrations = integration.NewHandler(s.integrationMgr, s.sessions)
 	// A workspace that connected Token Hub has its assistant answered through it.
 	ai.UseTenantAIKey(s.integrationMgr.TokenHubKey)
+	// An organisation's webhooks hear what is done in it: every act recorded after the fact (audit.Record),
+	// as an event named for the act, posted signed to each active webhook connector.
+	mgr := s.integrationMgr
+	audit.OnRecord(func(ctx context.Context, e audit.AuditEvent) {
+		_ = mgr.DispatchEvent(ctx, e.TenantID, integration.EventPayload{
+			EventType: e.Action,
+			TenantID:  e.TenantID,
+			Timestamp: e.Timestamp,
+			Data:      map[string]any{"user_id": e.UserID, "resource": e.Resource, "details": e.Details},
+		})
+	})
 	s.identity = identity.New(identity.Deps{
 		DB: db, Sessions: s.sessions, EID: eidSvc,
 		Google: googleLogin, SSO: federatedSignIn, Authn: s.authn,
