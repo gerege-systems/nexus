@@ -41,7 +41,7 @@ import {
 
 import { cp, Unauthorized, type ConsoleTile, type Operator } from "@/portals/admin/console/api";
 import { MenuIcon } from "@/shell/icons";
-import UserMenu, { initialsOf } from "@/shell/user-menu";
+import { AccountMenu as UserMenu, initialsOf } from "@/shell/account-menu";
 import { AppRail as ShellRail, BOXED, MenuGroup, ModuleStrip, NavLink, type Tile } from "@/shell/shell-parts";
 import { useI18n } from "@/shared/i18n";
 import { useBrand } from "@/shared/brand-context";
@@ -482,7 +482,7 @@ export default function Console({
       <span className="shrink-0 font-medium">{t("cp.section.start")} →</span>
     </Link>
   );
-  // The workspace's own account menu (src/shell/user-menu.tsx), so the two
+  // The workspace's own account menu (src/shell/account-menu.tsx, without the workspace's API), so the two
   // read the same: the operator's role under the address, their account as
   // its one row.
   const sessionMenu = (pill?: boolean) => (

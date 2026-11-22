@@ -36,9 +36,7 @@
     "src/features/work/work-home.tsx → src/portals/me/home/use-person-home.ts": "the Work home (dashboard v3) draws from the person home's data",
     "src/features/work/work-page.tsx → src/portals/me/home/use-person-home.ts": "Work's page reads the person home's data"
   },
-  "crossPortal": {
-    "src/portals/admin/console/operator-dashboard.tsx → src/portals/me/home/cards.tsx": "the console's dashboard drawn with the user dashboard's activity card"
-  },
+  "crossPortal": {},
   "long": {
     "src/app/(account)/account/settings/appearance/page.tsx": 528,
     "src/app/(apps)/apps/appstore/publisher/page.tsx": 626,

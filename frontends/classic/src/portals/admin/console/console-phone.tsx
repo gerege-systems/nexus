@@ -20,7 +20,7 @@ import { Bell, Building2, Gauge, Settings, ShieldCheck, Users } from "lucide-rea
 import { useBrand } from "@/shared/brand-context";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import { PhoneFrame, type PhoneMenuGroup, type PhonePlace } from "@/shell/phone-frame";
-import { initialsOf } from "@/shell/user-menu";
+import { initialsOf } from "@/shell/account-menu";
 import { DASHBOARD, onDashboard } from "./dashboard-tabs";
 import type { ConsoleApp } from "./console";
 

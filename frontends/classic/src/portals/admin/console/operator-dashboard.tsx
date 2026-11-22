@@ -16,7 +16,7 @@ import Link from "next/link";
 import { AlertTriangle, BadgeCheck, Bell, BellOff, Inbox } from "lucide-react";
 
 import { cn } from "@gerege-systems/ui";
-import { ActivityCard, HomeCardHead } from "@/portals/me/home/cards";
+import { ActivityCard, HomeCardHead } from "@/shared/activity-card";
 import { dayKey, formatDay, formatMoment, formatTime } from "@/shared/datetime";
 import { PhoneEvents } from "@/shared/phone-events";
 import { auditAction, auditTarget } from "../../../shared/audit-action";

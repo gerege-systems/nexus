@@ -11,7 +11,7 @@ import { ChevronUp } from "lucide-react";
 
 import { Popover, PopoverContent, PopoverTrigger, cn } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
-import { api } from "@/shell/api";
+import { coreApi as api } from "@/shared/api/client";
 
 /** The platform's /health, as the sidebars' feet read it: its version and whether it answers. */
 export function useSystemHealth() {

@@ -27,7 +27,7 @@ import { useI18n } from "@/shared/i18n";
 import { PhoneBarProvider, type PhoneBar } from "@/shared/phone-bar";
 import { PhoneSwitch } from "@/shared/phone-ui";
 import { tabPill, tabPillItem, tabPillOff, tabPillRaised } from "@/shared/tab-pill";
-import { api } from "@/shell/api";
+import { coreApi as api } from "@/shared/api/client";
 import { useOptionalTheme } from "@/shell/theme";
 
 export type PhoneWorkspace = { key: string; initials: string; name: string; role: string; on: boolean; onPick: () => void };

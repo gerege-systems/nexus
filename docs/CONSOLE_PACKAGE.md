@@ -14,7 +14,7 @@ distribution-ий өөрчлөлтийг build бүрд дарж байсан.
 ## Хүрэх бүтэц
 
 - **Багц:** `@gerege-systems/nexus-console`, хувилбар нь цөмийнхтэй ижил (`backend/vX.Y.Z` → `X.Y.Z`), `release.yml`
-  GitHub Packages-д гаргана. TypeScript эх, CSS-тэйгээ (Next-ийн `transpilePackages`-оор уншина).
+  GitHub Packages-д private-аар гаргана (эзэмшигчийн сонголт, 2026-11-22); distribution-ий CI `read:packages` token-оор татна. TypeScript эх, CSS-тэйгээ (Next-ийн `transpilePackages`-оор уншина).
 - **Бие даасан:** консол өөрийн provider-уудыг (`ConsoleRoot`: i18n, theme, брэнд, operator session) `/cp` layout дотроо
   барина — root layout-ын provider-оос хамаарахгүй. Тиймээс багц өөрийн `shared`, `shell`-ийн хэсгийн хуулбарыг (одоо ~190
   файл, 31k мөр, шууд бус хамаарлаар) дотроо агуулна; хүний ба байгууллагын порталын код түүнд хамаарахгүй.
