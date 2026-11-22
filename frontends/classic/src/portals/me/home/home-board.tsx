@@ -17,25 +17,19 @@ import {
   FileText,
   IdCard,
   KeyRound,
-  LayoutGrid,
   PenLine,
-  Plus,
   ShieldCheck,
   Sparkles,
   Wallet,
 } from "lucide-react";
 import { Card, cn } from "@gerege-systems/ui";
 import { api } from "@/shell/api";
-import { MenuIcon } from "@/shell/icons";
 import { useSay } from "@/shared/landing-kit";
 import { TIME_ZONE } from "@/shared/datetime";
-import { toneFor, type Tone } from "@/shared/tones";
-import { OrganisationsSection } from "@/portals/me/profile/organisations-section";
+import { type Tone } from "@/shared/tones";
 import { ActivityCard, HomeCardHead, LiveIndicator, NotificationsCard } from "./cards";
 import { useLive } from "./use-live";
 import type { PersonHomeData } from "./use-person-home";
-
-const PLATFORM = "nexus.platform";
 
 /** A tone's round mark, the design system's way of naming a thing by colour. */
 function Mark({ tone, children, size = "size-9" }: { tone: Tone; children: React.ReactNode; size?: string }) {
@@ -69,7 +63,6 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
   const profile = home.profile!;
   const [passkeys, setPasskeys] = useState<number | null>(null);
   const [twoFactor, setTwoFactor] = useState<boolean | null>(null);
-  const [apps, setApps] = useState<{ id: string; name: string; icon: string; path: string }[]>([]);
   const [feed, setFeed] = useState<"notifications" | "activity">("notifications");
 
   useEffect(() => {
@@ -80,18 +73,6 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
     api.twoFactorStatus().then(
       (answer) => setTwoFactor(answer.enabled),
       () => setTwoFactor(null),
-    );
-    // The person's apps as the menu has them: one tile each, at the app's first screen.
-    api.getMenus().then(
-      (menus) => {
-        const seen = new Map<string, { id: string; name: string; icon: string; path: string }>();
-        for (const m of [...menus].sort((a, b) => a.order - b.order)) {
-          if (!m.app_id || m.app_id === PLATFORM || !m.path || seen.has(m.app_id)) continue;
-          seen.set(m.app_id, { id: m.app_id, name: m.app_name || m.label, icon: m.app_icon || m.icon, path: m.path });
-        }
-        setApps([...seen.values()]);
-      },
-      () => setApps([]),
     );
   }, []);
 
@@ -258,48 +239,6 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
         </Card>
       </div>
 
-      <Card asChild padding="none" className={card}>
-        <section>
-          <HomeCardHead
-            tone="blue"
-            icon={<LayoutGrid />}
-            title={say("Миний аппууд", "My apps")}
-            count={apps.length || undefined}
-            action={
-              <Link href="/account/apps" className={pill}>
-                {say("Апп Дэлгүүр", "App Store")} <ArrowRight className="size-3.5" aria-hidden />
-              </Link>
-            }
-          />
-          <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-5">
-            {apps.map((app) => (
-              <Link
-                key={app.id}
-                href={app.path}
-                className="flex items-center gap-3 rounded-2xl border border-line p-3 hover:bg-background-muted"
-              >
-                <Mark tone={toneFor(app.id)} size="size-10">
-                  <MenuIcon name={app.icon} />
-                </Mark>
-                <b className="min-w-0 truncate text-sm text-foreground">{app.name}</b>
-              </Link>
-            ))}
-            <Link
-              href="/account/apps"
-              className="flex items-center gap-3 rounded-2xl border border-dashed border-line-strong p-3 text-muted hover:bg-background-muted"
-            >
-              <span
-                aria-hidden
-                className="grid size-10 place-items-center rounded-full border border-dashed border-line-strong [&>svg]:size-4"
-              >
-                <Plus />
-              </span>
-              <b className="text-sm">{say("Апп нэмэх", "Add an app")}</b>
-            </Link>
-          </div>
-        </section>
-      </Card>
-
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-2">
           <div
@@ -331,7 +270,6 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
           )}
         </div>
         <div className="space-y-4">
-          <OrganisationsSection organisations={profile.organisations} askToJoin />
           <Card asChild padding="none" className={card}>
             <section>
               <HomeCardHead

@@ -193,12 +193,11 @@ test("профайл e-ID-ийн бүртгэлийг (гэрчилгээ, тө�
   expect(screen.queryByText("me.view.representations_title")).toBeNull();
 });
 
-test("Нүүр: мэндчилгээ, хийх зүйл, апп, шинэ зүйл, хамгаалалт", async () => {
+test("Нүүр: мэндчилгээ, хийх зүйл, шинэ зүйл, хамгаалалт — апп ба байгууллагын карт байхгүй", async () => {
   render(<MyDashboardPage />);
   expect(await screen.findByRole("heading", { name: /Сайн байна уу, Батболд/ })).toBeDefined();
   expect(await screen.findByText("Мөнгө илгээх")).toBeDefined();
-  expect(screen.getByRole("link", { name: /Апп нэмэх/ }).getAttribute("href")).toBe("/account/apps");
-  expect(await screen.findByText("Гэрэгэ")).toBeDefined();
+  expect(screen.queryByRole("link", { name: /Апп нэмэх/ })).toBeNull();
 });
 
 test("мэдэгдэл дарахад уншсан болгож, холбоос руу нь очно", async () => {
