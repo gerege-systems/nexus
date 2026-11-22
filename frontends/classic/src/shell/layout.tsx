@@ -1192,10 +1192,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     <Search aria-hidden />
                   </button>
                 )}
-                {/* Профайл нь аватарын цэсэн дотор. Толгой хэсэгт тусдаа товч байсныг
-            авав: нэвтэрсний дараа хүн профайл дээрээ бууж ирдэг болсон тул тэр
-            нь өөрөө хаана байгааг заасан хэрэг — хажууд нь бас байнга шахагдаж
-            зогсох товч илүү. */}
                 {/* «Work», the assistant's dashboard of its own (/work, src/features/work): beside the bell, as the bell is drawn. */}
                 <Link
                   href="/work"
@@ -1218,7 +1214,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 ) : null}
                 <NotificationBell appName={(id) => apps.find((app) => app.id === id)?.name} />
                 <span aria-hidden className="mx-1.5 hidden h-7 w-px bg-line sm:block" />
-                <UserMenu user={user} onLogout={logout} links={homeKind ? undefined : orgQuickLinks(manageRows, user?.tenant_slug, t)} />
+                {/* An organisation's: over the right panel, as wide as it (app/shell-head.css data-account-side). */}
+                <div data-account-side={homeKind ? undefined : ""} className="flex">
+                  <UserMenu user={user} onLogout={logout} links={homeKind ? undefined : orgQuickLinks(manageRows, user?.tenant_slug, t)} />
+                </div>
               </>
             }
           />

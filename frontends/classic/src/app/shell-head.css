@@ -83,3 +83,24 @@ html:not([data-focus="strong"]) [data-slot="sidebar"] :is(a, button):not([aria-c
 [data-slot="top-nav"] a[data-bar-section]:focus-visible {
   text-decoration: underline;
 }
+
+/*
+ * An organisation's account over its right panel (shell/layout, 340px), 12px inside it, as the workspace's card spans the
+ * left panel; the bar's icons end where the work area does (its 32px margin). From lg, where the panel is.
+ */
+@media (min-width: 1024px) {
+  [data-account-side] {
+    width: 328px;
+    margin-inline: 1.5rem -0.75rem;
+    padding-inline-start: 0.75rem;
+  }
+  [data-account-side] > button {
+    width: 100%;
+  }
+  [data-account-side] > button > span:nth-child(2) {
+    flex: 1;
+  }
+  :has(+ [data-account-side]) {
+    display: none !important;
+  }
+}
