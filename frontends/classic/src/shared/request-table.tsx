@@ -98,7 +98,7 @@ export function RequestEntry({ row, sent, on, onPick }: { row: RequestRow; sent:
       )}
     >
       {/* Inactive (2026-11-14): a request is no conversation yet, so its face and name are greyed. */}
-      <Face name={row.party} size={60} className="opacity-50 grayscale" />
+      <Face name={row.party} size={40} className="opacity-50 grayscale" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex min-w-0 items-baseline gap-2">
           <b className="min-w-0 flex-1 truncate text-[16px] font-medium text-subtle">{row.party}</b>

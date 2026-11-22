@@ -319,7 +319,7 @@ export function Messenger() {
                         c.id === openId && "bg-accent-soft hover:bg-accent-soft",
                       )}
                     >
-                      <Face name={name} size={60} />
+                      <Face name={name} size={40} />
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <span className="flex min-w-0 items-baseline gap-2">
                           <b className={cn("min-w-0 flex-1 truncate text-[16px]", unread ? "font-bold" : "font-medium")}>{name}</b>
