@@ -77,6 +77,7 @@ export const details = {
     mn: "IBAN нь MN-ээр эхэлсэн 20 тэмдэгт (MN + 18 орон), шалгах орон нь зөв байх ёстой.",
     en: "An IBAN is MN and 18 digits, its check digits right.",
   },
+  "details.other_type": { mn: "Бичнэ үү", en: "Type it in" },
   "details.unverified": { mn: "Баталгаажаагүй", en: "Not verified" },
   "details.fill": { mn: "+ Бөглөх", en: "+ Fill in" },
   "details.panel.title": { mn: "Сонгосон мэдээлэл", en: "Selected detail" },

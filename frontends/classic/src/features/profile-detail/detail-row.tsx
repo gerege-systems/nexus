@@ -15,11 +15,65 @@ import { Trash2 } from "lucide-react";
 
 import { Button, Input, Select, SelectContent, SelectItem, SelectTrigger, Textarea } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
+import { useResource } from "@/shared/hooks/use-resource";
+import { api } from "@/shell/api";
 import { useI18n } from "@/shared/i18n";
 import { detailsApi, labelOf, ORG_RECORD, type Field, type Value } from "./api";
 import { VerifyBody, type Verifying } from "./verify-dialog";
 
 const INPUT: Partial<Record<Field["kind"], string>> = { date: "date", email: "email", phone: "tel", number: "number", url: "url" };
+
+const EMPLOYER = "person.employer";
+/** A list's last choice that lets one type what the list has not (registry.set_profile_value, 00226). */
+const OTHER = "Бусад";
+
+/** A list to pick from; its «Бусад» opens a field to type in. A value kept from before that is not listed shows as typed. */
+function PickOrType({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: string[];
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const { t } = useI18n();
+  const typed = options.includes(OTHER);
+  const [other, setOther] = useState(typed && !!value && !options.includes(value));
+  const list = !typed && value && !options.includes(value) ? [value, ...options] : options;
+  return (
+    <>
+      <Select
+        value={other ? OTHER : value}
+        onValueChange={(v) => {
+          setOther(typed && v === OTHER);
+          onChange(v === OTHER ? "" : v);
+        }}
+      >
+        <SelectTrigger aria-label={label} />
+        <SelectContent>
+          {list.map((o) => (
+            <SelectItem key={o} value={o}>
+              {o}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {other ? (
+        <Input
+          aria-label={label}
+          value={value}
+          maxLength={1000}
+          autoFocus
+          placeholder={t("details.other_type")}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      ) : null}
+    </>
+  );
+}
 
 /** The person's phone and email, the organisation's email: proven by a code right here. */
 export const VERIFIED_HERE = ["person.phone", "person.email", "org.email"];
@@ -42,6 +96,11 @@ export function DetailEditor({
 }) {
   const { t, locale } = useI18n();
   const [draft, setDraft] = useState(v?.value ?? "");
+  // The employer is picked from the organisations one belongs to (or typed, «Бусад»).
+  const orgs = useResource(
+    () => (f.code === EMPLOYER ? api.profile().then((p) => p.organisations.map((o) => o.name)) : Promise.resolve([] as string[])),
+    { initial: [] as string[] },
+  ).data;
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
   const label = labelOf(f, locale);
@@ -80,17 +139,9 @@ export function DetailEditor({
         void write(draft.trim());
       }}
     >
-      {f.kind === "select" ? (
-        <Select value={draft} onValueChange={setDraft}>
-          <SelectTrigger aria-label={label} />
-          <SelectContent>
-            {f.options.map((o) => (
-              <SelectItem key={o} value={o}>
-                {o}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      {/* A list to pick from — the employer from one's own organisations — its «Бусад» typed (00226). */}
+      {f.kind === "select" || f.code === EMPLOYER ? (
+        <PickOrType label={label} options={f.code === EMPLOYER ? [...orgs, OTHER] : f.options} value={draft} onChange={setDraft} />
       ) : f.kind === "textarea" ? (
         <Textarea aria-label={label} value={draft} maxLength={1000} rows={4} onChange={(e) => setDraft(e.target.value)} />
       ) : (
