@@ -331,7 +331,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // The app rail, or every app in the panel's tree (AppsTree, where everybody starts): the group switch's first segment.
   const [railChoice, setRailChoice] = useState<boolean>();
   useEffect(() => setRailChoice({ true: true, false: false }[localStorage.getItem(RAIL_KEY) ?? ""]), []);
-  const showRail = railChoice ?? false;
+  // An organisation has no app rail: its apps are the bar's sections (sections, below).
+  const showRail = !organisationHere && (railChoice ?? false);
   // How many people the organisation has, for the panel's card. Once per
   // workspace; a home has only its person, and a failure only leaves it out.
   const [memberCount, setMemberCount] = useState<number | null>(null);
@@ -717,23 +718,26 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // section's screens only.
   const topRows = (platform?.menus ?? []).filter((m) => m.parent_id === "platform_modules" && m.path).sort((a, b) => a.order - b.order);
   const manageGroup = platform?.menus.find((m) => m.id === "settings_modules");
-  const manageRows = (platform?.menus ?? []).filter((m) => m.parent_id === "settings_modules" && m.path && m !== store);
-  const appsHref = apps.find((app) => app.id !== PLATFORM_APP && app.id !== STORE_APP)?.path ?? store?.path;
+  // «Удирдлага»'s rows, the App Store last among them: where an administrator installs apps.
+  const manageRows = (platform?.menus ?? []).filter((m) => m.parent_id === "settings_modules" && m.path);
+  // No «Аппууд»: an installed app is a section of the bar under its own name, its screens the panel's
+  // (its services are «Үйлчилгээ»'s rows, its settings «Удирдлага»'s, by the places it declares).
+  const appSections = apps.filter((app) => app.id !== PLATFORM_APP && app.id !== STORE_APP && app.path && !app.externalUrl);
   const onRow = (m: MenuItem) => !!m.path && isUnder(pathname, m.path);
   const section: string =
-    inApp || (store?.path && isUnder(pathname, store.path))
-      ? "apps"
+    inApp && selected
+      ? selected.id
       : manageRows.some(onRow)
         ? "manage"
         : (topRows.filter(onRow).sort((a, b) => b.path!.length - a.path!.length)[0]?.id ?? topRows[0]?.id ?? "");
   const sections: { id: string; label: string; href: string }[] = [
     ...topRows.map((m) => ({ id: m.id, label: m.label, href: m.path! })),
-    ...(appsHref ? [{ id: "apps", label: t(homeKind ? "web.label.my_apps" : "web.label.apps"), href: appsHref }] : []),
+    ...appSections.map((app) => ({ id: app.id, label: app.name, href: app.path })),
     ...(manageGroup && manageRows[0] ? [{ id: "manage", label: manageGroup.label, href: manageRows[0].path! }] : []),
   ];
   // An organisation's bar has them (a person's home is the board's); with the rail the panel is the app's, as before.
   // A phone has no bar sections: its drawer (slot "drawer") lists everything, as before.
-  const sectioned = !homeKind && !showRail && !workAreaOnly && sections.length > 1;
+  const sectioned = !homeKind && !workAreaOnly && sections.length > 1;
   // The organisation's own sections each have their screens, as the person's board's have («Нүүр» › Тойм, Тайлан):
   // the panel under the bar lists the chosen one's — never the bar's sections again.
   const slug = user?.tenant_slug;
@@ -801,19 +805,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </>
           ) : sectioned && slot === "panel" && section === "manage" ? (
             // «Удирдлага»: its rows alone.
-            draw(panelMenus.filter((m) => !top(m) && m !== store && m.id !== "platform_modules"))
-          ) : sectioned && slot === "panel" && section !== "apps" ? (
+            draw(panelMenus.filter((m) => !top(m) && m.id !== "platform_modules"))
+          ) : sectioned && slot === "panel" && sectionRow ? (
             // The organisation's own sections: the chosen one's screens.
             draw(sectionMenus, true)
-          ) : sectioned && slot === "panel" ? (
-            // «Аппууд»: every app, each opening onto its menu, and «Апп нэмэх».
-            <AppsTree
-              apps={items}
-              activeId={pageApp?.id}
-              label={t(homeKind ? "web.label.my_apps" : "web.label.apps")}
-              onOpen={setDrill}
-              add={store && { href: store.path!, label: addLabel }}
-            />
+          ) : sectioned && slot === "panel" && selected && selected.id !== PLATFORM_APP ? (
+            // An app's section: its own screens.
+            draw(appMenus(selected))
           ) : (
             <>
               <div className="[&>section>h3]:hidden">{draw(panelMenus.filter(top), true)}</div>
@@ -1089,7 +1087,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             )
           }
           // Always a foot, so its hairline stays level with the rail's.
-          footer={<div className="h-9">{groupSwitch("panel", foldButton, showRail ? undefined : railButton)}</div>}
+          footer={<div className="h-9">{groupSwitch("panel", foldButton, showRail || organisationHere ? undefined : railButton)}</div>}
           className={cn(
             "h-auto w-72 bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3",
             panelOpen && "lg:flex",
