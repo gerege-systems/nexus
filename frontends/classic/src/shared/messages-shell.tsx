@@ -133,6 +133,7 @@ export function MessagesShell({
   list,
   detail,
   showDetail,
+  filters,
 }: {
   /** What the list is, for a screen reader. */
   label: string;
@@ -151,6 +152,8 @@ export function MessagesShell({
   detail: ReactNode;
   /** On a phone, the open item takes the list's place. */
   showDetail: boolean;
+  /** The list's filters as a column of their own on a computer (the messenger's states and kinds). */
+  filters?: ReactNode;
 }) {
   const { t } = useI18n();
   const pathname = usePathname();
@@ -158,7 +161,14 @@ export function MessagesShell({
   const open = PAGES[(pathname ?? "").replace(/^\/org\/[^/]+\/messages/, "/account/messages")];
   // As Messenger: the whole screen, the title on the list itself — on a phone edge to edge, no card around it.
   return (
-    <div className="-m-4 grid sm:-mx-6 sm:-mb-6 md:mx-0 md:-mt-8 md:-mb-16 h-[calc(100dvh-8.25rem)] max-md:h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] min-h-[28rem] overflow-hidden bg-surface grid-cols-[minmax(0,1fr)] md:grid-cols-[310px_minmax(0,1fr)] md:h-[calc(100dvh-4.5rem)]">
+    <div
+      className={cn(
+        "-m-4 grid sm:-mx-6 sm:-mb-6 md:mx-0 md:-mt-8 md:-mb-16 h-[calc(100dvh-8.25rem)] max-md:h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] min-h-[28rem] overflow-hidden bg-surface grid-cols-[minmax(0,1fr)] md:grid-cols-[310px_minmax(0,1fr)] md:h-[calc(100dvh-4.5rem)]",
+        filters && "lg:grid-cols-[310px_310px_minmax(0,1fr)]",
+      )}
+    >
+      {/* On a computer the list's filters, a column of their own left of it (the board's side menu's width). */}
+      {filters ? <aside className="hidden min-h-0 overflow-y-auto border-r border-line bg-surface lg:block">{filters}</aside> : null}
       <section
         aria-label={label}
         className={cn("relative min-h-0 min-w-0 flex-col border-line md:flex md:border-r", showDetail ? "hidden" : "flex")}
