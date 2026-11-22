@@ -22,6 +22,7 @@ import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useLive } from "@/shared/live";
 import { useI18n } from "@/shared/i18n";
+import { MenuAction } from "@/shared/board-side";
 import {
   ConversationMarks,
   Face,
@@ -223,18 +224,20 @@ export function Messenger() {
         onSearch={setQuery}
         placeholder={t(mode ? "base.action.search" : "messages.field.search")}
         showDetail={own ? !!picked : asking ? !!openRequest : mode === "partners" ? !!openPartner : !!openId}
-        // Adding a partner: a round button beside the title.
+        // Adding a contact: a round button after the left menu's «Харилцагчид», else beside the title.
         action={
           partners.manage ? (
-            <button
-              type="button"
-              onClick={() => setAdding(true)}
-              aria-label={t("partners.action.add")}
-              title={t("partners.action.add")}
-              className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-on-accent outline-none hover:bg-accent/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              <UserPlus className="size-5" aria-hidden />
-            </button>
+            <MenuAction>
+              <button
+                type="button"
+                onClick={() => setAdding(true)}
+                aria-label={t("partners.action.add")}
+                title={t("partners.action.add")}
+                className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-on-accent outline-none hover:bg-accent/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                <UserPlus className="size-5" aria-hidden />
+              </button>
+            </MenuAction>
           ) : null
         }
         top={
