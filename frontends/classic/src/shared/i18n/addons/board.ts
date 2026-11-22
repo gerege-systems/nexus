@@ -5,6 +5,36 @@
 export const board = {
   "board.switch": { mn: "Самбар", en: "Board" },
   "board.home": { mn: "Нүүр", en: "Home" },
+  "board.side.glance": { mn: "Тойм", en: "At a glance" },
+  "board.side.orgs_count": { mn: "Байгууллага", en: "Organisations" },
+  "board.side.orgs_note": {
+    mn: "Байгууллагаа бүртгүүлэх, эсвэл урилгаар нэгдэх боломжтой. Байгууллага руу бүртгэлийн цэснээс шилжинэ.",
+    en: "Register your organisation or join one you are invited to. Switch to it from the account menu.",
+  },
+  "board.side.connected": { mn: "Холбогдсон", en: "Connected" },
+  "board.side.not_connected": { mn: "Холбоогүй", en: "Not connected" },
+  "board.side.connections_note": {
+    mn: "Холбосон үйлчилгээгээр файлаа баримтад хавсаргаж, уулзалт товлоно. Хэзээ ч салгаж болно.",
+    en: "Connected services attach your files to documents and book meetings. Let them go any time.",
+  },
+  "board.side.drives": { mn: "Холбосон драйв", en: "Connected drives" },
+  "board.side.storage_note": {
+    mn: "Google Drive-аа «Холболт»-оос холбосны дараа файлууд тань энд харагдана.",
+    en: "Connect Google Drive in «Connections» and your files show here.",
+  },
+  "board.side.device": { mn: "Энэ төхөөрөмж", en: "This device" },
+  "board.side.installed": { mn: "Суулгасан", en: "Installed" },
+  "board.side.installable": { mn: "Суулгах боломжтой", en: "Can be installed" },
+  "board.side.browser": { mn: "Хөтчөөр", en: "In the browser" },
+  "board.side.install_note": {
+    mn: "Суулгасан апп тусдаа цонхонд нээгдэж, мэдэгдэл хүлээн авна.",
+    en: "Installed, it opens in a window of its own and receives notifications.",
+  },
+
+  "board.side.report_note": {
+    mn: "Тайлан таны үйлдэл, хүсэлтийг хугацаагаар нь харуулна.",
+    en: "The report shows your actions and requests over time.",
+  },
   "profile.security.side_note": {
     mn: "Нууц үг, passkey, хоёр шатлалт баталгаажуулалтыг бүгдийг нь асаавал данс тань хамгийн найдвартай хамгаалагдана.",
     en: "With a password, a passkey and two-step verification all on, your account is best protected.",

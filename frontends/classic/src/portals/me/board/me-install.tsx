@@ -12,6 +12,7 @@ import { CircleCheck, Ellipsis, Maximize2, MonitorDown, MousePointerClick, Refre
 
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import { useInstall } from "@/shared/pwa";
+import { BoardSide, SideFacts, SideNote } from "@/shared/board-side";
 
 const card = "flex min-w-0 flex-col gap-4 rounded-[18px] border border-line bg-surface p-[22px]";
 const badge = "relative grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent [&>svg]:size-5";
@@ -117,6 +118,17 @@ export function InstallApp() {
         <h2 className="m-0 text-[17px] font-extrabold">{t("board.install.why")}</h2>
         <List items={WHY} />
       </section>
+      <BoardSide title={t("web.action.install_app")} sub={t("board.side.glance")}>
+        <SideFacts
+          rows={[
+            [
+              t("board.side.device"),
+              t(state === "installed" ? "board.side.installed" : state === "ready" ? "board.side.installable" : "board.side.browser"),
+            ],
+          ]}
+        />
+        <SideNote>{t("board.side.install_note")}</SideNote>
+      </BoardSide>
     </div>
   );
 }

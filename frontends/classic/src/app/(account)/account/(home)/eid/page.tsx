@@ -4,11 +4,9 @@ import { api } from "@/shell/api";
 import { useI18n } from "@/shared/i18n";
 import { Skeleton } from "@gerege-systems/ui";
 import { EIDError, SummaryCards, type Summary, type TP } from "@/features/auth/eid/person-record";
+import { BoardSide, SideNote } from "@/shared/board-side";
 
-/**
- * Миний e-ID: CA-ийн summary нэг дуудлагаар, карт бүр өөрийн хуудас руу.
- * Хянах самбарын «Миний e-ID» таб (src/portals/me/home/PersonHome) мөн үүнийг зурна.
- */
+/** Миний e-ID: CA-ийн summary нэг дуудлагаар, карт бүр өөрийн хуудас руу; тайлбар нь баруун панельд. */
 export default function EIDDashboard() {
   const { t } = useI18n();
   const T: TP["T"] = (k, v) => t(k, v);
@@ -30,7 +28,9 @@ export default function EIDDashboard() {
   return (
     <div className="space-y-4">
       <SummaryCards s={summary} T={T} />
-      <p className="text-sm text-muted">{t("profile.eid.lede")}</p>
+      <BoardSide title="e-ID" sub={t("board.side.glance")}>
+        <SideNote>{t("profile.eid.lede")}</SideNote>
+      </BoardSide>
     </div>
   );
 }

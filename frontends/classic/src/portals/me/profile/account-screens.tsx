@@ -19,6 +19,7 @@ import { ScreenTitle } from "@/shell/page-header";
 import { OrganisationsSection } from "./organisations-section";
 import { SecurityCard } from "./security-card";
 import type { Profile } from "./types";
+import { BoardSide, SideFacts, SideNote } from "@/shared/board-side";
 
 const useProfile = () => useResource(() => api.profile() as Promise<Profile>, { initial: null as Profile | null });
 
@@ -30,6 +31,15 @@ export function MyOrganisations() {
     <>
       <ScreenTitle icon={<Building2 />} title={t("web.settings.organisations")} subtitle={t("web.settings.organisations_sub")} />
       {profile.data ? <OrganisationsSection organisations={profile.data.organisations} askToJoin /> : <Skeleton className="h-64" />}
+      <BoardSide title={t("web.settings.organisations")} sub={t("board.side.glance")}>
+        <SideFacts
+          rows={[
+            [t("board.side.orgs_count"), profile.data ? String(profile.data.organisations.length) : "…"],
+            ...(profile.data?.organisations ?? []).map((o) => [o.name, o.slug] as [string, string]),
+          ]}
+        />
+        <SideNote>{t("board.side.orgs_note")}</SideNote>
+      </BoardSide>
     </>
   );
 }

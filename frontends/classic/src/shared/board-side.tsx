@@ -115,3 +115,22 @@ function CloseLabel() {
   const { t } = useI18n();
   return <>{t("base.action.close")}</>;
 }
+
+/** A panel's facts, each its name and value (a value to fix in the warning's colour). */
+export function SideFacts({ rows }: { rows: [ReactNode, ReactNode, boolean?][] }) {
+  return (
+    <dl className="m-0 flex flex-col divide-y divide-line text-sm">
+      {rows.map(([label, value, warn], i) => (
+        <div key={i} className="flex items-center justify-between gap-3 py-2.5">
+          <dt className="min-w-0 truncate text-subtle">{label}</dt>
+          <dd className={warn ? "m-0 font-semibold text-warning" : "m-0 font-semibold text-foreground"}>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** A panel's note: what the screen is for, how it works. */
+export function SideNote({ children }: { children: ReactNode }) {
+  return <p className="m-0 rounded-xl border border-line px-3 py-2.5 text-xs leading-relaxed text-subtle">{children}</p>;
+}
