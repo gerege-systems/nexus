@@ -10,6 +10,10 @@ html:not([data-contrast]) [data-slot="sidebar"][data-slot] > div:first-child {
   background-color: var(--accent);
   color: var(--color-on-accent);
 }
+/* The head and the bar are one band: the bar reaches over the panel's side line, so it stops under the band. */
+html:not([data-contrast]) [data-slot="top-nav"][data-slot] {
+  margin-inline-start: -1px;
+}
 /* In an organisation the same brand, a deeper shade of it: which workspace this is, at a glance (shell/layout). */
 html[data-workspace="organisation"]:not([data-contrast]) [data-slot="top-nav"][data-slot],
 html[data-workspace="organisation"]:not([data-contrast]) [data-slot="sidebar"][data-slot] > div:first-child {
