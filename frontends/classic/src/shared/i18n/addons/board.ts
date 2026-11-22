@@ -5,6 +5,10 @@
 export const board = {
   "board.switch": { mn: "Самбар", en: "Board" },
   "board.home": { mn: "Нүүр", en: "Home" },
+  "profile.security.side_note": {
+    mn: "Нууц үг, passkey, хоёр шатлалт баталгаажуулалтыг бүгдийг нь асаавал данс тань хамгийн найдвартай хамгаалагдана.",
+    en: "With a password, a passkey and two-step verification all on, your account is best protected.",
+  },
   "board.home.sub": { mn: "Тойм ба тайлан", en: "Overview and report" },
   "board.services.menu_sub": { mn: "Хувийн ба аппуудын үйлчилгээ", en: "Yours and the apps'" },
   "board.dash.home": { mn: "Тойм", en: "Overview" },
