@@ -14,7 +14,7 @@ import { Activity, Check, Fingerprint, KeyRound, Pencil, X } from "lucide-react"
 import { useAction } from "@/portals/admin/console/action";
 import { useConsole } from "@/portals/admin/console/console";
 import EIDLogin from "@/features/auth/eid-login";
-import { initialsOf } from "@/shell/user-menu";
+import { initialsOf } from "@/shell/account-menu";
 import { cp, type MyActivity } from "@/portals/admin/console/api";
 import { describeError } from "@/shared/api/error";
 import { keepTypedInput } from "@/shared/dialog";

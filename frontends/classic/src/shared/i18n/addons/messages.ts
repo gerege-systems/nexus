@@ -3,11 +3,7 @@
  * between a citizen and an organisation, and among an organisation's staff.
  */
 export const messages = {
-  "messages.view.title": { mn: "Харилцагчид", en: "Contacts" },
-  "messages.view.add_hint": {
-    mn: "Баруун доод буланд байгаа товчийг дарж харилцагч нэмнэ.",
-    en: "Add a contact with the button at the bottom right.",
-  },
+  "messages.view.title": { mn: "Чат", en: "Chat" },
   "messages.view.chats": { mn: "Мессеж", en: "Messages" },
   "messages.sub.chats": { mn: "Байгууллага, хүмүүстэй хийсэн яриа", en: "Your conversations with organisations and people" },
   "messages.sub.notifications": { mn: "Апп, байгууллагаас ирсэн мэдэгдэл", en: "Notices from apps and organisations" },

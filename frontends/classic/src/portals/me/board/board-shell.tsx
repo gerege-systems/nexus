@@ -14,7 +14,6 @@ import { MenuIcon } from "@/shell/icons";
 import { DashMenu } from "./dash-menu";
 import { AccountContext, BoardFrame, useAsks, type Account } from "./frame";
 import { SideMenu, WithMenu } from "./side-menu";
-import { useSay } from "@/shared/landing-kit";
 
 /**
  * The paths a distribution draws in a frame of its own (its /home, /<handle>): the shell steps aside for them
@@ -75,19 +74,13 @@ function WithSide({ pathname, menus, children }: { pathname: string; menus: Boar
   // «Тохиргоо»'s for the settings' screens that are no row of it (e-ID's pages).
   const own = sideRows(pathname, menus);
   const { rows, here, label } = own.rows.length || !SETTINGS.test(pathname) ? own : sideRows(pathname, menus, "/account/profile");
-  const say = useSay();
   if (rows.length === 0) return <>{children}</>;
-  // The line under the menu's name: the person's settings say what they hold, an app's that these are its screens.
-  const sub = SETTINGS.test(pathname)
-    ? say("Мэдээлэл, харагдац, аюулгүй байдал", "Details, look and security")
-    : say("Аппын дэлгэцүүд", "The app's screens");
   return (
     <WithMenu
       menu={
         // As «Нүүр»'s and «Үйлчилгээ»'s menus (./side-menu SideMenu): a list from lg up, a tray of tiles below it.
         <SideMenu
           label={label}
-          sub={sub}
           current={here?.path ?? ""}
           items={rows.map((m) => ({ key: m.path!, href: m.path!, icon: <MenuIcon name={m.icon} />, label: m.label }))}
         />

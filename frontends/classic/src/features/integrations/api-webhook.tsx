@@ -6,6 +6,7 @@
  * All rights reserved.
  */
 
+import { BoardSide, Named, useBoardSide } from "@/shared/board-side";
 import { useState } from "react";
 import { Alert, Button, Input } from "@gerege-systems/ui";
 import { Code2, Plus } from "lucide-react";
@@ -77,16 +78,69 @@ export function ApiWebhookPage() {
         : api.registerIntegration({ provider: "webhook", name: "Webhook", target_url: url });
     }, t("apiwebhook.webhook.saved"));
 
+  // On a computer making a key and its secret shown once are the right panel's (shared/board-side); the list stays.
+  const slot = useBoardSide();
+  const name = naming ?? "";
+  const namer = (
+    <form
+      className={slot ? "flex flex-col gap-2" : "flex items-center gap-2"}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (name.trim()) void create();
+      }}
+    >
+      <Input
+        autoFocus={!slot}
+        value={name}
+        placeholder={t("apiwebhook.keys.name")}
+        aria-label={t("apiwebhook.keys.name")}
+        disabled={data.keys === null}
+        onChange={(e) => setNaming(e.target.value)}
+        onKeyDown={(e) => e.key === "Escape" && setNaming(null)}
+      />
+      <Button type="submit" disabled={busy || !name.trim()}>
+        {slot ? <Plus aria-hidden className="size-4" /> : null}
+        {t(slot ? "apiwebhook.keys.create" : "apiwebhook.keys.make")}
+      </Button>
+    </form>
+  );
+  const secretBlock = secret ? (
+    <div
+      className={
+        slot
+          ? "flex flex-col gap-2 rounded-2xl border border-line bg-background-subtle px-4 py-3 text-sm"
+          : "flex flex-col gap-2 border-t border-line bg-background-subtle px-5 py-4 text-sm"
+      }
+    >
+      <b className="text-foreground">{t("apiwebhook.keys.secret_once")}</b>
+      <code className="font-mono text-xs break-all">{secret.id}</code>
+      <code className="font-mono text-xs break-all">{secret.secret}</code>
+      <span className="flex gap-2">
+        <Button variant="outline" size="sm" onClick={() => void navigator.clipboard?.writeText(secret.secret)}>
+          {t("apiwebhook.copy")}
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => setSecret(null)}>
+          {t("apiwebhook.close")}
+        </Button>
+      </span>
+    </div>
+  ) : null;
   const card = "overflow-hidden rounded-3xl border border-line bg-surface";
   const row = "flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-line px-5 py-3.5 text-sm";
   return (
     <div className="flex flex-col gap-5">
+      {slot ? (
+        <BoardSide title={t("apiwebhook.keys.create")}>
+          {namer}
+          {secretBlock}
+        </BoardSide>
+      ) : null}
       <header className="flex flex-col gap-2">
         <h1 className="flex items-center gap-3 text-[28px] leading-[1.1] text-foreground">
           <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-accent-soft text-accent [&>svg]:size-5">
             <Code2 />
           </span>
-          {t("apiwebhook.title")}
+          <Named>{t("apiwebhook.title")}</Named>
         </h1>
         <p className="text-sm text-subtle">{t("apiwebhook.subtitle")}</p>
       </header>
@@ -100,47 +154,15 @@ export function ApiWebhookPage() {
       <section className={card}>
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
           <h2 className="text-base font-bold text-foreground">{t("apiwebhook.keys.title")}</h2>
-          {naming === null ? (
+          {slot ? null : naming === null ? (
             <Button onClick={() => setNaming("")} disabled={data.keys === null}>
               <Plus aria-hidden className="size-4" /> {t("apiwebhook.keys.create")}
             </Button>
           ) : (
-            <form
-              className="flex items-center gap-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (naming.trim()) void create();
-              }}
-            >
-              <Input
-                autoFocus
-                value={naming}
-                placeholder={t("apiwebhook.keys.name")}
-                aria-label={t("apiwebhook.keys.name")}
-                onChange={(e) => setNaming(e.target.value)}
-                onKeyDown={(e) => e.key === "Escape" && setNaming(null)}
-              />
-              <Button type="submit" disabled={busy || !naming.trim()}>
-                {t("apiwebhook.keys.make")}
-              </Button>
-            </form>
+            namer
           )}
         </div>
-        {secret && (
-          <div className="flex flex-col gap-2 border-t border-line bg-background-subtle px-5 py-4 text-sm">
-            <b className="text-foreground">{t("apiwebhook.keys.secret_once")}</b>
-            <code className="font-mono text-xs break-all">{secret.id}</code>
-            <code className="font-mono text-xs break-all">{secret.secret}</code>
-            <span className="flex gap-2">
-              <Button variant="outline" size="sm" onClick={() => void navigator.clipboard?.writeText(secret.secret)}>
-                {t("apiwebhook.copy")}
-              </Button>
-              <Button variant="ghost" size="sm" onClick={() => setSecret(null)}>
-                {t("apiwebhook.close")}
-              </Button>
-            </span>
-          </div>
-        )}
+        {!slot && secretBlock}
         {data.keys === null ? (
           <p className={`${row} text-subtle`}>{t("apiwebhook.keys.unavailable")}</p>
         ) : data.keys.length === 0 ? (

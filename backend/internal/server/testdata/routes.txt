@@ -71,6 +71,7 @@ GET /api/platform/v1/me
 GET /api/platform/v1/me/activity
 GET /api/platform/v1/metrics/series
 GET /api/platform/v1/operators
+GET /api/platform/v1/people
 GET /api/platform/v1/people/roster
 GET /api/platform/v1/people/{id}
 GET /api/platform/v1/report-schedules
@@ -256,6 +257,9 @@ POST /api/platform/v1/operators/{id}/enrolment
 POST /api/platform/v1/operators/{id}/role
 POST /api/platform/v1/people
 POST /api/platform/v1/people/eid
+POST /api/platform/v1/people/{id}/credential-link
+POST /api/platform/v1/people/{id}/sessions/revoke
+POST /api/platform/v1/people/{id}/unlock
 POST /api/platform/v1/root-admin
 POST /api/platform/v1/rp-applications/{id}/decision
 POST /api/platform/v1/session

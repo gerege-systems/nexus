@@ -19,5 +19,5 @@ export function DashMenu({ current }: { current: DashPart }) {
     { key: "home", href: "/account/dashboard", icon: <LayoutDashboard />, label: t("board.dash.home") },
     { key: "report", href: "/account/report", icon: <ChartColumn />, label: t("board.report") },
   ];
-  return <SideMenu label={t("board.home")} sub={t("board.home.sub")} current={current} items={items} />;
+  return <SideMenu label={t("board.home")} current={current} items={items} />;
 }

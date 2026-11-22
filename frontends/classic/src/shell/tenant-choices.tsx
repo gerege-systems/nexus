@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Check, Search } from "lucide-react";
-import { initialsOf } from "@/shell/user-menu";
+import { initialsOf } from "@/shell/account-menu";
 import { DropdownMenuItem, DropdownMenuLabel, cn } from "@gerege-systems/ui";
 import { api } from "@/shell/api";
 import { resetAccess } from "@/shell/access";

@@ -166,7 +166,7 @@ test("a signed-in operator gets the page, and the frame asks once", async () => 
   expect(api.me).toHaveBeenCalledTimes(1);
 });
 
-test("the core's apps are one panel, and the route's own entry is the one lit", async () => {
+test("the bar's sections are the core's apps; the panel lists the chosen one's, the route's own entry lit", async () => {
   api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
 
   frame("/cp/ops/alerts");
@@ -174,10 +174,10 @@ test("the core's apps are one panel, and the route's own entry is the one lit", 
 
   // Both "/cp" and "/cp/ops/alerts" prefix-match this route; the longest wins.
   expect(screen.getByRole("link", { name: "cp.section.alerts" }).getAttribute("aria-current")).toBe("page");
-  expect(screen.getByRole("link", { name: "cp.section.health" }).getAttribute("aria-current")).toBeNull();
-  // Platform and Ops are the console's ground, not apps: neither has a tile.
-  expect(screen.queryByRole("link", { name: "cp.app.platform" })).toBeNull();
-  expect(screen.queryByRole("link", { name: "cp.app.ops" })).toBeNull();
+  // The bar names the sections, Ops the current one; Platform's screens are not in the panel.
+  expect(screen.getByRole("link", { name: "cp.app.ops" }).getAttribute("aria-current")).toBe("page");
+  expect(screen.getByRole("link", { name: "cp.app.platform" }).getAttribute("aria-current")).toBeNull();
+  expect(screen.queryByRole("link", { name: "cp.section.audit" })).toBeNull();
 });
 
 test("the front page's entry is exact, so it does not light on every screen", async () => {
@@ -198,15 +198,12 @@ test("a group folded in a previous session comes back folded", async () => {
   // The panel groups by core app, so a group is remembered by the app's id.
   localStorage.setItem("gerege_cp_sidebar_groups", JSON.stringify(["nexus.console.ops"]));
 
-  frame();
+  frame("/cp/ops/alerts");
   await screen.findByText("дэлгэцийн агуулга");
 
   expect(await screen.findByRole("button", { name: "cp.app.ops", expanded: false })).toBeTruthy();
   // A folded group's destinations are inert, so Tab cannot walk into one.
   expect(screen.getByRole("link", { name: "cp.section.alerts" }).closest("[inert]")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "cp.app.platform", expanded: true })).toBeTruthy();
-  // The health is also Хянах самбар's third tab over /cp (portals/admin/console/dashboard-tabs).
-  expect(screen.getAllByRole("link", { name: "cp.section.health" }).length).toBeGreaterThan(0);
 });
 
 test("half-written storage does not take the console down with it", async () => {
@@ -289,7 +286,7 @@ test("a tile with no sections does not lock the console up", async () => {
     ],
   });
 
-  frame();
+  frame("/cp/config");
 
   expect(await screen.findByText("дэлгэцийн агуулга")).toBeTruthy();
   // Settings is the panel's last group, as an organisation's «Тохиргоо» is: each of
@@ -453,9 +450,9 @@ test("the alerts row counts what is alerting, not what was silenced", async () =
     ],
   } as never);
 
-  frame("/cp");
+  frame("/cp/ops/alerts");
   await screen.findByText("дэлгэцийн агуулга");
 
-  const row = screen.getByRole("link", { name: /cp\.section\.alerts/ });
+  const row = screen.getAllByRole("link", { name: /cp\.section\.alerts/ })[0]!;
   expect(await within(row).findByText("2")).toBeTruthy();
 });

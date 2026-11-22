@@ -1,10 +1,19 @@
 "use client";
 
-import ProfileAccount from "@/portals/admin/console/profile-account";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { SettingsPhone } from "@/portals/admin/console/phone/settings-phone";
 import { usePhone } from "@/shared/hooks/use-phone";
 
-/** Тохиргоо › Бүртгэл: the operator's own account — name, password, e-ID (portals/admin/console/profile-account); on a phone, Settings' summary. */
+/**
+ * The operator's account is on their profile now (/cp/profile, with the dashboard): a computer goes there.
+ * On a phone this stays Settings' summary, the screen its other rows lead back to.
+ */
 export default function ConsoleAccountPage() {
-  return usePhone() ? <SettingsPhone /> : <ProfileAccount />;
+  const phone = usePhone();
+  const router = useRouter();
+  useEffect(() => {
+    if (!phone) router.replace("/cp/profile");
+  }, [phone, router]);
+  return phone ? <SettingsPhone /> : null;
 }

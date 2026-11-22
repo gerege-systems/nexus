@@ -36,14 +36,12 @@
     "src/features/work/work-home.tsx → src/portals/me/home/use-person-home.ts": "the Work home (dashboard v3) draws from the person home's data",
     "src/features/work/work-page.tsx → src/portals/me/home/use-person-home.ts": "Work's page reads the person home's data"
   },
-  "crossPortal": {
-    "src/portals/admin/console/operator-dashboard.tsx → src/portals/me/home/cards.tsx": "the console's dashboard drawn with the user dashboard's activity card"
-  },
+  "crossPortal": {},
   "long": {
     "src/app/(account)/account/settings/appearance/page.tsx": 528,
     "src/app/(apps)/apps/appstore/publisher/page.tsx": 626,
-    "src/app/(organisation)/org/[org]/reports/page.tsx": 871,
-    "src/app/(organisation)/org/[org]/settings/access/page.tsx": 798,
+    "src/app/(organisation)/org/[org]/reports/page.tsx": 876,
+    "src/app/(organisation)/org/[org]/settings/access/page.tsx": 689,
     "src/app/cp/tenants/[id]/page.tsx": 1006,
     "src/app/cp/tenants/page.tsx": 656,
     "src/app/globals.css": 2187,
@@ -52,7 +50,7 @@
     "src/features/auth/eid/person-record.tsx": 526,
     "src/portals/admin/console/api.ts": 1061,
     "src/portals/admin/console/console-landing.tsx": 751,
-    "src/portals/admin/console/console.tsx": 1163,
+    "src/portals/admin/console/console.tsx": 1091,
     "src/features/dev/dev-kit.tsx": 520,
     "src/portals/admin/dwh/dwh-landing.css": 842,
     "src/portals/admin/dwh/dwh-landing.tsx": 798,
@@ -63,7 +61,7 @@
     "src/shared/api/client.ts": 783,
     "src/shared/i18n/addons/auth.ts": 745,
     "src/shared/i18n/addons/cp.ts": 1114,
-    "src/shell/layout.tsx": 1474
+    "src/shell/layout.tsx": 1480
   },
   "thickPages": {
     "src/app/(account)/account/(home)/eid/page.tsx": 37,
@@ -95,8 +93,8 @@
     "src/app/(admin)/monitoring/infra/page.tsx": 32,
     "src/app/(admin)/monitoring/page.tsx": 64,
     "src/app/(lines)/embed/page.tsx": 132,
-    "src/app/(organisation)/org/[org]/reports/page.tsx": 871,
-    "src/app/(organisation)/org/[org]/settings/access/page.tsx": 798,
+    "src/app/(organisation)/org/[org]/reports/page.tsx": 876,
+    "src/app/(organisation)/org/[org]/settings/access/page.tsx": 689,
     "src/app/(public)/join/[slug]/page.tsx": 164,
     "src/app/cp/announcements/page.tsx": 261,
     "src/app/cp/operators/page.tsx": 380,

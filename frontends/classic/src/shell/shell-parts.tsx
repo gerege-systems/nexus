@@ -243,15 +243,19 @@ export function MenuGroup({
   title,
   closed,
   onToggle,
+  bare,
   children,
 }: {
   id: string;
   title: string;
   closed: boolean;
   onToggle: (id: string) => void;
+  /** Under a head that already names it (shell/layout's section head): its rows alone, no heading over them. */
+  bare?: boolean;
   children: React.ReactNode;
 }) {
   const bodyId = `menu-group-${id}`;
+  if (bare) return <ul className="mb-1 flex flex-col gap-px">{children}</ul>;
   return (
     <section className="mb-1 not-first:pt-3">
       {/* Still a heading, so the panel keeps its outline for a screen reader;

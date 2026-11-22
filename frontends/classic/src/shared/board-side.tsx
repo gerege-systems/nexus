@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from "@gerege-systems/ui";
@@ -133,4 +133,55 @@ export function SideFacts({ rows }: { rows: [ReactNode, ReactNode, boolean?][] }
 /** A panel's note: what the screen is for, how it works. */
 export function SideNote({ children }: { children: ReactNode }) {
   return <p className="m-0 rounded-xl border border-line px-3 py-2.5 text-xs leading-relaxed text-subtle">{children}</p>;
+}
+
+/** A menu's or a panel's own name over it, as a screen's title (type-sizes.css h1): the chosen title size, heavy, in the accent. */
+export const menuTitle = "text-[length:var(--fs-title)] leading-[1.15] font-extrabold tracking-[-0.02em] text-accent";
+
+/** A column's head as a screen's: its name, and under it a description's line, the same margins as the screen beside it. */
+export function MenuHead({ title, sub }: { title: string; sub?: string }) {
+  return (
+    <div className="flex flex-col gap-0.5 px-3 pb-4">
+      <span className="flex items-center justify-between gap-2">
+        <span className={menuTitle}>{title}</span>
+        {/* A screen's one action for its whole section (MenuAction), at the end of its name. */}
+        <span id={MENU_ACTION} className="contents" />
+      </span>
+      {sub ? <span className="text-[length:var(--fs-desc)] text-subtle">{sub}</span> : null}
+    </div>
+  );
+}
+
+/**
+ * The screen's name as the left menu calls it (shell/layout provides it on the menu row's own path): a screen's title
+ * (shell/page-header) takes it, so the work area and its menu row say the same.
+ */
+export const ScreenName = createContext<string | undefined>(undefined);
+
+/** A screen's own title in words, or its left-menu row's name where it has one (ScreenName). */
+export function Named({ children }: { children: ReactNode }) {
+  return <>{useContext(ScreenName) ?? children}</>;
+}
+
+/** The right column of a screen that has nothing in it to help with: its name, and that there is nothing. */
+export function SideEmpty({ title }: { title: string }) {
+  const { t } = useI18n();
+  return (
+    <>
+      <SideHead title={title} />
+      <p className="m-0 px-6 py-5 text-sm text-subtle">{t("board.side.empty")}</p>
+    </>
+  );
+}
+
+export const MENU_ACTION = "menu-head-action";
+
+/**
+ * A screen's action that belongs to its section (adding a contact in «Харилцагчид»): at the end of the left
+ * menu's head (MenuHead) when the menu shows one, else where the screen puts it.
+ */
+export function MenuAction({ children }: { children: ReactNode }) {
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => setSlot(document.getElementById(MENU_ACTION)), []);
+  return slot ? createPortal(children, slot) : <>{children}</>;
 }

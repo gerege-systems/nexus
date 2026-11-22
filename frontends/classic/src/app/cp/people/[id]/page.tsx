@@ -8,10 +8,7 @@
  * the fact that the account exists. Below them are the sessions open right
  * now, and every time an operator looked at the platform as this person: they
  * are entitled to that answer, and the operator reading this is the one who
- * has to give it.
- *
- * Read-only. Unlocking somebody, ending their sessions and sending them a way
- * back in stay on the help desk, where each is one action with a reason.
+ * has to give it. The help desk's three actions are on it (PersonHelp).
  */
 
 import React, { useCallback, useEffect, useState } from "react";
@@ -20,6 +17,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import { cp, type PersonDetail } from "@/portals/admin/console/api";
+import { PersonHelp } from "@/portals/admin/console/person-help";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { Badge, Card, CardHeader, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
@@ -134,6 +132,7 @@ export default function Person() {
         </Table>
       </Card>
 
+      <PersonHelp person={person} onDone={() => void load()} />
       <Card padding="none" className="overflow-hidden">
         <CardHeader className="flex-row items-center gap-3 border-b border-border px-4 py-3">
           <h2 className="flex-1 text-base leading-tight font-semibold text-foreground">{t("cp.field.organisations")}</h2>

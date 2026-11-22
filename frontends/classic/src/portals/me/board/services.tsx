@@ -75,7 +75,6 @@ function ServicesMenu({ apps, current }: { apps: Service[] | null; current: stri
   return (
     <SideMenu
       label={t("board.services")}
-      sub={t("board.services.menu_sub")}
       note={t("board.services.note")}
       current={current}
       items={[

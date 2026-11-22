@@ -22,7 +22,6 @@ vi.mock("@/portals/admin/console/api", async (importOriginal) => ({
 }));
 
 import ProfileDashboard from "@/app/cp/profile/page";
-import ConsoleAccountPage from "@/app/cp/config/account/page";
 
 function activity(overrides: Partial<MyActivity> = {}): MyActivity {
   return {
@@ -66,7 +65,7 @@ test("the dashboard shows who is signed in, e-ID status, and recent activity", a
 
   render(<ProfileDashboard />);
 
-  // The account itself (name, password, e-ID) is Тохиргоо › Бүртгэл; the dashboard says it in figures.
+  // The account itself (name, password, e-ID) and what was done, one page.
   expect(await screen.findByText("cp.profile.eid_linked")).toBeTruthy();
   expect(screen.getByText("me@example.test")).toBeTruthy();
   expect(screen.getByText("tenant.suspend")).toBeTruthy();
@@ -85,9 +84,9 @@ test("no activity yet shows the empty message", async () => {
   expect(await screen.findByText("cp.profile.eid_not_linked")).toBeTruthy();
 });
 
-test("Тохиргоо › Бүртгэл shows the operator's account: name and address", async () => {
+test("the profile shows the operator's account: name and address", async () => {
   api.myActivity.mockResolvedValue(activity());
-  render(<ConsoleAccountPage />);
+  render(<ProfileDashboard />);
   expect(await screen.findByText("Мөнх Оператор")).toBeTruthy();
   expect(screen.getByText("me@example.test")).toBeTruthy();
 });

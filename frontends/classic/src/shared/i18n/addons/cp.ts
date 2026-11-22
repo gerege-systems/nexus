@@ -911,8 +911,8 @@ export const cp = {
   "cp.group.account": { mn: "Данс", en: "Account" },
   "cp.group.store": { mn: "App Store", en: "App Store" },
   "cp.section.dashboard": { mn: "Хянах самбар", en: "Dashboard" },
-  "cp.section.account": { mn: "Бүртгэл", en: "Account" },
-  "cp.config.platform": { mn: "Платформ", en: "Platform" },
+  "cp.section.account": { mn: "Миний бүртгэл", en: "My account" },
+  "cp.config.platform": { mn: "Платформын тохиргоо", en: "Platform settings" },
   "cp.section.profile": { mn: "Профайл", en: "Profile" },
   "cp.section.store": { mn: "App Store", en: "App Store" },
 

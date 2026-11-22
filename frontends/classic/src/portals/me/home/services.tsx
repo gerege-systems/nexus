@@ -21,7 +21,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Search, Store } from "lucide-react";
 
-import { Skeleton } from "@gerege-systems/ui";
+import { cn, Skeleton } from "@gerege-systems/ui";
+import { BoardSide, Named, useBoardSide } from "@/shared/board-side";
 import { httpUrl } from "@/shared/external-url";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
@@ -42,6 +43,9 @@ export function Services() {
   const { me } = useAccess();
   const home = isHome({ kind: me?.workspace_kind });
   const [query, setQuery] = useState("");
+  // The app chosen in the right panel to narrow the list to; none, every app.
+  const [only, setOnly] = useState("");
+  const slot = useBoardSide();
   const [pinned, setPinned] = useState<string[]>([]);
   // The star is this browser's.
   useEffect(() => {
@@ -88,6 +92,7 @@ export function Services() {
   const needle = query.trim().toLowerCase();
   const hit = (s: Service) => !needle || `${s.label} ${s.description ?? ""} ${s.app_name ?? ""}`.toLowerCase().includes(needle);
   const shown = [...sections.values()]
+    .filter((section) => !only || section.key === only)
     .map((section) => ({ ...section, items: section.items.filter(hit) }))
     .filter((section) => section.items.length);
   const saved = shown.flatMap((section) => section.items).filter((s) => pinned.includes(s.id));
@@ -110,27 +115,72 @@ export function Services() {
     </section>
   );
 
+  const searchBox = (
+    <label className="relative">
+      <span className="sr-only">{t("web.services.search")}</span>
+      <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-subtle" />
+      <input
+        type="search"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder={t("web.services.search")}
+        className="h-11 w-full rounded-xl border-0 bg-background-muted pr-3 pl-10 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      />
+    </label>
+  );
+  const storePromo = (
+    <section className="flex flex-wrap items-center gap-3.5 rounded-3xl border border-dashed border-accent/30 bg-accent-soft px-5 py-4">
+      <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-surface text-accent [&_svg]:size-5">
+        <Store />
+      </span>
+      <span className="flex min-w-[200px] flex-1 flex-col gap-0.5">
+        <b>{t("web.services.more")}</b>
+        <span className="text-sm text-subtle">{t("web.services.more_sub")}</span>
+      </span>
+      <Link
+        href="/apps"
+        className="flex h-11 items-center rounded-full bg-accent px-[18px] text-sm font-bold text-on-accent hover:text-on-accent"
+      >
+        {t("web.services.store")} →
+      </Link>
+    </section>
+  );
   return (
     <div className="flex w-full max-w-3xl flex-col gap-5">
+      {/* On a computer finding a service is the right panel's (shared/board-side): the search, the apps to narrow
+          to, and where to get more. */}
+      {slot ? (
+        <BoardSide title={t("web.services.search")}>
+          {searchBox}
+          {sections.size > 1 ? (
+            <div className="flex flex-wrap gap-2">
+              {[{ key: "", name: t("board.services.all") }, ...sections.values()].map((section) => (
+                <button
+                  key={section.key}
+                  type="button"
+                  aria-pressed={only === section.key}
+                  onClick={() => setOnly(section.key)}
+                  className={cn(
+                    "h-8 rounded-full border px-3 text-xs font-semibold",
+                    only === section.key ? "border-accent bg-accent-soft text-accent" : "border-line text-muted hover:bg-background-muted",
+                  )}
+                >
+                  {section.name}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          {home ? null : storePromo}
+        </BoardSide>
+      ) : null}
       <header>
-        <h1 className="m-0">{t("web.services.title")}</h1>
+        <h1 className="m-0">
+          <Named>{t("web.services.title")}</Named>
+        </h1>
         <p className="m-0 mt-1 text-sm text-subtle">{t("web.services.sub")}</p>
       </header>
 
-      {/* Searched once there are enough to search. */}
-      {services.length > 6 ? (
-        <label className="relative">
-          <span className="sr-only">{t("web.services.search")}</span>
-          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-subtle" />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={t("web.services.search")}
-            className="h-11 w-full rounded-xl border-0 bg-background-muted pr-3 pl-10 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          />
-        </label>
-      ) : null}
+      {!slot && services.length > 6 ? searchBox : null}
 
       {all.loading ? (
         <Skeleton variant="card" className="h-48" />
@@ -149,23 +199,7 @@ export function Services() {
       <OfferedServices needle={needle} />
 
       {/* The App Store is an organisation's: a person installs nothing. */}
-      {home ? null : (
-        <section className="flex flex-wrap items-center gap-3.5 rounded-3xl border border-dashed border-accent/30 bg-accent-soft px-5 py-4">
-          <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-surface text-accent [&_svg]:size-5">
-            <Store />
-          </span>
-          <span className="flex min-w-[200px] flex-1 flex-col gap-0.5">
-            <b>{t("web.services.more")}</b>
-            <span className="text-sm text-subtle">{t("web.services.more_sub")}</span>
-          </span>
-          <Link
-            href="/apps"
-            className="flex h-11 items-center rounded-full bg-accent px-[18px] text-sm font-bold text-on-accent hover:text-on-accent"
-          >
-            {t("web.services.store")} →
-          </Link>
-        </section>
-      )}
+      {home || slot ? null : storePromo}
     </div>
   );
 }

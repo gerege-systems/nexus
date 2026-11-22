@@ -13,11 +13,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Activity, AlertTriangle, BadgeCheck, Bell, BellOff, Inbox, LogIn, ShieldCheck, UserCog } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Bell, BellOff, Inbox } from "lucide-react";
 
 import { cn } from "@gerege-systems/ui";
-import { ActivityCard, HomeCardHead } from "@/portals/me/home/cards";
-import { StatCard } from "@/shared/card-parts";
+import { ActivityCard, HomeCardHead } from "@/shared/activity-card";
 import { dayKey, formatDay, formatMoment, formatTime } from "@/shared/datetime";
 import { PhoneEvents } from "@/shared/phone-events";
 import { auditAction, auditTarget } from "../../../shared/audit-action";
@@ -49,48 +48,9 @@ function asDashboard(data: MyActivity): ProfileDashboard {
   } as ProfileDashboard;
 }
 
+/** What the operator did lately, under their account on the profile (profile-account says who and the figures). */
 export function OperatorOverview({ data, onActivity }: { data: MyActivity; onActivity: () => void }) {
-  const { t } = useI18n();
-  const { account } = data;
-  // The console dictionary (shared/i18n/addons/cp) is registered with the console, not typed with the core.
-  const k = (key: string) => t(key as TranslationKey);
-  return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <StatCard index={0} tone="blue" icon={<Activity />} label={k("cp.profile.actions_7d")} value={data.actions_last_7_days} />
-        <StatCard index={1} tone="violet" icon={<ShieldCheck />} label={k("cp.field.role")} value={k(`cp.role.${account.role}`)} />
-        <StatCard
-          index={2}
-          tone={account.eid_linked ? "teal" : "amber"}
-          icon={<BadgeCheck />}
-          label={k("cp.profile.eid")}
-          value={account.eid_linked ? k("cp.profile.eid_linked") : k("cp.profile.eid_not_linked")}
-        />
-        <StatCard
-          index={3}
-          tone="sky"
-          icon={<LogIn />}
-          label={k("cp.profile.last_login")}
-          value={<span className="text-base">{account.last_login_at ? formatMoment(account.last_login_at) : "—"}</span>}
-        />
-      </div>
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <ActivityCard dashboard={asDashboard(data)} error="" onSeeAll={onActivity} />
-        <Link
-          href="/cp/config/account"
-          className="motion-press flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 hover:bg-surface-hover max-md:hidden"
-        >
-          <span aria-hidden className="tone-tile tone-violet grid size-10 place-items-center rounded-[12px] [&_svg]:size-[18px]">
-            <UserCog />
-          </span>
-          <span className="flex min-w-0 flex-col">
-            <b className="text-sm text-foreground">{k("cp.section.account")}</b>
-            <span className="truncate text-xs text-subtle">{account.email}</span>
-          </span>
-        </Link>
-      </div>
-    </div>
-  );
+  return <ActivityCard dashboard={asDashboard(data)} error="" onSeeAll={onActivity} />;
 }
 
 export function OperatorActivity({ data }: { data: MyActivity }) {

@@ -12,18 +12,22 @@
 
 import { useState, type FormEvent } from "react";
 import { MailPlus, Trash2 } from "lucide-react";
-import { Alert, Button, Input, Select, SelectContent, SelectItem, SelectTrigger, Spinner, toast } from "@gerege-systems/ui";
+import { Alert, Button, cn, Input, Select, SelectContent, SelectItem, SelectTrigger, Spinner, toast } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
 import { formatDay } from "@/shared/datetime";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { invitationsApi, type MemberInvitation } from "@/portals/org/organisation/api";
 import type { Role } from "@/portals/org/organisation/members-phone";
+import { BoardSide, useBoardSide } from "@/shared/board-side";
 
 // The select's value for «no role but the default member role».
 const DEFAULT_ROLE = "-";
 
+/** On a computer the right panel's (shared/board-side), which names it — no card, one column; elsewhere a card under the members. */
 export function MemberInvitations({ roles }: { roles: Role[] }) {
+  const slot = useBoardSide();
+  const side = !!slot;
   const { t } = useI18n();
   const pending = useResource(async () => (await invitationsApi.list()).invitations || [], { initial: [] as MemberInvitation[] });
   const [reg, setReg] = useState("");
@@ -68,13 +72,13 @@ export function MemberInvitations({ roles }: { roles: Role[] }) {
     return `${invitation.reg_number} · ${roleName} · ${t("access.message.invite_until", { date: formatDay(invitation.expires_at) })}`;
   }
 
-  return (
-    <section className="overflow-hidden rounded-3xl border border-line bg-surface">
+  const card = (
+    <section className={side ? "-mx-6 -my-5" : "overflow-hidden rounded-3xl border border-line bg-surface"}>
       <div className="border-b border-line px-6 py-5">
-        <h2 className="text-base font-bold text-foreground">{t("access.view.invite_title")}</h2>
+        {side ? null : <h2 className="text-base font-bold text-foreground">{t("access.view.invite_title")}</h2>}
         <p className="text-sm text-subtle">{t("access.view.invite_hint")}</p>
       </div>
-      <form onSubmit={invite} className="grid gap-3 border-b border-line px-6 py-5 md:grid-cols-4 md:items-end">
+      <form onSubmit={invite} className={cn("grid gap-3 border-b border-line px-6 py-5", !side && "md:grid-cols-4 md:items-end")}>
         <Input
           label={t("access.field.invite_reg")}
           required
@@ -138,4 +142,5 @@ export function MemberInvitations({ roles }: { roles: Role[] }) {
       )}
     </section>
   );
+  return side ? <BoardSide title={t("board.side.invites")}>{card}</BoardSide> : card;
 }

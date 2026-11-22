@@ -41,17 +41,20 @@ import {
 
 import { cp, Unauthorized, type ConsoleTile, type Operator } from "@/portals/admin/console/api";
 import { MenuIcon } from "@/shell/icons";
-import UserMenu, { initialsOf } from "@/shell/user-menu";
+import { AccountMenu as UserMenu, initialsOf } from "@/shell/account-menu";
 import { AppRail as ShellRail, BOXED, MenuGroup, ModuleStrip, NavLink, type Tile } from "@/shell/shell-parts";
 import { useI18n } from "@/shared/i18n";
 import { useBrand } from "@/shared/brand-context";
-import { FALLBACK, SETTINGS_APP, START, SettingsSubItems, SettingsTabs, withoutStart } from "@/portals/admin/console/settings-nav";
+import { FALLBACK, SETTINGS_APP, START, SettingsTabs, withoutStart } from "@/portals/admin/console/settings-nav";
 import { ConsoleSignIn } from "@/portals/admin/console/console-sign-in";
 import { DASHBOARD, DashboardSubItems, DashboardTabs, onDashboard } from "@/portals/admin/console/dashboard-tabs";
 import { ConsolePhone } from "@/portals/admin/console/console-phone";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { usePoll } from "@/shared/hooks/use-poll";
-import { SystemStatus } from "@/shell/system-status";
+import { GroupModeSwitch } from "@/shell/group-mode-switch";
+import { BOARD_SIDE } from "@/shared/board-side";
+import { OperatorSide } from "./operator-side";
+import type { GroupMode } from "@/shell/group-mode";
 
 // Drawn once in a deployment's life, so its words and steps stay out of the
 // console's own chunk.
@@ -107,8 +110,8 @@ export { SETTINGS_APP };
 // the classic shell gives them no tile, and the store's group no row.
 const CORE_PREFIX = "nexus.console.";
 const STORE_GROUP = "cp.group.store";
+const ACCOUNT = "/cp/config/account";
 // «Ерөнхий»'s tabs: the account, the platform and its updates.
-const GENERAL_GROUPS = ["cp.group.config", "cp.group.release"];
 
 const ALERTS = "/cp/ops/alerts";
 
@@ -243,6 +246,8 @@ export default function Console({
   const [panelOpen, setPanelOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [closedGroups, setClosedGroups] = useState<string[]>([]);
+  // How the menu's groups open, as an organisation's panel has it (shell/group-mode-switch): all, none, or one at a time.
+  const [groupMode, setGroupModeState] = useState<GroupMode>("open");
   const [query, setQuery] = useState("");
   // The button that opens the drawer, so closing it hands focus back there.
   const drawerTrigger = useRef<HTMLButtonElement>(null);
@@ -256,6 +261,8 @@ export default function Console({
     try {
       const saved = JSON.parse(localStorage.getItem(GROUPS_KEY) || "[]");
       if (Array.isArray(saved)) setClosedGroups(saved.filter((id) => typeof id === "string"));
+      const mode = localStorage.getItem(GROUPS_KEY + "_mode");
+      if (mode === "open" || mode === "closed" || mode === "accordion") setGroupModeState(mode);
     } catch {
       /* hand-edited or half-written storage is not worth a crashed shell */
     }
@@ -275,8 +282,17 @@ export default function Console({
     setClosedGroups(next);
     localStorage.setItem(GROUPS_KEY, JSON.stringify(next));
   }
-  function toggleGroup(id: string) {
+  // `visible`: the menu's groups on screen, what «all» and «one at a time» act on.
+  function toggleGroup(id: string, visible: string[]) {
+    // One at a time: opening a group folds the others.
+    if (groupMode === "accordion" && closedGroups.includes(id)) return persistGroups(visible.filter((x) => x !== id));
     persistGroups(closedGroups.includes(id) ? closedGroups.filter((x) => x !== id) : [...closedGroups, id]);
+  }
+  function setGroupMode(mode: GroupMode, visible: string[]) {
+    setGroupModeState(mode);
+    localStorage.setItem(GROUPS_KEY + "_mode", mode);
+    // All open, all folded, or only the first open.
+    persistGroups(mode === "open" ? [] : mode === "closed" ? visible : visible.slice(1));
   }
 
   const needle = query.trim().toLocaleLowerCase();
@@ -469,7 +485,18 @@ export default function Console({
     </div>
   );
   const panel = (onNavigate?: () => void) => (
-    <ModulePanel app={app} closedGroups={closedGroups} onToggleGroup={toggleGroup} text={text} onNavigate={onNavigate} />
+    <ModulePanel
+      app={app}
+      closedGroups={closedGroups}
+      onToggleGroup={(id) =>
+        toggleGroup(
+          id,
+          app.sections.map((section) => section.id),
+        )
+      }
+      text={text}
+      onNavigate={onNavigate}
+    />
   );
 
   // Until the site opens, every screen but getting started points at it.
@@ -482,7 +509,7 @@ export default function Console({
       <span className="shrink-0 font-medium">{t("cp.section.start")} →</span>
     </Link>
   );
-  // The workspace's own account menu (src/shell/user-menu.tsx), so the two
+  // The workspace's own account menu (src/shell/account-menu.tsx, without the workspace's API), so the two
   // read the same: the operator's role under the address, their account as
   // its one row.
   const sessionMenu = (pill?: boolean) => (
@@ -509,35 +536,23 @@ export default function Console({
     </>
   );
 
-  // Settings, in either design, as the organisation's «Тохиргоо» is: a group of
-  // its own in the menu — «Ерөнхий» (the account, the platform and its updates,
-  // as tabs over the work area), each other screen a row, and the App Store last.
+  // Settings, in either design: a group of its own in the menu, every screen one row with its icon, in the
+  // order the backend lists them (internal/console/apps/builtin.go) — the operator's account, the platform's
+  // settings, announcements, updates — and the App Store last. No row nests others: each is where it says.
   const settings = rail.find((entry) => entry.id === SETTINGS_APP);
   const storeItem = settings?.sections.find((section) => section.id === STORE_GROUP)?.items[0];
   const storeOn = !!storeItem && pathname === storeItem.href;
-  const settingsItems = (settings?.sections ?? [])
-    .filter((section) => GENERAL_GROUPS.includes(section.id))
-    .flatMap((section) => section.items);
   const isOn = (item: ConsoleDestination) =>
     (item.href === DASHBOARD && onDashboard(pathname)) || item.exact
       ? pathname === item.href
       : pathname === item.href || pathname.startsWith(item.href + "/");
+  const settingsItems = (settings?.sections ?? []).filter((section) => section.id !== STORE_GROUP).flatMap((section) => section.items);
   const settingsOpen = settingsItems.some(isOn);
+  // The account is on the profile (/cp/profile), no row here; a phone's Settings summary (app/cp/config/account).
   const settingsRows = [
-    ...(settingsItems[0]
-      ? [
-          {
-            href: settingsItems[0].href,
-            label: t("web.phone.settings.general"),
-            icon: <MenuIcon name="sliders-horizontal" />,
-            on: settingsOpen,
-          },
-        ]
-      : []),
-    ...(settings?.sections ?? [])
-      .filter((section) => !GENERAL_GROUPS.includes(section.id) && section.id !== STORE_GROUP)
-      .flatMap((section) => section.items)
-      .map((item) => ({ href: item.href, label: text(settings!, item.label), icon: item.icon, on: isOn(item) })),
+    ...settingsItems
+      .filter((i) => i.href !== ACCOUNT)
+      .map((i) => ({ href: i.href, label: text(settings!, i.label), icon: i.icon, on: isOn(i) })),
     ...(storeItem ? [{ href: storeItem.href, label: text(settings!, storeItem.label), icon: storeItem.icon, on: storeOn }] : []),
   ];
   // A count on a menu row, as the design has them: red for what is alerting,
@@ -590,10 +605,44 @@ export default function Console({
   // core's apps are not among them but the console's ground — their groups,
   // one after another, are the panel whenever no installed app is open, with
   // Settings folded in as its last row, opening in place.
+  // The panel's foot, as an organisation's: how the groups open, and the panel's fold.
+  // The groups on screen: at the console's home its core apps' and Settings', in an app its sections.
+  const visibleGroups =
+    !single && app.id.startsWith(CORE_PREFIX)
+      ? [
+          ...rail.filter((entry) => entry.id.startsWith(CORE_PREFIX) && entry.id !== SETTINGS_APP).map((entry) => entry.id),
+          ...(settings ? [SETTINGS_APP] : []),
+        ]
+      : app.sections.map((section) => section.id);
+  const onToggle = (id: string) => toggleGroup(id, visibleGroups);
+  const menuFoot = (
+    <GroupModeSwitch
+      mode={groupMode}
+      onChange={(mode) => setGroupMode(mode, visibleGroups)}
+      extra={
+        <IconButton
+          aria-label={t("web.action.fold_panel")}
+          aria-expanded={panelOpen}
+          icon={<PanelLeft />}
+          className="size-full rounded-[8px] text-subtle hover:bg-background-muted hover:text-foreground [&_svg]:size-4"
+          onClick={togglePanel}
+        />
+      }
+    />
+  );
   if (!single) {
     const core = rail.filter((entry) => entry.id.startsWith(CORE_PREFIX) && entry.id !== SETTINGS_APP);
     const atHome = app.id.startsWith(CORE_PREFIX);
     const installed = rail.filter((entry) => !entry.id.startsWith(CORE_PREFIX));
+    // The bar's sections, as an organisation's and the person's board have theirs: each core app and Settings
+    // (an installed app is its rail tile). The panel under them lists the chosen one's screens.
+    const firstHref = (entry: ConsoleApp) => entry.sections[0]?.items[0]?.href ?? home;
+    // No «Аппууд»: an installed app is its rail tile alone, not again in the bar.
+    const consoleSection = settingsOpen || storeOn ? SETTINGS_APP : app.id;
+    const consoleSections = [
+      ...core.map((entry) => ({ id: entry.id, label: text(entry, entry.label), href: firstHref(entry) })),
+      ...(settings && settingsRows[0] ? [{ id: SETTINGS_APP, label: text(settings, settings.label), href: settingsRows[0].href }] : []),
+    ];
     const appTiles: Tile[] = installed.map((entry) => ({
       id: entry.id,
       href: entry.sections[0]?.items[0]?.href ?? home,
@@ -617,7 +666,7 @@ export default function Console({
           id={section.id}
           title={text(entry, section.label ?? section.id)}
           closed={closedGroups.includes(section.id)}
-          onToggle={toggleGroup}
+          onToggle={onToggle}
         >
           {section.items.map((item) => (
             <React.Fragment key={item.href}>
@@ -639,43 +688,42 @@ export default function Console({
     const panel = (onNavigate?: () => void) =>
       atHome ? (
         <>
-          {core.map((entry) => (
-            <MenuGroup
-              key={entry.id}
-              id={entry.id}
-              title={text(entry, entry.label)}
-              closed={closedGroups.includes(entry.id)}
-              onToggle={toggleGroup}
-            >
-              {entry.sections
-                .flatMap((section) => section.items)
-                .map((item) => (
-                  <React.Fragment key={item.href}>
-                    <NavLink
-                      href={item.href}
-                      active={isOn(item)}
-                      icon={item.icon}
-                      label={text(entry, item.label)}
-                      onNavigate={onNavigate}
-                      badge={badgeFor(item.href)}
-                    />
-                    <DashboardSubItems href={item.href} onNavigate={onNavigate} />
-                  </React.Fragment>
-                ))}
-            </MenuGroup>
-          ))}
-          {settings && (
+          {core
+            .filter((entry) => entry.id === consoleSection)
+            .map((entry) => (
+              <MenuGroup
+                key={entry.id}
+                id={entry.id}
+                title={text(entry, entry.label)}
+                closed={closedGroups.includes(entry.id)}
+                onToggle={onToggle}
+              >
+                {entry.sections
+                  .flatMap((section) => section.items)
+                  .map((item) => (
+                    <React.Fragment key={item.href}>
+                      <NavLink
+                        href={item.href}
+                        active={isOn(item)}
+                        icon={item.icon}
+                        label={text(entry, item.label)}
+                        onNavigate={onNavigate}
+                        badge={badgeFor(item.href)}
+                      />
+                      <DashboardSubItems href={item.href} onNavigate={onNavigate} />
+                    </React.Fragment>
+                  ))}
+              </MenuGroup>
+            ))}
+          {settings && consoleSection === SETTINGS_APP && (
             <MenuGroup
               id={SETTINGS_APP}
               title={text(settings, settings.label)}
               closed={closedGroups.includes(SETTINGS_APP)}
-              onToggle={toggleGroup}
+              onToggle={onToggle}
             >
-              {settingsRows.map((item, i) => (
-                <React.Fragment key={item.href}>
-                  <NavLink href={item.href} active={item.on} icon={item.icon} label={item.label} onNavigate={onNavigate} />
-                  {i === 0 && settingsOpen && <SettingsSubItems {...nav} onNavigate={onNavigate} />}
-                </React.Fragment>
+              {settingsRows.map((item) => (
+                <NavLink key={item.href} href={item.href} active={item.on} icon={item.icon} label={item.label} onNavigate={onNavigate} />
               ))}
             </MenuGroup>
           )}
@@ -687,13 +735,10 @@ export default function Console({
     const crumbs = [atHome && !settingsOpen ? undefined : appLabel, here && text(app, here.label)].filter(
       (crumb): crumb is string => !!crumb,
     );
-    // The panel's card: the console and who is in it, where the workspace
-    // names the organisation and the member's role.
+    // The panel's head: the console and who is in it — words on the header's colour, not a control
+    // (there is nothing to pick; the rail's logo leads home).
     const card = (
-      <Link
-        href={home}
-        className="flex w-full min-w-0 items-center gap-2.5 rounded-[14px] border border-accent/25 bg-accent-soft p-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
+      <div className="flex w-full min-w-0 items-center gap-2.5 p-1.5">
         {/* Initials, as the workspace's card has them: the mark is already on the rail above. */}
         <span aria-hidden className="initials grid size-9 shrink-0 place-items-center border-accent/25! bg-surface! text-[13px]">
           {initialsOf(brand.name)}
@@ -706,7 +751,7 @@ export default function Console({
             </span>
           </span>
         </span>
-      </Link>
+      </div>
     );
     return (
       <ConsoleContext.Provider value={consoleValue}>
@@ -714,6 +759,8 @@ export default function Console({
           <ShellRail
             tiles={appTiles}
             label={t("cp.field.apps")}
+            // No colour-mode button at its foot (the console's look is «Харагдах байдал»'s): the row stays, level with the panel's.
+            edge={<span aria-hidden />}
             brand={
               <Link
                 href={home}
@@ -728,7 +775,7 @@ export default function Console({
           <Sidebar
             aria-label={appLabel}
             header={card}
-            footer={<ConsoleFooter className="px-1" />}
+            footer={menuFoot}
             className={cn(
               "h-auto bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3",
               panelOpen && "lg:flex",
@@ -762,7 +809,26 @@ export default function Console({
                     className={cn(BOXED, "hidden lg:inline-flex", !panelOpen && "bg-accent-soft text-accent")}
                     onClick={togglePanel}
                   />
-                  <nav aria-label={t("web.label.breadcrumb")} className="ms-1 hidden min-w-0 items-center gap-2 text-sm sm:flex">
+                  {/* The bar's sections from lg (the trail below it). */}
+                  <nav aria-label={t("cp.field.apps")} className="ms-2 hidden h-[67px] items-stretch gap-1 lg:flex">
+                    {consoleSections.map((item) => (
+                      <Link
+                        key={item.id}
+                        href={item.href}
+                        data-bar-section
+                        aria-current={item.id === consoleSection ? "page" : undefined}
+                        className={cn(
+                          "flex h-full items-center px-3 text-[15px] whitespace-nowrap",
+                          item.id === consoleSection
+                            ? "font-bold text-foreground shadow-[inset_0_-3px_0_currentColor]"
+                            : "font-semibold text-subtle hover:text-foreground",
+                        )}
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </nav>
+                  <nav aria-label={t("web.label.breadcrumb")} className="ms-1 hidden min-w-0 items-center gap-2 text-sm sm:flex lg:hidden">
                     <span className="shrink-0 font-semibold text-subtle max-md:hidden">{t("cp.view.title")}</span>
                     {crumbs.map((crumb, i) => (
                       <React.Fragment key={crumb}>
@@ -787,11 +853,20 @@ export default function Console({
                 </>
               }
             />
-            <main data-work-area className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-              {settingsTabs}
-              {startBanner}
-              {children}
-            </main>
+            {/* The work area and, from lg, the right column: what a screen picked (shared/board-side), else the operator. */}
+            <div className="flex min-h-0 flex-1">
+              <main data-work-area className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+                {settingsTabs}
+                {startBanner}
+                {children}
+              </main>
+              <div data-side-column className="hidden w-[340px] shrink-0 overflow-y-auto border-s border-line bg-surface lg:block">
+                <div id={BOARD_SIDE} className="peer" />
+                <div className="peer-[:not(:empty)]:hidden">
+                  <OperatorSide name={operator.name || operator.email} email={operator.email} role={t(`cp.role.${operator.role}`)} />
+                </div>
+              </div>
+            </div>
           </div>
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetContent side="left" showClose={false} aria-describedby={undefined} returnFocusTo={drawerTrigger} className="w-72 p-0">
@@ -825,7 +900,7 @@ export default function Console({
           collapsed={!panelOpen}
           onCollapsedChange={(next) => setPanel(!next)}
           header={<BrandLink home={home} withName />}
-          footer={<ConsoleFooter className="px-1" />}
+          footer={menuFoot}
           className="bg-background md:hidden lg:flex [&>button:last-child]:hidden"
         >
           {panel()}
@@ -902,16 +977,6 @@ export default function Console({
       </div>
     </ConsoleContext.Provider>
   );
-}
-
-/**
- * The panel's foot: which server this is and the core it runs, with a dot for
- * whether it answers. The core's version, not a distribution's: the console
- * is where the core is updated (/cp/ops/updates).
- */
-function ConsoleFooter({ className }: { className?: string }) {
-  // The platform's status, version and server, opened from the line (shell/system-status).
-  return <SystemStatus name={useBrand().name} className={className} />;
 }
 
 /**

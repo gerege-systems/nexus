@@ -34,6 +34,8 @@ import { invokeShell, useShell, SHELL_EVENTS, SHELL_METHODS, type ShellNavigateP
 import { currentDeviceLine, type DeviceLine } from "@/shell/device-line";
 import { isEmbedHost } from "@/shared/miniapp-guest";
 import { MenuIcon } from "@/shell/icons";
+import { BOARD_SIDE, MenuHead, ScreenName, SideEmpty } from "@/shared/board-side";
+import { orgSectionScreens } from "@/shell/org-sections";
 import { TenantSwitcher } from "@/shell/tenant-switcher";
 import { WorkspacePhone } from "@/shell/workspace-phone";
 import { usePhone } from "@/shared/hooks/use-phone";
@@ -328,7 +330,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // The app rail, or every app in the panel's tree (AppsTree, where everybody starts): the group switch's first segment.
   const [railChoice, setRailChoice] = useState<boolean>();
   useEffect(() => setRailChoice({ true: true, false: false }[localStorage.getItem(RAIL_KEY) ?? ""]), []);
-  const showRail = railChoice ?? false;
+  // An organisation shows its apps' rail unless its member put it away; a home starts without.
+  const showRail = railChoice ?? organisationHere;
   // How many people the organisation has, for the panel's card. Once per
   // workspace; a home has only its person, and a failure only leaves it out.
   const [memberCount, setMemberCount] = useState<number | null>(null);
@@ -709,9 +712,69 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // Platform's App Store row: «Апп нэмэх» at the end of the apps, in the panel's tree or as the rail's last tile.
   const store = platform?.menus.find((m) => m.icon === "store" && m.path);
   const addLabel = store ? (homeKind ? t("web.action.add_app") : store.label) : "";
+  // The bar's sections, as the person's board has its own (portals/me/board/frame): the organisation's own rows
+  // («Нүүр», «Харилцагчид», «Үйлчилгээ»), its apps, and «Удирдлага». The panel under them lists the chosen
+  // section's screens only.
+  const topRows = (platform?.menus ?? []).filter((m) => m.parent_id === "platform_modules" && m.path).sort((a, b) => a.order - b.order);
+  const manageGroup = platform?.menus.find((m) => m.id === "settings_modules");
+  // «Удирдлага»'s rows, the App Store last among them: where an administrator installs apps.
+  const manageRows = (platform?.menus ?? []).filter((m) => m.parent_id === "settings_modules" && m.path);
+  // No «Аппууд»: an installed app is a section of the bar under its own name, its screens the panel's
+  // (its services are «Үйлчилгээ»'s rows, its settings «Удирдлага»'s, by the places it declares).
+  const appSections = apps.filter((app) => app.id !== PLATFORM_APP && app.id !== STORE_APP && app.path && !app.externalUrl);
+  const onRow = (m: MenuItem) => !!m.path && isUnder(pathname, m.path);
+  const section: string =
+    inApp && selected
+      ? selected.id
+      : manageRows.some(onRow)
+        ? "manage"
+        : (topRows.filter(onRow).sort((a, b) => b.path!.length - a.path!.length)[0]?.id ?? topRows[0]?.id ?? "");
+  const sections: { id: string; label: string; href: string }[] = [
+    ...topRows.map((m) => ({ id: m.id, label: m.label, href: m.path! })),
+    // With the rail the apps are its tiles, not again the bar's sections.
+    ...(showRail ? [] : appSections.map((app) => ({ id: app.id, label: app.name, href: app.path }))),
+    ...(manageGroup && manageRows[0] ? [{ id: "manage", label: manageGroup.label, href: manageRows[0].path! }] : []),
+  ];
+  // An organisation's bar has them (a person's home is the board's); with the rail the panel is the app's, as before.
+  // A phone has no bar sections: its drawer (slot "drawer") lists everything, as before.
+  const sectioned = !homeKind && !workAreaOnly && sections.length > 1;
+  // The organisation's own sections each have their screens, as the person's board's have («Нүүр» › Тойм, Тайлан):
+  // the panel under the bar lists the chosen one's — never the bar's sections again.
+  const slug = user?.tenant_slug;
+  const sectionScreens = orgSectionScreens(slug, t, menus);
+  const sectionRow = topRows.find((m) => m.id === section);
+  const sectionMenus: MenuItem[] = sectionRow
+    ? [
+        { ...sectionRow, parent_id: undefined, path: undefined, id: `section:${section}` },
+        ...(sectionScreens[section] ?? [{ label: sectionRow.label, path: sectionRow.path!, icon: sectionRow.icon }]).map((row, i) => ({
+          ...sectionRow,
+          id: `section:${section}:${i}`,
+          parent_id: `section:${section}`,
+          label: row.label,
+          path: row.path,
+          icon: row.icon,
+          order: i,
+        })),
+      ]
+    : [];
+  // The section's head over its screens, as the person's board's menu has one: its name.
+  const sectionHead = sectioned ? <MenuHead title={sections.find((item) => item.id === section)?.label ?? ""} /> : null;
+  // The work area's title is the left menu's row, on that row's own path (shared/board-side ScreenName).
+  const screenRows: MenuItem[] = !sectioned
+    ? []
+    : sectionRow
+      ? sectionMenus
+      : section === "manage"
+        ? manageRows
+        : selected && selected.id !== PLATFORM_APP
+          ? appMenus(selected)
+          : [];
+  const bare = (path = "") => path.replace(/\/+$/, "") || "/"; // the site's URLs end in a slash (trailingSlash)
+  const screenName = screenRows.find((m) => m.path && bare(m.path) === bare(pathname))?.label;
   const panel = (onNavigate?: () => void, slot = "panel") => {
-    const draw = (list: MenuItem[], all = false) => (
+    const draw = (list: MenuItem[], all = false, bare = false) => (
       <AppMenuGroups
+        bare={bare}
         menus={list}
         pathname={pathname}
         closedGroups={all || menuFits[slot] ? [] : groups.closedGroups}
@@ -739,6 +802,28 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 onBack={() => setDrill(undefined)}
               />
               {draw(appMenus(drilled), true)}
+            </>
+          ) : sectioned && slot === "panel" && section === "manage" ? (
+            // «Удирдлага»: its rows alone.
+            <>
+              {sectionHead}
+              {draw(
+                panelMenus.filter((m) => !top(m) && m.id !== "platform_modules"),
+                false,
+                true,
+              )}
+            </>
+          ) : sectioned && slot === "panel" && sectionRow ? (
+            // The organisation's own sections: the chosen one's screens.
+            <>
+              {sectionHead}
+              {draw(sectionMenus, true, true)}
+            </>
+          ) : sectioned && slot === "panel" && selected && selected.id !== PLATFORM_APP ? (
+            // An app's section: its own screens.
+            <>
+              {sectionHead}
+              {draw(appMenus(selected), false, true)}
             </>
           ) : (
             <>
@@ -883,7 +968,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           >
             {panel()}
           </Sidebar>
-          <main id="main" data-work-area tabIndex={-1} className="relative min-h-0 min-w-0 flex-1 overflow-y-auto px-5 py-4">
+          <main id="main" data-work-area tabIndex={-1} className="relative min-h-0 min-w-0 flex-1 overflow-y-auto px-5 py-4 outline-none">
             {children}
           </main>
         </div>
@@ -1015,7 +1100,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             )
           }
           // Always a foot, so its hairline stays level with the rail's.
-          footer={<div className="h-9">{groupSwitch("panel", foldButton, showRail ? undefined : railButton)}</div>}
+          footer={<div className="h-9">{groupSwitch("panel", foldButton, railButton)}</div>}
           className={cn(
             "h-auto w-72 bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3",
             panelOpen && "lg:flex",
@@ -1052,7 +1137,31 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 />
                 {/* Which app the panel shows: the trail the dual shell's bar carries.
             Named here once — the panel below it lists only the screens. */}
-                <nav aria-label={t("web.label.breadcrumb")} className="ms-1 hidden min-w-0 items-center gap-2 text-sm sm:flex">
+                {/* The bar's sections from lg (the trail below it); the panel lists the chosen one's screens. */}
+                {sectioned ? (
+                  <nav aria-label={t("board.switch")} className="ms-2 hidden h-[67px] items-stretch gap-1 lg:flex">
+                    {sections.map((item) => (
+                      <Link
+                        key={item.id}
+                        href={item.href}
+                        data-bar-section
+                        aria-current={item.id === section ? "page" : undefined}
+                        className={cn(
+                          "flex h-full items-center px-3 text-[15px] whitespace-nowrap",
+                          item.id === section
+                            ? "font-bold text-foreground shadow-[inset_0_-3px_0_currentColor]"
+                            : "font-semibold text-subtle hover:text-foreground",
+                        )}
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </nav>
+                ) : null}
+                <nav
+                  aria-label={t("web.label.breadcrumb")}
+                  className={cn("ms-1 hidden min-w-0 items-center gap-2 text-sm sm:flex", sectioned && "lg:hidden")}
+                >
                   {crumbs.map((crumb, i) =>
                     i === crumbs.length - 1 ? (
                       <strong key={crumb} className="truncate text-foreground" aria-current="page">
@@ -1117,14 +1226,27 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           {/* `relative`, so an sr-only label deep in a long page resolves against
           this pane and not the document. Below lg the 4rem tab bar is fixed
           over the page, and the padding keeps the last row above it. */}
-          <main
-            id="main"
-            data-work-area
-            tabIndex={-1}
-            className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 pt-4 sm:p-6 sm:pt-4 lg:p-8 lg:pt-4 max-lg:pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
-          >
-            {children}
-          </main>
+          {/* The work area and, from lg, the right column (shared/board-side): a screen's own actions or what it picked —
+              never a fixed page; with nothing in it, no column (app/board-area.css). Not beside the messenger. */}
+          <div className="flex min-h-0 flex-1">
+            <main
+              id="main"
+              data-work-area
+              tabIndex={-1}
+              className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 pt-4 outline-none sm:p-6 sm:pt-4 lg:p-8 lg:pt-4 max-lg:pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
+            >
+              <ScreenName.Provider value={screenName}>{children}</ScreenName.Provider>
+            </main>
+            {!homeKind && user ? (
+              <div data-side-column className="hidden w-[340px] shrink-0 overflow-y-auto border-s border-line bg-surface lg:block">
+                <div id={BOARD_SIDE} className="peer" />
+                {/* A screen that has nothing to help with says so, under its menu row's name. */}
+                <div className="peer-[:not(:empty)]:hidden">
+                  <SideEmpty title={screenName ?? sections.find((item) => item.id === section)?.label ?? tenantLabel} />
+                </div>
+              </div>
+            ) : null}
+          </div>
           <WorkAreaMark name={inApp ? selected!.name : brand.name} version={inApp ? (appVersions[selected!.id] ?? "") : undefined} />
         </div>
       </div>
@@ -1310,6 +1432,7 @@ function AppMenuGroups({
   onToggle,
   onNavigate,
   counts,
+  bare,
 }: {
   menus: MenuItem[];
   pathname: string;
@@ -1317,12 +1440,21 @@ function AppMenuGroups({
   onToggle: (id: string) => void;
   onNavigate?: () => void;
   counts: Record<string, number>;
+  /** One group under the section's head, which names it: no heading of its own (MenuGroup bare). */
+  bare?: boolean;
 }) {
   const { here, groups } = menuTree(menus, pathname);
   return (
     <>
       {groups.map(({ root, items }) => (
-        <MenuGroup key={root.id} id={root.id} title={root.label} closed={closedGroups.includes(root.id)} onToggle={onToggle}>
+        <MenuGroup
+          key={root.id}
+          id={root.id}
+          title={root.label}
+          closed={closedGroups.includes(root.id)}
+          onToggle={onToggle}
+          bare={bare && groups.length === 1}
+        >
           {items.map((item) =>
             item.path ? (
               <React.Fragment key={item.id}>
