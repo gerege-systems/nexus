@@ -167,21 +167,12 @@ export function DetailsForm({
         entry: f.repeatable ? entry : 1,
       });
     }
-    // The group's row says it whole: the address in one line, the bank and its account.
-    const placeShown = [
-      placeRow?.place?.province,
-      placeRow?.place?.district,
-      placeRow?.place?.khoroo,
-      ...(placeRow?.parts ?? []).filter((p) => !p.field.code.endsWith("account_holder")).map((p) => p.value),
-    ]
-      .filter(Boolean)
-      .join(bank ? " · " : ", ");
 
     return (
       <section key={category} className="mb-4 flex break-inside-avoid flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2 px-1">
           <h3 className="m-0 me-auto text-xs font-bold tracking-wide text-subtle uppercase">
-            {section} · {grouped ? (placeRow?.parts?.length ?? 0) + (side ? 1 : 0) : rows.length}
+            {section} · {grouped ? all.length : rows.length}
           </h3>
           {/* Who sees it: an open detail every connection, the rest only those it is shared with. */}
           <small className="text-xs text-subtle">{t(category === "eid_open" ? "details.note.open" : "details.note.asked")}</small>
@@ -245,14 +236,19 @@ export function DetailsForm({
           ) : null}
           <ul className={category === "signatories" ? "hidden" : "m-0 flex list-none flex-col p-0"}>
             {category === "identity" && all.some((f) => f.code === "org.name") ? <ParentRow canEdit={canEdit} /> : null}
-            {placeRow ? (
-              <SummaryRow
-                label={placeRow.label}
-                value={placeShown}
-                selected={pick === placeRow.key}
-                onSelect={() => setPick(placeRow.key)}
-              />
-            ) : null}
+            {/* A group's details each a row, in the catalog's order; any of them opens the group's one editor. */}
+            {placeRow
+              ? all.map((f) => (
+                  <SummaryRow
+                    key={f.code}
+                    label={labelOf(f, locale)}
+                    value={valueOf(f)?.value ?? (f.code.endsWith("account_holder") ? (placeRow.defaults?.[f.code] ?? "") : "")}
+                    sensitive={f.sensitive}
+                    selected={pick === placeRow.key}
+                    onSelect={() => setPick(placeRow.key)}
+                  />
+                ))
+              : null}
             {(grouped ? [] : rows).map((f) => {
               const v = valueOf(f);
               return (
