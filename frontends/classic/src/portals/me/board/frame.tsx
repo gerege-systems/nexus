@@ -95,9 +95,11 @@ function AccountMenu() {
     // The account as a translucent tile on the brand-coloured bar (Contract MN's): its initials,
     // and from lg up the name, in the bar's own on-colour — as big as the organisation shell's (shell/account-menu's bar:
     // 4px around, 10px between, its own height, the chevron 14px).
+    // From lg over the right column, as wide as it, as an organisation's (app/shell-head.css data-account-side).
     <span
+      data-account-side=""
       className={cn(
-        "[&>button]:gap-2.5 [&>button]:rounded-[14px]! [&>button]:border-on-accent/25 [&>button]:bg-on-accent/12! [&>button]:p-1 [&>button]:pe-2.5 [&>button]:text-on-accent [&>button]:shadow-none [&>button:hover]:bg-on-accent/20! [&>button[data-state=open]]:border-on-accent/40 [&>button[data-state=open]]:bg-on-accent/20!",
+        "flex [&>button]:gap-2.5 [&>button]:rounded-[14px]! [&>button]:border-on-accent/25 [&>button]:bg-on-accent/12! [&>button]:p-1 [&>button]:pe-2.5 [&>button]:text-on-accent [&>button]:shadow-none [&>button:hover]:bg-on-accent/20! [&>button[data-state=open]]:border-on-accent/40 [&>button[data-state=open]]:bg-on-accent/20!",
         "[&>button_*]:text-on-accent [&>button>span:first-child]:size-9 [&>button>span:first-child]:rounded-full [&>button>span:first-child]:bg-on-accent/15",
         // The name and address from lg up, as the shell shows them: below that the bar keeps one line.
         "[&>button>span:nth-child(2)_b]:max-w-60 [&>button>svg]:size-3.5",

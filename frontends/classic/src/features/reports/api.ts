@@ -10,6 +10,16 @@
 
 import { request } from "../../shared/api/client";
 import { refusal } from "@/shared/api/request";
+import { errorStatus } from "@/shared/api/error";
+import { exportPlatformReport, isPlatformReport, platformGroup, platformMetadata, runPlatformReport } from "./platform";
+
+// 404: no reports module in this deployment (it is a distribution's app) — the platform's own reports alone.
+const orNone =
+  <T>(fallback: T) =>
+  (err: unknown) => {
+    if (errorStatus(err) === 404) return fallback;
+    throw err;
+  };
 
 /** One report, as the list shows it. */
 export interface ReportSummary {
@@ -124,20 +134,28 @@ export interface ReportAccessEntry {
 }
 
 export const reportsApi = {
-  getReports: () => request<{ groups: ReportGroup[] }>("/reports"),
+  // The platform's reports first (./platform), then the reports module's where there is one.
+  getReports: async () => {
+    const theirs = await request<{ groups: ReportGroup[] }>("/reports").catch(orNone({ groups: [] as ReportGroup[] }));
+    return { groups: [platformGroup, ...(theirs.groups || [])] };
+  },
 
-  getReport: (key: string) => request<ReportMetadata>(`/reports/${encodeURIComponent(key)}`),
+  getReport: (key: string) =>
+    isPlatformReport(key) ? Promise.resolve(platformMetadata(key)) : request<ReportMetadata>(`/reports/${encodeURIComponent(key)}`),
 
   runReport: (key: string, params: Record<string, string>) =>
-    request<{ key: string; title: string; result: ReportResult }>(`/reports/${encodeURIComponent(key)}/run`, {
-      method: "POST",
-      body: JSON.stringify({ params }),
-    }),
+    isPlatformReport(key)
+      ? runPlatformReport(key)
+      : request<{ key: string; title: string; result: ReportResult }>(`/reports/${encodeURIComponent(key)}/run`, {
+          method: "POST",
+          body: JSON.stringify({ params }),
+        }),
 
   // The answer is a spreadsheet, not JSON, so the Response comes back bare:
   // the caller names the download from the Content-Disposition the server set
   // rather than guessing an extension.
   exportReport: async (key: string, params: Record<string, string>, format: "xlsx" | "csv") => {
+    if (isPlatformReport(key)) return exportPlatformReport(key, document.documentElement.lang);
     const res = await request<Response>(`/reports/${encodeURIComponent(key)}/export?format=${format}`, {
       method: "POST",
       body: JSON.stringify({ params }),
@@ -151,7 +169,10 @@ export const reportsApi = {
     return { blob: await res.blob(), filename: match?.[1] || `report.${format}` };
   },
 
-  getReportSchedules: () => request<{ schedules: ReportSchedule[]; delivery_configured: boolean }>("/reports/schedules"),
+  getReportSchedules: () =>
+    request<{ schedules: ReportSchedule[]; delivery_configured: boolean }>("/reports/schedules").catch(
+      orNone({ schedules: [] as ReportSchedule[], delivery_configured: false }),
+    ),
 
   createReportSchedule: (input: ReportScheduleInput) =>
     request<{ id: string }>("/reports/schedules", { method: "POST", body: JSON.stringify(input) }),

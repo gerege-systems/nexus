@@ -100,6 +100,10 @@ html:not([data-focus="strong"]) [data-slot="sidebar"] :is(a, button):not([aria-c
   [data-account-side] > button > span:nth-child(2) {
     flex: 1;
   }
+  /* The board's head: its 20px edge and 12px gaps (portals/me/board/frame), the work area's 24px margin. */
+  [data-board-head] [data-account-side] {
+    margin-inline: 0.75rem -0.5rem;
+  }
   :has(+ [data-account-side]) {
     display: none !important;
   }

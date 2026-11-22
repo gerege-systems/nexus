@@ -27,7 +27,7 @@ import { httpUrl } from "@/shared/external-url";
 import { useI18n } from "@/shared/i18n";
 import { RouteSubTabs } from "@/shell/route-sub-tabs";
 import { useBrand } from "@/shared/brand-context";
-import { PanelFoot } from "@/shell/brand-foot";
+import { BrandMark, PanelFoot } from "@/shell/brand-foot";
 import UserMenu, { initialsOf, orgQuickLinks } from "@/shell/user-menu";
 import NotificationBell from "@/shell/notification-bell";
 import { signOut } from "@/shell/sign-out";
@@ -75,9 +75,8 @@ import {
   Plus,
 } from "lucide-react";
 
-// app_order and app_chrome describe the app rather than the entry: where its
-// tile sits in the rail, and whether it has a tile at all. Both come from the
-// app's manifest — see backend/pkg/catalog.Manifest.
+// app_order and app_chrome describe the app, not the entry: where its tile sits in the rail, and whether it has one at
+// all. Both come from the app's manifest — see backend/pkg/catalog.Manifest.
 interface MenuItem {
   id: string;
   app_id?: string;
@@ -508,9 +507,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     setShellSearchOpen(false);
   };
 
-  // From lg, the group switch's fourth segment (and the folded panel's foot): folds the panel to its icons and back.
-  // The app rail, or every app in the panel's tree: the group switch's first segment without the rail, the rail's foot with it.
+  // The app rail, or every app in the panel's tree: the switch's first segment, and the platform's mark (shell/brand-foot).
   const toggleRail = () => (localStorage.setItem(RAIL_KEY, String(!showRail)), setRailChoice(!showRail));
+  const railMark = { open: showRail, toggle: toggleRail, label: t("web.action.toggle_rail") };
   const railButton = (
     <IconButton
       aria-label={t("web.action.toggle_rail")}
@@ -1063,11 +1062,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               }
             }
             label={t("web.label.apps")}
-            edge={<IconButton size="sm" aria-label={t("web.action.toggle_rail")} aria-pressed icon={<LayoutGrid />} onClick={toggleRail} />}
+            edge={<BrandMark rail={{ ...railMark, open: true }} />}
             brand={
-              // The brand's mark only: the workspace changes from the profile dropdown's card (UserMenu).
-              // eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime
-              <img src={brand.logoUrl} width={40} height={40} alt="" className="size-10 shrink-0 rounded-[12px]" />
+              <Link href={homeHref} className="rounded-[12px]">
+                {/* eslint-disable-next-line @next/next/no-img-element -- the logo URL is runtime's; the mark leads home (Тойм) */}
+                <img src={brand.logoUrl} width={40} height={40} alt={t("board.home")} className="size-10 shrink-0 rounded-[12px]" />
+              </Link>
             }
           />
         )}
@@ -1100,7 +1100,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               </TenantSwitcher>
             )
           }
-          footer={<PanelFoot>{groupSwitch("panel", foldButton, railButton)}</PanelFoot>}
+          footer={<PanelFoot rail={homeKind ? undefined : railMark}>{groupSwitch("panel", foldButton, railButton)}</PanelFoot>}
           className={cn(
             "h-auto w-72 bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3 [&_[data-menu-head]]:-mt-2",
             panelOpen && "lg:flex",
@@ -1150,8 +1150,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                           "flex h-full items-center px-3 whitespace-nowrap",
                           homeKind ? "text-[length:var(--fs-nav)]" : "text-[length:var(--fs-text)]",
                           item.id === section
-                            ? "font-bold text-foreground shadow-[inset_0_-3px_0_currentColor]"
-                            : "font-semibold text-subtle hover:text-foreground",
+                            ? "font-bold text-accent shadow-[inset_0_-3px_0_currentColor]"
+                            : "font-semibold text-accent/70 hover:text-accent",
                         )}
                       >
                         {item.label}
