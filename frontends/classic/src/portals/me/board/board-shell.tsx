@@ -12,6 +12,7 @@ import Link from "next/link";
 import { cn } from "@gerege-systems/ui";
 
 import { useAccess } from "@/shell/access";
+import { MenuIcon } from "@/shell/icons";
 import { DashMenu } from "./dash-menu";
 import { AccountContext, BoardFrame, useAsks, type Account } from "./frame";
 import { WithMenu } from "./side-menu";
@@ -36,6 +37,8 @@ export type BoardMenu = {
   app_name?: string;
   label: string;
   path?: string;
+  /** A lucide name, as the backend's menu gives it (shell/icons). */
+  icon?: string;
   order: number;
 };
 
@@ -77,12 +80,13 @@ function WithSide({ pathname, menus, children }: { pathname: string; menus: Boar
               href={m.path!}
               aria-current={m === here ? "page" : undefined}
               className={cn(
-                "flex h-11 items-center rounded-[10px] px-3 text-[14.5px]",
+                "flex h-11 items-center gap-3 rounded-[10px] px-3 text-[14.5px]",
                 m === here
                   ? "bg-[color-mix(in_srgb,var(--board)_12%,transparent)] font-bold text-foreground"
                   : "font-semibold text-foreground/80 hover:bg-surface-hover",
               )}
             >
+              <MenuIcon name={m.icon} className="size-4 shrink-0" />
               {m.label}
             </Link>
           ))}
