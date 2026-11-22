@@ -108,7 +108,7 @@ const heading = "px-3 pb-2 text-[11.5px] font-extrabold tracking-[0.08em] text-s
 
 /**
  * A screen with its menu, in three columns on a computer as contract.mn draws it, the frame's whole width.
- * The standard widths, docarys-mn's (focus.css, cl.css): the menu 240px, the picked item 340px, the screen
+ * The standard widths, docarys-mn's (focus.css, cl.css): the menu 310px (as the messenger's list, shared/messages-shell), the picked item 340px, the screen
  * between them with 24px margins. Every person's screen is drawn so (./board-shell):
  * the menu down the left, the screen in the middle, and at the right edge the screen's picked item
  * (shared/board-side), its column there only while a screen puts one in it. data-three tells the frame to
@@ -118,7 +118,7 @@ export function WithMenu({ menu, children }: { menu: React.ReactNode; children: 
   return (
     <div
       data-three
-      className="grid items-start gap-7 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-0 lg:has-[>#board-side:not(:empty)]:grid-cols-[240px_minmax(0,1fr)_340px]"
+      className="grid items-start gap-7 lg:grid-cols-[310px_minmax(0,1fr)] lg:gap-0 lg:has-[>#board-side:not(:empty)]:grid-cols-[310px_minmax(0,1fr)_340px]"
     >
       <div className="lg:sticky lg:top-[72px] lg:h-[calc(100dvh-72px)] lg:overflow-y-auto lg:border-e lg:border-line lg:bg-surface lg:px-3 lg:py-6">
         {menu}
