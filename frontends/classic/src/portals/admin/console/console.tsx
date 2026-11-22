@@ -687,13 +687,10 @@ export default function Console({
     const crumbs = [atHome && !settingsOpen ? undefined : appLabel, here && text(app, here.label)].filter(
       (crumb): crumb is string => !!crumb,
     );
-    // The panel's card: the console and who is in it, where the workspace
-    // names the organisation and the member's role.
+    // The panel's head: the console and who is in it — words on the header's colour, not a control
+    // (there is nothing to pick; the rail's logo leads home).
     const card = (
-      <Link
-        href={home}
-        className="flex w-full min-w-0 items-center gap-2.5 rounded-[14px] border border-accent/25 bg-accent-soft p-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
+      <div className="flex w-full min-w-0 items-center gap-2.5 p-1.5">
         {/* Initials, as the workspace's card has them: the mark is already on the rail above. */}
         <span aria-hidden className="initials grid size-9 shrink-0 place-items-center border-accent/25! bg-surface! text-[13px]">
           {initialsOf(brand.name)}
@@ -706,7 +703,7 @@ export default function Console({
             </span>
           </span>
         </span>
-      </Link>
+      </div>
     );
     return (
       <ConsoleContext.Provider value={consoleValue}>
