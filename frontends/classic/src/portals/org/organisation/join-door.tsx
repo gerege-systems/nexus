@@ -10,13 +10,14 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Copy, Download, Plus, Save, Trash2 } from "lucide-react";
-import { Alert, Button, Card, Input, Select, SelectContent, SelectItem, SelectTrigger } from "@gerege-systems/ui";
+import { Alert, Button, Card, cn, Input, Select, SelectContent, SelectItem, SelectTrigger } from "@gerege-systems/ui";
 import { api } from "@/shell/api";
 import type { JoinField } from "@/shared/api/client";
 import { describeError } from "@/shared/api/error";
 import { request } from "@/shared/api/request";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
+import { BoardSide, useBoardSide } from "@/shared/board-side";
 
 const QRCodeCanvas = dynamic(() => import("qrcode.react").then((m) => m.QRCodeCanvas), { ssr: false });
 
@@ -53,6 +54,7 @@ export function JoinDoor({
   const [copied, setCopied] = useState(false);
   const [origin, setOrigin] = useState("");
   const qr = useRef<HTMLDivElement>(null);
+  const slot = useBoardSide();
 
   useEffect(() => setOrigin(window.location.origin), []);
 
@@ -84,6 +86,36 @@ export function JoinDoor({
     a.click();
   }
 
+  // On a computer the QR, its link and what to do with them are the right panel's (shared/board-side): the
+  // work area keeps what the door asks.
+  const qrBlock = (
+    <div className={cn("flex flex-col gap-4", !slot && "sm:flex-row sm:items-center")}>
+      <div ref={qr} className="w-fit rounded-xl bg-white p-3" aria-label={name}>
+        {origin && <QRCodeCanvas value={link} size={176} marginSize={1} />}
+      </div>
+      <div className="min-w-0 space-y-2">
+        <p className="break-all font-mono text-sm text-foreground">{link}</p>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            leadingIcon={<Copy />}
+            onClick={() =>
+              void navigator.clipboard.writeText(link).then(() => {
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
+              })
+            }
+          >
+            {copied ? t("join.message.copied") : t("join.action.copy_link")}
+          </Button>
+          <Button size="sm" variant="outline" leadingIcon={<Download />} onClick={download}>
+            {t("join.action.download_qr")}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
   return (
     <Card asChild padding="none" className="p-5 space-y-5">
       <section>
@@ -92,32 +124,7 @@ export function JoinDoor({
           <p className="text-xs text-muted">{t("join.view.door_hint")}</p>
         </div>
 
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-          <div ref={qr} className="w-fit rounded-xl bg-white p-3" aria-label={name}>
-            {origin && <QRCodeCanvas value={link} size={176} marginSize={1} />}
-          </div>
-          <div className="min-w-0 space-y-2">
-            <p className="break-all font-mono text-sm text-foreground">{link}</p>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                size="sm"
-                variant="outline"
-                leadingIcon={<Copy />}
-                onClick={() =>
-                  void navigator.clipboard.writeText(link).then(() => {
-                    setCopied(true);
-                    setTimeout(() => setCopied(false), 1500);
-                  })
-                }
-              >
-                {copied ? t("join.message.copied") : t("join.action.copy_link")}
-              </Button>
-              <Button size="sm" variant="outline" leadingIcon={<Download />} onClick={download}>
-                {t("join.action.download_qr")}
-              </Button>
-            </div>
-          </div>
-        </div>
+        {slot ? <BoardSide title={t("join.side.qr")}>{qrBlock}</BoardSide> : qrBlock}
 
         <div className="flex max-w-md flex-col gap-1.5">
           <span className="text-sm font-semibold text-foreground">{t("join.field.approval")}</span>

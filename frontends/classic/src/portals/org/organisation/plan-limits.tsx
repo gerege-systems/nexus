@@ -6,11 +6,11 @@
  * the core's.
  */
 
-import { Named } from "@/shared/board-side";
 import React, { useEffect, useState } from "react";
 import { Bot, HardDrive, Users } from "lucide-react";
 import { Alert, cn } from "@gerege-systems/ui";
 
+import { BoardSide, Named, SideFacts, SideNote, useBoardSide } from "@/shared/board-side";
 import { describeError } from "@/shared/api/error";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import { planApi } from "./api";
@@ -27,6 +27,11 @@ export function PlanLimits() {
   useEffect(() => {
     planApi.get().then(setPlan, (err) => setFailed(describeError(err, t)));
   }, [t]);
+
+  const slot = useBoardSide();
+  // The limits at four fifths or past them: what to watch.
+  const near = (plan?.limits ?? []).filter((l) => l.max !== null && l.max > 0 && l.used / l.max >= 0.8);
+  const note = plan ? `${t(plan.hard ? "core.plan.hard" : "core.plan.soft")} ${t("core.plan.note")}` : "";
 
   const amount = (metric: string, n: number) =>
     metric === "storage_mb" ? (n >= 1024 ? `${(n / 1024).toFixed(1)} GB` : `${n} MB`) : n.toLocaleString();
@@ -80,16 +85,33 @@ export function PlanLimits() {
         })}
       </div>
 
-      {plan ? (
+      {plan && !slot ? (
         <section className={card}>
           <span className="flex items-baseline justify-between gap-3">
             <b className="text-[15px]">{t("core.plan.actions")}</b>
             <span className="text-[20px] font-extrabold">{plan.actions_this_month.toLocaleString()}</span>
           </span>
-          <p className="m-0 text-[13px] leading-snug text-subtle">
-            {t(plan.hard ? "core.plan.hard" : "core.plan.soft")} {t("core.plan.note")}
-          </p>
+          <p className="m-0 text-[13px] leading-snug text-subtle">{note}</p>
         </section>
+      ) : null}
+      {/* On a computer the right panel watches the limits: what is near or over one, and what happens then. */}
+      {plan && slot ? (
+        <BoardSide title={t("core.plan.side")}>
+          {near.length ? (
+            <ul className="m-0 flex list-none flex-col divide-y divide-line p-0">
+              {near.map((l) => (
+                <li key={l.metric} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                  <span className="text-foreground">{t(`core.plan.${l.metric}` as TranslationKey)}</span>
+                  <b className={l.used > l.max! ? "text-danger" : "text-warning"}>{Math.round((l.used / l.max!) * 100)}%</b>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="m-0 text-sm text-subtle">{t("core.plan.none_near")}</p>
+          )}
+          <SideFacts rows={[[t("core.plan.actions"), plan.actions_this_month.toLocaleString()]]} />
+          <SideNote>{note}</SideNote>
+        </BoardSide>
       ) : null}
     </div>
   );

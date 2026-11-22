@@ -3,6 +3,7 @@
  * in a frame of their own. A distribution builds its own screens there.
  */
 export const board = {
+  "join.side.qr": { mn: "QR ба холбоос", en: "QR and link" },
   "board.side.empty": { mn: "Энэ дэлгэцэд туслах зүйл одоогоор байхгүй.", en: "Nothing here to help with yet." },
   "board.side.todo": { mn: "Хийх зүйл", en: "To do" },
   "board.side.todo_none": { mn: "Хийх зүйл байхгүй — бүгд бэлэн.", en: "Nothing to do — all set." },
