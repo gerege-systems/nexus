@@ -6,55 +6,6 @@ export const board = {
   "board.switch": { mn: "Самбар", en: "Board" },
   "board.home": { mn: "Нүүр", en: "Home" },
   "board.side.glance": { mn: "Тойм", en: "At a glance" },
-  "board.side.note.dashboard": {
-    mn: "Байгууллагын өнөөдрийн байдал: хийх зүйл, сүүлийн үйл ажиллагаа.",
-    en: "The organisation today: what is to do and what happened lately.",
-  },
-  "board.side.note.reports": {
-    mn: "Байгууллагын үйл ажиллагааны тайлан хугацаагаар; CSV-ээр татаж болно.",
-    en: "The organisation's activity over time; download it as CSV.",
-  },
-  "board.side.note.services": {
-    mn: "Байгууллагын суулгасан аппуудын иргэнд санал болгож буй үйлчилгээ.",
-    en: "What the organisation's apps offer citizens.",
-  },
-  "board.side.note.general": {
-    mn: "Гэрээ, албан бичиг, бүртгэлд орох байгууллагын мэдээлэл — нэг удаа бөглөнө.",
-    en: "What contracts, letters and registers ask of the organisation — filled in once.",
-  },
-  "board.side.note.members": {
-    mn: "Байгууллагын гишүүд, тэдний дүр; шинээр урина.",
-    en: "The organisation's members and their roles; invite more.",
-  },
-  "board.side.note.join": {
-    mn: "QR код ба маягтаар хүмүүс байгууллагад нэгдэх хүсэлт илгээнэ.",
-    en: "People ask to join through a QR code and a form.",
-  },
-  "board.side.note.service_access": { mn: "Аль үйлчилгээг хэн авч болохыг тохируулна.", en: "Who may take which service." },
-  "board.side.note.access": { mn: "Дүр бүрийн эрх; гишүүнд дүр оноох.", en: "Each role's rights; members' roles." },
-  "board.side.note.integrations": {
-    mn: "Drive, Dropbox, Meet зэрэг гадны үйлчилгээг холбоно.",
-    en: "Connect Drive, Dropbox, Meet and other services.",
-  },
-  "board.side.note.storage": {
-    mn: "Холбосон драйвын файлууд; баримтад хавсаргана.",
-    en: "The connected drive's files, to attach to documents.",
-  },
-  "board.side.note.plan": {
-    mn: "Байгууллагын багц ба хязгаар: хэрэглэгч, хадгалах сан, апп.",
-    en: "The organisation's plan and limits: users, storage, apps.",
-  },
-  "board.side.note.api": {
-    mn: "API түлхүүр ба webhook: байгууллагад болсон үйл явдал таны систем рүү очно.",
-    en: "API keys and webhooks: what happens here reaches your system.",
-  },
-  "board.side.note.store": { mn: "Байгууллагад апп суулгах, шинэчлэх, хасах.", en: "Install, update and remove the organisation's apps." },
-  "board.side.note.app": {
-    mn: "Энэ аппын дэлгэц. Тохиргоо нь «Удирдлага»-д.",
-    en: "One of this app's screens; its settings are under «Удирдлага».",
-  },
-  "board.side.org_title": { mn: "Байгууллага", en: "Organisation" },
-  "board.side.members": { mn: "Гишүүд", en: "Members" },
   "board.side.orgs_count": { mn: "Байгууллага", en: "Organisations" },
   "board.side.orgs_note": {
     mn: "Байгууллагаа бүртгүүлэх, эсвэл урилгаар нэгдэх боломжтой. Байгууллага руу бүртгэлийн цэснээс шилжинэ.",

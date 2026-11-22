@@ -35,7 +35,7 @@ import { currentDeviceLine, type DeviceLine } from "@/shell/device-line";
 import { isEmbedHost } from "@/shared/miniapp-guest";
 import { MenuIcon } from "@/shell/icons";
 import { BOARD_SIDE } from "@/shared/board-side";
-import { OrgSide, orgSectionScreens, screenNoteFor } from "@/shell/org-side";
+import { orgSectionScreens } from "@/shell/org-sections";
 import { TenantSwitcher } from "@/shell/tenant-switcher";
 import { WorkspacePhone } from "@/shell/workspace-phone";
 import { usePhone } from "@/shared/hooks/use-phone";
@@ -757,20 +757,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         })),
       ]
     : [];
-  // The right column follows the panel: the screen chosen in it names the column and says what it is for, over
-  // the organisation at a glance (a screen with a panel of its own draws it instead, shared/board-side).
-  const screenRows: MenuItem[] = !sectioned
-    ? []
-    : sectionRow
-      ? sectionMenus.filter((m) => m.path)
-      : section === "manage"
-        ? manageRows
-        : selected && selected.id !== PLATFORM_APP
-          ? appMenus(selected).filter((m) => m.path)
-          : [];
-  const screen = screenRows.filter(onRow).sort((a, b) => b.path!.length - a.path!.length)[0];
-  const sectionLabel = sections.find((item) => item.id === section)?.label ?? "";
-  const screenNote = screenNoteFor(pathname, inApp);
   const panel = (onNavigate?: () => void, slot = "panel") => {
     const draw = (list: MenuItem[], all = false) => (
       <AppMenuGroups
@@ -1212,8 +1198,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           {/* `relative`, so an sr-only label deep in a long page resolves against
           this pane and not the document. Below lg the 4rem tab bar is fixed
           over the page, and the padding keeps the last row above it. */}
-          {/* The work area and, from lg, the right column (shared/board-side): what a screen picked, else the
-              organisation at a glance — as the person's board has it. Not beside the messenger, which has its own. */}
+          {/* The work area and, from lg, the right column (shared/board-side): a screen's own actions or what it picked —
+              never a fixed page; with nothing in it, no column (app/board-area.css). Not beside the messenger. */}
           <div className="flex min-h-0 flex-1">
             <main
               id="main"
@@ -1225,18 +1211,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </main>
             {!homeKind && user ? (
               <div data-side-column className="hidden w-[340px] shrink-0 overflow-y-auto border-s border-line bg-surface lg:block">
-                <div id={BOARD_SIDE} className="peer" />
-                <div className="peer-[:not(:empty)]:hidden">
-                  <OrgSide
-                    title={screen?.label ?? sectionLabel}
-                    sub={screen ? sectionLabel : undefined}
-                    note={screenNote ? t(screenNote) : undefined}
-                    name={tenantLabel}
-                    role={role}
-                    members={memberCount}
-                    rows={manageRows.slice(0, 4).map((m) => ({ href: m.path!, label: m.label, icon: <MenuIcon name={m.icon} /> }))}
-                  />
-                </div>
+                <div id={BOARD_SIDE} />
               </div>
             ) : null}
           </div>

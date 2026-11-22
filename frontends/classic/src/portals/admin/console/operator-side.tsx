@@ -7,7 +7,7 @@
  */
 
 // The console's right column while a screen picks nothing (./console): who is signed in, and the way to their
-// profile — as an organisation's shows the organisation (shell/org-side) and a person's board their account.
+// profile, as a person's board shows their account.
 
 import Link from "next/link";
 import { ChevronRight, CircleUser } from "lucide-react";

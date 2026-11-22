@@ -17,6 +17,7 @@ import { Plus, Star, Trash2 } from "lucide-react";
 import { Badge, Button, Card, cn } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
 import { useBoardSide } from "@/shared/board-side";
+import { DetailsTodo } from "./details-todo";
 import { useI18n } from "@/shared/i18n";
 import { detailsApi, labelOf, type Entry, type Field, type Share, type Value } from "./api";
 import { placeCodes } from "./address-row";
@@ -323,6 +324,9 @@ export function DetailsForm({
         onClose={() => setPick("")}
         onChanged={onChanged}
       />
+      {slot && !rowsByKey.has(pick) ? (
+        <DetailsTodo rows={[...rowsByKey.values()]} canEdit={canEdit} onPick={setPick} onDefine={() => setDefining(true)} />
+      ) : null}
       <DefineField
         open={defining}
         onClose={() => setDefining(false)}
