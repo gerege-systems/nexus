@@ -31,7 +31,7 @@ import { SummaryRow } from "./summary-row";
  * What e-ID vouches for first, together and apart from the rest (it changes only through e-ID); then the
  * sections in the order a form asks: who, how to reach, where, who acts, how to pay, the rest.
  */
-const ORDER = ["eid", "signatories", "identity", "contact", "address", "representative", "bank", "work", "emergency", "custom"];
+const ORDER = ["eid_open", "eid", "signatories", "identity", "contact", "address", "representative", "bank", "work", "emergency", "custom"];
 const MAX = 3;
 
 /** A link straight to one detail (`?edit=<code>`, as a request for missing details gives it): picked on arrival. */
@@ -62,7 +62,10 @@ export function DetailsForm({
 }) {
   const { t, locale } = useI18n();
   // e-ID's fields gather in a card of their own on top; the signatories keep theirs, a row a person.
-  const fields = catalog.map((f) => (f.source === "eid" && f.code !== "org.signatories" ? { ...f, category: "eid" } : f));
+  // e-ID's fields gather on top in two halves, side by side: what every connection sees (open), and the rest.
+  const fields = catalog.map((f) =>
+    f.source === "eid" && f.code !== "org.signatories" ? { ...f, category: f.open ? "eid_open" : "eid" } : f,
+  );
   const [pick, setPick] = useState(linked);
   // On a computer in the board the panel is the frame's third column; elsewhere it stands beside the list.
   const slot = useBoardSide();
@@ -89,6 +92,7 @@ export function DetailsForm({
     }
   };
 
+  const eidHalves = categories.filter((c) => c === "eid_open" || c === "eid").length;
   const sections = categories.map((category) => {
     const all = fields.filter((f) => f.category === category && mineOnly(f));
     // Aimag, soum and bag (and the code) are one row, picked from the statistics office's list.
@@ -152,7 +156,11 @@ export function DetailsForm({
           <h3 className="m-0 me-auto text-xs font-bold tracking-wide text-subtle uppercase">
             {section} · {rows.length + (placeRow ? 1 : 0)}
           </h3>
-          {(category === "eid" || category === "signatories") && canEdit && fields.some((f) => f.code === "org.director.name") ? (
+          {/* Who sees it: an open detail every connection, the rest only those it is shared with. */}
+          <small className="text-xs text-subtle">{t(category === "eid_open" ? "details.note.open" : "details.note.asked")}</small>
+          {(category === "eid" || category === "eid_open" || category === "signatories") &&
+          canEdit &&
+          fields.some((f) => f.code === "org.director.name") ? (
             <EIDRefresh onDone={onChanged} />
           ) : null}
           {category === "custom" && canEdit ? (
@@ -278,7 +286,9 @@ export function DetailsForm({
         {failure ? <p className="m-0 mb-3 text-sm text-danger">{failure}</p> : null}
         {/* Two columns where the list has room (its own width, not the window's), each section kept whole: the browser balances them. */}
         <div className="@container">
-          <div className="gap-4 @3xl:columns-2">{sections}</div>
+          {/* e-ID's two halves heading the two columns, the rest under them. */}
+          <div className="grid gap-x-4 @3xl:grid-cols-2">{sections.slice(0, eidHalves)}</div>
+          <div className="gap-4 @3xl:columns-2">{sections.slice(eidHalves)}</div>
         </div>
       </div>
       <DetailPanel

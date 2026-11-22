@@ -25,7 +25,10 @@ export const details = {
   "details.tab.requests": { mn: "Хүсэлт", en: "Requests" },
   "details.tab.shared": { mn: "Хуваалцсан", en: "Shared" },
   "details.tab.received": { mn: "Авсан", en: "Received" },
-  "details.category.eid": { mn: "e-ID-ээр баталгаажсан", en: "Verified by e-ID" },
+  "details.category.eid": { mn: "e-ID · Бусад", en: "e-ID · Other" },
+  "details.category.eid_open": { mn: "Нээлттэй мэдээлэл", en: "Open details" },
+  "details.note.open": { mn: "Харилцагч бүр харна", en: "Every connection sees it" },
+  "details.note.asked": { mn: "Хүсвэл л хуваалцана", en: "Shared only when you agree" },
   "details.category.signatories": { mn: "Төлөөлж гарын үсэг зурах эрхтэй", en: "Authorised to sign" },
   "details.signatories.none": {
     mn: "e-ID энэ байгууллагыг төлөөлнө гэсэн, платформд бүртгэлтэй хүн алга. «e-ID-ээс шинэчлэх»-ийг дарна уу.",
