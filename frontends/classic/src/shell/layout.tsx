@@ -1147,7 +1147,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                         data-bar-section
                         aria-current={item.id === section ? "page" : undefined}
                         className={cn(
-                          "flex h-full items-center px-3 text-[length:var(--fs-nav)] whitespace-nowrap",
+                          "flex h-full items-center px-3 whitespace-nowrap",
+                          homeKind ? "text-[length:var(--fs-nav)]" : "text-[length:var(--fs-text)]",
                           item.id === section
                             ? "font-bold text-foreground shadow-[inset_0_-3px_0_currentColor]"
                             : "font-semibold text-subtle hover:text-foreground",
