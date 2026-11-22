@@ -45,7 +45,7 @@ import UserMenu, { initialsOf } from "@/shell/user-menu";
 import { AppRail as ShellRail, BOXED, MenuGroup, ModuleStrip, NavLink, type Tile } from "@/shell/shell-parts";
 import { useI18n } from "@/shared/i18n";
 import { useBrand } from "@/shared/brand-context";
-import { FALLBACK, SETTINGS_APP, START, SettingsSubItems, SettingsTabs, withoutStart } from "@/portals/admin/console/settings-nav";
+import { FALLBACK, SETTINGS_APP, START, SettingsTabs, withoutStart } from "@/portals/admin/console/settings-nav";
 import { ConsoleSignIn } from "@/portals/admin/console/console-sign-in";
 import { DASHBOARD, DashboardSubItems, DashboardTabs, onDashboard } from "@/portals/admin/console/dashboard-tabs";
 import { ConsolePhone } from "@/portals/admin/console/console-phone";
@@ -108,7 +108,6 @@ export { SETTINGS_APP };
 const CORE_PREFIX = "nexus.console.";
 const STORE_GROUP = "cp.group.store";
 // «Ерөнхий»'s tabs: the account, the platform and its updates.
-const GENERAL_GROUPS = ["cp.group.config", "cp.group.release"];
 
 const ALERTS = "/cp/ops/alerts";
 
@@ -509,35 +508,20 @@ export default function Console({
     </>
   );
 
-  // Settings, in either design, as the organisation's «Тохиргоо» is: a group of
-  // its own in the menu — «Ерөнхий» (the account, the platform and its updates,
-  // as tabs over the work area), each other screen a row, and the App Store last.
+  // Settings, in either design: a group of its own in the menu, every screen one row with its icon, in the
+  // order the backend lists them (internal/console/apps/builtin.go) — the operator's account, the platform's
+  // settings, announcements, updates — and the App Store last. No row nests others: each is where it says.
   const settings = rail.find((entry) => entry.id === SETTINGS_APP);
   const storeItem = settings?.sections.find((section) => section.id === STORE_GROUP)?.items[0];
   const storeOn = !!storeItem && pathname === storeItem.href;
-  const settingsItems = (settings?.sections ?? [])
-    .filter((section) => GENERAL_GROUPS.includes(section.id))
-    .flatMap((section) => section.items);
   const isOn = (item: ConsoleDestination) =>
     (item.href === DASHBOARD && onDashboard(pathname)) || item.exact
       ? pathname === item.href
       : pathname === item.href || pathname.startsWith(item.href + "/");
+  const settingsItems = (settings?.sections ?? []).filter((section) => section.id !== STORE_GROUP).flatMap((section) => section.items);
   const settingsOpen = settingsItems.some(isOn);
   const settingsRows = [
-    ...(settingsItems[0]
-      ? [
-          {
-            href: settingsItems[0].href,
-            label: t("web.phone.settings.general"),
-            icon: <MenuIcon name="sliders-horizontal" />,
-            on: settingsOpen,
-          },
-        ]
-      : []),
-    ...(settings?.sections ?? [])
-      .filter((section) => !GENERAL_GROUPS.includes(section.id) && section.id !== STORE_GROUP)
-      .flatMap((section) => section.items)
-      .map((item) => ({ href: item.href, label: text(settings!, item.label), icon: item.icon, on: isOn(item) })),
+    ...settingsItems.map((item) => ({ href: item.href, label: text(settings!, item.label), icon: item.icon, on: isOn(item) })),
     ...(storeItem ? [{ href: storeItem.href, label: text(settings!, storeItem.label), icon: storeItem.icon, on: storeOn }] : []),
   ];
   // A count on a menu row, as the design has them: red for what is alerting,
@@ -671,11 +655,8 @@ export default function Console({
               closed={closedGroups.includes(SETTINGS_APP)}
               onToggle={toggleGroup}
             >
-              {settingsRows.map((item, i) => (
-                <React.Fragment key={item.href}>
-                  <NavLink href={item.href} active={item.on} icon={item.icon} label={item.label} onNavigate={onNavigate} />
-                  {i === 0 && settingsOpen && <SettingsSubItems {...nav} onNavigate={onNavigate} />}
-                </React.Fragment>
+              {settingsRows.map((item) => (
+                <NavLink key={item.href} href={item.href} active={item.on} icon={item.icon} label={item.label} onNavigate={onNavigate} />
               ))}
             </MenuGroup>
           )}

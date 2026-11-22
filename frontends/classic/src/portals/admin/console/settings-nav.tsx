@@ -6,13 +6,9 @@
  * All rights reserved.
  */
 
-// The console's Settings in either design: its screens as tabs over the work
-// area, and — as the workspace's dashboard and settings have theirs — the same
-// screens listed under its row in the menu while it is open (console.tsx).
+// The console's Settings: each of its screens is a row of the menu (console.tsx). On a phone the first
+// is the summary the others lead back to (SettingsTabs, named for the tab bar a computer once drew).
 
-import Link from "next/link";
-
-import { cn } from "@gerege-systems/ui";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { PhoneBack } from "@/shared/phone-bar";
 import type { ConsoleTile } from "./api";
@@ -59,57 +55,10 @@ interface Nav {
 }
 
 export function SettingsTabs({ items, isOn, name, label }: Nav & { label: string }) {
-  // A phone draws no tab bar: the first screen is Settings' summary (phone/settings-phone), whose rows
-  // lead to the others, and each of those leads back to it.
+  // A phone's first Settings screen is its summary (phone/settings-phone), whose rows lead to the others, and
+  // each of those leads back to it. A computer draws none: every screen is its own row in the menu.
   const phone = usePhone();
   if (phone)
     return items[0] && !isOn(items[0]) ? <PhoneBack href={items[0].href} label={label} title={name(items.find(isOn) ?? items[0])} /> : null;
-  return (
-    <div className="-mx-1 mb-6 max-w-full min-w-0 overflow-x-auto px-1 py-0.5">
-      <nav aria-label={label} className="flex w-max gap-1 rounded-full border border-line bg-surface p-1">
-        {items.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={isOn(item) ? "page" : undefined}
-            className={cn(
-              "flex h-9 items-center gap-2 rounded-full px-4 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4",
-              isOn(item)
-                ? "bg-accent-soft font-bold text-accent-subtle-foreground"
-                : "font-semibold text-muted hover:bg-background-muted hover:text-foreground",
-            )}
-          >
-            {item.icon}
-            {name(item)}
-          </Link>
-        ))}
-      </nav>
-    </div>
-  );
-}
-
-/** The screens under the menu's Settings row; `inList` where the menu is a list (the classic panel). */
-export function SettingsSubItems({ items, isOn, name, onNavigate, inList = true }: Nav & { onNavigate?: () => void; inList?: boolean }) {
-  const list = (
-    <ul className="ms-[21px] mt-0.5 mb-1 flex flex-col gap-0.5 border-s-[1.5px] border-line ps-3">
-      {items.map((item) => (
-        <li key={item.href}>
-          <Link
-            href={item.href}
-            onClick={onNavigate}
-            aria-current={isOn(item) ? "true" : undefined}
-            className={cn(
-              "flex h-8 items-center rounded-[8px] px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              isOn(item)
-                ? "bg-accent-soft font-bold text-accent-subtle-foreground shadow-[inset_2px_0_0_var(--accent)] dark:bg-accent-soft"
-                : "font-semibold text-subtle hover:text-foreground",
-            )}
-          >
-            {name(item)}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-  return inList ? <li>{list}</li> : list;
+  return null;
 }

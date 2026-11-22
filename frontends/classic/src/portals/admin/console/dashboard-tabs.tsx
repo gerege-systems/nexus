@@ -18,7 +18,6 @@ import { usePathname, useSearchParams } from "next/navigation";
 
 import { cn } from "@gerege-systems/ui";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
-import { SettingsSubItems } from "./settings-nav";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { PhonePageHead, PhoneSubTabs } from "@/shared/phone-ui";
 
@@ -75,10 +74,44 @@ function PhoneBar() {
   return <PhoneSubTabs label={t("home.tab.label")} items={tabs} />;
 }
 
+interface SubNav {
+  items: { href: string; label: string }[];
+  isOn: (item: { href: string }) => boolean;
+  name: (item: { href: string; label: string }) => string;
+  onNavigate?: () => void;
+  inList?: boolean;
+}
+
+/** The dashboard's three under its menu row; `inList` where the menu is a list (the classic panel). */
+function SubItems({ items, isOn, name, onNavigate, inList = true }: SubNav) {
+  const list = (
+    <ul className="ms-[21px] mt-0.5 mb-1 flex flex-col gap-0.5 border-s-[1.5px] border-line ps-3">
+      {items.map((item) => (
+        <li key={item.href}>
+          <Link
+            href={item.href}
+            onClick={onNavigate}
+            aria-current={isOn(item) ? "true" : undefined}
+            className={cn(
+              "flex h-8 items-center rounded-[8px] px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              isOn(item)
+                ? "bg-accent-soft font-bold text-accent-subtle-foreground shadow-[inset_2px_0_0_var(--accent)] dark:bg-accent-soft"
+                : "font-semibold text-subtle hover:text-foreground",
+            )}
+          >
+            {name(item)}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+  return inList ? <li>{list}</li> : list;
+}
+
 function Sub({ onNavigate, inList }: { onNavigate?: () => void; inList?: boolean }) {
   const tabs = useTabs();
   return (
-    <SettingsSubItems
+    <SubItems
       items={tabs}
       isOn={(item) => tabs.find((tab) => tab.href === item.href)?.on ?? false}
       name={(item) => item.label}
