@@ -259,6 +259,54 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
     return cn("rounded-[18px]", !first && side[0], !last && side[1]);
   };
 
+  // What there is to know and do about them: under the «i» on a narrow screen, the right panel on a computer.
+  const infoBody = (
+    <>
+      {/* Who it is, on one compact line: the face, the name and what they are. */}
+      <div className="flex items-center gap-3">
+        <Face name={title} size={40} />
+        <div className="min-w-0 flex-1">
+          <b className="block truncate text-[15px] text-foreground">{title}</b>
+          {sub ? <span className="block truncate text-[13px] text-subtle">{sub}</span> : null}
+        </div>
+      </div>
+      {partnerInfo && party ? (
+        <div className="mt-2 w-full">{partnerInfo({ name: title, kind: conversation.party_kind ?? "organisation" })}</div>
+      ) : null}
+      {/* What this side can do about the partner (the messenger's PartnerTools). */}
+      {aside ? <div className="mt-4 w-full">{aside}</div> : null}
+      <div className="mt-4 flex w-full flex-col gap-2">
+        {mayBlock ? (
+          <Button variant="secondary" onClick={() => void toggleBlock()}>
+            {t(blocked ? "messages.action.unblock" : "messages.action.block")}
+          </Button>
+        ) : null}
+        {conversation.kind === "staff" ? (
+          <Button variant="secondary" onClick={() => void leave()}>
+            {t("messages.action.leave")}
+          </Button>
+        ) : null}
+        {clearing ? (
+          <div className="flex flex-col gap-2 rounded-xl border border-line p-3">
+            <p className="m-0 text-[13px] text-foreground">{t("messages.clear.confirm")}</p>
+            <div className="flex gap-2">
+              <Button size="sm" variant="destructive" onClick={() => void clear()}>
+                {t("messages.clear.action")}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setClearing(false)}>
+                {t("base.action.cancel")}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <Button variant="outline" className="text-danger" onClick={() => setClearing(true)}>
+            {t("messages.clear.action")}
+          </Button>
+        )}
+      </div>
+    </>
+  );
+
   return (
     <div className="flex min-h-0 flex-1">
       <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", info && "max-md:hidden")}>
@@ -286,7 +334,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
                   aria-pressed={info}
                   title={t("messages.action.info")}
                   className={cn(
-                    "grid size-10 flex-none place-items-center rounded-full text-accent outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring",
+                    "grid size-10 flex-none place-items-center rounded-full text-accent outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring lg:hidden",
                     info && "bg-accent-soft",
                   )}
                 >
@@ -298,48 +346,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
                 align="end"
                 className="flex max-h-[70dvh] w-[340px] max-w-[calc(100vw-32px)] flex-col gap-2 overflow-y-auto rounded-[18px] p-4"
               >
-                {/* Who it is, on one compact line: the face, the name and what they are. */}
-                <div className="flex items-center gap-3">
-                  <Face name={title} size={40} />
-                  <div className="min-w-0 flex-1">
-                    <b className="block truncate text-[15px] text-foreground">{title}</b>
-                    {sub ? <span className="block truncate text-[13px] text-subtle">{sub}</span> : null}
-                  </div>
-                </div>
-                {partnerInfo && party ? (
-                  <div className="mt-2 w-full">{partnerInfo({ name: title, kind: conversation.party_kind ?? "organisation" })}</div>
-                ) : null}
-                {/* What this side can do about the partner (the messenger's PartnerTools). */}
-                {aside ? <div className="mt-4 w-full">{aside}</div> : null}
-                <div className="mt-4 flex w-full flex-col gap-2">
-                  {mayBlock ? (
-                    <Button variant="secondary" onClick={() => void toggleBlock()}>
-                      {t(blocked ? "messages.action.unblock" : "messages.action.block")}
-                    </Button>
-                  ) : null}
-                  {conversation.kind === "staff" ? (
-                    <Button variant="secondary" onClick={() => void leave()}>
-                      {t("messages.action.leave")}
-                    </Button>
-                  ) : null}
-                  {clearing ? (
-                    <div className="flex flex-col gap-2 rounded-xl border border-line p-3">
-                      <p className="m-0 text-[13px] text-foreground">{t("messages.clear.confirm")}</p>
-                      <div className="flex gap-2">
-                        <Button size="sm" variant="destructive" onClick={() => void clear()}>
-                          {t("messages.clear.action")}
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={() => setClearing(false)}>
-                          {t("base.action.cancel")}
-                        </Button>
-                      </div>
-                    </div>
-                  ) : (
-                    <Button variant="outline" className="text-danger" onClick={() => setClearing(true)}>
-                      {t("messages.clear.action")}
-                    </Button>
-                  )}
-                </div>
+                {infoBody}
               </PopoverContent>
             </Popover>
           ) : null}
@@ -463,6 +470,15 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
           </>
         )}
       </div>
+      {/* On a computer the third panel, as every person's screen has: who they are and what can be done. */}
+      {hasInfo ? (
+        <aside
+          aria-label={t("messages.action.info")}
+          className="hidden w-[340px] flex-none flex-col gap-2 overflow-y-auto border-s border-line p-4 lg:flex"
+        >
+          {infoBody}
+        </aside>
+      ) : null}
     </div>
   );
 }
