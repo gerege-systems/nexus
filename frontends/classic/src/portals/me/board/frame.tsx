@@ -274,8 +274,8 @@ export function BoardFrame({
             </span>
             {/* The menu folded to its 72px (./side-menu): the letters alone over it, the sections where the screen starts. */}
             <span className="flex min-w-0 flex-col leading-tight [[data-menu-folded]_&]:lg:hidden">
-              {/* The workspace's name at the chosen text size, the chosen font's bold (as the account menu names the person). */}
-              <b className="truncate text-[length:var(--fs-text)] font-bold">{name}</b>
+              {/* The workspace's name a step over the chosen text size (as the header's sections), bold (as the account menu names the person). */}
+              <b className="truncate text-[length:var(--fs-nav)] leading-[1.25] font-bold">{name}</b>
               <small className="truncate text-[11.5px] text-on-accent/75" title={where}>
                 {where}
               </small>

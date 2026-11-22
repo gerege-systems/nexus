@@ -1087,7 +1087,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 {/* The person's own workspace: their letters and name (the platform's is the panel's foot, shell/brand-foot). */}
                 <span className="initials grid size-10 shrink-0 place-items-center text-xs">{initialsOf(user?.name ?? "")}</span>
                 <span className="flex min-w-0 flex-col leading-tight">
-                  <b className="truncate text-[length:var(--fs-text)] font-bold text-foreground">{user?.name || brand.shortName}</b>
+                  <b className="truncate text-[length:var(--fs-nav)] font-bold text-foreground">{user?.name || brand.shortName}</b>
                   <span className="truncate text-xs text-subtle">{[tenantLabel, role].filter(Boolean).join(" · ")}</span>
                 </span>
               </div>
