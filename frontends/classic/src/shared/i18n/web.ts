@@ -424,7 +424,7 @@ export const web = {
   "web.label.home": { mn: "Нүүр", en: "Home" },
   // The account menu's dashboard choice: Classic (the shell's) or Focus (the board).
   // The «багангүй» v2 sidebar's sections and the bar's search.
-  "web.action.new_organisation": { mn: "Байгууллага", en: "Organisation" },
+  "web.action.new_organisation": { mn: "Нэмэх", en: "Add" },
   "web.settings.profile.title": { mn: "Байгууллагын мэдээлэл", en: "Organisation info" },
   "web.settings.profile.sub": {
     mn: "Байгууллагын гэрээ, албан бичиг, бүртгэлд хэрэгтэй мэдээлэл — нэг удаа бөглөнө",

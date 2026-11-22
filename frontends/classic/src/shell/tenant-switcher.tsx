@@ -118,7 +118,7 @@ export function TenantSwitcher({
           {/* Somewhere new: ask to join one, or register one's own (the profile's dialogs). */}
           <div className="mt-1 grid grid-cols-2 gap-2 border-t border-line px-1 pt-2.5">
             <Button variant="outline" size="sm" onClick={() => show("join")}>
-              {t("me.view.ask_title")}
+              {t("me.view.ask_short")}
             </Button>
             <Button variant="outline" size="sm" leadingIcon={<Plus />} onClick={() => show("found")}>
               {t("web.action.new_organisation")}
