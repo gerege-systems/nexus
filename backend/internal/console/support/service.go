@@ -4,9 +4,9 @@
  * All rights reserved.
  */
 
-// Package support is the help desk's services — unlocking a person, ending
-// their sessions, and handing them a link back in — used by the console's
-// other screens. It has no screen or routes of its own.
+// Package support is the help desk — finding a person, unlocking them, ending
+// their sessions, and handing them a link back in (./handlers.go) — and the
+// invitation the console's other screens send with it.
 package support
 
 import (

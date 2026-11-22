@@ -364,6 +364,7 @@ func (s *Service) console(r chi.Router) {
 			// distinct — but a golden route table is easier to read against its
 			// history when the history is the only thing that changed.
 			s.tenants.Routes(signedIn)
+			s.support.Routes(signedIn)
 			s.audit.Routes(signedIn)
 			s.settings.Routes(signedIn)
 			s.launch.Routes(signedIn)
