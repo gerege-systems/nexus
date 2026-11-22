@@ -60,34 +60,37 @@ function sideRows(pathname: string, menus: BoardMenu[]) {
 }
 
 /**
- * A screen in the board: the screens beside it as a menu on the left, the screen on the right (the layout of
- * contract.mn's settings). One screen alone needs no menu.
+ * A screen in the board: the screens beside it as a menu on the left, the screen beside it, the picked item
+ * at the right edge (./side-menu WithMenu, the layout of contract.mn's settings). One screen alone needs no menu.
  */
 function WithSide({ pathname, menus, children }: { pathname: string; menus: BoardMenu[]; children: React.ReactNode }) {
   const { rows, here, label } = sideRows(pathname, menus);
   if (rows.length < 2) return <>{children}</>;
   return (
-    <div className="grid items-start gap-7 lg:grid-cols-[240px_minmax(0,1fr)]">
-      <nav aria-label={label} className="flex flex-col gap-1 lg:sticky lg:top-6">
-        <span className="px-3 pb-2 text-[11.5px] font-extrabold tracking-[0.08em] text-subtle uppercase">{label}</span>
-        {rows.map((m) => (
-          <Link
-            key={m.path}
-            href={m.path!}
-            aria-current={m === here ? "page" : undefined}
-            className={cn(
-              "flex h-[52px] items-center rounded-[10px] px-3 text-[14.5px]",
-              m === here
-                ? "bg-[color-mix(in_srgb,var(--board)_12%,transparent)] font-bold text-foreground"
-                : "font-semibold text-foreground/80 hover:bg-surface-hover",
-            )}
-          >
-            {m.label}
-          </Link>
-        ))}
-      </nav>
-      <div className="min-w-0">{children}</div>
-    </div>
+    <WithMenu
+      menu={
+        <nav aria-label={label} className="flex flex-col gap-1">
+          <span className="px-3 pb-2 text-[11.5px] font-extrabold tracking-[0.08em] text-subtle uppercase">{label}</span>
+          {rows.map((m) => (
+            <Link
+              key={m.path}
+              href={m.path!}
+              aria-current={m === here ? "page" : undefined}
+              className={cn(
+                "flex h-11 items-center rounded-[10px] px-3 text-[14.5px]",
+                m === here
+                  ? "bg-[color-mix(in_srgb,var(--board)_12%,transparent)] font-bold text-foreground"
+                  : "font-semibold text-foreground/80 hover:bg-surface-hover",
+              )}
+            >
+              {m.label}
+            </Link>
+          ))}
+        </nav>
+      }
+    >
+      {children}
+    </WithMenu>
   );
 }
 

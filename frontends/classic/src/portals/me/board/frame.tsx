@@ -245,12 +245,18 @@ export function BoardFrame({
     ],
   ];
   return (
-    <div className="flex min-h-dvh flex-col bg-background text-foreground [--board:var(--accent)]">
+    <div className="group/board flex min-h-dvh flex-col bg-background text-foreground [--board:var(--accent)]">
       {/* Held at the top while the page scrolls, on a phone too: where you are never scrolls away. In the
           deployment's own colour, as Contract MN's bar: the brand is the frame, the page the work. */}
       <header data-board-head className="sticky top-0 z-30 bg-[var(--board)] pt-[env(safe-area-inset-top)] text-on-accent">
         {/* As wide as the work area under it, so the logo and the account stand over its edges. */}
-        <div className="mx-auto flex min-h-[72px] w-full max-w-[1240px] flex-nowrap items-center gap-x-4 px-4 sm:px-6 lg:gap-x-8">
+        <div
+          className={cn(
+            "mx-auto flex min-h-[72px] w-full flex-nowrap items-center gap-x-4 px-4 sm:px-6 lg:gap-x-8",
+            // A screen in three columns (./side-menu, data-three) fills the frame: the bar spans it too.
+            "max-w-[1240px] lg:group-has-[[data-three]]/board:max-w-none lg:group-has-[[data-three]]/board:px-5",
+          )}
+        >
           {/* One width whatever the line under it says, so the sections never move between screens. */}
           <Link href="/account/messages" className="flex w-[200px] min-w-0 shrink items-center gap-2.5">
             {/* An organisation's letters on a white tile; at home the deployment's logo on a white disc, so a logo
@@ -350,9 +356,9 @@ export function BoardFrame({
         id="main"
         data-board-area
         className={cn(
-          "mx-auto flex w-full flex-col gap-4 px-4 pt-8 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-6 md:pb-16",
-          // One width for every screen in the frame, the header's too.
-          "max-w-[1240px]",
+          "mx-auto flex w-full flex-col gap-4 pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-16",
+          // One width for every screen in the frame, the header's too; a screen in three columns fills it.
+          "max-w-[1240px] px-4 pt-8 sm:px-6 lg:has-[[data-three]]:max-w-none lg:has-[[data-three]]:p-0",
         )}
       >
         {children}

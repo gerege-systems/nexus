@@ -10,6 +10,7 @@
 // from, and who sees it by the owner's consent, each stopped here. On a phone it is a dialog over the list.
 
 import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { BadgeCheck } from "lucide-react";
 
 import { Badge, Button, Card, Dialog, DialogContent, DialogHeader, DialogTitle } from "@gerege-systems/ui";
@@ -36,12 +37,15 @@ export interface Picked {
 
 export function DetailPanel({
   picked,
+  slot,
   shares,
   canEdit,
   onClose,
   onChanged,
 }: {
   picked: Picked | null;
+  /** The board's right column (shared/board-side): drawn there, full height, instead of beside the list. */
+  slot: HTMLElement | null;
   shares: Share[];
   canEdit: boolean;
   onClose: () => void;
@@ -62,8 +66,8 @@ export function DetailPanel({
       </Dialog>
     );
   }
-  return (
-    <Card padding="none" className="sticky top-4 flex flex-col overflow-hidden p-0">
+  const inner = (
+    <>
       <div className="flex flex-col border-b border-line px-5 py-3">
         <b className="text-sm text-foreground">{t("details.panel.title")}</b>
         {picked ? <small className="text-xs text-subtle">{picked.section}</small> : null}
@@ -78,6 +82,12 @@ export function DetailPanel({
           <p className="m-0 text-sm text-subtle">{t("details.panel.hint")}</p>
         )}
       </div>
+    </>
+  );
+  if (slot) return createPortal(inner, slot);
+  return (
+    <Card padding="none" className="sticky top-4 flex flex-col overflow-hidden p-0">
+      {inner}
     </Card>
   );
 }

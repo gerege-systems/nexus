@@ -16,6 +16,7 @@ import { Plus, Star, Trash2 } from "lucide-react";
 
 import { Badge, Button, Card, cn } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
+import { useBoardSide } from "@/shared/board-side";
 import { useI18n } from "@/shared/i18n";
 import { detailsApi, labelOf, type Entry, type Field, type Share, type Value } from "./api";
 import { placeCodes } from "./address-row";
@@ -63,6 +64,8 @@ export function DetailsForm({
   // e-ID's fields gather in a card of their own on top; the signatories keep theirs, a row a person.
   const fields = catalog.map((f) => (f.source === "eid" && f.code !== "org.signatories" ? { ...f, category: "eid" } : f));
   const [pick, setPick] = useState(linked);
+  // On a computer in the board the panel is the frame's third column; elsewhere it stands beside the list.
+  const slot = useBoardSide();
   const [shown, setShown] = useState<Record<string, number>>({});
   const [added, setAdded] = useState<Record<string, number>>({});
   const [failure, setFailure] = useState("");
@@ -153,10 +156,14 @@ export function DetailsForm({
             <EIDRefresh onDone={onChanged} />
           ) : null}
           {category === "custom" && canEdit ? (
-            <Button size="sm" variant="ghost" onClick={() => setDefining(true)}>
-              <Plus aria-hidden className="size-4" />
+            <button
+              type="button"
+              className="flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-subtle hover:bg-background-subtle hover:text-foreground"
+              onClick={() => setDefining(true)}
+            >
+              <Plus aria-hidden className="size-3.5" />
               {t("details.custom.add")}
-            </Button>
+            </button>
           ) : null}
           {repeatable ? (
             <>
@@ -180,17 +187,17 @@ export function DetailsForm({
                 ))}
               </div>
               {canEdit && count < MAX ? (
-                <Button
-                  size="sm"
-                  variant="ghost"
+                <button
+                  type="button"
+                  className="flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-subtle hover:bg-background-subtle hover:text-foreground"
                   onClick={() => {
                     setAdded((a) => ({ ...a, [category]: count + 1 }));
                     setShown((s) => ({ ...s, [category]: count + 1 }));
                   }}
                 >
-                  <Plus aria-hidden className="size-4" />
+                  <Plus aria-hidden className="size-3.5" />
                   {t("details.action.add_entry")}
-                </Button>
+                </button>
               ) : null}
             </>
           ) : null}
@@ -266,7 +273,7 @@ export function DetailsForm({
   });
 
   return (
-    <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_320px]">
+    <div className={cn("grid items-start gap-4", !slot && "md:grid-cols-[minmax(0,1fr)_320px]")}>
       <div className="min-w-0">
         {failure ? <p className="m-0 mb-3 text-sm text-danger">{failure}</p> : null}
         {/* Two columns where there is room, each section kept whole: the browser balances them. */}
@@ -274,6 +281,7 @@ export function DetailsForm({
       </div>
       <DetailPanel
         picked={rowsByKey.get(pick) ?? null}
+        slot={slot}
         shares={shares}
         canEdit={canEdit}
         onClose={() => setPick("")}

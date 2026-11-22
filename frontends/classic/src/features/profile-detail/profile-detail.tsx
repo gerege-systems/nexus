@@ -53,9 +53,9 @@ export function ProfileDetails({ head }: { head?: ReactNode }) {
       <div className="flex flex-wrap items-end gap-4">
         <div className="min-w-0 flex-1">{head}</div>
         {owns ? (
-          <div className="flex w-full flex-col gap-1.5 sm:w-64">
+          <div className="flex w-full flex-col gap-1.5 sm:w-72">
             <span className="flex items-baseline justify-between gap-2 text-xs">
-              <b className="text-foreground">{t("details.view.completeness", { filled, total: fields.length })}</b>
+              <b className="whitespace-nowrap text-foreground">{t("details.view.completeness", { filled, total: fields.length })}</b>
               <span className="font-semibold text-subtle">{percent}%</span>
             </span>
             <div
