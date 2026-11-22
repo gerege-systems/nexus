@@ -27,6 +27,7 @@ import { describeError } from "@/shared/api/error";
 import { formatMoment, formatMoney } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { PageHeader } from "@/shell/page-header";
+import { BoardSide, useBoardSide } from "@/shared/board-side";
 import {
   Alert,
   Badge,
@@ -79,6 +80,7 @@ const ReportChart = dynamic(() => import("./report-chart"), {
 });
 
 export default function ReportsPage() {
+  const slot = useBoardSide();
   const { t, locale } = useI18n();
 
   const [groups, setGroups] = useState<ReportGroup[]>([]);
@@ -208,44 +210,63 @@ export default function ReportsPage() {
 
   const hasReports = groups.some((group) => group.reports.length > 0);
 
+  // On a computer the chosen report's parameters and what to do with it are the right panel's (shared/board-side).
+  const params = metadata ? (
+    <div className={slot ? "flex flex-col gap-4" : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"}>
+      {metadata.params.map((param) => (
+        <ParamField
+          key={param.key}
+          param={param}
+          values={values}
+          onChange={(key, value) => setValues((prev) => ({ ...prev, [key]: value }))}
+          label={label}
+        />
+      ))}
+    </div>
+  ) : null;
+  const actions = (
+    <div className={slot ? "flex flex-col gap-2 [&>button]:w-full" : "flex flex-wrap gap-2"}>
+      <Button size="sm" disabled={running} leadingIcon={<Play />} onClick={() => run(false)}>
+        {t("reports.action.run")}
+      </Button>
+      {/* The consolidated run is a separate button rather than a
+          mode, because it answers a different question and a toggle
+          somebody left on would silently change what the numbers mean. */}
+      <Button
+        size="sm"
+        variant="outline"
+        className="border-accent-border text-accent hover:bg-accent-soft"
+        disabled={running}
+        leadingIcon={<Building2 />}
+        title={t("reports.hint.consolidated")}
+        onClick={() => run(true)}
+      >
+        {t("reports.action.run_consolidated")}
+      </Button>
+      <Button size="sm" variant="outline" disabled={!result} leadingIcon={<FileSpreadsheet />} onClick={() => download("xlsx")}>
+        {t("reports.action.export_xlsx")}
+      </Button>
+      <Button size="sm" variant="outline" disabled={!result} leadingIcon={<Download />} onClick={() => download("csv")}>
+        {t("reports.action.export_csv")}
+      </Button>
+      <Button size="sm" variant="outline" leadingIcon={<CalendarClock />} onClick={() => setScheduleOpen(true)}>
+        {t("reports.action.schedule")}
+      </Button>
+    </div>
+  );
   return (
     <div className="space-y-6">
+      {slot && selected ? (
+        <BoardSide title={label(selected.titles, selected.key)}>
+          {params}
+          {actions}
+        </BoardSide>
+      ) : null}
       <PageHeader
         icon={<BarChart3 className="w-7 h-7 text-accent" />}
         title={t("reports.view.title")}
         subtitle={t("reports.view.subtitle")}
-        actions={
-          selected ? (
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm" disabled={running} leadingIcon={<Play />} onClick={() => run(false)}>
-                {t("reports.action.run")}
-              </Button>
-              {/* The consolidated run is a separate button rather than a
-                  mode, because it answers a different question and a toggle
-                  somebody left on would silently change what the numbers mean. */}
-              <Button
-                size="sm"
-                variant="outline"
-                className="border-accent-border text-accent hover:bg-accent-soft"
-                disabled={running}
-                leadingIcon={<Building2 />}
-                title={t("reports.hint.consolidated")}
-                onClick={() => run(true)}
-              >
-                {t("reports.action.run_consolidated")}
-              </Button>
-              <Button size="sm" variant="outline" disabled={!result} leadingIcon={<FileSpreadsheet />} onClick={() => download("xlsx")}>
-                {t("reports.action.export_xlsx")}
-              </Button>
-              <Button size="sm" variant="outline" disabled={!result} leadingIcon={<Download />} onClick={() => download("csv")}>
-                {t("reports.action.export_csv")}
-              </Button>
-              <Button size="sm" variant="outline" leadingIcon={<CalendarClock />} onClick={() => setScheduleOpen(true)}>
-                {t("reports.action.schedule")}
-              </Button>
-            </div>
-          ) : undefined
-        }
+        actions={selected && !slot ? actions : undefined}
       />
 
       {failure && (
@@ -302,20 +323,10 @@ export default function ReportsPage() {
         <section className="lg:col-span-3 space-y-6">
           {!selected && <EmptyState title={t("reports.message.select")} className="py-10" />}
 
-          {metadata && metadata.params.length > 0 && (
+          {metadata && metadata.params.length > 0 && !slot && (
             <Card padding="sm">
               <h2 className="text-xs font-semibold uppercase tracking-wide text-subtle mb-3">{t("reports.section.parameters")}</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {metadata.params.map((param) => (
-                  <ParamField
-                    key={param.key}
-                    param={param}
-                    values={values}
-                    onChange={(key, value) => setValues((prev) => ({ ...prev, [key]: value }))}
-                    label={label}
-                  />
-                ))}
-              </div>
+              {params}
             </Card>
           )}
 
