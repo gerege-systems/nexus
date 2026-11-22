@@ -136,8 +136,11 @@ export interface ReportAccessEntry {
 export const reportsApi = {
   // The platform's reports first (./platform), then the reports module's where there is one.
   getReports: async () => {
-    const theirs = await request<{ groups: ReportGroup[] }>("/reports").catch(orNone({ groups: [] as ReportGroup[] }));
-    return { groups: [platformGroup, ...(theirs.groups || [])] };
+    const [ours, theirs] = await Promise.all([
+      platformGroup(),
+      request<{ groups: ReportGroup[] }>("/reports").catch(orNone({ groups: [] as ReportGroup[] })),
+    ]);
+    return { groups: [...ours, ...(theirs.groups || [])] };
   },
 
   getReport: (key: string) =>
