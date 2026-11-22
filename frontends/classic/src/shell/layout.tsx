@@ -35,6 +35,7 @@ import { currentDeviceLine, type DeviceLine } from "@/shell/device-line";
 import { isEmbedHost } from "@/shared/miniapp-guest";
 import { MenuIcon } from "@/shell/icons";
 import { BOARD_SIDE } from "@/shared/board-side";
+import { withOrgId } from "@/shared/org-path";
 import { OrgSide } from "@/shell/org-side";
 import { TenantSwitcher } from "@/shell/tenant-switcher";
 import { WorkspacePhone } from "@/shell/workspace-phone";
@@ -731,7 +732,42 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     ...(manageGroup && manageRows[0] ? [{ id: "manage", label: manageGroup.label, href: manageRows[0].path! }] : []),
   ];
   // An organisation's bar has them (a person's home is the board's); with the rail the panel is the app's, as before.
-  const sectioned = !homeKind && !showRail && sections.length > 1;
+  // A phone has no bar sections: its drawer (slot "drawer") lists everything, as before.
+  const sectioned = !homeKind && !showRail && !workAreaOnly && sections.length > 1;
+  // The organisation's own sections each have their screens, as the person's board's have («Нүүр» › Тойм, Тайлан):
+  // the panel under the bar lists the chosen one's — never the bar's sections again.
+  const slug = user?.tenant_slug;
+  const sectionScreens: Record<string, { label: string; path: string; icon: string }[]> = {
+    platform_dashboard: [
+      { label: t("board.dash.home"), path: withOrgId(slug, "/org/dashboard"), icon: "layout-dashboard" },
+      { label: t("board.report"), path: withOrgId(slug, "/org/reports"), icon: "chart-column" },
+    ],
+    platform_messages: [
+      { label: t("messages.view.title"), path: withOrgId(slug, "/org/messages"), icon: "message-circle" },
+      { label: t("web.notifications.title"), path: withOrgId(slug, "/org/messages/notifications"), icon: "bell" },
+      { label: t("home.received.title"), path: withOrgId(slug, "/org/messages/received"), icon: "inbox" },
+    ],
+    platform_services: [
+      { label: t("board.services.all"), path: withOrgId(slug, "/org/services"), icon: "layout-grid" },
+      // The apps' own service screens (place "services"), each a row.
+      ...menus.filter((m) => m.place === "services" && m.path).map((m) => ({ label: m.label, path: m.path!, icon: m.icon })),
+    ],
+  };
+  const sectionRow = topRows.find((m) => m.id === section);
+  const sectionMenus: MenuItem[] = sectionRow
+    ? [
+        { ...sectionRow, parent_id: undefined, path: undefined, id: `section:${section}` },
+        ...(sectionScreens[section] ?? [{ label: sectionRow.label, path: sectionRow.path!, icon: sectionRow.icon }]).map((row, i) => ({
+          ...sectionRow,
+          id: `section:${section}:${i}`,
+          parent_id: `section:${section}`,
+          label: row.label,
+          path: row.path,
+          icon: row.icon,
+          order: i,
+        })),
+      ]
+    : [];
   const panel = (onNavigate?: () => void, slot = "panel") => {
     const draw = (list: MenuItem[], all = false) => (
       <AppMenuGroups
@@ -763,13 +799,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               />
               {draw(appMenus(drilled), true)}
             </>
-          ) : sectioned && section === "manage" ? (
+          ) : sectioned && slot === "panel" && section === "manage" ? (
             // «Удирдлага»: its rows alone.
             draw(panelMenus.filter((m) => !top(m) && m !== store && m.id !== "platform_modules"))
-          ) : sectioned && section !== "apps" ? (
-            // The organisation's own sections: its rows.
-            <div className="[&>section>h3]:hidden">{draw(panelMenus.filter(top), true)}</div>
-          ) : sectioned ? (
+          ) : sectioned && slot === "panel" && section !== "apps" ? (
+            // The organisation's own sections: the chosen one's screens.
+            draw(sectionMenus, true)
+          ) : sectioned && slot === "panel" ? (
             // «Аппууд»: every app, each opening onto its menu, and «Апп нэмэх».
             <AppsTree
               apps={items}
@@ -1092,14 +1128,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             Named here once — the panel below it lists only the screens. */}
                 {/* The bar's sections from lg (the trail below it); the panel lists the chosen one's screens. */}
                 {sectioned ? (
-                  <nav aria-label={t("board.switch")} className="ms-2 hidden items-stretch gap-6 self-stretch lg:flex">
+                  <nav aria-label={t("board.switch")} className="ms-2 hidden h-[68px] items-stretch gap-1 lg:flex">
                     {sections.map((item) => (
                       <Link
                         key={item.id}
                         href={item.href}
                         aria-current={item.id === section ? "page" : undefined}
                         className={cn(
-                          "flex items-center text-[15px] whitespace-nowrap",
+                          "flex h-full items-center px-3 text-[15px] whitespace-nowrap",
                           item.id === section
                             ? "font-bold text-foreground shadow-[inset_0_-3px_0_currentColor]"
                             : "font-semibold text-subtle hover:text-foreground",
