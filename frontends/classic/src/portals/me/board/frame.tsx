@@ -95,7 +95,7 @@ function AccountMenu() {
     // and from lg up the name, in the bar's own on-colour.
     <span
       className={cn(
-        "[&>button]:h-11 [&>button]:rounded-[14px]! [&>button]:border-on-accent/25 [&>button]:bg-on-accent/12 [&>button]:p-1 [&>button]:pe-2.5 [&>button]:text-on-accent [&>button]:shadow-none [&>button:hover]:bg-on-accent/20 [&>button[data-state=open]]:border-on-accent/40 [&>button[data-state=open]]:bg-on-accent/20",
+        "[&>button]:h-11 [&>button]:rounded-[14px]! [&>button]:border-on-accent/25 [&>button]:bg-on-accent/12! [&>button]:p-1 [&>button]:pe-2.5 [&>button]:text-on-accent [&>button]:shadow-none [&>button:hover]:bg-on-accent/20! [&>button[data-state=open]]:border-on-accent/40 [&>button[data-state=open]]:bg-on-accent/20!",
         "[&>button_*]:text-on-accent [&>button>span:first-child]:size-9 [&>button>span:first-child]:rounded-full [&>button>span:first-child]:bg-on-accent/15",
         // The name and address from lg up, as the shell shows them: below that the bar keeps one line.
         "[&>button>span:nth-child(2)_b]:max-w-48",
