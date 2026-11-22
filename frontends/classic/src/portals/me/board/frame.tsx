@@ -254,7 +254,10 @@ export function BoardFrame({
           {/* One width whatever the line under it says, so the sections never move between screens. On a computer the
               sections start where the work area's screen does: the side menu's 310px and its 24px margin
               (./side-menu), less the bar's 20px edge and 32px gap. */}
-          <Link href="/account/messages" className="flex w-[200px] min-w-0 shrink items-center gap-2.5 lg:w-[282px] lg:shrink-0">
+          <Link
+            href={inOrg ? withOrgId(me?.tenant_slug, "/org/dashboard") : "/account/dashboard"}
+            className="flex w-[200px] min-w-0 shrink items-center gap-2.5 lg:w-[282px] lg:shrink-0"
+          >
             {/* An organisation's letters on a white tile; at home the deployment's logo on a white disc, so a logo
                 in the brand's own colour stands off the bar. */}
             {inOrg ? (
