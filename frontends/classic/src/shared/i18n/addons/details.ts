@@ -72,6 +72,11 @@ export const details = {
     en: "Verify the organisation's email with a code first.",
   },
   "details.empty": { mn: "Бөглөөгүй", en: "Not filled in" },
+  "details.iban.label": { mn: "IBAN дансны дугаар", en: "IBAN" },
+  "details.iban.invalid": {
+    mn: "IBAN нь MN-ээр эхэлсэн 20 тэмдэгт (MN + 18 орон), шалгах орон нь зөв байх ёстой.",
+    en: "An IBAN is MN and 18 digits, its check digits right.",
+  },
   "details.unverified": { mn: "Баталгаажаагүй", en: "Not verified" },
   "details.fill": { mn: "+ Бөглөх", en: "+ Fill in" },
   "details.panel.title": { mn: "Сонгосон мэдээлэл", en: "Selected detail" },

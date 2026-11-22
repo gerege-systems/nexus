@@ -20,7 +20,7 @@ import { keepTypedInput } from "@/shared/dialog";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { useI18n } from "@/shared/i18n";
 import { detailsApi, type Field, type Share, type Value } from "./api";
-import { AddressEditor, placeCodes } from "./address-row";
+import { GroupEditor, placeCodes, type Part } from "./address-row";
 import { DetailEditor } from "./detail-row";
 
 /** A row of the list as the panel reads it: a detail, or the aimag-soum-bag that stands for four. */
@@ -33,6 +33,10 @@ export interface Picked {
   value?: Pick<Value, "value" | "verified">;
   side?: "person" | "org";
   place?: Place;
+  /** A category filled in as one (the address's street and postal code, the bank account): its details. */
+  parts?: Part[];
+  /** What an empty part starts as (the account holder: one's own name). */
+  defaults?: Record<string, string>;
 }
 
 export function DetailPanel({
@@ -110,7 +114,11 @@ function Body({
   onChanged: () => void;
 }) {
   const { t } = useI18n();
-  const codes = p.side ? Object.values(placeCodes(p.side)) : [p.key];
+  const codes = p.parts
+    ? [...(p.side ? Object.values(placeCodes(p.side)) : []), ...p.parts.map((x) => x.field.code)]
+    : p.side
+      ? Object.values(placeCodes(p.side))
+      : [p.key];
   // Who reads it now: an approved share of this workspace's that holds it (every field once all is shared).
   const seeing = shares.filter(
     (s) => s.incoming && s.status === "approved" && (s.shared.length ? s.shared : s.fields).some((c) => codes.includes(c)),
@@ -124,11 +132,13 @@ function Body({
           {t(source === "eid" ? "details.verified_eid" : "details.verified")}
         </Badge>
       ) : null}
-      {p.place && p.side ? (
-        <AddressEditor
-          key={`${p.key}/${p.entry}`}
+      {p.parts ? (
+        <GroupEditor
+          key={`${p.key}/${p.entry}/${p.parts.map((x) => x.value).join("|")}/${Object.values(p.defaults ?? {}).join("|")}`}
           side={p.side}
-          value={p.place}
+          place={p.place}
+          parts={p.parts}
+          defaults={p.defaults}
           entry={p.entry}
           canEdit={canEdit}
           onSaved={onChanged}

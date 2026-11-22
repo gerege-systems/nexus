@@ -39,8 +39,9 @@ const MAX = 3;
 function linked(): string {
   if (typeof window === "undefined") return "";
   const code = new URLSearchParams(window.location.search).get("edit") ?? "";
-  const side = (["person", "org"] as const).find((s) => Object.values(placeCodes(s)).includes(code));
-  return side ? `place:${side}` : code;
+  // The address and the bank account are each one row: any of their details opens it.
+  const side = (["person", "org"] as const).find((s) => code.startsWith(`${s}.address.`));
+  return side ? `place:${side}` : /^(person|org)\.bank\./.test(code) ? "group:bank" : code;
 }
 
 export function DetailsForm({
@@ -124,24 +125,39 @@ export function DetailsForm({
       const f = all.find((x) => x.code === code);
       return (f && valueOf(f)?.value) || "";
     };
-    const placeRow: Picked | null =
-      side && place
-        ? {
-            key: `place:${side}`,
-            label: t("details.place"),
-            section,
-            side,
-            entry,
-            place: {
-              province: placeValue(place.province),
-              district: placeValue(place.district),
-              khoroo: placeValue(place.khoroo),
-              code: placeValue(place.code),
-            },
-          }
-        : null;
+    // The address and the bank account are each one row, filled in as one (./address-row GroupEditor).
+    const bank = category === "bank";
+    const grouped = !!side || bank;
+    const placeRow: Picked | null = grouped
+      ? {
+          key: side ? `place:${side}` : `group:${category}`,
+          label: section,
+          section,
+          side: side ?? undefined,
+          entry,
+          place:
+            side && place
+              ? {
+                  province: placeValue(place.province),
+                  district: placeValue(place.district),
+                  khoroo: placeValue(place.khoroo),
+                  code: placeValue(place.code),
+                }
+              : undefined,
+          parts: rows.map((f) => ({ field: f, value: valueOf(f)?.value ?? "" })),
+          // The account holder is one's own name until changed: a person's, an organisation's legal one.
+          defaults: bank
+            ? {
+                "person.bank.account_holder": [values.get("person.surname")?.value, values.get("person.given_name")?.value]
+                  .filter(Boolean)
+                  .join(" "),
+                "org.bank.account_holder": values.get("org.legal_name")?.value || values.get("org.name")?.value || "",
+              }
+            : undefined,
+        }
+      : null;
     if (placeRow) rowsByKey.set(placeRow.key, placeRow);
-    for (const f of rows) {
+    for (const f of grouped ? [] : rows) {
       rowsByKey.set(f.code, {
         key: f.code,
         label: labelOf(f, locale),
@@ -151,15 +167,21 @@ export function DetailsForm({
         entry: f.repeatable ? entry : 1,
       });
     }
-    const placeShown = placeRow?.place
-      ? [placeRow.place.province, placeRow.place.district, placeRow.place.khoroo].filter(Boolean).join(", ")
-      : "";
+    // The group's row says it whole: the address in one line, the bank and its account.
+    const placeShown = [
+      placeRow?.place?.province,
+      placeRow?.place?.district,
+      placeRow?.place?.khoroo,
+      ...(placeRow?.parts ?? []).filter((p) => !p.field.code.endsWith("account_holder")).map((p) => p.value),
+    ]
+      .filter(Boolean)
+      .join(bank ? " · " : ", ");
 
     return (
       <section key={category} className="mb-4 flex break-inside-avoid flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2 px-1">
           <h3 className="m-0 me-auto text-xs font-bold tracking-wide text-subtle uppercase">
-            {section} · {rows.length + (placeRow ? 1 : 0)}
+            {section} · {grouped ? (placeRow?.parts?.length ?? 0) + (side ? 1 : 0) : rows.length}
           </h3>
           {/* Who sees it: an open detail every connection, the rest only those it is shared with. */}
           <small className="text-xs text-subtle">{t(category === "eid_open" ? "details.note.open" : "details.note.asked")}</small>
@@ -231,7 +253,7 @@ export function DetailsForm({
                 onSelect={() => setPick(placeRow.key)}
               />
             ) : null}
-            {rows.map((f) => {
+            {(grouped ? [] : rows).map((f) => {
               const v = valueOf(f);
               return (
                 <SummaryRow
