@@ -10,6 +10,7 @@ import React from "react";
 import Link from "next/link";
 import { cn } from "@gerege-systems/ui";
 import { BOARD_SIDE } from "@/shared/board-side";
+import { SideDefault } from "./side-default";
 
 /** A row: a link, or with onSelect a button that changes the screen in place (a filter). */
 export type SideItem = {
@@ -111,23 +112,23 @@ const heading = "px-3 pb-2 text-[11.5px] font-extrabold tracking-[0.08em] text-s
  * The standard widths, docarys-mn's (focus.css, cl.css): the menu 310px (as the messenger's list, shared/messages-shell), the picked item 340px, the screen
  * between them with 24px margins. Every person's screen is drawn so (./board-shell):
  * the menu down the left, the screen in the middle, and at the right edge the screen's picked item
- * (shared/board-side), its column there only while a screen puts one in it. data-three tells the frame to
+ * (shared/board-side), or the account at a glance while it picks nothing (./side-default). data-three tells the frame to
  * leave its margins to these columns. Below lg, the menu's tiles over the screen.
  */
 export function WithMenu({ menu, children }: { menu: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div
-      data-three
-      className="grid items-start gap-7 lg:grid-cols-[310px_minmax(0,1fr)] lg:gap-0 lg:has-[>#board-side:not(:empty)]:grid-cols-[310px_minmax(0,1fr)_340px]"
-    >
+    <div data-three className="grid items-start gap-7 lg:grid-cols-[310px_minmax(0,1fr)_340px] lg:gap-0">
       <div className="lg:sticky lg:top-[72px] lg:h-[calc(100dvh-72px)] lg:overflow-y-auto lg:border-e lg:border-line lg:bg-surface lg:px-3 lg:py-6">
         {menu}
       </div>
       <div className="flex min-w-0 flex-col gap-4 lg:min-h-[calc(100dvh-72px)] lg:px-6 lg:pt-6 lg:pb-10">{children}</div>
-      <div
-        id={BOARD_SIDE}
-        className="hidden lg:sticky lg:top-[72px] lg:block lg:h-[calc(100dvh-72px)] lg:overflow-y-auto lg:border-s lg:border-line lg:bg-surface lg:empty:hidden"
-      />
+      {/* The right column: what the screen picked (portalled in), else the account at a glance (./side-default). */}
+      <div className="hidden lg:sticky lg:top-[72px] lg:block lg:h-[calc(100dvh-72px)] lg:overflow-y-auto lg:border-s lg:border-line lg:bg-surface">
+        <div id={BOARD_SIDE} className="peer" />
+        <div className="peer-[:not(:empty)]:hidden">
+          <SideDefault />
+        </div>
+      </div>
     </div>
   );
 }

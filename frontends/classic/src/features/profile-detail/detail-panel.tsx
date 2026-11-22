@@ -84,7 +84,8 @@ export function DetailPanel({
       </div>
     </>
   );
-  if (slot) return createPortal(inner, slot);
+  // Nothing picked: the board's column keeps its own (the account at a glance).
+  if (slot) return picked ? createPortal(inner, slot) : null;
   return (
     <Card padding="none" className="sticky top-4 flex flex-col overflow-hidden p-0">
       {inner}
