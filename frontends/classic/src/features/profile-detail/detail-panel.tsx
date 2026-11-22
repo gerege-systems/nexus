@@ -72,7 +72,7 @@ export function DetailPanel({
   }
   const inner = (
     <>
-      <div className="flex flex-col gap-0.5 border-b border-line px-6 pt-6 pb-4">
+      <div className="flex flex-col gap-0.5 border-b border-line px-6 pt-3 pb-4">
         {/* As every panel's title in the board: the chosen title size, heavy, in the accent (portals/me/board/side-menu menuTitle). */}
         <b className="text-[length:var(--fs-title)] leading-[1.15] font-extrabold tracking-[-0.02em] text-accent">
           {t("details.panel.title")}

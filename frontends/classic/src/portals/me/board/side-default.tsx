@@ -68,7 +68,7 @@ export function SideDefault() {
 
   return (
     <div className="flex flex-col">
-      <div className="flex flex-col gap-0.5 border-b border-line px-6 pt-6 pb-4">
+      <div className="flex flex-col gap-0.5 border-b border-line px-6 pt-3 pb-4">
         <b className={menuTitle}>{say("Миний бүртгэл", "My account")}</b>
         <small className="text-[length:var(--fs-desc)] text-subtle">{say("Тойм", "At a glance")}</small>
       </div>

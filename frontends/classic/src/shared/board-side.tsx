@@ -41,7 +41,7 @@ export function useBoardSide(): HTMLElement | null {
 /** A panel's head in the board's right column, as a screen's: its name and the line under it, the screens' margins. */
 export function SideHead({ title, sub }: { title: ReactNode; sub?: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2 border-b border-line px-6 pt-6 pb-4">
+    <div className="flex flex-col gap-2 border-b border-line px-6 pt-3 pb-4">
       <b className={menuTitle}>{title}</b>
       {sub ? <small className={menuSub}>{sub}</small> : null}
     </div>

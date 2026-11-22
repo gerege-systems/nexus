@@ -196,7 +196,7 @@ export function MessagesShell({
       {own ? (
         <aside
           className={cn(
-            "hidden min-h-0 flex-col overflow-y-auto border-e border-line pt-4 lg:pt-6 xl:flex",
+            "hidden min-h-0 flex-col overflow-y-auto border-e border-line pt-4 lg:pt-3 xl:flex",
             folded ? "items-center" : "px-3",
           )}
         >
@@ -233,7 +233,7 @@ export function MessagesShell({
         aria-label={label}
         className={cn("relative min-h-0 min-w-0 flex-col border-line md:flex md:border-r", showDetail ? "hidden" : "flex")}
       >
-        <div className="flex flex-col gap-3 px-4 pt-4 pb-2 lg:pt-6">
+        <div className="flex flex-col gap-3 px-4 pt-4 pb-2 lg:pt-3">
           {head}
           <label className="relative">
             <span className="sr-only">{placeholder ?? t("base.action.search")}</span>

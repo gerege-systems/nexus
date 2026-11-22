@@ -1102,7 +1102,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           }
           footer={<PanelFoot>{groupSwitch("panel", foldButton, railButton)}</PanelFoot>}
           className={cn(
-            "h-auto w-72 bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3 [&_[data-menu-head]]:pt-1",
+            "h-auto w-72 bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3 [&_[data-menu-head]]:-mt-2",
             panelOpen && "lg:flex",
           )}
         >
@@ -1233,7 +1233,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               id="main"
               data-work-area
               tabIndex={-1}
-              className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 pt-4 outline-none sm:p-6 sm:pt-4 lg:p-8 lg:pt-6 max-lg:pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
+              className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 pt-4 outline-none sm:p-6 sm:pt-4 lg:p-8 lg:pt-3 max-lg:pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
             >
               <ScreenName.Provider value={screenName}>{children}</ScreenName.Provider>
             </main>

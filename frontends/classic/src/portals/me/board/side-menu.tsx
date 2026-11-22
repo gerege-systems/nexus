@@ -174,14 +174,14 @@ export function WithMenu({ menu, children }: { menu: React.ReactNode; children: 
     >
       <div
         className={cn(
-          "lg:sticky lg:top-[72px] lg:flex lg:h-[calc(100dvh-72px)] lg:flex-col lg:overflow-y-auto lg:border-e lg:border-line lg:bg-surface lg:pt-6",
+          "lg:sticky lg:top-[72px] lg:flex lg:h-[calc(100dvh-72px)] lg:flex-col lg:overflow-y-auto lg:border-e lg:border-line lg:bg-surface lg:pt-3",
           open ? "lg:px-3" : "lg:px-0",
         )}
       >
         <Folded.Provider value={!open}>{menu}</Folded.Provider>
         <MenuFoot open={open} toggle={toggle} />
       </div>
-      <div className="flex min-w-0 flex-col gap-4 lg:min-h-[calc(100dvh-72px)] lg:px-6 lg:pt-6 lg:pb-10">{children}</div>
+      <div className="flex min-w-0 flex-col gap-4 lg:min-h-[calc(100dvh-72px)] lg:px-6 lg:pt-3 lg:pb-10">{children}</div>
       {/* The right column: what the screen picked (portalled in), else the account at a glance (./side-default). */}
       <div className="hidden lg:sticky lg:top-[72px] lg:block lg:h-[calc(100dvh-72px)] lg:overflow-y-auto lg:border-s lg:border-line lg:bg-surface">
         <div id={BOARD_SIDE} className="peer" />
