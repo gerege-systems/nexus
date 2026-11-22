@@ -13,7 +13,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell as BellIcon, Gauge, Handshake, LayoutGrid, Settings, BotMessageSquare } from "lucide-react";
+import { Bell as BellIcon, Gauge, Handshake, LayoutGrid, Settings, BotMessageSquare, UserRound } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 
 import { useBrand } from "@/shared/brand-context";
@@ -107,8 +107,10 @@ function AccountMenu() {
         variant="pill"
         // The board's own screens, not the Classic ones the menu offers by default.
         links={[
+          // A person's details first, then the rest of their settings; an organisation's settings open on its record.
+          ...(home ? [{ href: "/account/profile", label: t("details.view.person"), icon: <UserRound aria-hidden /> }] : []),
           {
-            href: home ? "/account/profile" : withOrgId(me?.tenant_slug, "/org/settings/general"),
+            href: home ? "/account/settings/appearance" : withOrgId(me?.tenant_slug, "/org/settings/general"),
             label: t("board.settings"),
             icon: <Settings aria-hidden />,
           },
