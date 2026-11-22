@@ -24,6 +24,7 @@ import { openNotificationLink } from "@/shared/open-notification-link";
 import { useAccess } from "@/shell/access";
 import { api, type MyNotification } from "@/shell/api";
 import { lookOf } from "@/shell/notification-bell";
+import { BrowserPush } from "./browser-push";
 import { isHome } from "@/shell/workspace-kind.mjs";
 
 function Mark({ item }: { item: MyNotification }) {
@@ -83,15 +84,18 @@ export function Notifications() {
       onSearch={setQuery}
       showDetail={!!open}
       action={
-        <button
-          type="button"
-          onClick={readAll}
-          aria-label={t("web.notifications.mark_all_read")}
-          title={t("web.notifications.mark_all_read")}
-          className="grid size-11 flex-none place-items-center rounded-[10px] border border-line bg-surface text-muted hover:text-foreground"
-        >
-          <CheckCheck className="size-[18px]" aria-hidden />
-        </button>
+        <>
+          <BrowserPush />
+          <button
+            type="button"
+            onClick={readAll}
+            aria-label={t("web.notifications.mark_all_read")}
+            title={t("web.notifications.mark_all_read")}
+            className="grid size-11 flex-none place-items-center rounded-[10px] border border-line bg-surface text-muted hover:text-foreground"
+          >
+            <CheckCheck className="size-[18px]" aria-hidden />
+          </button>
+        </>
       }
       list={
         shown.length === 0 ? (
