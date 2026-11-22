@@ -75,9 +75,8 @@ import {
   Plus,
 } from "lucide-react";
 
-// app_order and app_chrome describe the app rather than the entry: where its
-// tile sits in the rail, and whether it has a tile at all. Both come from the
-// app's manifest — see backend/pkg/catalog.Manifest.
+// app_order and app_chrome describe the app, not the entry: where its tile sits in the rail, and whether it has one at
+// all. Both come from the app's manifest — see backend/pkg/catalog.Manifest.
 interface MenuItem {
   id: string;
   app_id?: string;
@@ -1065,9 +1064,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             label={t("web.label.apps")}
             edge={<BrandMark rail={{ ...railMark, open: true }} />}
             brand={
-              // The brand's mark only: the workspace changes from the profile dropdown's card (UserMenu).
-              // eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime
-              <img src={brand.logoUrl} width={40} height={40} alt="" className="size-10 shrink-0 rounded-[12px]" />
+              <Link href={homeHref} className="rounded-[12px]">
+                {/* eslint-disable-next-line @next/next/no-img-element -- the logo URL is runtime's; the mark leads home (Тойм) */}
+                <img src={brand.logoUrl} width={40} height={40} alt={t("board.home")} className="size-10 shrink-0 rounded-[12px]" />
+              </Link>
             }
           />
         )}

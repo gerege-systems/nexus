@@ -31,7 +31,7 @@ export function BrandMark({ rail }: { rail: RailMark }) {
       title={rail.label}
       aria-pressed={rail.open}
       onClick={rail.toggle}
-      className="grid shrink-0 place-items-center rounded-[12px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="grid size-12 shrink-0 place-items-center rounded-[14px] transition-colors outline-none hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-ring"
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime */}
       <img src={brand.logoUrl} width={40} height={40} alt="" className="size-10 rounded-[12px] object-contain" />
@@ -40,8 +40,8 @@ export function BrandMark({ rail }: { rail: RailMark }) {
 }
 
 /**
- * `compact`: the mark alone, the name its label (a folded menu). `rail`: the mark is the app rail's switch — here while
- * the rail is closed, gone to the rail's foot while it is open — and the name alone leads home.
+ * `compact`: the mark alone, the name its label (a folded menu). `rail`: the whole of it is the app rail's switch, the mark
+ * here while the rail is closed and in the rail's foot while it is open.
  */
 export function BrandFoot({ className, compact, rail }: { className?: string; compact?: boolean; rail?: RailMark }) {
   const brand = useBrand();
@@ -76,13 +76,19 @@ export function BrandFoot({ className, compact, rail }: { className?: string; co
     </span>
   );
   if (rail)
+    // The mark and the name one switch (the owner, 2026-11-22); the rail's top mark leads home.
     return (
-      <div className={box}>
-        {rail.open ? null : <BrandMark rail={rail} />}
-        <Link href={home} className={cn("min-w-0 rounded-[8px]", link)}>
-          {words}
-        </Link>
-      </div>
+      <button
+        type="button"
+        aria-label={rail.label}
+        title={rail.label}
+        aria-pressed={rail.open}
+        onClick={rail.toggle}
+        className={cn(box, link, "w-full text-start transition-colors hover:bg-accent-soft")}
+      >
+        {rail.open ? null : mark}
+        {words}
+      </button>
     );
   return (
     <Link href={home} aria-label={brand.name} className={cn(box, link)}>
