@@ -251,8 +251,10 @@ export function BoardFrame({
       <header data-board-head className="sticky top-0 z-30 bg-[var(--board)] pt-[env(safe-area-inset-top)] text-on-accent">
         {/* As wide as the work area under it, so the logo and the account stand over its edges. */}
         <div className="flex min-h-[72px] w-full flex-nowrap items-center gap-x-4 px-4 sm:px-6 lg:gap-x-8 lg:px-5">
-          {/* One width whatever the line under it says, so the sections never move between screens. */}
-          <Link href="/account/messages" className="flex w-[200px] min-w-0 shrink items-center gap-2.5">
+          {/* One width whatever the line under it says, so the sections never move between screens. On a computer the
+              sections start where the work area's screen does: the side menu's 310px and its 24px margin
+              (./side-menu), less the bar's 20px edge and 32px gap. */}
+          <Link href="/account/messages" className="flex w-[200px] min-w-0 shrink items-center gap-2.5 lg:w-[282px] lg:shrink-0">
             {/* An organisation's letters on a white tile; at home the deployment's logo on a white disc, so a logo
                 in the brand's own colour stands off the bar. */}
             {inOrg ? (
