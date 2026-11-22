@@ -4,7 +4,7 @@
  */
 export const board = {
   "board.switch": { mn: "Самбар", en: "Board" },
-  "board.home": { mn: "Самбар", en: "Dashboard" },
+  "board.home": { mn: "Нүүр", en: "Home" },
   "board.dash.home": { mn: "Тойм", en: "Overview" },
   "board.ws.orgs": { mn: "Байгууллагууд", en: "Organisations" },
   "board.settings": { mn: "Тохиргоо", en: "Settings" },

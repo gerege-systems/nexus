@@ -55,7 +55,7 @@ export function OrganisationBoard() {
 
   const head = (line: string) => (
     <header>
-      <h1 className="m-0 truncate">{say("Самбар", "Dashboard")}</h1>
+      <h1 className="m-0 truncate">{say("Нүүр", "Home")}</h1>
       <p className="m-0 mt-1 text-sm text-subtle">{line}</p>
     </header>
   );

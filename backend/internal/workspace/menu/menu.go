@@ -88,8 +88,8 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 		def.AppID, def.AppName, def.AppOrder, def.AppIcon = appID, appName, appOrder, appIcon
 		return localized(def, locale)
 	}
-	// The tile is named and drawn as the menu's first row is: «Самбар», in a home and an organisation alike.
-	platformName, platformIcon := nameFor(dashboard, "Dashboard", locale), "layout-dashboard"
+	// The tile is named and drawn as the menu's first row is: «Нүүр», in a home and an organisation alike.
+	platformName, platformIcon := nameFor(dashboard, "Home", locale), "layout-dashboard"
 	platform := func(def nexus.MenuDefinition) nexus.MenuDefinition {
 		return label(def, coreapps.PlatformID, platformName, platformOrder, platformIcon)
 	}
@@ -105,7 +105,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 	if personal {
 		menus = append(menus,
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Personal", Icon: "boxes", Order: 10, Labels: person}),
-			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/account/dashboard", Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
+			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Home", Path: "/account/dashboard", Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
 			platform(messagesItem(platformGroup, "/account/messages")),
 			platform(servicesItem(platformGroup, "/account/services")),
 			// The profile and the e-ID record are the dashboard's «Профайл» tab.
@@ -129,7 +129,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 	} else {
 		menus = append(menus,
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Organisation", Icon: "boxes", Order: 10, Labels: organisation}),
-			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: orgPath("/org/dashboard"), Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
+			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Home", Path: orgPath("/org/dashboard"), Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
 			platform(messagesItem(platformGroup, orgPath("/org/messages"))),
 			platform(servicesItem(platformGroup, orgPath("/org/services"))),
 			// «Удирдлага» is the organisation's control panel, a group of its own beside «Байгууллага»:
@@ -471,7 +471,7 @@ var (
 	storeApp        = map[string]string{"mn": "Апп Дэлгүүр"}
 	person          = map[string]string{"mn": "Хувь хүн"}
 	organisation    = map[string]string{"mn": "Байгууллага"}
-	dashboard       = map[string]string{"mn": "Самбар"}
+	dashboard       = map[string]string{"mn": "Нүүр"}
 )
 
 // messagesItem is «Харилцагчид», in either workspace, as a messenger has it: the conversations, the
