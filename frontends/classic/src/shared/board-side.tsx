@@ -72,11 +72,14 @@ export function SideOrDialog({
   title,
   sub,
   onClose,
+  bare,
   children,
 }: {
   title: string;
   sub?: ReactNode;
   onClose: () => void;
+  /** Its own buttons close it: no «Хаах» under it. */
+  bare?: boolean;
   children: ReactNode;
 }) {
   const slot = useBoardSide();
@@ -86,9 +89,11 @@ export function SideOrDialog({
         <SideHead title={title} sub={sub} />
         <div className="flex flex-col gap-4 px-6 py-5">
           {children}
-          <Button variant="ghost" className="self-start" onClick={onClose}>
-            {"←"} <CloseLabel />
-          </Button>
+          {bare ? null : (
+            <Button variant="ghost" className="self-start" onClick={onClose}>
+              {"←"} <CloseLabel />
+            </Button>
+          )}
         </div>
       </>,
       slot,

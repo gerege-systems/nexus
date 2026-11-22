@@ -1,11 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Alert, Button, Dialog, DialogContent, DialogHeader, DialogTitle, Input } from "@gerege-systems/ui";
+import { Alert, Button, Input } from "@gerege-systems/ui";
+import { SideOrDialog } from "@/shared/board-side";
 
 import { api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
-import { keepTypedInput } from "@/shared/dialog";
 import { useI18n } from "@/shared/i18n";
 
 // The same twelve characters backend/internal/workspace/profile/password.go's
@@ -123,69 +123,57 @@ export function PasswordDialog({
     },
   ];
 
+  // In the board on a computer the right panel, beside the rows; a dialog elsewhere (shared/board-side).
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-    >
-      <DialogContent {...keepTypedInput()} showClose={false} aria-describedby={undefined}>
-        {saved ? (
-          <div className="p-5 space-y-4">
-            <DialogHeader>
-              <DialogTitle>{title}</DialogTitle>
-            </DialogHeader>
-            <Alert variant="success" live>
-              {hasPassword ? t("profile.password.saved") : t("profile.password.set_saved")}
-            </Alert>
-            <div className="flex justify-end">
-              <Button variant="outline" onClick={onClose}>
-                {t("base.action.close")}
-              </Button>
-            </div>
+    <SideOrDialog title={title} onClose={onClose} bare>
+      {saved ? (
+        <div className="space-y-4">
+          <Alert variant="success" live>
+            {hasPassword ? t("profile.password.saved") : t("profile.password.set_saved")}
+          </Alert>
+          <div className="flex justify-end">
+            <Button variant="outline" onClick={onClose}>
+              {t("base.action.close")}
+            </Button>
           </div>
-        ) : (
-          <form onSubmit={submit} className="p-5 space-y-4">
-            <DialogHeader>
-              <DialogTitle>{title}</DialogTitle>
-            </DialogHeader>
-            {failure && (
-              <Alert variant="danger" live>
-                {failure}
-              </Alert>
-            )}
-            {fields.map((field) => (
-              <Input
-                key={field.label}
-                ref={(node) => {
-                  inputs.current[field.name] = node;
-                }}
-                type="password"
-                label={field.label}
-                required
-                minLength={field.minLength}
-                maxLength={field.maxLength}
-                autoComplete={field.autoComplete}
-                value={field.value}
-                error={wrong?.field === field.name ? wrong.text : undefined}
-                onChange={(event) => {
-                  field.set(event.target.value);
-                  setWrong(null);
-                }}
-              />
-            ))}
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={onClose}>
-                {t("base.action.cancel")}
-              </Button>
-              <Button type="submit" loading={busy}>
-                {t("base.action.save")}
-              </Button>
-            </div>
-          </form>
-        )}
-      </DialogContent>
-    </Dialog>
+        </div>
+      ) : (
+        <form onSubmit={submit} className="space-y-4">
+          {failure && (
+            <Alert variant="danger" live>
+              {failure}
+            </Alert>
+          )}
+          {fields.map((field) => (
+            <Input
+              key={field.label}
+              ref={(node) => {
+                inputs.current[field.name] = node;
+              }}
+              type="password"
+              label={field.label}
+              required
+              minLength={field.minLength}
+              maxLength={field.maxLength}
+              autoComplete={field.autoComplete}
+              value={field.value}
+              error={wrong?.field === field.name ? wrong.text : undefined}
+              onChange={(event) => {
+                field.set(event.target.value);
+                setWrong(null);
+              }}
+            />
+          ))}
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={onClose}>
+              {t("base.action.cancel")}
+            </Button>
+            <Button type="submit" loading={busy}>
+              {t("base.action.save")}
+            </Button>
+          </div>
+        </form>
+      )}
+    </SideOrDialog>
   );
 }
