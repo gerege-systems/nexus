@@ -35,7 +35,6 @@ import { currentDeviceLine, type DeviceLine } from "@/shell/device-line";
 import { isEmbedHost } from "@/shared/miniapp-guest";
 import { MenuIcon } from "@/shell/icons";
 import { BOARD_SIDE, MenuHead, ScreenName } from "@/shared/board-side";
-import { todayLine } from "@/shared/datetime";
 import { orgSectionScreens } from "@/shell/org-sections";
 import { TenantSwitcher } from "@/shell/tenant-switcher";
 import { WorkspacePhone } from "@/shell/workspace-phone";
@@ -758,10 +757,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         })),
       ]
     : [];
-  // The section's head over its screens, as the person's board's menu has one: its name, the organisation, the day.
-  const sectionHead = sectioned ? (
-    <MenuHead title={sections.find((item) => item.id === section)?.label ?? ""} sub={`${tenantLabel} · ${todayLine(locale)}`} />
-  ) : null;
+  // The section's head over its screens, as the person's board's menu has one: its name.
+  const sectionHead = sectioned ? <MenuHead title={sections.find((item) => item.id === section)?.label ?? ""} /> : null;
   // The work area's title is the left menu's row, on that row's own path (shared/board-side ScreenName).
   const screenRows: MenuItem[] = !sectioned
     ? []
@@ -772,10 +769,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         : selected && selected.id !== PLATFORM_APP
           ? appMenus(selected)
           : [];
-  const screenName = screenRows.find((m) => m.path === pathname)?.label;
+  const bare = (path = "") => path.replace(/\/+$/, "") || "/"; // the site's URLs end in a slash (trailingSlash)
+  const screenName = screenRows.find((m) => m.path && bare(m.path) === bare(pathname))?.label;
   const panel = (onNavigate?: () => void, slot = "panel") => {
-    const draw = (list: MenuItem[], all = false) => (
+    const draw = (list: MenuItem[], all = false, bare = false) => (
       <AppMenuGroups
+        bare={bare}
         menus={list}
         pathname={pathname}
         closedGroups={all || menuFits[slot] ? [] : groups.closedGroups}
@@ -808,19 +807,23 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             // «Удирдлага»: its rows alone.
             <>
               {sectionHead}
-              {draw(panelMenus.filter((m) => !top(m) && m.id !== "platform_modules"))}
+              {draw(
+                panelMenus.filter((m) => !top(m) && m.id !== "platform_modules"),
+                false,
+                true,
+              )}
             </>
           ) : sectioned && slot === "panel" && sectionRow ? (
             // The organisation's own sections: the chosen one's screens.
             <>
               {sectionHead}
-              {draw(sectionMenus, true)}
+              {draw(sectionMenus, true, true)}
             </>
           ) : sectioned && slot === "panel" && selected && selected.id !== PLATFORM_APP ? (
             // An app's section: its own screens.
             <>
               {sectionHead}
-              {draw(appMenus(selected))}
+              {draw(appMenus(selected), false, true)}
             </>
           ) : (
             <>
@@ -1425,6 +1428,7 @@ function AppMenuGroups({
   onToggle,
   onNavigate,
   counts,
+  bare,
 }: {
   menus: MenuItem[];
   pathname: string;
@@ -1432,12 +1436,21 @@ function AppMenuGroups({
   onToggle: (id: string) => void;
   onNavigate?: () => void;
   counts: Record<string, number>;
+  /** One group under the section's head, which names it: no heading of its own (MenuGroup bare). */
+  bare?: boolean;
 }) {
   const { here, groups } = menuTree(menus, pathname);
   return (
     <>
       {groups.map(({ root, items }) => (
-        <MenuGroup key={root.id} id={root.id} title={root.label} closed={closedGroups.includes(root.id)} onToggle={onToggle}>
+        <MenuGroup
+          key={root.id}
+          id={root.id}
+          title={root.label}
+          closed={closedGroups.includes(root.id)}
+          onToggle={onToggle}
+          bare={bare && groups.length === 1}
+        >
           {items.map((item) =>
             item.path ? (
               <React.Fragment key={item.id}>

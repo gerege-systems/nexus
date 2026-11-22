@@ -436,7 +436,7 @@ const (
 	PlanItemID = "settings_plan"
 	// MembersItemID is an organisation's «Ажилтан» (its staff; partners are «Харилцагчид») in «Удирдлага», an admin's as the members tab is.
 	MembersItemID = "platform_members"
-	// MessagesItemID is «Харилцагчид»: a citizen's and an organisation's conversations, partners and requests.
+	// MessagesItemID is «Чат»: a citizen's and an organisation's conversations, partners and requests.
 	MessagesItemID = "platform_messages"
 	// ServicesSettingsItemID is «Удирдлага» › «Үйлчилгээний хүртээл»: who each
 	// service is for (00204), an administrator's as its API is.
@@ -449,7 +449,7 @@ const (
 const platformOrder = 1
 
 var (
-	messages        = map[string]string{"mn": "Харилцагчид"}
+	messages        = map[string]string{"mn": "Чат"}
 	serviceAccess   = map[string]string{"mn": "Үйлчилгээний хүртээл"}
 	services        = map[string]string{"mn": "Үйлчилгээ"}
 	profileEID      = map[string]string{"mn": "Миний мэдээлэл"}
@@ -471,11 +471,11 @@ var (
 	dashboard       = map[string]string{"mn": "Нүүр"}
 )
 
-// messagesItem is «Харилцагчид», in either workspace, as a messenger has it: the conversations, the
+// messagesItem is «Чат», in either workspace, as a messenger has it: the conversations, the
 // partners and the requests both ways as filters of one list (frontend features/messages). At the
 // workspace's own address: a person's /me/messages, an organisation's /org/<slug>/messages.
 func messagesItem(group, path string) nexus.MenuDefinition {
-	return nexus.MenuDefinition{ID: MessagesItemID, ParentID: group, Label: "Contacts", Path: path, Icon: "message-circle", Order: 4, Labels: messages}
+	return nexus.MenuDefinition{ID: MessagesItemID, ParentID: group, Label: "Chat", Path: path, Icon: "message-circle", Order: 4, Labels: messages}
 }
 
 // servicesItem is «Үйлчилгээ», in either workspace: every service the
