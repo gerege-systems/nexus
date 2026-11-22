@@ -130,8 +130,9 @@ test("the organisation's reply shows the organisation and, small, the staff name
     msg({ id: "m2", sender_id: "staff-1", sender_name: "Хаан банк", staff_name: "Батаа", as_tenant: true, body: "Тусалъя" }),
   ]);
   expect(await screen.findByText("Тусалъя")).toBeTruthy();
-  // The list row and the thread's header; under the reply, as a messenger has it, only its face and who typed it.
-  expect(screen.getAllByText("Хаан банк").length).toBe(2);
+  // The list row, the thread's header and its info panel (a computer's, as the tests' window is); under the
+  // reply, as a messenger has it, only its face and who typed it.
+  expect(screen.getAllByText("Хаан банк").length).toBe(3);
   expect(screen.getByText("Батаа")).toBeTruthy();
 });
 
@@ -186,8 +187,7 @@ test("staff with the reply right can block a citizen's thread", async () => {
   identity.permissions = ["messages.reply"];
   messagesApi.block.mockResolvedValue(undefined);
   openThread({ ...org, citizen_id: "cz", citizen_name: "Дорж" });
-  // Blocking lives in the conversation's info panel.
-  fireEvent.click(await screen.findByRole("button", { name: "messages.action.info" }));
+  // Blocking lives in the conversation's info panel, beside the thread on a computer (the tests' window).
   fireEvent.click(await screen.findByRole("button", { name: "messages.action.block" }));
   await waitFor(() => expect(messagesApi.block).toHaveBeenCalledWith("c1", true));
 });
@@ -248,7 +248,8 @@ test("a partner conversation is named for the other side, its typist small, from
   ]);
   expect(await screen.findByText("Уулзъя")).toBeTruthy();
   expect(screen.getByText("Болд")).toBeTruthy();
-  expect(screen.getByText("messages.view.partner · partners.kind.organisation")).toBeTruthy();
+  // In the thread's header, and again in its info panel beside it.
+  expect(screen.getAllByText("messages.view.partner · partners.kind.organisation").length).toBe(2);
 });
 
 test("an ended partnership's conversation is read, not written", async () => {

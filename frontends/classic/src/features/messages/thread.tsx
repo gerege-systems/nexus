@@ -17,6 +17,7 @@ import { Alert, Button, IconButton, Popover, PopoverContent, PopoverTrigger, cn 
 import { ApiError } from "@/shared/api/request";
 import { describeError } from "@/shared/api/error";
 import { MESSAGES_READ } from "@/shared/api/messages";
+import { useWide } from "@/shared/board-side";
 import { formatDay, formatMoment, formatTime } from "@/shared/datetime";
 import { onLive } from "@/shared/live";
 import { useShareCards } from "@/features/profile-detail/share-card";
@@ -260,6 +261,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
   };
 
   // What there is to know and do about them: under the «i» on a narrow screen, the right panel on a computer.
+  const wide = useWide();
   const infoBody = (
     <>
       {/* Who it is, on one compact line: the face, the name and what they are. */}
@@ -325,7 +327,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
             {sub ? <p className="m-0 truncate text-xs text-subtle">{sub}</p> : null}
           </div>
           {/* What there is to know and do about them, opened under the «i» (as a messenger's menu). */}
-          {hasInfo ? (
+          {hasInfo && !wide ? (
             <Popover open={info} onOpenChange={setInfo}>
               <PopoverTrigger asChild>
                 <button
@@ -334,7 +336,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
                   aria-pressed={info}
                   title={t("messages.action.info")}
                   className={cn(
-                    "grid size-10 flex-none place-items-center rounded-full text-accent outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring lg:hidden",
+                    "grid size-10 flex-none place-items-center rounded-full text-accent outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring",
                     info && "bg-accent-soft",
                   )}
                 >
@@ -471,10 +473,10 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
         )}
       </div>
       {/* On a computer the third panel, as every person's screen has: who they are and what can be done. */}
-      {hasInfo ? (
+      {hasInfo && wide ? (
         <aside
           aria-label={t("messages.action.info")}
-          className="hidden w-[340px] flex-none flex-col gap-2 overflow-y-auto border-s border-line p-4 lg:flex"
+          className="flex w-[340px] flex-none flex-col gap-2 overflow-y-auto border-s border-line p-4"
         >
           {infoBody}
         </aside>

@@ -12,9 +12,9 @@ export const BOARD_SIDE = "board-side";
 
 const LG = "(min-width: 1024px)";
 
-/** The column to portal into: there and on a computer, or null. */
-export function useBoardSide(): HTMLElement | null {
-  const wide = useSyncExternalStore(
+/** A computer's width (lg), where the board draws its third column. */
+export function useWide(): boolean {
+  return useSyncExternalStore(
     (changed) => {
       const query = window.matchMedia(LG);
       query.addEventListener("change", changed);
@@ -23,6 +23,11 @@ export function useBoardSide(): HTMLElement | null {
     () => window.matchMedia(LG).matches,
     () => false,
   );
+}
+
+/** The column to portal into: there and on a computer, or null. */
+export function useBoardSide(): HTMLElement | null {
+  const wide = useWide();
   const [node, setNode] = useState<HTMLElement | null>(null);
   useEffect(() => setNode(document.getElementById(BOARD_SIDE)), []);
   return wide ? node : null;
