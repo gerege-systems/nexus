@@ -47,8 +47,3 @@
 :has([data-messenger]) > [data-side-column] {
   display: none;
 }
-
-/* The right column holds a screen's own actions or what it picked; with nothing in it, there is no column. */
-[data-side-column]:has(> #board-side:empty) {
-  display: none;
-}

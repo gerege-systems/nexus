@@ -18,7 +18,7 @@ import { useCallback, useContext, useEffect, useState } from "react";
 import { ClipboardCheck, LayoutGrid, Users } from "lucide-react";
 import { Skeleton } from "@gerege-systems/ui";
 import { auditAction } from "@/shared/audit-action";
-import { ScreenName } from "@/shared/board-side";
+import { BoardSide, ScreenName, useBoardSide } from "@/shared/board-side";
 import { describeError } from "@/shared/api/error";
 import { Figure, MonthBars, Panel, Shares, TodoList, countBy, monthLabels, type Todo } from "@/shared/dashboard-kit";
 import { todayLine } from "@/shared/datetime";
@@ -35,6 +35,7 @@ export function OrganisationBoard() {
   const { t } = useI18n();
   const say = useSay();
   const named = useContext(ScreenName);
+  const slot = useBoardSide();
   const { isAdmin } = useAccess();
   const orgPath = useOrgPath();
   const [organisation, setOrganisation] = useState<Organisation | null>(null);
@@ -118,7 +119,14 @@ export function OrganisationBoard() {
     <div className="w-full space-y-5">
       {head(named ? undefined : `${name} · ${today}`)}
 
-      <TodoList items={todo} />
+      {/* What is left to set up is the right panel's on a computer: the work beside the figures. */}
+      {slot ? (
+        <BoardSide title={t("board.side.todo")}>
+          {todo.length ? <TodoList items={todo} /> : <p className="m-0 text-sm text-subtle">{t("board.side.todo_none")}</p>}
+        </BoardSide>
+      ) : (
+        <TodoList items={todo} />
+      )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Figure label={t("core.dashboard.members")} value={data.members} sub={t("core.dashboard.unit.people")} />

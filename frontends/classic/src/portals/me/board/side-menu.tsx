@@ -59,20 +59,7 @@ function Row({
   );
 }
 
-export function SideMenu({
-  label,
-  sub,
-  note,
-  items,
-  current,
-}: {
-  label: string;
-  /** The line under its name, as a screen's under its title. */
-  sub?: string;
-  note?: string;
-  items: SideItem[];
-  current: string;
-}) {
+export function SideMenu({ label, note, items, current }: { label: string; note?: string; items: SideItem[]; current: string }) {
   return (
     <nav aria-label={label} data-board-menu className="flex flex-col gap-1">
       <div className={cn(tray, "self-start overflow-x-auto lg:hidden")}>
@@ -94,7 +81,7 @@ export function SideMenu({
       </div>
       <div className="hidden flex-col gap-1 lg:flex">
         {/* A heading over each group (an item's group), or the menu's label when it has none. */}
-        {items[0]?.group ? null : <MenuHead title={label} sub={sub} />}
+        {items[0]?.group ? null : <MenuHead title={label} />}
         {items.map((item, i) => (
           <React.Fragment key={item.key}>
             {item.group && item.group !== items[i - 1]?.group ? <span className={cn(heading, i > 0 && "mt-4")}>{item.group}</span> : null}

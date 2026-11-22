@@ -26,7 +26,7 @@ import { toneFor, type Tone } from "@/shared/tones";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { RoleMatrix } from "@/portals/org/organisation/role-matrix";
 import { RolesAside } from "@/portals/org/organisation/roles-aside";
-import { useBoardSide, Named } from "@/shared/board-side";
+import { Named, useBoardSide } from "@/shared/board-side";
 import { MembersList } from "@/portals/org/organisation/members-list";
 import { MemberInvitations } from "@/portals/org/organisation/member-invitations";
 import { MembersPhone, roleLook } from "@/portals/org/organisation/members-phone";

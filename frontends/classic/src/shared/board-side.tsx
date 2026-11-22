@@ -158,3 +158,14 @@ export const ScreenName = createContext<string | undefined>(undefined);
 export function Named({ children }: { children: ReactNode }) {
   return <>{useContext(ScreenName) ?? children}</>;
 }
+
+/** The right column of a screen that has nothing in it to help with: its name, and that there is nothing. */
+export function SideEmpty({ title }: { title: string }) {
+  const { t } = useI18n();
+  return (
+    <>
+      <SideHead title={title} />
+      <p className="m-0 px-6 py-5 text-sm text-subtle">{t("board.side.empty")}</p>
+    </>
+  );
+}

@@ -3,6 +3,10 @@
  * in a frame of their own. A distribution builds its own screens there.
  */
 export const board = {
+  "board.side.empty": { mn: "Энэ дэлгэцэд туслах зүйл одоогоор байхгүй.", en: "Nothing here to help with yet." },
+  "board.side.todo": { mn: "Хийх зүйл", en: "To do" },
+  "board.side.todo_none": { mn: "Хийх зүйл байхгүй — бүгд бэлэн.", en: "Nothing to do — all set." },
+  "board.side.invites": { mn: "Урилга", en: "Invitations" },
   "board.switch": { mn: "Самбар", en: "Board" },
   "board.home": { mn: "Нүүр", en: "Home" },
   "board.side.glance": { mn: "Тойм", en: "At a glance" },
@@ -39,8 +43,6 @@ export const board = {
     mn: "Нууц үг, passkey, хоёр шатлалт баталгаажуулалтыг бүгдийг нь асаавал данс тань хамгийн найдвартай хамгаалагдана.",
     en: "With a password, a passkey and two-step verification all on, your account is best protected.",
   },
-  "board.home.sub": { mn: "Тойм ба тайлан", en: "Overview and report" },
-  "board.services.menu_sub": { mn: "Хувийн ба аппуудын үйлчилгээ", en: "Yours and the apps'" },
   "board.dash.home": { mn: "Тойм", en: "Overview" },
   "board.ws.orgs": { mn: "Байгууллагууд", en: "Organisations" },
   "board.settings": { mn: "Тохиргоо", en: "Settings" },

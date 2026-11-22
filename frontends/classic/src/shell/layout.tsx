@@ -34,7 +34,7 @@ import { invokeShell, useShell, SHELL_EVENTS, SHELL_METHODS, type ShellNavigateP
 import { currentDeviceLine, type DeviceLine } from "@/shell/device-line";
 import { isEmbedHost } from "@/shared/miniapp-guest";
 import { MenuIcon } from "@/shell/icons";
-import { BOARD_SIDE, MenuHead, ScreenName } from "@/shared/board-side";
+import { BOARD_SIDE, MenuHead, ScreenName, SideEmpty } from "@/shared/board-side";
 import { orgSectionScreens } from "@/shell/org-sections";
 import { TenantSwitcher } from "@/shell/tenant-switcher";
 import { WorkspacePhone } from "@/shell/workspace-phone";
@@ -1239,7 +1239,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </main>
             {!homeKind && user ? (
               <div data-side-column className="hidden w-[340px] shrink-0 overflow-y-auto border-s border-line bg-surface lg:block">
-                <div id={BOARD_SIDE} />
+                <div id={BOARD_SIDE} className="peer" />
+                {/* A screen that has nothing to help with says so, under its menu row's name. */}
+                <div className="peer-[:not(:empty)]:hidden">
+                  <SideEmpty title={screenName ?? sections.find((item) => item.id === section)?.label ?? tenantLabel} />
+                </div>
               </div>
             ) : null}
           </div>
