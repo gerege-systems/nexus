@@ -13,7 +13,15 @@ import { request } from "../../shared/api/client";
 import type { ReportColumn, ReportGroup, ReportMetadata, ReportResult } from "./api";
 
 type Row = Record<string, unknown>;
-type PlatformReport = { meta: ReportMetadata; run: () => Promise<Row[]> };
+/** `allowed`: whether this person may read what the report reads, as the server answers it (the menus are the role's). */
+type PlatformReport = { meta: ReportMetadata; run: () => Promise<Row[]>; allowed?: () => Promise<boolean> };
+
+// Whether a read is this person's, without its body: the server's own answer to the role.
+const opens = (path: string) =>
+  request(path).then(
+    () => true,
+    () => false,
+  );
 
 const APP = "nexus.platform";
 const col = (key: string, mn: string, en: string, kind: ReportColumn["kind"] = "text", extra: Partial<ReportColumn> = {}) => ({
@@ -52,6 +60,7 @@ const REPORTS: PlatformReport[] = [
       params: [],
       columns: [col("name", "Нэр", "Name"), col("email", "Имэйл", "Email"), col("admin", "Админ", "Admin"), col("roles", "Дүр", "Roles")],
     },
+    allowed: () => opens("/admin/access/overview"),
     run: async () => {
       const { roles, members } = await request<Overview>("/admin/access/overview");
       const named = new Map(roles.map((r) => [r.code, r.name]));
@@ -78,6 +87,7 @@ const REPORTS: PlatformReport[] = [
         col("installed_at", "Суулгасан", "Installed", "date"),
       ],
     },
+    allowed: () => opens("/installed-apps"),
     run: async () =>
       (await request<Installed>("/installed-apps")).map((a) => ({
         name: a.name,
@@ -122,6 +132,12 @@ const REPORTS: PlatformReport[] = [
         col("target", "Юун дээр", "On"),
       ],
     },
+    // The organisation's actions are an administrator's (can_read_activity); a member's list would be empty.
+    allowed: () =>
+      request<{ can_read_activity: boolean }>("/tenant/profile/dashboard").then(
+        (d) => d.can_read_activity,
+        () => false,
+      ),
     run: async () =>
       (await request<Dashboard>("/tenant/profile/dashboard")).activity.map((a) => ({
         at: a.created_at,
@@ -143,6 +159,7 @@ const REPORTS: PlatformReport[] = [
         col("at", "Огноо", "Date", "date"),
       ],
     },
+    allowed: () => opens("/admin/access/join-requests"),
     run: async () =>
       (await request<Joins>("/admin/access/join-requests")).requests.map((r) => ({
         name: r.name,
@@ -155,11 +172,17 @@ const REPORTS: PlatformReport[] = [
 
 const byKey = new Map(REPORTS.map((r) => [r.meta.key, r]));
 
-/** The platform's group, first in the reports list. */
-export const platformGroup: ReportGroup = {
-  app: APP,
-  reports: REPORTS.map(({ meta }) => ({ key: meta.key, app: APP, title: meta.titles.mn!, titles: meta.titles })),
-};
+/** The platform's group, first in the reports list: the reports this person may read, none if no one of them. */
+export async function platformGroup(): Promise<ReportGroup[]> {
+  const shown = await Promise.all(REPORTS.map((r) => (r.allowed ? r.allowed() : Promise.resolve(true))));
+  const reports = REPORTS.filter((_, i) => shown[i]).map(({ meta }) => ({
+    key: meta.key,
+    app: APP,
+    title: meta.titles.mn!,
+    titles: meta.titles,
+  }));
+  return reports.length ? [{ app: APP, reports }] : [];
+}
 
 export const isPlatformReport = (key: string) => byKey.has(key);
 export const platformMetadata = (key: string) => byKey.get(key)!.meta;
