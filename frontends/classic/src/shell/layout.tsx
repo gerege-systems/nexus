@@ -1131,6 +1131,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                       <Link
                         key={item.id}
                         href={item.href}
+                        data-bar-section
                         aria-current={item.id === section ? "page" : undefined}
                         className={cn(
                           "flex h-full items-center px-3 text-[15px] whitespace-nowrap",

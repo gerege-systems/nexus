@@ -634,13 +634,13 @@ export default function Console({
     const core = rail.filter((entry) => entry.id.startsWith(CORE_PREFIX) && entry.id !== SETTINGS_APP);
     const atHome = app.id.startsWith(CORE_PREFIX);
     const installed = rail.filter((entry) => !entry.id.startsWith(CORE_PREFIX));
-    // The bar's sections, as an organisation's and the person's board have theirs: each core app, the installed
-    // apps, Settings. The panel under them lists the chosen one's screens.
+    // The bar's sections, as an organisation's and the person's board have theirs: each core app and Settings
+    // (an installed app is its rail tile). The panel under them lists the chosen one's screens.
     const firstHref = (entry: ConsoleApp) => entry.sections[0]?.items[0]?.href ?? home;
-    const consoleSection = settingsOpen || storeOn ? SETTINGS_APP : atHome ? app.id : "apps";
+    // No «Аппууд»: an installed app is its rail tile alone, not again in the bar.
+    const consoleSection = settingsOpen || storeOn ? SETTINGS_APP : app.id;
     const consoleSections = [
       ...core.map((entry) => ({ id: entry.id, label: text(entry, entry.label), href: firstHref(entry) })),
-      ...(installed[0] ? [{ id: "apps", label: t("cp.field.apps"), href: firstHref(installed[0]) }] : []),
       ...(settings && settingsRows[0] ? [{ id: SETTINGS_APP, label: text(settings, settings.label), href: settingsRows[0].href }] : []),
     ];
     const appTiles: Tile[] = installed.map((entry) => ({
@@ -815,6 +815,7 @@ export default function Console({
                       <Link
                         key={item.id}
                         href={item.href}
+                        data-bar-section
                         aria-current={item.id === consoleSection ? "page" : undefined}
                         className={cn(
                           "flex h-full items-center px-3 text-[15px] whitespace-nowrap",

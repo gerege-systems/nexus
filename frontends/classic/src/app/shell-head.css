@@ -43,13 +43,13 @@ html:not([data-contrast]) [data-slot="top-nav"] input::placeholder {
   color: color-mix(in oklab, var(--color-on-accent) 75%, transparent);
 }
 /* Hover and open, a little more of the same light rather than the page's grey under white words. */
-html:not([data-contrast]) [data-slot="top-nav"] :is(button, a):is(:hover, [data-state="open"]),
+html:not([data-contrast]) [data-slot="top-nav"] :is(button, a):not([data-bar-section]):is(:hover, [data-state="open"]),
 html:not([data-contrast]) [data-slot="sidebar"] > div:first-child button:is(:hover, [data-state="open"]) {
   background-color: color-mix(in oklab, var(--color-on-accent) 25%, transparent);
   color: var(--color-on-accent);
 }
 /* Focus on the blue: no ring, the control's own border brightened — not a white band around it. */
-html:not([data-contrast]) [data-slot="top-nav"] :is(button, a, input):focus-visible {
+html:not([data-contrast]) [data-slot="top-nav"] :is(button, a:not([data-bar-section]), input):focus-visible {
   box-shadow: none;
   border-color: color-mix(in oklab, var(--color-on-accent) 70%, transparent);
 }
@@ -64,4 +64,16 @@ html:not([data-focus="strong"]) [data-slot="sidebar"] :is(a, button):focus-visib
 }
 html:not([data-focus="strong"]) [data-slot="sidebar"] :is(a, button):not([aria-current]):focus-visible {
   background-color: var(--color-surface-hover);
+}
+
+/* The bar's sections are words, underlined when current: no box on hover, focus or click. */
+[data-slot="top-nav"] a[data-bar-section] {
+  outline: none;
+  box-shadow: none;
+}
+[data-slot="top-nav"] a[data-bar-section][aria-current="page"] {
+  box-shadow: inset 0 -3px 0 currentColor;
+}
+[data-slot="top-nav"] a[data-bar-section]:focus-visible {
+  text-decoration: underline;
 }
