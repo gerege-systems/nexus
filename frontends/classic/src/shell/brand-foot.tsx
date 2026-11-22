@@ -31,7 +31,7 @@ export function BrandMark({ rail }: { rail: RailMark }) {
       title={rail.label}
       aria-pressed={rail.open}
       onClick={rail.toggle}
-      className="grid size-12 shrink-0 place-items-center rounded-[14px] transition-colors outline-none hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-ring"
+      className="grid size-12 shrink-0 place-items-center rounded-[14px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime */}
       <img src={brand.logoUrl} width={40} height={40} alt="" className="size-10 rounded-[12px] object-contain" />
@@ -84,7 +84,7 @@ export function BrandFoot({ className, compact, rail }: { className?: string; co
         title={rail.label}
         aria-pressed={rail.open}
         onClick={rail.toggle}
-        className={cn(box, link, "w-full text-start transition-colors hover:bg-accent-soft")}
+        className={cn(box, link, "w-full text-start")}
       >
         {rail.open ? null : mark}
         {words}
