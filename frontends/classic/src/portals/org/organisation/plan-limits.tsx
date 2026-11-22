@@ -6,6 +6,7 @@
  * the core's.
  */
 
+import { Named } from "@/shared/board-side";
 import React, { useEffect, useState } from "react";
 import { Bot, HardDrive, Users } from "lucide-react";
 import { Alert, cn } from "@gerege-systems/ui";
@@ -33,7 +34,9 @@ export function PlanLimits() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h1 className="m-0 text-[28px] font-extrabold tracking-[-0.02em]">{t("core.plan.title")}</h1>
+        <h1 className="m-0 text-[28px] font-extrabold tracking-[-0.02em]">
+          <Named>{t("core.plan.title")}</Named>
+        </h1>
         <span className="text-[13.5px] text-subtle">{t("core.plan.sub")}</span>
       </div>
       {failed ? <Alert variant="danger">{failed}</Alert> : null}

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from "@gerege-systems/ui";
@@ -153,3 +153,8 @@ export function MenuHead({ title, sub }: { title: string; sub?: string }) {
  * (shell/page-header) takes it, so the work area and its menu row say the same.
  */
 export const ScreenName = createContext<string | undefined>(undefined);
+
+/** A screen's own title in words, or its left-menu row's name where it has one (ScreenName). */
+export function Named({ children }: { children: ReactNode }) {
+  return <>{useContext(ScreenName) ?? children}</>;
+}

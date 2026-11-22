@@ -26,7 +26,7 @@ import { toneFor, type Tone } from "@/shared/tones";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { RoleMatrix } from "@/portals/org/organisation/role-matrix";
 import { RolesAside } from "@/portals/org/organisation/roles-aside";
-import { useBoardSide } from "@/shared/board-side";
+import { useBoardSide, Named } from "@/shared/board-side";
 import { MembersList } from "@/portals/org/organisation/members-list";
 import { MemberInvitations } from "@/portals/org/organisation/member-invitations";
 import { MembersPhone, roleLook } from "@/portals/org/organisation/members-phone";
@@ -313,7 +313,7 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
             <span aria-hidden className="grid size-10 place-items-center rounded-[12px] bg-accent-soft text-accent [&>svg]:size-5">
               {solo ? <Users /> : <ShieldCheck />}
             </span>
-            {t(solo ? "access.view.tab_members" : "access.view.title")}
+            <Named>{t(solo ? "access.view.tab_members" : "access.view.title")}</Named>
           </h1>
           <p className="text-sm text-subtle">{t(solo ? "access.view.members_subtitle" : "access.view.subtitle")}</p>
         </div>

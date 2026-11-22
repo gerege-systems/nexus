@@ -16,6 +16,7 @@
 // there is more than one. Choosing a service starts it. The chips per app and
 // the tiles/rows switch are gone: they repeated what the sections say.
 
+import { Named } from "@/shared/board-side";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -113,7 +114,9 @@ export function Services() {
   return (
     <div className="flex w-full max-w-3xl flex-col gap-5">
       <header>
-        <h1 className="m-0">{t("web.services.title")}</h1>
+        <h1 className="m-0">
+          <Named>{t("web.services.title")}</Named>
+        </h1>
         <p className="m-0 mt-1 text-sm text-subtle">{t("web.services.sub")}</p>
       </header>
 

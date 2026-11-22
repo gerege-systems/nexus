@@ -6,6 +6,7 @@
  * All rights reserved.
  */
 
+import { Named } from "@/shared/board-side";
 import { useState } from "react";
 import { Alert, Button, Input } from "@gerege-systems/ui";
 import { Code2, Plus } from "lucide-react";
@@ -86,7 +87,7 @@ export function ApiWebhookPage() {
           <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-accent-soft text-accent [&>svg]:size-5">
             <Code2 />
           </span>
-          {t("apiwebhook.title")}
+          <Named>{t("apiwebhook.title")}</Named>
         </h1>
         <p className="text-sm text-subtle">{t("apiwebhook.subtitle")}</p>
       </header>
