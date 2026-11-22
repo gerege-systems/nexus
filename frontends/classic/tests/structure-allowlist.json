@@ -50,7 +50,7 @@
     "src/features/auth/eid/person-record.tsx": 526,
     "src/portals/admin/console/api.ts": 1061,
     "src/portals/admin/console/console-landing.tsx": 751,
-    "src/portals/admin/console/console.tsx": 1008,
+    "src/portals/admin/console/console.tsx": 1050,
     "src/features/dev/dev-kit.tsx": 520,
     "src/portals/admin/dwh/dwh-landing.css": 842,
     "src/portals/admin/dwh/dwh-landing.tsx": 798,

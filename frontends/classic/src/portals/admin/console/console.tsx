@@ -51,7 +51,8 @@ import { DASHBOARD, DashboardSubItems, DashboardTabs, onDashboard } from "@/port
 import { ConsolePhone } from "@/portals/admin/console/console-phone";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { usePoll } from "@/shared/hooks/use-poll";
-import { SystemStatus } from "@/shell/system-status";
+import { GroupModeSwitch } from "@/shell/group-mode-switch";
+import type { GroupMode } from "@/shell/group-mode";
 
 // Drawn once in a deployment's life, so its words and steps stay out of the
 // console's own chunk.
@@ -243,6 +244,8 @@ export default function Console({
   const [panelOpen, setPanelOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [closedGroups, setClosedGroups] = useState<string[]>([]);
+  // How the menu's groups open, as an organisation's panel has it (shell/group-mode-switch): all, none, or one at a time.
+  const [groupMode, setGroupModeState] = useState<GroupMode>("open");
   const [query, setQuery] = useState("");
   // The button that opens the drawer, so closing it hands focus back there.
   const drawerTrigger = useRef<HTMLButtonElement>(null);
@@ -256,6 +259,8 @@ export default function Console({
     try {
       const saved = JSON.parse(localStorage.getItem(GROUPS_KEY) || "[]");
       if (Array.isArray(saved)) setClosedGroups(saved.filter((id) => typeof id === "string"));
+      const mode = localStorage.getItem(GROUPS_KEY + "_mode");
+      if (mode === "open" || mode === "closed" || mode === "accordion") setGroupModeState(mode);
     } catch {
       /* hand-edited or half-written storage is not worth a crashed shell */
     }
@@ -275,8 +280,17 @@ export default function Console({
     setClosedGroups(next);
     localStorage.setItem(GROUPS_KEY, JSON.stringify(next));
   }
-  function toggleGroup(id: string) {
+  // `visible`: the menu's groups on screen, what «all» and «one at a time» act on.
+  function toggleGroup(id: string, visible: string[]) {
+    // One at a time: opening a group folds the others.
+    if (groupMode === "accordion" && closedGroups.includes(id)) return persistGroups(visible.filter((x) => x !== id));
     persistGroups(closedGroups.includes(id) ? closedGroups.filter((x) => x !== id) : [...closedGroups, id]);
+  }
+  function setGroupMode(mode: GroupMode, visible: string[]) {
+    setGroupModeState(mode);
+    localStorage.setItem(GROUPS_KEY + "_mode", mode);
+    // All open, all folded, or only the first open.
+    persistGroups(mode === "open" ? [] : mode === "closed" ? visible : visible.slice(1));
   }
 
   const needle = query.trim().toLocaleLowerCase();
@@ -469,7 +483,18 @@ export default function Console({
     </div>
   );
   const panel = (onNavigate?: () => void) => (
-    <ModulePanel app={app} closedGroups={closedGroups} onToggleGroup={toggleGroup} text={text} onNavigate={onNavigate} />
+    <ModulePanel
+      app={app}
+      closedGroups={closedGroups}
+      onToggleGroup={(id) =>
+        toggleGroup(
+          id,
+          app.sections.map((section) => section.id),
+        )
+      }
+      text={text}
+      onNavigate={onNavigate}
+    />
   );
 
   // Until the site opens, every screen but getting started points at it.
@@ -578,6 +603,31 @@ export default function Console({
   // core's apps are not among them but the console's ground — their groups,
   // one after another, are the panel whenever no installed app is open, with
   // Settings folded in as its last row, opening in place.
+  // The panel's foot, as an organisation's: how the groups open, and the panel's fold.
+  // The groups on screen: at the console's home its core apps' and Settings', in an app its sections.
+  const visibleGroups =
+    !single && app.id.startsWith(CORE_PREFIX)
+      ? [
+          ...rail.filter((entry) => entry.id.startsWith(CORE_PREFIX) && entry.id !== SETTINGS_APP).map((entry) => entry.id),
+          ...(settings ? [SETTINGS_APP] : []),
+        ]
+      : app.sections.map((section) => section.id);
+  const onToggle = (id: string) => toggleGroup(id, visibleGroups);
+  const menuFoot = (
+    <GroupModeSwitch
+      mode={groupMode}
+      onChange={(mode) => setGroupMode(mode, visibleGroups)}
+      extra={
+        <IconButton
+          aria-label={t("web.action.fold_panel")}
+          aria-expanded={panelOpen}
+          icon={<PanelLeft />}
+          className="size-full rounded-[8px] text-subtle hover:bg-background-muted hover:text-foreground [&_svg]:size-4"
+          onClick={togglePanel}
+        />
+      }
+    />
+  );
   if (!single) {
     const core = rail.filter((entry) => entry.id.startsWith(CORE_PREFIX) && entry.id !== SETTINGS_APP);
     const atHome = app.id.startsWith(CORE_PREFIX);
@@ -605,7 +655,7 @@ export default function Console({
           id={section.id}
           title={text(entry, section.label ?? section.id)}
           closed={closedGroups.includes(section.id)}
-          onToggle={toggleGroup}
+          onToggle={onToggle}
         >
           {section.items.map((item) => (
             <React.Fragment key={item.href}>
@@ -633,7 +683,7 @@ export default function Console({
               id={entry.id}
               title={text(entry, entry.label)}
               closed={closedGroups.includes(entry.id)}
-              onToggle={toggleGroup}
+              onToggle={onToggle}
             >
               {entry.sections
                 .flatMap((section) => section.items)
@@ -657,7 +707,7 @@ export default function Console({
               id={SETTINGS_APP}
               title={text(settings, settings.label)}
               closed={closedGroups.includes(SETTINGS_APP)}
-              onToggle={toggleGroup}
+              onToggle={onToggle}
             >
               {settingsRows.map((item) => (
                 <NavLink key={item.href} href={item.href} active={item.on} icon={item.icon} label={item.label} onNavigate={onNavigate} />
@@ -696,6 +746,8 @@ export default function Console({
           <ShellRail
             tiles={appTiles}
             label={t("cp.field.apps")}
+            // No colour-mode button at its foot (the console's look is «Харагдах байдал»'s): the row stays, level with the panel's.
+            edge={<span aria-hidden />}
             brand={
               <Link
                 href={home}
@@ -710,7 +762,7 @@ export default function Console({
           <Sidebar
             aria-label={appLabel}
             header={card}
-            footer={<ConsoleFooter className="px-1" />}
+            footer={menuFoot}
             className={cn(
               "h-auto bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3",
               panelOpen && "lg:flex",
@@ -807,7 +859,7 @@ export default function Console({
           collapsed={!panelOpen}
           onCollapsedChange={(next) => setPanel(!next)}
           header={<BrandLink home={home} withName />}
-          footer={<ConsoleFooter className="px-1" />}
+          footer={menuFoot}
           className="bg-background md:hidden lg:flex [&>button:last-child]:hidden"
         >
           {panel()}
@@ -884,16 +936,6 @@ export default function Console({
       </div>
     </ConsoleContext.Provider>
   );
-}
-
-/**
- * The panel's foot: which server this is and the core it runs, with a dot for
- * whether it answers. The core's version, not a distribution's: the console
- * is where the core is updated (/cp/ops/updates).
- */
-function ConsoleFooter({ className }: { className?: string }) {
-  // The platform's status, version and server, opened from the line (shell/system-status).
-  return <SystemStatus name={useBrand().name} className={className} />;
 }
 
 /**
