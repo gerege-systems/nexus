@@ -35,8 +35,7 @@ import { currentDeviceLine, type DeviceLine } from "@/shell/device-line";
 import { isEmbedHost } from "@/shared/miniapp-guest";
 import { MenuIcon } from "@/shell/icons";
 import { BOARD_SIDE } from "@/shared/board-side";
-import { withOrgId } from "@/shared/org-path";
-import { OrgSide } from "@/shell/org-side";
+import { OrgSide, orgSectionScreens, screenNoteFor } from "@/shell/org-side";
 import { TenantSwitcher } from "@/shell/tenant-switcher";
 import { WorkspacePhone } from "@/shell/workspace-phone";
 import { usePhone } from "@/shared/hooks/use-phone";
@@ -741,22 +740,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // The organisation's own sections each have their screens, as the person's board's have («Нүүр» › Тойм, Тайлан):
   // the panel under the bar lists the chosen one's — never the bar's sections again.
   const slug = user?.tenant_slug;
-  const sectionScreens: Record<string, { label: string; path: string; icon: string }[]> = {
-    platform_dashboard: [
-      { label: t("board.dash.home"), path: withOrgId(slug, "/org/dashboard"), icon: "layout-dashboard" },
-      { label: t("board.report"), path: withOrgId(slug, "/org/reports"), icon: "chart-column" },
-    ],
-    platform_messages: [
-      { label: t("messages.view.title"), path: withOrgId(slug, "/org/messages"), icon: "message-circle" },
-      { label: t("web.notifications.title"), path: withOrgId(slug, "/org/messages/notifications"), icon: "bell" },
-      { label: t("home.received.title"), path: withOrgId(slug, "/org/messages/received"), icon: "inbox" },
-    ],
-    platform_services: [
-      { label: t("board.services.all"), path: withOrgId(slug, "/org/services"), icon: "layout-grid" },
-      // The apps' own service screens (place "services"), each a row.
-      ...menus.filter((m) => m.place === "services" && m.path).map((m) => ({ label: m.label, path: m.path!, icon: m.icon })),
-    ],
-  };
+  const sectionScreens = orgSectionScreens(slug, t, menus);
   const sectionRow = topRows.find((m) => m.id === section);
   const sectionMenus: MenuItem[] = sectionRow
     ? [
@@ -772,6 +756,20 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         })),
       ]
     : [];
+  // The right column follows the panel: the screen chosen in it names the column and says what it is for, over
+  // the organisation at a glance (a screen with a panel of its own draws it instead, shared/board-side).
+  const screenRows: MenuItem[] = !sectioned
+    ? []
+    : sectionRow
+      ? sectionMenus.filter((m) => m.path)
+      : section === "manage"
+        ? manageRows
+        : selected && selected.id !== PLATFORM_APP
+          ? appMenus(selected).filter((m) => m.path)
+          : [];
+  const screen = screenRows.filter(onRow).sort((a, b) => b.path!.length - a.path!.length)[0];
+  const sectionLabel = sections.find((item) => item.id === section)?.label ?? "";
+  const screenNote = screenNoteFor(pathname, inApp);
   const panel = (onNavigate?: () => void, slot = "panel") => {
     const draw = (list: MenuItem[], all = false) => (
       <AppMenuGroups
@@ -1229,6 +1227,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <div id={BOARD_SIDE} className="peer" />
                 <div className="peer-[:not(:empty)]:hidden">
                   <OrgSide
+                    title={screen?.label ?? sectionLabel}
+                    sub={screen ? sectionLabel : undefined}
+                    note={screenNote ? t(screenNote) : undefined}
                     name={tenantLabel}
                     role={role}
                     members={memberCount}
