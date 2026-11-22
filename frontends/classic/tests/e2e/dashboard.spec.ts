@@ -82,10 +82,10 @@ test("the home is the person's board", async ({ page, baseURL }) => {
   await stubHome(page, { apps: [] });
   await page.goto(home(baseURL));
 
-  // The v1.118.0 home: the greeting, what is left to do, the apps card.
+  // The home: the greeting and what is left to do; no apps card (2026-11-22, the owner's).
   await expect(page.getByRole("heading", { name: `Сайн байна уу, ${ME.name}` })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Танд хийх зүйл" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Миний аппууд" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Миний аппууд" })).toHaveCount(0);
 });
 
 test("on a phone the page never scrolls sideways", async ({ browser, baseURL }) => {
