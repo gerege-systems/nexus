@@ -52,6 +52,8 @@ import { ConsolePhone } from "@/portals/admin/console/console-phone";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { usePoll } from "@/shared/hooks/use-poll";
 import { GroupModeSwitch } from "@/shell/group-mode-switch";
+import { BOARD_SIDE } from "@/shared/board-side";
+import { OperatorSide } from "./operator-side";
 import type { GroupMode } from "@/shell/group-mode";
 
 // Drawn once in a deployment's life, so its words and steps stay out of the
@@ -632,6 +634,15 @@ export default function Console({
     const core = rail.filter((entry) => entry.id.startsWith(CORE_PREFIX) && entry.id !== SETTINGS_APP);
     const atHome = app.id.startsWith(CORE_PREFIX);
     const installed = rail.filter((entry) => !entry.id.startsWith(CORE_PREFIX));
+    // The bar's sections, as an organisation's and the person's board have theirs: each core app, the installed
+    // apps, Settings. The panel under them lists the chosen one's screens.
+    const firstHref = (entry: ConsoleApp) => entry.sections[0]?.items[0]?.href ?? home;
+    const consoleSection = settingsOpen || storeOn ? SETTINGS_APP : atHome ? app.id : "apps";
+    const consoleSections = [
+      ...core.map((entry) => ({ id: entry.id, label: text(entry, entry.label), href: firstHref(entry) })),
+      ...(installed[0] ? [{ id: "apps", label: t("cp.field.apps"), href: firstHref(installed[0]) }] : []),
+      ...(settings && settingsRows[0] ? [{ id: SETTINGS_APP, label: text(settings, settings.label), href: settingsRows[0].href }] : []),
+    ];
     const appTiles: Tile[] = installed.map((entry) => ({
       id: entry.id,
       href: entry.sections[0]?.items[0]?.href ?? home,
@@ -677,32 +688,34 @@ export default function Console({
     const panel = (onNavigate?: () => void) =>
       atHome ? (
         <>
-          {core.map((entry) => (
-            <MenuGroup
-              key={entry.id}
-              id={entry.id}
-              title={text(entry, entry.label)}
-              closed={closedGroups.includes(entry.id)}
-              onToggle={onToggle}
-            >
-              {entry.sections
-                .flatMap((section) => section.items)
-                .map((item) => (
-                  <React.Fragment key={item.href}>
-                    <NavLink
-                      href={item.href}
-                      active={isOn(item)}
-                      icon={item.icon}
-                      label={text(entry, item.label)}
-                      onNavigate={onNavigate}
-                      badge={badgeFor(item.href)}
-                    />
-                    <DashboardSubItems href={item.href} onNavigate={onNavigate} />
-                  </React.Fragment>
-                ))}
-            </MenuGroup>
-          ))}
-          {settings && (
+          {core
+            .filter((entry) => entry.id === consoleSection)
+            .map((entry) => (
+              <MenuGroup
+                key={entry.id}
+                id={entry.id}
+                title={text(entry, entry.label)}
+                closed={closedGroups.includes(entry.id)}
+                onToggle={onToggle}
+              >
+                {entry.sections
+                  .flatMap((section) => section.items)
+                  .map((item) => (
+                    <React.Fragment key={item.href}>
+                      <NavLink
+                        href={item.href}
+                        active={isOn(item)}
+                        icon={item.icon}
+                        label={text(entry, item.label)}
+                        onNavigate={onNavigate}
+                        badge={badgeFor(item.href)}
+                      />
+                      <DashboardSubItems href={item.href} onNavigate={onNavigate} />
+                    </React.Fragment>
+                  ))}
+              </MenuGroup>
+            ))}
+          {settings && consoleSection === SETTINGS_APP && (
             <MenuGroup
               id={SETTINGS_APP}
               title={text(settings, settings.label)}
@@ -796,7 +809,25 @@ export default function Console({
                     className={cn(BOXED, "hidden lg:inline-flex", !panelOpen && "bg-accent-soft text-accent")}
                     onClick={togglePanel}
                   />
-                  <nav aria-label={t("web.label.breadcrumb")} className="ms-1 hidden min-w-0 items-center gap-2 text-sm sm:flex">
+                  {/* The bar's sections from lg (the trail below it). */}
+                  <nav aria-label={t("cp.field.apps")} className="ms-2 hidden items-stretch gap-6 self-stretch lg:flex">
+                    {consoleSections.map((item) => (
+                      <Link
+                        key={item.id}
+                        href={item.href}
+                        aria-current={item.id === consoleSection ? "page" : undefined}
+                        className={cn(
+                          "flex items-center text-[15px] whitespace-nowrap",
+                          item.id === consoleSection
+                            ? "font-bold text-foreground shadow-[inset_0_-3px_0_currentColor]"
+                            : "font-semibold text-subtle hover:text-foreground",
+                        )}
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </nav>
+                  <nav aria-label={t("web.label.breadcrumb")} className="ms-1 hidden min-w-0 items-center gap-2 text-sm sm:flex lg:hidden">
                     <span className="shrink-0 font-semibold text-subtle max-md:hidden">{t("cp.view.title")}</span>
                     {crumbs.map((crumb, i) => (
                       <React.Fragment key={crumb}>
@@ -821,11 +852,20 @@ export default function Console({
                 </>
               }
             />
-            <main data-work-area className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-              {settingsTabs}
-              {startBanner}
-              {children}
-            </main>
+            {/* The work area and, from lg, the right column: what a screen picked (shared/board-side), else the operator. */}
+            <div className="flex min-h-0 flex-1">
+              <main data-work-area className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+                {settingsTabs}
+                {startBanner}
+                {children}
+              </main>
+              <div data-side-column className="hidden w-[340px] shrink-0 overflow-y-auto border-s border-line bg-surface lg:block">
+                <div id={BOARD_SIDE} className="peer" />
+                <div className="peer-[:not(:empty)]:hidden">
+                  <OperatorSide name={operator.name || operator.email} email={operator.email} role={t(`cp.role.${operator.role}`)} />
+                </div>
+              </div>
+            </div>
           </div>
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetContent side="left" showClose={false} aria-describedby={undefined} returnFocusTo={drawerTrigger} className="w-72 p-0">
