@@ -47,19 +47,24 @@ const SECTIONS = ["/account/dashboard", "/account/messages", "/account/services"
 /** The platform's own rows: grouped as the menu groups them («Миний тохиргоо»), not all under one app. */
 const PLATFORM = "nexus.platform";
 
+/** The bar's «Тохиргоо» (frame.tsx marks the same). */
+const SETTINGS = /^\/account\/(settings|profile|eid)(\/|$)/;
+
 const holds = (pathname: string, path: string) => pathname === path || pathname.startsWith(`${path}/`) || pathname.startsWith(`${path}?`);
 
 /**
  * The screens beside the open one: its group's (the person's settings), or its app's. The longest path that
  * holds the address is the screen that is open.
  */
-function sideRows(pathname: string, menus: BoardMenu[]) {
+function sideRows(pathname: string, menus: BoardMenu[], group = pathname) {
   const rows = menus.filter((m) => m.path && !SECTIONS.includes(m.path));
-  const here = rows.filter((m) => holds(pathname, m.path!)).sort((a, b) => b.path!.length - a.path!.length)[0];
-  if (!here) return { rows: [], here, label: "" };
+  const at = (path: string) => rows.filter((m) => holds(path, m.path!)).sort((a, b) => b.path!.length - a.path!.length)[0];
+  const here = at(group);
+  if (!here) return { rows: [], here: undefined, label: "" };
   const own = here.app_id === PLATFORM ? (m: BoardMenu) => m.parent_id === here.parent_id : (m: BoardMenu) => m.app_id === here.app_id;
-  const group = here.app_id === PLATFORM ? menus.find((m) => m.id && m.id === here.parent_id)?.label : here.app_name;
-  return { rows: rows.filter(own).sort((a, b) => a.order - b.order), here, label: group || "" };
+  const title = here.app_id === PLATFORM ? menus.find((m) => m.id && m.id === here.parent_id)?.label : here.app_name;
+  // Drawn for a screen of the group that is no row of it (an e-ID page under «Тохиргоо»): no row is marked.
+  return { rows: rows.filter(own).sort((a, b) => a.order - b.order), here: at(pathname) === here ? here : undefined, label: title || "" };
 }
 
 /**
@@ -67,8 +72,11 @@ function sideRows(pathname: string, menus: BoardMenu[]) {
  * at the right edge (./side-menu WithMenu, the layout of contract.mn's settings). One screen alone needs no menu.
  */
 function WithSide({ pathname, menus, children }: { pathname: string; menus: BoardMenu[]; children: React.ReactNode }) {
-  const { rows, here, label } = sideRows(pathname, menus);
-  if (rows.length < 2) return <>{children}</>;
+  // The 3-panel standard: every screen with a menu — its group's, its app's even when it has one screen, or
+  // «Тохиргоо»'s for the settings' screens that are no row of it (e-ID's pages).
+  const own = sideRows(pathname, menus);
+  const { rows, here, label } = own.rows.length || !SETTINGS.test(pathname) ? own : sideRows(pathname, menus, "/account/profile");
+  if (rows.length === 0) return <>{children}</>;
   return (
     <WithMenu
       menu={

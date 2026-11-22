@@ -107,7 +107,9 @@ export function SideMenu({ label, note, items, current }: { label: string; note?
 const heading = "px-3 pb-2 text-[11.5px] font-extrabold tracking-[0.08em] text-subtle uppercase";
 
 /**
- * A screen with its menu, in three columns on a computer as contract.mn draws it, the frame's whole width:
+ * A screen with its menu, in three columns on a computer as contract.mn draws it, the frame's whole width.
+ * The standard widths, docarys-mn's (focus.css, cl.css): the menu 240px, the picked item 340px, the screen
+ * between them with 24px margins. Every person's screen is drawn so (./board-shell):
  * the menu down the left, the screen in the middle, and at the right edge the screen's picked item
  * (shared/board-side), its column there only while a screen puts one in it. data-three tells the frame to
  * leave its margins to these columns. Below lg, the menu's tiles over the screen.
@@ -116,12 +118,12 @@ export function WithMenu({ menu, children }: { menu: React.ReactNode; children: 
   return (
     <div
       data-three
-      className="grid items-start gap-7 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-0 lg:has-[>#board-side:not(:empty)]:grid-cols-[260px_minmax(0,1fr)_360px]"
+      className="grid items-start gap-7 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-0 lg:has-[>#board-side:not(:empty)]:grid-cols-[240px_minmax(0,1fr)_340px]"
     >
       <div className="lg:sticky lg:top-[72px] lg:h-[calc(100dvh-72px)] lg:overflow-y-auto lg:border-e lg:border-line lg:bg-surface lg:px-3 lg:py-6">
         {menu}
       </div>
-      <div className="flex min-w-0 flex-col gap-4 lg:min-h-[calc(100dvh-72px)] lg:px-8 lg:py-7">{children}</div>
+      <div className="flex min-w-0 flex-col gap-4 lg:min-h-[calc(100dvh-72px)] lg:px-6 lg:pt-6 lg:pb-10">{children}</div>
       <div
         id={BOARD_SIDE}
         className="hidden lg:sticky lg:top-[72px] lg:block lg:h-[calc(100dvh-72px)] lg:overflow-y-auto lg:border-s lg:border-line lg:bg-surface lg:empty:hidden"
