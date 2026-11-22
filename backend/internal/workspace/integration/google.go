@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"mime/multipart"
@@ -12,8 +11,6 @@ import (
 	"net/textproto"
 	"strings"
 	"time"
-
-	"github.com/google/uuid"
 )
 
 // driveUpload stores a file in the connected Google Drive.
@@ -88,94 +85,6 @@ func (m *Manager) driveUpload(ctx context.Context, accessToken string, conn *Con
 		return nil, fmt.Errorf("unreadable response from Google Drive: %w", err)
 	}
 	return &ExportResult{ExternalID: out.ID, URL: out.WebViewLink}, nil
-}
-
-// googleMeetCreate books a Meet link.
-//
-// There is no API that creates a Meet link on its own. A Meet conference is
-// issued by Calendar as part of an event, through conferenceData.createRequest
-// with conferenceDataVersion=1 — so a "Google Meet connector" is a Calendar
-// grant, and the event it creates is the meeting.
-func (m *Manager) googleMeetCreate(ctx context.Context, accessToken string, conn *Connector,
-	title string, startsAt time.Time, duration time.Duration) (*Meeting, error) {
-
-	if duration <= 0 {
-		duration = 30 * time.Minute
-	}
-	calendarID := strings.TrimSpace(conn.Config["calendar_id"])
-	if calendarID == "" {
-		calendarID = "primary"
-	}
-
-	event := map[string]any{
-		"summary": title,
-		"start":   map[string]string{"dateTime": startsAt.Format(time.RFC3339)},
-		"end":     map[string]string{"dateTime": startsAt.Add(duration).Format(time.RFC3339)},
-		"conferenceData": map[string]any{
-			"createRequest": map[string]any{
-				// The request id makes the create idempotent on Google's side:
-				// a retry with the same id returns the same conference instead
-				// of issuing a second link for one appointment.
-				"requestId":             uuid.NewString(),
-				"conferenceSolutionKey": map[string]string{"type": "hangoutsMeet"},
-			},
-		},
-	}
-	body, err := json.Marshal(event)
-	if err != nil {
-		return nil, err
-	}
-
-	reqCtx, cancel := context.WithTimeout(ctx, 45*time.Second)
-	defer cancel()
-
-	endpoint := fmt.Sprintf(
-		"https://www.googleapis.com/calendar/v3/calendars/%s/events?conferenceDataVersion=1",
-		urlPathEscape(calendarID))
-	req, err := http.NewRequestWithContext(reqCtx, http.MethodPost, endpoint, bytes.NewReader(body))
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("Authorization", "Bearer "+accessToken)
-	req.Header.Set("Content-Type", "application/json")
-
-	raw, err := m.doJSON(req, "Google Calendar")
-	if err != nil {
-		return nil, err
-	}
-
-	var out struct {
-		ID             string `json:"id"`
-		HangoutLink    string `json:"hangoutLink"`
-		HTMLLink       string `json:"htmlLink"`
-		ConferenceData struct {
-			EntryPoints []struct {
-				EntryPointType string `json:"entryPointType"`
-				URI            string `json:"uri"`
-			} `json:"entryPoints"`
-		} `json:"conferenceData"`
-	}
-	if err := json.Unmarshal(raw, &out); err != nil {
-		return nil, fmt.Errorf("unreadable response from Google Calendar: %w", err)
-	}
-
-	join := out.HangoutLink
-	if join == "" {
-		for _, ep := range out.ConferenceData.EntryPoints {
-			if ep.EntryPointType == "video" && ep.URI != "" {
-				join = ep.URI
-				break
-			}
-		}
-	}
-	if join == "" {
-		// The event exists but carries no conference. Reporting success here
-		// would put an appointment in front of a citizen with nothing to join.
-		return nil, errors.New(
-			"the calendar event was created but Google issued no Meet link — the account may not be " +
-				"permitted to create conferences")
-	}
-	return &Meeting{JoinURL: join, ExternalID: out.ID}, nil
 }
 
 // providerError is a refusal from the provider rather than a failure to reach

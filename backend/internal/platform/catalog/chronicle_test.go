@@ -32,7 +32,7 @@ func bundledCatalog(t *testing.T) []catalog.CatalogApp {
 // a diff six months later.
 func TestEveryCatalogVersionHasAChronicleEntry(t *testing.T) {
 	for _, app := range bundledCatalog(t) {
-		chronicle, kept, err := appcatalog.LoadChronicle(catalogDir, app.Slug)
+		chronicle, kept, err := catalog.LoadChronicleFile(catalogDir, app.Slug)
 		if err != nil {
 			t.Errorf("%s: %v", app.ID, err)
 			continue
@@ -75,7 +75,7 @@ func TestTheChronicleEntryTravelsInTheManifest(t *testing.T) {
 // once it is no longer the current release is not a history.
 func TestEveryChronicleFileIsValid(t *testing.T) {
 	for _, app := range bundledCatalog(t) {
-		chronicle, kept, err := appcatalog.LoadChronicle(catalogDir, app.Slug)
+		chronicle, kept, err := catalog.LoadChronicleFile(catalogDir, app.Slug)
 		if err != nil {
 			t.Errorf("%s: %v", app.ID, err)
 			continue

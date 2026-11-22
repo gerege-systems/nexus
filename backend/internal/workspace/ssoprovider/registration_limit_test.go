@@ -49,7 +49,7 @@ func TestRegistrationStandsBehindItsOwnBudget(t *testing.T) {
 // row and is then refused, while another address is not.
 func TestTheRegistrationBudgetRunsOutPerAddress(t *testing.T) {
 	t.Setenv("TRUST_PROXY_HEADERS", "")
-	limited := security.RateLimitMiddleware(NewRegistrationLimiter())(
+	limited := security.SharedRateLimitMiddleware(NewRegistrationLimiter(), nil)(
 		http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusCreated) }))
 	status := func(remoteAddr string) int {
 		req := httptest.NewRequest(http.MethodPost, "/oauth2/register", nil)

@@ -8,7 +8,6 @@ package catalog
 
 import (
 	"log/slog"
-	"sync"
 
 	manifest "github.com/gerege-systems/nexus/backend/pkg/catalog"
 )
@@ -17,23 +16,9 @@ import (
 //
 // A platform may have local apps: ones it carries itself and serves only its
 // own organisations and people, until — if ever — it sends them to the App
-// Store. They come from the bundled catalogue file and from code
-// (RegisterLocal). A registry, when one is configured, used to replace them
+// Store. They come from the bundled catalogue file. A registry, when one is configured, used to replace them
 // outright; now its catalogue is joined to them, and where both name the same
 // id the registry's wins: that is the app once it has been published.
-
-var (
-	registeredMu sync.Mutex
-	registered   []manifest.CatalogApp
-)
-
-// RegisterLocal adds an app this deployment carries in code to every catalogue
-// it serves. Call it before the catalogue is loaded.
-func RegisterLocal(app manifest.CatalogApp) {
-	registeredMu.Lock()
-	defer registeredMu.Unlock()
-	registered = append(registered, app)
-}
 
 // withLocal joins the deployment's own apps to apps.
 func (p *Provider) withLocal(apps []manifest.CatalogApp) []manifest.CatalogApp {
@@ -48,9 +33,7 @@ func (p *Provider) withLocal(apps []manifest.CatalogApp) []manifest.CatalogApp {
 		}
 		p.bundled = bundled
 	})
-	registeredMu.Lock()
-	local := append(append([]manifest.CatalogApp(nil), p.bundled...), registered...)
-	registeredMu.Unlock()
+	local := p.bundled
 
 	seen := make(map[string]bool, len(apps))
 	for _, app := range apps {

@@ -139,9 +139,9 @@ func TestSafeCORSOrigins(t *testing.T) {
 	}
 }
 
-func TestRateLimitMiddleware(t *testing.T) {
+func TestSharedRateLimitMiddlewareWithoutAStore(t *testing.T) {
 	limiter := security.NewIPRateLimiter(rate.Limit(2), 2) // 2 requests allowed
-	middleware := security.RateLimitMiddleware(limiter)
+	middleware := security.SharedRateLimitMiddleware(limiter, nil)
 
 	handler := middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)

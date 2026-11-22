@@ -40,7 +40,7 @@ func TestRateLimitKey(t *testing.T) {
 // neighbours never share.
 func TestRateLimitMiddlewareCountsAnIPv6NetworkAsOneCaller(t *testing.T) {
 	t.Setenv("TRUST_PROXY_HEADERS", "")
-	handler := security.RateLimitMiddleware(security.NewIPRateLimiter(rate.Limit(0.001), 2))(
+	handler := security.SharedRateLimitMiddleware(security.NewIPRateLimiter(rate.Limit(0.001), 2), nil)(
 		http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) }))
 	status := func(remoteAddr string) int {
 		req := httptest.NewRequest(http.MethodPost, "/auth/login", nil)

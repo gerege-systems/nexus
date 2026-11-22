@@ -35,5 +35,5 @@ Distribution өөрийн `catalog/apps.json`-ийг образ барихдаа
 энэ каталогт байхгүй. Файлууд **зориуд үлдсэн**: тэр хувилбарууд үнэхээр гарсан
 бөгөөд устгасан түүх түүх биш (CHANGELOG — «`contacts.json` is kept and marked
 retired, as `esign.json` was»). Одоо ямар ч код тэднийг уншдаггүй —
-`appcatalog.LoadChronicle` зөвхөн `apps.json`-д байгаа slug-ийн файлыг нээнэ.
+`catalog.LoadChronicleFile` (`backend/pkg/catalog`) зөвхөн `apps.json`-д байгаа slug-ийн файлыг нээнэ.
 Шинэ апп тэдгээрийн slug-ийг авбал хуучин түүх нь дээр нь үргэлжилнэ.

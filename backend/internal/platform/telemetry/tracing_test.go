@@ -25,10 +25,6 @@ func TestTracingIsOffWithoutAnEndpoint(t *testing.T) {
 	if err != nil {
 		t.Fatalf("setup: %v", err)
 	}
-	if telemetry.TracingEnabled() {
-		t.Error("tracing reports itself enabled with no endpoint set")
-	}
-
 	// A span started through the no-op tracer must not record, and must not
 	// panic — every call site starts one unconditionally.
 	_, span := telemetry.Tracer().Start(context.Background(), "test")

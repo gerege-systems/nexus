@@ -40,23 +40,6 @@ func (s *Store) SaveConsent(ctx context.Context, tenantID, userID, clientID stri
 	return err
 }
 
-// RevokeConsent withdraws a grant and every token issued under it.
-//
-// One statement: two left a window in which the consent was gone but the
-// tokens it had issued still worked, and a failure between them left it open.
-func (s *Store) RevokeConsent(ctx context.Context, userID, clientID string) error {
-	_, err := s.db.Exec(ctx, `
-		WITH withdrawn AS (
-			DELETE FROM workspace.oauth2_consents WHERE user_id = $1 AND client_id = $2
-		)
-		UPDATE workspace.oauth2_tokens SET revoked_at = NOW()
-		 WHERE user_id = $1 AND client_id = $2 AND revoked_at IS NULL`, userID, clientID)
-	if err != nil {
-		return fmt.Errorf("revoke consent: %w", err)
-	}
-	return nil
-}
-
 // ClientActivity is one client's live footprint, for the portal's audit screen.
 // The contract's own type, so the registry hands it over without a copy.
 type ClientActivity = nexus.SSOClientActivity
