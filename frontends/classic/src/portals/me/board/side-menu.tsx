@@ -107,21 +107,18 @@ export function SideMenu({ label, note, items, current }: { label: string; note?
 const heading = "px-3 pb-2 text-[11.5px] font-extrabold tracking-[0.08em] text-subtle uppercase";
 
 /**
- * A screen with its menu, in three columns on a computer as contract.mn draws it: the menu down the left,
- * the screen in the middle, and at the right edge the screen's picked item (shared/board-side), shown only
- * while a screen puts one there. data-three lets the frame give it the whole width. Below lg, the menu's
- * tiles over the screen.
+ * A screen with its menu, in three columns on a computer as contract.mn draws it, within the frame's width:
+ * the menu down the left, the screen in the middle, and on the right the screen's picked item
+ * (shared/board-side), shown only while a screen puts one there. Below lg, the menu's tiles over the screen.
  */
 export function WithMenu({ menu, children }: { menu: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div data-three className="grid items-start gap-7 lg:grid-cols-[260px_minmax(0,1fr)_auto] lg:gap-0">
-      <div className="lg:sticky lg:top-[72px] lg:h-[calc(100dvh-72px)] lg:overflow-y-auto lg:border-e lg:border-line lg:bg-surface lg:px-3 lg:py-6">
-        {menu}
-      </div>
-      <div className="flex min-w-0 flex-col gap-4 lg:min-h-[calc(100dvh-72px)] lg:px-8 lg:py-7">{children}</div>
+    <div className="grid items-start gap-7 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-6 lg:has-[>#board-side:not(:empty)]:grid-cols-[220px_minmax(0,1fr)_340px]">
+      <div className="lg:sticky lg:top-[96px]">{menu}</div>
+      <div className="flex min-w-0 flex-col gap-4">{children}</div>
       <div
         id={BOARD_SIDE}
-        className="hidden lg:sticky lg:top-[72px] lg:block lg:h-[calc(100dvh-72px)] lg:w-[360px] lg:overflow-y-auto lg:border-s lg:border-line lg:bg-surface lg:empty:hidden"
+        className="hidden overflow-hidden lg:sticky lg:top-[96px] lg:block lg:max-h-[calc(100dvh-120px)] lg:overflow-y-auto lg:rounded-2xl lg:border lg:border-line lg:bg-surface lg:empty:hidden"
       />
     </div>
   );

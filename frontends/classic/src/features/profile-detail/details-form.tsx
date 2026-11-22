@@ -276,8 +276,10 @@ export function DetailsForm({
     <div className={cn("grid items-start gap-4", !slot && "md:grid-cols-[minmax(0,1fr)_320px]")}>
       <div className="min-w-0">
         {failure ? <p className="m-0 mb-3 text-sm text-danger">{failure}</p> : null}
-        {/* Two columns where there is room, each section kept whole: the browser balances them. */}
-        <div className="gap-4 xl:columns-2">{sections}</div>
+        {/* Two columns where the list has room (its own width, not the window's), each section kept whole: the browser balances them. */}
+        <div className="@container">
+          <div className="gap-4 @3xl:columns-2">{sections}</div>
+        </div>
       </div>
       <DetailPanel
         picked={rowsByKey.get(pick) ?? null}
