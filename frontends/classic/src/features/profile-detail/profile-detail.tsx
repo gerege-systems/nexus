@@ -42,7 +42,8 @@ export function ProfileDetails({ head }: { head?: ReactNode }) {
   const shares = useResource(() => detailsApi.shares().catch(() => [] as Share[]), { initial: [] as Share[] });
 
   const party = home ? "person" : "organisation";
-  const fields = (catalog.data?.fields ?? []).filter((f) => f.party === party);
+  // The Gerege ID is the account's own number, not a detail anyone fills in or asks for: not listed (as docarys-mn).
+  const fields = (catalog.data?.fields ?? []).filter((f) => f.party === party && f.code !== "person.ge_id");
   const values = new Map((mine.data ?? []).map((v) => [v.code, v]));
   const filled = fields.filter((f) => values.get(f.code)?.value).length;
   const percent = fields.length ? Math.round((filled * 100) / fields.length) : 0;

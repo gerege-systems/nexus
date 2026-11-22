@@ -62,9 +62,13 @@ export function DetailsForm({
 }) {
   const { t, locale } = useI18n();
   // e-ID's fields gather in a card of their own on top; the signatories keep theirs, a row a person.
-  // e-ID's fields gather on top in two halves, side by side: what every connection sees (open), and the rest.
+  // e-ID's fields gather on top in two even halves, side by side: what every connection sees (open), and the
+  // rest; the open half's last ones go to the other while it is the longer by two or more.
+  const eidFields = catalog.filter((f) => f.source === "eid" && f.code !== "org.signatories");
+  const opens = eidFields.filter((f) => f.open);
+  const openHalf = new Set(opens.slice(0, Math.min(opens.length, Math.ceil(eidFields.length / 2))).map((f) => f.code));
   const fields = catalog.map((f) =>
-    f.source === "eid" && f.code !== "org.signatories" ? { ...f, category: f.open ? "eid_open" : "eid" } : f,
+    f.source === "eid" && f.code !== "org.signatories" ? { ...f, category: openHalf.has(f.code) ? "eid_open" : "eid" } : f,
   );
   const [pick, setPick] = useState(linked);
   // On a computer in the board the panel is the frame's third column; elsewhere it stands beside the list.
