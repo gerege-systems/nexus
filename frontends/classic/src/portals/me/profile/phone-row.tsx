@@ -63,10 +63,10 @@ export function PhoneRow() {
   return (
     <div className="p-4 flex flex-wrap items-center gap-3">
       <Smartphone className="w-5 h-5 text-muted shrink-0" aria-hidden="true" />
-      <div className="flex-1 min-w-0">
+      <div className="min-w-40 flex-1">
         <p className="font-medium text-foreground">{t("profile.phone.label")}</p>
         {state && (
-          <p className="text-sm text-muted break-all">
+          <p className="text-sm break-words text-muted">
             {state.phone || t("profile.phone.not_set")}
             {state.phone && (
               <Badge tone={verified ? "success" : "warning"} className="ml-2 align-middle">
