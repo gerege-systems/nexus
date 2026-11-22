@@ -22,7 +22,15 @@ import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useLive } from "@/shared/live";
 import { useI18n } from "@/shared/i18n";
-import { ConversationMarks, Face, MessagesEmpty, MessagesShell, MessengerFilters, shortWhen } from "@/shared/messages-shell";
+import {
+  ConversationMarks,
+  Face,
+  MessagesEmpty,
+  MessagesShell,
+  MessengerFilters,
+  shortWhen,
+  type MessengerFilter,
+} from "@/shared/messages-shell";
 import { partnersApi } from "@/features/partners/api";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { RequestDetail, RequestEntry } from "@/shared/request-table";
@@ -32,9 +40,7 @@ import { isHome } from "@/shell/workspace-kind.mjs";
 import { messagesApi, partyOf, type Conversation } from "./api";
 import { AddPartnerDialog, AskDetails, PartnerEntry, PartnerTools, usePartners } from "@/features/partners/partners";
 import { useShareRequests } from "@/features/profile-detail/profile-detail";
-import { useWide } from "@/shared/board-side";
 import { useRequests } from "./requests";
-import { Chip, FilterPane, OwnChip, type View } from "./messenger-filters";
 import { Thread } from "./thread";
 
 /** What a conversation is called, to this reader. */
@@ -121,17 +127,8 @@ export function Messenger() {
   }, [elsewhere, tried, wanted, switchTo]);
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
-  // The list's filter (docarys-mn's «Чат»): by state — all, unread, waiting on an answer — or by who it is with.
-  const [view, setView] = useState<View>("all");
-  const wide = useWide();
-  const kindOf = (c: Conversation): View =>
-    c.kind === "staff" ? "staff" : c.kind === "partner" ? (c.party_kind === "personal" ? "person" : "org") : home ? "org" : "person";
-  const fits = (c: Conversation, v: View) =>
-    v === "all" ? true : v === "unread" ? c.unread > 0 : v === "waiting" ? false : kindOf(c) === v;
-  const shown = list?.filter((c) => fits(c, view) && (!needle || titleOf(c, home, me?.id).toLowerCase().includes(needle)));
-  // Requests and partners not written to yet are rows of «Бүгд»; what waits on an answer, of «Хүлээгдэж буй» too.
-  const extras = view === "all";
-  const waiting = view === "all" || view === "waiting";
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const shown = list?.filter((c) => (!unreadOnly || c.unread > 0) && (!needle || titleOf(c, home, me?.id).toLowerCase().includes(needle)));
   const shownRequests = requests.rows.filter(
     (row) => !needle || `${row.title} ${row.detail ?? ""} ${row.party} ${row.app}`.toLowerCase().includes(needle),
   );
@@ -194,46 +191,6 @@ export function Messenger() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once the list has a first and nothing is open
   }, [phone, elsewhere, open, first, mode]);
   const unreadCount = list?.filter((c) => c.unread > 0).length ?? 0;
-  // «Бүгд» counts every row it shows: the conversations, what waits on an answer, the partners not written to.
-  const countOf = (v: View) =>
-    v === "waiting"
-      ? waitingRows.length
-      : (list ?? []).filter((c) => fits(c, v)).length + (v === "all" ? waitingRows.length + unwritten.length : 0);
-  // On a computer the filters are a column of their own, left of the list, each with its count (docarys-mn's «Чат»).
-  const filterGroups: [string, [View, string, string][]][] = [
-    [
-      t("messages.filter.status"),
-      [
-        ["all", t("messages.filter.all"), "bg-success-solid"],
-        ...(shows("unread") ? [["unread", t("messages.state.unread"), "bg-warning-solid"] as [View, string, string]] : []),
-        ["waiting", t("messages.filter.waiting"), "bg-accent"],
-      ],
-    ],
-    [
-      t("messages.filter.kind"),
-      (
-        [
-          ["org", t("messages.filter.org"), "bg-success-solid"],
-          ["person", t("messages.filter.person"), "bg-success-solid"],
-          ["staff", t("messages.filter.staff"), "bg-success-solid"],
-        ] as [View, string, string][]
-      ).filter(([v]) => v !== "staff" || countOf("staff") > 0),
-    ],
-  ];
-  const filterPane = (
-    <FilterPane
-      groups={filterGroups}
-      active={!mode && !own ? view : null}
-      countOf={countOf}
-      onPick={(v) => {
-        setView(v);
-        if (mode || own) select("");
-      }}
-      own={extension.filters?.map((f) => (
-        <OwnChip key={f.key} filter={f} on={f === own} onPick={() => pick(f.key)} />
-      ))}
-    />
-  );
   // A partner's conversation: their tools in the «i» panel, «+ Мэдээлэл» in the composer.
   const withPartner = (p: (typeof partners.active)[number] | undefined, back: () => void) =>
     p ? { aside: <PartnerTools partner={p} state={partners} onEnded={back} />, ask: <AskDetails partner={p} /> } : {};
@@ -262,7 +219,6 @@ export function Messenger() {
     <>
       <MessagesShell
         label={t("messages.view.title")}
-        filters={wide ? filterPane : undefined}
         hint={partners.manage ? t("messages.view.add_hint") : undefined}
         search={query}
         onSearch={setQuery}
@@ -285,39 +241,36 @@ export function Messenger() {
           ) : null
         }
         top={
-          wide ? null : (
-            <>
-              {/* The filters as one tray, as the board's menus: the one shown its icon and name, the rest their icon.
-                On a computer they are the column left of the list (filterPane). */}
-              <div className="px-4 pb-2">
-                <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-2xl bg-background-muted p-1 max-md:w-auto max-md:gap-1.5 max-md:rounded-none max-md:bg-transparent max-md:p-0">
-                  {(
-                    [
-                      ["all", !mode && !own && view === "all", t("messages.filter.all"), 0, <MessagesSquare key="i" />],
-                      ["unread", !mode && !own && view === "unread", t("messages.state.unread"), unreadCount, <Mail key="i" />],
-                    ] as const
-                  )
-                    .filter(([key]) => key === "all" || shows(key))
-                    .map(([key, on, label, n, icon]) => (
-                      <Chip
-                        key={key}
-                        on={on}
-                        label={label}
-                        n={n}
-                        icon={icon}
-                        onClick={() => {
-                          setView(key);
-                          if (mode || own) select("");
-                        }}
-                      />
-                    ))}
-                  {extension.filters?.map((f) => (
-                    <OwnChip key={f.key} filter={f} on={f === own} onPick={() => pick(f.key)} />
+          <>
+            {/* The filters as one tray, as the board's menus: the one shown its icon and name, the rest their icon. */}
+            <div className="px-4 pb-2">
+              <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-2xl bg-background-muted p-1 max-md:w-auto max-md:gap-1.5 max-md:rounded-none max-md:bg-transparent max-md:p-0">
+                {(
+                  [
+                    ["all", !mode && !own && !unreadOnly, t("messages.filter.all"), 0, <MessagesSquare key="i" />],
+                    ["unread", !mode && !own && unreadOnly, t("messages.state.unread"), unreadCount, <Mail key="i" />],
+                  ] as const
+                )
+                  .filter(([key]) => key === "all" || shows(key))
+                  .map(([key, on, label, n, icon]) => (
+                    <Chip
+                      key={key}
+                      on={on}
+                      label={label}
+                      n={n}
+                      icon={icon}
+                      onClick={() => {
+                        setUnreadOnly(key === "unread");
+                        if (mode || own) select("");
+                      }}
+                    />
                   ))}
-                </div>
+                {extension.filters?.map((f) => (
+                  <OwnChip key={f.key} filter={f} on={f === own} onPick={() => pick(f.key)} />
+                ))}
               </div>
-            </>
-          )
+            </div>
+          </>
         }
         list={
           <>
@@ -336,9 +289,9 @@ export function Messenger() {
                   </Alert>
                 ) : null}
                 {list === null && !failure ? [0, 1, 2].map((i) => <Skeleton key={i} className="m-2 h-12" />) : null}
-                {!needle && extras ? marks.turn : null}
+                {!needle && !unreadOnly ? marks.turn : null}
                 {/* What waits on an answer and is not a partner's chat card: a connection, an app's request. */}
-                {!waiting
+                {unreadOnly
                   ? null
                   : waitingRows
                       .filter((row) => !row.sent)
@@ -351,9 +304,7 @@ export function Messenger() {
                           onPick={() => pickRequest(row.key)}
                         />
                       ))}
-                {shown?.length === 0 && !(waiting && waitingRows.length) ? (
-                  <p className="m-0 px-4 py-10 text-center text-sm text-subtle">{t("messages.view.empty")}</p>
-                ) : null}
+                {shown?.length === 0 ? <p className="m-0 px-4 py-10 text-center text-sm text-subtle">{t("messages.view.empty")}</p> : null}
                 {shown?.map((c) => {
                   const name = titleOf(c, home, me?.id);
                   const unread = c.id !== openId ? c.unread : 0;
@@ -396,14 +347,14 @@ export function Messenger() {
                     </button>
                   );
                 })}
-                {!waiting
+                {unreadOnly
                   ? null
                   : waitingRows
                       .filter((row) => row.sent)
                       .map((row) => (
                         <RequestEntry key={row.key} row={row} sent on={row.key === pickedRequest} onPick={() => pickRequest(row.key)} />
                       ))}
-                {!extras
+                {unreadOnly
                   ? null
                   : unwritten.map((p) => (
                       <PartnerEntry
@@ -486,3 +437,53 @@ export function Messenger() {
 }
 
 const noMarks = (): { tag: (c: unknown) => ReactNode; turn?: ReactNode } => ({ tag: () => null });
+
+/** A filter in the tray: shown, its icon and name (and count); else its icon alone, the count a badge on it. */
+function Chip({ on, label, n, icon, onClick }: { on: boolean; label: string; n: number; icon?: ReactNode; onClick: () => void }) {
+  const named = on || !icon;
+  // A phone's chips are words (design 5в): each its name and count, the one shown dark; a computer's the tray's icons.
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      aria-label={n ? `${label} ${n}` : label}
+      title={label}
+      onClick={onClick}
+      className={cn(
+        "relative flex h-9 flex-none items-center justify-center gap-2 rounded-xl text-[14px] font-semibold whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]",
+        "max-md:h-11 max-md:w-auto max-md:gap-1.5 max-md:rounded-[22px] max-md:border max-md:px-3 max-md:font-bold max-md:shadow-none",
+        named ? "px-3" : "w-10",
+        on
+          ? "bg-accent-soft text-accent-subtle-foreground shadow-sm max-md:border-foreground max-md:bg-foreground max-md:text-background"
+          : "bg-surface text-foreground hover:bg-line max-md:border-line",
+      )}
+    >
+      <span className="contents max-md:hidden">{icon}</span>
+      <span className={named ? undefined : "md:hidden"}>{label}</span>
+      {n ? (
+        <>
+          <span
+            className={cn(
+              "hidden h-5 min-w-5 place-items-center rounded-full px-1.5 text-xs font-extrabold max-md:grid",
+              on ? "bg-background text-foreground" : "bg-background-muted text-foreground",
+            )}
+          >
+            {n > 99 ? "99+" : n}
+          </span>
+          {named ? (
+            <span className="font-mono text-xs opacity-70 max-md:hidden">{n}</span>
+          ) : (
+            <span className="absolute -top-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-on-accent max-md:hidden">
+              {n > 99 ? "99+" : n}
+            </span>
+          )}
+        </>
+      ) : null}
+    </button>
+  );
+}
+
+/** A distribution's filter: its count is its own hook's. */
+function OwnChip({ filter, on, onPick }: { filter: MessengerFilter; on: boolean; onPick: () => void }) {
+  return <Chip on={on} label={filter.label} n={filter.useCount?.() ?? 0} icon={filter.icon} onClick={onPick} />;
+}

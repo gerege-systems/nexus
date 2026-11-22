@@ -52,12 +52,6 @@ export const messages = {
   "messages.action.switch": { mn: "Шилжих", en: "Switch" },
   "messages.state.unread": { mn: "Уншаагүй", en: "Unread" },
   "messages.filter.all": { mn: "Бүгд", en: "All" },
-  "messages.filter.status": { mn: "Төлөв", en: "Status" },
-  "messages.filter.kind": { mn: "Төрөл", en: "Kind" },
-  "messages.filter.waiting": { mn: "Хүлээгдэж буй", en: "Waiting" },
-  "messages.filter.org": { mn: "Байгууллага", en: "Organisations" },
-  "messages.filter.person": { mn: "Хувь хүн", en: "People" },
-  "messages.filter.staff": { mn: "Хамт олон", en: "Colleagues" },
   // «Хүсэлт»: which way a request went.
   "messages.request.received": { mn: "Ирсэн", en: "Received" },
   "messages.request.sent": { mn: "Илгээсэн", en: "Sent" },
