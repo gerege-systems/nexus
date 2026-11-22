@@ -352,8 +352,8 @@ export function BoardFrame({
         className={cn(
           "mx-auto flex w-full flex-col gap-4 pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-16",
           // One width for every screen in the frame, the header's too; a screen in three columns fills it.
-          // The whole width, as the bar; a screen in three columns (./side-menu, data-three) brings its own margins.
-          "px-4 pt-8 sm:px-6 lg:has-[[data-three]]:p-0",
+          // The whole width, as the bar; a screen in three columns (./side-menu, data-three) and the messenger bring their own margins.
+          cn("px-4 pt-8 sm:px-6 lg:has-[[data-three]]:p-0", inMessages && "md:px-0"),
         )}
       >
         {children}
