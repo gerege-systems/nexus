@@ -30,3 +30,15 @@
   font-size: var(--fs-desc);
   color: var(--color-subtle);
 }
+
+/*
+ * The messenger (shared/messages-shell, data-messenger) fills the work area edge to edge, in the person's board
+ * and in an organisation's shell alike: the area gives up its margins, and in the shell — a column of fixed
+ * height — the messenger takes all of it.
+ */
+:is([data-work-area], [data-board-area]):has([data-messenger]) {
+  padding: 0;
+}
+[data-work-area] [data-messenger] {
+  height: 100%;
+}
