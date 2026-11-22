@@ -330,8 +330,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // The app rail, or every app in the panel's tree (AppsTree, where everybody starts): the group switch's first segment.
   const [railChoice, setRailChoice] = useState<boolean>();
   useEffect(() => setRailChoice({ true: true, false: false }[localStorage.getItem(RAIL_KEY) ?? ""]), []);
-  // An organisation has no app rail: its apps are the bar's sections (sections, below).
-  const showRail = !organisationHere && (railChoice ?? false);
+  // An organisation shows its apps' rail unless its member put it away; a home starts without.
+  const showRail = railChoice ?? organisationHere;
   // How many people the organisation has, for the panel's card. Once per
   // workspace; a home has only its person, and a failure only leaves it out.
   const [memberCount, setMemberCount] = useState<number | null>(null);
@@ -731,7 +731,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         : (topRows.filter(onRow).sort((a, b) => b.path!.length - a.path!.length)[0]?.id ?? topRows[0]?.id ?? "");
   const sections: { id: string; label: string; href: string }[] = [
     ...topRows.map((m) => ({ id: m.id, label: m.label, href: m.path! })),
-    ...appSections.map((app) => ({ id: app.id, label: app.name, href: app.path })),
+    // With the rail the apps are its tiles, not again the bar's sections.
+    ...(showRail ? [] : appSections.map((app) => ({ id: app.id, label: app.name, href: app.path }))),
     ...(manageGroup && manageRows[0] ? [{ id: "manage", label: manageGroup.label, href: manageRows[0].path! }] : []),
   ];
   // An organisation's bar has them (a person's home is the board's); with the rail the panel is the app's, as before.
@@ -1085,7 +1086,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             )
           }
           // Always a foot, so its hairline stays level with the rail's.
-          footer={<div className="h-9">{groupSwitch("panel", foldButton, showRail || organisationHere ? undefined : railButton)}</div>}
+          footer={<div className="h-9">{groupSwitch("panel", foldButton, railButton)}</div>}
           className={cn(
             "h-auto w-72 bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3",
             panelOpen && "lg:flex",

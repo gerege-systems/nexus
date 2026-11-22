@@ -205,8 +205,8 @@ test("a home is the person's portal: the board's frame, its sections in the bar 
   expect(screen.queryAllByRole("link", { name: /web\.label\.store_short|web\.menu\.app_store|Дэлгүүр/ })).toHaveLength(0);
 });
 
-test("an organisation has no app rail, even asked for; Platform carries the chrome app; no settings button in the top bar", async () => {
-  localStorage.setItem("gerege_app_rail", "true"); // asked for, as a home may: an organisation's apps are the bar's sections
+test("an organisation's Platform carries the chrome app without a tile of its own, and no settings button in the top bar", async () => {
+  localStorage.setItem("gerege_app_rail", "true"); // the rail shown: an organisation starts without it (AppsTree)
   api.getMe.mockResolvedValue({ id: "u-1", workspace_kind: "organisation" } as never);
   api.getMenus.mockResolvedValue([
     {
@@ -279,10 +279,11 @@ test("an organisation has no app rail, even asked for; Platform carries the chro
 
   shellAt("/org/dashboard");
 
-  // No rail: its apps are the bar's sections (shell/layout), the brand no switcher.
-  await waitFor(() => expect(screen.getAllByRole("link", { name: /Хянах самбар/ }).length).toBeGreaterThan(0));
-  expect(railTiles()).toHaveLength(0);
+  // The rail's mark is the brand's logo, no longer a switcher (the profile dropdown's card changes the
+  // workspace); Platform's tile is the way to the dashboard.
+  await waitFor(() => expect(railTiles().length).toBeGreaterThan(0));
   expect(document.querySelector("button[data-brand]")).toBeNull();
+  expect(railTiles().map((a) => a.getAttribute("aria-label"))[0]).toBe("Платформ");
   // The top bar has no settings button; wherever the store is linked, it is /apps.
   for (const a of screen.queryAllByRole("link", { name: /Апп Дэлгүүр/ })) expect(a.getAttribute("href")).toBe("/apps");
   expect(screen.getByRole("link", { name: /Хүмүүс/ }).getAttribute("href")).toBe("/organisation/people");
