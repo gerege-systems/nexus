@@ -78,7 +78,6 @@ export const home = {
   "home.live.label": { mn: "Шууд шинэчлэгдэнэ", en: "Live update" },
   "home.live.updated": { mn: "Сүүлд шинэчилсэн: {time}. Одоо шинэчлэх", en: "Last updated {time}. Refresh now" },
 
-  "home.account.title": { mn: "Миний данс", en: "My account" },
   "home.account.member_since": { mn: "Бүртгүүлсэн: {day}", en: "Member since {day}" },
   "home.action.profile": { mn: "Профайл", en: "Profile" },
   "home.action.apps": { mn: "Аппууд", en: "Apps" },
@@ -95,22 +94,7 @@ export const home = {
 
   "home.identity.title": { mn: "Таних тэмдэг ба аюулгүй байдал", en: "Identity and security" },
   "home.identity.verified": { mn: "e-ID-ээр баталгаажсан", en: "Verified with e-ID" },
-  "home.identity.unverified": { mn: "e-ID холбоогүй", en: "e-ID not linked" },
   "home.identity.detail": { mn: "{provider} · сүүлд {day}", en: "{provider} · last used {day}" },
-  "home.identity.link": { mn: "e-ID-ээ холбох", en: "Link e-ID" },
-  // «Миний гэр (нэгтгэсэн)».
-  "home.account.joined": { mn: "{day}-нд бүртгүүлсэн", en: "joined {day}" },
-  "home.account.settings": { mn: "Бүх тохиргоо →", en: "All settings →" },
-  "home.security.title": { mn: "Дансны хамгаалалт", en: "Account protection" },
-  "home.security.weak": { mn: "сул", en: "weak" },
-  "home.security.fair": { mn: "дунд", en: "fair" },
-  "home.security.strong": { mn: "сайн", en: "strong" },
-  "home.security.weak_hint": {
-    mn: "Нэвтрэх ганц арга алдагдвал данс руугаа орж чадахгүй",
-    en: "Lose your one way in and you lose the account",
-  },
-  "home.security.fair_hint": { mn: "Нэмэлт арга нэмбэл данс тань илүү найдвартай", en: "Another way in makes the account safer" },
-  "home.stat.apps": { mn: "Апп", en: "Apps" },
   "home.cta.view": { mn: "Харах →", en: "View →" },
   "home.cta.add": { mn: "Нэмэх →", en: "Add →" },
   "home.cta.all": { mn: "Бүгд →", en: "All →" },

@@ -527,18 +527,18 @@ Distribution өөрийн person app-ийг хүн бүрт анхдагчаар
 | `app/(apps)/apps/<slug>/layout.tsx` | Аппын толийг (`shared/i18n/apps/<slug>.ts`) import хийж бүртгэнэ — тэр route-ийн chunk-д л орно (`shared/i18n/apps/index.ts`) |
 | `app/(apps)/apps/<slug>/page.tsx`, `…/<feature>/page.tsx` | App-ийн `Menus()`-ийн `Path` бүрт нэг ажлын мужийн дэлгэц |
 | `shared/i18n/apps/<slug>.ts` | mn ба en эх ([Орчуулга](TRANSLATION.md)) |
-| `shared/person-screens.ts` | Хүний дэлгэцтэй бол slug → зам (`PERSON_SCREENS`, цөмд хоосон); хүний самбар («Миний аппууд») тэндээс холбоос гаргана |
+| `shared/person-screens.ts` | `holds(apps, slug)` — хүнд тэр апп суусан, идэвхтэй эсэх (`GET /person/apps`) |
 
 **Хүн аппдаа хаанаас хүрэх вэ.** Гэрийн цэс `MenuPermission` зарласан app-ийг
 бүхэлд нь алгасдаг (дээрх хэсэг), арын албатай апп түүнийг арын албандаа зарладаг.
-Тиймээс хүний орох хаалга нь `/account/dashboard`-ийн «Миний аппууд»: `GET /person/apps`
-суусан, идэвхтэй гэж хэлсэн, `shared/person-screens.ts`-д замтай апп л tile болно.
+Цөмийн хүний самбарт «Миний аппууд» хэсэг байхгүй: хүний аппын орох хаалгыг distribution
+өөрийн `/account` дээр зурна (хүний портал distribution-ийх).
 Хүнд суулгаагүй бол person gate 403 буцаана; дэлгэц нь тэр үед
 `POST /person/apps/<slug>/install`-ыг санал болгож болно, гэхдээ ердийн зам нь
 distribution-ий `host.Options.DefaultPersonApps`.
 
 **Хүний гэр.** `/account/dashboard` нь санхүүгийн тоймын бүтэцтэй (`src/portals/me/home`):
-бүртгэлийн картууд, сүүлийн үйлдэл, мэдэгдэл, «Миний аппууд». Апп гэрт карт нэмэх
+бүртгэлийн картууд, сүүлийн үйлдэл, мэдэгдэл. Апп гэрт карт нэмэх
 бол эхлээд `holds(apps, slug)` (`shared/person-screens.ts`, `GET /person/apps`), дараа нь `next/dynamic`-аар
 аппын chunk — барихгүй хүнд тэр аппын route руу ганц ч хүсэлтгүй. Нийтлэг картын хэлбэр (`IconChip`, `PillAction`, `StatCard`)
 `shared/card-parts.tsx`-д.
@@ -546,15 +546,11 @@ distribution-ий `host.Options.DefaultPersonApps`.
 **Өнгө.** `BrandAccent` (`shared/brand-accent.tsx`) нь `BRAND_THEME_COLOR`-ийг
 accent токен болгодог; hover, soft, ring, текстийн өнгийг (`app/app-screens.css`)
 түүнээс гаргана. Хүн эсвэл суулгац accent-ийг тодорхой сонгосон бол
-(`data-accent`) тэр нь давамгайлна. Portal-оор `<body>` руу гардаг sheet
-`useBrandAccentScope()`-ээр өнгөө авч явна.
+(`data-accent`) тэр нь давамгайлна.
 
 **Хөдөлгөөн.** `shared/motion` — пүршний муруйг native клиентийн
 параметрээс (response / damping) CSS `linear()` болгон түүвэрлэсэн:
-`appear(i)` (дараалсан гарч ирэлт), `PageTransition`, `useTabDirection` (таб аль
-талаас орох), `StackedSheet` (доорх sheet-ээ жижигрүүлж, түлхэж, бүдгэрүүлдэг
-давхарга; утсан дээр доороос, `sm`-ээс баруунаас), `useSheetHost` (анхны sheet-ийн
-доорх хуудас ухрах), `motion-press` класс. `prefers-reduced-motion` үед сан
+`appear(i)` (дараалсан гарч ирэлт), `PageTransition`, `motion-press` класс. `prefers-reduced-motion` үед сан
 хөдөлгөөнийг тасалдаг, CSS үлдэх байрлалын шилжилтийг хасдаг.
 
 ## App-ийн өөрийн schema

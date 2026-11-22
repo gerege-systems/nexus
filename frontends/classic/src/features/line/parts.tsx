@@ -8,15 +8,7 @@ import { forgetAdopted } from "@/shared/adopted-mark";
 /** Pieces the line screens share. */
 
 /** Ends the session; the line decides what to show after. Best effort — the screen moves on either way. */
-// The rail's preview of a line (EdgeViews) runs in the viewer's own session:
-// a kiosk ending its visit there must not sign them out.
-let previewing = false;
-export function setPreview(on: boolean) {
-  previewing = on;
-}
-
 export async function endSession() {
-  if (previewing) return;
   await api.logout().catch(() => undefined);
   // A device many people use: the signature image one visitor adopted ends with their visit.
   forgetAdopted();

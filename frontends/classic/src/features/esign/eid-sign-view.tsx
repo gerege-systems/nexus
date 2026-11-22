@@ -2,7 +2,8 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Building2, Clock, Download, Loader2, FileText, PenLine, Plus, RotateCcw, ShieldCheck, Smartphone, UserRound } from "lucide-react";
-import { esign, saveBlob, type Representation, type SignLook, type SignSession } from "@/features/esign/api";
+import { saveBlob } from "@/shell/save-blob";
+import { esign, type Representation, type SignLook, type SignSession } from "@/features/esign/api";
 import { useI18n } from "@/shared/i18n";
 import { SelectField } from "@/features/esign/fields";
 import { Alert, Button, Card, CardContent, CardHeader, CardTitle, Input, Stepper } from "@gerege-systems/ui";

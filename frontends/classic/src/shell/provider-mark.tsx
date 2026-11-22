@@ -73,36 +73,3 @@ export function SocialMark({ provider, className }: { provider: string; classNam
   }
   return null;
 }
-
-/**
- * Монгол Улсын иргэний цахим үнэмлэх. Албан ёсны тэмдэг манайд байхгүй тул
- * хуурамчаар дуурайхын оронд төрийн өнгөөр зурсан бамбай — энэ нь өөр зүйл
- * гэдгийг харуулж байгаа нь Google-ийн жинхэнэ тэмдгийн хажууд илүү үнэнч.
- */
-export function EIDMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 48 48" aria-hidden="true" className={className}>
-      <path fill="#0064e1" d="M24 2 6 9v14.5C6 34.4 13.6 43.9 24 46c10.4-2.1 18-11.6 18-22.5V9L24 2z" />
-      <path
-        fill="#fff"
-        d="M24 14a5.4 5.4 0 0 0-5.4 5.4c0 2 1.1 3.8 2.7 4.7v8.5l2.7 2.8 2.7-2.8-1.4-1.4 1.4-1.4-1.4-1.4 1.4-1.4v-2.9a5.4 5.4 0 0 0 2.7-4.7A5.4 5.4 0 0 0 24 14zm0 2.9a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2z"
-      />
-    </svg>
-  );
-}
-
-/**
- * Аль тэмдгийг үзүүлэхийг таних тэмдгийн төрөл болон issuer шийднэ.
- *
- * Танихгүй провайдерт null буцаана — дуртай нэгнийх нь тэмдгийг зээлж
- * тавихаас дуудагч талын саармаг дүрс дээр үлдэх нь дээр. Тэмдэг гэдэг
- * "энэ бол тэр байгууллага" гэсэн баталгаа, таамаг биш.
- */
-export function ProviderMark({ kind, issuer, className }: { kind: string; issuer?: string; className?: string }) {
-  if (kind === "eid") return <EIDMark className={className} />;
-  if (issuer?.includes("accounts.google.com")) return <GoogleMark className={className} />;
-  if (issuer?.includes("appleid.apple.com")) return <SocialMark provider="apple" className={className} />;
-  // Facebook, X, GitHub-ийн issuer нь URL биш, түлхүүр нь өөрөө (ssoclient.Socials).
-  if (issuer) return <SocialMark provider={issuer} className={className} />;
-  return null;
-}

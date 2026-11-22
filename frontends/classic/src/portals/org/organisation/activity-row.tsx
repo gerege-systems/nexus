@@ -120,5 +120,3 @@ function Summary({ entry }: { entry: Entry }) {
     </span>
   );
 }
-
-export { ActivityGlyph as Glyph };

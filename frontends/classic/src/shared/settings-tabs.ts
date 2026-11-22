@@ -4,7 +4,14 @@
  * All rights reserved.
  */
 
-import type { TabLink } from "@/shared/tab-links";
+import type { TranslationKey } from "@/shared/i18n";
+
+export interface TabLink {
+  href: string;
+  label: TranslationKey;
+  /** Active only on this address, not on the ones under it (a parent route's own tab). */
+  exact?: boolean;
+}
 
 /**
  * The settings screens' tabs, by the menu entry that opens them: the screens'

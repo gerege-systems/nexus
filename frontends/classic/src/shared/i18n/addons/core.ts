@@ -196,9 +196,7 @@ export const core = {
   },
   "core.view.archived": { mn: "Архивласан нэгж ({count})", en: "Archived units ({count})" },
 
-  "core.group.identity": { mn: "Албан ёсны нэр, бүртгэл", en: "Legal identity" },
   "core.group.address": { mn: "Хаяг", en: "Address" },
-  "core.group.contact": { mn: "Холбоо барих", en: "Contact" },
   // Not "settings": these are what the organisation uses when nobody has said
   // otherwise, and a person may still choose their own language over them.
   "core.group.defaults": { mn: "Үндсэн тохиргоо", en: "Defaults" },
@@ -211,7 +209,6 @@ export const core = {
   "core.field.province": { mn: "Аймаг / нийслэл", en: "Province / city" },
   "core.field.district": { mn: "Сум / дүүрэг", en: "District" },
   "core.field.khoroo": { mn: "Баг / хороо", en: "Khoroo" },
-  "core.field.address_line": { mn: "Дэлгэрэнгүй хаяг", en: "Address" },
   "core.field.admin_code": { mn: "Засаг захиргааны код", en: "Administrative unit code" },
   // The profile's «register» and «join» buttons, side by side (portals/me/profile/organisations-section).
   "me.view.found_short": { mn: "Бүртгүүлэх", en: "Register" },
@@ -219,7 +216,6 @@ export const core = {
   "core.unit.search": { mn: "Нэрээр хайх…", en: "Search by name…" },
   "core.unit.none": { mn: "Олдсонгүй", en: "No match" },
   "core.unit.unavailable": { mn: "Жагсаалт ачаалагдсангүй", en: "The list did not load" },
-  "core.field.postal_code": { mn: "Шуудангийн код", en: "Postal code" },
   "core.field.website": { mn: "Вэб хуудас", en: "Website" },
   "core.field.logo_url": { mn: "Лого (URL)", en: "Logo URL" },
   "core.field.timezone": { mn: "Цагийн бүс", en: "Time zone" },

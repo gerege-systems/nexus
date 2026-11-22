@@ -171,7 +171,6 @@ export function AppRail({
       {/* Level with the panel's version row (SystemFooter), on the same hairline. */}
       {brand && theme && (
         <div className="org-rail-line flex h-[53px] shrink-0 items-center justify-center self-stretch border-t">
-          {/* The console's platform.edge_views puts the device lines here instead. */}
           {edge || (
             <IconButton
               size="sm"
