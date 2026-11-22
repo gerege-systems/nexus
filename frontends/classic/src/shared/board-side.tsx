@@ -1,0 +1,112 @@
+"use client";
+
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+
+import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from "@gerege-systems/ui";
+import { keepTypedInput } from "@/shared/dialog";
+import { useI18n } from "@/shared/i18n";
+
+/**
+ * The board's third column (portals/me/board/board-shell.tsx): on a computer, a screen's picked item stands
+ * at the frame's right edge, full height, as contract.mn's settings draw it. A screen portals its panel here;
+ * the column shows only while something is in it. Elsewhere (a phone, a tablet, an organisation's shell) the
+ * screen keeps its panel itself.
+ */
+export const BOARD_SIDE = "board-side";
+
+const LG = "(min-width: 1024px)";
+
+/** A computer's width (lg), where the board draws its third column. */
+export function useWide(): boolean {
+  return useSyncExternalStore(
+    (changed) => {
+      const query = window.matchMedia(LG);
+      query.addEventListener("change", changed);
+      return () => query.removeEventListener("change", changed);
+    },
+    () => window.matchMedia(LG).matches,
+    () => false,
+  );
+}
+
+/** The column to portal into: there and on a computer, or null. */
+export function useBoardSide(): HTMLElement | null {
+  const wide = useWide();
+  const [node, setNode] = useState<HTMLElement | null>(null);
+  useEffect(() => setNode(document.getElementById(BOARD_SIDE)), []);
+  return wide ? node : null;
+}
+
+/** A panel's head in the board's right column, as a screen's: its name and the line under it, the screens' margins. */
+export function SideHead({ title, sub }: { title: ReactNode; sub?: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-0.5 border-b border-line px-6 pt-6 pb-4">
+      <b className="text-[length:var(--fs-title)] leading-[1.15] font-extrabold tracking-[-0.02em] text-accent">{title}</b>
+      {sub ? <small className="text-[length:var(--fs-desc)] text-subtle">{sub}</small> : null}
+    </div>
+  );
+}
+
+/**
+ * A screen's own right panel (what it is about, or what is picked in it): drawn in the board's column on a
+ * computer, nothing elsewhere — the screen already shows it there. Only one screen draws one at a time.
+ */
+export function BoardSide({ title, sub, children }: { title: ReactNode; sub?: ReactNode; children: ReactNode }) {
+  const slot = useBoardSide();
+  if (!slot) return null;
+  return createPortal(
+    <>
+      <SideHead title={title} sub={sub} />
+      <div className="flex flex-col gap-4 px-6 py-5">{children}</div>
+    </>,
+    slot,
+  );
+}
+
+/**
+ * What a screen opens from one of its rows: in the board's right column on a computer, the row's editor beside
+ * the list (as «Миний мэдээлэл»'s); a dialog elsewhere.
+ */
+export function SideOrDialog({
+  title,
+  sub,
+  onClose,
+  children,
+}: {
+  title: string;
+  sub?: ReactNode;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const slot = useBoardSide();
+  if (slot) {
+    return createPortal(
+      <>
+        <SideHead title={title} sub={sub} />
+        <div className="flex flex-col gap-4 px-6 py-5">
+          {children}
+          <Button variant="ghost" className="self-start" onClick={onClose}>
+            {"←"} <CloseLabel />
+          </Button>
+        </div>
+      </>,
+      slot,
+    );
+  }
+  return (
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
+      <DialogContent {...keepTypedInput()} className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+        {children}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function CloseLabel() {
+  const { t } = useI18n();
+  return <>{t("base.action.close")}</>;
+}
