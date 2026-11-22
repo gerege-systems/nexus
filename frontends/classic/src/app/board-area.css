@@ -14,3 +14,19 @@
 :where([data-board-area] [data-slot="card"]) {
   border-radius: 18px;
 }
+/*
+ * Every screen's title in the board as «Харилцагчид» draws its own (shared/messages-shell): 28px, heavy, in
+ * the accent; the line under it 13px and quiet.
+ */
+:where([data-board-area] h1) {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-accent);
+}
+:where([data-board-area] h1 + :is(p, span), [data-board-area] [data-slot="screen-subtitle"]) {
+  font-size: 13px;
+  color: var(--color-subtle);
+}
