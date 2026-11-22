@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * The operator's own front page, in the user dashboard's design: a greeting,
- * the figures and what they did lately (portals/admin/console/operator-dashboard).
- * Their account — name, password, e-ID — is Тохиргоо › Бүртгэл
- * (/cp/config/account). The full history is the second tab.
+ * The operator's own front page, in the user dashboard's design: a greeting, their account — name,
+ * password, e-ID (portals/admin/console/profile-account; once Тохиргоо › Бүртгэл, now here, one page) —
+ * then the figures and what they did lately (portals/admin/console/operator-dashboard). The full
+ * history is the second tab.
  */
 
 import React, { Suspense, useCallback, useEffect, useState } from "react";
@@ -12,6 +12,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Skeleton, Tabs, TabsContent } from "@gerege-systems/ui";
 
 import { OperatorActivity, OperatorOverview } from "@/portals/admin/console/operator-dashboard";
+import ProfileAccount from "@/portals/admin/console/profile-account";
 import { cp, type MyActivity } from "@/portals/admin/console/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
@@ -72,7 +73,8 @@ function ProfileDashboard() {
   return (
     <div className="w-full space-y-6">
       <Tabs value={tab}>
-        <TabsContent value="overview" className="motion-tab mt-4">
+        <TabsContent value="overview" className="motion-tab mt-4 space-y-6">
+          <ProfileAccount />
           <OperatorOverview data={data} onActivity={() => router.replace("?tab=activity")} />
         </TabsContent>
 

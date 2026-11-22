@@ -107,6 +107,7 @@ export { SETTINGS_APP };
 // the classic shell gives them no tile, and the store's group no row.
 const CORE_PREFIX = "nexus.console.";
 const STORE_GROUP = "cp.group.store";
+const ACCOUNT = "/cp/config/account";
 // «Ерөнхий»'s tabs: the account, the platform and its updates.
 
 const ALERTS = "/cp/ops/alerts";
@@ -520,8 +521,11 @@ export default function Console({
       : pathname === item.href || pathname.startsWith(item.href + "/");
   const settingsItems = (settings?.sections ?? []).filter((section) => section.id !== STORE_GROUP).flatMap((section) => section.items);
   const settingsOpen = settingsItems.some(isOn);
+  // The account is on the profile (/cp/profile), no row here; a phone's Settings summary (app/cp/config/account).
   const settingsRows = [
-    ...settingsItems.map((item) => ({ href: item.href, label: text(settings!, item.label), icon: item.icon, on: isOn(item) })),
+    ...settingsItems
+      .filter((i) => i.href !== ACCOUNT)
+      .map((i) => ({ href: i.href, label: text(settings!, i.label), icon: i.icon, on: isOn(i) })),
     ...(storeItem ? [{ href: storeItem.href, label: text(settings!, storeItem.label), icon: storeItem.icon, on: storeOn }] : []),
   ];
   // A count on a menu row, as the design has them: red for what is alerting,
