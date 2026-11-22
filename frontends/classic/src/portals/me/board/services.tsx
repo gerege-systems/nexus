@@ -153,7 +153,7 @@ export function BoardServices() {
     <>
       <WithMenu menu={<ServicesMenu apps={apps} current={g} />}>
         <div className="flex flex-wrap items-center gap-3">
-          <div className="mr-auto flex flex-col gap-1">
+          <div className="mr-auto flex flex-col gap-2">
             {/* The menu's row that is open, as a settings screen names its part, and what it holds. */}
             <h1 className="m-0 text-[28px] font-extrabold tracking-[-0.02em]">{title}</h1>
             <span className="text-[13.5px] text-subtle">{sub}</span>
@@ -222,7 +222,7 @@ export function BoardSignService() {
           <ArrowLeft aria-hidden className="size-4" />
           {t("board.services.personal")}
         </Link>
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-2">
           <h1 className="m-0 flex items-center gap-2.5 text-[28px] font-extrabold tracking-[-0.02em] [&>svg]:size-6">
             <FileSignature aria-hidden className="text-[var(--board)]" />
             {t("board.services.sign")}

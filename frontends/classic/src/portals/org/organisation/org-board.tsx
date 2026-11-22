@@ -56,11 +56,11 @@ export function OrganisationBoard() {
     void load();
   }, [load]);
 
-  // Named as its row in the left menu («Тойм»); the organisation and the day are the menu's head (shell/layout).
+  // Named as its row in the left menu («Тойм»), the organisation and the day under it.
   const head = (line?: string) => (
     <header>
       <h1 className="m-0 truncate">{named ?? say("Нүүр", "Home")}</h1>
-      {line ? <p className="m-0 mt-1 text-sm text-subtle">{line}</p> : null}
+      {line ? <p className="m-0 mt-2 text-sm text-subtle">{line}</p> : null}
     </header>
   );
   if (failure)
@@ -117,11 +117,11 @@ export function OrganisationBoard() {
 
   return (
     <div className="w-full space-y-5">
-      {head(named ? undefined : `${name} · ${today}`)}
+      {head(`${name} · ${today}`)}
 
       {/* What is left to set up is the right panel's on a computer: the work beside the figures. */}
       {slot ? (
-        <BoardSide title={t("board.side.todo")}>
+        <BoardSide title={t("board.side.todo")} sub={t("board.side.todo_sub")}>
           {todo.length ? <TodoList items={todo} /> : <p className="m-0 text-sm text-subtle">{t("board.side.todo_none")}</p>}
         </BoardSide>
       ) : (

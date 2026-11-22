@@ -171,6 +171,7 @@ export const integrations = {
   "apiwebhook.failed": { mn: "Хадгалж чадсангүй", en: "Could not save" },
   "apiwebhook.keys.title": { mn: "API түлхүүр", en: "API keys" },
   "apiwebhook.keys.create": { mn: "Түлхүүр үүсгэх", en: "Create key" },
+  "apiwebhook.keys.create_sub": { mn: "Нэр өгөөд нууцыг нь нэг удаа хуулна", en: "Name it, then copy its secret once" },
   "apiwebhook.keys.name": { mn: "Түлхүүрийн нэр", en: "Key name" },
   "apiwebhook.keys.make": { mn: "Үүсгэх", en: "Create" },
   "apiwebhook.keys.secret_once": {

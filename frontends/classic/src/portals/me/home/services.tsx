@@ -150,7 +150,7 @@ export function Services() {
       {/* On a computer finding a service is the right panel's (shared/board-side): the search, the apps to narrow
           to, and where to get more. */}
       {slot ? (
-        <BoardSide title={t("web.services.search")}>
+        <BoardSide title={t("web.services.search")} sub={t("web.services.search_sub")}>
           {searchBox}
           {sections.size > 1 ? (
             <div className="flex flex-wrap gap-2">
@@ -177,7 +177,7 @@ export function Services() {
         <h1 className="m-0">
           <Named>{t("web.services.title")}</Named>
         </h1>
-        <p className="m-0 mt-1 text-sm text-subtle">{t("web.services.sub")}</p>
+        <p className="m-0 mt-2 text-sm text-subtle">{t("web.services.sub")}</p>
       </header>
 
       {!slot && services.length > 6 ? searchBox : null}

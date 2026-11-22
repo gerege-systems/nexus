@@ -278,7 +278,7 @@ func TestAnOrganisationReadsItsOwnRequests(t *testing.T) {
 	userID, orgID, requestID := asker(t, pool)
 	if _, err := pool.Exec(ctx,
 		`INSERT INTO registry.notifications (user_id, sender_tenant_id, app_id, key, kind, title, body, link)
-		 VALUES ($1::uuid, $2::uuid, 'mn.document.app', $3, 'ask.sign', '{"mn":"Гарын үсэг зурна уу"}', '{"mn":""}', '/my')`,
+		 VALUES ($1::uuid, $2::uuid, 'mn.example.app', $3, 'ask.sign', '{"mn":"Гарын үсэг зурна уу"}', '{"mn":""}', '/my')`,
 		userID, orgID, "sign:"+requestID); err != nil {
 		t.Fatal(err)
 	}

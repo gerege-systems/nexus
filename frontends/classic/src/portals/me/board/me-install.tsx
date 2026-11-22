@@ -68,7 +68,7 @@ export function InstallApp() {
   const { state, install } = useInstall();
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="m-0 pb-1 text-[28px] font-extrabold tracking-[-0.02em]">{t("web.action.install_app")}</h1>
+      <h1 className="m-0 -mb-2 text-[28px] font-extrabold tracking-[-0.02em]">{t("web.action.install_app")}</h1>
       <p className="m-0 max-w-[62ch] text-[15px] leading-relaxed text-subtle">{t("board.install.lede")}</p>
 
       <section className={card}>

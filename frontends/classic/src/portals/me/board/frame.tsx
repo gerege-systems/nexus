@@ -27,7 +27,8 @@ import { withOrgId } from "@/shared/org-path";
 import UserMenu from "@/shell/user-menu";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { tabPill, tabPillItem, tabPillOff, tabPillRaised } from "@/shared/tab-pill";
-import { tileOff, tileOn, tray } from "./side-menu";
+import { MenuFootSlot } from "@/shared/board-side";
+import { MenuFoot, tileOff, tileOn, tray } from "./side-menu";
 
 // The signed-in person and signing out, handed down by the shell (shell/layout.tsx): Custom draws the
 // same account menu as Classic, so the person can switch back, change language or sign out.
@@ -92,13 +93,14 @@ function AccountMenu() {
   const home = !me || isHome({ kind: me.workspace_kind });
   return (
     // The account as a translucent tile on the brand-coloured bar (Contract MN's): its initials,
-    // and from lg up the name, in the bar's own on-colour.
+    // and from lg up the name, in the bar's own on-colour — as big as the organisation shell's (shell/account-menu's bar:
+    // 4px around, 10px between, its own height, the chevron 14px).
     <span
       className={cn(
-        "[&>button]:h-11 [&>button]:rounded-[14px]! [&>button]:border-on-accent/25 [&>button]:bg-on-accent/12! [&>button]:p-1 [&>button]:pe-2.5 [&>button]:text-on-accent [&>button]:shadow-none [&>button:hover]:bg-on-accent/20! [&>button[data-state=open]]:border-on-accent/40 [&>button[data-state=open]]:bg-on-accent/20!",
+        "[&>button]:gap-2.5 [&>button]:rounded-[14px]! [&>button]:border-on-accent/25 [&>button]:bg-on-accent/12! [&>button]:p-1 [&>button]:pe-2.5 [&>button]:text-on-accent [&>button]:shadow-none [&>button:hover]:bg-on-accent/20! [&>button[data-state=open]]:border-on-accent/40 [&>button[data-state=open]]:bg-on-accent/20!",
         "[&>button_*]:text-on-accent [&>button>span:first-child]:size-9 [&>button>span:first-child]:rounded-full [&>button>span:first-child]:bg-on-accent/15",
         // The name and address from lg up, as the shell shows them: below that the bar keeps one line.
-        "[&>button>span:nth-child(2)_b]:max-w-48",
+        "[&>button>span:nth-child(2)_b]:max-w-60 [&>button>svg]:size-3.5",
       )}
     >
       <UserMenu
@@ -119,6 +121,8 @@ function AccountMenu() {
     </span>
   );
 }
+
+const menuFoot = (open: boolean, toggle: () => void) => <MenuFoot open={open} toggle={toggle} />;
 
 export const initials = (name = "") =>
   name
@@ -206,8 +210,9 @@ export function BoardFrame({
   const side: "me" | "org" = me ? (inOrg ? "org" : "me") : _asked;
   // A home's person is its owner (Эзэн); in an organisation, its admin or a member.
   const role = t(!inOrg ? "web.role.owner" : isAdmin ? "board.role.admin" : "board.role.member");
-  // An organisation's name on top and the rest under it; the platform's name only in a person's own.
-  const name = inOrg ? me!.tenant_name : brand.shortName;
+  // The workspace on top and what the person is in it under: an organisation's name, or at home the person's own (the
+  // platform's name is the left menu's foot, shell/brand-foot).
+  const name = inOrg ? me!.tenant_name : me?.name || brand.shortName;
   const where = inOrg ? role : `${t("board.person")} · ${role}`;
   const unread = useUnreadMessages();
   // The person's settings are «Миний тохиргоо»'s rows (the profile, the e-ID record, /me/settings/…); services hold signing.
@@ -258,25 +263,19 @@ export function BoardFrame({
               (./side-menu), less the bar's 20px edge and 32px gap. */}
           <Link
             href={inOrg ? withOrgId(me?.tenant_slug, "/org/dashboard") : "/account/dashboard"}
-            className="flex w-[200px] min-w-0 shrink items-center gap-2.5 lg:w-[282px] lg:shrink-0"
+            className="flex w-[200px] min-w-0 shrink items-center gap-2.5 lg:w-[282px] lg:shrink-0 [[data-menu-folded]_&]:lg:-ms-0.5 [[data-menu-folded]_&]:lg:w-[46px]"
           >
-            {/* An organisation's letters on a white tile; at home the deployment's logo on a white disc, so a logo
-                in the brand's own colour stands off the bar. */}
-            {inOrg ? (
-              <span
-                aria-hidden
-                className="grid size-9 shrink-0 place-items-center rounded-full bg-on-accent text-[13px] font-extrabold text-accent shadow-sm"
-              >
-                {initials(me!.tenant_name)}
-              </span>
-            ) : (
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-on-accent shadow-sm">
-                {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's own logo */}
-                <img src={brand.logoUrl} alt="" className="size-8 rounded-full" />
-              </span>
-            )}
-            <span className="flex min-w-0 flex-col leading-tight">
-              <b className="truncate text-lg font-extrabold tracking-[-0.02em]">{name}</b>
+            {/* The workspace's letters on a white disc: the organisation's, or the person's at home. */}
+            <span
+              aria-hidden
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-on-accent text-[13px] font-extrabold text-accent shadow-sm"
+            >
+              {initials(name)}
+            </span>
+            {/* The menu folded to its 72px (./side-menu): the letters alone over it, the sections where the screen starts. */}
+            <span className="flex min-w-0 flex-col leading-tight [[data-menu-folded]_&]:lg:hidden">
+              {/* The workspace's name at the chosen text size, the chosen font's bold (as the account menu names the person). */}
+              <b className="truncate text-[length:var(--fs-text)] font-bold">{name}</b>
               <small className="truncate text-[11.5px] text-on-accent/75" title={where}>
                 {where}
               </small>
@@ -290,7 +289,7 @@ export function BoardFrame({
                 href={href}
                 aria-current={on ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-2 text-[15px] whitespace-nowrap",
+                  "flex items-center gap-2 text-[length:var(--fs-nav)] whitespace-nowrap",
                   on ? "font-bold shadow-[inset_0_-3px_0_currentColor]" : "font-semibold text-on-accent/75 hover:text-on-accent",
                 )}
               >
@@ -363,7 +362,8 @@ export function BoardFrame({
           "px-4 pt-8 sm:px-6 lg:has-[[data-three]]:p-0",
         )}
       >
-        {children}
+        {/* A screen's own left menu (the messenger's) takes the board menu's foot. */}
+        <MenuFootSlot.Provider value={menuFoot}>{children}</MenuFootSlot.Provider>
       </main>
       {/* Where the session stands, as a watermark in the corner of the work area: always in view,
           never in the way (no pointer, not read aloud — the bar says it in words). */}

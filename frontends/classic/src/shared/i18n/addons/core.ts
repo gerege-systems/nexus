@@ -139,6 +139,7 @@ export const core = {
   // Quick links.
   // «Багц ба хязгаар» (portals/org/organisation/plan-limits): the operator's limits for the organisation.
   "core.plan.side": { mn: "Анхаарах", en: "To watch" },
+  "core.plan.side_sub": { mn: "Хязгаартаа ойртсон зүйлс", en: "What is close to its limit" },
   "core.plan.none_near": { mn: "Хязгаарт ойртсон зүйл байхгүй.", en: "Nothing is near a limit." },
   "core.plan.title": { mn: "Багц ба хязгаар", en: "Plan and limits" },
   "core.plan.sub": { mn: "Танай багцын хязгаар ба энэ сарын хэрэглээ", en: "Your plan's limits and this month's use" },

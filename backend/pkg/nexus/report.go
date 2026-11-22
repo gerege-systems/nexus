@@ -38,11 +38,11 @@ import (
 type Report interface {
 	// Key identifies the report everywhere: in the API, in a schedule row, in
 	// a grant. Dotted, stable, and never reused for something else —
-	// "billing.revenue_by_month".
+	// "sales.revenue_by_month".
 	Key() string
 
 	// App is the module id this report belongs to, e.g.
-	// "io.gerege.nexus.billing". A tenant that has not installed that app does
+	// "mn.example.sales". A tenant that has not installed that app does
 	// not see the report at all.
 	App() string
 

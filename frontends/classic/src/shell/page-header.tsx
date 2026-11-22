@@ -22,7 +22,7 @@ export function PageHeader({ icon, title, subtitle, actions }: { icon: ReactNode
           </span>
           {title}
         </h1>
-        <p data-slot="screen-subtitle" className="mt-1 text-sm text-muted">
+        <p data-slot="screen-subtitle" className="mt-2 text-sm text-muted">
           {subtitle}
         </p>
       </div>

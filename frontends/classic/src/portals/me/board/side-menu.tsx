@@ -6,10 +6,14 @@
  * phone bar).
  */
 
-import React from "react";
+import React, { createContext, useContext } from "react";
 import Link from "next/link";
-import { cn } from "@gerege-systems/ui";
-import { BOARD_SIDE, MenuHead, menuTitle } from "@/shared/board-side";
+import { PanelLeft } from "lucide-react";
+import { cn, IconButton } from "@gerege-systems/ui";
+import { BOARD_SIDE, MenuHead, menuTitle, useMenuFold } from "@/shared/board-side";
+import { useI18n } from "@/shared/i18n";
+import { BrandFoot } from "@/shell/brand-foot";
+import { GroupModeSwitch } from "@/shell/group-mode-switch";
 
 export { MenuHead, menuTitle };
 import { SideDefault } from "./side-default";
@@ -59,7 +63,47 @@ function Row({
   );
 }
 
-export function SideMenu({ label, note, items, current }: { label: string; note?: string; items: SideItem[]; current: string }) {
+/** The computer's menu folded to its icons (WithMenu's fold): the rows their icon alone, no headings or note. */
+const Folded = createContext(false);
+
+export function SideMenu({
+  label,
+  sub,
+  note,
+  items,
+  current,
+}: {
+  label: string;
+  /** A line under its name at the head, as a screen's title has one. */
+  sub?: string;
+  note?: string;
+  items: SideItem[];
+  current: string;
+}) {
+  const folded = useContext(Folded);
+  if (folded)
+    return (
+      <nav aria-label={label} data-board-menu className="hidden flex-col items-center gap-1 lg:flex">
+        {items.map((item) => (
+          <Row
+            key={item.key}
+            item={item}
+            aria-label={item.label}
+            aria-current={item.key === current ? "page" : undefined}
+            title={item.label}
+            className={cn(
+              "relative grid size-11 place-items-center rounded-[10px] [&>svg]:size-[18px]",
+              item.key === current
+                ? "bg-[color-mix(in_srgb,var(--board)_12%,transparent)] text-foreground"
+                : "text-foreground/80 hover:bg-surface-hover",
+            )}
+          >
+            {item.icon}
+            <Badge n={item.count} corner />
+          </Row>
+        ))}
+      </nav>
+    );
   return (
     <nav aria-label={label} data-board-menu className="flex flex-col gap-1">
       <div className={cn(tray, "self-start overflow-x-auto lg:hidden")}>
@@ -81,7 +125,7 @@ export function SideMenu({ label, note, items, current }: { label: string; note?
       </div>
       <div className="hidden flex-col gap-1 lg:flex">
         {/* A heading over each group (an item's group), or the menu's label when it has none. */}
-        {items[0]?.group ? null : <MenuHead title={label} />}
+        {items[0]?.group ? null : <MenuHead title={label} sub={sub} />}
         {items.map((item, i) => (
           <React.Fragment key={item.key}>
             {item.group && item.group !== items[i - 1]?.group ? <span className={cn(heading, i > 0 && "mt-4")}>{item.group}</span> : null}
@@ -118,10 +162,24 @@ const heading = "px-3 pb-2 text-[11.5px] font-extrabold tracking-[0.08em] text-s
  * leave its margins to these columns. Below lg, the menu's tiles over the screen.
  */
 export function WithMenu({ menu, children }: { menu: React.ReactNode; children: React.ReactNode }) {
+  // Folded or open as the organisation's panel is (shell/layout, the same key): one choice for both. No app rail here.
+  const [open, toggle] = useMenuFold();
   return (
-    <div data-three className="grid items-start gap-7 lg:grid-cols-[310px_minmax(0,1fr)_340px] lg:gap-0">
-      <div className="lg:sticky lg:top-[72px] lg:h-[calc(100dvh-72px)] lg:overflow-y-auto lg:border-e lg:border-line lg:bg-surface lg:px-3 lg:py-6">
-        {menu}
+    <div
+      data-three
+      className={cn(
+        "grid items-start gap-7 lg:gap-0",
+        open ? "lg:grid-cols-[310px_minmax(0,1fr)_340px]" : "lg:grid-cols-[72px_minmax(0,1fr)_340px]",
+      )}
+    >
+      <div
+        className={cn(
+          "lg:sticky lg:top-[72px] lg:flex lg:h-[calc(100dvh-72px)] lg:flex-col lg:overflow-y-auto lg:border-e lg:border-line lg:bg-surface lg:pt-6",
+          open ? "lg:px-3" : "lg:px-0",
+        )}
+      >
+        <Folded.Provider value={!open}>{menu}</Folded.Provider>
+        <MenuFoot open={open} toggle={toggle} />
       </div>
       <div className="flex min-w-0 flex-col gap-4 lg:min-h-[calc(100dvh-72px)] lg:px-6 lg:pt-6 lg:pb-10">{children}</div>
       {/* The right column: what the screen picked (portalled in), else the account at a glance (./side-default). */}
@@ -131,6 +189,32 @@ export function WithMenu({ menu, children }: { menu: React.ReactNode; children: 
           <SideDefault />
         </div>
       </div>
+    </div>
+  );
+}
+
+/** A left menu's foot, as the organisation's panel has it: the fold, then the platform's name (shell/brand-foot). */
+export function MenuFoot({ open, toggle }: { open: boolean; toggle: () => void }) {
+  const { t } = useI18n();
+  const fold = (shape: string) => (
+    <IconButton
+      aria-label={t("web.action.fold_panel")}
+      aria-expanded={open}
+      icon={<PanelLeft />}
+      className={cn(shape, "shrink-0 text-subtle hover:bg-background-muted hover:text-foreground [&_svg]:size-4")}
+      onClick={toggle}
+    />
+  );
+  return (
+    <div className="sticky bottom-0 mt-auto hidden flex-col bg-surface lg:flex">
+      {open ? (
+        // The organisation panel's tray (shell/group-mode-switch) without the app rail's segment, a person has no rail: their menus
+        // have no groups to fold, so their modes stand as when a menu fits; the fold is its last segment.
+        <GroupModeSwitch mode="open" onChange={() => undefined} fits extra={fold("size-full rounded-[8px]")} />
+      ) : (
+        <div className="flex h-9 items-center justify-center">{fold("size-9 rounded-[10px]")}</div>
+      )}
+      <BrandFoot compact={!open} className={cn("mt-2", open && "-mx-3")} />
     </div>
   );
 }

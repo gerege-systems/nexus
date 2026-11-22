@@ -3,7 +3,8 @@
  * between a citizen and an organisation, and among an organisation's staff.
  */
 export const messages = {
-  "messages.view.title": { mn: "Чат", en: "Chat" },
+  "messages.view.title": { mn: "Харилцаа", en: "Conversations" },
+  "messages.view.chat": { mn: "Чат", en: "Chat" },
   "messages.view.chats": { mn: "Мессеж", en: "Messages" },
   "messages.sub.chats": { mn: "Байгууллага, хүмүүстэй хийсэн яриа", en: "Your conversations with organisations and people" },
   "messages.sub.notifications": { mn: "Апп, байгууллагаас ирсэн мэдэгдэл", en: "Notices from apps and organisations" },
@@ -48,6 +49,12 @@ export const messages = {
   "messages.action.switch": { mn: "Шилжих", en: "Switch" },
   "messages.state.unread": { mn: "Уншаагүй", en: "Unread" },
   "messages.filter.all": { mn: "Бүгд", en: "All" },
+  // The list's filters, in two groups: how a conversation stands, and whom it is with.
+  "messages.group.label": { mn: "Чатын шүүлтүүр", en: "Chat filters" },
+  "messages.group.state": { mn: "Төлөв", en: "Status" },
+  "messages.group.kind": { mn: "Төрөл", en: "Type" },
+  "messages.view.staff": { mn: "Хамт олон", en: "Colleagues" },
+  "messages.view.count": { mn: "{count} яриа", en: "{count} conversations" },
   // «Хүсэлт»: which way a request went.
   "messages.request.received": { mn: "Ирсэн", en: "Received" },
   "messages.request.sent": { mn: "Илгээсэн", en: "Sent" },

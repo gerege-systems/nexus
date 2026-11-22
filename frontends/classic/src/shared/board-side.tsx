@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from "@gerege-systems/ui";
+import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, cn } from "@gerege-systems/ui";
 import { keepTypedInput } from "@/shared/dialog";
 import { useI18n } from "@/shared/i18n";
 
@@ -41,9 +41,9 @@ export function useBoardSide(): HTMLElement | null {
 /** A panel's head in the board's right column, as a screen's: its name and the line under it, the screens' margins. */
 export function SideHead({ title, sub }: { title: ReactNode; sub?: ReactNode }) {
   return (
-    <div className="flex flex-col gap-0.5 border-b border-line px-6 pt-6 pb-4">
-      <b className="text-[length:var(--fs-title)] leading-[1.15] font-extrabold tracking-[-0.02em] text-accent">{title}</b>
-      {sub ? <small className="text-[length:var(--fs-desc)] text-subtle">{sub}</small> : null}
+    <div className="flex flex-col gap-2 border-b border-line px-6 pt-6 pb-4">
+      <b className={menuTitle}>{title}</b>
+      {sub ? <small className={menuSub}>{sub}</small> : null}
     </div>
   );
 }
@@ -136,18 +136,25 @@ export function SideNote({ children }: { children: ReactNode }) {
 }
 
 /** A menu's or a panel's own name over it, as a screen's title (type-sizes.css h1): the chosen title size, heavy, in the accent. */
-export const menuTitle = "text-[length:var(--fs-title)] leading-[1.15] font-extrabold tracking-[-0.02em] text-accent";
+// Line height and tracking as the work area's h1 (app/type-sizes.css), so the three columns' titles stand on one line.
+/** The line under it, as a screen's subtitle (shell/page-header): the description's size, 8px under the title. */
+export const menuSub = "text-[length:var(--fs-desc)] leading-[var(--lh-desc)] text-subtle";
+/** A title's row with something beside it: the title's line height, whatever stands at its end. */
+export const titleRow = "h-[calc(var(--fs-title)*1.25)]";
+export const menuTitle = "text-[length:var(--fs-title)] leading-[1.25] font-extrabold tracking-[-0.025em] text-accent";
 
 /** A column's head as a screen's: its name, and under it a description's line, the same margins as the screen beside it. */
-export function MenuHead({ title, sub }: { title: string; sub?: string }) {
+/** `bare`: no place for a screen's action (MenuAction) — a head that is not the frame's left menu's. */
+export function MenuHead({ title, sub, bare }: { title: string; sub?: string; bare?: boolean }) {
   return (
-    <div className="flex flex-col gap-0.5 px-3 pb-4">
-      <span className="flex items-center justify-between gap-2">
+    <div data-menu-head className="flex flex-col gap-2 px-3 pb-4">
+      {/* As tall as the title's line: an action at its end (40px) overhangs it evenly rather than pushing it down. */}
+      <span className={cn("flex items-center justify-between gap-2", titleRow)}>
         <span className={menuTitle}>{title}</span>
         {/* A screen's one action for its whole section (MenuAction), at the end of its name. */}
-        <span id={MENU_ACTION} className="contents" />
+        {bare ? null : <span id={MENU_ACTION} className="contents" />}
       </span>
-      {sub ? <span className="text-[length:var(--fs-desc)] text-subtle">{sub}</span> : null}
+      {sub ? <span className={menuSub}>{sub}</span> : null}
     </div>
   );
 }
@@ -168,13 +175,67 @@ export function SideEmpty({ title }: { title: string }) {
   const { t } = useI18n();
   return (
     <>
-      <SideHead title={title} />
-      <p className="m-0 px-6 py-5 text-sm text-subtle">{t("board.side.empty")}</p>
+      <SideHead title={title} sub={t("board.side.empty")} />
     </>
   );
 }
 
 export const MENU_ACTION = "menu-head-action";
+
+const OPEN_KEY = "gerege_sidebar_open";
+
+/**
+ * A left menu open or folded to its icons, as the organisation's panel is (shell/layout, the same key): one choice for
+ * every menu. `on`: this menu is drawn (the frame's head, portals/me/board/frame, folds its workspace name with it —
+ * told on <html>, gone with the menu).
+ */
+export function useMenuFold(on = true): [open: boolean, toggle: () => void] {
+  const [open, setOpen] = useState(true);
+  useEffect(() => {
+    try {
+      setOpen(localStorage.getItem(OPEN_KEY) !== "false");
+    } catch {}
+  }, []);
+  useEffect(() => {
+    if (!on) return;
+    document.documentElement.toggleAttribute("data-menu-folded", !open);
+    return () => document.documentElement.removeAttribute("data-menu-folded");
+  }, [on, open]);
+  const toggle = () =>
+    setOpen((v) => {
+      try {
+        localStorage.setItem(OPEN_KEY, String(!v));
+      } catch {}
+      return !v;
+    });
+  return [open, toggle];
+}
+
+/**
+ * A left menu's foot as the frame draws it (the person's board: the fold, the platform's name — portals/me/board/side-menu
+ * MenuFoot), for a screen's own left menu (shared/messages-shell); none where the frame gives none.
+ */
+export const MenuFootSlot = createContext<((open: boolean, toggle: () => void) => ReactNode) | null>(null);
+
+/** The left menu's place for a screen's own filters, under its rows (shell/layout's panel). */
+export const MENU_FILTERS = "menu-filters";
+
+/**
+ * The left menu's place for a screen's filters while it is on screen (MENU_FILTERS); null where there is none — a
+ * phone, the person's board, the panel folded — and the screen keeps its filters itself.
+ */
+export function useMenuSlot(): HTMLElement | null {
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const node = document.getElementById(MENU_FILTERS);
+    if (!node?.parentElement || typeof ResizeObserver === "undefined") return;
+    // The panel folding or hiding below lg resizes it to nothing: read again each time it resizes.
+    const watch = new ResizeObserver(() => setSlot(node.checkVisibility() ? node : null));
+    watch.observe(node.parentElement);
+    return () => watch.disconnect();
+  }, []);
+  return slot;
+}
 
 /**
  * A screen's action that belongs to its section (adding a contact in «Харилцагчид»): at the end of the left

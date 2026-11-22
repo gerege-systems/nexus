@@ -9,7 +9,7 @@ import { resetAccess } from "@/shell/access";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { isHome } from "@/shell/workspace-kind.mjs";
-import { withOrgId } from "@/shared/org-path";
+import { landingFor } from "@/shell/switch-landing";
 
 export interface TenantOption {
   id: string;
@@ -133,9 +133,11 @@ export function useTenants(active: boolean) {
           window.location.reload();
           return;
         }
-        // Always the new workspace's «Нүүр» (./switch-landing).
+        // Where the person last was on that side: the same organisation screen, or their own last page (./switch-landing).
         const home = (tenants || []).some((option) => option.id === id && isHome(option));
-        window.location.assign(home ? "/account/dashboard" : withOrgId(address, "/org/dashboard"));
+        // In an organisation, what this person may open there decides how near it can land; unread, its «Нүүр»'s side.
+        const menus = home ? undefined : await api.getMenus().catch(() => []);
+        window.location.assign(landingFor(home, address, menus));
       } catch (error) {
         setSwitching(false);
         setFailed(describeError(error, t));

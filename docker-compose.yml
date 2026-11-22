@@ -119,6 +119,7 @@ services:
       EID_BUTTON: ${EID_BUTTON:-}
       BRAND_SHORT_NAME: ${BRAND_SHORT_NAME:-}
       BRAND_DESCRIPTION: ${BRAND_DESCRIPTION:-}
+      BRAND_TAGLINE: ${BRAND_TAGLINE:-}
       BRAND_LOGO_URL: ${BRAND_LOGO_URL:-}
       BRAND_THEME_COLOR: ${BRAND_THEME_COLOR:-}
       # Wording a deployment says differently; see brand/README.md.

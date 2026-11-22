@@ -20,7 +20,6 @@ import { contactVerify } from "./addons/contact-verify";
 import { ai } from "./addons/ai";
 import { website } from "./addons/website";
 import { audit } from "./addons/audit";
-import { modules } from "./addons/modules";
 import { board } from "./addons/board";
 import { messages } from "./addons/messages";
 import { partners } from "./addons/partners";
@@ -74,7 +73,6 @@ export const coreDictionary = {
   ...ai,
   ...website,
   ...audit,
-  ...modules,
   ...board,
   ...messages,
   ...partners,

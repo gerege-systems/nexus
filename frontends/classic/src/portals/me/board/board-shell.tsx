@@ -9,6 +9,7 @@
 
 import React from "react";
 
+import { useI18n } from "@/shared/i18n";
 import { useAccess } from "@/shell/access";
 import { MenuIcon } from "@/shell/icons";
 import { DashMenu } from "./dash-menu";
@@ -70,6 +71,7 @@ function sideRows(pathname: string, menus: BoardMenu[], group = pathname) {
  * at the right edge (./side-menu WithMenu, the layout of contract.mn's settings). One screen alone needs no menu.
  */
 function WithSide({ pathname, menus, children }: { pathname: string; menus: BoardMenu[]; children: React.ReactNode }) {
+  const { t } = useI18n();
   // The 3-panel standard: every screen with a menu — its group's, its app's even when it has one screen, or
   // «Тохиргоо»'s for the settings' screens that are no row of it (e-ID's pages).
   const own = sideRows(pathname, menus);
@@ -81,6 +83,8 @@ function WithSide({ pathname, menus, children }: { pathname: string; menus: Boar
         // As «Нүүр»'s and «Үйлчилгээ»'s menus (./side-menu SideMenu): a list from lg up, a tray of tiles below it.
         <SideMenu
           label={label}
+          // «Миний тохиргоо»'s line; an app's menu has none of its own.
+          sub={SETTINGS.test(pathname) ? t("board.note.settings") : undefined}
           current={here?.path ?? ""}
           items={rows.map((m) => ({ key: m.path!, href: m.path!, icon: <MenuIcon name={m.icon} />, label: m.label }))}
         />

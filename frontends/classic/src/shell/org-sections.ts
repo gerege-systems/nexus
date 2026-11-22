@@ -22,7 +22,7 @@ export function orgSectionScreens(
       { label: t("board.report"), path: withOrgId(slug, "/org/reports"), icon: "chart-column" },
     ],
     platform_messages: [
-      { label: t("messages.view.title"), path: withOrgId(slug, "/org/messages"), icon: "message-circle" },
+      { label: t("messages.view.chat"), path: withOrgId(slug, "/org/messages"), icon: "message-circle" },
       { label: t("web.notifications.title"), path: withOrgId(slug, "/org/messages/notifications"), icon: "bell" },
       { label: t("home.received.title"), path: withOrgId(slug, "/org/messages/received"), icon: "inbox" },
     ],
@@ -32,4 +32,17 @@ export function orgSectionScreens(
       ...menus.filter((m) => m.place === "services" && m.path).map((m) => ({ label: m.label, path: m.path!, icon: m.icon })),
     ],
   };
+}
+
+/** A section's line under its name at the left menu's head (shell/layout's MenuHead): «Удирдлага»'s and the rest. */
+export function sectionNote(id: string, t: (key: TranslationKey) => string): string | undefined {
+  const key = (
+    {
+      platform_dashboard: "board.note.home_org",
+      platform_messages: "board.note.messages",
+      platform_services: "board.note.services",
+      manage: "board.note.manage",
+    } as Record<string, TranslationKey>
+  )[id];
+  return key ? t(key) : undefined;
 }

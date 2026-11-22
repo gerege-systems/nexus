@@ -171,12 +171,12 @@ Distribution icon нэмэх:
 ### Rail дээрх богино нэр (`short_name`)
 
 Апп бүр manifest-даа rail-ийн tile доор гарах богино нэр зарлана: `short_name`
-(анхдагч) ба хэлээр нь `short_names` (`{"mn": "Баримт"}`), **12 үсгээс ихгүй**
+(анхдагч) ба хэлээр нь `short_names` (`{"mn": "Цаг"}`), **12 үсгээс ихгүй**
 (`catalog.MaxShortName`, `ValidateManifest` шалгана). Tile доор богино нэр, hover/tooltip-д
-бүтэн `name` гарна. Зарлаагүй бол нэрийн эхний үг гарна («Баримт бичиг» → «Баримт»).
+бүтэн `name` гарна. Зарлаагүй бол нэрийн эхний үг гарна («Цагийн бүртгэл» → «Цагийн»).
 
 ```json
-{ "id": "mn.document.app", "name": "Баримт бичиг", "short_name": "Docs", "short_names": { "mn": "Баримт" } }
+{ "id": "mn.example.timesheet", "name": "Цагийн бүртгэл", "short_name": "Time", "short_names": { "mn": "Цаг" } }
 ```
 
 ### Цэсний badge (`badge`)

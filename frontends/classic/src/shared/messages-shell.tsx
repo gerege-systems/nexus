@@ -11,11 +11,13 @@
 // phone one column, edge to edge: the list, or what is open. No tabs: the partners and the requests are
 // filters of the messenger's list, the notifications and the AI's are on the head.
 
-import { createContext, type ComponentType, type ReactNode } from "react";
+import { createContext, useContext, type ComponentType, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { Search } from "lucide-react";
+import Link from "next/link";
+import { Bell, Inbox, MessageCircle, Search } from "lucide-react";
 
 import { cn } from "@gerege-systems/ui";
+import { MenuFootSlot, MenuHead, menuSub, menuTitle, titleRow, useMenuFold, useMenuSlot } from "@/shared/board-side";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import type { MyNotification } from "@/shared/api/client";
 
@@ -25,13 +27,21 @@ const PAGES: Record<string, { label: TranslationKey; sub: TranslationKey }> = {
   "/account/messages/received": { label: "home.received.title", sub: "messages.sub.received" },
 };
 
+/** «Харилцаа»'s three pages, as an organisation's left menu lists them (shell/org-sections platform_messages). */
+const ROWS: { path: string; label: TranslationKey; icon: ReactNode }[] = [
+  { path: "", label: "messages.view.chat", icon: <MessageCircle aria-hidden /> },
+  { path: "/notifications", label: "web.notifications.title", icon: <Bell aria-hidden /> },
+  { path: "/received", label: "home.received.title", icon: <Inbox aria-hidden /> },
+];
+
 /** A partner conversation's other side, for a distribution's own action on them. */
 export type PartnerSide = {
   name: string;
   kind?: "organisation" | "personal";
   /**
-   * Where it is drawn: floating over the thread's messages, top right, beside «Мэдээлэл» (a round button with its
-   * label under it); floating over the partner's card. "composer" is no longer drawn (2026-11-14).
+   * Where it is drawn: floating over the thread's messages, top right (a round button with its label under it;
+   * asking for details is the right panel's since 2026-11-22); floating over the partner's card. "composer" is no
+   * longer drawn (2026-11-14).
    */
   where?: "float" | "card" | "composer";
 };
@@ -120,10 +130,12 @@ export const MessengerFilters = createContext<{ hide?: ("unread" | "partners" | 
 
 export function MessagesShell({
   label,
+  sub,
   search,
   onSearch,
   placeholder,
   action,
+  rail,
   top,
   list,
   detail,
@@ -131,11 +143,15 @@ export function MessagesShell({
 }: {
   /** What the list is, for a screen reader. */
   label: string;
+  /** A line under the list's title («5 харилцагч»). */
+  sub?: string;
   search: string;
   onSearch: (value: string) => void;
   placeholder?: string;
   /** The list's own buttons at the end of its title (a new conversation, read them all). */
   action?: ReactNode;
+  /** Under «Харилцаа»'s pages in the shell's own left menu (from xl, where the frame has none): the screen's filters. */
+  rail?: ReactNode;
   /** What sits between the search and the list (the partners' faces, the filters). */
   top?: ReactNode;
   list: ReactNode;
@@ -146,28 +162,79 @@ export function MessagesShell({
   const { t } = useI18n();
   const pathname = usePathname();
   // An organisation's are at /org/<slug>/messages/…, the same pages.
+  // No left menu to hold «Харилцаа»'s pages: the shell draws its own (an organisation's are at /org/<slug>/messages).
+  const own = !useMenuSlot();
+  // Folded to its icons, or open, as every left menu (one choice), where the frame gives its menus a foot to fold from.
+  const foot = useContext(MenuFootSlot);
+  const [menuOpen, toggle] = useMenuFold(own && !!foot);
+  const folded = own && !!foot && !menuOpen;
+  const base = (pathname ?? "").match(/^\/org\/[^/]+\/messages/)?.[0] ?? "/account/messages";
   const open = PAGES[(pathname ?? "").replace(/^\/org\/[^/]+\/messages/, "/account/messages")];
   // As Messenger: the whole screen, the title on the list itself — on a phone edge to edge, no card around it.
+  // The title and its line as the left menu's and the right panel's (shared/board-side MenuHead): one style, the same
+  // 8px between, an action overhanging the title's row.
+  const head = (
+    <div className="flex flex-col gap-2">
+      <div className={cn("flex items-center gap-2", titleRow)}>
+        <h1 className={cn("m-0 min-w-0 flex-1 truncate", menuTitle)}>{t(open?.label ?? "messages.view.chat")}</h1>
+        {action}
+      </div>
+      {open || sub ? <span className={menuSub}>{open ? t(open.sub) : sub}</span> : null}
+    </div>
+  );
   return (
     // data-messenger: the work area around it gives up its margins, in the board and in the shell (app/board-area.css).
     <div
       data-messenger
-      className="grid h-[calc(100dvh-8.25rem)] max-md:h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] min-h-[28rem] overflow-hidden bg-surface grid-cols-[minmax(0,1fr)] md:grid-cols-[310px_minmax(0,1fr)] md:h-[calc(100dvh-4.5rem)]"
+      className={cn(
+        "grid h-[calc(100dvh-8.25rem)] max-md:h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] min-h-[28rem] overflow-hidden bg-surface grid-cols-[minmax(0,1fr)] md:grid-cols-[310px_minmax(0,1fr)] md:h-[calc(100dvh-4.5rem)]",
+        own && (folded ? "xl:grid-cols-[72px_310px_minmax(0,1fr)]" : "xl:grid-cols-[310px_310px_minmax(0,1fr)]"),
+      )}
     >
+      {/* Where the frame has no left menu (the person's board, an organisation's folded panel): one of its own from xl,
+          310px as a left menu — «Харилцаа», its three pages, a screen's filters under them. */}
+      {own ? (
+        <aside
+          className={cn(
+            "hidden min-h-0 flex-col overflow-y-auto border-e border-line pt-4 lg:pt-6 xl:flex",
+            folded ? "items-center" : "px-3",
+          )}
+        >
+          {folded ? null : <MenuHead title={t("messages.view.title")} sub={t("board.note.messages")} bare />}
+          <nav aria-label={t("messages.view.title")} className="flex flex-col gap-px">
+            {ROWS.map((r) => {
+              const href = base + r.path;
+              const on = (pathname ?? "") === href;
+              return (
+                <Link
+                  key={r.path}
+                  href={href}
+                  aria-current={on ? "page" : undefined}
+                  aria-label={folded ? t(r.label) : undefined}
+                  title={folded ? t(r.label) : undefined}
+                  className={cn(
+                    "flex h-11 items-center gap-3 rounded-[12px] text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring [&>svg]:size-[18px]",
+                    folded ? "w-11 justify-center" : "px-3",
+                    on ? "bg-accent-soft font-bold text-accent-subtle-foreground" : "font-semibold text-muted hover:bg-background-muted",
+                  )}
+                >
+                  {r.icon}
+                  {folded ? null : t(r.label)}
+                </Link>
+              );
+            })}
+          </nav>
+          {rail && !folded ? <div className="-mx-3">{rail}</div> : null}
+          {/* The frame's foot for a left menu (the person's board: the fold, the platform's name), as its own menu has. */}
+          {foot ? <div className="mt-auto self-stretch">{foot(menuOpen, toggle)}</div> : null}
+        </aside>
+      ) : null}
       <section
         aria-label={label}
         className={cn("relative min-h-0 min-w-0 flex-col border-line md:flex md:border-r", showDetail ? "hidden" : "flex")}
       >
-        <div className="flex flex-col gap-3 px-4 pt-4 pb-2">
-          <div className="flex items-center gap-2">
-            <div className="min-w-0 flex-1">
-              <h1 className="m-0 truncate text-[28px] leading-tight font-extrabold tracking-tight text-accent">
-                {t(open?.label ?? "messages.view.title")}
-              </h1>
-              {open ? <span className="text-[13px] text-subtle">{t(open.sub)}</span> : null}
-            </div>
-            {action}
-          </div>
+        <div className="flex flex-col gap-3 px-4 pt-4 pb-2 lg:pt-6">
+          {head}
           <label className="relative">
             <span className="sr-only">{placeholder ?? t("base.action.search")}</span>
             <Search className="pointer-events-none absolute top-3 left-4 size-[18px] text-subtle" aria-hidden />

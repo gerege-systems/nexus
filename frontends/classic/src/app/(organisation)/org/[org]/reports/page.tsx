@@ -65,12 +65,7 @@ const NO_CHOICE = "__none__";
 // id, which is the right answer for a third party's module.
 const APP_NAME_KEYS: Record<string, string> = {
   "io.gerege.nexus.organisation": "reports.app.organisation",
-  "io.gerege.nexus.billing": "reports.app.billing",
-  "io.gerege.nexus.inventory": "reports.app.inventory",
-  "io.gerege.nexus.esign": "reports.app.esign",
   "nexus.platform": "reports.app.platform",
-  "io.gerege.nexus.contacts": "reports.app.contacts",
-  "io.gerege.nexus.products": "reports.app.products",
 };
 
 // recharts is fetched when a chart is drawn, not with the page.
@@ -257,7 +252,7 @@ export default function ReportsPage() {
   return (
     <div className="space-y-6">
       {slot && selected ? (
-        <BoardSide title={label(selected.titles, selected.key)}>
+        <BoardSide title={label(selected.titles, selected.key)} sub={t("reports.side.sub")}>
           {params}
           {actions}
         </BoardSide>
