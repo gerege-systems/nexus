@@ -219,24 +219,21 @@ export function Messenger() {
     <>
       <MessagesShell
         label={t("messages.view.title")}
-        hint={partners.manage ? t("messages.view.add_hint") : undefined}
         search={query}
         onSearch={setQuery}
         placeholder={t(mode ? "base.action.search" : "messages.field.search")}
         showDetail={own ? !!picked : asking ? !!openRequest : mode === "partners" ? !!openPartner : !!openId}
-        // Adding a partner floats at the list's foot, a round button as a phone's «+».
-        fab={
+        // Adding a partner: a round button beside the title.
+        action={
           partners.manage ? (
             <button
               type="button"
               onClick={() => setAdding(true)}
               aria-label={t("partners.action.add")}
               title={t("partners.action.add")}
-              className="grid size-14 place-items-center rounded-full bg-accent text-on-accent shadow-lg outline-none hover:bg-accent/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 max-md:flex max-md:h-[52px] max-md:w-auto max-md:gap-2 max-md:ps-3.5 max-md:pe-[18px] max-md:text-[15px] max-md:font-extrabold"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-on-accent outline-none hover:bg-accent/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
-              <UserPlus className="size-6 max-md:size-5" aria-hidden />
-              {/* On a phone it says what it does, as the design's «+ Харилцагч нэмэх». */}
-              <span className="md:hidden">{t("partners.action.add")}</span>
+              <UserPlus className="size-5" aria-hidden />
             </button>
           ) : null
         }

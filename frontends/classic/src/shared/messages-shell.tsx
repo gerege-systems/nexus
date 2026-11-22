@@ -125,8 +125,6 @@ export function MessagesShell({
   placeholder,
   action,
   top,
-  fab,
-  hint,
   list,
   detail,
   showDetail,
@@ -140,10 +138,6 @@ export function MessagesShell({
   action?: ReactNode;
   /** What sits between the search and the list (the partners' faces, the filters). */
   top?: ReactNode;
-  /** A round button floating at the list's bottom right (a phone's «+»). */
-  fab?: ReactNode;
-  /** A line under the title: how the list grows (the «+» at the foot). */
-  hint?: ReactNode;
   list: ReactNode;
   detail: ReactNode;
   /** On a phone, the open item takes the list's place. */
@@ -170,11 +164,7 @@ export function MessagesShell({
               <h1 className="m-0 truncate text-[28px] leading-tight font-extrabold tracking-tight text-accent">
                 {t(open?.label ?? "messages.view.title")}
               </h1>
-              {open ? (
-                <span className="text-[13px] text-subtle">{t(open.sub)}</span>
-              ) : hint ? (
-                <span className="block text-[13px] text-subtle">{hint}</span>
-              ) : null}
+              {open ? <span className="text-[13px] text-subtle">{t(open.sub)}</span> : null}
             </div>
             {action}
           </div>
@@ -192,9 +182,8 @@ export function MessagesShell({
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto pb-2">
           {top}
-          <div className={cn("px-2", fab && "pb-20")}>{list}</div>
+          <div className="px-2">{list}</div>
         </div>
-        {fab ? <div className="absolute end-4 bottom-4">{fab}</div> : null}
       </section>
       <section className={cn("min-h-0 min-w-0 flex-col", showDetail ? "flex" : "hidden md:flex")}>{detail}</section>
     </div>
