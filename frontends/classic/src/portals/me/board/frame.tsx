@@ -13,7 +13,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell as BellIcon, Gauge, Handshake, LayoutGrid, Settings, BotMessageSquare } from "lucide-react";
+import { Bell as BellIcon, Gauge, Handshake, LayoutGrid, Settings, BotMessageSquare, UserRound } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 
 import { useBrand } from "@/shared/brand-context";
@@ -95,7 +95,7 @@ function AccountMenu() {
     // and from lg up the name, in the bar's own on-colour.
     <span
       className={cn(
-        "[&>button]:h-11 [&>button]:rounded-[14px]! [&>button]:border-on-accent/25 [&>button]:bg-on-accent/12 [&>button]:p-1 [&>button]:pe-2.5 [&>button]:text-on-accent [&>button]:shadow-none [&>button:hover]:bg-on-accent/20 [&>button[data-state=open]]:border-on-accent/40 [&>button[data-state=open]]:bg-on-accent/20",
+        "[&>button]:h-11 [&>button]:rounded-[14px]! [&>button]:border-on-accent/25 [&>button]:bg-on-accent/12! [&>button]:p-1 [&>button]:pe-2.5 [&>button]:text-on-accent [&>button]:shadow-none [&>button:hover]:bg-on-accent/20! [&>button[data-state=open]]:border-on-accent/40 [&>button[data-state=open]]:bg-on-accent/20!",
         "[&>button_*]:text-on-accent [&>button>span:first-child]:size-9 [&>button>span:first-child]:rounded-full [&>button>span:first-child]:bg-on-accent/15",
         // The name and address from lg up, as the shell shows them: below that the bar keeps one line.
         "[&>button>span:nth-child(2)_b]:max-w-48",
@@ -107,8 +107,10 @@ function AccountMenu() {
         variant="pill"
         // The board's own screens, not the Classic ones the menu offers by default.
         links={[
+          // A person's details first, then the rest of their settings; an organisation's settings open on its record.
+          ...(home ? [{ href: "/account/profile", label: t("details.view.person"), icon: <UserRound aria-hidden /> }] : []),
           {
-            href: home ? "/account/profile" : withOrgId(me?.tenant_slug, "/org/settings/general"),
+            href: home ? "/account/settings/appearance" : withOrgId(me?.tenant_slug, "/org/settings/general"),
             label: t("board.settings"),
             icon: <Settings aria-hidden />,
           },
@@ -250,9 +252,14 @@ export function BoardFrame({
           deployment's own colour, as Contract MN's bar: the brand is the frame, the page the work. */}
       <header data-board-head className="sticky top-0 z-30 bg-[var(--board)] pt-[env(safe-area-inset-top)] text-on-accent">
         {/* As wide as the work area under it, so the logo and the account stand over its edges. */}
-        <div className="mx-auto flex min-h-[72px] w-full max-w-[1240px] flex-nowrap items-center gap-x-4 px-4 sm:px-6 lg:gap-x-8">
-          {/* One width whatever the line under it says, so the sections never move between screens. */}
-          <Link href="/account/messages" className="flex w-[200px] min-w-0 shrink items-center gap-2.5">
+        <div className="flex min-h-[72px] w-full flex-nowrap items-center gap-x-4 px-4 sm:px-6 lg:gap-x-8 lg:px-5">
+          {/* One width whatever the line under it says, so the sections never move between screens. On a computer the
+              sections start where the work area's screen does: the side menu's 310px and its 24px margin
+              (./side-menu), less the bar's 20px edge and 32px gap. */}
+          <Link
+            href={inOrg ? withOrgId(me?.tenant_slug, "/org/dashboard") : "/account/dashboard"}
+            className="flex w-[200px] min-w-0 shrink items-center gap-2.5 lg:w-[282px] lg:shrink-0"
+          >
             {/* An organisation's letters on a white tile; at home the deployment's logo on a white disc, so a logo
                 in the brand's own colour stands off the bar. */}
             {inOrg ? (
@@ -350,9 +357,10 @@ export function BoardFrame({
         id="main"
         data-board-area
         className={cn(
-          "mx-auto flex w-full flex-col gap-4 px-4 pt-8 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-6 md:pb-16",
-          // One width for every screen in the frame, the header's too.
-          "max-w-[1240px]",
+          "mx-auto flex w-full flex-col gap-4 pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-16",
+          // One width for every screen in the frame, the header's too; a screen in three columns fills it.
+          // The whole width, as the bar; a screen in three columns (./side-menu, data-three) and the messenger bring their own margins.
+          cn("px-4 pt-8 sm:px-6 lg:has-[[data-three]]:p-0", inMessages && "md:px-0"),
         )}
       >
         {children}

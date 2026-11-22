@@ -120,7 +120,7 @@ export type PartnersState = ReturnType<typeof usePartners>;
 export function PartnerEntry({ partner, state, on, onPick }: { partner: Partner; state: PartnersState; on: boolean; onPick: () => void }) {
   return (
     <button type="button" onClick={onPick} aria-current={on || undefined} className={rowClass(on)}>
-      <Face name={partner.name} size={48} />
+      <Face name={partner.name} size={40} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <b className="truncate text-[15px] font-medium">{partner.name}</b>
         <span className="flex min-w-0 items-center gap-1.5 text-[13px] text-subtle">

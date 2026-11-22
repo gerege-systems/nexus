@@ -79,9 +79,3 @@ func (s *SSOProvider) HandleJWKS(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "public, max-age=300")
 	httpx.JSON(w, http.StatusOK, map[string]any{"keys": keys})
 }
-
-// HandleScopes lists the scope vocabulary with human descriptions, for the
-// consent screen and the developer portal's scope picker.
-func (s *SSOProvider) HandleScopes(w http.ResponseWriter, r *http.Request) {
-	httpx.JSON(w, http.StatusOK, map[string]any{"scopes": SupportedScopes})
-}

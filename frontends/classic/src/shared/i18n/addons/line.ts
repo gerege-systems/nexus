@@ -38,15 +38,6 @@ export const line = {
     en: "A citizen verifies with their own e-ID and is served. The screen clears itself when the turn ends.",
   },
 
-  // ─── The rail's edge views (src/features/line/edge-views.tsx) ─────────────────
-  "line.edge.open": { mn: "Edge харагдац", en: "Edge views" },
-  "line.edge.title": { mn: "Платформын edge харагдац", en: "This platform's edge views" },
-  "line.edge.lede": {
-    mn: "Шугам бүрийн дэлгэц — картаа дарж бүтэн дэлгэцээр нээнэ.",
-    en: "Each line's screen — open a card to see it full-screen.",
-  },
-  "line.edge.close": { mn: "Хаах", en: "Close" },
-
   // ─── The lines' own screens (src/features/line/) ─────────────────────────────
   "line.nav.label": { mn: "Шугамын цэс", en: "Line navigation" },
   "line.nav.home": { mn: "Нүүр", en: "Home" },

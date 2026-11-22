@@ -11,6 +11,7 @@ import { IdCard } from "lucide-react";
 import { Button, Card } from "@gerege-systems/ui";
 import EIDLogin from "@/features/auth/eid-login";
 import { ProfileDetails } from "@/features/profile-detail/profile-detail";
+import { useI18n } from "@/shared/i18n";
 import { useSay } from "@/shared/landing-kit";
 import { HomeCardHead } from "./cards";
 import type { PersonHomeData } from "./use-person-home";
@@ -21,17 +22,21 @@ import type { PersonHomeData } from "./use-person-home";
  */
 export function ProfileScreen({ home }: { home: PersonHomeData }) {
   const say = useSay();
+  const { t } = useI18n();
   const profile = home.profile!;
   const [linking, setLinking] = useState(false);
   const linked = profile.identities.some((identity) => identity.kind === "eid");
   return (
     <div className="w-full space-y-5">
-      <header className="space-y-1.5">
-        <h1 className="text-[28px] leading-[1.1] tracking-[-0.03em] text-foreground">{say("Миний мэдээлэл", "Personal info")}</h1>
-        <p className="text-sm text-subtle">{say("Таны мэдээлэл ба e-ID.", "Your details and your e-ID.")}</p>
-      </header>
-      {/* Every detail, how complete, edited in place (features/profile-detail): one screen, not a profile and a details page. */}
-      <ProfileDetails />
+      {/* Every detail, how complete, edited beside the list (features/profile-detail): one screen, not a profile and a details page. */}
+      <ProfileDetails
+        head={
+          <header className="space-y-1.5">
+            <h1 className="text-[28px] leading-[1.1] tracking-[-0.03em] text-foreground">{say("Миний мэдээлэл", "Personal info")}</h1>
+            <p className="text-sm text-subtle">{t("details.view.once")}</p>
+          </header>
+        }
+      />
       {/* One column, full width: the e-ID's own record left for the e-ID platform, the organisations in two. */}
       <div className="flex flex-col gap-4">
         <div className="space-y-4">

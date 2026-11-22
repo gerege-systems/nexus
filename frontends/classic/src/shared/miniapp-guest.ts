@@ -151,16 +151,3 @@ async function teamsToken(): Promise<string> {
   await app.initialize();
   return authentication.getAuthToken();
 }
-
-/** Opens a link outside the frame, through the host where it can. */
-export function openExternal(context: GuestContext, url: string) {
-  if (context.kind === "telegram") telegramEvent("web_app_open_link", { url });
-  else if (context.hostOrigin)
-    void nexusInvoke(context.hostOrigin, "openLink", { url }).catch(() => window.open(url, "_blank", "noopener,noreferrer"));
-}
-
-/** Hands the screen back to the host. */
-export function closeGuest(context: GuestContext) {
-  if (context.kind === "telegram") telegramEvent("web_app_close");
-  else if (context.hostOrigin) void nexusInvoke(context.hostOrigin, "close").catch(() => {});
-}

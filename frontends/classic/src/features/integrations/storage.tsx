@@ -20,6 +20,7 @@ import { ScreenTitle } from "@/shell/page-header";
 import { integrationsApi, type Integration } from "./api";
 import { useMayConnect } from "./connections";
 import { DriveFilesPanel } from "./drive-files-dialog";
+import { BoardSide, SideFacts, SideNote } from "@/shared/board-side";
 
 export function Storage({ connections }: { connections: string }) {
   const { t } = useI18n();
@@ -57,6 +58,10 @@ export function Storage({ connections }: { connections: string }) {
           ))}
         </>
       )}
+      <BoardSide title={t("storage.title")} sub={t("board.side.glance")}>
+        <SideFacts rows={[[t("board.side.drives"), list.data ? String(drives.length) : "…", list.data ? drives.length === 0 : false]]} />
+        <SideNote>{t("board.side.storage_note")}</SideNote>
+      </BoardSide>
     </div>
   );
 }

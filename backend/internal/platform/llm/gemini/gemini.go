@@ -205,11 +205,6 @@ func (r Response) ModelContent() Content {
 	return content
 }
 
-// Generator is the call itself, as an interface, so a test can answer it.
-type Generator interface {
-	GenerateContent(ctx context.Context, req Request) (Response, error)
-}
-
 // Client talks to the API.
 type Client struct {
 	base   string

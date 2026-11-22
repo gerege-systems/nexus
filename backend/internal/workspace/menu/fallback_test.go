@@ -144,7 +144,7 @@ func TestAnOrganisationCallerWithNothingInstalledGetsPlatformAndSettings(t *test
 		// Groups before their items: the order GetTenantMenus sorts into.
 		{coreapps.PlatformID, "platform_modules", "", "", "Байгууллага", "boxes"},
 		{coreapps.PlatformID, menu.SettingsGroupID, "", "", "Удирдлага", "settings"},
-		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/org/tenant/dashboard", "Самбар", "layout-dashboard"},
+		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/org/tenant/dashboard", "Нүүр", "layout-dashboard"},
 		{coreapps.PlatformID, menu.MessagesItemID, "platform_modules", "/org/tenant/messages", "Харилцагчид", "message-circle"},
 		{coreapps.PlatformID, menu.ServicesItemID, "platform_modules", "/org/tenant/services", "Үйлчилгээ", "layout-grid"},
 		{coreapps.PlatformID, menu.ProfileItemID, menu.SettingsGroupID, "/org/tenant/settings/general", "Байгууллагын мэдээлэл", "landmark"},
@@ -158,8 +158,8 @@ func TestAnOrganisationCallerWithNothingInstalledGetsPlatformAndSettings(t *test
 		{coreapps.PlatformID, menu.APIItemID, menu.SettingsGroupID, "/org/tenant/settings/api", "API ба Webhook", "code"},
 		{coreapps.PlatformID, menu.StoreItemID, menu.SettingsGroupID, "/apps", "Апп Дэлгүүр", "store"},
 	})
-	if menus[0].AppName != "Самбар" || menus[0].AppIcon != "layout-dashboard" {
-		t.Fatalf("the platform tile should be Самбар/layout-dashboard, got %+v", menus[0])
+	if menus[0].AppName != "Нүүр" || menus[0].AppIcon != "layout-dashboard" {
+		t.Fatalf("the platform tile should be Нүүр/layout-dashboard, got %+v", menus[0])
 	}
 }
 
@@ -175,11 +175,10 @@ func TestAHomeCallerWithNothingInstalledGetsPlatformAndSettings(t *testing.T) {
 	checkBuiltInRows(t, menus, []builtInRow{
 		{coreapps.PlatformID, "platform_modules", "", "", "Хувь хүн", "boxes"},
 		{coreapps.PlatformID, menu.SettingsGroupID, "", "", "Миний тохиргоо", "settings"},
-		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/account/dashboard", "Самбар", "layout-dashboard"},
+		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/account/dashboard", "Нүүр", "layout-dashboard"},
 		{coreapps.PlatformID, menu.MessagesItemID, "platform_modules", "/account/messages", "Харилцагчид", "message-circle"},
 		{coreapps.PlatformID, menu.ServicesItemID, "platform_modules", "/account/services", "Үйлчилгээ", "layout-grid"},
 		{coreapps.PlatformID, "platform_profile", menu.SettingsGroupID, "/account/profile", "Миний мэдээлэл", "user-round"},
-		{coreapps.PlatformID, "platform_verify", menu.SettingsGroupID, "/account/settings/verify", "Баталгаажуулалт", "badge-check"},
 		{coreapps.PlatformID, "platform_appearance", menu.SettingsGroupID, "/account/settings/appearance", "Харагдах байдал", "contrast"},
 		{coreapps.PlatformID, "platform_organisations", menu.SettingsGroupID, "/account/settings/organisations", "Харьяалагдах байгууллага", "building-2"},
 		{coreapps.PlatformID, "platform_security", menu.SettingsGroupID, "/account/settings/security", "Аюулгүй байдал", "lock"},
@@ -187,8 +186,8 @@ func TestAHomeCallerWithNothingInstalledGetsPlatformAndSettings(t *testing.T) {
 		{coreapps.PlatformID, "platform_storage", menu.SettingsGroupID, "/account/settings/storage", "Файлын сан", "hard-drive"},
 		{coreapps.PlatformID, "platform_install", menu.SettingsGroupID, "/account/settings/install", "Апп болгож суулгах", "monitor-down"},
 	})
-	if menus[0].AppName != "Самбар" || menus[0].AppIcon != "layout-dashboard" {
-		t.Fatalf("the platform tile should be Самбар/layout-dashboard, got %+v", menus[0])
+	if menus[0].AppName != "Нүүр" || menus[0].AppIcon != "layout-dashboard" {
+		t.Fatalf("the platform tile should be Нүүр/layout-dashboard, got %+v", menus[0])
 	}
 }
 

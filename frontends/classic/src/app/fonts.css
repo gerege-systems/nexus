@@ -5,7 +5,6 @@
  * so a browser downloads only the subsets a page uses, cyrillic-ext (Ө, Ү)
  * among them, and a face nobody's page uses is never fetched.
  */
-@import "@fontsource-variable/inter/index.css";
 @import "@fontsource-variable/jetbrains-mono/index.css";
 @import "@fontsource-variable/manrope/index.css";
 @import "@fontsource/ibm-plex-sans/400.css";

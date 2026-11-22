@@ -6,65 +6,75 @@
  * All rights reserved.
  */
 
-// A detail's row as a settings list draws it: on one line its label and whether it is filled in (or
-// verified), and a chevron; pressed, the detail opens in a dialog to read, edit, clear or verify.
+// A detail's row as a settings list draws it: its label, its value (or «+ Бөглөх»), how it is vouched for,
+// a chevron. Picked, the detail opens in the panel beside the list (./details-form).
 
-import type { ReactNode } from "react";
 import { BadgeCheck, ChevronRight, Lock } from "lucide-react";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, cn } from "@gerege-systems/ui";
-import { keepTypedInput } from "@/shared/dialog";
+import { cn } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
 
 export function SummaryRow({
   label,
-  filled,
+  value,
+  eid,
   verified,
+  unverified,
   sensitive,
-  open,
-  onOpenChange,
-  children,
+  selected,
+  onSelect,
 }: {
   label: string;
-  filled: boolean;
+  value: string;
+  /** Vouched for by e-ID, rather than proven by a code. */
+  eid?: boolean;
   verified?: boolean;
+  /** Proven by a code here (phone, e-mail) and not yet: said on the row. */
+  unverified?: boolean;
   sensitive?: boolean;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  /** The dialog's body: the value, and what can be done with it. */
-  children: ReactNode;
+  selected: boolean;
+  onSelect: () => void;
 }) {
   const { t } = useI18n();
   return (
     <li className="border-b border-line last:border-b-0">
       <button
         type="button"
-        onClick={() => onOpenChange(true)}
-        className="flex min-h-12 w-full items-center gap-3 px-5 py-3 text-start outline-none hover:bg-background-subtle focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        aria-current={selected || undefined}
+        onClick={onSelect}
+        className={cn(
+          "flex min-h-11 w-full items-center gap-3 border-s-[3px] px-4 py-2.5 text-start outline-none hover:bg-background-subtle focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+          selected ? "border-accent bg-accent-soft/50" : "border-transparent",
+        )}
       >
-        <span className="min-w-0 flex-1 truncate text-[16px] text-foreground">
+        <span className="min-w-0 shrink-0 text-sm text-subtle">
           {label}
           {sensitive ? <Lock aria-label={t("details.sensitive")} className="ms-1 inline size-3" /> : null}
         </span>
-        <span
-          className={cn(
-            "flex shrink-0 items-center gap-1 text-[13px]",
-            verified ? "font-semibold text-success-text" : filled ? "font-semibold text-foreground" : "text-subtle",
+        <span className="flex min-w-0 flex-1 items-center justify-end gap-2">
+          {value ? (
+            <b className="truncate text-sm font-semibold text-foreground" title={value}>
+              {value.split("\n")[0]}
+            </b>
+          ) : (
+            <span className="rounded-md border border-dashed border-warning-border bg-warning-soft px-2 py-0.5 text-xs font-bold text-warning">
+              {t("details.fill")}
+            </span>
           )}
-        >
-          {verified ? <BadgeCheck aria-hidden className="size-3.5" /> : null}
-          {t(verified ? "details.verified" : filled ? "details.filled" : "details.empty")}
+          {value && unverified ? (
+            <span className="shrink-0 rounded-md bg-warning-soft px-1.5 py-0.5 text-[11px] font-bold text-warning">
+              {t("details.unverified")}
+            </span>
+          ) : null}
+          {value && verified ? (
+            <span className="flex shrink-0 items-center gap-0.5 text-xs font-bold text-success-text">
+              <BadgeCheck aria-hidden className="size-3.5" />
+              {eid ? "e-ID" : t("details.verified")}
+            </span>
+          ) : null}
         </span>
         <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle" />
       </button>
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent {...keepTypedInput()} className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{label}</DialogTitle>
-          </DialogHeader>
-          <div className="mt-2 flex flex-col gap-4">{children}</div>
-        </DialogContent>
-      </Dialog>
     </li>
   );
 }

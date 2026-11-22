@@ -9,11 +9,11 @@ import (
 // The registry's catalogue is joined to the deployment's own apps: a local app
 // stays, and where both name an id the registry's — the published one — wins.
 func TestLocalAppsJoinTheRegistrysCatalogue(t *testing.T) {
-	RegisterLocal(manifest.CatalogApp{ID: "test.local.only", Version: "1.0.0"})
-	RegisterLocal(manifest.CatalogApp{ID: "test.local.published", Version: "1.0.0"})
-	t.Cleanup(func() { registered = nil })
-
-	got := (&Provider{}).withLocal([]manifest.CatalogApp{{ID: "test.local.published", Version: "2.0.0"}, {ID: "test.store.app"}})
+	local := &Provider{bundled: []manifest.CatalogApp{
+		{ID: "test.local.only", Version: "1.0.0"},
+		{ID: "test.local.published", Version: "1.0.0"},
+	}}
+	got := local.withLocal([]manifest.CatalogApp{{ID: "test.local.published", Version: "2.0.0"}, {ID: "test.store.app"}})
 	byID := map[string]string{}
 	for _, app := range got {
 		byID[app.ID] = app.Version

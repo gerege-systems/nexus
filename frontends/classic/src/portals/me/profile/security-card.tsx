@@ -12,11 +12,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AtSign, ChevronRight, Fingerprint, KeyRound, Lock, Mail, ShieldCheck, Trash2 } from "lucide-react";
-import { Alert, Button, Card, Dialog, DialogContent, DialogHeader, DialogTitle, Input, cn } from "@gerege-systems/ui";
+import { Alert, Button, Card, Input, cn } from "@gerege-systems/ui";
 
 import { HomeCardHead } from "@/portals/me/home/cards";
 import { describeError, errorStatus } from "@/shared/api/error";
-import { keepTypedInput } from "@/shared/dialog";
+import { BoardSide, SideOrDialog } from "@/shared/board-side";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import { api } from "@/shell/api";
 import { LeaveSection } from "./leave-section";
@@ -82,6 +82,28 @@ export function SecurityCard({ username, hasPassword, onChange }: { username: st
     ["mail", <Mail key="i" />, "profile.mail.title", ""],
     ["delete", <Trash2 key="i" />, "profile.security.delete_row", ""],
   ] as [Part, React.ReactNode, TranslationKey, string][];
+  // How protected the account is: what guards it, on or not, for the right panel.
+  const guards: [string, boolean, string][] = [
+    ...(password
+      ? [
+          [t("profile.password.label"), hasPassword, t(hasPassword ? "profile.password.is_set" : "profile.password.not_set")] as [
+            string,
+            boolean,
+            string,
+          ],
+        ]
+      : []),
+    ...(passkeys === null ? [] : [[t("profile.passkeys.title"), passkeys > 0, String(passkeys)] as [string, boolean, string]]),
+    ...(hasPassword && twoFactor !== null
+      ? [
+          [t("profile.twofactor.title"), twoFactor, t(twoFactor ? "profile.twofactor.on" : "profile.twofactor.off")] as [
+            string,
+            boolean,
+            string,
+          ],
+        ]
+      : []),
+  ];
   const title = (part: Part) => [...signIn, ...rows].find((row) => row[0] === part)?.[2] ?? "profile.security.title";
 
   return (
@@ -94,8 +116,10 @@ export function SecurityCard({ username, hasPassword, onChange }: { username: st
               <button
                 type="button"
                 onClick={() => setOpen(part)}
+                aria-current={open === part || undefined}
                 className={cn(
                   "flex w-full items-center gap-3 px-5 py-3 text-left text-sm hover:bg-surface-hover [&>svg]:size-4 [&>svg]:shrink-0",
+                  open === part && "bg-accent-soft/50",
                   part === "delete" ? "text-danger" : "text-foreground [&>svg:first-child]:text-subtle",
                 )}
               >
@@ -110,25 +134,37 @@ export function SecurityCard({ username, hasPassword, onChange }: { username: st
         {open === "password" ? (
           <PasswordDialog hasPassword={hasPassword} onClose={close} onSaved={onChange} />
         ) : open ? (
-          <Dialog open onOpenChange={(next) => !next && close()}>
-            <DialogContent {...keepTypedInput()} className="max-w-lg">
-              <DialogHeader>
-                <DialogTitle>{t(title(open))}</DialogTitle>
-              </DialogHeader>
-              {open === "username" ? (
-                <UsernameForm username={username} onSaved={close} />
-              ) : open === "passkeys" ? (
-                <PasskeysSection />
-              ) : open === "twofactor" ? (
-                <TwoFactorSection />
-              ) : open === "mail" ? (
-                <NotificationMailSection />
-              ) : (
-                <LeaveSection />
-              )}
-            </DialogContent>
-          </Dialog>
-        ) : null}
+          // A computer's board shows it as the right panel, beside the rows; elsewhere a dialog (shared/board-side).
+          <SideOrDialog title={t(title(open))} sub={t("profile.security.title")} onClose={close}>
+            {open === "username" ? (
+              <UsernameForm username={username} onSaved={close} />
+            ) : open === "passkeys" ? (
+              <PasskeysSection />
+            ) : open === "twofactor" ? (
+              <TwoFactorSection />
+            ) : open === "mail" ? (
+              <NotificationMailSection />
+            ) : (
+              <LeaveSection />
+            )}
+          </SideOrDialog>
+        ) : (
+          // Nothing open: how protected the account is, each guard's state (the board's right panel).
+          <BoardSide title={t("profile.security.title")} sub={t("profile.security.sub")}>
+            <ul className="m-0 flex list-none flex-col gap-3 p-0 text-sm">
+              {guards.map(([label, on, value]) => (
+                <li key={label} className="flex items-center gap-3">
+                  <span aria-hidden className={cn("size-2 flex-none rounded-full", on ? "bg-success-solid" : "bg-warning-solid")} />
+                  <span className="flex-1 text-foreground">{label}</span>
+                  <b className={on ? "text-success-text" : "text-warning"}>{value}</b>
+                </li>
+              ))}
+            </ul>
+            <p className="m-0 rounded-xl border border-line px-3 py-2.5 text-xs leading-relaxed text-subtle">
+              {t("profile.security.side_note")}
+            </p>
+          </BoardSide>
+        )}
       </section>
     </Card>
   );

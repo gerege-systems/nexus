@@ -423,10 +423,6 @@ export const auth = {
   "profile.dashboard.actions_7d": { mn: "7 хоногийн үйлдэл", en: "Actions in 7 days" },
   "profile.dashboard.recent": { mn: "Сүүлийн үйлдлүүд", en: "Recent activity" },
   "profile.dashboard.no_activity": { mn: "Одоогоор үйлдэл алга.", en: "No activity yet." },
-  // The person's own apps (person-surface apps the shell has a screen for —
-  // src/shared/person-screens.ts). The way in to them, since a person has no store.
-  "profile.dashboard.apps": { mn: "Миний аппууд", en: "My apps" },
-  "profile.dashboard.apps_open": { mn: "{name} нээх", en: "Open {name}" },
 
   // Аюулгүй байдлын хэсэг: нууц үг солих, e-ID-ийн төлөв.
   "profile.security.title": { mn: "Аюулгүй байдал", en: "Security" },

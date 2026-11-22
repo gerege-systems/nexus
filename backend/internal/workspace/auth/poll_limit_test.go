@@ -12,7 +12,7 @@ const officeAddr = "203.0.113.7:44001"
 
 func exhaust(t *testing.T, limiter *security.IPRateLimiter, n int) int {
 	t.Helper()
-	handler := security.RateLimitMiddleware(limiter)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	handler := security.SharedRateLimitMiddleware(limiter, nil)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	}))
 	allowed := 0

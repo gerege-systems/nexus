@@ -13,7 +13,6 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/async"
 	"github.com/gerege-systems/nexus/backend/internal/platform/config"
-	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 	"golang.org/x/time/rate"
 )
 
@@ -64,20 +63,6 @@ func (i *IPRateLimiter) cleanupVisitors() {
 			}
 		}
 		i.mu.Unlock()
-	}
-}
-
-// RateLimitMiddleware returns an HTTP middleware that throttles request bursts per IP.
-func RateLimitMiddleware(limiter *IPRateLimiter) func(http.Handler) http.Handler {
-	return func(next http.Handler) http.Handler {
-		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			l := limiter.GetLimiter(RateLimitKey(ClientIP(r)))
-			if !l.Allow() {
-				httpx.Error(w, http.StatusTooManyRequests, "too many requests: rate limit exceeded, try again later")
-				return
-			}
-			next.ServeHTTP(w, r)
-		})
 	}
 }
 

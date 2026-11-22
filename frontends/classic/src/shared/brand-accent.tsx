@@ -6,7 +6,7 @@
  * All rights reserved.
  */
 
-import { createContext, useContext, useMemo, type CSSProperties, type ReactNode } from "react";
+import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { useBrand } from "@/shared/brand-context";
 import { normaliseHex, readableOn } from "@/shared/brand-colour";
 
@@ -46,28 +46,13 @@ export function BrandAccent({ children, className }: { children: ReactNode; clas
   );
   if (!scope) return <div className={className}>{children}</div>;
   return (
-    <ScopeContext.Provider value={scope}>
-      <div className={className ? `${scope.className} ${className}` : scope.className} style={scope.style} data-brand-accent="">
-        {children}
-      </div>
-    </ScopeContext.Provider>
+    <div className={className ? `${scope.className} ${className}` : scope.className} style={scope.style} data-brand-accent="">
+      {children}
+    </div>
   );
 }
 
 export interface BrandAccentScope {
   className: string;
   style: CSSProperties;
-}
-
-const ScopeContext = createContext<BrandAccentScope | null>(null);
-
-/**
- * The class and custom properties that make a subtree brand-coloured, for
- * content that leaves the DOM subtree it was declared in: a sheet or a dialog
- * is portalled to <body>, out from under the wrapper, and would otherwise be
- * drawn in the theme's accent beside a screen drawn in the brand's.
- * StackedSheet applies it; null outside a BrandAccent.
- */
-export function useBrandAccentScope(): BrandAccentScope | null {
-  return useContext(ScopeContext);
 }

@@ -11,7 +11,7 @@
 // (portals/org/organisation/organisation-profile) draw them, how complete they are, edited in place.
 // The requests for them from partners, either way, are rows of «Харилцагчид» › «Хүсэлт» (useShareRequests).
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { Alert, Skeleton } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
@@ -26,8 +26,8 @@ import { ChildLinks } from "./child-links";
 import { DetailsForm } from "./details-form";
 import { Shares } from "./shares";
 
-/** The details: how complete, then every one, edited in place by whoever owns them. */
-export function ProfileDetails() {
+/** The details: how complete, then every one, edited beside the list by whoever owns them. `head` is the screen's title, drawn left of how complete. */
+export function ProfileDetails({ head }: { head?: ReactNode }) {
   const { t } = useI18n();
   const { me, isAdmin } = useAccess();
   const home = isHome({ kind: me?.workspace_kind });
@@ -39,9 +39,11 @@ export function ProfileDetails() {
   const catalog = useResource(() => detailsApi.catalog(), { initial: null as { fields: Field[] } | null, onError });
   const mine = useResource(() => detailsApi.mine(), { initial: null as Value[] | null, onError });
   const entries = useResource(() => detailsApi.entries(), { initial: [] as Entry[], onError });
+  const shares = useResource(() => detailsApi.shares().catch(() => [] as Share[]), { initial: [] as Share[] });
 
   const party = home ? "person" : "organisation";
-  const fields = (catalog.data?.fields ?? []).filter((f) => f.party === party);
+  // The Gerege ID is the account's own number, not a detail anyone fills in or asks for: not listed (as docarys-mn).
+  const fields = (catalog.data?.fields ?? []).filter((f) => f.party === party && f.code !== "person.ge_id");
   const values = new Map((mine.data ?? []).map((v) => [v.code, v]));
   const filled = fields.filter((f) => values.get(f.code)?.value).length;
   const percent = fields.length ? Math.round((filled * 100) / fields.length) : 0;
@@ -49,25 +51,27 @@ export function ProfileDetails() {
   return (
     <div className="flex flex-col gap-5">
       {failure ? <Alert variant="danger">{failure}</Alert> : null}
-      {owns ? (
-        <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surface p-4">
-          <div className="flex min-w-0 basis-full flex-col gap-1 sm:basis-auto sm:flex-1">
-            <b className="text-sm text-foreground">{t("details.view.completeness", { filled, total: fields.length })}</b>
-            <span className="text-xs text-subtle">{t("details.view.once")}</span>
+      <div className="flex flex-wrap items-end gap-4">
+        <div className="min-w-0 flex-1">{head}</div>
+        {owns ? (
+          <div className="flex w-full flex-col gap-1.5 sm:w-72">
+            <span className="flex items-baseline justify-between gap-2 text-xs">
+              <b className="whitespace-nowrap text-foreground">{t("details.view.completeness", { filled, total: fields.length })}</b>
+              <span className="font-semibold text-subtle">{percent}%</span>
+            </span>
+            <div
+              role="progressbar"
+              aria-valuenow={percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={t("details.view.completeness_label")}
+              className="h-1.5 overflow-hidden rounded-full bg-background-muted"
+            >
+              <div className="h-full rounded-full bg-accent" style={{ width: `${percent}%` }} />
+            </div>
           </div>
-          <div
-            role="progressbar"
-            aria-valuenow={percent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label={t("details.view.completeness_label")}
-            className="h-2 flex-1 overflow-hidden rounded-full bg-background-muted sm:w-48 sm:flex-none"
-          >
-            <div className="h-full bg-accent" style={{ width: `${percent}%` }} />
-          </div>
-          <b className="w-10 text-end text-sm text-foreground">{percent}%</b>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
       {catalog.data === null ? (
         <Skeleton className="h-64" />
       ) : (
@@ -75,11 +79,13 @@ export function ProfileDetails() {
           fields={fields}
           values={values}
           entries={entries.data}
+          shares={shares.data}
           canEdit={owns}
           onChanged={() => {
             void catalog.reload();
             void mine.reload();
             void entries.reload();
+            void shares.reload();
           }}
         />
       )}

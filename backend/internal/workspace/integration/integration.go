@@ -20,7 +20,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"log/slog"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -506,109 +505,4 @@ func (m *Manager) ExportFile(ctx context.Context, tenantID, integrationID, filen
 	m.store.noteSuccess(ctx, tenantID, conn.ID)
 	m.store.recordDelivery(ctx, tenantID, conn.ID, "file", reference, "OK", "", res.ExternalID, res.URL)
 	return res, nil
-}
-
-// ExportFileToAll stores a file in every connector the tenant has marked for
-// automatic export. One failing destination must not stop the others, so
-// failures are recorded against their own connector and skipped.
-func (m *Manager) ExportFileToAll(ctx context.Context, tenantID, filename string,
-	content []byte, reference string) []ExportResult {
-
-	conns, err := m.store.list(ctx, tenantID)
-	if err != nil {
-		slog.Warn("integration: could not list export destinations", "tenant", tenantID, "error", err)
-		return nil
-	}
-	results := make([]ExportResult, 0)
-	for _, conn := range conns {
-		spec, err := SpecFor(conn.Provider)
-		if err != nil || !spec.Supports(CapabilityFileExport) {
-			continue
-		}
-		if conn.Status != StatusActive || !conn.Connected || conn.Config["auto_export"] != "true" {
-			continue
-		}
-		res, err := m.ExportFile(ctx, tenantID, conn.ID, filename, content, reference)
-		if err != nil {
-			slog.Warn("integration: automatic export failed",
-				"tenant", tenantID, "connector", conn.Name, "error", err)
-			continue
-		}
-		results = append(results, *res)
-	}
-	return results
-}
-
-// Meeting is a conferencing link created for a scheduled event.
-type Meeting struct {
-	IntegrationID   string `json:"integration_id"`
-	IntegrationName string `json:"integration_name"`
-	Provider        string `json:"provider"`
-	JoinURL         string `json:"join_url"`
-	ExternalID      string `json:"external_id,omitempty"`
-}
-
-// CreateMeeting books a conferencing link on one connector.
-func (m *Manager) CreateMeeting(ctx context.Context, tenantID, integrationID, title string,
-	startsAt time.Time, duration time.Duration, reference string) (*Meeting, error) {
-
-	conn, err := m.store.get(ctx, tenantID, integrationID)
-	if err != nil {
-		return nil, err
-	}
-	spec, err := SpecFor(conn.Provider)
-	if err != nil {
-		return nil, err
-	}
-	if !spec.Supports(CapabilityMeeting) {
-		return nil, fmt.Errorf("%s cannot create meetings", conn.Provider)
-	}
-	if conn.Status != StatusActive {
-		return nil, fmt.Errorf("connector %q is not active", conn.Name)
-	}
-
-	token, err := m.accessToken(ctx, tenantID, conn, spec)
-	if err != nil {
-		return nil, err
-	}
-
-	book := func(token string) (*Meeting, error) {
-		return m.googleMeetCreate(ctx, token, conn, title, startsAt, duration)
-	}
-	meeting, err := book(token)
-	if fresh, retry := m.tokenAfterRejection(ctx, tenantID, conn, spec, token, err); retry {
-		meeting, err = book(fresh)
-	}
-	if err != nil {
-		m.store.noteError(ctx, tenantID, conn.ID, err.Error())
-		m.store.recordDelivery(ctx, tenantID, conn.ID, "meeting", reference, "FAILED", err.Error(), "", "")
-		return nil, err
-	}
-
-	meeting.IntegrationID, meeting.IntegrationName = conn.ID, conn.Name
-	meeting.Provider = string(conn.Provider)
-	m.store.noteSuccess(ctx, tenantID, conn.ID)
-	m.store.recordDelivery(ctx, tenantID, conn.ID, "meeting", reference, "OK", "",
-		meeting.ExternalID, meeting.JoinURL)
-	return meeting, nil
-}
-
-// FirstMeetingConnector returns the tenant's connected meeting provider, if it
-// has one. Booking an online appointment should not make the caller name a
-// connector when there is only ever one plausible answer.
-func (m *Manager) FirstMeetingConnector(ctx context.Context, tenantID string) (*Connector, error) {
-	conns, err := m.store.list(ctx, tenantID)
-	if err != nil {
-		return nil, err
-	}
-	for _, conn := range conns {
-		spec, err := SpecFor(conn.Provider)
-		if err != nil || !spec.Supports(CapabilityMeeting) {
-			continue
-		}
-		if conn.Status == StatusActive && conn.Connected {
-			return conn, nil
-		}
-	}
-	return nil, ErrNotFound
 }

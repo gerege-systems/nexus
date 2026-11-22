@@ -22,6 +22,7 @@ import { MenuIcon } from "@/shell/icons";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { ORGANISATION, PERSONAL, useJoinDialogs, type PlatformService } from "./catalog";
 import { SideMenu, WithMenu } from "./side-menu";
+import { BoardSide, SideFacts, SideNote } from "@/shared/board-side";
 
 type Service = { id: string; label: string; description?: string; icon?: string; path?: string; external_url?: string; app_name?: string };
 
@@ -74,6 +75,7 @@ function ServicesMenu({ apps, current }: { apps: Service[] | null; current: stri
   return (
     <SideMenu
       label={t("board.services")}
+      sub={t("board.services.menu_sub")}
       note={t("board.services.note")}
       current={current}
       items={[
@@ -193,6 +195,15 @@ export function BoardServices() {
           <p className="m-0 py-10 text-center text-[13.5px] text-subtle">{t("board.services.none")}</p>
         ) : null}
         {dialogs.node}
+        <BoardSide title={title} sub={sub}>
+          <SideFacts
+            rows={[
+              [t("board.services.personal"), String(PERSONAL.length)],
+              [t("board.services.apps"), apps ? String(new Set(apps.map((s) => s.app_name || "")).size) : "…"],
+            ]}
+          />
+          <SideNote>{t("board.services.note")}</SideNote>
+        </BoardSide>
       </WithMenu>
     </>
   );

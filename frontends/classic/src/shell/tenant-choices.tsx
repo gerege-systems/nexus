@@ -4,12 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Check, Search } from "lucide-react";
 import { initialsOf } from "@/shell/user-menu";
 import { DropdownMenuItem, DropdownMenuLabel, cn } from "@gerege-systems/ui";
-import { landingAfterSwitch } from "./switch-landing";
 import { api } from "@/shell/api";
 import { resetAccess } from "@/shell/access";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { isHome } from "@/shell/workspace-kind.mjs";
+import { withOrgId } from "@/shared/org-path";
 
 export interface TenantOption {
   id: string;
@@ -133,11 +133,9 @@ export function useTenants(active: boolean) {
           window.location.reload();
           return;
         }
-        // The same screen in the new workspace, its twin, or the nearest row of its menu (./switch-landing).
+        // Always the new workspace's «Нүүр» (./switch-landing).
         const home = (tenants || []).some((option) => option.id === id && isHome(option));
-        const menus = await api.getMenus().catch(() => []);
-        const rows = menus.map((m) => m.path).filter((path): path is string => !!path);
-        window.location.assign(landingAfterSwitch(window.location.pathname, home, rows, address));
+        window.location.assign(home ? "/account/dashboard" : withOrgId(address, "/org/dashboard"));
       } catch (error) {
         setSwitching(false);
         setFailed(describeError(error, t));

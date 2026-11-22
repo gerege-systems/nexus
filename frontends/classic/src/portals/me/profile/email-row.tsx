@@ -46,10 +46,10 @@ export function EmailRow({ onChange }: { onChange: (email: string) => void }) {
   return (
     <div className="p-4 flex flex-wrap items-center gap-3">
       <Mail className="w-5 h-5 text-muted shrink-0" aria-hidden="true" />
-      <div className="flex-1 min-w-0">
+      <div className="min-w-40 flex-1">
         <p className="font-medium text-foreground">{t("profile.email.label")}</p>
         {state && (
-          <p className="text-sm text-muted break-all">
+          <p className="text-sm break-words text-muted">
             {hasAddress ? state.email : t("profile.email.not_set")}
             {hasAddress && state.verified && (
               <Badge tone="success" className="ml-2 align-middle">

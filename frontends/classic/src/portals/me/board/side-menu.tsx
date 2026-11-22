@@ -9,6 +9,8 @@
 import React from "react";
 import Link from "next/link";
 import { cn } from "@gerege-systems/ui";
+import { BOARD_SIDE } from "@/shared/board-side";
+import { SideDefault } from "./side-default";
 
 /** A row: a link, or with onSelect a button that changes the screen in place (a filter). */
 export type SideItem = {
@@ -55,9 +57,22 @@ function Row({
   );
 }
 
-export function SideMenu({ label, note, items, current }: { label: string; note?: string; items: SideItem[]; current: string }) {
+export function SideMenu({
+  label,
+  sub,
+  note,
+  items,
+  current,
+}: {
+  label: string;
+  /** The line under its name, as a screen's under its title. */
+  sub?: string;
+  note?: string;
+  items: SideItem[];
+  current: string;
+}) {
   return (
-    <nav aria-label={label} data-board-menu className="flex flex-col gap-1 lg:sticky lg:top-6">
+    <nav aria-label={label} data-board-menu className="flex flex-col gap-1">
       <div className={cn(tray, "self-start overflow-x-auto lg:hidden")}>
         {items.map((item) =>
           item.key === current ? (
@@ -77,7 +92,7 @@ export function SideMenu({ label, note, items, current }: { label: string; note?
       </div>
       <div className="hidden flex-col gap-1 lg:flex">
         {/* A heading over each group (an item's group), or the menu's label when it has none. */}
-        {items[0]?.group ? null : <span className={heading}>{label}</span>}
+        {items[0]?.group ? null : <MenuHead title={label} sub={sub} />}
         {items.map((item, i) => (
           <React.Fragment key={item.key}>
             {item.group && item.group !== items[i - 1]?.group ? <span className={cn(heading, i > 0 && "mt-4")}>{item.group}</span> : null}
@@ -104,13 +119,41 @@ export function SideMenu({ label, note, items, current }: { label: string; note?
 }
 
 const heading = "px-3 pb-2 text-[11.5px] font-extrabold tracking-[0.08em] text-subtle uppercase";
+/** A menu's or a panel's own name over it, as a screen's title (type-sizes.css h1): the chosen title size, heavy, in the accent. */
+export const menuTitle = "text-[length:var(--fs-title)] leading-[1.15] font-extrabold tracking-[-0.02em] text-accent";
 
-/** A screen with its menu: the menu on the left from lg up, above the screen below that. */
+/** A column's head as a screen's: its name, and under it a description's line, the same margins as the screen beside it. */
+export function MenuHead({ title, sub }: { title: string; sub?: string }) {
+  return (
+    <div className="flex flex-col gap-0.5 px-3 pb-4">
+      <span className={menuTitle}>{title}</span>
+      {sub ? <span className="text-[length:var(--fs-desc)] text-subtle">{sub}</span> : null}
+    </div>
+  );
+}
+
+/**
+ * A screen with its menu, in three columns on a computer as contract.mn draws it, the frame's whole width.
+ * The standard widths, docarys-mn's (focus.css, cl.css): the menu 310px (as the messenger's list, shared/messages-shell), the picked item 340px, the screen
+ * between them with 24px margins. Every person's screen is drawn so (./board-shell):
+ * the menu down the left, the screen in the middle, and at the right edge the screen's picked item
+ * (shared/board-side), or the account at a glance while it picks nothing (./side-default). data-three tells the frame to
+ * leave its margins to these columns. Below lg, the menu's tiles over the screen.
+ */
 export function WithMenu({ menu, children }: { menu: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="grid items-start gap-7 lg:grid-cols-[240px_minmax(0,1fr)]">
-      {menu}
-      <div className="flex min-w-0 flex-col gap-4">{children}</div>
+    <div data-three className="grid items-start gap-7 lg:grid-cols-[310px_minmax(0,1fr)_340px] lg:gap-0">
+      <div className="lg:sticky lg:top-[72px] lg:h-[calc(100dvh-72px)] lg:overflow-y-auto lg:border-e lg:border-line lg:bg-surface lg:px-3 lg:py-6">
+        {menu}
+      </div>
+      <div className="flex min-w-0 flex-col gap-4 lg:min-h-[calc(100dvh-72px)] lg:px-6 lg:pt-6 lg:pb-10">{children}</div>
+      {/* The right column: what the screen picked (portalled in), else the account at a glance (./side-default). */}
+      <div className="hidden lg:sticky lg:top-[72px] lg:block lg:h-[calc(100dvh-72px)] lg:overflow-y-auto lg:border-s lg:border-line lg:bg-surface">
+        <div id={BOARD_SIDE} className="peer" />
+        <div className="peer-[:not(:empty)]:hidden">
+          <SideDefault />
+        </div>
+      </div>
     </div>
   );
 }

@@ -109,7 +109,7 @@ test("a password sign-in reaches the shell, and the sidebar's organisation card 
   await page.getByRole("menuitem", { name: new RegExp(TENANTS[1].name) }).click();
   expect((await switched).postDataJSON()).toEqual({ tenant_id: "t2" });
 
-  // A workspace opens on its first row: an organisation's «Самбар», at its address.
+  // A workspace opens on its first row: an organisation's «Нүүр», at its address.
   await expect(page).toHaveURL(new RegExp(`/org/${TENANTS[1].slug}/dashboard$`));
   expect(state.switchedTo).toBe("t2");
 });

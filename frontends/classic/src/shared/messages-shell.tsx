@@ -25,9 +25,6 @@ const PAGES: Record<string, { label: TranslationKey; sub: TranslationKey }> = {
   "/account/messages/received": { label: "home.received.title", sub: "messages.sub.received" },
 };
 
-/** Kept for the distributions that provide it (contract.mn's focus frame): «Мессеж» has no tabs to draw beside now. */
-export const MessagesTabsBeside = createContext(false);
-
 /** A partner conversation's other side, for a distribution's own action on them. */
 export type PartnerSide = {
   name: string;
@@ -158,7 +155,7 @@ export function MessagesShell({
   const open = PAGES[(pathname ?? "").replace(/^\/org\/[^/]+\/messages/, "/account/messages")];
   // As Messenger: the whole screen, the title on the list itself — on a phone edge to edge, no card around it.
   return (
-    <div className="-m-4 grid sm:-mx-6 sm:-mb-6 md:mx-0 md:-mt-8 md:-mb-16 h-[calc(100dvh-8.25rem)] max-md:h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] min-h-[28rem] overflow-hidden bg-surface grid-cols-[minmax(0,1fr)] md:grid-cols-[380px_minmax(0,1fr)] md:h-[calc(100dvh-4.5rem)]">
+    <div className="-m-4 grid sm:-mx-6 sm:-mb-6 md:mx-0 md:-mt-8 md:-mb-16 h-[calc(100dvh-8.25rem)] max-md:h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] min-h-[28rem] overflow-hidden bg-surface grid-cols-[minmax(0,1fr)] md:grid-cols-[310px_minmax(0,1fr)] md:h-[calc(100dvh-4.5rem)]">
       <section
         aria-label={label}
         className={cn("relative min-h-0 min-w-0 flex-col border-line md:flex md:border-r", showDetail ? "hidden" : "flex")}

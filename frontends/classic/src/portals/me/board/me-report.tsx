@@ -15,6 +15,7 @@ import { useI18n } from "@/shared/i18n";
 import { api } from "@/shell/api";
 import { useAsks } from "./frame";
 import { Kpi, Kpis, MonthBars, Panel, PanelRow, Panels, ReportButton, ReportHead, Summary, saveCsv } from "./report";
+import { BoardSide, SideNote } from "@/shared/board-side";
 
 type Dashboard = Awaited<ReturnType<typeof api.profileDashboard>>;
 type Span = "month" | "quarter" | "half";
@@ -103,6 +104,9 @@ export function MeReport() {
           {t("base.message.error")}
         </p>
       ) : null}
+      <BoardSide title={t("board.report.title")} sub={t("board.side.glance")}>
+        <SideNote>{t("board.side.report_note")}</SideNote>
+      </BoardSide>
     </>
   );
 }

@@ -44,6 +44,8 @@ const nextConfig: NextConfig = {
       // «Аюулгүй байдал» (sign-in methods, passkeys, mail, leaving) and its phone and e-mail pages are gone (2026-11-12).
       { source: "/:portal(account|me)/settings", destination: "/account/profile", permanent: false },
       { source: "/:portal(account|me)/settings/:part(phone|email)", destination: "/account/profile", permanent: false },
+      // «Баталгаажуулалт» is «Миний мэдээлэл»'s now: the phone and e-mail rows are proven there (2026-11-22).
+      { source: "/:portal(account|me)/settings/verify", destination: "/account/profile?edit=person.phone", permanent: false },
       // «AI-аас ирсэн» is a tab of «Мессеж» now; one item still opens at /me/received/<id>.
       { source: "/:portal(account|me)/received", destination: "/account/messages/received", permanent: false },
       // «Үйл явдал» became «Мессеж»'s tabs; its «Ирсэн», «Илгээсэн» tabs are «Мессеж» › «Хүсэлт» now (2026-11-14).

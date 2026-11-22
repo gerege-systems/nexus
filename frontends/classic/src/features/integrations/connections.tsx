@@ -26,6 +26,7 @@ import { ScreenTitle } from "@/shell/page-header";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { integrationsApi, type Integration, type IntegrationProvider } from "./api";
 import { TokenHubBalance } from "./tokenhub";
+import { BoardSide, SideFacts, SideNote } from "@/shared/board-side";
 
 type Offered = "google_drive" | "dropbox" | "google_meet" | "tokenhub";
 
@@ -174,6 +175,16 @@ export function ConnectionsScreen() {
       ) : (
         <Connections providers={["google_drive", "dropbox", "google_meet"]} list={list.data} onChanged={() => void list.reload()} />
       )}
+      <BoardSide title={t("integrations.view.title")} sub={t("board.side.glance")}>
+        <SideFacts
+          rows={(list.data ?? []).map((i) => [
+            i.name,
+            t(i.connected && i.status === "ACTIVE" ? "board.side.connected" : "board.side.not_connected"),
+            !(i.connected && i.status === "ACTIVE"),
+          ])}
+        />
+        <SideNote>{t("board.side.connections_note")}</SideNote>
+      </BoardSide>
     </div>
   );
 }

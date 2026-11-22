@@ -45,9 +45,6 @@ var tracer trace.Tracer = noop.NewTracerProvider().Tracer(TracerName)
 // Tracer returns the tracer to start spans with. It is never nil.
 func Tracer() trace.Tracer { return tracer }
 
-// TracingEnabled reports whether spans are actually being exported.
-func TracingEnabled() bool { return strings.TrimSpace(os.Getenv("OTEL_EXPORTER_OTLP_ENDPOINT")) != "" }
-
 // SetupTracing installs the OTLP exporter, or does nothing at all.
 //
 // Nothing at all is the default, and it is a real nothing: with

@@ -88,8 +88,8 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 		def.AppID, def.AppName, def.AppOrder, def.AppIcon = appID, appName, appOrder, appIcon
 		return localized(def, locale)
 	}
-	// The tile is named and drawn as the menu's first row is: «Самбар», in a home and an organisation alike.
-	platformName, platformIcon := nameFor(dashboard, "Dashboard", locale), "layout-dashboard"
+	// The tile is named and drawn as the menu's first row is: «Нүүр», in a home and an organisation alike.
+	platformName, platformIcon := nameFor(dashboard, "Home", locale), "layout-dashboard"
 	platform := func(def nexus.MenuDefinition) nexus.MenuDefinition {
 		return label(def, coreapps.PlatformID, platformName, platformOrder, platformIcon)
 	}
@@ -105,7 +105,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 	if personal {
 		menus = append(menus,
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Personal", Icon: "boxes", Order: 10, Labels: person}),
-			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/account/dashboard", Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
+			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Home", Path: "/account/dashboard", Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
 			platform(messagesItem(platformGroup, "/account/messages")),
 			platform(servicesItem(platformGroup, "/account/services")),
 			// The profile and the e-ID record are the dashboard's «Профайл» tab.
@@ -113,8 +113,6 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			// No App Store: a person installs nothing — the store is an organisation's.
 			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "My settings", Icon: "settings", Order: 20, Labels: mySettings}),
 			platform(nexus.MenuDefinition{ID: "platform_profile", ParentID: SettingsGroupID, Label: "Personal info", Path: "/account/profile", Icon: "user-round", Order: 5, Labels: profileEID}),
-			// The phone and the address, each proven by a code.
-			platform(nexus.MenuDefinition{ID: "platform_verify", ParentID: SettingsGroupID, Label: "Verification", Path: "/account/settings/verify", Icon: "badge-check", Order: 6, Labels: verify}),
 			platform(nexus.MenuDefinition{ID: "platform_appearance", ParentID: SettingsGroupID, Label: "Appearance", Path: "/account/settings/appearance", Icon: "contrast", Order: 20, Labels: lookLanguage}),
 			// The organisations the person belongs to (register, join, open) and how they sign in, each a screen of its own.
 			platform(nexus.MenuDefinition{ID: "platform_organisations", ParentID: SettingsGroupID, Label: "My organisations", Path: "/account/settings/organisations", Icon: "building-2", Order: 21, Labels: myOrganisations}),
@@ -129,7 +127,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 	} else {
 		menus = append(menus,
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Organisation", Icon: "boxes", Order: 10, Labels: organisation}),
-			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: orgPath("/org/dashboard"), Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
+			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Home", Path: orgPath("/org/dashboard"), Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
 			platform(messagesItem(platformGroup, orgPath("/org/messages"))),
 			platform(servicesItem(platformGroup, orgPath("/org/services"))),
 			// «Удирдлага» is the organisation's control panel, a group of its own beside «Байгууллага»:
@@ -455,7 +453,6 @@ var (
 	serviceAccess   = map[string]string{"mn": "Үйлчилгээний хүртээл"}
 	services        = map[string]string{"mn": "Үйлчилгээ"}
 	profileEID      = map[string]string{"mn": "Миний мэдээлэл"}
-	verify          = map[string]string{"mn": "Баталгаажуулалт"}
 	installApp      = map[string]string{"mn": "Апп болгож суулгах"}
 	lookLanguage    = map[string]string{"mn": "Харагдах байдал"}
 	connections     = map[string]string{"mn": "Холболт"}
@@ -471,7 +468,7 @@ var (
 	storeApp        = map[string]string{"mn": "Апп Дэлгүүр"}
 	person          = map[string]string{"mn": "Хувь хүн"}
 	organisation    = map[string]string{"mn": "Байгууллага"}
-	dashboard       = map[string]string{"mn": "Самбар"}
+	dashboard       = map[string]string{"mn": "Нүүр"}
 )
 
 // messagesItem is «Харилцагчид», in either workspace, as a messenger has it: the conversations, the
