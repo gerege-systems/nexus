@@ -27,7 +27,7 @@ import { httpUrl } from "@/shared/external-url";
 import { useI18n } from "@/shared/i18n";
 import { RouteSubTabs } from "@/shell/route-sub-tabs";
 import { useBrand } from "@/shared/brand-context";
-import { PanelFoot } from "@/shell/brand-foot";
+import { BrandMark, PanelFoot } from "@/shell/brand-foot";
 import UserMenu, { initialsOf, orgQuickLinks } from "@/shell/user-menu";
 import NotificationBell from "@/shell/notification-bell";
 import { signOut } from "@/shell/sign-out";
@@ -508,9 +508,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     setShellSearchOpen(false);
   };
 
-  // From lg, the group switch's fourth segment (and the folded panel's foot): folds the panel to its icons and back.
-  // The app rail, or every app in the panel's tree: the group switch's first segment without the rail, the rail's foot with it.
+  // The app rail, or every app in the panel's tree: the switch's first segment, and the platform's mark (shell/brand-foot).
   const toggleRail = () => (localStorage.setItem(RAIL_KEY, String(!showRail)), setRailChoice(!showRail));
+  const railMark = { open: showRail, toggle: toggleRail, label: t("web.action.toggle_rail") };
   const railButton = (
     <IconButton
       aria-label={t("web.action.toggle_rail")}
@@ -1063,7 +1063,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               }
             }
             label={t("web.label.apps")}
-            edge={<IconButton size="sm" aria-label={t("web.action.toggle_rail")} aria-pressed icon={<LayoutGrid />} onClick={toggleRail} />}
+            edge={<BrandMark rail={{ ...railMark, open: true }} />}
             brand={
               // The brand's mark only: the workspace changes from the profile dropdown's card (UserMenu).
               // eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime
@@ -1100,7 +1100,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               </TenantSwitcher>
             )
           }
-          footer={<PanelFoot>{groupSwitch("panel", foldButton, railButton)}</PanelFoot>}
+          footer={<PanelFoot rail={homeKind ? undefined : railMark}>{groupSwitch("panel", foldButton, railButton)}</PanelFoot>}
           className={cn(
             "h-auto w-72 bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3 [&_[data-menu-head]]:-mt-2",
             panelOpen && "lg:flex",
