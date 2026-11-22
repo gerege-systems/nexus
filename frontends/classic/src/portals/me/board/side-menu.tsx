@@ -9,7 +9,9 @@
 import React from "react";
 import Link from "next/link";
 import { cn } from "@gerege-systems/ui";
-import { BOARD_SIDE } from "@/shared/board-side";
+import { BOARD_SIDE, MenuHead, menuTitle } from "@/shared/board-side";
+
+export { MenuHead, menuTitle };
 import { SideDefault } from "./side-default";
 
 /** A row: a link, or with onSelect a button that changes the screen in place (a filter). */
@@ -119,18 +121,6 @@ export function SideMenu({
 }
 
 const heading = "px-3 pb-2 text-[11.5px] font-extrabold tracking-[0.08em] text-subtle uppercase";
-/** A menu's or a panel's own name over it, as a screen's title (type-sizes.css h1): the chosen title size, heavy, in the accent. */
-export const menuTitle = "text-[length:var(--fs-title)] leading-[1.15] font-extrabold tracking-[-0.02em] text-accent";
-
-/** A column's head as a screen's: its name, and under it a description's line, the same margins as the screen beside it. */
-export function MenuHead({ title, sub }: { title: string; sub?: string }) {
-  return (
-    <div className="flex flex-col gap-0.5 px-3 pb-4">
-      <span className={menuTitle}>{title}</span>
-      {sub ? <span className="text-[length:var(--fs-desc)] text-subtle">{sub}</span> : null}
-    </div>
-  );
-}
 
 /**
  * A screen with its menu, in three columns on a computer as contract.mn draws it, the frame's whole width.

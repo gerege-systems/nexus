@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
+
+import { ScreenName } from "@/shared/board-side";
 
 /**
  * A screen's title row: its h1, one sentence under it, and the actions that
@@ -9,6 +11,8 @@ import type { ReactNode } from "react";
  * titles through their hooks: data-slot screen-title, screen-title-icon, screen-subtitle (docs/DISTRIBUTION.md).
  */
 export function PageHeader({ icon, title, subtitle, actions }: { icon: ReactNode; title: string; subtitle: string; actions?: ReactNode }) {
+  // Named as its row in the left menu, where it has one.
+  title = useContext(ScreenName) ?? title;
   return (
     <header data-slot="screen-title" className="flex flex-wrap items-end justify-between gap-4">
       <div>
@@ -37,6 +41,7 @@ export function PageHeader({ icon, title, subtitle, actions }: { icon: ReactNode
  * sentence under them. Where it belongs is the breadcrumb's (the menu's group), not a line over it.
  */
 export function ScreenTitle({ icon, title, subtitle }: { icon: ReactNode; title: string; subtitle: string }) {
+  title = useContext(ScreenName) ?? title;
   return (
     <header data-slot="screen-title" className="flex flex-col gap-2">
       <h1 className="flex items-center gap-3 text-[28px] leading-[1.1] text-foreground">

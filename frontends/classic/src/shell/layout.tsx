@@ -34,7 +34,8 @@ import { invokeShell, useShell, SHELL_EVENTS, SHELL_METHODS, type ShellNavigateP
 import { currentDeviceLine, type DeviceLine } from "@/shell/device-line";
 import { isEmbedHost } from "@/shared/miniapp-guest";
 import { MenuIcon } from "@/shell/icons";
-import { BOARD_SIDE } from "@/shared/board-side";
+import { BOARD_SIDE, MenuHead, ScreenName } from "@/shared/board-side";
+import { todayLine } from "@/shared/datetime";
 import { orgSectionScreens } from "@/shell/org-sections";
 import { TenantSwitcher } from "@/shell/tenant-switcher";
 import { WorkspacePhone } from "@/shell/workspace-phone";
@@ -757,6 +758,21 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         })),
       ]
     : [];
+  // The section's head over its screens, as the person's board's menu has one: its name, the organisation, the day.
+  const sectionHead = sectioned ? (
+    <MenuHead title={sections.find((item) => item.id === section)?.label ?? ""} sub={`${tenantLabel} · ${todayLine(locale)}`} />
+  ) : null;
+  // The work area's title is the left menu's row, on that row's own path (shared/board-side ScreenName).
+  const screenRows: MenuItem[] = !sectioned
+    ? []
+    : sectionRow
+      ? sectionMenus
+      : section === "manage"
+        ? manageRows
+        : selected && selected.id !== PLATFORM_APP
+          ? appMenus(selected)
+          : [];
+  const screenName = screenRows.find((m) => m.path === pathname)?.label;
   const panel = (onNavigate?: () => void, slot = "panel") => {
     const draw = (list: MenuItem[], all = false) => (
       <AppMenuGroups
@@ -790,13 +806,22 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </>
           ) : sectioned && slot === "panel" && section === "manage" ? (
             // «Удирдлага»: its rows alone.
-            draw(panelMenus.filter((m) => !top(m) && m.id !== "platform_modules"))
+            <>
+              {sectionHead}
+              {draw(panelMenus.filter((m) => !top(m) && m.id !== "platform_modules"))}
+            </>
           ) : sectioned && slot === "panel" && sectionRow ? (
             // The organisation's own sections: the chosen one's screens.
-            draw(sectionMenus, true)
+            <>
+              {sectionHead}
+              {draw(sectionMenus, true)}
+            </>
           ) : sectioned && slot === "panel" && selected && selected.id !== PLATFORM_APP ? (
             // An app's section: its own screens.
-            draw(appMenus(selected))
+            <>
+              {sectionHead}
+              {draw(appMenus(selected))}
+            </>
           ) : (
             <>
               <div className="[&>section>h3]:hidden">{draw(panelMenus.filter(top), true)}</div>
@@ -1207,7 +1232,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               tabIndex={-1}
               className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 pt-4 sm:p-6 sm:pt-4 lg:p-8 lg:pt-4 max-lg:pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
             >
-              {children}
+              <ScreenName.Provider value={screenName}>{children}</ScreenName.Provider>
             </main>
             {!homeKind && user ? (
               <div data-side-column className="hidden w-[340px] shrink-0 overflow-y-auto border-s border-line bg-surface lg:block">

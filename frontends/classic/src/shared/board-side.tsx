@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from "@gerege-systems/ui";
@@ -134,3 +134,22 @@ export function SideFacts({ rows }: { rows: [ReactNode, ReactNode, boolean?][] }
 export function SideNote({ children }: { children: ReactNode }) {
   return <p className="m-0 rounded-xl border border-line px-3 py-2.5 text-xs leading-relaxed text-subtle">{children}</p>;
 }
+
+/** A menu's or a panel's own name over it, as a screen's title (type-sizes.css h1): the chosen title size, heavy, in the accent. */
+export const menuTitle = "text-[length:var(--fs-title)] leading-[1.15] font-extrabold tracking-[-0.02em] text-accent";
+
+/** A column's head as a screen's: its name, and under it a description's line, the same margins as the screen beside it. */
+export function MenuHead({ title, sub }: { title: string; sub?: string }) {
+  return (
+    <div className="flex flex-col gap-0.5 px-3 pb-4">
+      <span className={menuTitle}>{title}</span>
+      {sub ? <span className="text-[length:var(--fs-desc)] text-subtle">{sub}</span> : null}
+    </div>
+  );
+}
+
+/**
+ * The screen's name as the left menu calls it (shell/layout provides it on the menu row's own path): a screen's title
+ * (shell/page-header) takes it, so the work area and its menu row say the same.
+ */
+export const ScreenName = createContext<string | undefined>(undefined);

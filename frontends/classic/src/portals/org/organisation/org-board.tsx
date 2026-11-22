@@ -14,10 +14,11 @@
 // The greeting, the header's buttons, the faces and app tiles, the tabs and a phone's own layout are gone
 // (2026-11-14): each repeated a figure, a step or the menu.
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import { ClipboardCheck, LayoutGrid, Users } from "lucide-react";
 import { Skeleton } from "@gerege-systems/ui";
 import { auditAction } from "@/shared/audit-action";
+import { ScreenName } from "@/shared/board-side";
 import { describeError } from "@/shared/api/error";
 import { Figure, MonthBars, Panel, Shares, TodoList, countBy, monthLabels, type Todo } from "@/shared/dashboard-kit";
 import { todayLine } from "@/shared/datetime";
@@ -33,6 +34,7 @@ type Dashboard = Awaited<ReturnType<typeof api.getOrganisationDashboard>>;
 export function OrganisationBoard() {
   const { t } = useI18n();
   const say = useSay();
+  const named = useContext(ScreenName);
   const { isAdmin } = useAccess();
   const orgPath = useOrgPath();
   const [organisation, setOrganisation] = useState<Organisation | null>(null);
@@ -53,10 +55,11 @@ export function OrganisationBoard() {
     void load();
   }, [load]);
 
-  const head = (line: string) => (
+  // Named as its row in the left menu («Тойм»); the organisation and the day are the menu's head (shell/layout).
+  const head = (line?: string) => (
     <header>
-      <h1 className="m-0 truncate">{say("Нүүр", "Home")}</h1>
-      <p className="m-0 mt-1 text-sm text-subtle">{line}</p>
+      <h1 className="m-0 truncate">{named ?? say("Нүүр", "Home")}</h1>
+      {line ? <p className="m-0 mt-1 text-sm text-subtle">{line}</p> : null}
     </header>
   );
   if (failure)
@@ -113,7 +116,7 @@ export function OrganisationBoard() {
 
   return (
     <div className="w-full space-y-5">
-      {head(`${name} · ${today}`)}
+      {head(named ? undefined : `${name} · ${today}`)}
 
       <TodoList items={todo} />
 
