@@ -15,6 +15,7 @@ import { useSay } from "@/shared/landing-kit";
 import { api } from "@/shell/api";
 import type { Profile } from "@/portals/me/profile/types";
 import { initials } from "./frame";
+import { menuTitle } from "./side-menu";
 
 export function SideDefault() {
   const say = useSay();
@@ -67,9 +68,9 @@ export function SideDefault() {
 
   return (
     <div className="flex flex-col">
-      <div className="flex flex-col border-b border-line px-5 py-3">
-        <b className="text-sm text-foreground">{say("Миний бүртгэл", "My account")}</b>
-        <small className="text-xs text-subtle">{say("Тойм", "At a glance")}</small>
+      <div className="flex flex-col border-b border-line px-5 pt-6 pb-4">
+        <b className={menuTitle + " px-0 pb-0"}>{say("Миний бүртгэл", "My account")}</b>
+        <small className="text-[13px] text-subtle">{say("Тойм", "At a glance")}</small>
       </div>
       <div className="flex items-center gap-3 px-5 py-5">
         <span className="grid size-12 shrink-0 place-items-center rounded-full bg-accent-soft text-base font-bold text-accent-subtle-foreground">

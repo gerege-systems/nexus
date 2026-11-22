@@ -15,7 +15,7 @@ import { useAccess } from "@/shell/access";
 import { MenuIcon } from "@/shell/icons";
 import { DashMenu } from "./dash-menu";
 import { AccountContext, BoardFrame, useAsks, type Account } from "./frame";
-import { WithMenu } from "./side-menu";
+import { menuTitle, WithMenu } from "./side-menu";
 
 /**
  * The paths a distribution draws in a frame of its own (its /home, /<handle>): the shell steps aside for them
@@ -81,7 +81,7 @@ function WithSide({ pathname, menus, children }: { pathname: string; menus: Boar
     <WithMenu
       menu={
         <nav aria-label={label} className="flex flex-col gap-1">
-          <span className="px-3 pb-2 text-[11.5px] font-extrabold tracking-[0.08em] text-subtle uppercase">{label}</span>
+          <span className={menuTitle}>{label}</span>
           {rows.map((m) => (
             <Link
               key={m.path}

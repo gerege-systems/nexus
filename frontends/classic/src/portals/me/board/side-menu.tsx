@@ -79,7 +79,7 @@ export function SideMenu({ label, note, items, current }: { label: string; note?
       </div>
       <div className="hidden flex-col gap-1 lg:flex">
         {/* A heading over each group (an item's group), or the menu's label when it has none. */}
-        {items[0]?.group ? null : <span className={heading}>{label}</span>}
+        {items[0]?.group ? null : <span className={menuTitle}>{label}</span>}
         {items.map((item, i) => (
           <React.Fragment key={item.key}>
             {item.group && item.group !== items[i - 1]?.group ? <span className={cn(heading, i > 0 && "mt-4")}>{item.group}</span> : null}
@@ -106,6 +106,8 @@ export function SideMenu({ label, note, items, current }: { label: string; note?
 }
 
 const heading = "px-3 pb-2 text-[11.5px] font-extrabold tracking-[0.08em] text-subtle uppercase";
+/** A menu's own name over it, as a screen's title (board-area.css h1): 28px, heavy, in the accent. */
+export const menuTitle = "px-3 pb-3 text-[28px] leading-[1.15] font-extrabold tracking-[-0.02em] text-accent";
 
 /**
  * A screen with its menu, in three columns on a computer as contract.mn draws it, the frame's whole width.
