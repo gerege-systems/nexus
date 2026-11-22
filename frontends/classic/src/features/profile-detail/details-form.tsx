@@ -6,9 +6,10 @@
  * All rights reserved.
  */
 
-// The details themselves, a section per category, a row per code (as a Google Account's
-// «Personal info» reads). An address, a bank account, a job or an emergency contact holds up to
-// three entries; the active one is what requests, forms and the overview read.
+// The details themselves, a section per category, a row per code with its value on it, and beside the
+// list the picked one: edited, where it comes from, who sees it (./detail-panel). An address, a bank
+// account, a job or an emergency contact holds up to three entries; the active one is what requests,
+// forms and the overview read.
 
 import { useState } from "react";
 import { Plus, Star, Trash2 } from "lucide-react";
@@ -16,14 +17,14 @@ import { Plus, Star, Trash2 } from "lucide-react";
 import { Badge, Button, Card, cn } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
-import { detailsApi, type Entry, type Field, type Value } from "./api";
-import { AddressRow, placeCodes } from "./address-row";
+import { detailsApi, labelOf, type Entry, type Field, type Share, type Value } from "./api";
+import { placeCodes } from "./address-row";
 import { DefineField } from "./define-field";
+import { DetailPanel, type Picked } from "./detail-panel";
 import { EIDRefresh } from "./eid-refresh";
 import { ParentRow } from "./parent-row";
 import { Signatories } from "./signatories";
-import { DetailRow } from "./detail-row";
-import { VerifyDialog, type Verifying } from "./verify-dialog";
+import { SummaryRow } from "./summary-row";
 
 /**
  * What e-ID vouches for first, together and apart from the rest (it changes only through e-ID); then the
@@ -32,10 +33,19 @@ import { VerifyDialog, type Verifying } from "./verify-dialog";
 const ORDER = ["eid", "signatories", "identity", "contact", "address", "representative", "bank", "work", "emergency", "custom"];
 const MAX = 3;
 
+/** A link straight to one detail (`?edit=<code>`, as a request for missing details gives it): picked on arrival. */
+function linked(): string {
+  if (typeof window === "undefined") return "";
+  const code = new URLSearchParams(window.location.search).get("edit") ?? "";
+  const side = (["person", "org"] as const).find((s) => Object.values(placeCodes(s)).includes(code));
+  return side ? `place:${side}` : code;
+}
+
 export function DetailsForm({
   fields: catalog,
   values,
   entries,
+  shares,
   canEdit,
   onChanged,
 }: {
@@ -43,14 +53,16 @@ export function DetailsForm({
   values: Map<string, Value>;
   /** Every entry filled in here, the alternatives too. */
   entries: Entry[];
+  /** Shares of this workspace's details: who sees the picked one. */
+  shares: Share[];
   canEdit: boolean;
   /** Something was saved, proven, made active or removed: read again. */
   onChanged: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   // e-ID's fields gather in a card of their own on top; the signatories keep theirs, a row a person.
   const fields = catalog.map((f) => (f.source === "eid" && f.code !== "org.signatories" ? { ...f, category: "eid" } : f));
-  const [verifying, setVerifying] = useState<Verifying>("");
+  const [pick, setPick] = useState(linked);
   const [shown, setShown] = useState<Record<string, number>>({});
   const [added, setAdded] = useState<Record<string, number>>({});
   const [failure, setFailure] = useState("");
@@ -61,6 +73,8 @@ export function DetailsForm({
   const categories = [...new Set([...fields.map((f) => f.category), ...(canEdit ? ["custom"] : [])])].sort(
     (a, b) => ORDER.indexOf(a) - ORDER.indexOf(b),
   );
+  // Every row as the panel reads it, gathered while the sections draw.
+  const rowsByKey = new Map<string, Picked>();
 
   const act = async (run: () => Promise<void>) => {
     setFailure("");
@@ -72,172 +86,206 @@ export function DetailsForm({
     }
   };
 
-  return (
-    <div className="flex flex-col gap-4">
-      {failure ? <p className="m-0 text-sm text-danger">{failure}</p> : null}
-      {categories.map((category) => {
-        const all = fields.filter((f) => f.category === category && mineOnly(f));
-        // Aimag, soum and bag (and the code) are one row, picked from the statistics office's list.
-        const side = all.some((f) => f.code === "person.address.province")
-          ? "person"
-          : all.some((f) => f.code === "org.address.province")
-            ? "org"
-            : null;
-        const place = side ? placeCodes(side) : null;
-        const placed: string[] = place ? Object.values(place) : [];
-        const rows = all.filter((f) => !placed.includes(f.code));
-        const repeatable = all.some((f) => f.repeatable);
-        const codes = new Set(all.filter((f) => f.repeatable).map((f) => f.code));
-        const filled = Math.max(1, ...entries.filter((e) => codes.has(e.code)).map((e) => e.entry));
-        const count = Math.min(MAX, Math.max(filled, added[category] ?? 0));
-        const entry = repeatable ? Math.min(shown[category] ?? 1, count) : 1;
-        const valueOf = (f: Field) => {
-          if (!f.repeatable) return values.get(f.code);
-          const e = entries.find((x) => x.code === f.code && x.entry === entry);
-          return e ? { value: e.value, verified: false } : undefined;
-        };
-        const placeValue = (code: string) => {
-          const f = all.find((x) => x.code === code);
-          return (f && valueOf(f)?.value) || "";
-        };
-        return (
-          <Card key={category} padding="none" className="flex flex-col p-0">
-            <div className="flex flex-wrap items-center gap-2 border-b border-line px-5 py-3">
-              <h3 className="m-0 me-auto text-sm font-bold text-foreground">{t(`details.category.${category}`)}</h3>
-              {(category === "eid" || category === "signatories") && canEdit && fields.some((f) => f.code === "org.director.name") ? (
-                <EIDRefresh onDone={onChanged} />
-              ) : null}
-              {category === "custom" && canEdit ? (
-                <Button size="sm" variant="ghost" onClick={() => setDefining(true)}>
-                  <Plus aria-hidden className="size-4" />
-                  {t("details.custom.add")}
-                </Button>
-              ) : null}
-              {repeatable ? (
-                <>
-                  {/* The entries' switch only once there is more than one: «1-р хувилбар · Идэвхтэй» alone says nothing. */}
-                  <div
-                    role="tablist"
-                    aria-label={t(`details.category.${category}`)}
-                    className={count < 2 ? "hidden" : "flex gap-1 rounded-xl border border-line p-1"}
+  const sections = categories.map((category) => {
+    const all = fields.filter((f) => f.category === category && mineOnly(f));
+    // Aimag, soum and bag (and the code) are one row, picked from the statistics office's list.
+    const side = all.some((f) => f.code === "person.address.province")
+      ? "person"
+      : all.some((f) => f.code === "org.address.province")
+        ? "org"
+        : null;
+    const place = side ? placeCodes(side) : null;
+    const placed: string[] = place ? Object.values(place) : [];
+    const rows = all.filter((f) => !placed.includes(f.code));
+    const repeatable = all.some((f) => f.repeatable);
+    const codes = new Set(all.filter((f) => f.repeatable).map((f) => f.code));
+    const filled = Math.max(1, ...entries.filter((e) => codes.has(e.code)).map((e) => e.entry));
+    const count = Math.min(MAX, Math.max(filled, added[category] ?? 0));
+    const entry = repeatable ? Math.min(shown[category] ?? 1, count) : 1;
+    const section = t(`details.category.${category}`);
+    const valueOf = (f: Field) => {
+      if (!f.repeatable) return values.get(f.code);
+      const e = entries.find((x) => x.code === f.code && x.entry === entry);
+      return e ? { value: e.value, verified: false } : undefined;
+    };
+    const placeValue = (code: string) => {
+      const f = all.find((x) => x.code === code);
+      return (f && valueOf(f)?.value) || "";
+    };
+    const placeRow: Picked | null =
+      side && place
+        ? {
+            key: `place:${side}`,
+            label: t("details.place"),
+            section,
+            side,
+            entry,
+            place: {
+              province: placeValue(place.province),
+              district: placeValue(place.district),
+              khoroo: placeValue(place.khoroo),
+              code: placeValue(place.code),
+            },
+          }
+        : null;
+    if (placeRow) rowsByKey.set(placeRow.key, placeRow);
+    for (const f of rows) {
+      rowsByKey.set(f.code, {
+        key: f.code,
+        label: labelOf(f, locale),
+        section,
+        field: f,
+        value: valueOf(f),
+        entry: f.repeatable ? entry : 1,
+      });
+    }
+    const placeShown = placeRow?.place
+      ? [placeRow.place.province, placeRow.place.district, placeRow.place.khoroo].filter(Boolean).join(", ")
+      : "";
+
+    return (
+      <section key={category} className="mb-4 flex break-inside-avoid flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2 px-1">
+          <h3 className="m-0 me-auto text-xs font-bold tracking-wide text-subtle uppercase">
+            {section} · {rows.length + (placeRow ? 1 : 0)}
+          </h3>
+          {(category === "eid" || category === "signatories") && canEdit && fields.some((f) => f.code === "org.director.name") ? (
+            <EIDRefresh onDone={onChanged} />
+          ) : null}
+          {category === "custom" && canEdit ? (
+            <Button size="sm" variant="ghost" onClick={() => setDefining(true)}>
+              <Plus aria-hidden className="size-4" />
+              {t("details.custom.add")}
+            </Button>
+          ) : null}
+          {repeatable ? (
+            <>
+              {/* The entries' switch only once there is more than one: «1-р хувилбар · Идэвхтэй» alone says nothing. */}
+              <div role="tablist" aria-label={section} className={count < 2 ? "hidden" : "flex gap-1 rounded-xl border border-line p-1"}>
+                {Array.from({ length: count }, (_, i) => i + 1).map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    role="tab"
+                    aria-selected={n === entry}
+                    onClick={() => setShown((s) => ({ ...s, [category]: n }))}
+                    className={cn(
+                      "flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold",
+                      n === entry ? "bg-accent-soft text-accent-subtle-foreground" : "text-subtle hover:text-foreground",
+                    )}
                   >
-                    {Array.from({ length: count }, (_, i) => i + 1).map((n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        role="tab"
-                        aria-selected={n === entry}
-                        onClick={() => setShown((s) => ({ ...s, [category]: n }))}
-                        className={cn(
-                          "flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold",
-                          n === entry ? "bg-accent-soft text-accent-subtle-foreground" : "text-subtle hover:text-foreground",
-                        )}
-                      >
-                        {t("details.entry", { n })}
-                        {n === 1 ? <Badge tone="success">{t("details.active")}</Badge> : null}
-                      </button>
-                    ))}
-                  </div>
-                  {canEdit && count < MAX ? (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => {
-                        setAdded((a) => ({ ...a, [category]: count + 1 }));
-                        setShown((s) => ({ ...s, [category]: count + 1 }));
-                      }}
-                    >
-                      <Plus aria-hidden className="size-4" />
-                      {t("details.action.add_entry")}
-                    </Button>
-                  ) : null}
-                </>
-              ) : null}
-            </div>
-            {rows.length === 0 ? <p className="m-0 px-5 py-4 text-sm text-subtle">{t("details.custom.none")}</p> : null}
-            {/* One signer a row: who e-ID names for the register, never typed (registry.eid_representations). */}
-            {category === "signatories" ? (
-              <Signatories lines={(values.get("org.signatories")?.value ?? "").split("\n").filter(Boolean)} />
-            ) : null}
-            <ul className={category === "signatories" ? "hidden" : "m-0 flex list-none flex-col p-0"}>
-              {category === "identity" && all.some((f) => f.code === "org.name") ? <ParentRow canEdit={canEdit} /> : null}
-              {side && place ? (
-                <AddressRow
-                  side={side}
-                  key={`place/${entry}`}
-                  entry={entry}
-                  canEdit={canEdit}
-                  onSaved={onChanged}
-                  value={{
-                    province: placeValue(place.province),
-                    district: placeValue(place.district),
-                    khoroo: placeValue(place.khoroo),
-                    code: placeValue(place.code),
-                  }}
-                />
-              ) : null}
-              {rows.map((f) => (
-                <DetailRow
-                  key={`${f.code}/${f.repeatable ? entry : 1}`}
-                  field={f}
-                  value={valueOf(f)}
-                  entry={f.repeatable ? entry : 1}
-                  canEdit={canEdit}
-                  onSaved={onChanged}
-                  onVerify={setVerifying}
-                />
-              ))}
-            </ul>
-            {repeatable && canEdit && (entry > 1 || count > 1) ? (
-              <div className="flex flex-wrap gap-2 border-t border-line px-5 py-3">
-                {entry > 1 ? (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() =>
-                      void act(async () => {
-                        await detailsApi.makeActive(category, entry);
-                        setShown((v) => ({ ...v, [category]: 1 }));
-                      })
-                    }
-                  >
-                    <Star aria-hidden className="size-4" />
-                    {t("details.action.make_active")}
-                  </Button>
-                ) : null}
+                    {t("details.entry", { n })}
+                    {n === 1 ? <Badge tone="success">{t("details.active")}</Badge> : null}
+                  </button>
+                ))}
+              </div>
+              {canEdit && count < MAX ? (
                 <Button
                   size="sm"
                   variant="ghost"
+                  onClick={() => {
+                    setAdded((a) => ({ ...a, [category]: count + 1 }));
+                    setShown((s) => ({ ...s, [category]: count + 1 }));
+                  }}
+                >
+                  <Plus aria-hidden className="size-4" />
+                  {t("details.action.add_entry")}
+                </Button>
+              ) : null}
+            </>
+          ) : null}
+        </div>
+        <Card padding="none" className="overflow-hidden p-0">
+          {rows.length === 0 && !placeRow ? <p className="m-0 px-4 py-3 text-sm text-subtle">{t("details.custom.none")}</p> : null}
+          {/* One signer a row: who e-ID names for the register, never typed (registry.eid_representations). */}
+          {category === "signatories" ? (
+            <Signatories lines={(values.get("org.signatories")?.value ?? "").split("\n").filter(Boolean)} />
+          ) : null}
+          <ul className={category === "signatories" ? "hidden" : "m-0 flex list-none flex-col p-0"}>
+            {category === "identity" && all.some((f) => f.code === "org.name") ? <ParentRow canEdit={canEdit} /> : null}
+            {placeRow ? (
+              <SummaryRow
+                label={placeRow.label}
+                value={placeShown}
+                selected={pick === placeRow.key}
+                onSelect={() => setPick(placeRow.key)}
+              />
+            ) : null}
+            {rows.map((f) => {
+              const v = valueOf(f);
+              return (
+                <SummaryRow
+                  key={f.code}
+                  label={labelOf(f, locale)}
+                  value={v?.value ?? ""}
+                  verified={!!v?.verified}
+                  eid={f.source === "eid"}
+                  sensitive={f.sensitive}
+                  selected={pick === f.code}
+                  onSelect={() => setPick(f.code)}
+                />
+              );
+            })}
+          </ul>
+          {repeatable && canEdit && (entry > 1 || count > 1) ? (
+            <div className="flex flex-wrap gap-2 border-t border-line px-4 py-2.5">
+              {entry > 1 ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
                   onClick={() =>
                     void act(async () => {
-                      await detailsApi.removeEntry(category, entry);
-                      setAdded((a) => ({ ...a, [category]: 0 }));
-                      setShown((s) => ({ ...s, [category]: 1 }));
+                      await detailsApi.makeActive(category, entry);
+                      setShown((v) => ({ ...v, [category]: 1 }));
                     })
                   }
                 >
-                  <Trash2 aria-hidden className="size-4" />
-                  {t("details.action.remove_entry")}
+                  <Star aria-hidden className="size-4" />
+                  {t("details.action.make_active")}
                 </Button>
-              </div>
-            ) : null}
-          </Card>
-        );
-      })}
+              ) : null}
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  void act(async () => {
+                    await detailsApi.removeEntry(category, entry);
+                    setAdded((a) => ({ ...a, [category]: 0 }));
+                    setShown((s) => ({ ...s, [category]: 1 }));
+                  })
+                }
+              >
+                <Trash2 aria-hidden className="size-4" />
+                {t("details.action.remove_entry")}
+              </Button>
+            </div>
+          ) : null}
+        </Card>
+      </section>
+    );
+  });
+
+  return (
+    <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="min-w-0">
+        {failure ? <p className="m-0 mb-3 text-sm text-danger">{failure}</p> : null}
+        {/* Two columns where there is room, each section kept whole: the browser balances them. */}
+        <div className="gap-4 xl:columns-2">{sections}</div>
+      </div>
+      <DetailPanel
+        picked={rowsByKey.get(pick) ?? null}
+        shares={shares}
+        canEdit={canEdit}
+        onClose={() => setPick("")}
+        onChanged={onChanged}
+      />
       <DefineField
         open={defining}
         onClose={() => setDefining(false)}
         onDefined={(code) => {
           setDefining(false);
           setDefined((d) => [...d, code]);
-          onChanged();
-        }}
-      />
-      <VerifyDialog
-        which={verifying}
-        current={values.get("org.email")?.value ?? ""}
-        onClose={() => {
-          setVerifying("");
+          setPick(code);
           onChanged();
         }}
       />
