@@ -19,6 +19,7 @@ export function SummaryRow({
   value,
   eid,
   verified,
+  unverified,
   sensitive,
   selected,
   onSelect,
@@ -28,6 +29,8 @@ export function SummaryRow({
   /** Vouched for by e-ID, rather than proven by a code. */
   eid?: boolean;
   verified?: boolean;
+  /** Proven by a code here (phone, e-mail) and not yet: said on the row. */
+  unverified?: boolean;
   sensitive?: boolean;
   selected: boolean;
   onSelect: () => void;
@@ -58,6 +61,11 @@ export function SummaryRow({
               {t("details.fill")}
             </span>
           )}
+          {value && unverified ? (
+            <span className="shrink-0 rounded-md bg-warning-soft px-1.5 py-0.5 text-[11px] font-bold text-warning">
+              {t("details.unverified")}
+            </span>
+          ) : null}
           {value && verified ? (
             <span className="flex shrink-0 items-center gap-0.5 text-xs font-bold text-success-text">
               <BadgeCheck aria-hidden className="size-3.5" />

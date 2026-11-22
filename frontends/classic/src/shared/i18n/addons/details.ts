@@ -72,6 +72,7 @@ export const details = {
     en: "Verify the organisation's email with a code first.",
   },
   "details.empty": { mn: "Бөглөөгүй", en: "Not filled in" },
+  "details.unverified": { mn: "Баталгаажаагүй", en: "Not verified" },
   "details.fill": { mn: "+ Бөглөх", en: "+ Fill in" },
   "details.panel.title": { mn: "Сонгосон мэдээлэл", en: "Selected detail" },
   "details.panel.hint": { mn: "Жагсаалтаас мөр сонгоход энд харж, засна.", en: "Pick a row to see and edit it here." },

@@ -26,6 +26,7 @@ import { EIDRefresh } from "./eid-refresh";
 import { ParentRow } from "./parent-row";
 import { Signatories } from "./signatories";
 import { SummaryRow } from "./summary-row";
+import { VERIFIED_HERE } from "./detail-row";
 
 /**
  * What e-ID vouches for first, together and apart from the rest (it changes only through e-ID); then the
@@ -238,6 +239,7 @@ export function DetailsForm({
                   label={labelOf(f, locale)}
                   value={v?.value ?? ""}
                   verified={!!v?.verified}
+                  unverified={VERIFIED_HERE.includes(f.code) && !v?.verified}
                   eid={f.source === "eid"}
                   sensitive={f.sensitive}
                   selected={pick === f.code}

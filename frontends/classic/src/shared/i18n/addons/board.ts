@@ -38,7 +38,6 @@ export const board = {
   "board.report.waiting_note": { mn: "Байгууллагууд танаас хүлээж буй", en: "What organisations wait on you for" },
   "board.report.last_login": { mn: "Сүүлд нэвтэрсэн", en: "Last signed in" },
   "board.me.settings.profile": { mn: "Миний мэдээлэл", en: "Personal info" },
-  "board.me.settings.verify": { mn: "Баталгаажуулалт", en: "Verification" },
   "board.me.settings.aside": {
     mn: "Байгууллагын нэр, гишүүд, холболт нь байгууллагын тохиргоо — байгууллагаар орж тохируулна.",
     en: "An organisation's name, members and connections are its settings — open the organisation to change them.",

@@ -113,8 +113,6 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			// No App Store: a person installs nothing — the store is an organisation's.
 			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "My settings", Icon: "settings", Order: 20, Labels: mySettings}),
 			platform(nexus.MenuDefinition{ID: "platform_profile", ParentID: SettingsGroupID, Label: "Personal info", Path: "/account/profile", Icon: "user-round", Order: 5, Labels: profileEID}),
-			// The phone and the address, each proven by a code.
-			platform(nexus.MenuDefinition{ID: "platform_verify", ParentID: SettingsGroupID, Label: "Verification", Path: "/account/settings/verify", Icon: "badge-check", Order: 6, Labels: verify}),
 			platform(nexus.MenuDefinition{ID: "platform_appearance", ParentID: SettingsGroupID, Label: "Appearance", Path: "/account/settings/appearance", Icon: "contrast", Order: 20, Labels: lookLanguage}),
 			// The organisations the person belongs to (register, join, open) and how they sign in, each a screen of its own.
 			platform(nexus.MenuDefinition{ID: "platform_organisations", ParentID: SettingsGroupID, Label: "My organisations", Path: "/account/settings/organisations", Icon: "building-2", Order: 21, Labels: myOrganisations}),
@@ -455,7 +453,6 @@ var (
 	serviceAccess   = map[string]string{"mn": "Үйлчилгээний хүртээл"}
 	services        = map[string]string{"mn": "Үйлчилгээ"}
 	profileEID      = map[string]string{"mn": "Миний мэдээлэл"}
-	verify          = map[string]string{"mn": "Баталгаажуулалт"}
 	installApp      = map[string]string{"mn": "Апп болгож суулгах"}
 	lookLanguage    = map[string]string{"mn": "Харагдах байдал"}
 	connections     = map[string]string{"mn": "Холболт"}
