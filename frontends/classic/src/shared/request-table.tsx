@@ -104,11 +104,14 @@ export function RequestEntry({ row, sent, on, onPick }: { row: RequestRow; sent:
           <b className="min-w-0 flex-1 truncate text-[16px] font-medium text-subtle">{row.party}</b>
           <span className="flex-none text-[13px] text-subtle">{shortWhen(row.at)}</span>
         </span>
-        <span className="min-w-0 truncate text-[14px] text-subtle">
-          {t(sent ? "messages.request.sent" : "messages.request.received")}: {row.title}
-        </span>
-        <span className="flex">
-          <State state={row.state} />
+        {/* Two lines, as a conversation's: what was asked, its state at the line's end. */}
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="min-w-0 flex-1 truncate text-[14px] text-subtle">
+            {t(sent ? "messages.request.sent" : "messages.request.received")}: {row.title}
+          </span>
+          <span className="flex flex-none">
+            <State state={row.state} />
+          </span>
         </span>
       </span>
     </button>
