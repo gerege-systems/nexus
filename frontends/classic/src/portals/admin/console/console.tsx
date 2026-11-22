@@ -810,7 +810,7 @@ export default function Console({
                     onClick={togglePanel}
                   />
                   {/* The bar's sections from lg (the trail below it). */}
-                  <nav aria-label={t("cp.field.apps")} className="ms-2 hidden h-[68px] items-stretch gap-1 lg:flex">
+                  <nav aria-label={t("cp.field.apps")} className="ms-2 hidden h-[67px] items-stretch gap-1 lg:flex">
                     {consoleSections.map((item) => (
                       <Link
                         key={item.id}

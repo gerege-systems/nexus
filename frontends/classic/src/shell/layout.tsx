@@ -1128,7 +1128,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             Named here once — the panel below it lists only the screens. */}
                 {/* The bar's sections from lg (the trail below it); the panel lists the chosen one's screens. */}
                 {sectioned ? (
-                  <nav aria-label={t("board.switch")} className="ms-2 hidden h-[68px] items-stretch gap-1 lg:flex">
+                  <nav aria-label={t("board.switch")} className="ms-2 hidden h-[67px] items-stretch gap-1 lg:flex">
                     {sections.map((item) => (
                       <Link
                         key={item.id}
