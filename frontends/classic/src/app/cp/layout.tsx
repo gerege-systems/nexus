@@ -59,7 +59,5 @@ export default async function ControlPlaneLayout({ children }: { children: React
 
 /** The console apps' own hosts, which a signed-in operator may be sent back to. */
 function appHosts(): string[] {
-  return [process.env.REPORTS_HOST, process.env.BACKUPS_HOST]
-    .map((h) => stripPort((h || "").trim().toLowerCase()))
-    .filter(Boolean);
+  return [process.env.REPORTS_HOST, process.env.BACKUPS_HOST].map((h) => stripPort((h || "").trim().toLowerCase())).filter(Boolean);
 }

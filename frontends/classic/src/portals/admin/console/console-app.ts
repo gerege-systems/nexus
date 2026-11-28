@@ -26,7 +26,11 @@ export async function consoleAppAddresses(configuredHost: string | undefined, pr
   }
 
   const scheme = incoming.get("x-forwarded-proto") === "https" ? "https" : "http";
-  const api = consoleAppAPIBase(`${scheme}://${host}${prefix}`, process.env.CONTROL_PLANE_HOST, process.env.NEXT_PUBLIC_CONTROL_PLANE_API_URL);
+  const api = consoleAppAPIBase(
+    `${scheme}://${host}${prefix}`,
+    process.env.CONTROL_PLANE_HOST,
+    process.env.NEXT_PUBLIC_CONTROL_PLANE_API_URL,
+  );
   const account = process.env.CONTROL_PLANE_HOST
     ? consoleAddress(`${scheme}://${host}/cp/profile`, process.env.CONTROL_PLANE_HOST).href
     : "/cp/profile";

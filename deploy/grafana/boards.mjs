@@ -21,9 +21,9 @@ const BOARDS = [
   ["organisation", "Байгууллагын тойм", "Хүмүүс идэвхтэй ажиллаж байна уу?", ["org"], 1,
     [["members", "none"], ["active_people", "none"], ["actions", "none"], ["apps", "none"]]],
   ["access", "Хандалт ба эрх", "Хэн орж ирж байна, эрх хүрэх үү?", ["org"], 2,
-    [["signins", "none"], ["join_requests", "none"], ["seats", null]]],
+    [["sign_ins", "none"], ["join_requests", "none"], ["seats", null]]],
   ["me", "Миний тойм", "Би энд юу хийсэн бэ?", ["me"], 3,
-    [["me_actions", "none"], ["me_signins", "none"], ["me_sessions", null]]],
+    [["me_actions", "none"], ["me_sign_ins", "none"], ["me_sessions", null]]],
 ];
 
 const SCOPES = { me: "Миний", org: "Байгууллага" };

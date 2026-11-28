@@ -1149,9 +1149,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                         className={cn(
                           "flex h-full items-center px-3 whitespace-nowrap",
                           homeKind ? "text-[length:var(--fs-nav)]" : "text-[length:var(--fs-text)]",
-                          item.id === section
-                            ? "font-bold text-accent shadow-[inset_0_-3px_0_currentColor]"
-                            : "font-semibold text-accent",
+                          item.id === section ? "font-bold text-accent shadow-[inset_0_-3px_0_currentColor]" : "font-semibold text-accent",
                         )}
                       >
                         {item.label}

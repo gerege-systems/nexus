@@ -15,6 +15,7 @@ import (
 	"os"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -116,7 +117,7 @@ func (h *Handlers) grafana(ctx context.Context, path string, out any) error {
 	if err != nil {
 		return err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	if res.StatusCode != http.StatusOK {
 		return fmt.Errorf("grafana: %s answered %d", path, res.StatusCode)
 	}
@@ -170,7 +171,9 @@ func boardOf(uid, title string, tags []string) board {
 				b.Stats = append(b.Stats, name)
 			}
 		case "order":
-			fmt.Sscan(rest, &b.Order)
+			if n, err := strconv.Atoi(rest); err == nil {
+				b.Order = n
+			}
 		}
 	}
 	return b

@@ -7,7 +7,7 @@
   "graphTooltip": 0,
   "tags": [
     "scope:org",
-    "stat:1:signins",
+    "stat:1:sign_ins",
     "stat:2:join_requests",
     "stat:3:seats",
     "order:2"
@@ -158,7 +158,7 @@
           "source": "url",
           "format": "table",
           "parser": "backend",
-          "url": "/stats?names=signins,join_requests,seats&range=${range}&scope=${scope}",
+          "url": "/stats?names=sign_ins,join_requests,seats&range=${range}&scope=${scope}",
           "url_options": {
             "method": "GET",
             "data": ""
@@ -328,7 +328,7 @@
           "source": "url",
           "format": "timeseries",
           "parser": "backend",
-          "url": "/points?names=signins&range=${range}&scope=${scope}",
+          "url": "/points?names=sign_ins&range=${range}&scope=${scope}",
           "url_options": {
             "method": "GET",
             "data": ""

@@ -122,7 +122,7 @@ var series = map[string]def{
 	"actions": event([2]string{"Үйлдэл", "Actions"}, count, "org", `*`, audit, inOrg, `e.created_at`),
 	"apps": stood([2]string{"Идэвхтэй апп", "Apps in use"}, count, "org",
 		`workspace.app_installations a`, `a.tenant_id = @tenant::uuid AND a.enabled`, `a.installed_at`),
-	"signins": event([2]string{"Нэвтрэлт", "Sign-ins"}, times, "org", `*`, audit, inOrg+signIn, `e.created_at`),
+	"sign_ins": event([2]string{"Нэвтрэлт", "Sign-ins"}, times, "org", `*`, audit, inOrg+signIn, `e.created_at`),
 	"join_requests": {
 		label: [2]string{"Хүлээж буй элсэх хүсэлт", "Join requests waiting"}, unit: count, scope: "org",
 		value: `SELECT count(*)::float8, NULL::float8 FROM workspace.join_requests j
@@ -157,8 +157,8 @@ var series = map[string]def{
 	},
 
 	// One's own, in the workspace one stands in.
-	"me_actions": event([2]string{"Миний үйлдэл", "My actions"}, count, "me", `*`, audit, mine, `e.created_at`),
-	"me_signins": event([2]string{"Миний нэвтрэлт", "My sign-ins"}, times, "me", `*`, audit, mine+signIn, `e.created_at`),
+	"me_actions":  event([2]string{"Миний үйлдэл", "My actions"}, count, "me", `*`, audit, mine, `e.created_at`),
+	"me_sign_ins": event([2]string{"Миний нэвтрэлт", "My sign-ins"}, times, "me", `*`, audit, mine+signIn, `e.created_at`),
 	"me_sessions": {
 		label: [2]string{"Нээлттэй сесс", "Open sessions"}, unit: count, scope: "me",
 		value: `SELECT count(*)::float8, NULL::float8 FROM workspace.sessions s

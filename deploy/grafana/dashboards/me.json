@@ -8,7 +8,7 @@
   "tags": [
     "scope:me",
     "stat:1:me_actions",
-    "stat:2:me_signins",
+    "stat:2:me_sign_ins",
     "stat:3:me_sessions",
     "order:3"
   ],
@@ -158,7 +158,7 @@
           "source": "url",
           "format": "table",
           "parser": "backend",
-          "url": "/stats?names=me_actions,me_signins,me_sessions&range=${range}&scope=${scope}",
+          "url": "/stats?names=me_actions,me_sign_ins,me_sessions&range=${range}&scope=${scope}",
           "url_options": {
             "method": "GET",
             "data": ""
@@ -405,7 +405,7 @@
           "source": "url",
           "format": "timeseries",
           "parser": "backend",
-          "url": "/points?names=me_signins&range=${range}&scope=${scope}",
+          "url": "/points?names=me_sign_ins&range=${range}&scope=${scope}",
           "url_options": {
             "method": "GET",
             "data": ""
