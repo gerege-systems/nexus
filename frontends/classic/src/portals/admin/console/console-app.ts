@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
-import { consoleAddress, monitorAPIBase, stripPort } from "@/shell/control-plane-host.mjs";
+import { consoleAddress, consoleAppAPIBase, stripPort } from "@/shell/control-plane-host.mjs";
 
 /**
  * The server half of a console app on a host of its own (monitoring.*,
@@ -26,7 +26,7 @@ export async function consoleAppAddresses(configuredHost: string | undefined, pr
   }
 
   const scheme = incoming.get("x-forwarded-proto") === "https" ? "https" : "http";
-  const api = monitorAPIBase(`${scheme}://${host}${prefix}`, process.env.CONTROL_PLANE_HOST, process.env.NEXT_PUBLIC_CONTROL_PLANE_API_URL);
+  const api = consoleAppAPIBase(`${scheme}://${host}${prefix}`, process.env.CONTROL_PLANE_HOST, process.env.NEXT_PUBLIC_CONTROL_PLANE_API_URL);
   const account = process.env.CONTROL_PLANE_HOST
     ? consoleAddress(`${scheme}://${host}/cp/profile`, process.env.CONTROL_PLANE_HOST).href
     : "/cp/profile";

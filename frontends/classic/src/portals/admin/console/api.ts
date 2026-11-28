@@ -20,7 +20,7 @@ import { ApiError, Unauthorized, request as sharedRequest } from "@/shared/api/r
 // admin.localhost:8080 without weakening either host gate.
 export const BASE = process.env.NEXT_PUBLIC_CONTROL_PLANE_API_URL || "/api/platform/v1";
 
-// The monitoring app (app/monitoring) is on a host of its own and reaches this
+// A console app on a host of its own (app/dwh, app/backups) reaches this
 // API on the console's host; its layout says where, once, before any call.
 // ponytail: one address per page load, a module variable; a context if two
 // consoles ever share a page.

@@ -2,7 +2,7 @@ import DwhConsole from "@/portals/admin/dwh/dwh-console";
 import ControlPlaneDictionary from "@/shared/i18n/apps/ControlPlaneDictionary";
 import { consoleAppAddresses } from "@/portals/admin/console/console-app";
 // The chart palette is the monitoring app's (monitor-root below).
-import "../monitoring/monitor.css";
+import "@/portals/admin/monitor/monitor.css";
 
 /**
  * The data warehouse — BI and AI (reports.*). Gated by REPORTS_HOST exactly as /cp is by

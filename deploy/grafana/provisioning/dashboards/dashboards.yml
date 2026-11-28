@@ -1,0 +1,11 @@
+apiVersion: 1
+# The dashboards are files of this image: nobody edits them here. The platform's page lists the folder «monitor».
+providers:
+  - name: monitor
+    type: file
+    folder: monitor
+    folderUid: monitor
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /opt/grafana/dashboards

@@ -4,15 +4,15 @@ const deck: Deck = {
   slug: "operator-apps",
   eyebrow: "Operator apps",
   title: "Monitoring, data warehouse, backups",
-  description: "Three apps on their own subdomains beside the console — they share the console session.",
-  hosts: ["monitoring.*", "reports.*", "backups.*"],
+  description: "Time-series charts inside the console, and two apps on their own subdomains beside it — they share the console session.",
+  hosts: ["reports.*", "backups.*"],
   slides: [
     {
       kind: "cover",
       eyebrow: "Gerege Nexus · Operator apps",
       title: "Three apps, *one* console",
       sub: "Time-series charts, a warehouse you ask with AI, backups proven by restore — all on console roles and audit.",
-      tags: ["monitoring.*", "reports.*", "backups.*"],
+      tags: ["/cp/ops/monitoring", "reports.*", "backups.*"],
       meta: "Gerege Systems · 2026",
     },
     {
@@ -40,20 +40,20 @@ const deck: Deck = {
     {
       kind: "statement",
       eyebrow: "Answer",
-      title: "A separate host is just an *address*",
+      title: "The warehouse's and the backups' own host is just an *address*",
       pill: "No session or API of its own — console roles, audit and address allowlist still apply",
     },
     {
       kind: "table",
-      eyebrow: "Monitoring · monitoring.*",
+      eyebrow: "Monitoring · inside the console (Ops › Monitor)",
       title: "The same numbers, *over time*",
       head: ["Path", "What it shows"],
       rows: [
-        ["/monitoring", "RPS, error rate (1% threshold), p95, active alerts; CPU, memory"],
-        ["/monitoring/api", "Requests by response status code, RPS, errors, p95"],
-        ["/monitoring/external", "Error rate and p95 per external system"],
-        ["/monitoring/infra", "CPU, memory, disk, Postgres connections (%)"],
-        ["/monitoring/alerts", "What Alertmanager is firing now, severity, silenced or not"],
+        ["/cp/ops/monitoring", "RPS, error rate (1% threshold), p95, active alerts; CPU, memory"],
+        ["/cp/ops/monitoring/api", "Requests by response status code, RPS, errors, p95"],
+        ["/cp/ops/monitoring/external", "Error rate and p95 per external system"],
+        ["/cp/ops/monitoring/infra", "CPU, memory, disk, Postgres connections (%)"],
+        ["/cp/ops/alerts", "What Alertmanager is firing now, severity, silenced or not"],
       ],
     },
     {
@@ -201,7 +201,7 @@ const deck: Deck = {
       eyebrow: "Shared pattern",
       title: "Borrowing the console *session*",
       layers: [
-        { name: "Host", items: ["monitoring.*", "reports.*", "backups.*"] },
+        { name: "Host", items: ["reports.*", "backups.*"] },
         { name: "proxy.ts", items: ["consoleAppHostDecision", "/ → rewrite or 308", "other paths 404"] },
         { name: "Frame", items: ["AppFrame.tsx", "cp.me()", "console sign-in form"] },
         { name: "Console API", items: ["/api/platform/v1", "cp_session host-only", "HostGate + CIDR list"] },
@@ -213,7 +213,7 @@ const deck: Deck = {
       title: "Three things needed *together*",
       cards: [
         { tag: "1", title: "nginx", text: "<app>.<domain> → frontend." },
-        { tag: "2", title: "Frontend env", text: "MONITOR_HOST, REPORTS_HOST or BACKUPS_HOST. Empty means 404 in production." },
+        { tag: "2", title: "Frontend env", text: "REPORTS_HOST or BACKUPS_HOST. Empty means 404 in production." },
         {
           tag: "3",
           title: "ALLOWED_ORIGINS",

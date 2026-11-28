@@ -85,6 +85,8 @@ func (s *Service) Routes(r chi.Router) {
 		s.ssoProvider.PublicRoutes(api)
 		s.integrations.PublicRoutes(api)
 		s.appinstall.PublicRoutes(api)
+		// The users' Grafana's questions, by the signed-in person's own token (internal/workspace/monitor).
+		s.monitor.GrafanaRoutes(api)
 
 		// Protected endpoints
 		api.Group(func(pr chi.Router) {
@@ -92,6 +94,7 @@ func (s *Service) Routes(r chi.Router) {
 
 			s.authn.Routes(pr)
 			s.profile.Routes(pr, login, eidRecord, s.authn.RequireAdmin)
+			s.monitor.Routes(pr)
 			s.identity.Routes(pr, poll)
 			s.appinstall.Routes(pr)
 			s.pushTokens.Routes(pr)

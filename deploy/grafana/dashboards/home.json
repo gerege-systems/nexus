@@ -1,0 +1,33 @@
+{
+  "uid": "home",
+  "title": "Мониторинг",
+  "schemaVersion": 39,
+  "editable": false,
+  "tags": [],
+  "timepicker": {
+    "hidden": true
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "dashlist",
+      "title": "Самбарууд",
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "showSearch": true,
+        "showHeadings": false,
+        "showStarred": false,
+        "showRecentlyViewed": false,
+        "folderUID": "monitor",
+        "query": "",
+        "tags": [],
+        "maxItems": 20
+      }
+    }
+  ]
+}

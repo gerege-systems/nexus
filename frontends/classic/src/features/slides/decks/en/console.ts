@@ -183,9 +183,8 @@ const deck: Deck = {
     {
       kind: "cards",
       eyebrow: "Sibling apps",
-      title: "Three hosts *borrow* the console session",
+      title: "Two hosts *borrow* the console session",
       cards: [
-        { tag: "MONITOR_HOST", title: "Monitoring", text: "/monitoring — console observability API." },
         { tag: "REPORTS_HOST", title: "Data warehouse", text: "/dwh — console dwh API." },
         { tag: "BACKUPS_HOST", title: "Backups", text: "/backups — console backups API." },
       ],

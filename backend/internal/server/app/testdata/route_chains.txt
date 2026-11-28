@@ -71,6 +71,13 @@ GET /api/v1/messages/colleagues | internal/workspace/auth.(*Handlers).Middleware
 GET /api/v1/messages/conversations | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleList-fm
 GET /api/v1/messages/conversations/{id}/messages | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleMessages-fm
 GET /api/v1/messages/unread | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleUnread-fm
+GET /api/v1/monitoring/cards | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/monitor.(*Handlers).session-fm | internal/workspace/monitor.(*Handlers).handleCards-fm
+GET /api/v1/monitoring/grafana/points | RateLimit > internal/workspace/monitor.(*Handlers).bearer-fm | internal/workspace/monitor.(*Handlers).handlePoints-fm
+GET /api/v1/monitoring/grafana/series | RateLimit > internal/workspace/monitor.(*Handlers).bearer-fm | internal/workspace/monitor.(*Handlers).handleSeries-fm
+GET /api/v1/monitoring/grafana/stats | RateLimit > internal/workspace/monitor.(*Handlers).bearer-fm | internal/workspace/monitor.(*Handlers).handleStats-fm
+GET /api/v1/monitoring/grafana/whoami | RateLimit > internal/workspace/monitor.(*Handlers).bearer-fm | internal/workspace/monitor.(*Handlers).handleWhoami-fm
+GET /api/v1/monitoring/open/{uid} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/monitor.(*Handlers).session-fm | internal/workspace/monitor.(*Handlers).handleOpen-fm
+GET /api/v1/monitoring/series | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/monitor.(*Handlers).session-fm | internal/workspace/monitor.(*Handlers).handleSeries-fm
 GET /api/v1/oauth2/client-info |  | internal/workspace/ssoprovider.(*SSOProvider).HandleClientInfo-fm
 GET /api/v1/oauth2/consent | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/ssoprovider.(*SSOProvider).HandleConsentPrompt-fm
 GET /api/v1/offerings/ | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/offerings.(*Store).handleOffered-fm

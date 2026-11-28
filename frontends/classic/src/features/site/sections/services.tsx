@@ -11,7 +11,6 @@ const LOOK: Record<ServiceId, { icon: string; accent: string }> = {
   admin: { icon: ICONS.console, accent: "#9a5a00" },
   dwh: { icon: ICONS.database, accent: "#5b3fc4" },
   backups: { icon: ICONS.backup, accent: "#0b7a6b" },
-  monitor: { icon: ICONS.chart, accent: "#b23a26" },
   docs: { icon: ICONS.doc, accent: "#0f1a4a" },
   mcp: { icon: ICONS.sparkle, accent: "#6d3fd6" },
 };

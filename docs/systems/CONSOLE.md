@@ -193,7 +193,6 @@ Ops-ийг устгавал tile нуугдана, route нь хэвээр (`/cp
 
 | App | Хост | Консолын API |
 | --- | --- | --- |
-| [Мониторинг](MONITORING.md) | `MONITOR_HOST` → `/monitoring` | `observability` |
 | [Дата агуулах](DWH.md) | `REPORTS_HOST` → `/dwh` | `dwh` |
 | [Нөөцлөлт](BACKUPS.md) | `BACKUPS_HOST` → `/backups` | `backups` |
 

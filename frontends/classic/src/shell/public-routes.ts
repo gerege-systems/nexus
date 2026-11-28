@@ -104,11 +104,8 @@ export function isPublicPath(path: string): boolean {
     path.startsWith("/cp/") ||
     path === "/dev" ||
     path.startsWith("/dev/") ||
-    // The monitoring app (app/monitoring) is the console's frame with the
+    // The data warehouse (app/dwh, reports.*) is the console's frame with the
     // console's session, on a host of its own — chromeless for the same reason.
-    path === "/monitoring" ||
-    path.startsWith("/monitoring/") ||
-    // The data warehouse (app/dwh, reports.*), likewise.
     path === "/dwh" ||
     path.startsWith("/dwh/") ||
     // The backups app (app/backups, backups.*), likewise.

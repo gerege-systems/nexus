@@ -172,6 +172,13 @@ GET /api/v1/messages/colleagues
 GET /api/v1/messages/conversations
 GET /api/v1/messages/conversations/{id}/messages
 GET /api/v1/messages/unread
+GET /api/v1/monitoring/cards
+GET /api/v1/monitoring/grafana/points
+GET /api/v1/monitoring/grafana/series
+GET /api/v1/monitoring/grafana/stats
+GET /api/v1/monitoring/grafana/whoami
+GET /api/v1/monitoring/open/{uid}
+GET /api/v1/monitoring/series
 GET /api/v1/oauth2/client-info
 GET /api/v1/oauth2/consent
 GET /api/v1/offerings/

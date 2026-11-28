@@ -13,6 +13,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 	"github.com/gerege-systems/nexus/backend/internal/platform/secrethash"
 )
 
@@ -154,4 +155,58 @@ func (s *SSOProvider) EnsureConsoleClient(ctx context.Context) {
 		return
 	}
 	slog.Info("registered the developer console client", "client_id", clientID, "origin", origin)
+}
+
+// EnsureMonitorClient registers the users' Grafana (deploy/grafana) as a
+// confidential client and keeps its secret and return address in step with
+// the environment, as EnsureDefaultClient does for the built-in one. Nothing
+// happens when origin or secret is empty: a deployment without live
+// monitoring is untouched.
+func (s *SSOProvider) EnsureMonitorClient(ctx context.Context, clientID, origin, secret string) {
+	if origin == "" || secret == "" {
+		return
+	}
+	redirect, postLogout := origin+"/login/generic_oauth", origin+"/login"
+	if existing, err := s.store.GetClient(ctx, clientID); err == nil {
+		if err := s.store.RotateClientSecret(ctx, existing.WorkspaceID, clientID, secrethash.Hex(secret)); err != nil {
+			slog.Error("failed to sync the monitoring client's secret", "error", err)
+		}
+		if !slices.Contains(existing.RedirectURIs, redirect) {
+			updated := *existing
+			updated.ClientURI = origin
+			updated.RedirectURIs = []string{redirect}
+			updated.PostLogoutRedirectURIs = []string{postLogout}
+			if _, err := s.store.UpdateClient(ctx, existing.WorkspaceID, &updated); err != nil {
+				slog.Error("could not point the monitoring client at its origin", "error", err, "redirect_uri", redirect)
+			}
+		}
+		return
+	}
+
+	slug := os.Getenv("SSO_DEFAULT_CLIENT_TENANT")
+	if slug == "" {
+		slug = "demo"
+	}
+	var tenantID string
+	if err := s.store.db.QueryRow(ctx,
+		`SELECT id::text FROM registry.tenants WHERE slug = $1`, slug).Scan(&tenantID); err != nil {
+		slog.Info("skipping the monitoring client: its owning tenant does not exist", "tenant_slug", slug)
+		return
+	}
+	if _, err := s.store.CreateClient(ctx, &Client{
+		WorkspaceID:            tenantID,
+		ClientID:               clientID,
+		ClientName:             config.BrandName() + " — мониторинг",
+		ClientURI:              origin,
+		ClientType:             clientTypeConfidential,
+		RedirectURIs:           []string{redirect},
+		PostLogoutRedirectURIs: []string{postLogout},
+		GrantTypes:             []string{"authorization_code", "refresh_token"},
+		// offline_access: Grafana renews the person's token by itself, so a dashboard left open keeps reading.
+		Scopes: []string{"openid", "profile", "email", "offline_access"},
+	}, secrethash.Hex(secret), ""); err != nil {
+		slog.Error("failed to register the monitoring client", "error", err)
+		return
+	}
+	slog.Info("registered the monitoring client", "client_id", clientID, "origin", origin)
 }

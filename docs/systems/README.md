@@ -16,7 +16,6 @@ Gerege Nexus-ийн дэд домэйн дээрх аппууд ба кодоо�
 | Апп | Хост | Хувьсагч → зам | Хэнд |
 | --- | --- | --- | --- |
 | [Операторын консол](CONSOLE.md) | `admin.*` | `CONTROL_PLANE_HOST` → `/cp` | Оператор |
-| [Мониторинг](MONITORING.md) | `monitoring.*` | `MONITOR_HOST` → `/monitoring` | Оператор (консолын session) |
 | [Дата агуулах](DWH.md) | `reports.*` | `REPORTS_HOST` → `/dwh` | Оператор (консолын session) |
 | [Нөөцлөлт](BACKUPS.md) | `backups.*` | `BACKUPS_HOST` → `/backups` | Оператор (консолын session) |
 | [Баримт бичиг](DOCS_APP.md) | `docs.*` | `DOCS_HOST` → `/docs` | Нээлттэй |

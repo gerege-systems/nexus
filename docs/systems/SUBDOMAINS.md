@@ -15,7 +15,6 @@
 | Хост | Хувьсагч | Зам | Хэн хэрэглэдэг | Session / нэвтрэлт | Backend API | Хуудас |
 | --- | --- | --- | --- | --- | --- | --- |
 | `admin.nexus.gerege.net` | `CONTROL_PLANE_HOST` | `/cp` | Оператор | `cp_session` (host-only, `SameSite=Strict`, 8 цаг / 30 мин идэвхгүй), нууц үг + TOTP эсвэл e-ID QR | `/api/platform/v1/*` | [CONSOLE.md](CONSOLE.md) |
-| `monitoring.*` | `MONITOR_HOST` | `/monitoring` | Оператор | Консолынх — өөрийн session байхгүй | Консолын API, консолын хост дээр (`/metrics/series` …) | [MONITORING.md](MONITORING.md) |
 | `reports.*` | `REPORTS_HOST` | `/dwh` | Оператор | Консолынх | Консолын API (`/dwh/overview`, `/dwh/ask`, `/dwh/load`) | [DWH.md](DWH.md) |
 | `backups.*` | `BACKUPS_HOST` | `/backups` | Оператор | Консолынх | Консолын API (`/backups`, `/backups/restore-test`) | [BACKUPS.md](BACKUPS.md) |
 | `docs.*` (статик MkDocs: `docs.nexus.gerege.net`) | `DOCS_HOST` | `/docs` | Хэн ч | Байхгүй — нээлттэй | Байхгүй (build үед бэлдсэн агуулга) | [DOCS_APP.md](DOCS_APP.md) |
@@ -36,17 +35,17 @@ changelog зөвхөн `<нэр>.<домэйн>` жишээ өгнө. Хөгжү
 Хүсэлт бүр эхлээд [`frontends/classic/src/proxy.ts`](../../frontends/classic/src/proxy.ts)-ээр (Next 16-ийн middleware)
 дамжина. Шийдвэрийн функцууд нь dependency-гүй
 [`shell/control-plane-host.mjs`](../../frontends/classic/src/shell/control-plane-host.mjs)-д — Next асаалгүй Node-оор
-тестлэгдэнэ. Дараалал: консол → хөгжүүлэгч → консолын appууд (`MONITOR_HOST`, `REPORTS_HOST`,
+тестлэгдэнэ. Дараалал: консол → хөгжүүлэгч → консолын appууд (`REPORTS_HOST`,
 `BACKUPS_HOST`, `DOCS_HOST`, `MCP_HOST` → `/assistants`) → `MOVED` шилжүүлэлт → embed → native
 бүрхүүлийн шугам.
 
 | Шийдвэр | Хэзээ | Хариу |
 | --- | --- | --- |
-| `rewrite` | Өөрийн хост дээр `/` | Угтварын (`/cp`, `/dev`, `/monitoring` …) хуудсыг хаяг өөрчлөхгүйгээр үзүүлнэ — хаяг цэвэр |
+| `rewrite` | Өөрийн хост дээр `/` | Угтварын (`/cp`, `/dev`, `/dwh` …) хуудсыг хаяг өөрчлөхгүйгээр үзүүлнэ — хаяг цэвэр |
 | `redirect` | Өөрийн хост дээр яг угтвар (`/cp`, `/dwh` …) | 308 → `/`, query хэвээр (`?next=`) |
 | `allow` | Өөрийн хост дээр өөрийн угтвар | CSP-тэй `next()` |
 | `not-found` | Өөрийн хост дээр өөр зам | 404, `Cache-Control: no-store` |
-| `foreign` | Өөр хост дээр `/dev`, `/monitoring`, `/dwh`, `/backups`, `/docs`, `/assistants` (хувьсагч нь тавигдсан үед) | 404 |
+| `foreign` | Өөр хост дээр `/dev`, `/dwh`, `/backups`, `/docs`, `/assistants` (хувьсагч нь тавигдсан үед) | 404 |
 | `elsewhere` | Өөр хост дээр `/cp…` | 308 → консолын хост (зам, query хэвээр) |
 | `other-host` | Хувьсагч хоосон, эсвэл энэ хостын асуудал биш | Дараагийн шалгалт руу |
 
@@ -55,7 +54,7 @@ changelog зөвхөн `<нэр>.<домэйн>` жишээ өгнө. Хөгжү
   `/api`, `/oauth2`, `/.well-known`, `/brand`, учир нь түүний session платформынх. Консолын appууд — өөрийн
   угтвар ба `/brand`; API-гүй.
 - **`/cp` л шилжүүлэгдэнэ.** Консол өөрийн хост руу нүүсэн тул хуучин холбоос, bookmark 308-аар хүрнэ.
-  Бусад угтвар (`/dev`, `/monitoring` …) өөр хост дээр 404: layout-ын `notFound()` хариу stream
+  Бусад угтвар (`/dev`, `/dwh` …) өөр хост дээр 404: layout-ын `notFound()` хариу stream
   эхэлсний дараа 200 + not-found хуудас болж ирж болдог тул middleware түрүүлж хариулна.
 - **`Vary: Host`** шийдвэр бүрийн хариунд (redirect, allow, 404) тавигдана — нэг URL хостоос хамаарч өөр
   хариутай тул завсрын кэш хольж болохгүй.
@@ -85,7 +84,7 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
 
 ## Консолын session-ийг зээлдэг appууд
 
-`monitoring.*`, `reports.*`, `backups.*` өөрийн session, өөрийн API-гүй. Оператор консолын API-д,
+`reports.*`, `backups.*` өөрийн session, өөрийн API-гүй. Оператор консолын API-д,
 **консолын хост дээр** нэвтэрнэ, учир нь `cp_session` тэнд л байдаг, API өөр хаана ч хариулдаггүй.
 
 - **Сервер тал** — [`portals/admin/console/console-app.ts`](../../frontends/classic/src/portals/admin/console/console-app.ts) `consoleAppAddresses`:
@@ -96,7 +95,7 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
   консолын frame, appын цэс, `cp.me()`-ээр session; appын нүүрэн дээрх «Консолоор нэвтрэх» нь консолын
   нэвтрэх widget-ийг (нууц үг + TOTP, e-ID байвал e-ID) popup болгож нээнэ (`SignInPopup`). e-ID-ийн
   ижил төхөөрөмжийн буцалт консолын хост дээр (`/cp?next=<appын хаяг>`) буудаг тул `app/cp/layout.tsx`-ийн
-  `ReturnToApp` операторыг буцаана — зөвхөн `MONITOR_HOST`, `REPORTS_HOST`, `BACKUPS_HOST`-ийн хаяг руу
+  `ReturnToApp` операторыг буцаана — зөвхөн `REPORTS_HOST`, `BACKUPS_HOST`-ийн хаяг руу
   (open redirect биш). Гарах нь консолын session-ийг дуусгана.
 - **CORS.** Консолын API-ийн `ALLOWED_ORIGINS`-д app бүрийн origin заавал байна, эс бөгөөс
   credentialed дуудлага хариугүй. Жагсаалтыг таслалаар, зайг тайрч уншина
@@ -105,7 +104,7 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
 - **Нэг сайт.** `SameSite=Strict` cookie cross-origin fetch-д дагалдахын тулд хоёр хост нэг домэйны
   дэд домэйн байх ёстой (changelog 1.62.0).
 - **CSP.** `proxy.ts` `connect-src`-д `https://<CONTROL_PLANE_HOST>`-ийг
-  `MONITOR_HOST`, `REPORTS_HOST`, `BACKUPS_HOST`-ийн аль нэг ба `CONTROL_PLANE_HOST` хоёулаа
+  `REPORTS_HOST`, `BACKUPS_HOST`-ийн аль нэг ба `CONTROL_PLANE_HOST` хоёулаа
   тавигдсан үед нэмнэ. `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_CONTROL_PLANE_API_URL`-ийн origin ч мөн
   нэмэгдэнэ. `form-action` нь зөвхөн `'self'` — консолын хост түүнд орохгүй.
 
@@ -128,16 +127,14 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
 | `CONTROL_PLANE_HOST` | backend, frontend | `admin.nexus.localhost` | Хоёуланд ижил байх ёстой |
-| `MONITOR_HOST` | frontend | `monitoring.nexus.localhost` | |
 | `REPORTS_HOST` | frontend | `reports.nexus.localhost` | |
 | `BACKUPS_HOST` | frontend | `backups.nexus.localhost` | |
 | `DOCS_HOST` | frontend | `docs.nexus.localhost` | |
 | `DEVELOPER_HOST` | frontend | (compose-д байхгүй) | Хоосон + development → `/dev` аль ч хост дээр |
-| `ALLOWED_ORIGINS` | backend | `http://nexus.localhost:3000,http://admin.nexus.localhost:3000,http://monitoring.nexus.localhost:3000,http://reports.nexus.localhost:3000,http://backups.nexus.localhost:3000` | Хоосон бол `http://localhost:3000`, `http://127.0.0.1:3000` |
+| `ALLOWED_ORIGINS` | backend | `http://nexus.localhost:3000,http://admin.nexus.localhost:3000,http://reports.nexus.localhost:3000,http://backups.nexus.localhost:3000` | Хоосон бол `http://localhost:3000`, `http://127.0.0.1:3000` |
 | `NEXT_PUBLIC_CONTROL_PLANE_API_URL` | frontend (build arg) | `http://admin.nexus.localhost:8080/api/platform/v1` | Бүрэн URL бол консолын appууд үүнийг ашиглана |
 
-Жишээ: `http://admin.nexus.localhost:3000/cp`, `http://monitoring.nexus.localhost:3000/monitoring`,
-`http://reports.nexus.localhost:3000/dwh`. Development хост (`localhost`, `*.localhost`) дээр `/cp` руу
+Жишээ: `http://admin.nexus.localhost:3000/cp`, `http://reports.nexus.localhost:3000/dwh`. Development хост (`localhost`, `*.localhost`) дээр `/cp` руу
 шилжүүлэхэд scheme ба порт хадгалагдана; бусад үед `https`, портгүй (`consoleAddress`).
 
 ## Нүүр хуудасны үйлчилгээний картууд
@@ -153,7 +150,6 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
 | `SERVICE_URL_ADMIN` | frontend, сервер | хоосон | Консол |
 | `SERVICE_URL_DWH` | frontend, сервер | хоосон | Дата агуулах |
 | `SERVICE_URL_BACKUPS` | frontend, сервер | хоосон | Нөөцлөлт |
-| `SERVICE_URL_MONITOR` | frontend, сервер | хоосон | Мониторинг |
 | `SERVICE_URL_DOCS` | frontend, сервер | хоосон | Баримт |
 | `SERVICE_URL_MCP` | frontend, сервер | хоосон | AI туслахын MCP хост |
 

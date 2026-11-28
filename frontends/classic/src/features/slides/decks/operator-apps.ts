@@ -4,15 +4,16 @@ const deck: Deck = {
   slug: "operator-apps",
   eyebrow: "Операторын appууд",
   title: "Мониторинг, дата агуулах, нөөцлөлт",
-  description: "Консолын хажууд өөрийн дэд домэйн дээр ажилладаг гурван app — консолын session-ийг хуваалцана.",
-  hosts: ["monitoring.*", "reports.*", "backups.*"],
+  description:
+    "Консол доторх хугацааны график, консолын хажууд өөрийн дэд домэйн дээр ажилладаг хоёр app — консолын session-ийг хуваалцана.",
+  hosts: ["reports.*", "backups.*"],
   slides: [
     {
       kind: "cover",
       eyebrow: "Gerege Nexus · Операторын appууд",
       title: "Гурван app, *нэг* консол",
       sub: "Хугацааны график, AI-аар асуудаг агуулах, сэргээж үзсэн нөөц — бүгд консолын эрх, аудитаар.",
-      tags: ["monitoring.*", "reports.*", "backups.*"],
+      tags: ["/cp/ops/monitoring", "reports.*", "backups.*"],
       meta: "Gerege Systems · 2026",
     },
     {
@@ -40,20 +41,20 @@ const deck: Deck = {
     {
       kind: "statement",
       eyebrow: "Хариу",
-      title: "Тусдаа хост бол зөвхөн *хаяг*",
+      title: "Агуулах, нөөцийн тусдаа хост бол зөвхөн *хаяг*",
       pill: "Өөрийн session, өөрийн API байхгүй — консолын эрх, аудит, хаягийн жагсаалт хэвээр",
     },
     {
       kind: "table",
-      eyebrow: "Мониторинг · monitoring.*",
+      eyebrow: "Мониторинг · консол дотор (Ops › Хяналт)",
       title: "Ижил тоо, гэхдээ *хугацаагаар*",
       head: ["Зам", "Юу харуулна"],
       rows: [
-        ["/monitoring", "RPS, алдааны хувь (босго 1%), p95, идэвхтэй дохио; CPU, санах ой"],
-        ["/monitoring/api", "Хариултын төлөвийн кодоор хүсэлт, RPS, алдаа, p95"],
-        ["/monitoring/external", "Гадаад систем бүрийн алдааны хувь ба p95"],
-        ["/monitoring/infra", "CPU, санах ой, диск, Postgres-ийн холболт (%)"],
-        ["/monitoring/alerts", "Alertmanager одоо юу дуугарч байгаа, severity, чимээгүйлсэн эсэх"],
+        ["/cp/ops/monitoring", "RPS, алдааны хувь (босго 1%), p95, идэвхтэй дохио; CPU, санах ой"],
+        ["/cp/ops/monitoring/api", "Хариултын төлөвийн кодоор хүсэлт, RPS, алдаа, p95"],
+        ["/cp/ops/monitoring/external", "Гадаад систем бүрийн алдааны хувь ба p95"],
+        ["/cp/ops/monitoring/infra", "CPU, санах ой, диск, Postgres-ийн холболт (%)"],
+        ["/cp/ops/alerts", "Alertmanager одоо юу дуугарч байгаа, severity, чимээгүйлсэн эсэх"],
       ],
     },
     {
@@ -201,7 +202,7 @@ const deck: Deck = {
       eyebrow: "Хуваалцсан загвар",
       title: "Консолын *session-ийг* зээлдэнэ",
       layers: [
-        { name: "Хост", items: ["monitoring.*", "reports.*", "backups.*"] },
+        { name: "Хост", items: ["reports.*", "backups.*"] },
         { name: "proxy.ts", items: ["consoleAppHostDecision", "/ → rewrite эсвэл 308", "бусад зам 404"] },
         { name: "Frame", items: ["AppFrame.tsx", "cp.me()", "консолын нэвтрэх маягт"] },
         { name: "Консолын API", items: ["/api/platform/v1", "cp_session host-only", "HostGate + CIDR жагсаалт"] },
@@ -213,7 +214,7 @@ const deck: Deck = {
       title: "Гурван зүйл *зэрэг* хэрэгтэй",
       cards: [
         { tag: "1", title: "nginx", text: "<app>.<домэйн> → frontend." },
-        { tag: "2", title: "Frontend env", text: "MONITOR_HOST, REPORTS_HOST эсвэл BACKUPS_HOST. Хоосон бол production-д 404." },
+        { tag: "2", title: "Frontend env", text: "REPORTS_HOST эсвэл BACKUPS_HOST. Хоосон бол production-д 404." },
         {
           tag: "3",
           title: "ALLOWED_ORIGINS",

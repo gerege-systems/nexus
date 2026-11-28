@@ -109,9 +109,9 @@ export function contentSecurityPolicy(nonce: string, frameAncestors = "'none'"):
     process.env.NEXT_PUBLIC_API_URL,
     process.env.NEXT_PUBLIC_CONTROL_PLANE_API_URL,
     process.env.NEXT_PUBLIC_SENTRY_DSN,
-    // The console's apps on hosts of their own (monitoring.*, reports.*, backups.*) call the
+    // The console's apps on hosts of their own (reports.*, backups.*) call the
     // console's API on its host.
-    (process.env.MONITOR_HOST || process.env.REPORTS_HOST || process.env.BACKUPS_HOST) && process.env.CONTROL_PLANE_HOST
+    (process.env.REPORTS_HOST || process.env.BACKUPS_HOST) && process.env.CONTROL_PLANE_HOST
       ? `https://${process.env.CONTROL_PLANE_HOST}`
       : undefined,
   ]
@@ -245,10 +245,9 @@ export function proxy(request: NextRequest) {
     return response;
   }
 
-  // The console's apps on hosts of their own: the monitoring app and the data
-  // warehouse (app/dwh, on reports.* — /org/reports is the workspace's own screen).
+  // The console's apps on hosts of their own: the data warehouse (app/dwh, on
+  // reports.* — /org/reports is the workspace's own screen) and the backups app.
   for (const [configured, prefix] of [
-    [process.env.MONITOR_HOST, "/monitoring"],
     [process.env.REPORTS_HOST, "/dwh"],
     [process.env.BACKUPS_HOST, "/backups"],
     [process.env.DOCS_HOST, "/docs"],

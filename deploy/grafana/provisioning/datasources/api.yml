@@ -1,0 +1,16 @@
+apiVersion: 1
+# The one data source: the platform's own monitoring API. «Forward OAuth identity» sends the signed-in person's own
+# token with every query; the API reads who and which organisation from it.
+datasources:
+  - name: API
+    uid: api
+    type: yesoreyeram-infinity-datasource
+    access: proxy
+    url: $MONITOR_API_URL
+    isDefault: true
+    editable: false
+    jsonData:
+      auth_method: oauthPassThru
+      oauthPassThru: true
+      allowedHosts:
+        - $MONITOR_API_URL

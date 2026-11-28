@@ -13,7 +13,7 @@ import "./dwh-landing.css";
 
 /**
  * The data warehouse's front door (reports.*), in the console door's
- * vocabulary, as the monitoring app's is (src/features/monitor/MonitorLanding):
+ * vocabulary, as the backups app's is (src/portals/admin/backups):
  * the app drawn in a window, a question walked to its table, the marts, the
  * guard rails, and the console's own sign-in at its foot.
  *

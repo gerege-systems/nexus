@@ -157,7 +157,8 @@ Backend гурван урсгалтай (хүн, байгууллага, опе�
 
 `features/{backups,dwh,monitor}` → `portals/admin/{backups,dwh,monitor}`; route бүлэг `(console)` → `(admin)` —
 «console» гэдэг үг одоо зөвхөн операторын консолыг (`/cp`, `portals/admin/console`) нэрлэнэ. Хаяг (`/backups`, `/dwh`,
-`/monitoring`), хост ба session-ий зохицуулалт өөрчлөгдөөгүй. Эдгээр аппын `admin/console` руу хийх import одоо нэг
+`/monitoring`), хост ба session-ий зохицуулалт өөрчлөгдөөгүй (2026-11-28-наас мониторинг өөрийн хостгүй —
+графикууд консолын `/cp/ops/monitoring`-д, [Мониторинг](systems/MONITORING.md)). Эдгээр аппын `admin/console` руу хийх import одоо нэг
 порталын дотор тул allowlist-ээс 14 мөр хасагдсан.
 
 Анхны төлөвлөгөө:
