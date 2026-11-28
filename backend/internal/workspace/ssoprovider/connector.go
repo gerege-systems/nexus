@@ -212,3 +212,16 @@ func (s *SSOProvider) ConnectorUser(ctx context.Context, raw string) (userID, as
 	}
 	return *t.UserID, assistant, true
 }
+
+// ClientUser answers whose a live access token is, and for which workspace,
+// when this platform issued it to clientID for a person — the users' Grafana
+// asking with the signed-in person's own token (internal/workspace/monitor).
+// A token issued to any other client is nobody's here.
+func (s *SSOProvider) ClientUser(ctx context.Context, raw, clientID string) (userID, tenantID string, ok bool) {
+	t, err := s.store.GetToken(ctx, raw, tokenTypeAccess)
+	if err != nil || t.RevokedAt != nil || time.Now().After(t.ExpiresAt) || t.UserID == nil ||
+		t.ClientID != clientID || t.TenantID == "" || !s.userIsActive(ctx, *t.UserID) {
+		return "", "", false
+	}
+	return *t.UserID, t.TenantID, true
+}

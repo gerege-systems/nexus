@@ -301,11 +301,6 @@ export const website = {
     mn: "Өдөр бүр 03:15-д. Серверээс гарахаасаа өмнө шифрлэгдэж, эх сервер нь устгаж чадахгүй газар хадгалагдана.",
     en: "Daily at 03:15. Encrypted before it leaves the server, and kept where the source server cannot delete it.",
   },
-  "website.service.monitor_title": { mn: "Хяналт", en: "Monitoring" },
-  "website.service.monitor_body": {
-    mn: "Метрик, лог, trace, сэрэмжлүүлэг. Хяналт нэмэлт биш — платформын суурь хэсэг.",
-    en: "Metrics, logs, traces and alerts. Monitoring is not an extra — it is part of the platform's foundation.",
-  },
   "website.service.developer_title": { mn: "Хөгжүүлэгчийн портал", en: "Developer portal" },
   "website.service.developer_body": {
     mn: "Апп бичиж, OIDC client бүртгэж, App Store-д илгээнэ. Нэвтрэлт, эрх, тайлан, AI-г платформоос авна.",

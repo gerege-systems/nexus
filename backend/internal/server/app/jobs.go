@@ -13,6 +13,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/async"
 	"github.com/gerege-systems/nexus/backend/internal/server/modulejobs"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ai/memory"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/monitor"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -93,6 +94,10 @@ func (s *Service) StartBackgroundJobs(ctx context.Context, jobs *pgxpool.Pool) {
 	ensureCtx, cancelEnsure := context.WithTimeout(ctx, 10*time.Second)
 	defer cancelEnsure()
 	s.ssoProvider.EnsureConsoleClient(ensureCtx)
+	// The users' Grafana, where one is configured (deploy/grafana).
+	if conf := monitor.ConfigFromEnv(); conf.On() {
+		s.ssoProvider.EnsureMonitorClient(ensureCtx, monitor.ClientID, conf.URL, conf.Secret)
+	}
 
 	// And the catalogue in hand is applied once at startup, in either mode. A
 	// release that carries a new module version is a catalogue change as much

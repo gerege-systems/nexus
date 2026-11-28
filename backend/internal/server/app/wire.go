@@ -51,6 +51,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eidmongolia"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/integration"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/messages"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/monitor"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/offerings"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/partners"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/profile"
@@ -130,6 +131,8 @@ type Service struct {
 	profileDetails *profiledetail.Store
 	// profile is what a person and an organisation say about themselves.
 	profile *profile.Handlers
+	// monitor is a workspace's own live figures, and the users' Grafana's source (deploy/grafana).
+	monitor *monitor.Handlers
 	// pushTokens is the push token a person's phone registers.
 	pushTokens *pushtokens.Handlers
 	// integrations is the organisation's connectors: Google Drive, Dropbox,
@@ -359,6 +362,7 @@ func (s *Service) buildPackages(federatedSignIn, googleLogin *ssoclient.Client) 
 	nexus.Provide[nexus.FederatedSignIn](s.identity.AsFederatedSignIn())
 	// After identity, whose list of ways in the person's screen shows.
 	s.profile = profile.New(db, s.sessions, s.identity)
+	s.monitor = monitor.New(db, s.ssoProvider, monitor.ConfigFromEnv())
 	// An address change mails its code on the relay notifications use.
 	// Its letters are HTML (profile/mail.go).
 	s.profile.UseMailer(func() profile.Mailer {

@@ -16,7 +16,7 @@ import { usePoll } from "@/shared/hooks/use-poll";
 import { useUrlState } from "@/shared/hooks/url-state";
 
 export const RANGES: SeriesRange[] = ["15m", "1h", "6h", "24h", "7d"];
-// Fixed order, never cycled (app/monitoring/monitor.css): a line keeps its colour
+// Fixed order, never cycled (./monitor.css): a line keeps its colour
 // whichever others are on the chart.
 const COLORS = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)", "var(--series-5)", "var(--series-6)"];
 const REFRESH = 60_000;

@@ -40,7 +40,7 @@ Production-д: nginx `backups.<домэйн>` → frontend, frontend env-д `BAC
 
 ## Хост ба нэвтрэлт
 
-Мониторинг ба дата агуулахтай ижил загвар — нэг код хуваалцана:
+Дата агуулахтай ижил загвар — нэг код хуваалцана:
 [`portals/admin/console/console-app.ts`](../../frontends/classic/src/portals/admin/console/console-app.ts) (хостын шалгалт, API-ийн хаяг) ба
 [`portals/admin/console/app-frame.tsx`](../../frontends/classic/src/portals/admin/console/app-frame.tsx) (session-тэй frame).
 

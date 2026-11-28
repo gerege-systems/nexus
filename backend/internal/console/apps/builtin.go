@@ -113,6 +113,12 @@ func init() {
 			{ID: "cp.group.monitor", Label: "cp.group.monitor", Items: []Item{
 				{Href: "/cp/ops", Exact: true, Label: "cp.section.metrics", Icon: "gauge"},
 				{Href: "/cp/ops/alerts", Label: "cp.section.alerts", Icon: "bell-ring"},
+				// The same figures over a window (frontends/classic/src/app/cp/ops/monitoring) — here since
+				// the monitoring app's own host went (2026-11-28).
+				{Href: "/cp/ops/monitoring", Exact: true, Label: "cp.monitor.charts", Icon: "chart-line"},
+				{Href: "/cp/ops/monitoring/api", Label: "cp.monitor.api", Icon: "activity"},
+				{Href: "/cp/ops/monitoring/external", Label: "cp.section.external", Icon: "globe"},
+				{Href: "/cp/ops/monitoring/infra", Label: "cp.section.infra", Icon: "server"},
 				// Background jobs and scheduled reports, one screen.
 				{Href: "/cp/ops/jobs", Label: "cp.section.jobs_schedules", Icon: "timer"},
 			}},

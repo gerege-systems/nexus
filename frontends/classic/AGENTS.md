@@ -18,7 +18,7 @@ Folders in parentheses are route groups: they sort the tree and never appear in 
 | `(apps)`         | the App Store and every app's screens                                        | `/apps`, `/apps/<app>/…`                          |
 | `(organisation)` | an organisation's portal, under its id                                       | `/org/<slug>/dashboard`, `/org/<slug>/settings/…` |
 | `(work)`         | «Work», the assistant's dashboard, in its own frame (`shell/work-shell.tsx`) | `/work`                                           |
-| `(admin)`        | the admin console's apps on hosts of their own (code: `src/portals/admin`)   | `/monitoring`, `/dwh`, `/backups`                 |
+| `(admin)`        | the admin console's apps on hosts of their own (code: `src/portals/admin`)   | `/dwh`, `/backups`                                |
 | `(auth)`         | signing in, an operator's handover                                           | `/login`, `/oauth`, `/auth/…`, `/impersonate`     |
 | `(public)`       | readable without signing in                                                  | `/docs`, `/join`, `/about`                        |
 | `(lines)`        | screens a host rewrites to                                                   | `/edge/…`, `/embed`, `/kiosk`                     |

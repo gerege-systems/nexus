@@ -23,8 +23,8 @@
 агуулахын app `reports.*` хост дээр байсан ч `/dwh` гэсэн замтай (`frontends/classic/src/proxy.ts`-ийн тайлбар).
 Агуулах нь байгууллага бүрийнх биш, **платформын** түвшний — операторт зориулсан.
 
-Мониторинг (`MONITOR_HOST`), нөөцлөлт (`BACKUPS_HOST`)-ийн адил «консолын өөр хост дээрх app»
-(`consoleAppHostDecision`): гурвуулаа хостын хамгаалалт, хаягийн тооцоогоо `portals/admin/console/console-app.ts`-ээс хуваалцана.
+Нөөцлөлт (`BACKUPS_HOST`)-ийн адил «консолын өөр хост дээрх app»
+(`consoleAppHostDecision`): хоёулаа хостын хамгаалалт, хаягийн тооцоогоо `portals/admin/console/console-app.ts`-ээс хуваалцана.
 
 ## Хостын шийдвэр
 
@@ -59,7 +59,7 @@ popup-аар (`DwhConsole`, консолын frame; e-ID-ийн буцалт `Re
 
 Үүний үр дагавар:
 
-- CSP-ийн `connect-src`-д консолын хост нэмэгдэнэ (`MONITOR_HOST`/`REPORTS_HOST`/`BACKUPS_HOST` ба
+- CSP-ийн `connect-src`-д консолын хост нэмэгдэнэ (`REPORTS_HOST`/`BACKUPS_HOST` ба
   `CONTROL_PLANE_HOST` хоёулаа өгөгдсөн үед, `proxy.ts`).
 - Консолын хост `ALLOWED_ORIGINS`-доо энэ хостыг жагсаах ёстой; хоёр хост нэг сайт (нэг домэйны дэд
   домэйн) байна.

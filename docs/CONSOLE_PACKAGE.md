@@ -37,7 +37,7 @@ distribution-ий өөрчлөлтийг build бүрд дарж байсан.
 | 6 | [DISTRIBUTION.md](DISTRIBUTION.md), CLAUDE.md-ийн дүрэм: консол хуулагдахгүй, багцаас; дэлгэц солих заавар | Хүлээгдэж буй |
 | 7 | Нэг distribution (contract-mn) дээр шилжүүлж шалгах | Хүлээгдэж буй |
 
-Консолын аппууд (`/monitoring`, `/dwh`, `/backups`, `portals/admin/{monitor,dwh,backups}`) 1–7-ийн дараа ижил замаар.
+Консолын аппууд (`/dwh`, `/backups`, `portals/admin/{dwh,backups}`; графикийн хэсгүүд `portals/admin/monitor`) 1–7-ийн дараа ижил замаар.
 
 ## Шалгах
 

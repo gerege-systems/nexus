@@ -183,9 +183,8 @@ const deck: Deck = {
     {
       kind: "cards",
       eyebrow: "Хамаатан апп",
-      title: "Гурван хост консолын session-ийг *зээлдэг*",
+      title: "Хоёр хост консолын session-ийг *зээлдэг*",
       cards: [
-        { tag: "MONITOR_HOST", title: "Мониторинг", text: "/monitoring — консолын observability API." },
         { tag: "REPORTS_HOST", title: "Дата агуулах", text: "/dwh — консолын dwh API." },
         { tag: "BACKUPS_HOST", title: "Нөөцлөлт", text: "/backups — консолын backups API." },
       ],

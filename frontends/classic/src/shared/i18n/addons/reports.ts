@@ -75,4 +75,23 @@ export const reports = {
     mn: "Энэ суулгацад и-мэйл илгээх тохиргоо байхгүй тул товлосон тайлан бэлтгэгдэх боловч илгээгдэхгүй. Консолд gerege.api_key ба gerege.email_sender_id-г тохируулна уу.",
     en: "This deployment has no mail transport, so a scheduled report is produced but not delivered. Set gerege.api_key and gerege.email_sender_id in the console.",
   },
+
+  // «Шууд мониторинг» (features/monitoring/live-cards.tsx): the cards' own words come from the server.
+  "reports.live.title": { mn: "Шууд мониторинг", en: "Live monitoring" },
+  "reports.live.every": { mn: "{n} секунд тутам шинэчлэгдэнэ", en: "Refreshed every {n} seconds" },
+  "reports.live.badge": { mn: "Шууд", en: "Live" },
+  "reports.live.scope": { mn: "Хүрээ", en: "Reach" },
+  "reports.live.scope.me": { mn: "Миний", en: "Mine" },
+  "reports.live.scope.org": { mn: "Байгууллага", en: "Organisation" },
+  "reports.live.range": { mn: "Хугацаа", en: "Window" },
+  "reports.live.range.24h": { mn: "24 цаг", en: "24 hours" },
+  "reports.live.range.7d": { mn: "7 хоног", en: "7 days" },
+  "reports.live.range.30d": { mn: "30 хоног", en: "30 days" },
+  "reports.live.tone.ok": { mn: "Хэвийн", en: "Fine" },
+  "reports.live.tone.warn": { mn: "Анхаар", en: "Look" },
+  "reports.live.tone.bad": { mn: "Асуудалтай", en: "In trouble" },
+  "reports.live.open": { mn: "Grafana-д нээх", en: "Open in Grafana" },
+  "reports.live.down": { mn: "Одоогоор холбогдохгүй байна", en: "Not reachable right now" },
+  "reports.live.none": { mn: "Энэ хүрээнд харуулах самбар алга", en: "No dashboard for this reach" },
+  "reports.live.unread": { mn: "Уншиж чадсангүй", en: "Could not read" },
 } as const;

@@ -216,44 +216,6 @@ export default function Part13() {
         </span>
       </a>
       <a
-        className="lp-flink [display:grid] [grid-template-columns:34px_minmax(0,_1fr)_auto_auto] [gap:12px] [align-items:center] [padding:9px_18px] [border-bottom:1px_solid_#f1f4fa] [color:#0f1a4a]"
-        href="https://monitoring.nexus.gerege.net/"
-      >
-        <span
-          className="[width:34px] [height:34px] [border-radius:11px] [background:color-mix(in_srgb,_#d4442f_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#d4442f_22%,_#ffffff)] [color:#d4442f] [display:flex] [align-items:center] [justify-content:center] [box-shadow:none]"
-          aria-hidden="true"
-        >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M3 3v18h18M7 15l4-4 3 3 6-6" />
-          </svg>
-        </span>
-        <span className="[display:flex] [flex-direction:column] [gap:1px] [min-width:0]">
-          <b className="[font-size:13.5px] [font-weight:700]">{t("Хяналт")}</b>
-          <span className="[font-family:var(--font-landing-mono)] [font-size:11.5px] [color:#4a5272] [white-space:nowrap] [overflow:hidden] [text-overflow:ellipsis]">
-            {"monitoring.nexus.gerege.net"}
-          </span>
-        </span>
-        <span className="[display:inline-flex] [align-items:center] [gap:5px] [padding:3px_8px] [border-radius:9999px] [background:#eaf8f4] [color:#0b7a6b] [font-size:10.5px] [font-weight:800]">
-          <span className="nx-led [width:6px] [height:6px] [border-radius:50%] [background:#22c55e]" />
-          {"HTTPS"}
-        </span>
-        <span
-          className="[width:28px] [height:28px] [border-radius:50%] [background:#f5f7fc] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [font-size:13px] [font-weight:800]"
-          aria-hidden="true"
-        >
-          {"↗"}
-        </span>
-      </a>
-      <a
         className="lp-flink [display:grid] [grid-template-columns:34px_minmax(0,_1fr)_auto_auto] [gap:12px] [align-items:center] [padding:9px_18px] [color:#0f1a4a]"
         href="https://docs.nexus.gerege.net/"
       >

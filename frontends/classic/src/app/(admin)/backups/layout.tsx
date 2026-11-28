@@ -2,7 +2,7 @@ import BackupsConsole from "@/portals/admin/backups/backups-console";
 import ControlPlaneDictionary from "@/shared/i18n/apps/ControlPlaneDictionary";
 import { consoleAppAddresses } from "@/portals/admin/console/console-app";
 // The chart palette is the monitoring app's (monitor-root below).
-import "../monitoring/monitor.css";
+import "@/portals/admin/monitor/monitor.css";
 
 /**
  * The backups app (backups.*): what was kept, when, whether it can be restored.

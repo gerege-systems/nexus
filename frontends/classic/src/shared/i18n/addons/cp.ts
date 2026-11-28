@@ -449,7 +449,6 @@ export const cp = {
   },
   "cp.health.updated": { mn: "Минут тутам шинэчлэгдэнэ · {time}", en: "Refreshed every minute · {time}" },
   "cp.health.failing_jobs": { mn: "{n} алдаатай", en: "{n} failing" },
-  // The monitoring app (app/monitoring, MONITOR_HOST).
   // The backups app (app/backups, BACKUPS_HOST).
   "cp.backups_app.app": { mn: "Нөөцлөлт", en: "Backups" },
   "cp.backups_app.group": { mn: "Нөөц", en: "Backups" },
@@ -480,8 +479,8 @@ export const cp = {
     en: "A backup never restored is a hope. Past {days} days it warns.",
   },
   "cp.backups_app.tests_on_record": { mn: "Бүртгэлтэй туршилт", en: "Tests on record" },
-  "cp.monitor.app": { mn: "Мониторинг", en: "Monitoring" },
-  "cp.monitor.group": { mn: "Хяналт", en: "Watch" },
+  // The console's charts (app/cp/ops/monitoring).
+  "cp.monitor.charts": { mn: "График", en: "Charts" },
   "cp.monitor.overview": { mn: "Тойм", en: "Overview" },
   "cp.monitor.overview_hint": {
     mn: "Одоогийн тоо, тэдгээрийн хандлага сонгосон хугацаанд.",

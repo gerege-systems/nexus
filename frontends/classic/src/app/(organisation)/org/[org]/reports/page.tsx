@@ -25,6 +25,7 @@ import {
 } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { isPlatformReport } from "@/features/reports/platform";
+import LiveCards from "@/features/monitoring/live-cards";
 import { formatMoment, formatMoney } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { PageHeader } from "@/shell/page-header";
@@ -268,6 +269,7 @@ export default function ReportsPage() {
         subtitle={t("reports.view.subtitle")}
         actions={selected && !slot ? actions : undefined}
       />
+      <LiveCards />
 
       {failure && (
         <Alert variant="danger" live dismissible onDismiss={() => setFailure("")}>

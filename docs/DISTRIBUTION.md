@@ -265,18 +265,17 @@ deployment-ийн accent дарагдана. Бүгд асах үед нэг у�
 | --- | --- | --- |
 | Нүүр хуудас | `src/app/page.tsx` | `export const dynamic = "force-dynamic"`, `export default async function LandingPage()` |
 | Консол (admin) | `src/portals/admin/console/console-landing.tsx` | `export default function …({ eid, form })` |
-| Мониторинг | `src/features/monitor/monitor-landing.tsx` | ижил; сонголтоор `eidOn` |
 | Тайлан (DWH) | `src/features/dwh/dwh-landing.tsx` | ижил; сонголтоор `eidOn` |
 | Нөөц | `src/features/backups/backups-landing.tsx` | ижил; сонголтоор `eidOn` |
 
 Консол аппын хуудас нь нэвтрээгүй хүнд харагдах нүүр. Цөм `form`, `eid`-ийг өгнө,
-хуудас байрлуулна. Мониторинг, тайлан, нөөцөд цөм `eidOn`-ийг (консол операторыг e-ID-ээр
+хуудас байрлуулна. Тайлан, нөөцөд цөм `eidOn`-ийг (консол операторыг e-ID-ээр
 нэвтрүүлдэг эсэх) нэмж өгнө — хуудас e-ID-ийн товч зурах эсэхээ үүгээр шийднэ; авахгүй хуудас ч хэвээр ажиллана. Консол (admin) дээр `form` нь нууц үг + TOTP маягт, `eid` нь e-ID — хоёул
-операторын нэвтрэх widget-д (`OperatorCard`, `portals/admin/console/operator-card.tsx`). Мониторинг,
-тайлан, нөөцөд тусдаа нэвтрэлт байхгүй: `form` нь «Консолоор нэвтрэх» товч, хуудасны бусад
+операторын нэвтрэх widget-д (`OperatorCard`, `portals/admin/console/operator-card.tsx`). Тайлан,
+нөөцөд тусдаа нэвтрэлт байхгүй: `form` нь «Консолоор нэвтрэх» товч, хуудасны бусад
 нэвтрэх товч ч мөн адил `openOperatorSignIn()`-ийг дуудна — хуудас шилжихгүй, тэр widget popup
 болж гарч (`SignInPopup`) консолын нэг session-д нэвтрэнэ. `/cp?next=<хаяг>`-аар ирсэн хүнд
-консол зөвхөн widget-ийг харуулж (`CardDoor`), нэвтэрмэгц буцаана — зөвхөн `MONITOR_HOST`,
+консол зөвхөн widget-ийг харуулж (`CardDoor`), нэвтэрмэгц буцаана — зөвхөн
 `REPORTS_HOST`, `BACKUPS_HOST` руу (`app/cp/return-to-app.tsx`); дэд систем дээрх e-ID нэг
 төхөөрөмж дээр ингэж буцна. Нэвтэрсний дараах дэлгэцүүд цөмийнх хэвээр,
 брэндийн өнгө (`BRAND_THEME_CSS*`), лого, бичвэрийг дагана. Шинэ хуудас ч цөмийн

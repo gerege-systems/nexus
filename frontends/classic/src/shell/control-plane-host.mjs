@@ -111,11 +111,10 @@ function ownsDeveloperPath(pathname) {
 
 /**
  * The host of an app drawn in the console's frame with the console's session —
- * the monitoring app (MONITOR_HOST, monitoring.*, /monitoring) and the data warehouse
- * (REPORTS_HOST, reports.*, /dwh) and the backups app (BACKUPS_HOST, backups.*,
- * /backups). It owns its page prefix and the brand
+ * the data warehouse (REPORTS_HOST, reports.*, /dwh) and the backups app
+ * (BACKUPS_HOST, backups.*, /backups). It owns its page prefix and the brand
  * assets; its data and its sign-in are the console's own API on the console's
- * host (see monitorAPIBase), so it serves no API of its own. The prefix
+ * host (see consoleAppAPIBase), so it serves no API of its own. The prefix
  * elsewhere, and anything else here, is a 404.
  *
  * Its address stays clean: "/" is the app's front page, served from the
@@ -140,26 +139,17 @@ export function consoleAppHostDecision(requestHost, configuredHost, pathname, pr
 }
 
 /**
- * @param {string | null | undefined} requestHost
- * @param {string | null | undefined} configuredHost
- * @param {string} pathname
- */
-export function monitorHostDecision(requestHost, configuredHost, pathname) {
-  return consoleAppHostDecision(requestHost, configuredHost, pathname, "/monitoring");
-}
-
-/**
- * Where a console app's browser (monitoring.*, reports.*) reaches the console's API: the console's
+ * Where a console app's browser (reports.*, backups.*) reaches the console's API: the console's
  * own host, because the operator session (cp_session) is a host-only cookie
  * there and the API answers nowhere else. A configured absolute
  * NEXT_PUBLIC_CONTROL_PLANE_API_URL (development's admin.localhost:8080) wins.
  *
- * @param {string} requestUrl the monitoring page's own address
+ * @param {string} requestUrl the app page's own address
  * @param {string | null | undefined} consoleHost CONTROL_PLANE_HOST
  * @param {string | null | undefined} configured NEXT_PUBLIC_CONTROL_PLANE_API_URL
  * @returns {string}
  */
-export function monitorAPIBase(requestUrl, consoleHost, configured) {
+export function consoleAppAPIBase(requestUrl, consoleHost, configured) {
   if (configured && /^https?:\/\//.test(configured)) return configured.replace(/\/$/, "");
   if (!normaliseHost(consoleHost)) return "/api/platform/v1";
   const target = consoleAddress(requestUrl, consoleHost);

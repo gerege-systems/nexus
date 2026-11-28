@@ -56,7 +56,7 @@ flowchart TB
   operator(["<b>Оператор</b><br/><small>[Person]</small>"])
   subgraph nexus["Gerege Nexus — контейнерууд"]
     shell["<b>Native бүрхүүл</b><br/><small>macOS · iOS · Windows · Android</small>"]
-    web["<b>Frontend · Next.js</b><br/><small>nexus.* · admin.* · monitoring.* · reports.* · backups.* · docs.* · developer.* · mcp.*</small>"]
+    web["<b>Frontend · Next.js</b><br/><small>nexus.* · admin.* · reports.* · backups.* · docs.* · developer.* · mcp.*</small>"]
     api["<b>API · Go cmd/api</b><br/><small>нэг бинарь, гурван урсгал</small>"]
     db[("<b>PostgreSQL</b><br/><small>workspace · registry · operator · RLS</small>")]
     redis[("<b>Redis</b><br/><small>эрх цуцлалт · хуваалцсан хурдны хязгаар · заавал биш</small>")]
@@ -182,7 +182,7 @@ block-beta
   end
   block:EDGE
     columns 6
-    e0["Edge · nginx"] E1["TLS · vhost бүр"] E2["nexus.*"] E3["admin.*"] E4["monitoring.* · reports.*"] E5["backups.* · docs.*"]
+    e0["Edge · nginx"] E1["TLS · vhost бүр"] E2["nexus.*"] E3["admin.*"] E4["reports.*"] E5["backups.* · docs.*"]
   end
   block:APPH
     columns 6

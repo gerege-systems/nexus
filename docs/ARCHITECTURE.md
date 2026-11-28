@@ -26,7 +26,7 @@ block-beta
   end
   block:L2
     columns 6
-    h2["Edge · nginx, TLS"] E1["nexus.*"] E2["admin.*"] E3["monitoring.*"] E4["reports.* · backups.*"] E5["docs.* · developer.* · mcp.*"]
+    h2["Edge · nginx, TLS"] E1["nexus.*"] E2["admin.*"] E3["reports.*"] E4["backups.*"] E5["docs.* · developer.* · mcp.*"]
   end
   block:L3
     columns 6
