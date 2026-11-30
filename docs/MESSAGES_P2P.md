@@ -108,7 +108,7 @@ Nexus backend файлын байтад хүрэхгүй: `workspace/files` (с�
 
 1. Бүс бүрт coturn: [`deploy/coturn/turnserver.conf`](../deploy/coturn/turnserver.conf) — `static-auth-secret`,
    сертификатын зам, NAT-ийн ард бол `external-ip`. Firewall: 3478 UDP/TCP, 443 TCP, 49152–65535 UDP.
-2. Backend: `MESSAGES_ICE_REGIONS=ub=turn-ub.example.net,fra=turn-fra.example.net`,
+2. Backend: `MESSAGES_ICE_REGIONS=ub=turn-ub.example.net,fra=turn-fra.example.net:5349` (TLS-ийн порт, анхдагч 443),
    `MESSAGES_TURN_SECRET=<coturn-ийнхтэй ижил>`. Тохируулаагүй бол `regions: []`, хэмжилт ажиллахгүй.
 3. Мессенжер нээгдсэнээс 3 секундын дараа хөтөч өдөрт нэг удаа (`localStorage`) бүс бүрт ICE цуглуулж,
    эхний хоёр бүсийн STUN-ээр NAT-ийн төрлийг тодорхойлоод `POST /messages/ice/report`-оор илгээнэ

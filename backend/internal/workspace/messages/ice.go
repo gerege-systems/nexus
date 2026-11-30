@@ -26,10 +26,11 @@ import (
 // transfer to set up; the page asks again for the next one.
 const iceTTL = 10 * time.Minute
 
-// iceRegion is one of our own coturn hosts (docs/MESSAGES_P2P.md).
-type iceRegion struct{ Name, Host string }
+// iceRegion is one of our own coturn hosts (docs/MESSAGES_P2P.md). TLSPort is where
+// it answers turns:, 443 unless the host shares its address with a web server.
+type iceRegion struct{ Name, Host, TLSPort string }
 
-// iceRegions reads MESSAGES_ICE_REGIONS, "ub=turn-ub.example.net,fra=turn-fra.example.net".
+// iceRegions reads MESSAGES_ICE_REGIONS, "ub=turn-ub.example.net,fra=turn-fra.example.net:5349".
 // Unset, or no MESSAGES_TURN_SECRET: no ICE servers, and peers connect only where they
 // can reach each other directly. Never a third party's STUN.
 func iceRegions() ([]iceRegion, string) {
@@ -38,8 +39,14 @@ func iceRegions() ([]iceRegion, string) {
 	for _, item := range strings.Split(os.Getenv("MESSAGES_ICE_REGIONS"), ",") {
 		name, host, ok := strings.Cut(strings.TrimSpace(item), "=")
 		name, host = strings.TrimSpace(name), strings.TrimSpace(host)
+		host, port, hasPort := strings.Cut(host, ":")
+		if n, err := strconv.Atoi(port); hasPort && (err != nil || n < 1 || n > 65535) {
+			continue
+		} else if !hasPort {
+			port = "443"
+		}
 		if ok && name != "" && host != "" && len(name) <= 16 {
-			out = append(out, iceRegion{name, host})
+			out = append(out, iceRegion{name, host, port})
 		}
 	}
 	if secret == "" {
@@ -66,7 +73,7 @@ type iceServers struct {
 
 // handleICE is GET /messages/ice: every region's STUN/TURN with a short-lived
 // credential. The page measures each region and uses the nearest ones. TLS on
-// 443 is for networks that let nothing else out.
+// 443 is for networks that let nothing else out; a host behind a shared address names its own port.
 func (s *Store) handleICE(w http.ResponseWriter, r *http.Request) {
 	claims, ok := auth.RequireUser(w, r)
 	if !ok {
@@ -83,7 +90,7 @@ func (s *Store) handleICE(w http.ResponseWriter, r *http.Request) {
 				"stun:" + h + ":3478",
 				"turn:" + h + ":3478?transport=udp",
 				"turn:" + h + ":3478?transport=tcp",
-				"turns:" + h + ":443?transport=tcp",
+				"turns:" + h + ":" + region.TLSPort + "?transport=tcp",
 			},
 			Username:   username,
 			Credential: credential,

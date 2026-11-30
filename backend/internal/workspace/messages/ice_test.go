@@ -33,7 +33,7 @@ func signedIn(method, target, body string) *http.Request {
 
 func TestICEListsOnlyConfiguredRegions(t *testing.T) {
 	s := &Store{}
-	t.Setenv("MESSAGES_ICE_REGIONS", "ub=turn-ub.example.net, fra=turn-fra.example.net,broken")
+	t.Setenv("MESSAGES_ICE_REGIONS", "ub=turn-ub.example.net, fra=turn-fra.example.net:5349,broken,bad=turn.example.net:x")
 	t.Setenv("MESSAGES_TURN_SECRET", "")
 	w := httptest.NewRecorder()
 	s.handleICE(w, signedIn("GET", "/messages/ice", ""))
@@ -48,9 +48,12 @@ func TestICEListsOnlyConfiguredRegions(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil || len(got.Regions) != 2 {
 		t.Fatalf("want 2 regions, got %s", w.Body)
 	}
-	if r := got.Regions[1]; r.Region != "fra" || r.URLs[3] != "turns:turn-fra.example.net:443?transport=tcp" ||
+	if r := got.Regions[1]; r.Region != "fra" || r.URLs[3] != "turns:turn-fra.example.net:5349?transport=tcp" ||
 		!strings.HasSuffix(r.Username, ":u1") {
 		t.Fatalf("fra: %+v", r)
+	}
+	if u := got.Regions[0].URLs[3]; u != "turns:turn-ub.example.net:443?transport=tcp" {
+		t.Fatalf("ub: %s", u)
 	}
 }
 
