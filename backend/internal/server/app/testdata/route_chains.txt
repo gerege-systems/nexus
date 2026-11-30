@@ -184,6 +184,7 @@ POST /api/v1/messages/conversations/{id}/members | internal/workspace/auth.(*Han
 POST /api/v1/messages/conversations/{id}/messages | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handlePost-fm
 POST /api/v1/messages/conversations/{id}/read | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleRead-fm
 POST /api/v1/messages/conversations/{id}/signal | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleSignal-fm
+POST /api/v1/messages/conversations/{id}/typing | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleTyping-fm
 POST /api/v1/messages/ice/report | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleICEReport-fm
 POST /api/v1/miniapps/{slug}/launch | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleLaunchMiniApp-fm
 POST /api/v1/oauth2/consent | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/ssoprovider.(*SSOProvider).HandleConsentDecision-fm

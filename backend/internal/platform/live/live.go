@@ -31,7 +31,8 @@ import (
 // Channel is the Postgres channel the triggers notify.
 const Channel = "nexus_live"
 
-// SignalChannel carries one WebRTC signal to one user: {"u": user, "c": conversation, "f": peer, "d": data}.
+// SignalChannel carries one passing event to one user, kept nowhere: {"e": event, "u": user, "c": conversation,
+// "f": peer, "d": data}. The event is "signal" (a WebRTC offer, answer or candidate) or "typing".
 const SignalChannel = "nexus_signal"
 
 // heartbeat keeps the stream open through a proxy's idle timeout (nginx's 60s).
@@ -121,6 +122,7 @@ func (h *Hub) dispatch(payload string) {
 // A signal for nobody open here is dropped — the sender's page times out and tries again.
 func (h *Hub) dispatchSignal(payload string) {
 	var e struct {
+		Event        string          `json:"e"`
 		User         string          `json:"u"`
 		Conversation string          `json:"c"`
 		From         string          `json:"f"`
@@ -133,7 +135,13 @@ func (h *Hub) dispatchSignal(payload string) {
 	if err != nil {
 		return
 	}
-	h.sendFrame(e.User, frame{"signal", string(out)})
+	if e.Event == "" {
+		e.Event = "signal"
+	}
+	if e.Event != "signal" && e.Event != "typing" {
+		return
+	}
+	h.sendFrame(e.User, frame{e.Event, string(out)})
 }
 
 // Start LISTENs on db until ctx ends, coming back after a dropped connection; after a gap every open

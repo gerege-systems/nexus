@@ -101,6 +101,8 @@ export const messagesApi = {
   /** Who else of the conversation holds a file, most recent first (phase 4: they give it on). */
   holders: async (id: string, file: string) =>
     (await request<{ peers: string[] | null }>(`${base}/${id}/attachments/${file}/holders`)).peers ?? [],
+  /** «бичиж байна…» to the other parties, kept nowhere (typing.ts). */
+  typing: (id: string) => request<void>(`${base}/${id}/typing`, { method: "POST" }),
   /** One WebRTC offer, answer or candidate to another party, passed on and kept nowhere (peer.ts). */
   signal: (id: string, to: string, data: object) => request<void>(`${base}/${id}/signal`, post({ to, data })),
   addMembers: (id: string, ids: string[]) => request<void>(`${base}/${id}/members`, post({ user_ids: ids })),

@@ -95,3 +95,37 @@ func TestASignalReachesOnlyAnotherParty(t *testing.T) {
 		t.Errorf("data that is not an object: %d", code)
 	}
 }
+
+// «бичиж байна…» goes to the conversation's other parties, not to the writer, and not from outside.
+func TestTypingReachesTheOtherParties(t *testing.T) {
+	w := newWorld(t)
+	org, citizen, outsider := organisation(t, w.plain), person(t, w.plain), person(t, w.plain)
+	home, away := w.home(citizen), w.home(outsider)
+	manager := staff(t, w.plain, org, "manager")
+	_, c := w.openOrg(citizen, home, org)
+	conn, err := w.plain.Acquire(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Release()
+	if _, err := conn.Exec(context.Background(), "LISTEN "+live.SignalChannel); err != nil {
+		t.Fatal(err)
+	}
+	if code := w.do(citizen, home, http.MethodPost, "/messages/conversations/"+c.ID+"/typing", nil, nil); code != http.StatusNoContent {
+		t.Fatalf("typing: %d", code)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	n, err := conn.Conn().WaitForNotification(ctx)
+	if err != nil {
+		t.Fatalf("no notification: %v", err)
+	}
+	var got struct{ E, U, C, F string }
+	if err := json.Unmarshal([]byte(n.Payload), &got); err != nil || got.E != "typing" || got.U != manager || got.C != c.ID ||
+		got.F != messages.PeerOf(c.ID, citizen) {
+		t.Errorf("payload %s", n.Payload)
+	}
+	if code := w.do(outsider, away, http.MethodPost, "/messages/conversations/"+c.ID+"/typing", nil, nil); code != http.StatusNotFound {
+		t.Errorf("an outsider types: %d, want 404", code)
+	}
+}

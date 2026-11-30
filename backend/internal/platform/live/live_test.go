@@ -50,3 +50,18 @@ func TestASignalReachesItsUserOnOneLine(t *testing.T) {
 		t.Fatal("a signal without data, or not JSON, went out")
 	}
 }
+
+// "typing" rides the same channel under its own event name; any other name is dropped.
+func TestTypingIsItsOwnEventAndNothingElseIs(t *testing.T) {
+	h := &Hub{streams: map[string]map[*stream]struct{}{}}
+	a := &stream{user: "a", ch: make(chan frame, 4)}
+	h.add(a)
+	h.dispatchSignal(`{"e":"typing","u":"a","c":"c1","f":"p1","d":{}}`)
+	if got := <-a.ch; got.event != "typing" {
+		t.Fatalf("event %q", got.event)
+	}
+	h.dispatchSignal(`{"e":"messages","u":"a","c":"c1","f":"p1","d":{}}`)
+	if len(a.ch) != 0 {
+		t.Fatal("an event name outside the set went out")
+	}
+}

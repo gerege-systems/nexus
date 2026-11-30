@@ -35,6 +35,7 @@ func (s *Store) Routes(r chi.Router) {
 		mr.Post("/conversations/{id}/messages", s.handlePost)
 		mr.Post("/conversations/{id}/read", s.handleRead)
 		mr.Post("/conversations/{id}/signal", s.handleSignal)
+		mr.Post("/conversations/{id}/typing", s.handleTyping)
 		mr.Post("/conversations/{id}/attachments/{aid}/relay", s.handleRelayPut)
 		mr.Get("/conversations/{id}/attachments/{aid}/relay", s.handleRelayGet)
 		mr.Post("/conversations/{id}/attachments/{aid}/held", s.handleHeld)

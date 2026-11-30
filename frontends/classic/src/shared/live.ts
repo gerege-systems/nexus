@@ -94,29 +94,35 @@ export interface LiveSignal {
   d: Record<string, unknown>;
 }
 
-const signalListeners = new Set<(s: LiveSignal) => void>();
-let signalSource: EventSource | null = null;
+// The events that carry data (signal, typing): their listeners, and the stream each was attached to.
+const dataListeners = new Map<string, Set<(s: LiveSignal) => void>>();
+const attached = new Map<string, EventSource>();
 
-const onSignalEvent = (e: Event) => {
+const onDataEvent = (e: Event) => {
   let s: LiveSignal;
   try {
     s = JSON.parse((e as MessageEvent<string>).data) as LiveSignal;
   } catch {
     return;
   }
-  for (const fn of signalListeners) fn(s);
+  for (const fn of dataListeners.get(e.type) ?? []) fn(s);
 };
 
-/** `fn` on every signal, until the returned function is called. Shares the page's one stream. */
-export function onSignal(fn: (s: LiveSignal) => void): () => void {
-  signalListeners.add(fn);
-  const stop = onLive(["signal"], () => undefined);
-  if (source && signalSource !== source) {
-    signalSource = source;
-    source.addEventListener("signal", onSignalEvent);
+/** `fn` on every `event` that carries data ("signal", "typing"), until the returned function is called. */
+export function onLiveData(event: "signal" | "typing", fn: (s: LiveSignal) => void): () => void {
+  const set = dataListeners.get(event) ?? new Set();
+  dataListeners.set(event, set);
+  set.add(fn);
+  const stop = onLive([event], () => undefined);
+  if (source && attached.get(event) !== source) {
+    attached.set(event, source);
+    source.addEventListener(event, onDataEvent);
   }
   return () => {
-    signalListeners.delete(fn);
+    set.delete(fn);
     stop();
   };
 }
+
+/** `fn` on every WebRTC signal (peer.ts). */
+export const onSignal = (fn: (s: LiveSignal) => void) => onLiveData("signal", fn);

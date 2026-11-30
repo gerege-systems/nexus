@@ -11,6 +11,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"net/http"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
@@ -94,6 +95,62 @@ func (s *Store) handleSignal(w http.ResponseWriter, r *http.Request) {
 	if err := s.exec(r.Context(), `SELECT pg_notify($1, $2)`, live.SignalChannel, string(payload)); err != nil {
 		fail(w, r, err)
 		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// typingLimit: the composer says so at most every few seconds.
+var typingLimit = security.NewIPRateLimiter(rate.Every(2*time.Second), 2)
+
+// handleTyping is POST /messages/conversations/{id}/typing: «бичиж байна…» to the conversation's other
+// parties, over the live stream (event "typing"), kept nowhere. 404 when the conversation is not the caller's.
+func (s *Store) handleTyping(w http.ResponseWriter, r *http.Request) {
+	claims, ok := auth.RequireUser(w, r)
+	if !ok {
+		return
+	}
+	conversation := chi.URLParam(r, "id")
+	if uuid.Validate(conversation) != nil {
+		httpx.Error(w, http.StatusBadRequest, "bad request")
+		return
+	}
+	if !typingLimit.GetLimiter(claims.UserID).Allow() {
+		w.WriteHeader(http.StatusNoContent) // said a moment ago: nothing new to tell
+		return
+	}
+	var may bool
+	if err := s.db.QueryRow(r.Context(), `SELECT registry.may_read_conversation($1::uuid)`, conversation).Scan(&may); err != nil {
+		fail(w, r, err)
+		return
+	}
+	if !may {
+		httpx.Error(w, http.StatusNotFound, "no such conversation")
+		return
+	}
+	rows, err := s.db.Query(r.Context(), `SELECT user_id::text FROM registry.conversation_recipients($1::uuid)`, conversation)
+	if err != nil {
+		fail(w, r, err)
+		return
+	}
+	var to []string
+	for rows.Next() {
+		var user string
+		if rows.Scan(&user) == nil {
+			to = append(to, user)
+		}
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		fail(w, r, err)
+		return
+	}
+	from := PeerOf(conversation, claims.UserID)
+	for _, user := range to {
+		payload, _ := json.Marshal(map[string]any{"e": "typing", "u": user, "c": conversation, "f": from, "d": map[string]any{}})
+		if err := s.exec(r.Context(), `SELECT pg_notify($1, $2)`, live.SignalChannel, string(payload)); err != nil {
+			fail(w, r, err)
+			return
+		}
 	}
 	w.WriteHeader(http.StatusNoContent)
 }

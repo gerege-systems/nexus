@@ -38,6 +38,7 @@ const messagesApi = vi.hoisted(() => ({
   messages: vi.fn(),
   send: vi.fn(),
   read: vi.fn(async () => undefined),
+  typing: vi.fn(async () => undefined),
   addMembers: vi.fn(),
   leave: vi.fn(),
   block: vi.fn(),
@@ -316,4 +317,26 @@ test("a message the other side has not read yet is not marked seen", async () =>
   render(<Messenger />);
   expect(await screen.findAllByText("Сайн уу")).toBeTruthy();
   expect(screen.queryByText(/messages.view.seen/)).toBeNull();
+});
+
+test("«бичиж байна…» shows while the other side types, with the name its messages give it", async () => {
+  params.value = new URLSearchParams("c=c1");
+  messagesApi.conversations.mockResolvedValue([org]);
+  messagesApi.messages.mockResolvedValue({
+    messages: [msg({ id: "m2", sender_id: "staff-1", sender_name: "Хаан банк", sender_peer: "p-bank", as_tenant: true, body: "Тусалъя" })],
+  });
+  render(<Messenger />);
+  await screen.findAllByText("Тусалъя");
+  FakeEventSource.last?.dispatchEvent(new MessageEvent("typing", { data: JSON.stringify({ c: "c1", from: "p-bank", d: {} }) }));
+  expect(await screen.findByText(/messages.view.typing/)).toBeTruthy();
+  expect(screen.getByText(/Хаан банк ·/)).toBeTruthy();
+});
+
+test("typing tells the other side, at most once in a few seconds", async () => {
+  openThread(org, [msg({})]);
+  const box = await screen.findByRole("textbox", { name: "messages.field.compose" });
+  fireEvent.change(box, { target: { value: "С" } });
+  fireEvent.change(box, { target: { value: "Са" } });
+  await waitFor(() => expect(messagesApi.typing).toHaveBeenCalledTimes(1));
+  expect(messagesApi.typing).toHaveBeenCalledWith("c1");
 });
