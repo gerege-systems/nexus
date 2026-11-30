@@ -69,6 +69,7 @@ GET /api/v1/menus | internal/workspace/auth.(*Handlers).Middleware-fm | internal
 GET /api/v1/menus/requests | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleRequestKinds-fm
 GET /api/v1/messages/colleagues | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleColleagues-fm
 GET /api/v1/messages/conversations | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleList-fm
+GET /api/v1/messages/conversations/{id}/attachments/{aid}/holders | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleHolders-fm
 GET /api/v1/messages/conversations/{id}/attachments/{aid}/relay | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleRelayGet-fm
 GET /api/v1/messages/conversations/{id}/messages | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleMessages-fm
 GET /api/v1/messages/ice | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleICE-fm
@@ -176,7 +177,7 @@ POST /api/v1/integrations/{id}/connect | internal/workspace/auth.(*Handlers).Mid
 POST /api/v1/integrations/{id}/disconnect | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdminOrOwnHome-fm | internal/workspace/integration.(*Handler).HandleDisconnect-fm
 POST /api/v1/integrations/{id}/files | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdminOrOwnHome-fm | internal/workspace/integration.(*Handler).HandleExportFile-fm
 POST /api/v1/messages/conversations | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleOpen-fm
-POST /api/v1/messages/conversations/{id}/attachments/{aid}/held | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleRelayHeld-fm
+POST /api/v1/messages/conversations/{id}/attachments/{aid}/held | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleHeld-fm
 POST /api/v1/messages/conversations/{id}/attachments/{aid}/relay | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleRelayPut-fm
 POST /api/v1/messages/conversations/{id}/block | internal/workspace/auth.(*Handlers).Middleware-fm > (*Handlers).RequirePermission | (*Store).handleBlock
 POST /api/v1/messages/conversations/{id}/members | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleAddMembers-fm

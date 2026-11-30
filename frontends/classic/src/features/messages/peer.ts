@@ -53,9 +53,9 @@ export function wire(pc: RTCPeerConnection, conversation: string, peer: string, 
   };
 }
 
-function opened(channel: RTCDataChannel, pc: RTCPeerConnection, stop: () => void): Promise<RTCDataChannel> {
+function opened(channel: RTCDataChannel, pc: RTCPeerConnection, stop: () => void, ms: number): Promise<RTCDataChannel> {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => fail(new Error("peer did not answer")), DIAL_MS);
+    const timer = setTimeout(() => fail(new Error("peer did not answer")), ms);
     const fail = (e: Error) => {
       clearTimeout(timer);
       stop();
@@ -74,13 +74,13 @@ function opened(channel: RTCDataChannel, pc: RTCPeerConnection, stop: () => void
 }
 
 /** Opens a data channel to `peer` (a message's sender_peer) in `conversation`. */
-export async function dial(conversation: string, peer: string, label = "file", send: Send = messagesApi.signal) {
+export async function dial(conversation: string, peer: string, label = "file", send: Send = messagesApi.signal, ms = DIAL_MS) {
   const pc = new RTCPeerConnection({ iceServers: await iceServers() });
   let offered!: () => void;
   const take = wire(pc, conversation, peer, send, new Promise<void>((r) => (offered = r)));
   const stop = onSignal((s) => void take(s));
   const channel = pc.createDataChannel(label, { ordered: true });
-  const ready = opened(channel, pc, stop);
+  const ready = opened(channel, pc, stop, ms);
   await pc.setLocalDescription(await pc.createOffer());
   await send(conversation, peer, { type: "offer", sdp: pc.localDescription?.sdp });
   offered();

@@ -170,6 +170,7 @@ GET /api/v1/menus
 GET /api/v1/menus/requests
 GET /api/v1/messages/colleagues
 GET /api/v1/messages/conversations
+GET /api/v1/messages/conversations/{id}/attachments/{aid}/holders
 GET /api/v1/messages/conversations/{id}/attachments/{aid}/relay
 GET /api/v1/messages/conversations/{id}/messages
 GET /api/v1/messages/ice

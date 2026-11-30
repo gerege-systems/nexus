@@ -189,7 +189,7 @@ var platformTables = map[string]table{
 	"conversation_keeps":        {"operator", "messenger: an app's open work keeps two workspaces' conversation listed"},
 	"messages":                  {"operator", "messenger"},
 	"attachment_relays":         {"operator", "messenger"},
-	"attachment_fetches":        {"operator", "messenger"},
+	"attachment_holders":        {"operator", "messenger"},
 	"partnerships":              {"operator", "partners: a link between two tenants, so neither one's"},
 	"service_audience":          {"operator", "who an organisation's services are for; read across tenants by offered_services"},
 	// Profile details (00205): the platform's one dictionary of codes and bundles, each

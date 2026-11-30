@@ -12,6 +12,8 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
+
+	"github.com/gerege-systems/nexus/backend/internal/workspace/messages"
 )
 
 // Only the sender puts their own file on the relay; the other parties read it; once every other party
@@ -63,5 +65,41 @@ func TestTheRelayIsTheSendersAndGoesWhenEveryoneHasIt(t *testing.T) {
 	}
 	if code := w.do(manager, org, http.MethodGet, path+"/relay", nil, nil); code != http.StatusNotFound {
 		t.Errorf("after everyone has it: %d, want 404", code)
+	}
+}
+
+// Whoever holds a file gives it on: a staff group's member who fetched it is named to the next one,
+// never to someone outside, and never the asker themselves.
+func TestAHolderIsNamedToTheOthers(t *testing.T) {
+	w := newWorld(t)
+	org := organisation(t, w.plain)
+	a, b, c := staff(t, w.plain, org, "user"), staff(t, w.plain, org, "user"), staff(t, w.plain, org, "user")
+	outsider := person(t, w.plain)
+	away := w.home(outsider)
+	var group conversation
+	if code := w.do(a, org, http.MethodPost, "/messages/conversations", map[string]any{"kind": "staff", "member_ids": []string{b, c}, "title": "Баг"}, &group); code != http.StatusCreated {
+		t.Fatalf("open the group: %d", code)
+	}
+	file := uuid.NewString()
+	att := map[string]any{"id": file, "name": "plan.xlsx", "size": 10, "type": "application/vnd.ms-excel", "root": strings.Repeat("cd", 32)}
+	if code := w.do(a, org, http.MethodPost, "/messages/conversations/"+group.ID+"/messages", map[string]any{"body": "", "attachments": []any{att}}, nil); code != http.StatusCreated {
+		t.Fatalf("post: %d", code)
+	}
+	path := "/messages/conversations/" + group.ID + "/attachments/" + file
+	if code := w.do(b, org, http.MethodPost, path+"/held", nil, nil); code != http.StatusNoContent {
+		t.Fatalf("b holds it: %d", code)
+	}
+	var got struct{ Peers []string }
+	if code := w.do(c, org, http.MethodGet, path+"/holders", nil, &got); code != http.StatusOK || len(got.Peers) != 1 || got.Peers[0] != messages.PeerOf(group.ID, b) {
+		t.Fatalf("c asks who holds it: %d %v", code, got.Peers)
+	}
+	if code := w.do(b, org, http.MethodGet, path+"/holders", nil, &got); code != http.StatusOK || len(got.Peers) != 0 {
+		t.Errorf("b is not named to b: %v", got.Peers)
+	}
+	if code := w.do(outsider, away, http.MethodGet, path+"/holders", nil, &got); code != http.StatusOK || len(got.Peers) != 0 {
+		t.Errorf("an outsider is told nobody: %d %v", code, got.Peers)
+	}
+	if code := w.do(outsider, away, http.MethodPost, path+"/held", nil, nil); code != http.StatusNotFound {
+		t.Errorf("an outsider cannot claim it: %d", code)
 	}
 }

@@ -236,7 +236,7 @@ export class FileGone extends Error {}
 export async function fetchFile(conversation: string, peer: string, a: Attachment, progress: (bytes: number) => void): Promise<Blob> {
   const have = await held(conversation, a.id);
   if (have) return have;
-  const chunks = (await fromRelay(conversation, a, progress)) ?? (await overP2P(conversation, peer, a, progress));
+  const chunks = (await fromRelay(conversation, a, progress)) ?? (await fromHolders(conversation, peer, a, progress));
   if ((await rootOf(chunks)) !== a.root) throw new Error("the file does not match its message");
   const blob = new Blob(chunks, { type: a.type });
   await keep(conversation, a.id, blob);
@@ -245,14 +245,54 @@ export async function fetchFile(conversation: string, peer: string, a: Attachmen
   return blob;
 }
 
-async function overP2P(conversation: string, peer: string, a: Attachment, progress: (bytes: number) => void): Promise<ArrayBuffer[]> {
-  const channel = await dial(conversation, peer, `file:${a.id}`);
+/**
+ * The file over P2P: from its sender, and when the sender is away from whoever else of the conversation
+ * holds it (phase 4), each in turn. ponytail: one holder at a time; ranges from several at once when
+ * groups grow big enough for one holder's uplink to be the limit.
+ */
+async function fromHolders(conversation: string, sender: string, a: Attachment, progress: (bytes: number) => void) {
+  let away = false;
+  let others: string[] | null = null;
+  for (let i = 0; ; i++) {
+    if (i === 1) others = (await messagesApi.holders(conversation, a.id).catch(() => [])).filter((p) => p !== sender);
+    const peer = i === 0 ? sender : others?.[i - 1];
+    // Everybody asked: "gone" only when each one said so, else somebody may come back.
+    if (!peer) throw away ? new Error("no holder is online") : new FileGone("nobody holds it");
+    try {
+      return await overP2P(conversation, peer, a, progress, ASK_MS);
+    } catch (e) {
+      away ||= !(e instanceof FileGone);
+    }
+  }
+}
+
+/** How long to wait for a holder to answer: an online one does in a second or two, and several may be asked in turn. */
+const ASK_MS = 10_000;
+/** How long a transfer may go without a message before it is given up. */
+const STALL_MS = 15_000;
+
+async function overP2P(
+  conversation: string,
+  peer: string,
+  a: Attachment,
+  progress: (bytes: number) => void,
+  ms?: number,
+): Promise<ArrayBuffer[]> {
+  const channel = await dial(conversation, peer, `file:${a.id}`, undefined, ms);
   channel.binaryType = "arraybuffer";
   const chunks: ArrayBuffer[] = [];
   let size = -1;
   let got = 0;
+  let quiet: ReturnType<typeof setTimeout> | undefined;
   await new Promise<void>((resolve, reject) => {
+    // A holder that opened the channel and then says nothing is not giving the file.
+    const wait = () => {
+      clearTimeout(quiet);
+      quiet = setTimeout(() => reject(new Error("the holder went quiet")), STALL_MS);
+    };
+    wait();
     channel.onmessage = (e: MessageEvent<string | ArrayBuffer>) => {
+      wait();
       if (typeof e.data === "string") {
         const head = JSON.parse(e.data) as { size?: number; error?: string };
         if (head.error) reject(new FileGone(head.error));
@@ -267,6 +307,9 @@ async function overP2P(conversation: string, peer: string, a: Attachment, progre
       if (got >= size) resolve();
     };
     channel.onclose = () => (got >= size && size >= 0 ? resolve() : reject(new Error("the transfer broke")));
-  }).finally(() => channel.close());
+  }).finally(() => {
+    clearTimeout(quiet);
+    channel.close();
+  });
   return chunks;
 }
