@@ -53,7 +53,7 @@ describe("a file over a data channel", () => {
     dialed.channel = taker;
     const seen: number[] = [];
     const got = fetchFile("c2", "peer", a, (n) => seen.push(n));
-    await give(giver, "c1");
+    await give(giver as unknown as RTCDataChannel, "c1");
     const blob = await got;
     expect(new Uint8Array(await blob.arrayBuffer())).toEqual(data);
     expect(seen.at(-1)).toBe(data.length);
@@ -66,7 +66,7 @@ describe("a file over a data channel", () => {
     const [giver, taker] = pair("file:f2");
     dialed.channel = taker;
     const got = fetchFile("c3", "peer", a, () => undefined);
-    await give(giver, "c1");
+    await give(giver as unknown as RTCDataChannel, "c1");
     await expect(got).rejects.toThrow("does not match");
   });
 
@@ -76,7 +76,7 @@ describe("a file over a data channel", () => {
     const [giver, taker] = pair("file:f3");
     dialed.channel = taker;
     const got = fetchFile("c4", "peer", a, () => undefined);
-    await give(giver, "other-conversation");
+    await give(giver as unknown as RTCDataChannel, "other-conversation");
     await expect(got).rejects.toBeInstanceOf(FileGone);
   });
 });
