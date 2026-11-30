@@ -112,7 +112,7 @@ jobs:
   macos:
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.native == 'true') }}
-    timeout-minutes: 20
+    timeout-minutes: 35
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -125,6 +125,11 @@ jobs:
         working-directory: native-apps/desktop/macos
       # Утасны клиент — ижил эх файлуудыг iOS дээр компайл хийж байгааг шалгана.
       - run: ./build.sh
+        working-directory: native-apps/mobile/ios
+      # Nexus Messenger (docs/native/MESSENGER.md): the same sources, its own targets on both.
+      - run: SCHEME=NexusMessenger ./build.sh
+        working-directory: native-apps/desktop/macos
+      - run: SCHEME=NexusMessenger ./build.sh
         working-directory: native-apps/mobile/ios
 
   windows:

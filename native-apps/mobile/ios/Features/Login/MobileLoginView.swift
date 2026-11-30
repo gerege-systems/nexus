@@ -106,7 +106,7 @@ struct MobileLoginView: View {
 
     private var hero: some View {
         VStack(spacing: 14) {
-            Image("Logo")
+            Image(AppConfig.logoImage)
                 .resizable()
                 .interpolation(.high)
                 .frame(width: 84, height: 84)
@@ -117,8 +117,8 @@ struct MobileLoginView: View {
                 .kerning(-1.4)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            (Text(loc.pick("Ажлаа даатга.\n", "Hand over the work.\n")).foregroundColor(Color(hex: "C7D0FF"))
-             + Text(loc.pick("Шийдвэр таны гарт.", "The decisions stay yours.")).foregroundColor(Color(hex: "7F90E8")))
+            (Text(loc.pick(AppConfig.tagline.mn.0, AppConfig.tagline.en.0)).foregroundColor(Color(hex: "C7D0FF"))
+             + Text(loc.pick(AppConfig.tagline.mn.1, AppConfig.tagline.en.1)).foregroundColor(Color(hex: "7F90E8")))
                 .font(.system(size: 18, weight: .semibold))
                 .lineSpacing(7)
                 .multilineTextAlignment(.center)

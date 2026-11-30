@@ -45,7 +45,7 @@ struct LoginView: View {
     private var formPanel: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
-                Image("Logo").resizable().interpolation(.high).frame(width: 30, height: 30)
+                Image(AppConfig.logoImage).resizable().interpolation(.high).frame(width: 30, height: 30)
                 Text(AppConfig.brandName)
                     .font(.system(size: 17, weight: .bold))
                     .kerning(-0.17)
@@ -55,7 +55,7 @@ struct LoginView: View {
             Spacer(minLength: 24)
             VStack(alignment: .leading, spacing: 28) {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text(loc.pick("АЖЛЫН ТУСЛАХ", "WORK ASSISTANT"))
+                    Text(loc.pick(AppConfig.pitch.eyebrow.0, AppConfig.pitch.eyebrow.1))
                         .font(.system(size: 13, weight: .bold))
                         .kerning(1.04)
                         .foregroundStyle(Login.accent)
@@ -63,19 +63,15 @@ struct LoginView: View {
                         .font(.system(size: 42, weight: .heavy))
                         .kerning(-1.26)
                         .lineSpacing(0)
-                    Text(loc.pick("Юу хэрэгтэйгээ хэлээрэй — Nexus төлөвлөж, гүйцэтгэж, үр дүнг нь хүргэнэ.",
-                                  "Say what you need — Nexus plans it, does it and delivers the result."))
+                    Text(loc.pick(AppConfig.pitch.line.0, AppConfig.pitch.line.1))
                         .font(.system(size: 17))
                         .lineSpacing(6)
                         .foregroundStyle(Login.text)
                 }
                 HStack(alignment: .top, spacing: 10) {
-                    step(1, loc.pick("Та хэлнэ", "You say"),
-                         loc.pick("Бичээд эсвэл дуугаар даалгавар өгнө", "Type or speak the task"))
-                    step(2, loc.pick("Nexus хийнэ", "Nexus does it"),
-                         loc.pick("Таны аппуудаар алхам алхмаар гүйцэтгэнэ", "Step by step, through your apps"))
-                    step(3, loc.pick("Та батална", "You confirm"),
-                         loc.pick("Чухал алхам бүрийг e-ID-аар зөвшөөрнө", "Approve every key step with your e-ID"))
+                    ForEach(Array(AppConfig.steps.enumerated()), id: \.offset) { i, step in
+                        self.step(i + 1, loc.pick(step.title.0, step.title.1), loc.pick(step.line.0, step.line.1))
+                    }
                 }
                 // As tall as the tallest card, no taller.
                 .fixedSize(horizontal: false, vertical: true)
@@ -209,7 +205,7 @@ private struct BrandPanel: View {
         ZStack {
             Canvas { ctx, size in Self.draw(&ctx, size) }
             VStack(spacing: 22) {
-                Image("Logo")
+                Image(AppConfig.logoImage)
                     .resizable()
                     .interpolation(.high)
                     .frame(width: 124, height: 124)
@@ -219,8 +215,8 @@ private struct BrandPanel: View {
                     .kerning(-1.96)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                (Text(loc.pick("Ажлаа даатга.\n", "Hand over the work.\n")).foregroundColor(Color(hex: "C7D0FF"))
-                 + Text(loc.pick("Шийдвэр таны гарт.", "The decisions stay yours.")).foregroundColor(Color(hex: "7F90E8")))
+                (Text(loc.pick(AppConfig.tagline.mn.0, AppConfig.tagline.en.0)).foregroundColor(Color(hex: "C7D0FF"))
+                 + Text(loc.pick(AppConfig.tagline.mn.1, AppConfig.tagline.en.1)).foregroundColor(Color(hex: "7F90E8")))
                     .font(.system(size: 22, weight: .semibold))
                     .lineSpacing(8)
                     .multilineTextAlignment(.center)

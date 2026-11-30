@@ -43,7 +43,7 @@ targets:
   NexusMobile:
     type: application
     platform: iOS
-    sources:
+    sources: &mobileSources
       # Энэ аппын өөрийн дэлгэцүүд.
       - path: App
       - path: Features
@@ -68,10 +68,10 @@ targets:
       # SPKI pin-үүд XOR-оор далдлагдсан тул pinning нь энэ файлыг дуудна.
       # Хажуугийн `SecurityGuard.swift` нь ЗӨВХӨН macOS (anti-debug) тул орохгүй.
       - path: ../../desktop/macos/Infrastructure/Security/Integrity/Obfuscated.swift
-    dependencies:
+    dependencies: &mobileDependencies
       - package: GeregeShellKit
     # Брэнд (нэр, ID, scheme, host, өнгө, team) — Brand.xcconfig.
-    configFiles:
+    configFiles: &mobileConfigFiles
       Debug: Brand.xcconfig
       Release: Brand.xcconfig
     settings:
@@ -87,7 +87,7 @@ targets:
         SUPPORTS_MACCATALYST: false
     info:
       path: NexusMobile-Info.plist
-      properties:
+      properties: &mobileInfo
         # ЭДГЭЭР нь build-д хүрдэг цорын ганц газар. Дээрх settings дотор
         # INFOPLIST_KEY_* бичвэл чимээгүй унтарна: тэр угтвар нь зөвхөн
         # GENERATE_INFOPLIST_FILE=YES үед ажилладаг ба энэ target өөрийн
@@ -153,7 +153,50 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
 
+  # Nexus Messenger (docs/native/MESSENGER.md): the same shell and code, started at the messenger
+  # (`/account/messages`) — its own name, bundle id, scheme and icon (Brand.xcconfig BRAND_MESSENGER_*).
+  NexusMessenger:
+    type: application
+    platform: iOS
+    sources: *mobileSources
+    dependencies: *mobileDependencies
+    configFiles: *mobileConfigFiles
+    settings:
+      base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: MessengerIcon
+        PRODUCT_BUNDLE_IDENTIFIER: $(BRAND_MESSENGER_BUNDLE_ID)
+        PRODUCT_NAME: Nexus Messenger
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_ENTITLEMENTS: NexusMobile.entitlements
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: false
+    info:
+      path: NexusMessenger-Info.plist
+      properties:
+        <<: *mobileInfo
+        CFBundleDisplayName: $(BRAND_MESSENGER_DISPLAY_NAME)
+        LSApplicationCategoryType: public.app-category.social-networking
+        CFBundleURLTypes:
+          - CFBundleTypeRole: Editor
+            CFBundleURLName: $(BRAND_MESSENGER_BUNDLE_ID)
+            CFBundleURLSchemes:
+              - $(BRAND_MESSENGER_URL_SCHEME)
+        BrandURLScheme: $(BRAND_MESSENGER_URL_SCHEME)
+        BrandName: Nexus Messenger
+        # The first tab and where it starts (SignInIntent.startPath, MobileShellView).
+        StartPath: /account/messages
+        StartTitle: Мессеж
+        StartSymbol: bubble.left.and.bubble.right
+
 schemes:
+  NexusMessenger:
+    build:
+      targets:
+        NexusMessenger: all
+    run:
+      config: Debug
+    archive:
+      config: Release
   NexusMobile:
     build:
       targets:

@@ -66,8 +66,8 @@ final class WorkAreaNavigation: ObservableObject {
         return pendingPath.flatMap(Self.url) ?? base
     }
 
-    /// Апп нь вэбийн Work — ажлын муж эндээс эхэлнэ.
-    static let workPath = "/work"
+    /// Аппын эхлэх хуудас — ажлын муж эндээс эхэлнэ (Work, эсвэл Messenger-ийн `/account/messages`).
+    static var workPath: String { SignInIntent.startPath }
 
     private static func url(_ path: String) -> URL? {
         guard let base = URL(string: AppConfig.baseURL) else { return nil }

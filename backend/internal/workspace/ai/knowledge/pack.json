@@ -1596,7 +1596,7 @@
  },
  {
   "title": "Баримт бичгийн төв › Native Apps",
-  "content": "| Баримт | Юу хариулах вэ |\n| --- | --- |\n| [Тойм](../native-apps/README.md) | Гурван клиент, нэг бүтээгдэхүүн: нэр, зарчим, нэвтрэлт, код хуваалцах |\n| [macOS](native/MACOS.md) | SwiftUI апп, хуваалцсан давхаргууд, USB токен |\n| [Windows](native/WINDOWS.md) | WinUI 3 апп, backend интеграцийн төлөв, программ токен |\n| [iOS / iPadOS](native/IOS.md) | xcodegen, app-to-app нэвтрэлт, Keychain, брэнд |\n| [Android](native/ANDROID.md) | Keystore, Swift-ээс үүсгэсэн өнгө/орчуулга, брэнд |\n| [Bridge ба shell kit](native/SHELL_KIT.md) | `window.GeregeShell` хэрхэн үүсч inject хийгддэг, TLS pin, CI шалгалт |",
+  "content": "| Баримт | Юу хариулах вэ |\n| --- | --- |\n| [Тойм](../native-apps/README.md) | Гурван клиент, нэг бүтээгдэхүүн: нэр, зарчим, нэвтрэлт, код хуваалцах |\n| [macOS](native/MACOS.md) | SwiftUI апп, хуваалцсан давхаргууд, USB токен |\n| [Windows](native/WINDOWS.md) | WinUI 3 апп, backend интеграцийн төлөв, программ токен |\n| [iOS / iPadOS](native/IOS.md) | xcodegen, app-to-app нэвтрэлт, Keychain, брэнд |\n| [Nexus Messenger](native/MESSENGER.md) | Мессенжерийн macOS ба iOS апп — ижил код, өөр эхлэх хуудас, нэр, icon |\n| [Android](native/ANDROID.md) | Keystore, Swift-ээс үүсгэсэн өнгө/орчуулга, брэнд |\n| [Bridge ба shell kit](native/SHELL_KIT.md) | `window.GeregeShell` хэрхэн үүсч inject хийгддэг, TLS pin, CI шалгалт |",
   "source": "docs/README.md"
  },
  {
@@ -2358,6 +2358,26 @@
   "title": "macOS апп › Тест",
   "content": "Аппын өөрийн XCTest target `project.yml`-д **байхгүй**; шалтгааныг\n`scripts/check-native-tests.mjs` бичүүлдэг: тестлэгдэх логик багцуудад байна.\n\n| Юу | Хаана | Ажиллуулах |\n|---|---|---|\n| Allowlist, гүүрийн мессеж, `gerege-nexus://auth` parser | `native-apps/shared/GeregeShellKit` | `swift test` (CI) |\n\nДараагийн тест нэр дэвшигч нь `SPKIHash` (Windows-д `SpkiPinValidatorTests` бий).",
   "source": "docs/native/MACOS.md"
+ },
+ {
+  "title": "Nexus Messenger — macOS ба iOS апп",
+  "content": "`NexusMessenger` — платформын мессенжерийг ([MESSAGES.md](../MESSAGES.md), [MESSAGES_P2P.md](../MESSAGES_P2P.md))\nтусдаа апп болгосон хувилбар. Nexus Work (macOS) ба Nexus (iOS)-ийн **ижил эх код**, ижил нимгэн бүрхүүл;\nялгаа нь эхлэх хуудас, нэр, bundle ID, icon, нэвтрэх дэлгэцийн үг л.\n\n[Баримтын төв](../README.md) · [macOS](MACOS.md) · [iOS](IOS.md) · [Бүрхүүлийн гэрээ](../SHELL_CONTRACT.md)",
+  "source": "docs/native/MESSENGER.md"
+ },
+ {
+  "title": "Nexus Messenger — macOS ба iOS апп › Товчоор",
+  "content": "| | macOS | iOS / iPadOS |\n| --- | --- | --- |\n| Target / scheme | `NexusMessenger` (`desktop/macos/project.yml`) | `NexusMessenger` (`mobile/ios/project.yml`) |\n| Нэр | «Nexus Messenger» | Home screen: «Messenger» (`BRAND_MESSENGER_DISPLAY_NAME`), апп дотор «Nexus Messenger» |\n| Bundle ID | `mn.gerege.nexus.messenger` | `mn.gerege.nexus.messenger.ios` (`BRAND_MESSENGER_BUNDLE_ID`) |\n| URL scheme (e-ID app2app буцах) | — | `gerege-messenger` (`BRAND_MESSENGER_URL_SCHEME`) |\n| Icon | `MessengerIcon` (macOS хэлбэр, ил тод захтай) | `MessengerIcon` (1024) |\n| Эхлэх хуудас | `/account/messages` (Info.plist `StartPath`) | мөн адил; эхний таб «Мессеж» (`StartTitle`, `StartSymbol`) |\n| Барих | `SCHEME=NexusMessenger ./build.sh` | `SCHEME=NexusMessenger ./build.sh` |",
+  "source": "docs/native/MESSENGER.md"
+ },
+ {
+  "title": "Nexus Messenger — macOS ба iOS апп › Яаж ажилладаг вэ",
+  "content": "- **Ганц шийдвэр — `StartPath`.** `SignInIntent.startPath` (`EIDLoginWidget.swift`) Info.plist-ийн `StartPath`-ыг\n  уншина, байхгүй бол `/work`. Ажлын муж (macOS `PlatformView`, iOS `MobilePlatformPage`) тэндээс эхэлнэ;\n  `AppConfig.isMessenger` нь нэвтрэх дэлгэцийн лого (`MessengerLogo`), уриа, гурван картыг сонгоно.\n- **Мессенжерийн бүх чадвар вэбийнх:** P2P файл (WebRTC, OPFS), шифрлэгдсэн түр relay, swarm, «Уншсан»,\n  «бичиж байна…». WKWebView (iOS 16+, macOS 14+) WebRTC DataChannel ба OPFS-ийг дэмждэг тул native код нэмэгдээгүй.\n  Мессенжер нээлттэй байх хугацаанд тухайн төхөөрөмж файлаа бусдад өгнө ([MESSAGES_P2P.md](../MESSAGES_P2P.md#4-р-шат-swarm)).\n- **Нэвтрэлт, Keychain, Face ID / Touch ID** — Nexus апптай ижил. Хоёр апп тус тусдаа нэвтэрнэ (гарын үсэгтэй\n  build-д Keychain, cookie сан аппын өөрийнх).\n- Ажлын мужаас байгууллагын мессеж рүү шилжих нь вэбийн ажлын орчин солих замаар (`/org/\u003cslug\u003e/messages`).",
+  "source": "docs/native/MESSENGER.md"
+ },
+ {
+  "title": "Nexus Messenger — macOS ба iOS апп › Хийгдээгүй (шаардлага)",
+  "content": "| Юу | Юу хэрэгтэй |\n| --- | --- |\n| **Push мэдэгдэл** (шинэ мессеж) | Apple Developer-ийн APNs `.p8` түлхүүр → backend `APNS_KEY_PATH`, `APNS_KEY_ID`, `APNS_TEAM_ID`; апп `registerForRemoteNotifications` → `POST /api/v1/push-tokens` (`app_id` = bundle ID), `aps-environment` entitlement. Backend тал (`pushtokens`) бэлэн |\n| **e-ID app-to-app буцах** (iOS, нэг утсан дээр) | `EID_APP_CALLBACKS`-д `gerege-messenger://auth`, e-ID RP-ийн `callback_hosts`-д мөн. Тэр хүртэл QR ба РД-ээр push нэвтрэлт ажиллана |\n| **Universal links** | `apple-app-site-association`-д `mn.gerege.nexus.messenger.ios` app ID (`/account/messages*`) |\n| **App Store** | App Store Connect-д хоёр шинэ апп бүртгэх, screenshot, тайлбар |\n| **Арын горим (iOS)** | iOS апп арын горимд WebRTC-г зогсооно: файл өгөх нь апп нээлттэй үед л; түр relay энэ цоорхойг нөхнө |",
+  "source": "docs/native/MESSENGER.md"
  },
  {
   "title": "Хуваалцсан бүрхүүл: GeregeShellKit ба bridge",

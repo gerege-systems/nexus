@@ -78,10 +78,14 @@ struct EIDLoginButton: View {
 enum SignInIntent {
     static var foundOrganisation = false
 
-    /// Where the work area starts: /work, or /work?found=1 once, after the chip.
+    /// Where this app starts: Info.plist `StartPath` — Nexus Messenger's `/account/messages`
+    /// (docs/native/MESSENGER.md) — or the web's Work, `/work`.
+    static let startPath = Bundle.main.object(forInfoDictionaryKey: "StartPath") as? String ?? "/work"
+
+    /// Where the work area starts: the start path, or /work?found=1 once, after the chip.
     static func takeWorkPath() -> String {
         defer { foundOrganisation = false }
-        return foundOrganisation ? "/work?found=1" : "/work"
+        return foundOrganisation && startPath == "/work" ? "/work?found=1" : startPath
     }
 }
 
