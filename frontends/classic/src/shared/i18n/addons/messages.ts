@@ -77,4 +77,5 @@ export const messages = {
   "messages.attach.gone": { mn: "Энэ файл илгээгчийн төхөөрөмж дээр алга", en: "The sender's device no longer has this file" },
   "messages.attach.file": { mn: "Файл", en: "File" },
   "messages.view.seen": { mn: "Уншсан", en: "Seen" },
+  "messages.view.typing": { mn: "бичиж байна…", en: "typing…" },
 };

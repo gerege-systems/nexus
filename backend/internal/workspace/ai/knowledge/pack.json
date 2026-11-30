@@ -540,6 +540,11 @@
   "source": "docs/MESSAGES.md"
  },
  {
+  "title": "Мессеж: иргэн ба байгууллага, ажилтнууд хоорондоо › «бичиж байна…»",
+  "content": "Бичиж байх үед хөтөч 3 секунд тутамд `POST /conversations/{id}/typing` илгээнэ; сервер ярианы бусад оролцогчид\n(`conversation_recipients`) live урсгалаар `event: typing` `{\"c\", \"from\": \u003cpeer\u003e}` өгнө, хадгалахгүй (хүн бүрт 2 секундэд\nнэг). Thread доор 5 секунд «бичиж байна…» гарна, мессежүүд тэр peer-ийн нэрийг өгсөн бол нэртэй.",
+  "source": "docs/MESSAGES.md"
+ },
+ {
   "title": "Мессеж: иргэн ба байгууллага, ажилтнууд хоорондоо › `messages.reply` эрх",
   "content": "«Байгууллагын нэрийн өмнөөс мессеж унших, хариулах». Migration 00197 одоо байгаа бүх `manager`\nүүрэгт олгоно, шинэ байгууллагын `manager` үүрэг ч авна. Админ эрхийн шалгалтыг ердийнхөөрөө алгасна.\nЭнэ эрхгүй гишүүн (жишээ нь `user` үүрэг) байгууллагын `org` thread-ийг харахгүй, гэхдээ өөрийн\n`staff` яриаг хэвийн ашиглана. Блоклох, блок тайлах нь мөн энэ эрхээр хамгаалагдсан.",
   "source": "docs/MESSAGES.md"
@@ -571,12 +576,12 @@
  },
  {
   "title": "Мессеж: иргэн ба байгууллага, ажилтнууд хоорондоо › API",
-  "content": "| Метод ба зам | Юу хийх | Амжилт |\n| --- | --- | --- |\n| `GET /conversations` | Workspace-ийн яриа, сүүлийн мессеж, `unread` (яриа бүрт 100 хүртэл тоолно), `blocked`; хамгийн ихдээ 200 яриа | 200 |\n| `POST /conversations` | Яриа нээх: `{\"kind\":\"org\",\"slug\":…}`, `{\"kind\":\"staff\",\"member_ids\":[…],\"title\":…}` эсвэл `{\"kind\":\"partner\",\"partnership_id\":…}` (идэвхтэй түншлэлгүй бол 404) | 201 шинэ, 200 байсан |\n| `GET /conversations/{id}/messages` | Хуудас, хуучнаас шинэ рүү. `?after=`, `?before=` (хоёулаа нэг дор биш), `?limit=` (1–100, анхдагч 50). `seen_at` — нөгөө тал хамгийн сүүлд уншсан цаг (доор) | 200 `{messages, next, seen_at}` |\n| `POST /conversations/{id}/messages` | `{\"body\":…, \"attachments\": […]}` бичих; хавсралттай бол `body` хоосон байж болно ([MESSAGES_P2P.md](MESSAGES_P2P.md#2-р-шат-хавсралт-p2p-ээр)) | 201 |\n| `POST /conversations/{id}/read` | Уншсан тэмдэг | 204 |\n| `POST /conversations/{id}/signal` | WebRTC offer/answer/candidate-ийг ярианы өөр оролцогчид (`{\"to\": sender_peer, \"data\": {…}}`), хадгалахгүй: [MESSAGES_P2P.md](MESSAGES_P2P.md#1-р-шат-дохиолол) | 204 |\n| `POST /conversations/{id}/members` | `staff` бүлэгт гишүүн нэмэх: `{\"user_ids\":[…]}` | 204 |\n| `DELETE /conversations/{id}/members/me` | `staff` ярианаас гарах | 204 |\n| `DELETE /conversations/{id}` | «Чат устгах»: зөвхөн өөрт (доор) | 204 |\n| `POST /conversations/{id}/block` | Иргэнийг блоклох (`messages.reply` эрхтэй) | 204 |\n| `DELETE /conversations/{id}/block` | Блок тайлах (`messages.reply` эрхтэй) | 204 |\n| `GET /unread` | Уншаагүй мессежтэй ярианы тоо: `{\"count\":n}` (мессеж биш, яриа) | 200 |\n| `GET /ice`, `POST /ice/report` | P2P-ийн TURN credential ба сүлжээний хэмжилт: [MESSAGES_P2P.md](MESSAGES_P2P.md#0-р-шат-ажиллуулах) | 200 / 204 |\n| `GET /colleagues` | Өөрийн байгууллагын бусад ",
+  "content": "| Метод ба зам | Юу хийх | Амжилт |\n| --- | --- | --- |\n| `GET /conversations` | Workspace-ийн яриа, сүүлийн мессеж, `unread` (яриа бүрт 100 хүртэл тоолно), `blocked`; хамгийн ихдээ 200 яриа | 200 |\n| `POST /conversations` | Яриа нээх: `{\"kind\":\"org\",\"slug\":…}`, `{\"kind\":\"staff\",\"member_ids\":[…],\"title\":…}` эсвэл `{\"kind\":\"partner\",\"partnership_id\":…}` (идэвхтэй түншлэлгүй бол 404) | 201 шинэ, 200 байсан |\n| `GET /conversations/{id}/messages` | Хуудас, хуучнаас шинэ рүү. `?after=`, `?before=` (хоёулаа нэг дор биш), `?limit=` (1–100, анхдагч 50). `seen_at` — нөгөө тал хамгийн сүүлд уншсан цаг (доор) | 200 `{messages, next, seen_at}` |\n| `POST /conversations/{id}/messages` | `{\"body\":…, \"attachments\": […]}` бичих; хавсралттай бол `body` хоосон байж болно ([MESSAGES_P2P.md](MESSAGES_P2P.md#2-р-шат-хавсралт-p2p-ээр)) | 201 |\n| `POST /conversations/{id}/read` | Уншсан тэмдэг | 204 |\n| `POST /conversations/{id}/typing` | «бичиж байна…» бусад оролцогчид, хадгалахгүй | 204 |\n| `POST /conversations/{id}/signal` | WebRTC offer/answer/candidate-ийг ярианы өөр оролцогчид (`{\"to\": sender_peer, \"data\": {…}}`), хадгалахгүй: [MESSAGES_P2P.md](MESSAGES_P2P.md#1-р-шат-дохиолол) | 204 |\n| `POST /conversations/{id}/members` | `staff` бүлэгт гишүүн нэмэх: `{\"user_ids\":[…]}` | 204 |\n| `DELETE /conversations/{id}/members/me` | `staff` ярианаас гарах | 204 |\n| `DELETE /conversations/{id}` | «Чат устгах»: зөвхөн өөрт (доор) | 204 |\n| `POST /conversations/{id}/block` | Иргэнийг блоклох (`messages.reply` эрхтэй) | 204 |\n| `DELETE /conversations/{id}/block` | Блок тайлах (`messages.reply` эрхтэй) | 204 |\n| `GET /unread` | Уншаагүй мессежтэй ярианы тоо: `{\"count\":n}` (мессеж биш, яриа) | 200 |\n| `GET /ice`, `POST /ice/report` | P2P-ийн TURN credential ба сүлжээний хэмжилт: [MESSAGES_P2P.md](MESSAGE",
   "source": "docs/MESSAGES.md"
  },
  {
   "title": "Мессеж: иргэн ба байгууллага, ажилтнууд хоорондоо › API",
-  "content": "идэвхтэй гишүүн `{id, name}` (хамгийн ихдээ 1000); гишүүн бүрт нээлттэй, `messages.reply` шаардахгүй | 200 |\n\nМессеж: `id`, `sender_id`, `sender_name`, `staff_name` (зөвхөн байгууллагын нэрээр бичсэн хариуд),\n`as_tenant`, `sender_peer` (P2P-ийн нэр), `body`, `attachments` (байвал), `created_at`. Иргэнд байгууллагын нэрээр бичсэн хариуны `sender_id` ирэхгүй:\nхэн бичсэнийг `staff_name` хэлнэ.",
+  "content": "S_P2P.md#0-р-шат-ажиллуулах) | 200 / 204 |\n| `GET /colleagues` | Өөрийн байгууллагын бусад идэвхтэй гишүүн `{id, name}` (хамгийн ихдээ 1000); гишүүн бүрт нээлттэй, `messages.reply` шаардахгүй | 200 |\n\nМессеж: `id`, `sender_id`, `sender_name`, `staff_name` (зөвхөн байгууллагын нэрээр бичсэн хариуд),\n`as_tenant`, `sender_peer` (P2P-ийн нэр), `body`, `attachments` (байвал), `created_at`. Иргэнд байгууллагын нэрээр бичсэн хариуны `sender_id` ирэхгүй:\nхэн бичсэнийг `staff_name` хэлнэ.",
   "source": "docs/MESSAGES.md"
  },
  {
@@ -591,7 +596,7 @@
  },
  {
   "title": "Мессеж: иргэн ба байгууллага, ажилтнууд хоорондоо › v1-д ороогүй",
-  "content": "Мессеж засах, устгах; reaction; «бичиж байна…» тэмдэг; дуудлага; иргэн хооронд чатлах; байгууллага иргэнд эхэлж бичих (зөвхөн иргэний\nэхлүүлсэн thread-д хариулна). Эдгээрийг дараа нь тус тусад нь нэмнэ.",
+  "content": "Мессеж засах, устгах; reaction; дуудлага; иргэн хооронд чатлах; байгууллага иргэнд эхэлж бичих (зөвхөн иргэний\nэхлүүлсэн thread-д хариулна). Эдгээрийг дараа нь тус тусад нь нэмнэ.",
   "source": "docs/MESSAGES.md"
  },
  {
@@ -3421,7 +3426,7 @@
  },
  {
   "title": "API маршрут › /api/v1/messages",
-  "content": "DELETE /api/v1/messages/conversations/{id}\nDELETE /api/v1/messages/conversations/{id}/block\nDELETE /api/v1/messages/conversations/{id}/members/me\nGET /api/v1/messages/colleagues\nGET /api/v1/messages/conversations\nGET /api/v1/messages/conversations/{id}/attachments/{aid}/holders\nGET /api/v1/messages/conversations/{id}/attachments/{aid}/relay\nGET /api/v1/messages/conversations/{id}/messages\nGET /api/v1/messages/ice\nGET /api/v1/messages/unread\nPOST /api/v1/messages/conversations\nPOST /api/v1/messages/conversations/{id}/attachments/{aid}/held\nPOST /api/v1/messages/conversations/{id}/attachments/{aid}/relay\nPOST /api/v1/messages/conversations/{id}/block\nPOST /api/v1/messages/conversations/{id}/members\nPOST /api/v1/messages/conversations/{id}/messages\nPOST /api/v1/messages/conversations/{id}/read\nPOST /api/v1/messages/conversations/{id}/signal\nPOST /api/v1/messages/ice/report",
+  "content": "DELETE /api/v1/messages/conversations/{id}\nDELETE /api/v1/messages/conversations/{id}/block\nDELETE /api/v1/messages/conversations/{id}/members/me\nGET /api/v1/messages/colleagues\nGET /api/v1/messages/conversations\nGET /api/v1/messages/conversations/{id}/attachments/{aid}/holders\nGET /api/v1/messages/conversations/{id}/attachments/{aid}/relay\nGET /api/v1/messages/conversations/{id}/messages\nGET /api/v1/messages/ice\nGET /api/v1/messages/unread\nPOST /api/v1/messages/conversations\nPOST /api/v1/messages/conversations/{id}/attachments/{aid}/held\nPOST /api/v1/messages/conversations/{id}/attachments/{aid}/relay\nPOST /api/v1/messages/conversations/{id}/block\nPOST /api/v1/messages/conversations/{id}/members\nPOST /api/v1/messages/conversations/{id}/messages\nPOST /api/v1/messages/conversations/{id}/read\nPOST /api/v1/messages/conversations/{id}/signal\nPOST /api/v1/messages/conversations/{id}/typing\nPOST /api/v1/messages/ice/report",
   "source": "backend/internal/server/testdata/routes.txt"
  },
  {

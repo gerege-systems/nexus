@@ -25,37 +25,14 @@ import { useI18n } from "@/shared/i18n";
 import { Face, PartnerAction, PartnerInfo, ThreadCards, ThreadSlots, type ThreadCard } from "@/shared/messages-shell";
 import { cursorOf, messagesApi, partyOf, type Attachment, type Conversation, type Message } from "./api";
 import { AttachButton, Attachments } from "./attachments";
+import { TypingLine, useTyping } from "./typing";
+import { merge, stampKey, together, type Item } from "./order";
 
-const GROUP_MS = 5 * 60 * 1000;
 // A quiet hour, or a new day, puts the time in the middle of the thread, as a messenger does.
 const GAP_MS = 60 * 60 * 1000;
 const noCards = (): ThreadCard[] => [];
 const noSlots = (): { top?: ReactNode; actions?: ReactNode } => ({});
 const MAX = 4000;
-
-/** A message on screen: the server's, or one of mine still on its way (pending) or refused (failed). */
-type Item = Message & { pending?: boolean; failed?: string };
-
-// created_at is RFC3339 with the fraction's trailing zeros trimmed, so pad it to
-// compare as text at the server's precision (Date keeps only milliseconds).
-const stampKey = (at: string) => {
-  const [whole, fraction = ""] = at.replace(/Z$/, "").split(".");
-  return `${whole}.${fraction.padEnd(9, "0")}`;
-};
-// What is still mine alone (pending, failed) stays at the bottom: its time is this device's clock.
-const local = (m: Item) => (m.pending || m.failed ? 1 : 0);
-const byOrder = (a: Item, b: Item) =>
-  local(a) - local(b) || stampKey(a.created_at).localeCompare(stampKey(b.created_at)) || a.id.localeCompare(b.id);
-
-/** Adds what is not on screen yet, by id (a poll and a send can both bring the same message back), in the server's order. */
-function merge(items: Item[], incoming: Message[]): Item[] {
-  const seen = new Set(items.map((m) => m.id));
-  return [...items, ...incoming.filter((m) => !seen.has(m.id))].sort(byOrder);
-}
-
-// Same sender within five minutes reads as one burst.
-const together = (a: Item | undefined, b: Item | undefined) =>
-  !!a && !!b && a.sender_id === b.sender_id && Math.abs(Date.parse(b.created_at) - Date.parse(a.created_at)) <= GROUP_MS;
 
 interface Props {
   conversation: Conversation;
@@ -77,6 +54,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
   const { t } = useI18n();
   const id = conversation.id;
   const [items, setItems] = useState<Item[]>([]);
+  const { typing, typed } = useTyping(id, items);
   const [older, setOlder] = useState<string | undefined>();
   const [seenAt, setSeenAt] = useState("");
   const [failure, setFailure] = useState("");
@@ -420,7 +398,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
                     {last && !m.failed && !m.pending ? (
                       <span className={cn("nx-msg-time mt-0.5 px-1 text-[11px] text-subtle", !mine && "ms-12")}>
                         {formatTime(m.created_at)}
-                        {mine && i === items.length - 1 && seenAt && Date.parse(seenAt) >= Date.parse(m.created_at)
+                        {mine && i === items.length - 1 && seenAt && stampKey(seenAt) >= stampKey(m.created_at)
                           ? ` · ${t("messages.view.seen")}`
                           : ""}
                       </span>
@@ -438,6 +416,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
               );
             })}
             {drawCards(cardsIn(items.at(-1)?.created_at, undefined))}
+            <TypingLine who={typing} />
           </div>
         </div>
         {closed ? (
@@ -461,7 +440,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
                 rows={1}
                 maxLength={MAX}
                 value={draft}
-                onChange={(e) => setDraft(e.target.value)}
+                onChange={(e) => (setDraft(e.target.value), typed())}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                     e.preventDefault();
