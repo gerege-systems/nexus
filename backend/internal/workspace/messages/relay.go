@@ -173,9 +173,9 @@ func (s *Store) handleRelayGet(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, map[string]any{"url": relay.presign(http.MethodGet, relayObject(c, a), min(relayLink, time.Until(*until)), time.Now())})
 }
 
-// handleRelayHeld is POST …/attachments/{aid}/held: this party has the file; once every other party
-// has it, the object goes at once.
-func (s *Store) handleRelayHeld(w http.ResponseWriter, r *http.Request) {
+// handleHeld is POST …/attachments/{aid}/held: this party holds the file now and gives it to the others
+// (phase 4); once every other party holds it, a relay copy goes at once.
+func (s *Store) handleHeld(w http.ResponseWriter, r *http.Request) {
 	if _, ok := auth.RequireUser(w, r); !ok {
 		return
 	}
@@ -184,7 +184,7 @@ func (s *Store) handleRelayHeld(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var done bool
-	if err := s.db.QueryRow(r.Context(), `SELECT registry.attachment_fetched($1::uuid, $2::uuid)`, c, a).Scan(&done); err != nil {
+	if err := s.db.QueryRow(r.Context(), `SELECT registry.attachment_held($1::uuid, $2::uuid)`, c, a).Scan(&done); err != nil {
 		fail(w, r, err)
 		return
 	}
@@ -192,4 +192,36 @@ func (s *Store) handleRelayHeld(w http.ResponseWriter, r *http.Request) {
 		relay.remove(r.Context(), relayObject(c, a))
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// handleHolders is GET …/attachments/{aid}/holders: the peers of this conversation who hold the file,
+// most recent first, for a receiver whose sender is away. {"peers": [...]}.
+func (s *Store) handleHolders(w http.ResponseWriter, r *http.Request) {
+	if _, ok := auth.RequireUser(w, r); !ok {
+		return
+	}
+	c, a, ok := relayIDs(w, r)
+	if !ok {
+		return
+	}
+	rows, err := s.db.Query(r.Context(), `SELECT user_id::text FROM registry.attachment_holders_of($1::uuid, $2::uuid)`, c, a)
+	if err != nil {
+		fail(w, r, err)
+		return
+	}
+	defer rows.Close()
+	peers := []string{}
+	for rows.Next() {
+		var user string
+		if err := rows.Scan(&user); err != nil {
+			fail(w, r, err)
+			return
+		}
+		peers = append(peers, PeerOf(c, user))
+	}
+	if err := rows.Err(); err != nil {
+		fail(w, r, err)
+		return
+	}
+	httpx.JSON(w, http.StatusOK, map[string]any{"peers": peers})
 }

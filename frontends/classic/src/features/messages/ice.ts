@@ -84,6 +84,30 @@ function due(now: number): boolean {
   }
 }
 
+const RTT_KEY = "nexus.ice-rtt";
+
+/** Each region's round trip from this browser, from the day's probe; unreachable ones last. */
+function remember(results: { region: string; best: string; rtt_ms: number }[]) {
+  const rtt = Object.fromEntries(results.map((r) => [r.region, r.best === "none" || !r.rtt_ms ? 1e9 : r.rtt_ms]));
+  try {
+    localStorage.setItem(RTT_KEY, JSON.stringify(rtt));
+  } catch {
+    // Without storage every region is as near as any other.
+  }
+}
+
+/** The regions nearest this browser first, at most two (phase 5): the rest only slow ICE down. */
+export function nearest<T extends { region: string }>(regions: T[]): T[] {
+  let rtt: Record<string, number> = {};
+  try {
+    rtt = JSON.parse(localStorage.getItem(RTT_KEY) ?? "{}") as Record<string, number>;
+  } catch {
+    // As listed, then.
+  }
+  const at = (r: T) => rtt[r.region] ?? 1e8;
+  return [...regions].sort((a, b) => at(a) - at(b)).slice(0, 2);
+}
+
 /** Probes once a day per browser; quiet on every failure — it is a measurement, not a feature. */
 export async function probeICE(): Promise<void> {
   if (typeof RTCPeerConnection === "undefined" || !due(Date.now())) return;
@@ -97,6 +121,7 @@ export async function probeICE(): Promise<void> {
         return { region: r.region, best: bestOf(g.types), rtt_ms: g.rtt };
       }),
     );
+    remember(results);
     // One socket against two regions' STUN: the same public port twice means the mapping does not
     // depend on the server, and two peers behind such NATs can reach each other directly.
     const stun = regions.slice(0, 2).map((r) => ({ urls: r.urls.filter((u) => u.startsWith("stun:")) }));

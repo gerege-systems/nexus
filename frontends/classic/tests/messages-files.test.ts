@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const dialed: { channel?: FakeChannel } = {};
+const dialed: { channel?: FakeChannel; byPeer?: Record<string, FakeChannel> } = {};
 vi.mock("@/features/messages/peer", () => ({
-  dial: vi.fn(async () => dialed.channel),
+  dial: vi.fn(async (_c: string, peer: string) => dialed.byPeer?.[peer] ?? dialed.channel),
   answer: vi.fn(() => () => undefined),
 }));
 
@@ -11,11 +11,13 @@ vi.mock("@/features/messages/api", () => ({
     relayGet: vi.fn(async () => Promise.reject(new Error("404"))),
     relayPut: vi.fn(),
     held: vi.fn(async () => undefined),
+    holders: vi.fn(async () => ["sender", "colleague"]),
   },
 }));
 
 import { CHUNK, FileGone, fetchFile, give, keep, rootOf, seal, unseal } from "@/features/messages/files";
 import { dial } from "@/features/messages/peer";
+import { messagesApi } from "@/features/messages/api";
 
 /** give() once the receiver has dialled: before that nobody listens on the channel. */
 async function giveWhenDialled(giver: FakeChannel, conversation: string) {
@@ -57,6 +59,7 @@ const bytes = (n: number) => Uint8Array.from({ length: n }, (_, i) => (i * 7) % 
 describe("a file over a data channel", () => {
   beforeEach(() => {
     dialed.channel = undefined;
+    dialed.byPeer = undefined;
     vi.mocked(dial).mockClear();
   });
 
@@ -89,6 +92,7 @@ describe("a file over a data channel", () => {
   it("says so when the holder no longer has it, or it was sent in another conversation", async () => {
     await keep("c1", "f3", new Blob([bytes(10)]));
     const a = { id: "f3", name: "x", size: 10, type: "text/plain", root: "00".repeat(32) };
+    vi.mocked(messagesApi.holders).mockResolvedValueOnce([]);
     const [giver, taker] = pair("file:f3");
     dialed.channel = taker;
     const got = fetchFile("c4", "peer", a, () => undefined);
@@ -112,5 +116,21 @@ describe("a file over a data channel", () => {
     expect(new Uint8Array(await new Blob(opened).arrayBuffer())).toEqual(data);
     sealed[10] ^= 1;
     await expect(unseal(a, sealed.buffer)).rejects.toThrow();
+  });
+
+  it("comes from another holder when the sender no longer has it", async () => {
+    const data = bytes(CHUNK + 9);
+    const root = await rootOf([data.slice(0, CHUNK).buffer, data.slice(CHUNK).buffer]);
+    const a = { id: "f5", name: "x", size: data.length, type: "text/plain", root };
+    await keep("c1", "f5", new Blob([data]));
+    const [senderSide, fromSender] = pair("file:f5");
+    const [colleagueSide, fromColleague] = pair("file:f5");
+    dialed.byPeer = { sender: fromSender, colleague: fromColleague };
+    const got = fetchFile("c5", "sender", a, () => undefined);
+    await giveWhenDialled(senderSide, "not-here"); // the sender's device: gone
+    await vi.waitFor(() => expect(dial).toHaveBeenCalledTimes(2));
+    await give(colleagueSide as unknown as RTCDataChannel, "c1");
+    expect(new Uint8Array(await (await got).arrayBuffer())).toEqual(data);
+    expect(vi.mocked(dial).mock.calls.map((c) => c[1])).toEqual(["sender", "colleague"]);
   });
 });
