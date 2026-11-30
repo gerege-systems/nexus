@@ -65,6 +65,9 @@ private struct PlatformWebView: NSViewRepresentable {
         controller.add(context.coordinator, name: ShellContract.messageHandlerName)
 
         let config = WKWebViewConfiguration()
+        // Nexus Messenger says so in the user agent: the web then draws the messenger alone, not Work's frame
+        // (frontends/classic/src/shell/messenger-app.ts, docs/native/MESSENGER.md).
+        if AppConfig.isMessenger { config.applicationNameForUserAgent = AppConfig.messengerUserAgent }
         config.userContentController = controller
         // No `GeregeShell/…` line token: the desktop app is no device line, it is
         // «Nexus Work», the web app in full. The web knows it by the bridge's

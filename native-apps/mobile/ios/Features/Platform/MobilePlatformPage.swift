@@ -166,6 +166,9 @@ private struct WorkAreaWebView: UIViewRepresentable {
         controller.add(context.coordinator, name: ShellContract.messageHandlerName)
 
         let config = WKWebViewConfiguration()
+        // Nexus Messenger says so in the user agent: the web then draws the messenger alone, not Work's frame
+        // (frontends/classic/src/shell/messenger-app.ts, docs/native/MESSENGER.md).
+        if AppConfig.isMessenger { config.applicationNameForUserAgent = AppConfig.messengerUserAgent }
         config.userContentController = controller
         // UA-д шугамын тэмдэгт (`GeregeShell/…`) НЭМЭХГҮЙ (2026-11-03): апп нь шугам
         // биш, вэбийн Work. Вэб түүнийг гүүрийн `formFactor`-оор таньж, бүх хуудсыг
