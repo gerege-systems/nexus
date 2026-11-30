@@ -300,3 +300,20 @@ test("a distribution's filters: the core's it hides are gone, its own chip lists
   // Nothing of its own was opened for it: the core's first conversation is not picked over the distribution's filter.
   expect(replace).not.toHaveBeenCalledWith(expect.stringContaining("c=c1"));
 });
+
+test("my last message reads «Уншсан» once the other side has read it, and not before", async () => {
+  params.value = new URLSearchParams("c=c1");
+  messagesApi.conversations.mockResolvedValue([org]);
+  messagesApi.messages.mockResolvedValue({ messages: [msg({})], seen_at: "2026-11-10T10:00:01Z" });
+  render(<Messenger />);
+  expect(await screen.findByText(/messages.view.seen/)).toBeTruthy();
+});
+
+test("a message the other side has not read yet is not marked seen", async () => {
+  params.value = new URLSearchParams("c=c1");
+  messagesApi.conversations.mockResolvedValue([org]);
+  messagesApi.messages.mockResolvedValue({ messages: [msg({})], seen_at: "2026-11-10T09:59:00Z" });
+  render(<Messenger />);
+  expect(await screen.findAllByText("Сайн уу")).toBeTruthy();
+  expect(screen.queryByText(/messages.view.seen/)).toBeNull();
+});

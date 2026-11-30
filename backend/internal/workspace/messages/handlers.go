@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/go-chi/chi/v5"
@@ -146,6 +147,15 @@ func (s *Store) handleMessages(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out := map[string]any{"messages": page}
+	// When the other side last read it (conversation_seen_at): the thread marks «Уншсан» up to there.
+	var seen *time.Time
+	if err := s.db.QueryRow(r.Context(), `SELECT registry.conversation_seen_at($1::uuid)`, chi.URLParam(r, "id")).Scan(&seen); err != nil {
+		fail(w, r, err)
+		return
+	}
+	if seen != nil {
+		out["seen_at"] = stamp(*seen)
+	}
 	if next != "" {
 		out["next"] = next
 	}

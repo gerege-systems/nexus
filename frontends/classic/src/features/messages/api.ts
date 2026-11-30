@@ -88,7 +88,8 @@ export const messagesApi = {
   open: (body: OpenBody) => request<Conversation>(base, post(body)),
   messages: (id: string, page: { after?: string; before?: string } = {}) => {
     const q = new URLSearchParams(Object.entries(page).filter((e): e is [string, string] => !!e[1])).toString();
-    return request<{ messages: Message[] | null; next?: string }>(`${base}/${id}/messages${q ? `?${q}` : ""}`);
+    // seen_at: when the other side last read the conversation (its «Уншсан»).
+    return request<{ messages: Message[] | null; next?: string; seen_at?: string }>(`${base}/${id}/messages${q ? `?${q}` : ""}`);
   },
   send: (id: string, body: string, attachments?: Attachment[]) => request<Message>(`${base}/${id}/messages`, post({ body, attachments })),
   read: (id: string) => request<void>(`${base}/${id}/read`, { method: "POST" }),
