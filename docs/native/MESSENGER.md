@@ -23,6 +23,10 @@
 - **Ганц шийдвэр — `StartPath`.** `SignInIntent.startPath` (`EIDLoginWidget.swift`) Info.plist-ийн `StartPath`-ыг
   уншина, байхгүй бол `/work`. Ажлын муж (macOS `PlatformView`, iOS `MobilePlatformPage`) тэндээс эхэлнэ;
   `AppConfig.isMessenger` нь нэвтрэх дэлгэцийн лого (`MessengerLogo`), уриа, гурван картыг сонгоно.
+- **Work-ийн хүрээ биш.** WebView-ийн User-Agent-д `NexusMessenger/<хувилбар>` (`AppConfig.messengerUserAgent`,
+  `applicationNameForUserAgent`). Вэб (`src/shell/messenger-app.ts`) үүнийг хармагц `WorkShell` Work-ийн цэсний оронд
+  мессенжерийг цонх дүүрэн зурна: самбарын толгой, «Харилцаа»-ны зүүн цэсгүй, жагсаалт (340px) ба яриа
+  (`app/messages.css`, `.nx-messenger-app`); macOS-ийн гарчиггүй цонхонд жагсаалтын дээд талд цонхны товчлуурын зай.
 - **Мессенжерийн бүх чадвар вэбийнх:** P2P файл (WebRTC, OPFS), шифрлэгдсэн түр relay, swarm, «Уншсан»,
   «бичиж байна…». WKWebView (iOS 16+, macOS 14+) WebRTC DataChannel ба OPFS-ийг дэмждэг тул native код нэмэгдээгүй.
   Мессенжер нээлттэй байх хугацаанд тухайн төхөөрөмж файлаа бусдад өгнө ([MESSAGES_P2P.md](../MESSAGES_P2P.md#4-р-шат-swarm)).

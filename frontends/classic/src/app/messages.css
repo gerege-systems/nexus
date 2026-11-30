@@ -51,3 +51,22 @@
     display: none;
   }
 }
+
+/* Nexus Messenger (shell/messenger-app.ts): the messenger is the window — no frame above it, no «Харилцаа» menu
+   beside it; the list and the conversation, as a messenger app has them. */
+.nx-messenger-app [data-messenger] {
+  height: 100dvh;
+  min-height: 0;
+}
+.nx-messenger-app [data-messenger] > aside {
+  display: none;
+}
+@media (width >= 48rem) {
+  .nx-messenger-app [data-messenger] {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
+}
+/* The macOS app has no title bar: its traffic lights sit at the top left, over the list's title. */
+.nx-messenger-app.nx-titleless [data-messenger] > section:first-of-type {
+  padding-top: 1.75rem;
+}

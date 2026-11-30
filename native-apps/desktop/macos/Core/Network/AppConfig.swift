@@ -28,6 +28,11 @@ enum AppConfig {
     /// mark and words on the sign-in screen.
     static var isMessenger: Bool { info("StartPath") == "/account/messages" }
 
+    /// The user agent's mark for the web: `NexusMessenger/<version>` (shell/messenger-app.ts reads it).
+    static var messengerUserAgent: String {
+        "NexusMessenger/" + ((Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "1")
+    }
+
     /// The mark on the sign-in screen: the messenger's bubble, or Nexus's nodes.
     static var logoImage: String { isMessenger ? "MessengerLogo" : "Logo" }
 

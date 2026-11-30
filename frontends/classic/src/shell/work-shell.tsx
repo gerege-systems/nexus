@@ -19,6 +19,7 @@ import { WorkUserMenu } from "@/shell/work-user-menu";
 import { WorkTaskList } from "@/shell/work-tasks";
 import { WorkSettings } from "@/shell/work-settings";
 import { FoundOrganisationDialog } from "@/portals/me/profile/organisations-section";
+import { useMessengerApp } from "@/shell/messenger-app";
 
 const HOME = "/work";
 const WIDTH = { min: 220, start: 280, max: 420 };
@@ -46,6 +47,7 @@ export function WorkShell({
 }) {
   const { t } = useI18n();
   const pathname = usePathname();
+  const messengerApp = useMessengerApp();
   const [open, setOpen] = useState(false);
   // ?found=1 opens «register an organisation» (e-ID's representations): where a
   // native app's sign-in sends a person who pressed «Байгууллага» in its widget.
@@ -181,6 +183,14 @@ export function WorkShell({
     </div>
   );
 
+  // Nexus Messenger (shell/messenger-app.ts) is not Work: the messenger alone, the whole window (app/messages.css).
+  if (messengerApp)
+    return (
+      <div className={cn("nx-messenger-app h-dvh overflow-hidden bg-surface text-foreground", titleless && "nx-titleless")}>
+        {top}
+        {children}
+      </div>
+    );
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-surface text-foreground">
       {top}
