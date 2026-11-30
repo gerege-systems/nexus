@@ -6,7 +6,22 @@ vi.mock("@/features/messages/peer", () => ({
   answer: vi.fn(() => () => undefined),
 }));
 
-import { CHUNK, FileGone, fetchFile, give, keep, rootOf } from "@/features/messages/files";
+vi.mock("@/features/messages/api", () => ({
+  messagesApi: {
+    relayGet: vi.fn(async () => Promise.reject(new Error("404"))),
+    relayPut: vi.fn(),
+    held: vi.fn(async () => undefined),
+  },
+}));
+
+import { CHUNK, FileGone, fetchFile, give, keep, rootOf, seal, unseal } from "@/features/messages/files";
+import { dial } from "@/features/messages/peer";
+
+/** give() once the receiver has dialled: before that nobody listens on the channel. */
+async function giveWhenDialled(giver: FakeChannel, conversation: string) {
+  await vi.waitFor(() => expect(dial).toHaveBeenCalled());
+  await give(giver as unknown as RTCDataChannel, conversation);
+}
 
 /** Two ends of a data channel in memory: what one sends, the other's onmessage gets. */
 class FakeChannel {
@@ -42,6 +57,7 @@ const bytes = (n: number) => Uint8Array.from({ length: n }, (_, i) => (i * 7) % 
 describe("a file over a data channel", () => {
   beforeEach(() => {
     dialed.channel = undefined;
+    vi.mocked(dial).mockClear();
   });
 
   it("arrives whole and checked, in chunks of CHUNK", async () => {
@@ -53,7 +69,7 @@ describe("a file over a data channel", () => {
     dialed.channel = taker;
     const seen: number[] = [];
     const got = fetchFile("c2", "peer", a, (n) => seen.push(n));
-    await give(giver as unknown as RTCDataChannel, "c1");
+    await giveWhenDialled(giver, "c1");
     const blob = await got;
     expect(new Uint8Array(await blob.arrayBuffer())).toEqual(data);
     expect(seen.at(-1)).toBe(data.length);
@@ -66,7 +82,7 @@ describe("a file over a data channel", () => {
     const [giver, taker] = pair("file:f2");
     dialed.channel = taker;
     const got = fetchFile("c3", "peer", a, () => undefined);
-    await give(giver as unknown as RTCDataChannel, "c1");
+    await giveWhenDialled(giver, "c1");
     await expect(got).rejects.toThrow("does not match");
   });
 
@@ -76,7 +92,25 @@ describe("a file over a data channel", () => {
     const [giver, taker] = pair("file:f3");
     dialed.channel = taker;
     const got = fetchFile("c4", "peer", a, () => undefined);
-    await give(giver as unknown as RTCDataChannel, "other-conversation");
+    await giveWhenDialled(giver, "other-conversation");
     await expect(got).rejects.toBeInstanceOf(FileGone);
+  });
+
+  it("seals each chunk for the relay and opens it back, and a changed byte does not open", async () => {
+    const data = bytes(CHUNK + 500);
+    const a = {
+      id: "f4",
+      name: "x",
+      size: data.length,
+      type: "text/plain",
+      root: "",
+      key: btoa(String.fromCharCode(...new Uint8Array(32).fill(7))),
+    };
+    const sealed = new Uint8Array(await (await seal(a, new Blob([data]))).arrayBuffer());
+    expect(sealed.byteLength).toBe(data.length + 2 * 16);
+    const opened = await unseal(a, sealed.buffer);
+    expect(new Uint8Array(await new Blob(opened).arrayBuffer())).toEqual(data);
+    sealed[10] ^= 1;
+    await expect(unseal(a, sealed.buffer)).rejects.toThrow();
   });
 });

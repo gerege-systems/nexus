@@ -24,6 +24,8 @@ export interface Attachment {
   root: string;
   /** A small WebP preview, data: URL; images only. */
   thumb?: string;
+  /** AES-256-GCM key (base64) for the relay's copy (files.ts). */
+  key?: string;
 }
 
 export interface Message {
@@ -90,6 +92,11 @@ export const messagesApi = {
   },
   send: (id: string, body: string, attachments?: Attachment[]) => request<Message>(`${base}/${id}/messages`, post({ body, attachments })),
   read: (id: string) => request<void>(`${base}/${id}/read`, { method: "POST" }),
+  /** The temporary relay (docs/MESSAGES_P2P.md, phase 3): where the sender puts its file, where a party reads it. */
+  relayPut: (id: string, file: string) =>
+    request<{ url: string; expires_at: string }>(`${base}/${id}/attachments/${file}/relay`, { method: "POST" }),
+  relayGet: (id: string, file: string) => request<{ url: string }>(`${base}/${id}/attachments/${file}/relay`),
+  held: (id: string, file: string) => request<void>(`${base}/${id}/attachments/${file}/held`, { method: "POST" }),
   /** One WebRTC offer, answer or candidate to another party, passed on and kept nowhere (peer.ts). */
   signal: (id: string, to: string, data: object) => request<void>(`${base}/${id}/signal`, post({ to, data })),
   addMembers: (id: string, ids: string[]) => request<void>(`${base}/${id}/members`, post({ user_ids: ids })),

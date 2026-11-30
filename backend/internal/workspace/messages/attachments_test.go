@@ -29,12 +29,19 @@ func TestAnAttachmentKeepsOnlyWhatIsChecked(t *testing.T) {
 		"script thumb":   func(a *Attachment) { a.Thumb = "javascript:alert(1)" },
 		"an svg thumb":   func(a *Attachment) { a.Thumb = "data:image/svg+xml;base64,PHN2Zz4=" },
 		"too long thumb": func(a *Attachment) { a.Thumb = thumbPrefix + strings.Repeat("A", maxThumbChars) },
+		"a short key":    func(a *Attachment) { a.Key = "AAAA" },
+		"a key not b64":  func(a *Attachment) { a.Key = strings.Repeat("!", 44) },
 	} {
 		a := good
 		change(&a)
 		if _, err := cleanAttachments([]Attachment{a}); err == nil {
 			t.Errorf("%s: accepted", name)
 		}
+	}
+	keyed := good
+	keyed.Key = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+	if got, err := cleanAttachments([]Attachment{keyed}); err != nil || got[0].Key != keyed.Key {
+		t.Errorf("a 32-byte key: %v %+v", err, got)
 	}
 	if _, err := cleanAttachments([]Attachment{good, good}); err == nil {
 		t.Error("the same id twice: accepted")

@@ -14,7 +14,7 @@ import { Download, File as FileIcon, Loader2, Paperclip } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
 import type { Attachment, Message } from "./api";
-import { FileGone, describe, fetchFile, held, keep, serveFiles } from "./files";
+import { FileGone, describe, fetchFile, held, keep, relayLater, serveFiles } from "./files";
 import { useICEProbe } from "./ice";
 
 const MAX_FILES = 10;
@@ -48,6 +48,7 @@ export function AttachButton({ conversation, onReady }: { conversation: string; 
       for (const f of files.slice(0, MAX_FILES)) {
         const a = await describe(f);
         await keep(conversation, a.id, f);
+        relayLater(conversation, a, f);
         out.push(a);
       }
       if (out.length) onReady(out);
