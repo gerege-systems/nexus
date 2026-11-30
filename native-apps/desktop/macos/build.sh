@@ -17,6 +17,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 CONFIGURATION="${CONFIGURATION:-Debug}"
+# SCHEME=NexusMessenger ./build.sh builds Nexus Messenger (docs/native/MESSENGER.md).
 SCHEME="${SCHEME:-NexusDesktop}"
 
 command -v xcodegen >/dev/null || { echo "xcodegen олдсонгүй: brew install xcodegen" >&2; exit 1; }
@@ -26,7 +27,7 @@ xcodegen generate
 # CODE_SIGNING_ALLOWED=NO нь CI-д зориулагдсан: тэнд гарын үсгийн түлхүүр
 # байхгүй бөгөөд энэ шалгалтын асуулт нь «компайл хийгдэж байна уу», «түгээхэд
 # бэлэн үү» биш.
-xcodebuild -project "${SCHEME}.xcodeproj" -scheme "$SCHEME" \
+xcodebuild -project NexusDesktop.xcodeproj -scheme "$SCHEME" \
            -configuration "$CONFIGURATION" \
            -destination 'platform=macOS' \
            CODE_SIGNING_ALLOWED=NO \

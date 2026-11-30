@@ -24,6 +24,42 @@ enum AppConfig {
         return trimmed.isEmpty ? (info("BrandName") ?? "Nexus Work") : trimmed
     }
 
+    /// Nexus Messenger (docs/native/MESSENGER.md): the same code started at the messenger, with its own
+    /// mark and words on the sign-in screen.
+    static var isMessenger: Bool { info("StartPath") == "/account/messages" }
+
+    /// The mark on the sign-in screen: the messenger's bubble, or Nexus's nodes.
+    static var logoImage: String { isMessenger ? "MessengerLogo" : "Logo" }
+
+    /// The sign-in form's small heading and the sentence under the welcome (macOS), Mongolian and English.
+    static var pitch: (eyebrow: (String, String), line: (String, String)) {
+        isMessenger
+            ? (("МЕССЕНЖЕР", "MESSENGER"),
+               ("Иргэн, байгууллага, хамт ажиллагчидтайгаа нэг дор. Файл серверт хадгалагдахгүй — таны төхөөрөмжөөс шууд очно.",
+                "Citizens, organisations and colleagues in one place. Files are not kept on a server — they go straight from your device."))
+            : (("АЖЛЫН ТУСЛАХ", "WORK ASSISTANT"),
+               ("Юу хэрэгтэйгээ хэлээрэй — Nexus төлөвлөж, гүйцэтгэж, үр дүнг нь хүргэнэ.",
+                "Say what you need — Nexus plans it, does it and delivers the result."))
+    }
+
+    /// The sign-in form's three cards (macOS): what the app is for, in three steps.
+    static var steps: [(title: (String, String), line: (String, String))] {
+        isMessenger
+            ? [(("Бичнэ", "Write"), ("Иргэн, байгууллага, хамт ажиллагчиддаа", "To citizens, organisations and colleagues")),
+               (("Илгээнэ", "Send"), ("Дурын файл — серверт хадгалагдахгүй", "Any file — never kept on a server")),
+               (("Хүрнэ", "Reach"), ("Уншсан, бичиж байгааг шууд харна", "See at once who read and who is typing"))]
+            : [(("Та хэлнэ", "You say"), ("Бичээд эсвэл дуугаар даалгавар өгнө", "Type or speak the task")),
+               (("Nexus хийнэ", "Nexus does it"), ("Таны аппуудаар алхам алхмаар гүйцэтгэнэ", "Step by step, through your apps")),
+               (("Та батална", "You confirm"), ("Чухал алхам бүрийг e-ID-аар зөвшөөрнө", "Approve every key step with your e-ID"))]
+    }
+
+    /// The two lines under the name on the sign-in screen, Mongolian and English.
+    static var tagline: (mn: (String, String), en: (String, String)) {
+        isMessenger
+            ? (("Хүмүүстэйгээ шууд.\n", "Файл таны төхөөрөмжөөс."), ("Straight to your people.\n", "Files from your own device."))
+            : (("Ажлаа даатга.\n", "Шийдвэр таны гарт."), ("Hand over the work.\n", "The decisions stay yours."))
+    }
+
     /// https холбоос нь ажлын мужид нээгдэх host-ууд (Universal Links): applinks
     /// domain ба шугам өөрөө. Зам нь үргэлж `baseURL` дээр ачаалагдана (`WorkAreaLink`).
     static var linkHosts: [String] {

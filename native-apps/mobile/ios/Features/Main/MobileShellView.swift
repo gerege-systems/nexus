@@ -17,7 +17,11 @@ struct MobileShellView: View {
             }
             .background(Theme.surface1.ignoresSafeArea())
             .animation(.easeInOut(duration: 0.2), value: nav.offline)
-            .tabItem { Label("Work", systemImage: "square.grid.2x2") }
+            .tabItem {
+                // Nexus Messenger's first tab is its conversations (Info.plist `StartTitle`, `StartSymbol`).
+                Label(Bundle.main.object(forInfoDictionaryKey: "StartTitle") as? String ?? "Work",
+                      systemImage: Bundle.main.object(forInfoDictionaryKey: "StartSymbol") as? String ?? "square.grid.2x2")
+            }
 
             MobileSettingsView()
                 .tabItem { Label(loc.pick("Тохиргоо", "Settings"), systemImage: "gearshape") }

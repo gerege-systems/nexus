@@ -86,7 +86,7 @@ final class AppState: ObservableObject {
             }
             do {
                 return try await ctx.evaluatePolicy(.deviceOwnerAuthentication,
-                                                    localizedReason: "Nexus-ийн түгжээг тайлах")
+                                                    localizedReason: "\(AppConfig.brandName)-ийн түгжээг тайлах")
             } catch let e as LAError where attempt == 0 && (e.code == .systemCancel || e.code == .notInteractive) {
                 // Asked while the app was still coming to the front: the system
                 // cancels at once. Ask again once it has settled.

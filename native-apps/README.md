@@ -21,6 +21,7 @@ Android клиентийг тайлбарлана; Windows-ийн онцлог �
 |---|---|---|---|
 | — (шугам биш) | — | **NexusDesktop** | Xcode target/scheme, .NET solution ба namespace — ширээний апп нь «Nexus Work» (`/work`) |
 | — (шугам биш) | — | **NexusMobile** | Xcode target/scheme, Gradle `rootProject.name` — iOS, Android апп нь «Nexus» — native нэвтрэлт, дараа нь вэбийн Work (`/work`) |
+| — (шугам биш) | — | **NexusMessenger** | Xcode target/scheme macOS ба iOS-д — «Nexus Messenger», ижил код, эхлэх хуудас нь `/account/messages` ([MESSENGER.md](../docs/native/MESSENGER.md)) |
 | kiosk | `GeregeShell/kiosk` | **NexusKiosk** | ЗАХИАЛГАТАЙ — клиент хараахан байхгүй |
 
 Ширээний macOS ба Windows хоёр НЭГ нэртэй байгаа нь алдаа биш: хүн тэр

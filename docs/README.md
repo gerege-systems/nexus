@@ -81,6 +81,7 @@ Gerege Nexus — Gerege Eco System-ийн хаалттай суурь платф
 | [macOS](native/MACOS.md) | SwiftUI апп, хуваалцсан давхаргууд, USB токен |
 | [Windows](native/WINDOWS.md) | WinUI 3 апп, backend интеграцийн төлөв, программ токен |
 | [iOS / iPadOS](native/IOS.md) | xcodegen, app-to-app нэвтрэлт, Keychain, брэнд |
+| [Nexus Messenger](native/MESSENGER.md) | Мессенжерийн macOS ба iOS апп — ижил код, өөр эхлэх хуудас, нэр, icon |
 | [Android](native/ANDROID.md) | Keystore, Swift-ээс үүсгэсэн өнгө/орчуулга, брэнд |
 | [Bridge ба shell kit](native/SHELL_KIT.md) | `window.GeregeShell` хэрхэн үүсч inject хийгддэг, TLS pin, CI шалгалт |
 

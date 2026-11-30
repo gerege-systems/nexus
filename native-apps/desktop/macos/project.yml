@@ -36,7 +36,7 @@ targets:
   NexusDesktop:
     type: application
     platform: macOS
-    sources:
+    sources: &desktopSources
       - path: App
       - path: Core
       - path: Infrastructure
@@ -44,7 +44,7 @@ targets:
       - path: Features
       - path: Design
       - path: Resources
-    dependencies:
+    dependencies: &desktopDependencies
       - package: GeregeShellKit
     settings:
       base:
@@ -58,7 +58,7 @@ targets:
         COMBINE_HIDPI_IMAGES: true
     info:
       path: Info.plist
-      properties:
+      properties: &desktopInfo
         # What the person sees in the menu bar and the app switcher.
         CFBundleDisplayName: Nexus Work
         CFBundleName: Nexus Work
@@ -79,3 +79,31 @@ targets:
             localhost:
               NSExceptionAllowsInsecureHTTPLoads: true
               NSIncludesSubdomains: true
+
+  # Nexus Messenger (docs/native/MESSENGER.md): the same shell and code, started at the messenger
+  # (`/account/messages`) instead of Work — its own name, bundle id and icon. P2P files, the relay,
+  # «Уншсан» and «бичиж байна…» are the web's; nothing here is the messenger's own.
+  NexusMessenger:
+    type: application
+    platform: macOS
+    sources: *desktopSources
+    dependencies: *desktopDependencies
+    settings:
+      base:
+        PRODUCT_NAME: Nexus Messenger
+        INFOPLIST_FILE: NexusMessenger-Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: mn.gerege.nexus.messenger
+        ASSETCATALOG_COMPILER_APPICON_NAME: MessengerIcon
+        CODE_SIGN_ENTITLEMENTS: NexusDesktop.entitlements
+        ENABLE_HARDENED_RUNTIME: true
+        COMBINE_HIDPI_IMAGES: true
+    info:
+      path: NexusMessenger-Info.plist
+      properties:
+        <<: *desktopInfo
+        CFBundleDisplayName: Nexus Messenger
+        CFBundleName: Nexus Messenger
+        BrandName: Nexus Messenger
+        LSApplicationCategoryType: public.app-category.social-networking
+        # Where the work area starts (SignInIntent.startPath).
+        StartPath: /account/messages

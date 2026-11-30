@@ -18,4 +18,10 @@ BRAND_COLOR = 0E9AA7
 BRAND_DEEP_COLOR = 0B7F89
 DEVELOPMENT_TEAM = CQTHTD6YJQ
 
+// Nexus Messenger (the NexusMessenger target, docs/native/MESSENGER.md): its own app beside Nexus.
+// Its scheme takes e-ID's app-to-app return: EID_APP_CALLBACKS and the e-ID RP's callback_hosts list it too.
+BRAND_MESSENGER_DISPLAY_NAME = Messenger
+BRAND_MESSENGER_BUNDLE_ID = mn.gerege.nexus.messenger.ios
+BRAND_MESSENGER_URL_SCHEME = gerege-messenger
+
 #include? "Brand.local.xcconfig"
