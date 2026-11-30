@@ -8,6 +8,10 @@
 // streams; the page reads them as Server-Sent Events (GET /api/v1/me/live) and reloads what the topic
 // names. An event carries no data, only its topic: what the page then reads goes through the API's
 // own checks, as any read does.
+//
+// The one event that carries data is "signal" (channel "nexus_signal"): a WebRTC offer, answer or ICE
+// candidate one party of a conversation hands another (POST /messages/conversations/{id}/signal), which
+// the messages package checked and nobody keeps (docs/MESSAGES_P2P.md).
 package live
 
 import (
@@ -27,6 +31,9 @@ import (
 // Channel is the Postgres channel the triggers notify.
 const Channel = "nexus_live"
 
+// SignalChannel carries one WebRTC signal to one user: {"u": user, "c": conversation, "f": peer, "d": data}.
+const SignalChannel = "nexus_signal"
+
 // heartbeat keeps the stream open through a proxy's idle timeout (nginx's 60s).
 const heartbeat = 25 * time.Second
 
@@ -35,9 +42,12 @@ type event struct {
 	Users []string `json:"u"`
 }
 
+// frame is one Server-Sent Event: its name, and its data ("{}" for a topic).
+type frame struct{ event, data string }
+
 type stream struct {
 	user string
-	ch   chan string
+	ch   chan frame
 }
 
 // Hub fans the database's events out to the streams open on this replica.
@@ -69,12 +79,14 @@ func (h *Hub) remove(s *stream) {
 
 // send hands a topic to a user's streams; a stream too far behind skips it (its page reloads on the
 // next one, and on reconnecting).
-func (h *Hub) send(user, topic string) {
+func (h *Hub) send(user, topic string) { h.sendFrame(user, frame{topic, "{}"}) }
+
+func (h *Hub) sendFrame(user string, f frame) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	for s := range h.streams[user] {
 		select {
-		case s.ch <- topic:
+		case s.ch <- f:
 		default:
 		}
 	}
@@ -87,7 +99,7 @@ func (h *Hub) everyone(topic string) {
 	for _, set := range h.streams {
 		for s := range set {
 			select {
-			case s.ch <- topic:
+			case s.ch <- frame{topic, "{}"}:
 			default:
 			}
 		}
@@ -103,6 +115,25 @@ func (h *Hub) dispatch(payload string) {
 	for _, u := range e.Users {
 		h.send(u, e.Topic)
 	}
+}
+
+// dispatchSignal hands one signal to its user's streams, without the user: {"c", "from", "d"}.
+// A signal for nobody open here is dropped — the sender's page times out and tries again.
+func (h *Hub) dispatchSignal(payload string) {
+	var e struct {
+		User         string          `json:"u"`
+		Conversation string          `json:"c"`
+		From         string          `json:"f"`
+		Data         json.RawMessage `json:"d"`
+	}
+	if json.Unmarshal([]byte(payload), &e) != nil || e.User == "" || len(e.Data) == 0 {
+		return
+	}
+	out, err := json.Marshal(map[string]any{"c": e.Conversation, "from": e.From, "d": e.Data})
+	if err != nil {
+		return
+	}
+	h.sendFrame(e.User, frame{"signal", string(out)})
 }
 
 // Start LISTENs on db until ctx ends, coming back after a dropped connection; after a gap every open
@@ -129,7 +160,7 @@ func (h *Hub) listen(ctx context.Context, db *pgxpool.Pool, missed *bool) error 
 		return err
 	}
 	defer conn.Release()
-	if _, err := conn.Exec(ctx, "LISTEN "+Channel); err != nil {
+	if _, err := conn.Exec(ctx, "LISTEN "+Channel+"; LISTEN "+SignalChannel); err != nil {
 		return err
 	}
 	if *missed {
@@ -143,12 +174,16 @@ func (h *Hub) listen(ctx context.Context, db *pgxpool.Pool, missed *bool) error 
 			_ = conn.Conn().Close(context.Background())
 			return err
 		}
-		h.dispatch(n.Payload)
+		if n.Channel == SignalChannel {
+			h.dispatchSignal(n.Payload)
+		} else {
+			h.dispatch(n.Payload)
+		}
 	}
 }
 
 // Handler is GET /me/live for the signed-in user: a Server-Sent Events stream of topics
-// ("partners", "messages", "notifications", "all"), each the name of what to read again.
+// ("partners", "messages", "notifications", "all"), each the name of what to read again, and "signal".
 func (h *Hub) Handler(user func(*http.Request) (string, bool)) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		id, ok := user(r)
@@ -166,7 +201,8 @@ func (h *Hub) Handler(user func(*http.Request) (string, bool)) http.HandlerFunc 
 		// nginx passes it through as it comes, not buffered.
 		hd.Set("X-Accel-Buffering", "no")
 		w.WriteHeader(http.StatusOK)
-		s := &stream{user: id, ch: make(chan string, 16)}
+		// Room for a connection's worth of ICE candidates arriving at once.
+		s := &stream{user: id, ch: make(chan frame, 64)}
 		h.add(s)
 		defer h.remove(s)
 		if _, err := fmt.Fprint(w, "retry: 3000\n: open\n\n"); err != nil || rc.Flush() != nil {
@@ -179,8 +215,8 @@ func (h *Hub) Handler(user func(*http.Request) (string, bool)) http.HandlerFunc 
 			select {
 			case <-r.Context().Done():
 				return
-			case topic := <-s.ch:
-				_, err = fmt.Fprintf(w, "event: %s\ndata: {}\n\n", topic)
+			case f := <-s.ch:
+				_, err = fmt.Fprintf(w, "event: %s\ndata: %s\n\n", f.event, f.data)
 			case <-tick.C:
 				_, err = fmt.Fprint(w, ": ping\n\n")
 			}

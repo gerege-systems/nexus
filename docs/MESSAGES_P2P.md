@@ -1,6 +1,6 @@
 # Мессенжер v2: файл P2P-ээр, түр relay, олон улсын TURN (төлөвлөгөө)
 
-Төлөв: **0-р шат хэрэгжсэн** (`GET /messages/ice`, хэмжилт), бусад нь санал. Одоогийн мессенжер: [MESSAGES.md](MESSAGES.md).
+Төлөв: **0–1-р шат хэрэгжсэн** (`GET /messages/ice`, хэмжилт, дохиолол), бусад нь санал. Одоогийн мессенжер: [MESSAGES.md](MESSAGES.md).
 
 ## Зорилго
 
@@ -120,6 +120,20 @@ Nexus backend файлын байтад хүрэхгүй: `workspace/files` (с�
 | --- | --- | --- |
 | `GET /messages/ice` | Бүс бүрийн `urls` (stun, turn udp/tcp, turns 443), 10 минутын `username` (`<expiry>:<user>`), `credential` (base64 HMAC-SHA1). `Cache-Control: no-store` | 200 `{regions, ttl}` |
 | `POST /messages/ice/report` | `{"regions":[{"region","best","rtt_ms"}],"nat"}` — `region` тохируулсан бүс, `best` host/srflx/relay/none, `nat` open/symmetric/unknown; бусад нь 400 | 204 |
+
+## 1-р шат: дохиолол
+
+- `POST /messages/conversations/{id}/signal` `{"to": <peer>, "data": {…}}` — `data` нь JSON объект, ≤ 6000 байт.
+  Сервер `registry.conversation_recipients`-ээр (дуудагч оролцогч мөн эсэх, `to` бусад оролцогчийн нэг мөн эсэх)
+  шалгаад `pg_notify('nexus_signal', …)`-аар дамжуулна; replica бүрийн live hub хүлээн авагчийн SSE урсгалд
+  `event: signal`, `data: {"c": <яриа>, "from": <peer>, "d": {…}}` болгож өгнө. Хадгалахгүй, хүлээн авагч онлайн
+  биш бол алга болно (dialer 30 секундэд бууж өгнө). 2/с, burst 60 хэрэглэгч бүрт (replica тус бүрт).
+- **Peer нэр:** `sender_peer` = `hex(sha256("nexus-peer:" + яриа + ":" + хэрэглэгч))[:32]` — мессеж бүрт. Иргэнд
+  байгууллагын ажилтны account id өгдөггүй дүрэм хэвээр: peer нэр зөвхөн тэр ярианд л утгатай.
+- Алдаа: 400 (`to` 32 тэмдэгт биш, `data` объект биш эсвэл том), 404 (яриа таных биш, peer тэнд байхгүй, өөртөө), 429.
+- Клиент: `frontends/classic/src/features/messages/peer.ts` — `dial(яриа, peer)` → `RTCDataChannel`, `answer(fn)`
+  ирсэн offer бүрт хариулна. Candidate offer-оос өмнө хүрэхгүй (dialer илгээхээ хүлээнэ, хүлээн авагч
+  remote description тавигдтал хадгална). `shared/live.ts`-ийн `onSignal`.
 
 ## Юу хийхгүй
 
