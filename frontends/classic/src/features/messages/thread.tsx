@@ -78,6 +78,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
   const id = conversation.id;
   const [items, setItems] = useState<Item[]>([]);
   const [older, setOlder] = useState<string | undefined>();
+  const [seenAt, setSeenAt] = useState("");
   const [failure, setFailure] = useState("");
   const [blocked, setBlocked] = useState(conversation.blocked);
   const [closed, setClosed] = useState(!!conversation.closed);
@@ -119,12 +120,14 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
         if (newest) cursor.current = cursorOf(newest);
         setItems((now) => merge(now, first));
         setOlder(page.next);
+        setSeenAt(page.seen_at ?? "");
         void markRead();
       },
       (error) => alive && setFailure(describeError(error, t)),
     );
     const fetchNew = async () => {
       const page = await messagesApi.messages(id, cursor.current ? { after: cursor.current } : {});
+      if (alive) setSeenAt(page.seen_at ?? "");
       const fresh = page.messages ?? [];
       const newest = fresh.at(-1);
       if (!alive || !newest) return;
@@ -417,6 +420,9 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
                     {last && !m.failed && !m.pending ? (
                       <span className={cn("nx-msg-time mt-0.5 px-1 text-[11px] text-subtle", !mine && "ms-12")}>
                         {formatTime(m.created_at)}
+                        {mine && i === items.length - 1 && seenAt && Date.parse(seenAt) >= Date.parse(m.created_at)
+                          ? ` · ${t("messages.view.seen")}`
+                          : ""}
                       </span>
                     ) : null}
                     {m.failed ? (
