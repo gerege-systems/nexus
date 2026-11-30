@@ -65,7 +65,9 @@ type Message struct {
 	StaffName string `json:"staff_name,omitempty"`
 	AsTenant  bool   `json:"as_tenant"`
 	Body      string `json:"body"`
-	CreatedAt string `json:"created_at"`
+	// Attachments are files the sender's device holds (attachments.go); empty for most messages.
+	Attachments []Attachment `json:"attachments,omitempty"`
+	CreatedAt   string       `json:"created_at"`
 }
 
 // Conversation is one row of the list.
@@ -376,7 +378,7 @@ func (s *Store) Messages(ctx context.Context, claims auth.UserClaims, conversati
 		return nil, "", err
 	}
 
-	const cols = `SELECT m.id::text, coalesce(m.sender_id::text, ''), coalesce(u.name, ''), m.as_tenant, m.body, m.created_at,
+	const cols = `SELECT m.id::text, coalesce(m.sender_id::text, ''), coalesce(u.name, ''), m.as_tenant, m.body, m.attachments, m.created_at,
 		       CASE WHEN m.as_tenant THEN coalesce(registry.message_staff_name(m.id), '') ELSE '' END,
 		       coalesce(m.sender_tenant_id::text, '')
 		  FROM registry.messages m LEFT JOIN registry.users u ON u.id = m.sender_id
@@ -406,7 +408,7 @@ func (s *Store) Messages(ctx context.Context, claims auth.UserClaims, conversati
 		var m Message
 		var userName, senderTenant string
 		var at time.Time
-		if err := rows.Scan(&m.ID, &m.SenderID, &userName, &m.AsTenant, &m.Body, &at, &m.StaffName, &senderTenant); err != nil {
+		if err := rows.Scan(&m.ID, &m.SenderID, &userName, &m.AsTenant, &m.Body, &m.Attachments, &at, &m.StaffName, &senderTenant); err != nil {
 			return nil, "", fmt.Errorf("read a message: %w", err)
 		}
 		m.CreatedAt = stamp(at)
@@ -436,12 +438,17 @@ func (s *Store) Messages(ctx context.Context, claims auth.UserClaims, conversati
 
 // Post writes a message through post_message, then rings everybody else in
 // the conversation. A bell that fails is logged; the message stands.
-func (s *Store) Post(ctx context.Context, claims auth.UserClaims, conversation, body string) (Message, error) {
+func (s *Store) Post(ctx context.Context, claims auth.UserClaims, conversation, body string, attachments []Attachment) (Message, error) {
+	attachments, err := cleanAttachments(attachments)
+	if err != nil {
+		return Message{}, errBadRequest
+	}
 	var m Message
 	var at time.Time
-	err := s.db.QueryRow(ctx,
-		`SELECT id::text, coalesce(sender_id::text, ''), as_tenant, body, created_at FROM registry.post_message($1::uuid, $2)`,
-		conversation, body).Scan(&m.ID, &m.SenderID, &m.AsTenant, &m.Body, &at)
+	err = s.db.QueryRow(ctx,
+		`SELECT id::text, coalesce(sender_id::text, ''), as_tenant, body, attachments, created_at
+		   FROM registry.post_message($1::uuid, $2, $3::jsonb)`,
+		conversation, body, attachments).Scan(&m.ID, &m.SenderID, &m.AsTenant, &m.Body, &m.Attachments, &at)
 	if err != nil {
 		return Message{}, err
 	}

@@ -1,0 +1,180 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+// Phase 2 of the P2P messenger (docs/MESSAGES_P2P.md): a message's file stays on the sender's device
+// (the browser's private file system, OPFS) and goes to the other side over a WebRTC data channel
+// (peer.ts) when they ask for it. The server keeps what the file is, never its bytes.
+//
+// A transfer is one channel labelled "file:<attachment id>": the holder answers {"size": n} and then
+// the file in CHUNK-sized binary messages, or {"error": "gone"}. The receiver checks the root — sha256
+// over the sha256 of every chunk — before it keeps or shows anything.
+
+import type { Attachment } from "./api";
+import { answer, dial } from "./peer";
+
+export const CHUNK = 64 * 1024;
+/** Wait while this much is queued on the channel, go on below LOW: the browser's buffer, not the page's. */
+const HIGH = 4 * CHUNK * 16;
+const LOW = CHUNK * 16;
+const THUMB_PX = 160;
+const THUMB_MAX = 11_000;
+
+const hex = (b: ArrayBuffer) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, "0")).join("");
+
+/** The root of a file's chunks: sha256 over the concatenated sha256 of each CHUNK. */
+export async function rootOf(chunks: AsyncIterable<ArrayBuffer> | Iterable<ArrayBuffer>): Promise<string> {
+  const sums: Uint8Array[] = [];
+  for await (const c of chunks) sums.push(new Uint8Array(await crypto.subtle.digest("SHA-256", c)));
+  const all = new Uint8Array(sums.length * 32);
+  sums.forEach((s, i) => all.set(s, i * 32));
+  return hex(await crypto.subtle.digest("SHA-256", all));
+}
+
+async function* slices(blob: Blob, from = 0): AsyncGenerator<ArrayBuffer> {
+  for (let at = from; at < blob.size; at += CHUNK) yield await blob.slice(at, at + CHUNK).arrayBuffer();
+}
+
+/** A small WebP of an image, or nothing when it is not one or will not fit the message. */
+async function thumbOf(file: File): Promise<string | undefined> {
+  if (!file.type.startsWith("image/") || typeof createImageBitmap === "undefined") return undefined;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, THUMB_PX / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const url = canvas.toDataURL("image/webp", 0.6);
+    return url.startsWith("data:image/webp;base64,") && url.length <= THUMB_MAX ? url : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** What the message will say about a file. */
+export async function describe(file: File): Promise<Attachment> {
+  return {
+    id: crypto.randomUUID(),
+    name: file.name || "file",
+    size: file.size,
+    type: file.type || "application/octet-stream",
+    root: await rootOf(slices(file)),
+    thumb: await thumbOf(file),
+  };
+}
+
+// Files kept on this device, by conversation and attachment: OPFS where the browser has it (it outlives
+// the page), else this page's memory.
+const memory = new Map<string, Blob>();
+
+async function folder(conversation: string, create: boolean): Promise<FileSystemDirectoryHandle | null> {
+  try {
+    const root = await navigator.storage.getDirectory();
+    const p2p = await root.getDirectoryHandle("p2p", { create });
+    return await p2p.getDirectoryHandle(conversation, { create });
+  } catch {
+    return null;
+  }
+}
+
+/** Keeps a file this device sends or has received, to give to the conversation's other parties. */
+export async function keep(conversation: string, id: string, blob: Blob): Promise<void> {
+  memory.set(`${conversation}/${id}`, blob);
+  const dir = await folder(conversation, true);
+  if (!dir) return;
+  try {
+    const writable = await (await dir.getFileHandle(id, { create: true })).createWritable();
+    await writable.write(blob);
+    await writable.close();
+    memory.delete(`${conversation}/${id}`);
+  } catch {
+    // Memory it is, for as long as the page is open.
+  }
+}
+
+/** The file this device holds for a conversation's attachment, or null. */
+export async function held(conversation: string, id: string): Promise<Blob | null> {
+  const inMemory = memory.get(`${conversation}/${id}`);
+  if (inMemory) return inMemory;
+  const dir = await folder(conversation, false);
+  try {
+    return dir ? await (await dir.getFileHandle(id)).getFile() : null;
+  } catch {
+    return null;
+  }
+}
+
+function drained(channel: RTCDataChannel): Promise<void> {
+  if (channel.bufferedAmount <= HIGH) return Promise.resolve();
+  return new Promise((resolve) => {
+    channel.bufferedAmountLowThreshold = LOW;
+    channel.onbufferedamountlow = () => resolve();
+  });
+}
+
+/** Gives what this device holds to whoever asks over a channel; only the conversation the file was sent in. */
+export async function give(channel: RTCDataChannel, conversation: string): Promise<void> {
+  const id = channel.label.startsWith("file:") ? channel.label.slice(5) : "";
+  await new Promise<void>((r) => (channel.readyState === "open" ? r() : (channel.onopen = () => r())));
+  const blob = id ? await held(conversation, id) : null;
+  if (!blob) {
+    channel.send(JSON.stringify({ error: "gone" }));
+    return;
+  }
+  channel.send(JSON.stringify({ size: blob.size }));
+  for await (const chunk of slices(blob)) {
+    if (channel.readyState !== "open") return;
+    await drained(channel);
+    channel.send(chunk);
+  }
+}
+
+/** Answers every request for a file this device holds, until the returned function is called. */
+export function serveFiles(): () => void {
+  return answer((channel, conversation) => {
+    channel.binaryType = "arraybuffer";
+    void give(channel, conversation).catch(() => channel.close());
+  });
+}
+
+export class FileGone extends Error {}
+
+/**
+ * Fetches an attachment from the peer that holds it, checks it against its root, keeps it on this
+ * device and returns it. ponytail: a broken transfer starts again from the first byte; resume from the
+ * last good chunk when files grow past what a retry costs.
+ */
+export async function fetchFile(conversation: string, peer: string, a: Attachment, progress: (bytes: number) => void): Promise<Blob> {
+  const have = await held(conversation, a.id);
+  if (have) return have;
+  const channel = await dial(conversation, peer, `file:${a.id}`);
+  channel.binaryType = "arraybuffer";
+  const chunks: ArrayBuffer[] = [];
+  let size = -1;
+  let got = 0;
+  await new Promise<void>((resolve, reject) => {
+    channel.onmessage = (e: MessageEvent<string | ArrayBuffer>) => {
+      if (typeof e.data === "string") {
+        const head = JSON.parse(e.data) as { size?: number; error?: string };
+        if (head.error) reject(new FileGone(head.error));
+        else if (head.size !== a.size) reject(new Error("not the file the message names"));
+        else size = head.size;
+        return;
+      }
+      if (size < 0) return reject(new Error("data before its size"));
+      chunks.push(e.data);
+      got += e.data.byteLength;
+      progress(got);
+      if (got >= size) resolve();
+    };
+    channel.onclose = () => (got >= size && size >= 0 ? resolve() : reject(new Error("the transfer broke")));
+  }).finally(() => channel.close());
+  if ((await rootOf(chunks)) !== a.root) throw new Error("the file does not match its message");
+  const blob = new Blob(chunks, { type: a.type });
+  await keep(conversation, a.id, blob);
+  return blob;
+}

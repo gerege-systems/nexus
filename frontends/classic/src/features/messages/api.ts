@@ -14,6 +14,18 @@ export interface Member {
   name: string;
 }
 
+/** A file a message names; its bytes stay on the sender's device (files.ts, docs/MESSAGES_P2P.md). */
+export interface Attachment {
+  id: string;
+  name: string;
+  size: number;
+  type: string;
+  /** sha256 over the sha256 of every 64 KiB chunk, hex. */
+  root: string;
+  /** A small WebP preview, data: URL; images only. */
+  thumb?: string;
+}
+
 export interface Message {
   id: string;
   /** Absent for the citizen on the organisation's reply: staff_name says who typed it. */
@@ -26,6 +38,7 @@ export interface Message {
   /** The sender's name for P2P (POST …/signal): set even where sender_id is not (docs/MESSAGES_P2P.md). */
   sender_peer?: string;
   body: string;
+  attachments?: Attachment[];
   created_at: string;
 }
 
@@ -75,7 +88,7 @@ export const messagesApi = {
     const q = new URLSearchParams(Object.entries(page).filter((e): e is [string, string] => !!e[1])).toString();
     return request<{ messages: Message[] | null; next?: string }>(`${base}/${id}/messages${q ? `?${q}` : ""}`);
   },
-  send: (id: string, body: string) => request<Message>(`${base}/${id}/messages`, post({ body })),
+  send: (id: string, body: string, attachments?: Attachment[]) => request<Message>(`${base}/${id}/messages`, post({ body, attachments })),
   read: (id: string) => request<void>(`${base}/${id}/read`, { method: "POST" }),
   /** One WebRTC offer, answer or candidate to another party, passed on and kept nowhere (peer.ts). */
   signal: (id: string, to: string, data: object) => request<void>(`${base}/${id}/signal`, post({ to, data })),

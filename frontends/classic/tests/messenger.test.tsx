@@ -103,7 +103,7 @@ test("Enter sends, Shift+Enter does not", async () => {
   await userEvent.type(box, "Мөр нэг{Shift>}{Enter}{/Shift}");
   expect(messagesApi.send).not.toHaveBeenCalled();
   await userEvent.type(box, "мөр хоёр{Enter}");
-  await waitFor(() => expect(messagesApi.send).toHaveBeenCalledWith("c1", "Мөр нэг\nмөр хоёр"));
+  await waitFor(() => expect(messagesApi.send).toHaveBeenCalledWith("c1", "Мөр нэг\nмөр хоёр", undefined));
   expect((box as HTMLTextAreaElement).value).toBe("");
 });
 
@@ -115,7 +115,7 @@ test("a failed send shows retry, and retry sends again", async () => {
   const retry = await screen.findByRole("button", { name: "messages.action.retry" });
   await userEvent.click(retry);
   await waitFor(() => expect(messagesApi.send).toHaveBeenCalledTimes(2));
-  expect(messagesApi.send).toHaveBeenLastCalledWith("c1", "Тест");
+  expect(messagesApi.send).toHaveBeenLastCalledWith("c1", "Тест", undefined);
   await waitFor(() => expect(screen.queryByRole("button", { name: "messages.action.retry" })).toBeNull());
 });
 
