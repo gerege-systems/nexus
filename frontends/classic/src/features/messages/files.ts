@@ -11,8 +11,13 @@
 // A transfer is one channel labelled "file:<attachment id>": the holder answers {"size": n} and then
 // the file in CHUNK-sized binary messages, or {"error": "gone"}. The receiver checks the root — sha256
 // over the sha256 of every chunk — before it keeps or shows anything.
+//
+// Phase 3, the temporary relay: a file nobody fetched from the sender within RELAY_AFTER goes, encrypted
+// here chunk by chunk (AES-256-GCM, the attachment's key, the chunk's index as nonce), to our object
+// store through a presigned URL; a receiver reads it from there when the sender is away, and the
+// object goes once every party has it, or when the bucket's lifecycle says.
 
-import type { Attachment } from "./api";
+import { messagesApi, type Attachment } from "./api";
 import { answer, dial } from "./peer";
 
 export const CHUNK = 64 * 1024;
@@ -21,6 +26,11 @@ const HIGH = 4 * CHUNK * 16;
 const LOW = CHUNK * 16;
 const THUMB_PX = 160;
 const THUMB_MAX = 11_000;
+/** How long a sent file waits for someone to fetch it P2P before it goes to the relay. */
+export const RELAY_AFTER = 30_000;
+/** ponytail: the relay's copy is built in memory; past this, P2P only until uploads stream. */
+const RELAY_MAX = 1 << 30;
+const TAG = 16;
 
 const hex = (b: ArrayBuffer) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, "0")).join("");
 
@@ -55,7 +65,10 @@ async function thumbOf(file: File): Promise<string | undefined> {
   }
 }
 
-/** What the message will say about a file. */
+const b64 = (b: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(b)));
+const unb64 = (s: string): Uint8Array<ArrayBuffer> => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+/** What the message will say about a file, with the key its relay copy would be sealed with. */
 export async function describe(file: File): Promise<Attachment> {
   return {
     id: crypto.randomUUID(),
@@ -64,7 +77,35 @@ export async function describe(file: File): Promise<Attachment> {
     type: file.type || "application/octet-stream",
     root: await rootOf(slices(file)),
     thumb: await thumbOf(file),
+    key: b64(crypto.getRandomValues(new Uint8Array(32)).buffer),
   };
+}
+
+const keyOf = (a: Attachment) => crypto.subtle.importKey("raw", unb64(a.key ?? ""), "AES-GCM", false, ["encrypt", "decrypt"]);
+
+/** Chunk i's nonce: its index, big-endian, in the last 8 of 12 bytes. Each key seals one file, so none repeats. */
+function nonce(i: number): Uint8Array<ArrayBuffer> {
+  const iv = new Uint8Array(12);
+  new DataView(iv.buffer).setBigUint64(4, BigInt(i));
+  return iv;
+}
+
+/** The file sealed for the relay: each CHUNK encrypted on its own, so it can be opened as it arrives. */
+export async function seal(a: Attachment, blob: Blob): Promise<Blob> {
+  const key = await keyOf(a);
+  const parts: ArrayBuffer[] = [];
+  let i = 0;
+  for await (const chunk of slices(blob)) parts.push(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce(i++) }, key, chunk));
+  return new Blob(parts);
+}
+
+/** The relay's bytes opened back into the file's chunks; a chunk that does not open throws. */
+export async function unseal(a: Attachment, sealed: ArrayBuffer): Promise<ArrayBuffer[]> {
+  const key = await keyOf(a);
+  const out: ArrayBuffer[] = [];
+  for (let at = 0, i = 0; at < sealed.byteLength; at += CHUNK + TAG, i++)
+    out.push(await crypto.subtle.decrypt({ name: "AES-GCM", iv: nonce(i) }, key, sealed.slice(at, at + CHUNK + TAG)));
+  return out;
 }
 
 // Files kept on this device, by conversation and attachment: OPFS where the browser has it (it outlives
@@ -131,6 +172,50 @@ export async function give(channel: RTCDataChannel, conversation: string): Promi
     await drained(channel);
     channel.send(chunk);
   }
+  given.add(id);
+}
+
+/** Attachments this page has handed over P2P, so it need not relay them. */
+const given = new Set<string>();
+
+/** Puts a sent file on the relay unless someone fetched it P2P within RELAY_AFTER. Quiet on failure. */
+export function relayLater(conversation: string, a: Attachment, blob: Blob, after = RELAY_AFTER): void {
+  if (!a.key || blob.size > RELAY_MAX) return;
+  setTimeout(() => {
+    if (given.has(a.id)) return;
+    void (async () => {
+      const { url } = await messagesApi.relayPut(conversation, a.id);
+      // A presigned link to our object store, not the API: no cookie, no API headers (request() sends both).
+      // eslint-disable-next-line no-restricted-globals
+      const res = await fetch(url, { method: "PUT", body: await seal(a, blob), credentials: "omit" });
+      if (!res.ok) throw new Error(`relay ${res.status}`);
+    })().catch(() => undefined);
+  }, after);
+}
+
+/** The file from the relay, opened and checked, or null when it is not there. */
+async function fromRelay(conversation: string, a: Attachment, progress: (bytes: number) => void): Promise<ArrayBuffer[] | null> {
+  if (!a.key) return null;
+  let url: string;
+  try {
+    ({ url } = await messagesApi.relayGet(conversation, a.id));
+  } catch {
+    return null;
+  }
+  // eslint-disable-next-line no-restricted-globals -- a presigned link to the object store, as relayLater's
+  const res = await fetch(url, { credentials: "omit" });
+  if (!res.ok || !res.body) return null;
+  const reader = res.body.getReader();
+  const parts: Uint8Array<ArrayBuffer>[] = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value as Uint8Array<ArrayBuffer>);
+    got += value.byteLength;
+    progress(Math.min(a.size, Math.round((got * CHUNK) / (CHUNK + TAG))));
+  }
+  return unseal(a, await new Blob(parts).arrayBuffer());
 }
 
 /** Answers every request for a file this device holds, until the returned function is called. */
@@ -151,6 +236,16 @@ export class FileGone extends Error {}
 export async function fetchFile(conversation: string, peer: string, a: Attachment, progress: (bytes: number) => void): Promise<Blob> {
   const have = await held(conversation, a.id);
   if (have) return have;
+  const chunks = (await fromRelay(conversation, a, progress)) ?? (await overP2P(conversation, peer, a, progress));
+  if ((await rootOf(chunks)) !== a.root) throw new Error("the file does not match its message");
+  const blob = new Blob(chunks, { type: a.type });
+  await keep(conversation, a.id, blob);
+  // The relay's copy, if there is one, may go once everybody has it.
+  void messagesApi.held(conversation, a.id).catch(() => undefined);
+  return blob;
+}
+
+async function overP2P(conversation: string, peer: string, a: Attachment, progress: (bytes: number) => void): Promise<ArrayBuffer[]> {
   const channel = await dial(conversation, peer, `file:${a.id}`);
   channel.binaryType = "arraybuffer";
   const chunks: ArrayBuffer[] = [];
@@ -173,8 +268,5 @@ export async function fetchFile(conversation: string, peer: string, a: Attachmen
     };
     channel.onclose = () => (got >= size && size >= 0 ? resolve() : reject(new Error("the transfer broke")));
   }).finally(() => channel.close());
-  if ((await rootOf(chunks)) !== a.root) throw new Error("the file does not match its message");
-  const blob = new Blob(chunks, { type: a.type });
-  await keep(conversation, a.id, blob);
-  return blob;
+  return chunks;
 }

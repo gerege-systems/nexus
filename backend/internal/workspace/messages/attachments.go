@@ -7,6 +7,7 @@
 package messages
 
 import (
+	"encoding/base64"
 	"encoding/hex"
 	"errors"
 	"mime"
@@ -27,6 +28,10 @@ type Attachment struct {
 	Root string `json:"root"`
 	// Thumb is a small WebP preview made by the sender, a data: URL; images only.
 	Thumb string `json:"thumb,omitempty"`
+	// Key is the AES-256-GCM key (base64) the sender encrypts the file with for the relay (relay.go).
+	// The relay holds only ciphertext; the server that has this row could read a relayed file, which
+	// phase 6 ends by wrapping the key for each device.
+	Key string `json:"key,omitempty"`
 }
 
 const (
@@ -48,17 +53,19 @@ func cleanAttachments(in []Attachment) ([]Attachment, error) {
 	seen := map[string]bool{}
 	for _, a := range in {
 		root, err := hex.DecodeString(a.Root)
+		key, keyErr := base64.StdEncoding.DecodeString(a.Key)
 		name := strings.TrimSpace(a.Name)
 		_, _, typeErr := mime.ParseMediaType(a.Type)
 		if uuid.Validate(a.ID) != nil || seen[a.ID] || err != nil || len(root) != 32 ||
 			name == "" || utf8.RuneCountInString(name) > 255 || strings.ContainsAny(name, "/\\\x00") ||
 			a.Size <= 0 || a.Size > maxFileBytes || typeErr != nil || len(a.Type) > 127 ||
-			len(a.Thumb) > maxThumbChars || (a.Thumb != "" && !strings.HasPrefix(a.Thumb, thumbPrefix)) {
+			len(a.Thumb) > maxThumbChars || (a.Thumb != "" && !strings.HasPrefix(a.Thumb, thumbPrefix)) ||
+			(a.Key != "" && (keyErr != nil || len(key) != 32)) {
 			return nil, errBadAttachment
 		}
 		seen[a.ID] = true
 		out = append(out, Attachment{ID: strings.ToLower(a.ID), Name: name, Size: a.Size, Type: strings.ToLower(a.Type),
-			Root: strings.ToLower(a.Root), Thumb: a.Thumb})
+			Root: strings.ToLower(a.Root), Thumb: a.Thumb, Key: a.Key})
 	}
 	return out, nil
 }

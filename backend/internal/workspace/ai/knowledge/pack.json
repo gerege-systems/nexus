@@ -596,7 +596,7 @@
  },
  {
   "title": "Мессенжер v2: файл P2P-ээр, түр relay, олон улсын TURN (төлөвлөгөө)",
-  "content": "Төлөв: **0–2-р шат хэрэгжсэн** (`GET /messages/ice`, хэмжилт, дохиолол, 1:1 хавсралт P2P-ээр), бусад нь санал. Одоогийн мессенжер: [MESSAGES.md](MESSAGES.md).",
+  "content": "Төлөв: **0–3-р шат хэрэгжсэн** (`GET /messages/ice`, хэмжилт, дохиолол, хавсралт P2P-ээр, шифрлэгдсэн түр relay), бусад нь санал. Одоогийн мессенжер: [MESSAGES.md](MESSAGES.md).",
   "source": "docs/MESSAGES_P2P.md"
  },
  {
@@ -652,6 +652,11 @@
  {
   "title": "Мессенжер v2: файл P2P-ээр, түр relay, олон улсын TURN (төлөвлөгөө) › 2-р шат: хавсралт P2P-ээр",
   "content": "- **Мессеж:** `POST …/messages` `{\"body\": \"\", \"attachments\": [{id, name, size, type, root, thumb?}]}` — ≤ 10 файл, файл\n  бүр ≤ 4 ГБ, `thumb` зөвхөн `data:image/webp;base64,` ≤ 11000 тэмдэгт; нэр зам агуулахгүй. Хавсралттай мессеж текстгүй\n  байж болно (migration 00232: `registry.messages.attachments jsonb`, `post_message(uuid, text, jsonb)`). Сервер файлын\n  байтыг хэзээ ч авахгүй.\n- **root:** 64 КиБ chunk бүрийн sha256-ийг залгаад дахин sha256 (hex). Хүлээн авагч бүгдийг авсны дараа шалгана, таарахгүй\n  бол хаяна.\n- **Илгээгч:** сонгосон файлыг OPFS-д (`p2p/\u003cяриа\u003e/\u003cхавсралт\u003e`) хадгална, OPFS-гүй бол хуудасны санах ойд. Мессенжер\n  нээлттэй байх хугацаанд ирсэн хүсэлтэд өгнө (`serveFiles`). Зөвхөн тэр ярианд илгээсэн файлаа өгнө.\n- **Хүлээн авагч:** «Татах» → `dial(яриа, sender_peer)`, channel `file:\u003cid\u003e` → `{\"size\": n}` + chunk-ууд (backpressure:\n  `bufferedAmount` 4 МБ-аас дээш бол хүлээнэ) → root шалгана → OPFS-д хадгалж (дараагийн удаа шууд), татаж өгнө.\n  Илгээгч онлайн биш бол «Илгээгч онлайн биш байна», файл алга бол «…төхөөрөмж дээр алга».\n- **Шалгасан:** Chromium-ийн хоёр тусдаа context-ийн хооронд жинхэнэ WebRTC-ээр 32 МБ (7.8 МБ/с, loopback), sha256 таарна;\n  дахин татахад OPFS-ээс; өөр ярианаас хүсэхэд `gone`.\n- **Хязгаар (дараа):** тасарвал эхнээс нь (resume байхгүй); хүлээн авагч бүх chunk-ийг санах ойд цуглуулна — маш том\n  файлд OPFS руу шууд бичих. Олон эзэмшигч (swarm), түр relay — 3–4-р шат.",
+  "source": "docs/MESSAGES_P2P.md"
+ },
+ {
+  "title": "Мессенжер v2: файл P2P-ээр, түр relay, олон улсын TURN (төлөвлөгөө) › 3-р шат: түр relay",
+  "content": "- **Хэзээ:** илгээгч мессеж явуулснаас хойш 30 секундэд (`RELAY_AFTER`) хэн ч P2P-ээр татаагүй бол хөтөч файлыг\n  шифрлээд relay руу хуулна (≤ 1 ГиБ; том файл P2P-ээр л). Хүлээн авагч эхлээд relay-г асууна, байвал тэндээс,\n  үгүй бол илгээгчээс P2P-ээр.\n- **Шифр:** хавсралт бүр өөрийн AES-256-GCM түлхүүртэй (`key`, мессежийн метадатад). 64 КиБ chunk бүр тусдаа\n  шифрлэгдэнэ, nonce = chunk-ийн дугаар; relay-д зөвхөн шифр. Түлхүүр Nexus-ийн санд, шифр объект санд — хоёуланг\n  нь авсан хүн л уншина (6-р шатад төхөөрөмжийн түлхүүрээр боогдоно).\n- **API:**\n\n| Метод ба зам | Хэн | Юу |\n| --- | --- | --- |\n| `POST /messages/conversations/{id}/attachments/{aid}/relay` | Зөвхөн тэр файлыг тэр ярианд илгээсэн хүн | 201 `{url, expires_at}` — 1 цагийн presigned PUT; 404 бусдад; 503 relay тохируулаагүй |\n| `GET …/attachments/{aid}/relay` | Ярианы оролцогч | 200 `{url}` presigned GET; 404 relay-д байхгүй, хугацаа дууссан |\n| `POST …/attachments/{aid}/held` | Ярианы оролцогч | 204; ярианы бусад бүх оролцогч (`conversation_participants`) авмагц backend объектыг устгана |\n\n- **Хадгалалт:** S3-нийцтэй сан (gerege: Garage `messenger-relay`, `relay.gerege.net`), path-style, SigV4\n  presign-ийг backend stdlib-ээр (`messages/relay.go`) хийнэ. Сангийн lifecycle (7 хоног) Nexus унасан ч устгана.\n  `registry.attachment_relays`, `attachment_fetches` (migration 00233) зөвхөн хугацаа, хэн авсныг.\n- Тохиргоо: `MESSAGES_RELAY_ENDPOINT`, `_BUCKET`, `_REGION` (анхдагч `garage`), `_KEY_ID`, `_SECRET`, `_TTL_DAYS` (7, ≤ 30).\n- **Шалгасан:** Garage дээр presign (PUT, GET, хуурамч ба хугацаа дууссан татгалзана, DELETE); DB тест (зөвхөн илгээгч\n  тавина, гадны хүн уншихгүй, бүгд авмагц алга); Chromium: илгээгч шифрлэж хуулаад хаагдсан, хүлээн авагч relay-гаас\n  3 МБ авч тайлсан, sha256 таарсан.",
   "source": "docs/MESSAGES_P2P.md"
  },
  {
@@ -3396,7 +3401,7 @@
  },
  {
   "title": "API маршрут › /api/v1/messages",
-  "content": "DELETE /api/v1/messages/conversations/{id}\nDELETE /api/v1/messages/conversations/{id}/block\nDELETE /api/v1/messages/conversations/{id}/members/me\nGET /api/v1/messages/colleagues\nGET /api/v1/messages/conversations\nGET /api/v1/messages/conversations/{id}/messages\nGET /api/v1/messages/ice\nGET /api/v1/messages/unread\nPOST /api/v1/messages/conversations\nPOST /api/v1/messages/conversations/{id}/block\nPOST /api/v1/messages/conversations/{id}/members\nPOST /api/v1/messages/conversations/{id}/messages\nPOST /api/v1/messages/conversations/{id}/read\nPOST /api/v1/messages/conversations/{id}/signal\nPOST /api/v1/messages/ice/report",
+  "content": "DELETE /api/v1/messages/conversations/{id}\nDELETE /api/v1/messages/conversations/{id}/block\nDELETE /api/v1/messages/conversations/{id}/members/me\nGET /api/v1/messages/colleagues\nGET /api/v1/messages/conversations\nGET /api/v1/messages/conversations/{id}/attachments/{aid}/relay\nGET /api/v1/messages/conversations/{id}/messages\nGET /api/v1/messages/ice\nGET /api/v1/messages/unread\nPOST /api/v1/messages/conversations\nPOST /api/v1/messages/conversations/{id}/attachments/{aid}/held\nPOST /api/v1/messages/conversations/{id}/attachments/{aid}/relay\nPOST /api/v1/messages/conversations/{id}/block\nPOST /api/v1/messages/conversations/{id}/members\nPOST /api/v1/messages/conversations/{id}/messages\nPOST /api/v1/messages/conversations/{id}/read\nPOST /api/v1/messages/conversations/{id}/signal\nPOST /api/v1/messages/ice/report",
   "source": "backend/internal/server/testdata/routes.txt"
  },
  {
