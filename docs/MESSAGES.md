@@ -113,7 +113,7 @@ Cursor нь `(created_at, id)` хос: RFC3339Nano цаг, `|`, id-г **URL-safe
 | `GET /conversations` | Workspace-ийн яриа, сүүлийн мессеж, `unread` (яриа бүрт 100 хүртэл тоолно), `blocked`; хамгийн ихдээ 200 яриа | 200 |
 | `POST /conversations` | Яриа нээх: `{"kind":"org","slug":…}`, `{"kind":"staff","member_ids":[…],"title":…}` эсвэл `{"kind":"partner","partnership_id":…}` (идэвхтэй түншлэлгүй бол 404) | 201 шинэ, 200 байсан |
 | `GET /conversations/{id}/messages` | Хуудас, хуучнаас шинэ рүү. `?after=`, `?before=` (хоёулаа нэг дор биш), `?limit=` (1–100, анхдагч 50) | 200 `{messages, next}` |
-| `POST /conversations/{id}/messages` | `{"body":…}` бичих | 201 |
+| `POST /conversations/{id}/messages` | `{"body":…, "attachments": […]}` бичих; хавсралттай бол `body` хоосон байж болно ([MESSAGES_P2P.md](MESSAGES_P2P.md#2-р-шат-хавсралт-p2p-ээр)) | 201 |
 | `POST /conversations/{id}/read` | Уншсан тэмдэг | 204 |
 | `POST /conversations/{id}/signal` | WebRTC offer/answer/candidate-ийг ярианы өөр оролцогчид (`{"to": sender_peer, "data": {…}}`), хадгалахгүй: [MESSAGES_P2P.md](MESSAGES_P2P.md#1-р-шат-дохиолол) | 204 |
 | `POST /conversations/{id}/members` | `staff` бүлэгт гишүүн нэмэх: `{"user_ids":[…]}` | 204 |
@@ -126,7 +126,7 @@ Cursor нь `(created_at, id)` хос: RFC3339Nano цаг, `|`, id-г **URL-safe
 | `GET /colleagues` | Өөрийн байгууллагын бусад идэвхтэй гишүүн `{id, name}` (хамгийн ихдээ 1000); гишүүн бүрт нээлттэй, `messages.reply` шаардахгүй | 200 |
 
 Мессеж: `id`, `sender_id`, `sender_name`, `staff_name` (зөвхөн байгууллагын нэрээр бичсэн хариуд),
-`as_tenant`, `sender_peer` (P2P-ийн нэр), `body`, `created_at`. Иргэнд байгууллагын нэрээр бичсэн хариуны `sender_id` ирэхгүй:
+`as_tenant`, `sender_peer` (P2P-ийн нэр), `body`, `attachments` (байвал), `created_at`. Иргэнд байгууллагын нэрээр бичсэн хариуны `sender_id` ирэхгүй:
 хэн бичсэнийг `staff_name` хэлнэ.
 
 ### Алдааны код
@@ -154,7 +154,7 @@ Cursor нь `(created_at, id)` хос: RFC3339Nano цаг, `|`, id-г **URL-safe
 
 ## v1-д ороогүй
 
-Файл, зураг хавсаргах; мессеж засах, устгах; reaction; «бичиж байна…» тэмдэг; дуудлага; уншсан
+Мессеж засах, устгах; reaction; «бичиж байна…» тэмдэг; дуудлага; уншсан
 эсэхийг нөгөө талд харуулах; иргэн хооронд чатлах; байгууллага иргэнд эхэлж бичих (зөвхөн иргэний
 эхлүүлсэн thread-д хариулна). Эдгээрийг дараа нь тус тусад нь нэмнэ.
 

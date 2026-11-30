@@ -67,4 +67,13 @@ export const messages = {
     mn: "Энэ байгууллага танд хариулах боломжийг хаасан",
     en: "This organisation has closed replies to you",
   },
+  "messages.attach.add": { mn: "Файл хавсаргах", en: "Attach files" },
+  "messages.attach.download": { mn: "Татах", en: "Download" },
+  "messages.attach.save": { mn: "Хадгалах", en: "Save" },
+  "messages.attach.offline": {
+    mn: "Илгээгч онлайн биш байна, дараа дахин оролдоно уу",
+    en: "The sender is not online; try again later",
+  },
+  "messages.attach.gone": { mn: "Энэ файл илгээгчийн төхөөрөмж дээр алга", en: "The sender's device no longer has this file" },
+  "messages.attach.file": { mn: "Файл", en: "File" },
 };

@@ -154,13 +154,14 @@ func (s *Store) handlePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var body struct {
-		Body string `json:"body"`
+		Body        string       `json:"body"`
+		Attachments []Attachment `json:"attachments"`
 	}
-	if err := httpx.DecodeLimited(r, &body, 1<<15); err != nil {
+	if err := httpx.DecodeLimited(r, &body, 1<<17); err != nil {
 		httpx.Error(w, http.StatusBadRequest, "malformed request body")
 		return
 	}
-	m, err := s.Post(r.Context(), claims, chi.URLParam(r, "id"), body.Body)
+	m, err := s.Post(r.Context(), claims, chi.URLParam(r, "id"), body.Body, body.Attachments)
 	if err != nil {
 		fail(w, r, err)
 		return

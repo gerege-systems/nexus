@@ -561,12 +561,17 @@
  },
  {
   "title": "Мессеж: иргэн ба байгууллага, ажилтнууд хоорондоо › API",
-  "content": "Бүх зам `/api/v1/messages` дор, нэвтэрсэн хэрэглэгчид. `{id}` нь ярианы UUID.\n\n| Метод ба зам | Юу хийх | Амжилт |\n| --- | --- | --- |\n| `GET /conversations` | Workspace-ийн яриа, сүүлийн мессеж, `unread` (яриа бүрт 100 хүртэл тоолно), `blocked`; хамгийн ихдээ 200 яриа | 200 |\n| `POST /conversations` | Яриа нээх: `{\"kind\":\"org\",\"slug\":…}`, `{\"kind\":\"staff\",\"member_ids\":[…],\"title\":…}` эсвэл `{\"kind\":\"partner\",\"partnership_id\":…}` (идэвхтэй түншлэлгүй бол 404) | 201 шинэ, 200 байсан |\n| `GET /conversations/{id}/messages` | Хуудас, хуучнаас шинэ рүү. `?after=`, `?before=` (хоёулаа нэг дор биш), `?limit=` (1–100, анхдагч 50) | 200 `{messages, next}` |\n| `POST /conversations/{id}/messages` | `{\"body\":…}` бичих | 201 |\n| `POST /conversations/{id}/read` | Уншсан тэмдэг | 204 |\n| `POST /conversations/{id}/signal` | WebRTC offer/answer/candidate-ийг ярианы өөр оролцогчид (`{\"to\": sender_peer, \"data\": {…}}`), хадгалахгүй: [MESSAGES_P2P.md](MESSAGES_P2P.md#1-р-шат-дохиолол) | 204 |\n| `POST /conversations/{id}/members` | `staff` бүлэгт гишүүн нэмэх: `{\"user_ids\":[…]}` | 204 |\n| `DELETE /conversations/{id}/members/me` | `staff` ярианаас гарах | 204 |\n| `DELETE /conversations/{id}` | «Чат устгах»: зөвхөн өөрт (доор) | 204 |\n| `POST /conversations/{id}/block` | Иргэнийг блоклох (`messages.reply` эрхтэй) | 204 |\n| `DELETE /conversations/{id}/block` | Блок тайлах (`messages.reply` эрхтэй) | 204 |\n| `GET /unread` | Уншаагүй мессежтэй ярианы тоо: `{\"count\":n}` (мессеж биш, яриа) | 200 |\n| `GET /ice`, `POST /ice/report` | P2P-ийн TURN credential ба сүлжээний хэмжилт: [MESSAGES_P2P.md](MESSAGES_P2P.md#0-р-шат-ажиллуулах) | 200 / 204 |\n| `GET /colleagues` | Өөрийн байгууллагын бусад идэвхтэй гишүүн `{id, name}` (хамгийн ихдээ 1000); гишүүн бүрт нээлттэй, `messages.reply` шаардахгүй | 200 |",
+  "content": "Бүх зам `/api/v1/messages` дор, нэвтэрсэн хэрэглэгчид. `{id}` нь ярианы UUID.",
   "source": "docs/MESSAGES.md"
  },
  {
   "title": "Мессеж: иргэн ба байгууллага, ажилтнууд хоорондоо › API",
-  "content": "Мессеж: `id`, `sender_id`, `sender_name`, `staff_name` (зөвхөн байгууллагын нэрээр бичсэн хариуд),\n`as_tenant`, `sender_peer` (P2P-ийн нэр), `body`, `created_at`. Иргэнд байгууллагын нэрээр бичсэн хариуны `sender_id` ирэхгүй:\nхэн бичсэнийг `staff_name` хэлнэ.",
+  "content": "| Метод ба зам | Юу хийх | Амжилт |\n| --- | --- | --- |\n| `GET /conversations` | Workspace-ийн яриа, сүүлийн мессеж, `unread` (яриа бүрт 100 хүртэл тоолно), `blocked`; хамгийн ихдээ 200 яриа | 200 |\n| `POST /conversations` | Яриа нээх: `{\"kind\":\"org\",\"slug\":…}`, `{\"kind\":\"staff\",\"member_ids\":[…],\"title\":…}` эсвэл `{\"kind\":\"partner\",\"partnership_id\":…}` (идэвхтэй түншлэлгүй бол 404) | 201 шинэ, 200 байсан |\n| `GET /conversations/{id}/messages` | Хуудас, хуучнаас шинэ рүү. `?after=`, `?before=` (хоёулаа нэг дор биш), `?limit=` (1–100, анхдагч 50) | 200 `{messages, next}` |\n| `POST /conversations/{id}/messages` | `{\"body\":…, \"attachments\": […]}` бичих; хавсралттай бол `body` хоосон байж болно ([MESSAGES_P2P.md](MESSAGES_P2P.md#2-р-шат-хавсралт-p2p-ээр)) | 201 |\n| `POST /conversations/{id}/read` | Уншсан тэмдэг | 204 |\n| `POST /conversations/{id}/signal` | WebRTC offer/answer/candidate-ийг ярианы өөр оролцогчид (`{\"to\": sender_peer, \"data\": {…}}`), хадгалахгүй: [MESSAGES_P2P.md](MESSAGES_P2P.md#1-р-шат-дохиолол) | 204 |\n| `POST /conversations/{id}/members` | `staff` бүлэгт гишүүн нэмэх: `{\"user_ids\":[…]}` | 204 |\n| `DELETE /conversations/{id}/members/me` | `staff` ярианаас гарах | 204 |\n| `DELETE /conversations/{id}` | «Чат устгах»: зөвхөн өөрт (доор) | 204 |\n| `POST /conversations/{id}/block` | Иргэнийг блоклох (`messages.reply` эрхтэй) | 204 |\n| `DELETE /conversations/{id}/block` | Блок тайлах (`messages.reply` эрхтэй) | 204 |\n| `GET /unread` | Уншаагүй мессежтэй ярианы тоо: `{\"count\":n}` (мессеж биш, яриа) | 200 |\n| `GET /ice`, `POST /ice/report` | P2P-ийн TURN credential ба сүлжээний хэмжилт: [MESSAGES_P2P.md](MESSAGES_P2P.md#0-р-шат-ажиллуулах) | 200 / 204 |\n| `GET /colleagues` | Өөрийн байгууллагын бусад идэвхтэй гишүүн `{id, name}` (хамгийн ихдээ 1000); гишүүн бүрт н",
+  "source": "docs/MESSAGES.md"
+ },
+ {
+  "title": "Мессеж: иргэн ба байгууллага, ажилтнууд хоорондоо › API",
+  "content": "ээлттэй, `messages.reply` шаардахгүй | 200 |\n\nМессеж: `id`, `sender_id`, `sender_name`, `staff_name` (зөвхөн байгууллагын нэрээр бичсэн хариуд),\n`as_tenant`, `sender_peer` (P2P-ийн нэр), `body`, `attachments` (байвал), `created_at`. Иргэнд байгууллагын нэрээр бичсэн хариуны `sender_id` ирэхгүй:\nхэн бичсэнийг `staff_name` хэлнэ.",
   "source": "docs/MESSAGES.md"
  },
  {
@@ -581,7 +586,7 @@
  },
  {
   "title": "Мессеж: иргэн ба байгууллага, ажилтнууд хоорондоо › v1-д ороогүй",
-  "content": "Файл, зураг хавсаргах; мессеж засах, устгах; reaction; «бичиж байна…» тэмдэг; дуудлага; уншсан\nэсэхийг нөгөө талд харуулах; иргэн хооронд чатлах; байгууллага иргэнд эхэлж бичих (зөвхөн иргэний\nэхлүүлсэн thread-д хариулна). Эдгээрийг дараа нь тус тусад нь нэмнэ.",
+  "content": "Мессеж засах, устгах; reaction; «бичиж байна…» тэмдэг; дуудлага; уншсан\nэсэхийг нөгөө талд харуулах; иргэн хооронд чатлах; байгууллага иргэнд эхэлж бичих (зөвхөн иргэний\nэхлүүлсэн thread-д хариулна). Эдгээрийг дараа нь тус тусад нь нэмнэ.",
   "source": "docs/MESSAGES.md"
  },
  {
@@ -591,7 +596,7 @@
  },
  {
   "title": "Мессенжер v2: файл P2P-ээр, түр relay, олон улсын TURN (төлөвлөгөө)",
-  "content": "Төлөв: **0–1-р шат хэрэгжсэн** (`GET /messages/ice`, хэмжилт, дохиолол), бусад нь санал. Одоогийн мессенжер: [MESSAGES.md](MESSAGES.md).",
+  "content": "Төлөв: **0–2-р шат хэрэгжсэн** (`GET /messages/ice`, хэмжилт, дохиолол, 1:1 хавсралт P2P-ээр), бусад нь санал. Одоогийн мессенжер: [MESSAGES.md](MESSAGES.md).",
   "source": "docs/MESSAGES_P2P.md"
  },
  {
@@ -642,6 +647,11 @@
  {
   "title": "Мессенжер v2: файл P2P-ээр, түр relay, олон улсын TURN (төлөвлөгөө) › 1-р шат: дохиолол",
   "content": "- `POST /messages/conversations/{id}/signal` `{\"to\": \u003cpeer\u003e, \"data\": {…}}` — `data` нь JSON объект, ≤ 6000 байт.\n  Сервер `registry.conversation_recipients`-ээр (дуудагч оролцогч мөн эсэх, `to` бусад оролцогчийн нэг мөн эсэх)\n  шалгаад `pg_notify('nexus_signal', …)`-аар дамжуулна; replica бүрийн live hub хүлээн авагчийн SSE урсгалд\n  `event: signal`, `data: {\"c\": \u003cяриа\u003e, \"from\": \u003cpeer\u003e, \"d\": {…}}` болгож өгнө. Хадгалахгүй, хүлээн авагч онлайн\n  биш бол алга болно (dialer 30 секундэд бууж өгнө). 2/с, burst 60 хэрэглэгч бүрт (replica тус бүрт).\n- **Peer нэр:** `sender_peer` = `hex(sha256(\"nexus-peer:\" + яриа + \":\" + хэрэглэгч))[:32]` — мессеж бүрт. Иргэнд\n  байгууллагын ажилтны account id өгдөггүй дүрэм хэвээр: peer нэр зөвхөн тэр ярианд л утгатай.\n- Алдаа: 400 (`to` 32 тэмдэгт биш, `data` объект биш эсвэл том), 404 (яриа таных биш, peer тэнд байхгүй, өөртөө), 429.\n- Клиент: `frontends/classic/src/features/messages/peer.ts` — `dial(яриа, peer)` → `RTCDataChannel`, `answer(fn)`\n  ирсэн offer бүрт хариулна. Candidate offer-оос өмнө хүрэхгүй (dialer илгээхээ хүлээнэ, хүлээн авагч\n  remote description тавигдтал хадгална). `shared/live.ts`-ийн `onSignal`.",
+  "source": "docs/MESSAGES_P2P.md"
+ },
+ {
+  "title": "Мессенжер v2: файл P2P-ээр, түр relay, олон улсын TURN (төлөвлөгөө) › 2-р шат: хавсралт P2P-ээр",
+  "content": "- **Мессеж:** `POST …/messages` `{\"body\": \"\", \"attachments\": [{id, name, size, type, root, thumb?}]}` — ≤ 10 файл, файл\n  бүр ≤ 4 ГБ, `thumb` зөвхөн `data:image/webp;base64,` ≤ 11000 тэмдэгт; нэр зам агуулахгүй. Хавсралттай мессеж текстгүй\n  байж болно (migration 00232: `registry.messages.attachments jsonb`, `post_message(uuid, text, jsonb)`). Сервер файлын\n  байтыг хэзээ ч авахгүй.\n- **root:** 64 КиБ chunk бүрийн sha256-ийг залгаад дахин sha256 (hex). Хүлээн авагч бүгдийг авсны дараа шалгана, таарахгүй\n  бол хаяна.\n- **Илгээгч:** сонгосон файлыг OPFS-д (`p2p/\u003cяриа\u003e/\u003cхавсралт\u003e`) хадгална, OPFS-гүй бол хуудасны санах ойд. Мессенжер\n  нээлттэй байх хугацаанд ирсэн хүсэлтэд өгнө (`serveFiles`). Зөвхөн тэр ярианд илгээсэн файлаа өгнө.\n- **Хүлээн авагч:** «Татах» → `dial(яриа, sender_peer)`, channel `file:\u003cid\u003e` → `{\"size\": n}` + chunk-ууд (backpressure:\n  `bufferedAmount` 4 МБ-аас дээш бол хүлээнэ) → root шалгана → OPFS-д хадгалж (дараагийн удаа шууд), татаж өгнө.\n  Илгээгч онлайн биш бол «Илгээгч онлайн биш байна», файл алга бол «…төхөөрөмж дээр алга».\n- **Шалгасан:** Chromium-ийн хоёр тусдаа context-ийн хооронд жинхэнэ WebRTC-ээр 32 МБ (7.8 МБ/с, loopback), sha256 таарна;\n  дахин татахад OPFS-ээс; өөр ярианаас хүсэхэд `gone`.\n- **Хязгаар (дараа):** тасарвал эхнээс нь (resume байхгүй); хүлээн авагч бүх chunk-ийг санах ойд цуглуулна — маш том\n  файлд OPFS руу шууд бичих. Олон эзэмшигч (swarm), түр relay — 3–4-р шат.",
   "source": "docs/MESSAGES_P2P.md"
  },
  {

@@ -36,7 +36,7 @@ import { useShareRequests } from "@/features/profile-detail/profile-detail";
 import { useRequests } from "./requests";
 import { Thread } from "./thread";
 import { FilterGroups, FilterTray, useOwnCounts, type FilterGroup } from "./filters";
-import { useICEProbe } from "./ice";
+import { useP2P } from "./attachments";
 
 /** What a conversation is called, to this reader. */
 export function titleOf(c: Conversation, home: boolean, me: string | undefined): string {
@@ -114,7 +114,7 @@ export function Messenger() {
   // workspace's own. It is switched to at once, so a notification lands where it points (2026-11-14); failing
   // that, the switch is offered.
   const elsewhere = !!wanted && !!me && wanted !== me.tenant_id && (mode ? true : !!openId && !!list && !current);
-  useICEProbe();
+  useP2P();
   const [tried, setTried] = useState(false);
   useEffect(() => {
     if (!elsewhere || tried) return;
@@ -389,7 +389,7 @@ export function Messenger() {
                             className={cn("min-w-0 flex-1 truncate text-[14px]", unread ? "font-semibold text-foreground" : "text-subtle")}
                           >
                             {c.last_message
-                              ? `${c.last_message.sender_id && c.last_message.sender_id === me?.id ? `${t("messages.view.you")}: ` : c.last_message.sender_name ? `${c.last_message.sender_name}: ` : ""}${c.last_message.body}`
+                              ? `${c.last_message.sender_id && c.last_message.sender_id === me?.id ? `${t("messages.view.you")}: ` : c.last_message.sender_name ? `${c.last_message.sender_name}: ` : ""}${c.last_message.body || t("messages.attach.file")}`
                               : ""}
                           </span>
                           {unread ? (

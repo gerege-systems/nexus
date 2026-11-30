@@ -23,7 +23,8 @@ import { onLive } from "@/shared/live";
 import { useShareCards } from "@/features/profile-detail/share-card";
 import { useI18n } from "@/shared/i18n";
 import { Face, PartnerAction, PartnerInfo, ThreadCards, ThreadSlots, type ThreadCard } from "@/shared/messages-shell";
-import { cursorOf, messagesApi, partyOf, type Conversation, type Message } from "./api";
+import { cursorOf, messagesApi, partyOf, type Attachment, type Conversation, type Message } from "./api";
+import { AttachButton, Attachments } from "./attachments";
 
 const GROUP_MS = 5 * 60 * 1000;
 // A quiet hour, or a new day, puts the time in the middle of the thread, as a messenger does.
@@ -167,8 +168,8 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
       .finally(() => (loadingOlder.current = false));
   };
 
-  const deliver = (temp: string, body: string) => {
-    messagesApi.send(id, body).then(
+  const deliver = (temp: string, body: string, attachments?: Attachment[]) => {
+    messagesApi.send(id, body, attachments).then(
       (sent) => {
         setItems((now) =>
           merge(
@@ -187,21 +188,22 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
     );
   };
 
-  const send = () => {
+  const send = (attachments?: Attachment[]) => {
     const body = draft.trim();
-    if (!body) return;
+    if (!body && !attachments?.length) return;
     const temp = crypto.randomUUID();
+    const at = new Date().toISOString();
     setItems((now) => [
       ...now,
-      { id: temp, sender_id: me, sender_name: "", as_tenant: false, body, created_at: new Date().toISOString(), pending: true },
+      { id: temp, sender_id: me, sender_name: "", as_tenant: false, body, attachments, created_at: at, pending: true },
     ]);
     setDraft("");
-    deliver(temp, body);
+    deliver(temp, body, attachments);
   };
 
   const retry = (m: Item) => {
     setItems((now) => now.map((n) => (n.id === m.id ? { ...n, pending: true, failed: undefined } : n)));
-    deliver(m.id, m.body);
+    deliver(m.id, m.body, m.attachments);
   };
 
   const toggleBlock = () =>
@@ -398,6 +400,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
                         <span aria-hidden className="w-10 flex-none" />
                       )}
                       <div
+                        hidden={!m.body}
                         title={formatMoment(m.created_at)}
                         className={cn(
                           "px-3 py-2 text-[15px] leading-snug break-words whitespace-pre-wrap",
@@ -409,6 +412,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
                         {m.body}
                       </div>
                     </div>
+                    <Attachments m={m} conversation={id} mine={mine} />
                     {/* A burst's time under its last message, as a messenger shows it. */}
                     {last && !m.failed && !m.pending ? (
                       <span className={cn("nx-msg-time mt-0.5 px-1 text-[11px] text-subtle", !mine && "ms-12")}>
@@ -444,6 +448,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
                 send();
               }}
             >
+              <AttachButton conversation={id} onReady={send} />
               <textarea
                 aria-label={t("messages.field.compose")}
                 placeholder={t("messages.field.compose")}
