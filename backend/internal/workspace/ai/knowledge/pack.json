@@ -561,7 +561,12 @@
  },
  {
   "title": "Мессеж: иргэн ба байгууллага, ажилтнууд хоорондоо › API",
-  "content": "Бүх зам `/api/v1/messages` дор, нэвтэрсэн хэрэглэгчид. `{id}` нь ярианы UUID.\n\n| Метод ба зам | Юу хийх | Амжилт |\n| --- | --- | --- |\n| `GET /conversations` | Workspace-ийн яриа, сүүлийн мессеж, `unread` (яриа бүрт 100 хүртэл тоолно), `blocked`; хамгийн ихдээ 200 яриа | 200 |\n| `POST /conversations` | Яриа нээх: `{\"kind\":\"org\",\"slug\":…}`, `{\"kind\":\"staff\",\"member_ids\":[…],\"title\":…}` эсвэл `{\"kind\":\"partner\",\"partnership_id\":…}` (идэвхтэй түншлэлгүй бол 404) | 201 шинэ, 200 байсан |\n| `GET /conversations/{id}/messages` | Хуудас, хуучнаас шинэ рүү. `?after=`, `?before=` (хоёулаа нэг дор биш), `?limit=` (1–100, анхдагч 50) | 200 `{messages, next}` |\n| `POST /conversations/{id}/messages` | `{\"body\":…}` бичих | 201 |\n| `POST /conversations/{id}/read` | Уншсан тэмдэг | 204 |\n| `POST /conversations/{id}/members` | `staff` бүлэгт гишүүн нэмэх: `{\"user_ids\":[…]}` | 204 |\n| `DELETE /conversations/{id}/members/me` | `staff` ярианаас гарах | 204 |\n| `DELETE /conversations/{id}` | «Чат устгах»: зөвхөн өөрт (доор) | 204 |\n| `POST /conversations/{id}/block` | Иргэнийг блоклох (`messages.reply` эрхтэй) | 204 |\n| `DELETE /conversations/{id}/block` | Блок тайлах (`messages.reply` эрхтэй) | 204 |\n| `GET /unread` | Уншаагүй мессежтэй ярианы тоо: `{\"count\":n}` (мессеж биш, яриа) | 200 |\n| `GET /colleagues` | Өөрийн байгууллагын бусад идэвхтэй гишүүн `{id, name}` (хамгийн ихдээ 1000); гишүүн бүрт нээлттэй, `messages.reply` шаардахгүй | 200 |\n\nМессеж: `id`, `sender_id`, `sender_name`, `staff_name` (зөвхөн байгууллагын нэрээр бичсэн хариуд),\n`as_tenant`, `body`, `created_at`. Иргэнд байгууллагын нэрээр бичсэн хариуны `sender_id` ирэхгүй:\nхэн бичсэнийг `staff_name` хэлнэ.",
+  "content": "Бүх зам `/api/v1/messages` дор, нэвтэрсэн хэрэглэгчид. `{id}` нь ярианы UUID.\n\n| Метод ба зам | Юу хийх | Амжилт |\n| --- | --- | --- |\n| `GET /conversations` | Workspace-ийн яриа, сүүлийн мессеж, `unread` (яриа бүрт 100 хүртэл тоолно), `blocked`; хамгийн ихдээ 200 яриа | 200 |\n| `POST /conversations` | Яриа нээх: `{\"kind\":\"org\",\"slug\":…}`, `{\"kind\":\"staff\",\"member_ids\":[…],\"title\":…}` эсвэл `{\"kind\":\"partner\",\"partnership_id\":…}` (идэвхтэй түншлэлгүй бол 404) | 201 шинэ, 200 байсан |\n| `GET /conversations/{id}/messages` | Хуудас, хуучнаас шинэ рүү. `?after=`, `?before=` (хоёулаа нэг дор биш), `?limit=` (1–100, анхдагч 50) | 200 `{messages, next}` |\n| `POST /conversations/{id}/messages` | `{\"body\":…}` бичих | 201 |\n| `POST /conversations/{id}/read` | Уншсан тэмдэг | 204 |\n| `POST /conversations/{id}/members` | `staff` бүлэгт гишүүн нэмэх: `{\"user_ids\":[…]}` | 204 |\n| `DELETE /conversations/{id}/members/me` | `staff` ярианаас гарах | 204 |\n| `DELETE /conversations/{id}` | «Чат устгах»: зөвхөн өөрт (доор) | 204 |\n| `POST /conversations/{id}/block` | Иргэнийг блоклох (`messages.reply` эрхтэй) | 204 |\n| `DELETE /conversations/{id}/block` | Блок тайлах (`messages.reply` эрхтэй) | 204 |\n| `GET /unread` | Уншаагүй мессежтэй ярианы тоо: `{\"count\":n}` (мессеж биш, яриа) | 200 |\n| `GET /ice`, `POST /ice/report` | P2P-ийн TURN credential ба сүлжээний хэмжилт: [MESSAGES_P2P.md](MESSAGES_P2P.md#0-р-шат-ажиллуулах) | 200 / 204 |\n| `GET /colleagues` | Өөрийн байгууллагын бусад идэвхтэй гишүүн `{id, name}` (хамгийн ихдээ 1000); гишүүн бүрт нээлттэй, `messages.reply` шаардахгүй | 200 |",
+  "source": "docs/MESSAGES.md"
+ },
+ {
+  "title": "Мессеж: иргэн ба байгууллага, ажилтнууд хоорондоо › API",
+  "content": "Мессеж: `id`, `sender_id`, `sender_name`, `staff_name` (зөвхөн байгууллагын нэрээр бичсэн хариуд),\n`as_tenant`, `body`, `created_at`. Иргэнд байгууллагын нэрээр бичсэн хариуны `sender_id` ирэхгүй:\nхэн бичсэнийг `staff_name` хэлнэ.",
   "source": "docs/MESSAGES.md"
  },
  {
@@ -583,6 +588,66 @@
   "title": "Мессеж: иргэн ба байгууллага, ажилтнууд хоорондоо › Хаана юу байна",
   "content": "| Юу | Файл |\n| --- | --- |\n| Хүснэгт, RLS, definer функцүүд, эрх | `backend/db/migrations/00197_messages.sql` (+ 00198–00199, 00201 түншүүд, 00223 чат устгах, 00225) |\n| Live урсгал | `backend/internal/platform/live/`, `backend/db/migrations/00216_live_events.sql` |\n| HTTP, store, мэдэгдэл | `backend/internal/workspace/messages/` |\n| Дэлгэц | `frontends/classic/src/features/messages/` |",
   "source": "docs/MESSAGES.md"
+ },
+ {
+  "title": "Мессенжер v2: файл P2P-ээр, түр relay, олон улсын TURN (төлөвлөгөө)",
+  "content": "Төлөв: **0-р шат хэрэгжсэн** (`GET /messages/ice`, хэмжилт), бусад нь санал. Одоогийн мессенжер: [MESSAGES.md](MESSAGES.md).",
+  "source": "docs/MESSAGES_P2P.md"
+ },
+ {
+  "title": "Мессенжер v2: файл P2P-ээр, түр relay, олон улсын TURN (төлөвлөгөө) › Зорилго",
+  "content": "1. Олон хүнийг хооронд нь холбохдоо Nexus серверт ачаалал өгөхгүй.\n2. Бүх төрлийн хавсралт (зураг, видео, дуу, баримт, архив — дурын MIME, том файл).\n3. Файл Nexus-ийн мэдээллийн санд, backend-ээр дамжихгүй. Шаардлагатай үед л **шифрлэгдсэн, түр** relay-д\n   байж, хүргэгдмэгц эсвэл хугацаа дуусмагц устна.\n4. Олон улсад ажиллана: хэрэглэгч аль ч улсад, аль ч сүлжээнд (CGNAT, корпорацийн firewall, UDP хаалттай) холбогдоно.",
+  "source": "docs/MESSAGES_P2P.md"
+ },
+ {
+  "title": "Мессенжер v2: файл P2P-ээр, түр relay, олон улсын TURN (төлөвлөгөө) › Гол шийдвэр: гурван давхар",
+  "content": "| Давхар | Юу | Хаана | Nexus backend-ийн ачаалал |\n| --- | --- | --- | --- |\n| 1. Шуудан | Текст, хавсралтын метадата (нэр, хэмжээ, MIME, sha256, ≤ 8 КБ thumbnail, шифрийн түлхүүр) | `registry.messages` (одоогийнх шиг) | ~1 КБ мессеж бүрт |\n| 2. P2P | Файлын байт, «бичиж байна…», дуудлага | WebRTC DataChannel; шууд, эсвэл өөрсдийн TURN-ээр | Зөвхөн дохиолол (хэдэн КБ, хадгалахгүй) |\n| 3. Түр relay | P2P амжихгүй үед файлын **шифрлэгдсэн** chunk | Өөрсдийн S3-нийцтэй объект сан (MinIO/Garage), бүс бүрт; presigned URL-ээр | Тэг — клиент объект сан руу шууд PUT/GET |\n\nТекст сервер дээр үлдэнэ: офлайн хүнд хүрэх, олон төхөөрөмж, iOS push, `org` thread-ийн «байгууллагын нэрээр\nолон ажилтан», блок, хурдны хязгаар бүгд үүн дээр тогтдог, ачаалал нь өчүүхэн.",
+  "source": "docs/MESSAGES_P2P.md"
+ },
+ {
+  "title": "Мессенжер v2: файл P2P-ээр, түр relay, олон улсын TURN (төлөвлөгөө) › Telegram, Messenger-ээс юу авах",
+  "content": "| Зарчим | Хаанаас | Бидэнд |\n| --- | --- | --- |\n| Файлыг хэсэгчилж дамжуулах, тасарвал үргэлжлүүлэх | Telegram (512 КБ part) | P2P 64 КБ chunk, relay 4 МБ part; chunk bitmap-аар үргэлжилнэ |\n| Hash-аар таних, давхардуулахгүй | Telegram (file reference), WhatsApp | `sha256` метадатад; forward = метадата л, дахин upload хийхгүй |\n| Мессежтэй хамт жижиг thumbnail | Telegram (stripped thumb), Messenger (blurhash) | ≤ 8 КБ WebP метадатад — файл татахаас өмнө харагдана |\n| Ойрын дата төв (DC) | Telegram (DC бүс бүрт), Messenger (edge) | TURN ба relay бүс бүрт; клиент хамгийн бага RTT-тайг сонгоно |\n| Хүргэгдмэгц сервер устгана | WhatsApp (хүргэсний дараа / 30 хоног) | Relay объект: бүх хүлээн авагч татмагц эсвэл TTL дуусмагц устна |\n| E2E шифрлэлт | Messenger (Labyrinth/Signal) | Файл бүрт клиент AES-256-GCM; relay ба TURN зөвхөн шифр харна. Текстийн E2EE — 6-р шат |\n| Олон төхөөрөмж, cursor sync | Telegram (`pts`) | Одоо байгаа `(created_at,id)` cursor |\n| Хүргэгдсэн / уншсан төлөв | Messenger | `last_read_at` бий — нөгөө талд харуулна |\n| Хүлээн авсан хүн цааш түгээнэ | BitTorrent | Татаж дууссан хүн бүр эзэмшигч болж бусдад өгнө — relay-гаас ч өмнө |",
+  "source": "docs/MESSAGES_P2P.md"
+ },
+ {
+  "title": "Мессенжер v2: файл P2P-ээр, түр relay, олон улсын TURN (төлөвлөгөө) › Файл хэрхэн хүрэх",
+  "content": "Хүлээн авагч бүр дараах дарааллаар оролдоно. Эхнийх нь амжвал зогсоно:\n\n1. **Онлайн эзэмшигчээс P2P** (илгээгч, эсвэл аль хэдийн татсан гишүүд), шууд холболтоор.\n2. **Мөн P2P, өөрсдийн TURN-ээр** (шууд холбогдож чадаагүй бол).\n3. **Түр relay-гаас.** Илгээгч relay руу хуулахдаа лазин байна: хүлээн авагч офлайн, эсвэл 1–2 алхам 30 секундэд\n   амжихгүй бол л хуулна. Бүлэгт нэг удаа хуулсан объектыг бүгд татна.\n\n```\nИлгээгч A            Nexus                Объект сан (бүс)       Хүлээн авагч B\n  | шифрлэнэ, OPFS    |                         |                      |\n  |-- POST message --\u003e| метадата + түлхүүр ------------- live -------\u003e|\n  |\u003c== signal (SDP/ICE, хадгалахгүй) ==\u003e|\u003c===================== signal ==\u003e|\n  |\u003c============ DataChannel: шууд эсвэл TURN (DTLS + AES-GCM) ========\u003e|  1, 2\n  | (B офлайн бол)    |                         |                      |\n  |-- POST relay ----\u003e| presigned PUT URL       |                      |\n  |=================== шифрлэгдсэн part ======\u003e|                      |\n  |                   |\u003c-- GET relay (эрх шалгана) --------------------|\n  |                   |-- presigned GET URL ----------------------------\u003e|\n  |                   |                         |====== part ========\u003e|  3\n  |                   |\u003c-- POST attachments/{id}/held ------------------| хүргэгдсэн\n  |                   |-- бүгд авсан бол DELETE -\u003e|                      |\n```",
+  "source": "docs/MESSAGES_P2P.md"
+ },
+ {
+  "title": "Мессенжер v2: файл P2P-ээр, түр relay, олон улсын TURN (төлөвлөгөө) › Файл хэрхэн хүрэх",
+  "content": "- **Дохиолол:** `POST /api/v1/messages/signal` `{conversation, to, data}`. Хоёр талын `may_read_conversation`\n  шалгаад `pg_notify('nexus_signal', …)`-аар хүлээн авагчийн `/me/live` урсгалд (`event: signal`). Санд бичихгүй,\n  ≤ 8000 байт. «Live үйл явдал өгөгдөлгүй» дүрмийн цорын ганц үл хамаарах зүйл — эрх шалгасан, зөвхөн хүлээн авагчид.\n- **Клиентийн хадгалалт:** вэб — OPFS, native — аппын sandbox.\n- **Бүрэн бүтэн байдал:** sha256 ба chunk-ийн hash жагсаалт метадатад — хуурамч эзэмшигч, эвдэрсэн relay part татгалзана.\n- **Аюулгүй рендер:** HTML/SVG/executable-ийг хэзээ ч inline үзүүлэхгүй, зөвхөн татна.",
+  "source": "docs/MESSAGES_P2P.md"
+ },
+ {
+  "title": "Мессенжер v2: файл P2P-ээр, түр relay, олон улсын TURN (төлөвлөгөө) › Түр relay: хугацаа ба устгал",
+  "content": "| Дүрэм | Утга |\n| --- | --- |\n| Хэзээ устах | Бүх хүлээн авагчийн (`org` thread-д: иргэн ба байгууллагын талаас нэг) `held` ирмэгц, эсвэл TTL дуусмагц — аль түрүүлсэн нь |\n| TTL | Анхдагч 7 хоног, distribution тохируулна (`MESSAGES_RELAY_TTL`, дээд 30). Объект сангийн lifecycle rule ч мөн адил — Nexus унасан ч устна |\n| Хэмжээ | Анхдагч 2 ГБ/файл, хэрэглэгч бүрийн relay квот (`quota` багцаар) |\n| Түлхүүр | Relay-д зөвхөн шифр. Түлхүүр Nexus-ийн санд, объект тусдаа санд — хоёуланг нь нэг дор авсан л уншина. 6-р шатад түлхүүрийг төхөөрөмж бүрийн нийтийн түлхүүрээр боож, серверт ч уншигдахгүй болгоно |\n| Хүргэгдсэн ч устсан | Relay устсаны дараа ч онлайн эзэмшигч байвал P2P-ээр авна; хэн ч үгүй бол «Файл хугацаа дууссан» |\n\nNexus backend файлын байтад хүрэхгүй: `workspace/files` (санд, 100 МБ) энэ зорилгод тохирохгүй тул тусдаа\n`platform/relay` багц — presigned URL олгох, `held` тоолох, устгах л хийнэ.",
+  "source": "docs/MESSAGES_P2P.md"
+ },
+ {
+  "title": "Мессенжер v2: файл P2P-ээр, түр relay, олон улсын TURN (төлөвлөгөө) › Олон улсын дэд бүтэц (өөрсдөө босгоно)",
+  "content": "| Юу | Шийдэл |\n| --- | --- |\n| TURN/STUN | coturn, бүс бүрт ≥ 1 (жишээ нь Улаанбаатар, Сөүл/Токио, Франкфурт, АНУ) |\n| Сүлжээний хаалт | Порт бүр: UDP 3478, TCP 3478, **TLS 443 (`turns:`)** — UDP хаалттай, зөвхөн HTTPS нээлттэй сүлжээ, улсад ажиллана |\n| Credential | TURN REST API: `GET /messages/ice` хэрэглэгч бүрт 10 минутын HMAC credential (`static-auth-secret`); хэрэглэгч бүрийн bandwidth хязгаар (`user-quota`, `max-bps`) |\n| Бүс сонгох | Клиент бүсүүдийн STUN-д RTT хэмжиж (≈ 200 мс), хамгийн ойр 2 бүсийн TURN-ийг ICE-д өгнө. GeoIP сан шаардлагагүй |\n| Relay объект сан | Бүс бүрт MinIO/Garage; илгээгч өөрийн ойрын бүсэд хуулна. Distribution өгөгдлийн байршлын шаардлагаар бүсээ хязгаарлана |\n| Тохиргоо | `MESSAGES_ICE_REGIONS` (бүс, URL, secret), `MESSAGES_RELAY_REGIONS` (бүс, endpoint, bucket) — тохируулаагүй бол P2P шууд холболт л |\n| Хяналт | `getStats` candidate төрөл (host/srflx/relay), relay байт, TURN ачааллыг одоо байгаа monitoring-д |",
+  "source": "docs/MESSAGES_P2P.md"
+ },
+ {
+  "title": "Мессенжер v2: файл P2P-ээр, түр relay, олон улсын TURN (төлөвлөгөө) › Шатууд",
+  "content": "| # | Юу | Дууссаныг юугаар шалгах |\n| --- | --- | --- |\n| 0 | **Дэд бүтэц ба хэмжилт.** Нэг бүсэд coturn (UDP/TCP/443), `GET /messages/ice`, ICE туршилт, telemetry | Шууд/TURN холболтын хувь бодит хэрэглэгч дээр мэдэгдэнэ |\n| 1 | **Дохиолол.** `POST /messages/signal`, `event: signal`, replica хооронд pg_notify | Хоёр replica дээрх хоёр хэрэглэгч DataChannel нээнэ; эрхгүй хүн 404 |\n| 2 | **1:1 хавсралт, P2P.** Migration: `messages.attachments jsonb` (≤ 10, ≤ 16 КБ), `post_message` өргөтгөл, `attachment_holders`. Клиент: AES-GCM, OPFS, chunk, backpressure, progress, resume, thumbnail | 1 ГБ файл тасалж-үргэлжлүүлж хүрнэ; Nexus bandwidth зөвхөн метадата |\n| 3 | **Түр relay.** `platform/relay`, presigned part upload/download, `held`, TTL + lifecycle rule, квот | Офлайн хүлээн авагч дараа нь авна; бүгд авмагц объект устна; TTL дараа сан хоосон |\n| 4 | **Swarm ба бүлэг.** Олон эзэмшигчээс зэрэг, `staff` бүлэг, `org` thread, forward = метадата | 50 хүний бүлэгт илгээгчээс гарах урсгал ≈ файлын 1–3 хэмжээ |\n| 5 | **Олон бүс.** 2+ бүсийн TURN ба relay, RTT-ээр сонгох; Native (iOS/Android/macOS/Windows) | Өөр тивд байгаа хоёр хэрэглэгч, UDP хаалттай сүлжээнээс файл солилцоно |\n| 6 | **Нэмэлт ба E2EE.** Уншсан тэмдэг, «бичиж байна…», reaction, засах/устгах, 1:1 дуудлага (ижил ICE); түлхүүрийг төхөөрөмжийн түлхүүрээр боох, дараа нь текстийн E2EE (MLS, RFC 9420) | Тус бүр өөрийн тесттэй |",
+  "source": "docs/MESSAGES_P2P.md"
+ },
+ {
+  "title": "Мессенжер v2: файл P2P-ээр, түр relay, олон улсын TURN (төлөвлөгөө) › 0-р шат: ажиллуулах",
+  "content": "1. Бүс бүрт coturn: [`deploy/coturn/turnserver.conf`](../deploy/coturn/turnserver.conf) — `static-auth-secret`,\n   сертификатын зам, NAT-ийн ард бол `external-ip`. Firewall: 3478 UDP/TCP, 443 TCP, 49152–65535 UDP.\n2. Backend: `MESSAGES_ICE_REGIONS=ub=turn-ub.example.net,fra=turn-fra.example.net:5349` (TLS-ийн порт, анхдагч 443),\n   `MESSAGES_TURN_SECRET=\u003ccoturn-ийнхтэй ижил\u003e`. Тохируулаагүй бол `regions: []`, хэмжилт ажиллахгүй.\n3. Мессенжер нээгдсэнээс 3 секундын дараа хөтөч өдөрт нэг удаа (`localStorage`) бүс бүрт ICE цуглуулж,\n   эхний хоёр бүсийн STUN-ээр NAT-ийн төрлийг тодорхойлоод `POST /messages/ice/report`-оор илгээнэ\n   (`frontends/classic/src/features/messages/ice.ts`). Peer-т юу ч явахгүй.\n4. Prometheus: `messages_ice_probes_total{region,best}`, `messages_ice_probe_rtt_seconds{region}`,\n   `messages_ice_nat_total{nat}`. Шийдвэр: `nat=\"symmetric\"`-ийн хувь = TURN-ээр дамжих холболтын доод хязгаар.\n\n| Метод ба зам | Юу | Амжилт |\n| --- | --- | --- |\n| `GET /messages/ice` | Бүс бүрийн `urls` (stun, turn udp/tcp, turns 443), 10 минутын `username` (`\u003cexpiry\u003e:\u003cuser\u003e`), `credential` (base64 HMAC-SHA1). `Cache-Control: no-store` | 200 `{regions, ttl}` |\n| `POST /messages/ice/report` | `{\"regions\":[{\"region\",\"best\",\"rtt_ms\"}],\"nat\"}` — `region` тохируулсан бүс, `best` host/srflx/relay/none, `nat` open/symmetric/unknown; бусад нь 400 | 204 |",
+  "source": "docs/MESSAGES_P2P.md"
+ },
+ {
+  "title": "Мессенжер v2: файл P2P-ээр, түр relay, олон улсын TURN (төлөвлөгөө) › Юу хийхгүй",
+  "content": "- WebTorrent нийтийн tracker, IPFS, гуравдагч TURN/CDN — файл, метадата бусдад ил болно.\n- Бүлэг видео дуудлага (\u003e 4 хүн) — SFU шаардана, тусдаа төлөвлөгөө.",
+  "source": "docs/MESSAGES_P2P.md"
+ },
+ {
+  "title": "Мессенжер v2: файл P2P-ээр, түр relay, олон улсын TURN (төлөвлөгөө) › Цөмийн дүрэм",
+  "content": "Хавсралт, P2P, түр relay нь аль ч апп-д зориулагдаагүй мессенжерийн ерөнхий чадвар — цөмд орно\n([APPS.md §0](APPS.md#0-хатуу-дүрэм-nexus-дээр-бизнесийн-апп-хөгжүүлэхгүй)).",
+  "source": "docs/MESSAGES_P2P.md"
  },
  {
   "title": "Mini App",
@@ -3316,7 +3381,7 @@
  },
  {
   "title": "API маршрут › /api/v1/messages",
-  "content": "DELETE /api/v1/messages/conversations/{id}\nDELETE /api/v1/messages/conversations/{id}/block\nDELETE /api/v1/messages/conversations/{id}/members/me\nGET /api/v1/messages/colleagues\nGET /api/v1/messages/conversations\nGET /api/v1/messages/conversations/{id}/messages\nGET /api/v1/messages/unread\nPOST /api/v1/messages/conversations\nPOST /api/v1/messages/conversations/{id}/block\nPOST /api/v1/messages/conversations/{id}/members\nPOST /api/v1/messages/conversations/{id}/messages\nPOST /api/v1/messages/conversations/{id}/read",
+  "content": "DELETE /api/v1/messages/conversations/{id}\nDELETE /api/v1/messages/conversations/{id}/block\nDELETE /api/v1/messages/conversations/{id}/members/me\nGET /api/v1/messages/colleagues\nGET /api/v1/messages/conversations\nGET /api/v1/messages/conversations/{id}/messages\nGET /api/v1/messages/ice\nGET /api/v1/messages/unread\nPOST /api/v1/messages/conversations\nPOST /api/v1/messages/conversations/{id}/block\nPOST /api/v1/messages/conversations/{id}/members\nPOST /api/v1/messages/conversations/{id}/messages\nPOST /api/v1/messages/conversations/{id}/read\nPOST /api/v1/messages/ice/report",
   "source": "backend/internal/server/testdata/routes.txt"
  },
  {
