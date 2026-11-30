@@ -38,6 +38,7 @@ const messagesApi = vi.hoisted(() => ({
   messages: vi.fn(),
   send: vi.fn(),
   read: vi.fn(async () => undefined),
+  typing: vi.fn(async () => undefined),
   addMembers: vi.fn(),
   leave: vi.fn(),
   block: vi.fn(),
@@ -329,4 +330,13 @@ test("«бичиж байна…» shows while the other side types, with the na
   FakeEventSource.last?.dispatchEvent(new MessageEvent("typing", { data: JSON.stringify({ c: "c1", from: "p-bank", d: {} }) }));
   expect(await screen.findByText(/messages.view.typing/)).toBeTruthy();
   expect(screen.getByText(/Хаан банк ·/)).toBeTruthy();
+});
+
+test("typing tells the other side, at most once in a few seconds", async () => {
+  openThread(org, [msg({})]);
+  const box = await screen.findByRole("textbox", { name: "messages.field.compose" });
+  fireEvent.change(box, { target: { value: "С" } });
+  fireEvent.change(box, { target: { value: "Са" } });
+  await waitFor(() => expect(messagesApi.typing).toHaveBeenCalledTimes(1));
+  expect(messagesApi.typing).toHaveBeenCalledWith("c1");
 });
