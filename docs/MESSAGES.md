@@ -121,6 +121,7 @@ Cursor нь `(created_at, id)` хос: RFC3339Nano цаг, `|`, id-г **URL-safe
 | `POST /conversations/{id}/block` | Иргэнийг блоклох (`messages.reply` эрхтэй) | 204 |
 | `DELETE /conversations/{id}/block` | Блок тайлах (`messages.reply` эрхтэй) | 204 |
 | `GET /unread` | Уншаагүй мессежтэй ярианы тоо: `{"count":n}` (мессеж биш, яриа) | 200 |
+| `GET /ice`, `POST /ice/report` | P2P-ийн TURN credential ба сүлжээний хэмжилт: [MESSAGES_P2P.md](MESSAGES_P2P.md#0-р-шат-ажиллуулах) | 200 / 204 |
 | `GET /colleagues` | Өөрийн байгууллагын бусад идэвхтэй гишүүн `{id, name}` (хамгийн ихдээ 1000); гишүүн бүрт нээлттэй, `messages.reply` шаардахгүй | 200 |
 
 Мессеж: `id`, `sender_id`, `sender_name`, `staff_name` (зөвхөн байгууллагын нэрээр бичсэн хариуд),

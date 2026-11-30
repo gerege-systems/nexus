@@ -41,6 +41,8 @@ func (s *Store) Routes(r chi.Router) {
 		mr.With(reply).Delete("/conversations/{id}/block", s.handleBlock(false))
 		mr.Get("/unread", s.handleUnread)
 		mr.Get("/colleagues", s.handleColleagues)
+		mr.Get("/ice", s.handleICE)
+		mr.Post("/ice/report", s.handleICEReport)
 	})
 }
 
