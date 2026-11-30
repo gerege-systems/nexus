@@ -83,6 +83,21 @@ var (
 	// warnings, not in a label.
 	appIsolationViolationsTotal = promauto.NewCounterVec(prometheus.CounterOpts{Name: "app_isolation_violations_total",
 		Help: "Requests and deploys an app isolation rule would refuse under enforce, by rule"}, []string{"rule"})
+
+	// iceProbesTotal counts the messenger's network probes (docs/MESSAGES_P2P.md, phase 0):
+	// the best ICE candidate a browser could gather against one of our TURN regions.
+	// region: the deployment's own MESSAGES_ICE_REGIONS. best: host|srflx|relay|none.
+	iceProbesTotal = promauto.NewCounterVec(prometheus.CounterOpts{Name: "messages_ice_probes_total",
+		Help: "Messenger ICE probes by TURN region and best candidate type"}, []string{"region", "best"})
+
+	iceProbeRTT = promauto.NewHistogramVec(prometheus.HistogramOpts{Name: "messages_ice_probe_rtt_seconds",
+		Help:    "Time from a probe's start to the region's first server-reflexive answer",
+		Buckets: []float64{.02, .05, .1, .2, .3, .5, 1, 2, 5}}, []string{"region"})
+
+	// iceNATTotal counts the probes by NAT mapping: open (one public port for every
+	// server: direct P2P works), symmetric (TURN only), unknown (fewer than two regions).
+	iceNATTotal = promauto.NewCounterVec(prometheus.CounterOpts{Name: "messages_ice_nat_total",
+		Help: "Messenger ICE probes by NAT mapping"}, []string{"nat"})
 )
 
 // Login methods and outcomes, as label values rather than strings typed at
@@ -99,6 +114,17 @@ const (
 	ResultSuccess = "success"
 	ResultFailure = "failure"
 )
+
+// RecordICEProbe counts one messenger ICE probe and, when the region answered, its round trip.
+func RecordICEProbe(region, best string, rttSeconds float64) {
+	iceProbesTotal.WithLabelValues(region, best).Inc()
+	if best != "none" && best != "host" {
+		iceProbeRTT.WithLabelValues(region).Observe(rttSeconds)
+	}
+}
+
+// RecordICENAT counts one probe's NAT mapping: open|symmetric|unknown.
+func RecordICENAT(nat string) { iceNATTotal.WithLabelValues(nat).Inc() }
 
 // RecordLogin counts one sign-in attempt.
 func RecordLogin(method string, ok bool) {

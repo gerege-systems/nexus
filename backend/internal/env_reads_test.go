@@ -78,6 +78,7 @@ var envReaders = map[string]string{
 	"internal/workspace/auth":                 "SESSION_IDLE_TIMEOUT and ALLOWED_ORIGINS",
 	"internal/workspace/emailverify":          "EMAIL_VERIFY_BASE_URL",
 	"internal/workspace/files":                "FILES_MAX_MB",
+	"internal/workspace/messages":             "the messenger's own TURN hosts: MESSAGES_ICE_REGIONS, MESSAGES_TURN_SECRET",
 	"internal/workspace/monitor":              "where the users' Grafana is: MONITOR_GRAFANA_URL, MONITOR_GRAFANA_INTERNAL_URL, MONITOR_OAUTH_SECRET, MONITOR_GRAFANA_ADMIN_PASSWORD",
 	"internal/workspace/identity":             "EID_APP_CALLBACKS, EMBED_HOSTS and PUBLIC_ORIGIN",
 	"internal/workspace/identity/eid":         "the e-ID sign-in rail: EID_*",

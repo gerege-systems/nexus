@@ -70,6 +70,7 @@ GET /api/v1/menus/requests | internal/workspace/auth.(*Handlers).Middleware-fm |
 GET /api/v1/messages/colleagues | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleColleagues-fm
 GET /api/v1/messages/conversations | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleList-fm
 GET /api/v1/messages/conversations/{id}/messages | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleMessages-fm
+GET /api/v1/messages/ice | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleICE-fm
 GET /api/v1/messages/unread | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleUnread-fm
 GET /api/v1/monitoring/cards | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/monitor.(*Handlers).session-fm | internal/workspace/monitor.(*Handlers).handleCards-fm
 GET /api/v1/monitoring/grafana/points | RateLimit > internal/workspace/monitor.(*Handlers).bearer-fm | internal/workspace/monitor.(*Handlers).handlePoints-fm
@@ -178,6 +179,7 @@ POST /api/v1/messages/conversations/{id}/block | internal/workspace/auth.(*Handl
 POST /api/v1/messages/conversations/{id}/members | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleAddMembers-fm
 POST /api/v1/messages/conversations/{id}/messages | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handlePost-fm
 POST /api/v1/messages/conversations/{id}/read | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleRead-fm
+POST /api/v1/messages/ice/report | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleICEReport-fm
 POST /api/v1/miniapps/{slug}/launch | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleLaunchMiniApp-fm
 POST /api/v1/oauth2/consent | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/ssoprovider.(*SSOProvider).HandleConsentDecision-fm
 POST /api/v1/offerings/requests | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/offerings.(*Store).handleRequest-fm

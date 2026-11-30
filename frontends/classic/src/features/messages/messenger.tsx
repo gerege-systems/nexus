@@ -36,6 +36,7 @@ import { useShareRequests } from "@/features/profile-detail/profile-detail";
 import { useRequests } from "./requests";
 import { Thread } from "./thread";
 import { FilterGroups, FilterTray, useOwnCounts, type FilterGroup } from "./filters";
+import { useICEProbe } from "./ice";
 
 /** What a conversation is called, to this reader. */
 export function titleOf(c: Conversation, home: boolean, me: string | undefined): string {
@@ -113,6 +114,7 @@ export function Messenger() {
   // workspace's own. It is switched to at once, so a notification lands where it points (2026-11-14); failing
   // that, the switch is offered.
   const elsewhere = !!wanted && !!me && wanted !== me.tenant_id && (mode ? true : !!openId && !!list && !current);
+  useICEProbe();
   const [tried, setTried] = useState(false);
   useEffect(() => {
     if (!elsewhere || tried) return;
