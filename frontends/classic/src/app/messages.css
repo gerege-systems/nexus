@@ -1,0 +1,53 @@
+/* The messenger's thread (features/messages/thread.tsx, bubble.tsx): a wallpaper in the brand's tint with a
+   pattern of its own marks — bubbles, the Nexus nodes, a paperclip, checks — drawn in the accent at a whisper.
+   The pattern is a mask, so its colour is a token and follows a deployment's accent and dark mode. */
+.nx-chat-wall {
+  /* A bubble of mine: the accent, light enough to read dark text on. */
+  --nx-mine: color-mix(in oklab, var(--accent) 24%, var(--background));
+  /* A bubble of theirs: the page's own surface, lifted off the wallpaper. */
+  --nx-theirs: var(--background);
+  position: relative;
+  /* Above the board's corner watermark (portals/me/board/frame.tsx), which a thread has no room for. */
+  z-index: 1;
+  isolation: isolate;
+  background: linear-gradient(
+    160deg,
+    var(--accent-subtle),
+    color-mix(in oklab, var(--accent-subtle) 55%, var(--background)) 55%,
+    var(--accent-subtle)
+  );
+}
+.nx-chat-wall::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--accent);
+  opacity: 0.075;
+  mask: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220" fill="none" stroke="%23000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M22 30h34a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10H36l-10 8v-8h-4a10 10 0 0 1-10-10V40a10 10 0 0 1 10-10z"/%3E%3Ccircle cx="30" cy="47" r="2"/%3E%3Ccircle cx="39" cy="47" r="2"/%3E%3Ccircle cx="48" cy="47" r="2"/%3E%3Ccircle cx="150" cy="40" r="6"/%3E%3Ccircle cx="132" cy="70" r="5"/%3E%3Ccircle cx="170" cy="72" r="5"/%3E%3Cpath d="M147 45l-12 20M154 45l13 22M137 70h28"/%3E%3Cpath d="M96 120l-22 22a12 12 0 0 1-17-17l26-26a8 8 0 0 1 11 11l-24 24a4 4 0 0 1-6-6l20-20"/%3E%3Cpath d="M168 130h24a8 8 0 0 1 8 8v10a8 8 0 0 1-8 8h-4v7l-8-7h-12a8 8 0 0 1-8-8v-10a8 8 0 0 1 8-8z"/%3E%3Cpath d="M30 160l6 6 12-14"/%3E%3Cpath d="M38 160l6 6 12-14"/%3E%3Ccircle cx="110" cy="190" r="2.5"/%3E%3Ccircle cx="120" cy="30" r="2"/%3E%3Ccircle cx="200" cy="100" r="2.5"/%3E%3Ccircle cx="70" cy="95" r="2"/%3E%3Cpath d="M118 168l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/%3E%3Cpath d="M196 194a10 10 0 1 1-12-12 8 8 0 0 0 12 12z"/%3E%3C/svg%3E')
+    0 0 / 220px 220px repeat;
+  -webkit-mask: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220" fill="none" stroke="%23000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M22 30h34a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10H36l-10 8v-8h-4a10 10 0 0 1-10-10V40a10 10 0 0 1 10-10z"/%3E%3Ccircle cx="30" cy="47" r="2"/%3E%3Ccircle cx="39" cy="47" r="2"/%3E%3Ccircle cx="48" cy="47" r="2"/%3E%3Ccircle cx="150" cy="40" r="6"/%3E%3Ccircle cx="132" cy="70" r="5"/%3E%3Ccircle cx="170" cy="72" r="5"/%3E%3Cpath d="M147 45l-12 20M154 45l13 22M137 70h28"/%3E%3Cpath d="M96 120l-22 22a12 12 0 0 1-17-17l26-26a8 8 0 0 1 11 11l-24 24a4 4 0 0 1-6-6l20-20"/%3E%3Cpath d="M168 130h24a8 8 0 0 1 8 8v10a8 8 0 0 1-8 8h-4v7l-8-7h-12a8 8 0 0 1-8-8v-10a8 8 0 0 1 8-8z"/%3E%3Cpath d="M30 160l6 6 12-14"/%3E%3Cpath d="M38 160l6 6 12-14"/%3E%3Ccircle cx="110" cy="190" r="2.5"/%3E%3Ccircle cx="120" cy="30" r="2"/%3E%3Ccircle cx="200" cy="100" r="2.5"/%3E%3Ccircle cx="70" cy="95" r="2"/%3E%3Cpath d="M118 168l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/%3E%3Cpath d="M196 194a10 10 0 1 1-12-12 8 8 0 0 0 12 12z"/%3E%3C/svg%3E')
+    0 0 / 220px 220px repeat;
+}
+.dark .nx-chat-wall {
+  --nx-mine: color-mix(in oklab, var(--accent) 38%, var(--background));
+  --nx-theirs: color-mix(in oklab, var(--foreground) 12%, var(--background));
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--accent-subtle) 70%, var(--background)),
+    var(--background) 60%,
+    color-mix(in oklab, var(--accent-subtle) 60%, var(--background))
+  );
+}
+.dark .nx-chat-wall::before {
+  opacity: 0.12;
+}
+
+/* A phone with a conversation open is the conversation: the board's floating tabs (frame.tsx) would sit on
+   the composer, and the thread's head has the way back. */
+@media (width < 48rem) {
+  body:has(.nx-chat-wall) .nx-tab-pill {
+    display: none;
+  }
+}

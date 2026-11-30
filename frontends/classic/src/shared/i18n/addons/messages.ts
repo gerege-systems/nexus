@@ -78,4 +78,8 @@ export const messages = {
   "messages.attach.file": { mn: "Файл", en: "File" },
   "messages.view.seen": { mn: "Уншсан", en: "Seen" },
   "messages.view.typing": { mn: "бичиж байна…", en: "typing…" },
+  "messages.view.today": { mn: "Өнөөдөр", en: "Today" },
+  "messages.view.yesterday": { mn: "Өчигдөр", en: "Yesterday" },
+  "messages.view.sent": { mn: "Илгээсэн", en: "Sent" },
+  "messages.view.sending": { mn: "Илгээж байна", en: "Sending" },
 };

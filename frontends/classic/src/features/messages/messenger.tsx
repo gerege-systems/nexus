@@ -17,13 +17,13 @@ import { useContext, useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CircleCheck, MessageCircle, UserPlus, Users } from "lucide-react";
 
-import { Alert, Button, Skeleton, cn } from "@gerege-systems/ui";
+import { Alert, Button, Skeleton } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useLive } from "@/shared/live";
 import { useI18n } from "@/shared/i18n";
 import { MenuAction, useMenuSlot } from "@/shared/board-side";
-import { ConversationMarks, Face, MessagesEmpty, MessagesShell, MessengerFilters, shortWhen } from "@/shared/messages-shell";
+import { ConversationMarks, MessagesEmpty, MessagesShell, MessengerFilters } from "@/shared/messages-shell";
 import { partnersApi } from "@/features/partners/api";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { RequestDetail, RequestEntry } from "@/shared/request-table";
@@ -37,6 +37,7 @@ import { useRequests } from "./requests";
 import { Thread } from "./thread";
 import { FilterGroups, FilterTray, useOwnCounts, type FilterGroup } from "./filters";
 import { useP2P } from "./attachments";
+import { ConversationRow } from "./row";
 
 /** What a conversation is called, to this reader. */
 export function titleOf(c: Conversation, home: boolean, me: string | undefined): string {
@@ -362,50 +363,17 @@ export function Messenger() {
                 {shown?.length === 0 && !waitingRows.length && !unwritten.length ? (
                   <p className="m-0 px-4 py-10 text-center text-sm text-subtle">{t("messages.view.empty")}</p>
                 ) : null}
-                {shown?.map((c) => {
-                  const name = titleOf(c, home, me?.id);
-                  const unread = c.id !== openId ? c.unread : 0;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => select(c.id)}
-                      aria-current={c.id === openId || undefined}
-                      className={cn(
-                        "flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-start text-foreground outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring",
-                        c.id === openId && "bg-accent-soft hover:bg-accent-soft",
-                      )}
-                    >
-                      <Face name={name} size={40} />
-                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className="flex min-w-0 items-baseline gap-2">
-                          <b className={cn("min-w-0 flex-1 truncate text-[16px]", unread ? "font-bold" : "font-medium")}>{name}</b>
-                          <span className={cn("flex-none text-[13px]", unread ? "font-semibold text-accent" : "text-subtle")}>
-                            {shortWhen(c.last_message?.created_at ?? c.last_message_at)}
-                          </span>
-                        </span>
-                        <span className="flex min-w-0 items-center gap-2">
-                          <span
-                            className={cn("min-w-0 flex-1 truncate text-[14px]", unread ? "font-semibold text-foreground" : "text-subtle")}
-                          >
-                            {c.last_message
-                              ? `${c.last_message.sender_id && c.last_message.sender_id === me?.id ? `${t("messages.view.you")}: ` : c.last_message.sender_name ? `${c.last_message.sender_name}: ` : ""}${c.last_message.body || t("messages.attach.file")}`
-                              : ""}
-                          </span>
-                          {unread ? (
-                            <span
-                              aria-label={`${t("messages.state.unread")}: ${unread}`}
-                              className="grid h-5 min-w-5 flex-none place-items-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-on-accent"
-                            >
-                              {unread > 99 ? "99+" : unread}
-                            </span>
-                          ) : null}
-                        </span>
-                        {marks.tag({ ...c, kind: partyOf(c, home) ? "partner" : c.kind, party_id: partyOf(c, home) })}
-                      </span>
-                    </button>
-                  );
-                })}
+                {shown?.map((c) => (
+                  <ConversationRow
+                    key={c.id}
+                    c={c}
+                    name={titleOf(c, home, me?.id)}
+                    on={c.id === openId}
+                    me={me?.id}
+                    tag={marks.tag({ ...c, kind: partyOf(c, home) ? "partner" : c.kind, party_id: partyOf(c, home) })}
+                    onPick={() => select(c.id)}
+                  />
+                ))}
                 {unreadOnly
                   ? null
                   : waitingRows

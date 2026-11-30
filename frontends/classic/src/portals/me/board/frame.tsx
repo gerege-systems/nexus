@@ -368,8 +368,9 @@ export function BoardFrame({
         <MenuFootSlot.Provider value={menuFoot}>{children}</MenuFootSlot.Provider>
       </main>
       {/* Where the session stands, as a watermark in the corner of the work area: always in view,
-          never in the way (no pointer, not read aloud — the bar says it in words). */}
-      {me ? (
+          never in the way (no pointer, not read aloud — the bar says it in words). Not over a conversation's
+          wallpaper and composer: the messenger's head already names whom it is with. */}
+      {me && !inMessages ? (
         <div
           aria-hidden
           className="pointer-events-none fixed right-6 bottom-24 z-0 flex max-w-[60vw] flex-col items-end text-right opacity-[0.07] select-none md:bottom-6"
@@ -383,7 +384,7 @@ export function BoardFrame({
         </div>
       ) : null}
       {/* A phone's sections: the same four as a floating tab bar along the bottom. */}
-      <nav aria-label={t("board.switch")} className={cn(tabPill, "md:hidden")}>
+      <nav aria-label={t("board.switch")} className={cn(tabPill, "nx-tab-pill md:hidden")}>
         {tabs.map(([href, label, on, count, icon]) => (
           <Link
             key={href}
