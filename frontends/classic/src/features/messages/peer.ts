@@ -11,15 +11,15 @@
 
 import { onSignal, type LiveSignal } from "@/shared/live";
 import { messagesApi } from "./api";
-import type { IceRegion } from "./ice";
+import { nearest, type IceRegion } from "./ice";
 import { request } from "@/shared/api/request";
 
 const DIAL_MS = 30_000;
 
-/** Our TURN regions as RTCIceServers. ponytail: every region; the nearest two by RTT in phase 5. */
+/** Our TURN regions nearest this browser (ice.ts measured them), as RTCIceServers. */
 export async function iceServers(): Promise<RTCIceServer[]> {
   const { regions } = await request<{ regions: IceRegion[] }>("/messages/ice");
-  return regions.map((r) => ({ urls: r.urls, username: r.username, credential: r.credential }));
+  return nearest(regions).map((r) => ({ urls: r.urls, username: r.username, credential: r.credential }));
 }
 
 type Send = (conversation: string, to: string, data: object) => Promise<void>;

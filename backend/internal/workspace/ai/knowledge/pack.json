@@ -670,6 +670,11 @@
   "source": "docs/MESSAGES_P2P.md"
  },
  {
+  "title": "Мессенжер v2: файл P2P-ээр, түр relay, олон улсын TURN (төлөвлөгөө) › 5-р шат: олон бүс (код бэлэн)",
+  "content": "- Өдрийн хэмжилт бүс бүрийн RTT-г хөтөчид хадгална (`localStorage` `nexus.ice-rtt`); P2P холболт хамгийн ойр\n  **хоёр** бүсийн TURN-ийг л ICE-д өгнө (`nearest`, `ice.ts`), хэмжээгүй бүс хэмжсэнийхээ ард, хүрэхгүй нь хамгийн сүүлд.\n- Шинэ бүс: тэр улсад coturn (`deploy/coturn/turnserver.conf`, ижил `static-auth-secret`) босгоод\n  `MESSAGES_ICE_REGIONS`-д `нэр=host:port` нэмнэ. gerege-д одоо `ub` (core-nginx-01) ганцаар.",
+  "source": "docs/MESSAGES_P2P.md"
+ },
+ {
   "title": "Мессенжер v2: файл P2P-ээр, түр relay, олон улсын TURN (төлөвлөгөө) › Юу хийхгүй",
   "content": "- WebTorrent нийтийн tracker, IPFS, гуравдагч TURN/CDN — файл, метадата бусдад ил болно.\n- Бүлэг видео дуудлага (\u003e 4 хүн) — SFU шаардана, тусдаа төлөвлөгөө.",
   "source": "docs/MESSAGES_P2P.md"
