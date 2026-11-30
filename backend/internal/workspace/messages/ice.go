@@ -8,7 +8,7 @@ package messages
 
 import (
 	"crypto/hmac"
-	"crypto/sha1"
+	"crypto/sha1" // #nosec G505 -- coturn's TURN REST API fixes HMAC-SHA1; HMAC does not rest on SHA-1's collision resistance
 	"encoding/base64"
 	"net/http"
 	"os"
