@@ -131,9 +131,9 @@ test("the organisation's reply shows the organisation and, small, the staff name
     msg({ id: "m2", sender_id: "staff-1", sender_name: "Хаан банк", staff_name: "Батаа", as_tenant: true, body: "Тусалъя" }),
   ]);
   expect(await screen.findByText("Тусалъя")).toBeTruthy();
-  // The list row, the thread's header and its info panel (a computer's, as the tests' window is); under the
-  // reply, as a messenger has it, only its face and who typed it.
-  expect(screen.getAllByText("Хаан банк").length).toBe(3);
+  // The list row and the thread's header (the info panel opens from the «i»); in the reply's bubble, as a
+  // messenger has it, only who typed it.
+  expect(screen.getAllByText("Хаан банк").length).toBe(2);
   expect(screen.getByText("Батаа")).toBeTruthy();
 });
 
@@ -188,7 +188,8 @@ test("staff with the reply right can block a citizen's thread", async () => {
   identity.permissions = ["messages.reply"];
   messagesApi.block.mockResolvedValue(undefined);
   openThread({ ...org, citizen_id: "cz", citizen_name: "Дорж" });
-  // Blocking lives in the conversation's info panel, beside the thread on a computer (the tests' window).
+  // Blocking lives in the conversation's info panel, opened from the «i» beside the thread on a computer.
+  fireEvent.click(await screen.findByRole("button", { name: "messages.action.info" }));
   fireEvent.click(await screen.findByRole("button", { name: "messages.action.block" }));
   await waitFor(() => expect(messagesApi.block).toHaveBeenCalledWith("c1", true));
 });
@@ -249,8 +250,8 @@ test("a partner conversation is named for the other side, its typist small, from
   ]);
   expect(await screen.findByText("Уулзъя")).toBeTruthy();
   expect(screen.getByText("Болд")).toBeTruthy();
-  // In the thread's header, and again in its info panel beside it.
-  expect(screen.getAllByText("messages.view.partner · partners.kind.organisation").length).toBe(2);
+  // In the thread's header (the info panel beside it opens from the «i»).
+  expect(screen.getAllByText("messages.view.partner · partners.kind.organisation").length).toBe(1);
 });
 
 test("an ended partnership's conversation is read, not written", async () => {
@@ -307,7 +308,7 @@ test("my last message reads «Уншсан» once the other side has read it, an
   messagesApi.conversations.mockResolvedValue([org]);
   messagesApi.messages.mockResolvedValue({ messages: [msg({})], seen_at: "2026-11-10T10:00:01Z" });
   render(<Messenger />);
-  expect(await screen.findByText(/messages.view.seen/)).toBeTruthy();
+  expect(await screen.findByLabelText("messages.view.seen")).toBeTruthy();
 });
 
 test("a message the other side has not read yet is not marked seen", async () => {
@@ -316,7 +317,7 @@ test("a message the other side has not read yet is not marked seen", async () =>
   messagesApi.messages.mockResolvedValue({ messages: [msg({})], seen_at: "2026-11-10T09:59:00Z" });
   render(<Messenger />);
   expect(await screen.findAllByText("Сайн уу")).toBeTruthy();
-  expect(screen.queryByText(/messages.view.seen/)).toBeNull();
+  expect(screen.queryByLabelText("messages.view.seen")).toBeNull();
 });
 
 test("«бичиж байна…» shows while the other side types, with the name its messages give it", async () => {

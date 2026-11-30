@@ -66,7 +66,7 @@ export function AttachButton({ conversation, onReady }: { conversation: string; 
         onClick={() => input.current?.click()}
         aria-label={t("messages.attach.add")}
         title={t("messages.attach.add")}
-        className="grid size-10 flex-none place-items-center rounded-full text-accent outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+        className="grid size-11 flex-none place-items-center rounded-full bg-background text-subtle shadow-sm outline-none hover:text-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
       >
         {busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Paperclip className="size-5" aria-hidden />}
       </button>
@@ -103,12 +103,14 @@ function Card({ a, conversation, peer, mine }: { a: Attachment; conversation: st
   };
   const thumb = a.thumb?.startsWith("data:image/webp;base64,") ? a.thumb : undefined;
   return (
-    <div className="flex max-w-72 items-center gap-3 rounded-2xl border border-line bg-background p-2">
+    <div className="flex max-w-72 items-center gap-3 py-1">
       {thumb ? (
         // eslint-disable-next-line @next/next/no-img-element -- a data: URL the server checked, not a remote image
         <img src={thumb} alt="" className="size-12 flex-none rounded-lg object-cover" />
       ) : (
-        <FileIcon className="size-8 flex-none text-subtle" aria-hidden />
+        <span className="grid size-12 flex-none place-items-center rounded-full bg-accent text-on-accent">
+          <FileIcon className="size-5" aria-hidden />
+        </span>
       )}
       <div className="min-w-0 flex-1">
         <p className="m-0 truncate text-sm font-medium text-foreground">{a.name}</p>
@@ -134,7 +136,7 @@ function Card({ a, conversation, peer, mine }: { a: Attachment; conversation: st
 export function Attachments({ m, conversation, mine }: { m: Message; conversation: string; mine: boolean }) {
   if (!m.attachments?.length) return null;
   return (
-    <div className={cn("mt-1 flex flex-col gap-1", mine ? "items-end" : "ms-12 items-start")}>
+    <div className="mb-1 flex flex-col gap-1">
       {m.attachments.map((a) => (
         <Card key={a.id} a={a} conversation={conversation} peer={m.sender_peer} mine={mine} />
       ))}

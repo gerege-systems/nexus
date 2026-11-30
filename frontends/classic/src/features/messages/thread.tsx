@@ -18,18 +18,17 @@ import { ApiError } from "@/shared/api/request";
 import { describeError } from "@/shared/api/error";
 import { MESSAGES_READ } from "@/shared/api/messages";
 import { useWide } from "@/shared/board-side";
-import { formatDay, formatMoment, formatTime } from "@/shared/datetime";
+import { formatDay } from "@/shared/datetime";
 import { onLive } from "@/shared/live";
 import { useShareCards } from "@/features/profile-detail/share-card";
 import { useI18n } from "@/shared/i18n";
 import { Face, PartnerAction, PartnerInfo, ThreadCards, ThreadSlots, type ThreadCard } from "@/shared/messages-shell";
-import { cursorOf, messagesApi, partyOf, type Attachment, type Conversation, type Message } from "./api";
-import { AttachButton, Attachments } from "./attachments";
+import { cursorOf, messagesApi, partyOf, type Attachment, type Conversation } from "./api";
+import { AttachButton } from "./attachments";
+import { Bubble, DayPill } from "./bubble";
 import { TypingLine, useTyping } from "./typing";
 import { merge, stampKey, together, type Item } from "./order";
 
-// A quiet hour, or a new day, puts the time in the middle of the thread, as a messenger does.
-const GAP_MS = 60 * 60 * 1000;
 const noCards = (): ThreadCard[] => [];
 const noSlots = (): { top?: ReactNode; actions?: ReactNode } => ({});
 const MAX = 4000;
@@ -204,9 +203,6 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
   // Nothing written under the floating buttons (top right), however few the messages.
   const party = partyOf(conversation, home);
   const floats = !!party && !!partnerAction;
-  // The «i» panel only when it holds more than the name the head already shows.
-  // Always: «Чат устгах» is there for every conversation.
-  const hasInfo = true;
   const dayOf = (at: string) => new Date(at).toDateString();
   // An app's cards with this partner (ThreadCards), each at its moment among the messages.
   const partyConv = {
@@ -237,12 +233,6 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
         : home
           ? t("messages.view.organisation")
           : conversation.tenant_name;
-  // A bubble's corners: round, but flat where it touches its neighbour of the same burst.
-  const corners = (mine: boolean, first: boolean, last: boolean) => {
-    const side = mine ? ["rounded-tr-[4px]", "rounded-br-[4px]"] : ["rounded-tl-[4px]", "rounded-bl-[4px]"];
-    return cn("rounded-[18px]", !first && side[0], !last && side[1]);
-  };
-
   // What there is to know and do about them: under the «i» on a narrow screen, the right panel on a computer.
   const wide = useWide();
   const infoBody = (
@@ -293,41 +283,53 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
     </>
   );
 
+  // The «i»: a menu on a narrow screen, the right panel on a computer — both opened from the head, as a messenger does.
+  const infoButton = (
+    <button
+      type="button"
+      aria-label={t("messages.action.info")}
+      aria-pressed={info}
+      title={t("messages.action.info")}
+      onClick={wide ? () => setInfo(!info) : undefined}
+      className={cn(
+        "grid size-11 flex-none place-items-center rounded-full bg-background/85 text-accent shadow-sm backdrop-blur outline-none hover:bg-background focus-visible:ring-2 focus-visible:ring-ring",
+        info && "bg-accent-soft",
+      )}
+    >
+      <Info className="size-5" aria-hidden />
+    </button>
+  );
+  const group = conversation.kind === "staff" && (conversation.members?.length ?? 0) > 2;
+  const now = new Date();
+  const today = now.toDateString();
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).toDateString();
+
   return (
     <div className="flex min-h-0 flex-1">
-      <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", info && "max-md:hidden")}>
-        <header className="flex h-[64px] flex-none items-center gap-3 border-b border-line px-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      <div className={cn("nx-chat-wall flex min-h-0 min-w-0 flex-1 flex-col", info && !wide && "max-md:hidden")}>
+        {/* Floating over the wallpaper: who it is (left), the «i» (right). */}
+        <header className="flex flex-none items-center gap-2 px-3 pt-3 pb-1">
           <IconButton
-            className="md:hidden"
+            className="rounded-full bg-background/85 shadow-sm backdrop-blur md:hidden"
             variant="ghost"
             size="sm"
             aria-label={t("messages.action.back")}
             icon={<ArrowLeft className="size-4" />}
             onClick={onBack}
           />
-          <Face name={title} size={40} />
-          <div className="min-w-0 flex-1">
-            <h2 className="m-0 truncate text-[15px] font-semibold text-foreground">{title}</h2>
-            {sub ? <p className="m-0 truncate text-xs text-subtle">{sub}</p> : null}
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-full bg-background/85 py-1.5 ps-1.5 pe-4 shadow-sm backdrop-blur md:flex-none md:max-w-[60%]">
+            <Face name={title} size={34} />
+            <div className="min-w-0">
+              <h2 className="m-0 truncate text-[14px] leading-tight font-semibold text-foreground">{title}</h2>
+              {sub ? <p className="m-0 truncate text-xs leading-tight text-subtle">{sub}</p> : null}
+            </div>
           </div>
-          {/* What there is to know and do about them, opened under the «i» (as a messenger's menu). */}
-          {hasInfo && !wide ? (
+          <span className="flex-1 max-md:hidden" />
+          {wide ? (
+            infoButton
+          ) : (
             <Popover open={info} onOpenChange={setInfo}>
-              <PopoverTrigger asChild>
-                <button
-                  type="button"
-                  aria-label={t("messages.action.info")}
-                  aria-pressed={info}
-                  title={t("messages.action.info")}
-                  className={cn(
-                    "grid size-10 flex-none place-items-center rounded-full text-accent outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring",
-                    info && "bg-accent-soft",
-                  )}
-                >
-                  {/* As large as the face before the name (40px): the circle fills the button. */}
-                  <Info className="size-10" strokeWidth={1.5} aria-hidden />
-                </button>
-              </PopoverTrigger>
+              <PopoverTrigger asChild>{infoButton}</PopoverTrigger>
               <PopoverContent
                 align="end"
                 className="flex max-h-[70dvh] w-[340px] max-w-[calc(100vw-32px)] flex-col gap-2 overflow-y-auto rounded-[18px] p-4"
@@ -335,83 +337,53 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
                 {infoBody}
               </PopoverContent>
             </Popover>
-          ) : null}
+          )}
         </header>
-        {slots.top ? <div className="flex-none">{slots.top}</div> : null}
+        {slots.top ? <div className="flex-none px-3">{slots.top}</div> : null}
         {failure ? (
           <Alert variant="danger" className="m-4">
             {failure}
           </Alert>
         ) : null}
         <div className="relative flex min-h-0 flex-1 flex-col">
-          {/* Floating over the messages, top right: the distribution's action on this partner (PartnerAction); asking
-            for details is the right panel's (2026-11-22). The composer is only what is written. */}
+          {/* Floating over the messages, top right: the distribution's action on this partner (PartnerAction). */}
           {floats ? (
-            <div className="flex flex-none justify-end gap-3 bg-surface px-4 pt-3">
+            <div className="flex flex-none justify-end gap-3 px-4 pt-2">
               {partnerAction?.({ name: title, kind: conversation.party_kind ?? "organisation", where: "float" })}
             </div>
           ) : null}
-          <div ref={scroller} onScroll={loadOlder} className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface px-4 py-4">
+          <div ref={scroller} onScroll={loadOlder} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-2 md:px-[6%]">
             {items.map((m, i) => {
               const mine = m.sender_id === me;
               const prev = items[i - 1];
-              const first = !together(prev, m);
-              const last = !together(m, items[i + 1]);
-              const newDay = !prev || dayOf(prev.created_at) !== dayOf(m.created_at);
-              const gap = newDay || Date.parse(m.created_at) - Date.parse(prev.created_at) > GAP_MS;
+              const day = dayOf(m.created_at);
+              const newDay = !prev || dayOf(prev.created_at) !== day;
               return (
                 <div key={m.id} className="flex flex-col">
                   {drawCards(cardsIn(prev?.created_at, m.created_at))}
-                  {gap ? (
-                    <div className="my-4 text-center text-xs font-medium text-subtle">
-                      {newDay ? `${formatDay(m.created_at)} ${formatTime(m.created_at)}` : formatTime(m.created_at)}
-                    </div>
+                  {newDay ? (
+                    <DayPill
+                      at={formatDay(m.created_at)}
+                      label={
+                        day === today
+                          ? t("messages.view.today")
+                          : day === yesterday
+                            ? t("messages.view.yesterday")
+                            : formatDay(m.created_at)
+                      }
+                    />
                   ) : null}
-                  <div className={cn("flex flex-col", mine ? "items-end" : "items-start", first && !gap ? "mt-2" : "mt-0.5")}>
-                    {first && !mine && m.sender_name && conversation.kind === "staff" ? (
-                      <span className="ms-12 mb-0.5 text-xs text-subtle">{m.sender_name}</span>
-                    ) : null}
-                    {first && !mine && (home || conversation.kind === "partner") && m.staff_name ? (
-                      <span className="ms-12 mb-0.5 text-xs text-subtle">{m.staff_name}</span>
-                    ) : null}
-                    <div className={cn("flex max-w-[75%] items-end gap-2", mine && "flex-row-reverse")}>
-                      {mine ? null : last ? (
-                        <Face name={m.sender_name || title} size={40} />
-                      ) : (
-                        <span aria-hidden className="w-10 flex-none" />
-                      )}
-                      <div
-                        hidden={!m.body}
-                        title={formatMoment(m.created_at)}
-                        className={cn(
-                          "px-3 py-2 text-[15px] leading-snug break-words whitespace-pre-wrap",
-                          corners(mine, first, last),
-                          mine ? "bg-accent text-on-accent" : "bg-background-muted text-foreground",
-                          m.pending && "opacity-60",
-                        )}
-                      >
-                        {m.body}
-                      </div>
-                    </div>
-                    <Attachments m={m} conversation={id} mine={mine} />
-                    {/* A burst's time under its last message, as a messenger shows it. */}
-                    {last && !m.failed && !m.pending ? (
-                      <span className={cn("nx-msg-time mt-0.5 px-1 text-[11px] text-subtle", !mine && "ms-12")}>
-                        {formatTime(m.created_at)}
-                        {mine && i === items.length - 1 && seenAt && stampKey(seenAt) >= stampKey(m.created_at)
-                          ? ` · ${t("messages.view.seen")}`
-                          : ""}
-                      </span>
-                    ) : null}
-                    {m.failed ? (
-                      <span className="mt-1 flex items-center gap-1 px-1 text-xs text-danger">
-                        {m.failed}
-                        <button type="button" className="font-semibold underline" onClick={() => retry(m)}>
-                          {t("messages.action.retry")}
-                        </button>
-                      </span>
-                    ) : null}
-                  </div>
+                  <Bubble
+                    m={m}
+                    conversation={id}
+                    mine={mine}
+                    first={newDay || !together(prev, m)}
+                    last={!together(m, items[i + 1]) || dayOf(items[i + 1].created_at) !== day}
+                    group={group}
+                    staff={home || conversation.kind === "partner" ? m.staff_name : undefined}
+                    seen={mine && !!seenAt && stampKey(seenAt) >= stampKey(m.created_at)}
+                    onRetry={retry}
+                  />
                 </div>
               );
             })}
@@ -420,14 +392,19 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
           </div>
         </div>
         {closed ? (
-          <p className="m-0 border-t border-line px-5 py-4 text-center text-sm text-muted">{t("messages.message.partner_ended")}</p>
+          <p className="m-3 rounded-2xl bg-background/85 px-5 py-3 text-center text-sm text-muted backdrop-blur">
+            {t("messages.message.partner_ended")}
+          </p>
         ) : home && blocked ? (
-          <p className="m-0 border-t border-line px-5 py-4 text-center text-sm text-muted">{t("messages.message.blocked")}</p>
+          <p className="m-3 rounded-2xl bg-background/85 px-5 py-3 text-center text-sm text-muted backdrop-blur">
+            {t("messages.message.blocked")}
+          </p>
         ) : (
           <>
-            {slots.actions ? <div className="flex-none border-t border-line px-3 pt-2.5">{slots.actions}</div> : null}
+            {slots.actions ? <div className="flex-none px-3 pt-2.5">{slots.actions}</div> : null}
+            {/* The composer floats too: the paperclip, the field, and send — round, on the wallpaper. */}
             <form
-              className="flex flex-none items-end gap-2 px-4 pt-2 pb-3"
+              className="flex flex-none items-end gap-2 px-3 pt-1.5 pb-3 md:px-[6%]"
               onSubmit={(e) => {
                 e.preventDefault();
                 send();
@@ -447,14 +424,14 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
                     send();
                   }
                 }}
-                className="max-h-36 min-h-10 flex-1 resize-none rounded-[20px] border-0 bg-background-muted px-4 py-2.5 text-[15px] leading-5 text-foreground outline-none [field-sizing:content] focus-visible:ring-2 focus-visible:ring-ring"
+                className="max-h-36 min-h-11 flex-1 resize-none rounded-[22px] border-0 bg-background px-4 py-3 text-[15px] leading-5 text-foreground shadow-sm outline-none [field-sizing:content] focus-visible:ring-2 focus-visible:ring-ring"
               />
               <button
                 type="submit"
                 disabled={!draft.trim()}
                 aria-label={t("messages.action.send")}
                 title={t("messages.action.send")}
-                className="grid size-10 flex-none place-items-center rounded-full text-accent outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+                className="grid size-11 flex-none place-items-center rounded-full bg-accent text-on-accent shadow-sm outline-none hover:bg-accent-hover focus-visible:ring-2 focus-visible:ring-ring disabled:bg-background disabled:text-subtle"
               >
                 <SendHorizontal className="size-5" aria-hidden />
               </button>
@@ -462,11 +439,11 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
           </>
         )}
       </div>
-      {/* On a computer the third panel, as every person's screen has: who they are and what can be done. */}
-      {hasInfo && wide ? (
+      {/* On a computer the third panel, opened from the «i»: who they are and what can be done. */}
+      {wide && info ? (
         <aside
           aria-label={t("messages.action.info")}
-          className="flex w-[340px] flex-none flex-col gap-2 overflow-y-auto border-s border-line p-4"
+          className="flex w-[340px] flex-none flex-col gap-2 overflow-y-auto border-s border-line bg-background p-4"
         >
           {infoBody}
         </aside>
