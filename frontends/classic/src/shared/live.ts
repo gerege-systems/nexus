@@ -84,3 +84,39 @@ export function useLive(topics: LiveTopic[], fn: () => void) {
   const key = topics.join(",");
   useEffect(() => onLive(key.split(","), () => latest.current()), [key]);
 }
+
+/** A WebRTC signal another party of a conversation sent this user (event "signal", docs/MESSAGES_P2P.md). */
+export interface LiveSignal {
+  /** The conversation. */
+  c: string;
+  /** The sender's peer name in it. */
+  from: string;
+  d: Record<string, unknown>;
+}
+
+const signalListeners = new Set<(s: LiveSignal) => void>();
+let signalSource: EventSource | null = null;
+
+const onSignalEvent = (e: Event) => {
+  let s: LiveSignal;
+  try {
+    s = JSON.parse((e as MessageEvent<string>).data) as LiveSignal;
+  } catch {
+    return;
+  }
+  for (const fn of signalListeners) fn(s);
+};
+
+/** `fn` on every signal, until the returned function is called. Shares the page's one stream. */
+export function onSignal(fn: (s: LiveSignal) => void): () => void {
+  signalListeners.add(fn);
+  const stop = onLive(["signal"], () => undefined);
+  if (source && signalSource !== source) {
+    signalSource = source;
+    source.addEventListener("signal", onSignalEvent);
+  }
+  return () => {
+    signalListeners.delete(fn);
+    stop();
+  };
+}

@@ -88,7 +88,7 @@ false`) хуучин `staff` ярианы мессежийг уншиж, бич�
 сэдэв (`messages`, `partners`, `notifications`) ба хамаарах хэрэглэгчдийг илгээнэ; replica бүр нэг холболтоор
 LISTEN хийж тухайн хүний Server-Sent Events урсгалд дамжуулна (`GET /api/v1/me/live`,
 `backend/internal/platform/live`, 25 секундын heartbeat). Үйл явдал өгөгдөл агуулахгүй, зөвхөн сэдэв —
-хуудас дараа нь API-гаар ердийн эрхийн шалгалттай дахин уншина (`frontends/classic/src/shared/live.ts`):
+хуудас дараа нь API-гаар ердийн эрхийн шалгалттай дахин уншина (ганц үл хамаарах нь P2P-ийн `signal`) (`frontends/classic/src/shared/live.ts`):
 
 | Юу | Хэзээ |
 | --- | --- |
@@ -115,6 +115,7 @@ Cursor нь `(created_at, id)` хос: RFC3339Nano цаг, `|`, id-г **URL-safe
 | `GET /conversations/{id}/messages` | Хуудас, хуучнаас шинэ рүү. `?after=`, `?before=` (хоёулаа нэг дор биш), `?limit=` (1–100, анхдагч 50) | 200 `{messages, next}` |
 | `POST /conversations/{id}/messages` | `{"body":…}` бичих | 201 |
 | `POST /conversations/{id}/read` | Уншсан тэмдэг | 204 |
+| `POST /conversations/{id}/signal` | WebRTC offer/answer/candidate-ийг ярианы өөр оролцогчид (`{"to": sender_peer, "data": {…}}`), хадгалахгүй: [MESSAGES_P2P.md](MESSAGES_P2P.md#1-р-шат-дохиолол) | 204 |
 | `POST /conversations/{id}/members` | `staff` бүлэгт гишүүн нэмэх: `{"user_ids":[…]}` | 204 |
 | `DELETE /conversations/{id}/members/me` | `staff` ярианаас гарах | 204 |
 | `DELETE /conversations/{id}` | «Чат устгах»: зөвхөн өөрт (доор) | 204 |
@@ -125,7 +126,7 @@ Cursor нь `(created_at, id)` хос: RFC3339Nano цаг, `|`, id-г **URL-safe
 | `GET /colleagues` | Өөрийн байгууллагын бусад идэвхтэй гишүүн `{id, name}` (хамгийн ихдээ 1000); гишүүн бүрт нээлттэй, `messages.reply` шаардахгүй | 200 |
 
 Мессеж: `id`, `sender_id`, `sender_name`, `staff_name` (зөвхөн байгууллагын нэрээр бичсэн хариуд),
-`as_tenant`, `body`, `created_at`. Иргэнд байгууллагын нэрээр бичсэн хариуны `sender_id` ирэхгүй:
+`as_tenant`, `sender_peer` (P2P-ийн нэр), `body`, `created_at`. Иргэнд байгууллагын нэрээр бичсэн хариуны `sender_id` ирэхгүй:
 хэн бичсэнийг `staff_name` хэлнэ.
 
 ### Алдааны код

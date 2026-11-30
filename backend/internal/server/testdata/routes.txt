@@ -362,6 +362,7 @@ POST /api/v1/messages/conversations/{id}/block
 POST /api/v1/messages/conversations/{id}/members
 POST /api/v1/messages/conversations/{id}/messages
 POST /api/v1/messages/conversations/{id}/read
+POST /api/v1/messages/conversations/{id}/signal
 POST /api/v1/messages/ice/report
 POST /api/v1/miniapps/{slug}/launch
 POST /api/v1/oauth2/consent

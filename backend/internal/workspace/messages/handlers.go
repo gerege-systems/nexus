@@ -33,6 +33,7 @@ func (s *Store) Routes(r chi.Router) {
 		mr.Get("/conversations/{id}/messages", s.handleMessages)
 		mr.Post("/conversations/{id}/messages", s.handlePost)
 		mr.Post("/conversations/{id}/read", s.handleRead)
+		mr.Post("/conversations/{id}/signal", s.handleSignal)
 		mr.Post("/conversations/{id}/members", s.handleAddMembers)
 		mr.Delete("/conversations/{id}/members/me", s.handleLeave)
 		mr.Delete("/conversations/{id}", s.handleClear)

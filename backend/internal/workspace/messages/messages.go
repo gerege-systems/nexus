@@ -56,7 +56,9 @@ type Message struct {
 	ID string `json:"id"`
 	// SenderID is blank for the citizen on a reply made as the organisation:
 	// staff_name already says who typed it, and their account is not the citizen's to know.
-	SenderID   string `json:"sender_id,omitempty"`
+	SenderID string `json:"sender_id,omitempty"`
+	// SenderPeer names the sender for P2P (POST …/signal, PeerOf): set even where SenderID is not.
+	SenderPeer string `json:"sender_peer,omitempty"`
 	SenderName string `json:"sender_name"`
 	// StaffName is who typed a reply made as the organisation; the citizen
 	// reads it small under the organisation's name. Empty otherwise.
@@ -240,7 +242,8 @@ func (s *Store) Conversations(ctx context.Context, claims auth.UserClaims, only 
 		}
 		c.LastMessageAt = stamp(last)
 		if msgID != nil {
-			m := &Message{ID: *msgID, SenderID: senderID, AsTenant: *asTenant, Body: *body, CreatedAt: stamp(*created), StaffName: staff}
+			m := &Message{ID: *msgID, SenderID: senderID, AsTenant: *asTenant, Body: *body, CreatedAt: stamp(*created), StaffName: staff,
+				SenderPeer: PeerOf(c.ID, senderID)}
 			present(m, userName, claims.UserID, c.CitizenID, c.CitizenName, c.TenantName, senderTenant, claims.WorkspaceID, c.PartyName)
 			c.LastMessage = m
 		}
@@ -407,6 +410,7 @@ func (s *Store) Messages(ctx context.Context, claims auth.UserClaims, conversati
 			return nil, "", fmt.Errorf("read a message: %w", err)
 		}
 		m.CreatedAt = stamp(at)
+		m.SenderPeer = PeerOf(conversation, m.SenderID)
 		present(&m, userName, claims.UserID, citizenID, citizenName, tenantName, senderTenant, claims.WorkspaceID, partyName)
 		out = append(out, m)
 		times = append(times, at)
@@ -442,6 +446,7 @@ func (s *Store) Post(ctx context.Context, claims auth.UserClaims, conversation, 
 		return Message{}, err
 	}
 	m.CreatedAt = stamp(at)
+	m.SenderPeer = PeerOf(conversation, m.SenderID)
 
 	var kind, citizenID, tenantName, myName, mySide string
 	var where workspaces

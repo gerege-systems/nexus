@@ -5,7 +5,7 @@ import "testing"
 // An event reaches the streams of the users it names, and no one else's.
 func TestAnEventReachesOnlyItsUsers(t *testing.T) {
 	h := &Hub{streams: map[string]map[*stream]struct{}{}}
-	a, a2, b := &stream{user: "a", ch: make(chan string, 4)}, &stream{user: "a", ch: make(chan string, 4)}, &stream{user: "b", ch: make(chan string, 4)}
+	a, a2, b := &stream{user: "a", ch: make(chan frame, 4)}, &stream{user: "a", ch: make(chan frame, 4)}, &stream{user: "b", ch: make(chan frame, 4)}
 	for _, s := range []*stream{a, a2, b} {
 		h.add(s)
 	}
@@ -13,8 +13,8 @@ func TestAnEventReachesOnlyItsUsers(t *testing.T) {
 	if len(a.ch) != 1 || len(a2.ch) != 1 || len(b.ch) != 0 {
 		t.Fatalf("a %d, a2 %d, b %d", len(a.ch), len(a2.ch), len(b.ch))
 	}
-	if got := <-a.ch; got != "partners" {
-		t.Fatalf("topic %q", got)
+	if got := <-a.ch; got != (frame{"partners", "{}"}) {
+		t.Fatalf("topic %v", got)
 	}
 	h.dispatch(`not json`)
 	h.everyone("all")
@@ -25,5 +25,28 @@ func TestAnEventReachesOnlyItsUsers(t *testing.T) {
 	h.dispatch(`{"t":"messages","u":["b"]}`)
 	if len(b.ch) != 1 {
 		t.Fatal("a removed stream still got an event")
+	}
+}
+
+// A signal reaches its one user, as one line of data, without naming that user.
+func TestASignalReachesItsUserOnOneLine(t *testing.T) {
+	h := &Hub{streams: map[string]map[*stream]struct{}{}}
+	a, b := &stream{user: "a", ch: make(chan frame, 4)}, &stream{user: "b", ch: make(chan frame, 4)}
+	h.add(a)
+	h.add(b)
+	h.dispatchSignal(`{"u":"a","c":"c1","f":"p1","d":{"sdp":"v=0\r\no=- 1",
+	  "type":"offer"}}`)
+	if len(a.ch) != 1 || len(b.ch) != 0 {
+		t.Fatalf("a %d, b %d", len(a.ch), len(b.ch))
+	}
+	got := <-a.ch
+	want := `{"c":"c1","d":{"sdp":"v=0\r\no=- 1","type":"offer"},"from":"p1"}`
+	if got.event != "signal" || got.data != want {
+		t.Fatalf("got %v\nwant %s", got, want)
+	}
+	h.dispatchSignal(`{"u":"a","c":"c1","f":"p1"}`)
+	h.dispatchSignal(`nope`)
+	if len(a.ch) != 0 {
+		t.Fatal("a signal without data, or not JSON, went out")
 	}
 }

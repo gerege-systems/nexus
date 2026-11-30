@@ -23,6 +23,8 @@ export interface Message {
   /** Who typed a reply made as the organisation; only on those. */
   staff_name?: string;
   as_tenant: boolean;
+  /** The sender's name for P2P (POST …/signal): set even where sender_id is not (docs/MESSAGES_P2P.md). */
+  sender_peer?: string;
   body: string;
   created_at: string;
 }
@@ -75,6 +77,8 @@ export const messagesApi = {
   },
   send: (id: string, body: string) => request<Message>(`${base}/${id}/messages`, post({ body })),
   read: (id: string) => request<void>(`${base}/${id}/read`, { method: "POST" }),
+  /** One WebRTC offer, answer or candidate to another party, passed on and kept nowhere (peer.ts). */
+  signal: (id: string, to: string, data: object) => request<void>(`${base}/${id}/signal`, post({ to, data })),
   addMembers: (id: string, ids: string[]) => request<void>(`${base}/${id}/members`, post({ user_ids: ids })),
   colleagues: async () => (await request<{ colleagues: Member[] | null }>("/messages/colleagues")).colleagues ?? [],
   partners: async () =>
