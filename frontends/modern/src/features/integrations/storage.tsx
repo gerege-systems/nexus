@@ -6,64 +6,44 @@
  * All rights reserved.
  */
 
-// «Файлын сан»: each connected Drive with its files (the drive.file grant: what this platform put there),
-// to open, download or add to. Connecting one is «Холболт»'s (./connections).
+// «Хадгалах сан»: each connected Drive with its files (the drive.file grant: what this platform put there), to open,
+// download or add to — the lower half of «Холболт ба файл» (./connections), under the accounts it reads.
 
-import Link from "next/link";
 import { HardDrive } from "lucide-react";
 
-import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
-import { AdminOnly } from "@/shell/permissions";
-import { ScreenTitle } from "@/shell/page-header";
-import { integrationsApi, type Integration } from "./api";
-import { useMayConnect } from "./connections";
+import type { Integration } from "./api";
 import { DriveFilesPanel } from "./drive-files-dialog";
-import { BoardSide, SideFacts, SideNote } from "@/shared/board-side";
 
-export function Storage({ connections }: { connections: string }) {
+export function StorageSection({ list }: { list: Integration[] | null }) {
   const { t } = useI18n();
-  const may = useMayConnect();
-  const list = useResource(() => integrationsApi.getIntegrations(), { initial: null as Integration[] | null });
-  const drives = (list.data ?? []).filter((i) => i.provider === "google_drive" && i.connected && i.status === "ACTIVE");
-
+  const drives = (list ?? []).filter((i) => i.provider === "google_drive" && i.connected && i.status === "ACTIVE");
   return (
-    <div className="flex flex-col gap-5">
-      <ScreenTitle icon={<HardDrive />} title={t("storage.title")} subtitle={t("storage.subtitle")} />
-      {may === false ? (
-        <AdminOnly />
-      ) : (
-        <>
-          {list.data === null ? <Skeleton variant="card" className="h-48" /> : null}
-          {list.data && drives.length === 0 ? (
-            <EmptyState
-              title={t("storage.empty")}
-              description={
-                <Link href={connections} className="font-semibold text-accent hover:underline">
-                  {t("storage.connect")}
-                </Link>
-              }
-            />
-          ) : null}
-          {drives.map((drive) => (
-            <Card key={drive.id} padding="none" className="flex min-w-0 flex-col gap-4 p-4 sm:p-5">
-              <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <HardDrive aria-hidden className="size-5 text-accent" />
-                <b className="text-foreground">{drive.name}</b>
-                {drive.account_label ? <span className="truncate text-sm text-subtle">· {drive.account_label}</span> : null}
-              </div>
-              <DriveFilesPanel integrationID={drive.id} />
-            </Card>
-          ))}
-        </>
-      )}
-      <BoardSide title={t("storage.title")} sub={t("board.side.glance")}>
-        <SideFacts rows={[[t("board.side.drives"), list.data ? String(drives.length) : "…", list.data ? drives.length === 0 : false]]} />
-        <SideNote>{t("board.side.storage_note")}</SideNote>
-      </BoardSide>
-    </div>
+    <section aria-label={t("storage.title")} className="flex flex-col gap-3 pt-3">
+      <header>
+        <h2 className="m-0 text-[length:var(--t-20)] font-extrabold text-foreground">{t("storage.title")}</h2>
+        <p className="m-0 mt-1 text-[length:var(--t-14)] text-muted-foreground">{t("storage.subtitle")}</p>
+      </header>
+      {list === null ? <Skeleton variant="card" className="h-48" /> : null}
+      {list && drives.length === 0 ? (
+        <EmptyState
+          className="rounded-[var(--r-card)] border border-dashed border-line"
+          title={t("storage.empty")}
+          description={t("storage.connect")}
+        />
+      ) : null}
+      {drives.map((drive) => (
+        <div key={drive.id} className="flex min-w-0 flex-col gap-4 rounded-[var(--r-card)] border border-line bg-surface p-4 sm:p-5">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <HardDrive aria-hidden className="size-5 text-primary" />
+            <b className="text-foreground">{drive.name}</b>
+            {drive.account_label ? <span className="truncate text-sm text-muted-foreground">· {drive.account_label}</span> : null}
+          </div>
+          <DriveFilesPanel integrationID={drive.id} />
+        </div>
+      ))}
+    </section>
   );
 }

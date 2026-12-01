@@ -2,7 +2,9 @@
  * integrations — Connections and webhooks to external systems.
  */
 export const integrations = {
-  "integrations.view.title": { mn: "Холболт", en: "Connections" },
+  "integrations.view.title": { mn: "Холболт ба файл", en: "Connections and files" },
+  "integrations.view.section": { mn: "Холболт · {n}", en: "Connections · {n}" },
+  "integrations.view.connected_n": { mn: "{n} холбогдсон", en: "{n} connected" },
   "integrations.view.create_title": { mn: "Интеграц холбогч бүртгэх", en: "Register Integration Connector" },
 
   "integrations.field.type": { mn: "Интеграцын төрөл", en: "Integration Type" },
@@ -20,8 +22,8 @@ export const integrations = {
   "integrations.message.loading": { mn: "Интеграцуудыг ачаалж байна...", en: "Loading integrations..." },
 
   "integrations.view.subtitle": {
-    mn: "Google Drive, Google Meet, Dropbox дансаа холбож, баримт ба уулзалтаа автоматжуулна",
-    en: "Connect your Google Drive, Google Meet and Dropbox accounts for documents and meetings",
+    mn: "Гадны дансаа холбож, файлаа автоматаар хадгална",
+    en: "Connect outside accounts and save your files automatically",
   },
 
   "integrations.field.name": { mn: "Интеграцын нэр", en: "Integration Name" },
@@ -156,13 +158,13 @@ export const integrations = {
   "integrations.tokenhub.balance": { mn: "Үлдэгдэл {amount}", en: "Balance {amount}" },
   "integrations.tokenhub.workspace": { mn: "{name} төлнө", en: "{name} pays" },
   "integrations.tokenhub.month": { mn: "Энэ сар {amount} · {n} хүсэлт", en: "This month {amount} · {n} requests" },
-  "storage.title": { mn: "Файлын сан", en: "Storage" },
+  "storage.title": { mn: "Хадгалах сан", en: "Storage" },
   "storage.subtitle": {
     mn: "Холбогдсон Google Drive-ийн файлууд — нээх, татах, шинээр хадгалах.",
     en: "The files in your connected Google Drives — open, download, save new ones.",
   },
   "storage.empty": { mn: "Холбогдсон Google Drive алга", en: "No Google Drive connected" },
-  "storage.connect": { mn: "«Холболт»-оос Google Drive холбох", en: "Connect a Google Drive in «Connections»" },
+  "storage.connect": { mn: "Дээрх «Холболт»-оос Google Drive холбоно уу", en: "Connect a Google Drive above, in «Connections»" },
   "apiwebhook.title": { mn: "API ба Webhook", en: "API and webhooks" },
   "apiwebhook.subtitle": {
     mn: "Бусад системээс API-аар хандах түлхүүр, үйл явдлыг хүлээн авах хаяг",

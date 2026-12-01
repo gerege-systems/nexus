@@ -117,10 +117,9 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			// The organisations the person belongs to (register, join, open) and how they sign in, each a screen of its own.
 			platform(nexus.MenuDefinition{ID: "platform_organisations", ParentID: SettingsGroupID, Label: "My organisations", Path: "/account/settings/organisations", Icon: "building-2", Order: 21, Labels: myOrganisations}),
 			platform(nexus.MenuDefinition{ID: "platform_security", ParentID: SettingsGroupID, Label: "Security", Path: "/account/settings/security", Icon: "lock", Order: 22, Labels: security}),
-			// The person's own Drive, Dropbox and Meet: connected in «Холболт», their files in «Файлын сан»
+			// The person's own Drive, Dropbox and Meet, connected and their files, in one «Холболт ба файл»
 			// (frontend features/integrations); Token Hub is the assistant's (/work/connectors).
-			platform(nexus.MenuDefinition{ID: "platform_integrations", ParentID: SettingsGroupID, Label: "Connections", Path: "/account/settings/integrations", Icon: "link", Order: 25, Labels: connections}),
-			platform(nexus.MenuDefinition{ID: "platform_storage", ParentID: SettingsGroupID, Label: "Storage", Path: "/account/settings/storage", Icon: "hard-drive", Order: 26, Labels: storage}),
+			platform(nexus.MenuDefinition{ID: "platform_integrations", ParentID: SettingsGroupID, Label: "Connections and files", Path: "/account/settings/integrations", Icon: "link", Order: 25, Labels: connections}),
 			// Why and how to install the web app on this device.
 			platform(nexus.MenuDefinition{ID: "platform_install", ParentID: SettingsGroupID, Label: "Install as an app", Path: "/account/settings/install", Icon: "monitor-down", Order: 30, Labels: installApp}),
 		)
@@ -141,8 +140,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: JoinItemID, ParentID: SettingsGroupID, Label: "Join QR and form", Path: orgPath("/org/settings/join"), Icon: "qr-code", Order: 12, Labels: joinDoor}),
 			platform(nexus.MenuDefinition{ID: ServicesSettingsItemID, ParentID: SettingsGroupID, Label: "Service access", Path: orgPath("/org/settings/services"), Icon: "layout-grid", Order: 14, Labels: serviceAccess}),
 			platform(nexus.MenuDefinition{ID: AccessItemID, ParentID: SettingsGroupID, Label: "Roles and access", Path: orgPath("/org/settings/access"), Icon: "users", Order: 15, Labels: membersAccess}),
-			platform(nexus.MenuDefinition{ID: ConnectionsItemID, ParentID: SettingsGroupID, Label: "Connections", Path: orgPath("/org/settings/integrations"), Icon: "link", Order: 20, Labels: connections}),
-			platform(nexus.MenuDefinition{ID: StorageItemID, ParentID: SettingsGroupID, Label: "Storage", Path: orgPath("/org/settings/storage"), Icon: "hard-drive", Order: 21, Labels: storage}),
+			platform(nexus.MenuDefinition{ID: ConnectionsItemID, ParentID: SettingsGroupID, Label: "Connections and files", Path: orgPath("/org/settings/integrations"), Icon: "link", Order: 20, Labels: connections}),
 			platform(nexus.MenuDefinition{ID: PlanItemID, ParentID: SettingsGroupID, Label: "Plan and limits", Path: orgPath("/org/settings/plan"), Icon: "gauge", Order: 22, Labels: planLabel}),
 			platform(nexus.MenuDefinition{ID: APIItemID, ParentID: SettingsGroupID, Label: "API and webhooks", Path: orgPath("/org/settings/api"), Icon: "code", Order: 25, Labels: apiWebhook}),
 			platform(nexus.MenuDefinition{ID: StoreItemID, ParentID: SettingsGroupID, Label: "App Store", Path: "/apps", Icon: "store", Order: 30, Labels: storeApp}),
@@ -426,7 +424,8 @@ const (
 	AccessPermission = "join_requests.manage"
 	// ConnectionsItemID is «Холболт»: the Drive, Dropbox and Meet accounts connected, an admin's.
 	ConnectionsItemID = "settings_integrations"
-	// StorageItemID is «Файлын сан» (Storage): the files in the connected Drives, an admin's, as the connectors are.
+	// StorageItemID was «Файлын сан» (Storage); its files are «Холболт ба файл»'s now (one screen, esign's), the id
+	// kept so an installed store's menu that names it is still read.
 	StorageItemID = "settings_storage"
 	APIItemID     = "settings_api"
 	StoreItemID   = "store_apps"
@@ -455,10 +454,9 @@ var (
 	profileEID      = map[string]string{"mn": "Миний мэдээлэл"}
 	installApp      = map[string]string{"mn": "Апп болгож суулгах"}
 	lookLanguage    = map[string]string{"mn": "Харагдах байдал"}
-	connections     = map[string]string{"mn": "Холболт"}
+	connections     = map[string]string{"mn": "Холболт ба файл"}
 	myOrganisations = map[string]string{"mn": "Харьяалагдах байгууллага"}
 	security        = map[string]string{"mn": "Аюулгүй байдал"}
-	storage         = map[string]string{"mn": "Файлын сан"}
 	apiWebhook      = map[string]string{"mn": "API ба Webhook"}
 	orgProfile      = map[string]string{"mn": "Байгууллагын мэдээлэл"}
 	joinDoor        = map[string]string{"mn": "Элсэх QR ба маягт"}

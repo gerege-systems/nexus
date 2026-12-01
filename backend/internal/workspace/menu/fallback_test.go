@@ -152,8 +152,7 @@ func TestAnOrganisationCallerWithNothingInstalledGetsPlatformAndSettings(t *test
 		{coreapps.PlatformID, menu.JoinItemID, menu.SettingsGroupID, "/org/tenant/settings/join", "Элсэх QR ба маягт", "qr-code"},
 		{coreapps.PlatformID, menu.ServicesSettingsItemID, menu.SettingsGroupID, "/org/tenant/settings/services", "Үйлчилгээний хүртээл", "layout-grid"},
 		{coreapps.PlatformID, menu.AccessItemID, menu.SettingsGroupID, "/org/tenant/settings/access", "Дүр ба эрх", "users"},
-		{coreapps.PlatformID, menu.ConnectionsItemID, menu.SettingsGroupID, "/org/tenant/settings/integrations", "Холболт", "link"},
-		{coreapps.PlatformID, menu.StorageItemID, menu.SettingsGroupID, "/org/tenant/settings/storage", "Файлын сан", "hard-drive"},
+		{coreapps.PlatformID, menu.ConnectionsItemID, menu.SettingsGroupID, "/org/tenant/settings/integrations", "Холболт ба файл", "link"},
 		{coreapps.PlatformID, menu.PlanItemID, menu.SettingsGroupID, "/org/tenant/settings/plan", "Багц ба хязгаар", "gauge"},
 		{coreapps.PlatformID, menu.APIItemID, menu.SettingsGroupID, "/org/tenant/settings/api", "API ба Webhook", "code"},
 		{coreapps.PlatformID, menu.StoreItemID, menu.SettingsGroupID, "/apps", "Апп Дэлгүүр", "store"},
@@ -182,8 +181,7 @@ func TestAHomeCallerWithNothingInstalledGetsPlatformAndSettings(t *testing.T) {
 		{coreapps.PlatformID, "platform_appearance", menu.SettingsGroupID, "/account/settings/appearance", "Харагдах байдал", "contrast"},
 		{coreapps.PlatformID, "platform_organisations", menu.SettingsGroupID, "/account/settings/organisations", "Харьяалагдах байгууллага", "building-2"},
 		{coreapps.PlatformID, "platform_security", menu.SettingsGroupID, "/account/settings/security", "Аюулгүй байдал", "lock"},
-		{coreapps.PlatformID, "platform_integrations", menu.SettingsGroupID, "/account/settings/integrations", "Холболт", "link"},
-		{coreapps.PlatformID, "platform_storage", menu.SettingsGroupID, "/account/settings/storage", "Файлын сан", "hard-drive"},
+		{coreapps.PlatformID, "platform_integrations", menu.SettingsGroupID, "/account/settings/integrations", "Холболт ба файл", "link"},
 		{coreapps.PlatformID, "platform_install", menu.SettingsGroupID, "/account/settings/install", "Апп болгож суулгах", "monitor-down"},
 	})
 	if menus[0].AppName != "Нүүр" || menus[0].AppIcon != "layout-dashboard" {
