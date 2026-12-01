@@ -23,6 +23,8 @@ import (
 )
 
 func TestAPersonWritesTheirOwnRowThroughTheRoutesTheyHave(t *testing.T) {
+	// A username is a way in the core ships off; this deployment switched it on (settings.UsernameLogin).
+	t.Setenv("AUTH_USERNAME_LOGIN", "true")
 	f := newLinkFixture(t)
 	ctx := context.Background()
 	org, _ := f.org(t, "own")

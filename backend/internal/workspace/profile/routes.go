@@ -29,14 +29,17 @@ func (h *Handlers) Routes(r chi.Router, login, eidRecord, requireAdmin func(http
 	// account, the last sign-in, the e-ID link, the caller's own
 	// trail in the workspace they are standing in. See dashboard.go.
 	r.Get("/profile/dashboard", h.HandleDashboard)
+	// A password, a username and the second step for them are ways in that the core ships off (e-ID is
+	// the way in): their routes answer only where a distribution switched auth.username_login on. Taking
+	// the second step off stays open, so nobody is left holding one they cannot remove.
 	// The caller's own password, and only the caller's own — see
 	// password.go for why the current one is asked for. Rate-limited
 	// like every other credential route: a guessed "current" password
 	// is exactly what /auth/login is guarded against.
-	r.With(login).With(auth.RefuseImpersonated).Post("/profile/password", h.HandleChangePassword)
+	r.With(login).With(auth.RefuseImpersonated).Post("/profile/password", auth.RequireSignInMethod(auth.MethodUsername, h.HandleChangePassword))
 	// The caller's own username, which signs in wherever the e-mail
 	// address does — see username.go.
-	r.With(login).With(auth.RefuseImpersonated).Post("/profile/username", h.HandleSetUsername)
+	r.With(login).With(auth.RefuseImpersonated).Post("/profile/username", auth.RequireSignInMethod(auth.MethodUsername, h.HandleSetUsername))
 	// The caller's own e-mail address, proven by a code mailed to the new one
 	// — see email.go. On the sign-in budget: confirming takes a code.
 	r.Get("/profile/email", h.HandleGetEmail)
@@ -51,8 +54,8 @@ func (h *Handlers) Routes(r chi.Router, login, eidRecord, requireAdmin func(http
 	// The caller's own second factor for password sign-in — see
 	// twofactor.go. On the sign-in budget: confirm and disable take a code.
 	r.Get("/profile/2fa", h.HandleTwoFactorStatus)
-	r.With(login).With(auth.RefuseImpersonated).Post("/profile/2fa/setup", h.HandleTwoFactorSetup)
-	r.With(login).With(auth.RefuseImpersonated).Post("/profile/2fa/confirm", h.HandleTwoFactorConfirm)
+	r.With(login).With(auth.RefuseImpersonated).Post("/profile/2fa/setup", auth.RequireSignInMethod(auth.MethodUsername, h.HandleTwoFactorSetup))
+	r.With(login).With(auth.RefuseImpersonated).Post("/profile/2fa/confirm", auth.RequireSignInMethod(auth.MethodUsername, h.HandleTwoFactorConfirm))
 	r.With(login).With(auth.RefuseImpersonated).Post("/profile/2fa/disable", h.HandleTwoFactorDisable)
 	// The same person's record at the e-ID CA — read through the
 	// relying-party credential, addressed by the e-ID they linked. Not

@@ -6,6 +6,7 @@
  * to where it is changed. A screen that picks something draws its own panel over it (shared/board-side).
  */
 
+import { useSignInMethods } from "@/shared/hooks/sign-in-methods";
 import Link from "next/link";
 import { ChevronRight, IdCard, KeyRound, Building2, UserRound } from "lucide-react";
 
@@ -19,6 +20,7 @@ import { menuTitle } from "./side-menu";
 
 export function SideDefault() {
   const say = useSay();
+  const methods = useSignInMethods();
   const profile = useResource(() => (api.profile() as Promise<Profile>).catch(() => null), { initial: null as Profile | null });
   // As «Миний мэдээлэл» counts it (features/profile-detail): the person's details, the Gerege ID aside.
   const details = useResource(
@@ -51,13 +53,18 @@ export function SideDefault() {
       value: eid ? say("Холбогдсон", "Linked") : say("Холбоогүй", "Not linked"),
       warn: !eid,
     },
-    {
-      href: "/account/settings/security",
-      icon: <KeyRound />,
-      label: say("Нууц үг", "Password"),
-      value: p?.has_password ? say("Тохируулсан", "Set") : say("Байхгүй", "None"),
-      warn: !!p && !p.has_password,
-    },
+    // A password only where it is a way in (useSignInMethods: off in the core, a distribution's to switch on).
+    ...(methods?.password
+      ? [
+          {
+            href: "/account/settings/security",
+            icon: <KeyRound />,
+            label: say("Нууц үг", "Password"),
+            value: p?.has_password ? say("Тохируулсан", "Set") : say("Байхгүй", "None"),
+            warn: !!p && !p.has_password,
+          },
+        ]
+      : []),
     {
       href: "/account/settings/organisations",
       icon: <Building2 />,

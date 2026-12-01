@@ -98,8 +98,8 @@ export const board = {
     en: "The report shows your actions and requests over time.",
   },
   "profile.security.side_note": {
-    mn: "Нууц үг, passkey, хоёр шатлалт баталгаажуулалтыг бүгдийг нь асаавал данс тань хамгийн найдвартай хамгаалагдана.",
-    en: "With a password, a passkey and two-step verification all on, your account is best protected.",
+    mn: "Та e-ID-ээр нэвтэрнэ: гарын үсгийн PIN-ээ хэнд ч бүү хэл.",
+    en: "You sign in with e-ID: never tell anyone your signing PIN.",
   },
   "board.dash.home": { mn: "Тойм", en: "Overview" },
   "board.ws.orgs": { mn: "Байгууллагууд", en: "Organisations" },

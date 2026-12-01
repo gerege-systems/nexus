@@ -375,8 +375,8 @@ export const web = {
   },
   "web.settings.security": { mn: "Аюулгүй байдал", en: "Security" },
   "web.settings.security_sub": {
-    mn: "Нэвтрэх нэр, нууц үг, passkey, и-мэйлээр ирэх мэдэгдэл.",
-    en: "Your username, password, passkeys and e-mail notifications.",
+    mn: "Нэвтрэх арга, и-мэйлээр ирэх мэдэгдэл, бүртгэл устгах.",
+    en: "How you sign in, e-mail notifications, deleting the account.",
   },
   // The person's own «Тохиргоо» (app/(account)/account/settings/layout.tsx).
   "web.settings.tab.appearance": { mn: "Харагдах байдал", en: "Appearance" },

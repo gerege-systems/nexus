@@ -9,6 +9,7 @@
 // The person's «Нүүр» (shared/desk, esign's desk): what organisations ask of them and have not been answered, then what is
 // left to make the account safe (e-ID, a passkey, two-step). Their overview and report are the bar's 📊 (/account/overview).
 
+import { useSignInMethods } from "@/shared/hooks/sign-in-methods";
 import "@/shared/i18n/apps/reports";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -25,6 +26,8 @@ export function PersonDesk() {
   const { t } = useI18n();
   const router = useRouter();
   const home = usePersonHome();
+  // A passkey and a second step only where those ways in are switched on (off in the core).
+  const methods = useSignInMethods();
   const [passkeys, setPasskeys] = useState<number | null>(null);
   const [twoFactor, setTwoFactor] = useState<boolean | null>(null);
   useEffect(() => {
@@ -69,24 +72,26 @@ export function PersonDesk() {
       action: { label: t("desk.me.eid_a"), href: "/account/profile" },
       dot: "turn" as const,
     },
-    passkeys === 0 && {
-      id: "passkey",
-      icon: <KeyRound />,
-      title: t("desk.me.passkey_t"),
-      sub: t("desk.me.passkey_s"),
-      sentence: t("desk.me.passkey_d"),
-      action: { label: t("desk.me.passkey_a"), href: "/account/settings" },
-      dot: "turn" as const,
-    },
-    twoFactor === false && {
-      id: "2fa",
-      icon: <ShieldCheck />,
-      title: t("desk.me.twofa_t"),
-      sub: t("desk.me.twofa_s"),
-      sentence: t("desk.me.twofa_d"),
-      action: { label: t("desk.me.twofa_a"), href: "/account/settings" },
-      dot: "turn" as const,
-    },
+    methods?.passkey &&
+      passkeys === 0 && {
+        id: "passkey",
+        icon: <KeyRound />,
+        title: t("desk.me.passkey_t"),
+        sub: t("desk.me.passkey_s"),
+        sentence: t("desk.me.passkey_d"),
+        action: { label: t("desk.me.passkey_a"), href: "/account/settings" },
+        dot: "turn" as const,
+      },
+    methods?.password &&
+      twoFactor === false && {
+        id: "2fa",
+        icon: <ShieldCheck />,
+        title: t("desk.me.twofa_t"),
+        sub: t("desk.me.twofa_s"),
+        sentence: t("desk.me.twofa_d"),
+        action: { label: t("desk.me.twofa_a"), href: "/account/settings" },
+        dot: "turn" as const,
+      },
   ].filter(Boolean) as DeskItem[];
 
   return (

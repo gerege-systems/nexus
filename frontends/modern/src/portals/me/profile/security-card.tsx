@@ -49,7 +49,7 @@ export function SecurityCard({ username, hasPassword, onChange }: { username: st
     Promise.all([api.ssoConfig(), api.passkeys()]).then(
       ([sso, answer]) => {
         setPassword(sso.username_login === true && sso.local_login !== false);
-        setPasskeys(sso.passkey_login === false ? null : answer.passkeys.length);
+        setPasskeys(sso.username_login === true && sso.passkey_login === true ? answer.passkeys.length : null);
       },
       () => setPassword(false),
     );

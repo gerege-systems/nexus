@@ -13,7 +13,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChartColumn, Gauge, LayoutGrid, Settings, BotMessageSquare } from "lucide-react";
+import { ChartColumn, Gauge, LayoutGrid, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import { useBrand } from "@/shared/brand-context";
@@ -213,17 +213,6 @@ export function BoardFrame({
           </nav>
           <span className="ms-auto flex shrink-0 items-center gap-2 md:ms-0 lg:w-[310px] lg:justify-end">
             {aside}
-            {/* What the person's AI assistants sent («Харилцаа» › «AI-аас ирсэн»): theirs alone, beside the bell. */}
-            {side === "me" ? (
-              <Link
-                href="/account/messages/received"
-                aria-label={t("home.received.title")}
-                title={t("home.received.title")}
-                className={round}
-              >
-                <BotMessageSquare aria-hidden />
-              </Link>
-            ) : null}
             <Link
               href={reportHref}
               aria-label={t("board.report")}

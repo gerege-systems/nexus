@@ -13,7 +13,9 @@
 // (./thread, its own composer the field while it is open). Esc or «Хураах» folds it back, the threads kept.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronDown, Send, Sparkles, SquarePen } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { BotMessageSquare, ChevronDown, Send, Sparkles, SquarePen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { aiApi } from "@/features/ai/api";
 import { describeError } from "@/shared/api/error";
@@ -35,6 +37,7 @@ export function TalkLine() {
   const { t, locale } = useI18n();
   const { me } = useAccess();
   const home = isHome({ kind: me?.workspace_kind });
+  const pathname = usePathname() ?? "";
   const [chats, setChats] = useState<Conversation[]>([]);
   const load = useCallback(
     () =>
@@ -120,6 +123,15 @@ export function TalkLine() {
             >
               <Sparkles aria-hidden />
             </button>
+            {/* What the AI assistants sent (the messenger's «AI-аас ирсэн»): its own place, a press away. */}
+            <Link
+              href={home ? "/account/messages/received" : `${/^\/org\/[^/]+/.exec(pathname)?.[0] ?? "/org"}/messages/received`}
+              aria-label={t("home.received.title")}
+              title={t("home.received.title")}
+              className={cn(round, "size-11 border border-line bg-surface text-foreground hover:bg-muted")}
+            >
+              <BotMessageSquare aria-hidden />
+            </Link>
             {chats.map((c) => (
               <button
                 key={c.id}

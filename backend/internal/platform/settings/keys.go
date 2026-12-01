@@ -371,17 +371,18 @@ func init() {
 	Register(Spec{
 		Key:     UsernameLogin,
 		Kind:    KindBool,
-		Default: "true",
+		Default: "false",
 		Env:     "AUTH_USERNAME_LOGIN",
 		Description: "Нэвтрэх картанд нэвтрэх нэр (эсвэл и-мэйл) ба нууц үгээр нэвтрэх хэсэг гарах эсэх. " +
-			"Унтраалттай үед /auth/login татгалзана. Хэрэглэгч нэр, нууц үгээ профайлаасаа тохируулна.",
+			"Цөмд анхдагчаар унтраалттай (e-ID бол нэвтрэх арга); distribution AUTH_USERNAME_LOGIN=true эсвэл консолоос асаана. " +
+			"Унтраалттай үед /auth/login, нууц үг, нэвтрэх нэр, хоёр шатлалт баталгаажуулалт тохируулах API татгалзана.",
 	})
 	Register(Spec{
 		Key:     WebAuthnLogin,
 		Kind:    KindBool,
-		Default: "true",
+		Default: "false",
 		Env:     "AUTH_PASSKEY_LOGIN",
-		Description: "Нэвтрэх картанд «Passkey-ээр нэвтрэх» товч гарах эсэх. Унтраалттай үед passkey-ээр " +
+		Description: "Нэвтрэх картанд «Passkey-ээр нэвтрэх» товч гарах эсэх; цөмд анхдагчаар унтраалттай. Унтраалттай үед passkey-ээр " +
 			"нэвтрэх API татгалзана; бүртгэсэн passkey-үүд устахгүй. auth.username_login унтраалттай бол passkey ч унтарна.",
 	})
 	Register(Spec{

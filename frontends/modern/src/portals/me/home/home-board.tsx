@@ -6,6 +6,7 @@
  * All rights reserved.
  */
 
+import { useSignInMethods } from "@/shared/hooks/sign-in-methods";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowDownLeft, ArrowRight, ArrowUpRight, Building2, FileText, PenLine, ShieldCheck, Sparkles, Wallet } from "lucide-react";
@@ -73,7 +74,13 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
     timeZone: TIME_ZONE,
   }).format(new Date());
 
-  const guards = [!!profile.has_password, eid, (passkeys ?? 0) > 0, !!twoFactor];
+  // The password, its second step and a passkey count only where they are a way in (useSignInMethods).
+  const methods = useSignInMethods();
+  const guards = [
+    eid,
+    ...(methods?.password ? [!!profile.has_password, !!twoFactor] : []),
+    ...(methods?.passkey ? [(passkeys ?? 0) > 0] : []),
+  ];
   const safe = guards.filter(Boolean).length;
 
   const actions = [
@@ -167,7 +174,9 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
                   <i key={i} className={cn("h-1.5 flex-1 rounded-full", on ? "bg-accent" : "bg-background-muted")} />
                 ))}
               </span>
-              <span className="shrink-0 font-mono text-foreground">{safe}/4</span>
+              <span className="shrink-0 font-mono text-foreground">
+                {safe}/{guards.length}
+              </span>
             </div>
           </section>
         </Card>
@@ -218,9 +227,18 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
               />
               <dl className="divide-y divide-line text-sm">
                 {[
-                  [say("Нэвтрэх нэр ба нууц үг", "Username and password"), profile.username || profile.email, profile.has_password],
-                  [say("Хоёр шатлалт баталгаажуулалт", "Two-step verification"), "Authenticator", twoFactor],
-                  [say("Passkey", "Passkeys"), say("Хурууны хээ, царай, PIN", "Fingerprint, face, PIN"), (passkeys ?? 0) > 0],
+                  ["e-ID", say("e-ID Mongolia", "e-ID Mongolia"), eid] as const,
+                  ...(methods?.password
+                    ? ([
+                        [say("Нэвтрэх нэр ба нууц үг", "Username and password"), profile.username || profile.email, profile.has_password],
+                        [say("Хоёр шатлалт баталгаажуулалт", "Two-step verification"), "Authenticator", twoFactor],
+                      ] as const)
+                    : []),
+                  ...(methods?.passkey
+                    ? ([
+                        [say("Passkey", "Passkeys"), say("Хурууны хээ, царай, PIN", "Fingerprint, face, PIN"), (passkeys ?? 0) > 0],
+                      ] as const)
+                    : []),
                 ].map(([label, sub, on]) => (
                   <div key={String(label)} className={row}>
                     <span className="flex min-w-0 flex-1 flex-col">
