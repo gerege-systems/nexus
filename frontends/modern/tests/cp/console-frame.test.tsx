@@ -10,7 +10,7 @@
  */
 
 import { beforeEach, expect, test, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const api = vi.hoisted(() => ({
@@ -27,6 +27,20 @@ const api = vi.hoisted(() => ({
   // The alerts row's count.
   health: vi.fn(async () => ({ alerts: [] })),
   setupStatus: vi.fn(async () => ({ required: false })),
+  // What the three places read beside the page.
+  tenants: vi.fn(async () => ({ tenants: [] })),
+  roster: vi.fn(async () => ({ people: [], total: 0, counts: {} })),
+  operators: vi.fn(async () => ({ operators: [] })),
+  credentials: vi.fn(async () => ({ credentials: [], sealing_configured: true })),
+  packages: vi.fn(async () => ({ packages: [] })),
+  coreUpdates: vi.fn(async () => ({ configured: false, pending: null })),
+  announcements: vi.fn(async () => ({ announcements: [] })),
+  rpApplications: vi.fn(async () => ({ applications: [] })),
+  myActivity: vi.fn(async () => ({
+    account: { id: "op-me", email: "me@example.test", name: "Мөнх Оператор", role: "superadmin", eid_linked: false },
+    activity: [],
+    actions_last_7_days: 0,
+  })),
 }));
 const route = vi.hoisted(() => ({ pathname: "/cp", push: vi.fn(), replace: vi.fn() }));
 
@@ -166,136 +180,6 @@ test("a signed-in operator gets the page, and the frame asks once", async () => 
   expect(api.me).toHaveBeenCalledTimes(1);
 });
 
-test("the bar's sections are the core's apps; the panel lists the chosen one's, the route's own entry lit", async () => {
-  api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
-
-  frame("/cp/ops/alerts");
-  await screen.findByText("дэлгэцийн агуулга");
-
-  // Both "/cp" and "/cp/ops/alerts" prefix-match this route; the longest wins.
-  expect(screen.getByRole("link", { name: "cp.section.alerts" }).getAttribute("aria-current")).toBe("page");
-  // The bar names the sections, Ops the current one; Platform's screens are not in the panel.
-  expect(screen.getByRole("link", { name: "cp.app.ops" }).getAttribute("aria-current")).toBe("page");
-  expect(screen.getByRole("link", { name: "cp.app.platform" }).getAttribute("aria-current")).toBeNull();
-  expect(screen.queryByRole("link", { name: "cp.section.audit" })).toBeNull();
-});
-
-test("the front page's entry is exact, so it does not light on every screen", async () => {
-  api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
-
-  // A route inside the console's own app, so the panel holding both entries is
-  // the one on screen.
-  frame("/cp/audit");
-  await screen.findByText("дэлгэцийн агуулга");
-
-  const health = screen.getByRole("link", { name: "cp.section.health" });
-  expect(health.getAttribute("aria-current")).toBeNull();
-  expect(screen.getByRole("link", { name: "cp.section.audit" }).getAttribute("aria-current")).toBe("page");
-});
-
-test("a group folded in a previous session comes back folded", async () => {
-  api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
-  // The panel groups by core app, so a group is remembered by the app's id.
-  localStorage.setItem("gerege_cp_sidebar_groups", JSON.stringify(["nexus.console.ops"]));
-
-  frame("/cp/ops/alerts");
-  await screen.findByText("дэлгэцийн агуулга");
-
-  expect(await screen.findByRole("button", { name: "cp.app.ops", expanded: false })).toBeTruthy();
-  // A folded group's destinations are inert, so Tab cannot walk into one.
-  expect(screen.getByRole("link", { name: "cp.section.alerts" }).closest("[inert]")).toBeTruthy();
-});
-
-test("half-written storage does not take the console down with it", async () => {
-  api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
-  localStorage.setItem("gerege_cp_sidebar_groups", "{not json");
-
-  frame();
-
-  expect(await screen.findByText("дэлгэцийн агуулга")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "cp.app.platform", expanded: true })).toBeTruthy();
-});
-
-test("search finds a destination in the other app and goes there", async () => {
-  api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
-  const person = userEvent.setup();
-
-  frame("/cp");
-  await screen.findByText("дэлгэцийн агуулга");
-
-  // The console's own app is showing; the search reaches the whole console,
-  // which is the point of it.
-  await person.type(screen.getByPlaceholderText("web.view.search_placeholder"), "cp.section.backups");
-  await person.click(await screen.findByRole("button", { name: /cp\.section\.backups/ }));
-
-  expect(route.push).toHaveBeenCalledWith("/cp/ops/backups");
-});
-
-test("a catalogue app's tile prints its own words and its icon by name", async () => {
-  api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
-  api.consoleAppMenus.mockResolvedValue({
-    apps: [
-      ...consoleTiles(),
-      {
-        id: "mn.gerege.ca",
-        label: "Gerege CA",
-        literal: true,
-        icon: "fingerprint",
-        order: 100,
-        sections: [{ id: "mn.gerege.ca.home", label: "Тойм", items: [{ href: "/cp/apps/ca", label: "Самбар", icon: "gauge" }] }],
-      },
-    ],
-  });
-
-  frame("/cp/apps/ca");
-  await screen.findByText("дэлгэцийн агуулга");
-
-  expect(screen.getByRole("link", { name: "Gerege CA" }).getAttribute("aria-current")).toBe("page");
-  expect(screen.getByRole("link", { name: "Самбар" })).toBeTruthy();
-});
-
-test("when the apps cannot be read the console still opens, on the store under Settings", async () => {
-  api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
-  api.consoleAppMenus.mockRejectedValue(new Error("down"));
-
-  frame();
-  await screen.findByText("дэлгэцийн агуулга");
-
-  // The platform is not drawn from memory; only the store is.
-  expect(screen.queryByRole("link", { name: "cp.app.platform" })).toBeNull();
-  expect(screen.getByRole("link", { name: "cp.apps.title" }).getAttribute("href")).toBe("/cp/apps");
-});
-
-test("a tile with no sections does not lock the console up", async () => {
-  // The store already refuses to hand out a tile with nowhere to go, but the
-  // console must not trust that: a tile whose sections came back null (an
-  // empty Go slice marshals as null) must not throw inside load() and strand
-  // the operator on the sign-in form forever.
-  api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
-  api.consoleAppMenus.mockResolvedValue({
-    apps: [
-      ...consoleTiles(),
-      {
-        id: "mn.gerege.empty",
-        label: "Empty",
-        literal: true,
-        icon: "package",
-        order: 100,
-        sections: null as unknown as [],
-      },
-    ],
-  });
-
-  frame("/cp/config");
-
-  expect(await screen.findByText("дэлгэцийн агуулга")).toBeTruthy();
-  // Settings is the panel's last group, as an organisation's «Тохиргоо» is: each of
-  // its screens a row, the App Store last — not a tile.
-  expect(screen.getByRole("link", { name: "cp.section.config" }).getAttribute("href")).toBe("/cp/config");
-  expect(screen.getByRole("link", { name: "cp.apps.title" }).getAttribute("href")).toBe("/cp/apps");
-  expect(screen.queryByRole("link", { name: "web.label.store_short" })).toBeNull();
-});
-
 test("with e-ID configured, e-ID is the sign-in on the console's routes and the password form opens on request", async () => {
   api.me.mockRejectedValue(new Unauthorized("unauthorized"));
   api.eidAvailable.mockResolvedValueOnce({ enabled: true });
@@ -318,7 +202,102 @@ test("with e-ID configured, e-ID is the sign-in on the console's routes and the 
   });
 });
 
-test("the rail is read again when a page asks, so an app switched in the store appears at once", async () => {
+test("a fresh deployment's console opens on the first-run wizard, not the sign-in form", async () => {
+  api.me.mockRejectedValue(new Unauthorized("unauthorized"));
+  api.setupStatus.mockResolvedValueOnce({ required: true });
+
+  frame();
+
+  expect(await screen.findByTestId("setup-wizard")).toBeTruthy();
+  expect(screen.queryByLabelText("cp.field.email")).toBeNull();
+});
+
+test("the bar holds exactly three places, «Анхаарах» first and lit at the front page; no rail, no bell", async () => {
+  api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
+
+  frame("/cp");
+  await screen.findByText("дэлгэцийн агуулга");
+
+  const bar = screen.getAllByRole("navigation", { name: "cp.x.places" })[0]!;
+  const places = within(bar).getAllByRole("link");
+  expect(places.map((link) => link.getAttribute("href"))).toEqual(["/cp", "/cp/tenants", "/cp/settings"]);
+  expect(places[0]!.getAttribute("aria-current")).toBe("page");
+  // The core's apps are not tiles any more, and «Анхаарах» is the bell.
+  expect(screen.queryByRole("link", { name: "cp.app.platform" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "cp.section.inbox" })).toBeNull();
+});
+
+test("an organisation's address lights «Байгууллага, хүн», an old Ops chart «Анхаарах»", async () => {
+  api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
+
+  const view = frame("/cp/tenants/ten-1");
+  await screen.findByText("дэлгэцийн агуулга");
+  const lit = () => within(screen.getAllByRole("navigation", { name: "cp.x.places" })[0]!).getByRole("link", { current: "page" });
+  expect(lit().getAttribute("href")).toBe("/cp/tenants");
+  view.unmount();
+
+  frame("/cp/ops/monitoring/api");
+  await screen.findByText("дэлгэцийн агуулга");
+  expect(lit().getAttribute("href")).toBe("/cp");
+});
+
+test("the menu's rows land in Тохиргоо by address, and an unknown console app is a row of «Хэрэглэгчдэд хүрэх»", async () => {
+  api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
+  api.consoleAppMenus.mockResolvedValue({
+    apps: [
+      ...consoleTiles(),
+      {
+        id: "mn.gerege.ca",
+        label: "Gerege CA",
+        literal: true,
+        icon: "fingerprint",
+        order: 100,
+        sections: [{ id: "mn.gerege.ca.home", label: "Тойм", items: [{ href: "/cp/apps/ca", label: "Самбар", icon: "gauge" }] }],
+      },
+    ],
+  });
+
+  frame("/cp/apps/ca");
+  await screen.findByText("дэлгэцийн агуулга");
+
+  expect(screen.getByRole("link", { name: /cp\.x\.s_config/ }).getAttribute("href")).toBe("/cp/config");
+  expect(screen.getByRole("link", { name: /cp\.x\.s_audit/ }).getAttribute("href")).toBe("/cp/audit");
+  // The catalogue app prints its own words, under the second group, and is the row lit.
+  const app = screen.getByRole("link", { name: /Самбар/ });
+  expect(app.getAttribute("href")).toBe("/cp/apps/ca");
+  expect(app.getAttribute("aria-current")).toBe("page");
+  // Ops' own screens are «Анхаарах»'s rows, not Тохиргоо's.
+  expect(screen.queryByRole("link", { name: /cp\.section\.backups/ })).toBeNull();
+});
+
+test("when the apps cannot be read the console still opens, the store reachable from Тохиргоо", async () => {
+  api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
+  api.consoleAppMenus.mockRejectedValue(new Error("down"));
+
+  frame("/cp/apps");
+  await screen.findByText("дэлгэцийн агуулга");
+
+  expect(screen.getByRole("link", { name: /cp\.x\.s_updates/ }).getAttribute("href")).toBe("/cp/apps");
+});
+
+test("a tile with no sections does not lock the console up", async () => {
+  // A tile whose sections came back null (an empty Go slice marshals as null)
+  // must not throw and strand the operator on the sign-in form forever.
+  api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
+  api.consoleAppMenus.mockResolvedValue({
+    apps: [
+      ...consoleTiles(),
+      { id: "mn.gerege.empty", label: "Empty", literal: true, icon: "package", order: 100, sections: null as unknown as [] },
+    ],
+  });
+
+  frame("/cp/config");
+
+  expect(await screen.findByText("дэлгэцийн агуулга")).toBeTruthy();
+  expect(screen.getByRole("link", { name: /cp\.x\.s_config/ }).getAttribute("aria-current")).toBe("page");
+});
+
+test("the menu is read again when a page asks, so an app switched in the store appears at once", async () => {
   api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
   function Store() {
     const reload = useReloadConsoleApps();
@@ -339,7 +318,7 @@ test("the rail is read again when a page asks, so an app switched in the store a
     </ThemeProvider>,
   );
   await screen.findByRole("button", { name: "switch" });
-  expect(screen.queryByRole("link", { name: "Fresh app" })).toBeNull();
+  expect(screen.queryByRole("link", { name: /Fresh app/ })).toBeNull();
 
   api.consoleAppMenus.mockResolvedValue({
     apps: [
@@ -356,103 +335,54 @@ test("the rail is read again when a page asks, so an app switched in the store a
   });
   await userEvent.click(screen.getByRole("button", { name: "switch" }));
 
-  expect((await screen.findAllByRole("link", { name: "Fresh app" })).length).toBeGreaterThan(0);
+  expect(await screen.findByRole("link", { name: /Fresh app/ })).toBeTruthy();
 });
 
-test("while the site is closed the front page is getting started and every screen says so", async () => {
+test("while the site is closed, getting started is a row of «Анхаарах», counted on the bar", async () => {
   api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
-  api.launch.mockResolvedValueOnce({ launched: false, ready: false, items: [] });
-  route.replace.mockClear();
+  api.launch.mockResolvedValueOnce({
+    launched: false,
+    ready: false,
+    items: [{ id: "signin", required: true, done: false }],
+  } as never);
 
   frame("/cp");
   await screen.findByText("дэлгэцийн агуулга");
 
-  expect(await screen.findByRole("link", { name: /cp\.start\.banner/ })).toBeTruthy();
-  expect(route.replace).toHaveBeenCalledWith("/cp/start");
+  const row = await screen.findByRole("link", { name: /cp\.x\.start/ });
+  expect(row.getAttribute("href")).toBe("/cp?at=start");
+  const attention = within(screen.getAllByRole("navigation", { name: "cp.x.places" })[0]!).getByRole("link", { current: "page" });
+  expect(within(attention).getByText("1")).toBeTruthy();
 });
 
-test("while the site is closed, choosing the Platform tile later still opens its front page", async () => {
+test("the operator's account is the face's popup, not a Тохиргоо row", async () => {
   api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
-  api.launch.mockResolvedValueOnce({ launched: false, ready: false, items: [] });
-  route.replace.mockClear();
-
-  const view = frame("/cp/people");
-  await screen.findByRole("link", { name: /cp\.start\.banner/ });
-
-  // The operator picks Platform, whose first screen is the front page: the
-  // redirect is for arriving, not for every visit, or Platform cannot be opened.
-  route.pathname = "/cp";
-  view.rerender(
-    <ThemeProvider>
-      <TooltipProvider>
-        <Console>
-          <p>дэлгэцийн агуулга</p>
-        </Console>
-      </TooltipProvider>
-    </ThemeProvider>,
-  );
-  await screen.findByText("дэлгэцийн агуулга");
-  expect(route.replace).not.toHaveBeenCalledWith("/cp/start");
-});
-
-test("getting started leads Platform while the site is closed, and is gone once it opens", async () => {
-  const tiles = consoleTiles();
-  tiles[0].sections = [
-    { id: "cp.group.start", label: "cp.group.start", items: [{ href: "/cp/start", label: "cp.section.start", icon: "rocket" }] },
-    ...(tiles[0].sections ?? []),
-  ];
-  api.consoleAppMenus.mockResolvedValue({ apps: tiles });
-  api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
-
-  api.launch.mockResolvedValueOnce({ launched: false, ready: false, items: [] });
-  const closed = frame("/cp/people");
-  await screen.findByRole("link", { name: /cp\.start\.banner/ });
-  expect(screen.getAllByRole("link").some((link) => link.getAttribute("href") === "/cp/start")).toBe(true);
-  closed.unmount();
-
-  api.launch.mockResolvedValueOnce({ launched: true, ready: true, items: [] });
-  frame("/cp/people");
-  await screen.findByText("дэлгэцийн агуулга");
-  await waitFor(() => expect(screen.queryAllByRole("link").some((link) => link.getAttribute("href") === "/cp/start")).toBe(false));
-  expect(screen.queryByText("cp.group.start")).toBeNull();
-});
-
-test("the session menu opens the operator's own account", async () => {
-  api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
-  route.push.mockClear();
   const person = userEvent.setup();
 
-  frame("/cp/people");
+  frame("/cp/operators");
   await screen.findByText("дэлгэцийн агуулга");
-  await person.click(screen.getAllByRole("button", { name: new RegExp(OPERATOR.name) })[0]);
-  // The workspace's own account menu: the account is a link, as it is there.
-  const account = await screen.findByRole("menuitem", { name: "cp.section.profile" });
-  expect(account.getAttribute("href")).toBe("/cp/profile");
+  expect(screen.queryByRole("link", { name: /cp\.section\.account/ })).toBeNull();
+
+  await person.click(screen.getByRole("button", { name: /cp\.x\.account_menu/ }));
+  await person.click(await screen.findByRole("menuitem", { name: "cp.x.my_account" }));
+  expect(await screen.findByRole("dialog", { name: "cp.x.my_account" })).toBeTruthy();
 });
 
-test("a fresh deployment's console opens on the first-run wizard, not the sign-in form", async () => {
-  api.me.mockRejectedValue(new Unauthorized("unauthorized"));
-  api.setupStatus.mockResolvedValueOnce({ required: true });
-
-  frame();
-
-  expect(await screen.findByTestId("setup-wizard")).toBeTruthy();
-  expect(screen.queryByLabelText("cp.field.email")).toBeNull();
-});
-
-test("the alerts row counts what is alerting, not what was silenced", async () => {
+test("«Анхаарах» counts what is alerting, not what was silenced, the paging one first", async () => {
   api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
   api.health.mockResolvedValueOnce({
     alerts: [
-      { name: "A", silenced: false },
-      { name: "B", silenced: false },
-      { name: "C", silenced: true },
+      { name: "A", severity: "warning", summary: "A", starts_at: "2026-11-30T10:00:00Z", runbook: "", silenced: false },
+      { name: "B", severity: "page", summary: "B", starts_at: "2026-11-30T09:00:00Z", runbook: "", silenced: false },
+      { name: "C", severity: "warning", summary: "C", starts_at: "2026-11-30T08:00:00Z", runbook: "", silenced: true },
     ],
   } as never);
 
-  frame("/cp/ops/alerts");
+  frame("/cp");
   await screen.findByText("дэлгэцийн агуулга");
 
-  const row = screen.getAllByRole("link", { name: /cp\.section\.alerts/ })[0]!;
-  expect(await within(row).findByText("2")).toBeTruthy();
+  const attention = within(screen.getAllByRole("navigation", { name: "cp.x.places" })[0]!).getByRole("link", { current: "page" });
+  expect(await within(attention).findByText("2")).toBeTruthy();
+  const rows = screen.getAllByRole("link").filter((link) => link.getAttribute("href")?.startsWith("/cp?at=alert-"));
+  expect(rows.map((link) => link.textContent?.slice(0, 1))).toEqual(["B", "A"]);
 });

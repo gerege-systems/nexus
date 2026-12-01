@@ -25,6 +25,7 @@ const api = vi.hoisted(() => ({
   maintenance: vi.fn(),
   setQuota: vi.fn(),
   exportURL: vi.fn(() => "/api/platform/v1/tenants/ten-1/export"),
+  usageCSVURL: vi.fn(() => "/api/platform/v1/tenants/ten-1/usage.csv"),
   verifiedPeople: vi.fn(),
   addMember: vi.fn(),
   setMemberRoles: vi.fn(),
@@ -52,7 +53,7 @@ vi.mock("@/portals/admin/console/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/portals/admin/console/api")>()),
   cp: api,
 }));
-vi.mock("next/navigation", () => ({ useParams: () => ({ id: "ten-1" }) }));
+vi.mock("next/navigation", () => ({ useParams: () => ({ id: "ten-1" }), useRouter: () => ({ push: vi.fn() }) }));
 
 import Detail from "@/app/cp/tenants/[id]/page";
 
@@ -100,10 +101,10 @@ test("an auditor is shown the organisation and none of the buttons", async () =>
   api.tenant.mockResolvedValue(aTenant());
 
   render(<Detail />);
-  await screen.findByText("Гэрэгэ ХХК");
+  await screen.findByRole("heading", { name: "Гэрэгэ ХХК" });
 
   // Reads everything, can do nothing — that is the point of the role.
-  for (const action of ["cp.action.suspend", "cp.action.delete", "cp.action.quota", "cp.action.impersonate"]) {
+  for (const action of ["cp.action.suspend", "cp.x.o_delete", "cp.x.o_limits", "cp.x.enter"]) {
     expect(screen.queryByRole("button", { name: action }), action).toBeNull();
   }
 });
@@ -113,14 +114,14 @@ test("an operator may close an organisation but not ask for it to be deleted", a
   api.tenant.mockResolvedValue(aTenant());
 
   render(<Detail />);
-  await screen.findByText("Гэрэгэ ХХК");
+  await screen.findByRole("heading", { name: "Гэрэгэ ХХК" });
 
   expect(screen.getByRole("button", { name: "cp.action.suspend" })).toBeTruthy();
-  expect(screen.getByRole("button", { name: "cp.action.quota" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "cp.x.o_limits" })).toBeTruthy();
   // Deletion is a superadmin's request and a different superadmin's approval.
-  expect(screen.queryByRole("button", { name: "cp.action.delete" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "cp.x.o_delete" })).toBeNull();
   // Looking inside is support's line to cross, not this role's.
-  expect(screen.queryByRole("button", { name: "cp.action.impersonate" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "cp.x.enter" })).toBeNull();
 });
 
 test("support may look inside and may not touch the lifecycle", async () => {
@@ -128,12 +129,12 @@ test("support may look inside and may not touch the lifecycle", async () => {
   api.tenant.mockResolvedValue(aTenant());
 
   render(<Detail />);
-  await screen.findByText("Гэрэгэ ХХК");
+  await screen.findByRole("heading", { name: "Гэрэгэ ХХК" });
 
-  expect(screen.getByRole("button", { name: "cp.action.impersonate" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "cp.x.enter" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "cp.action.suspend" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "cp.action.quota" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "cp.action.delete" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "cp.x.o_limits" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "cp.x.o_delete" })).toBeNull();
 });
 
 test("a closed organisation offers resume rather than suspend", async () => {
@@ -141,13 +142,13 @@ test("a closed organisation offers resume rather than suspend", async () => {
   api.tenant.mockResolvedValue(aTenant({ suspended_at: "2026-08-20T10:00:00+08:00" }));
 
   render(<Detail />);
-  await screen.findByText("Гэрэгэ ХХК");
+  await screen.findByRole("heading", { name: "Гэрэгэ ХХК" });
 
   expect(screen.getByRole("button", { name: "cp.action.resume" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "cp.action.suspend" })).toBeNull();
-  expect(screen.getByText("cp.state.suspended")).toBeTruthy();
+  expect(screen.getByText(/cp\.state\.suspended/)).toBeTruthy();
   // Nobody signs in there, so there is nobody to be.
-  expect(screen.queryByRole("button", { name: "cp.action.impersonate" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "cp.x.enter" })).toBeNull();
 });
 
 test("an organisation on its way out offers the way back, and not a second deletion", async () => {
@@ -155,11 +156,11 @@ test("an organisation on its way out offers the way back, and not a second delet
   api.tenant.mockResolvedValue(aTenant({ deletion_scheduled_at: "2026-09-28T00:00:00+08:00" }));
 
   render(<Detail />);
-  await screen.findByText("Гэрэгэ ХХК");
+  await screen.findByRole("heading", { name: "Гэрэгэ ХХК" });
 
   expect(screen.getByRole("button", { name: "cp.action.cancel_deletion" })).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "cp.action.delete" })).toBeNull();
-  expect(screen.getByText("cp.state.deleting")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "cp.x.o_delete" })).toBeNull();
+  expect(screen.getByText(/cp\.state\.deleting/)).toBeTruthy();
 });
 
 test("an organisation with nobody in it cannot be looked at as somebody", async () => {
@@ -167,11 +168,10 @@ test("an organisation with nobody in it cannot be looked at as somebody", async 
   api.tenant.mockResolvedValue(aTenant({ members: [] }));
 
   render(<Detail />);
-  await screen.findByText("Гэрэгэ ХХК");
+  await screen.findByRole("heading", { name: "Гэрэгэ ХХК" });
 
-  // The button impersonates the first member; with no members it would be a
-  // button that reads `undefined.user_id`.
-  expect(screen.queryByRole("button", { name: "cp.action.impersonate" })).toBeNull();
+  // With no members there is nobody to choose in its popup.
+  expect(screen.queryByRole("button", { name: "cp.x.enter" })).toBeNull();
 });
 
 test("deleting says what will happen before it is sent", async () => {
@@ -181,16 +181,20 @@ test("deleting says what will happen before it is sent", async () => {
   const person = userEvent.setup();
 
   render(<Detail />);
-  await screen.findByText("Гэрэгэ ХХК");
-  await person.click(screen.getByRole("button", { name: "cp.action.delete" }));
+  await screen.findByRole("heading", { name: "Гэрэгэ ХХК" });
+  await person.click(screen.getByRole("button", { name: "cp.x.o_delete" }));
 
-  const dialog = await screen.findByRole("dialog", { name: "cp.action.delete" });
+  const dialog = await screen.findByRole("dialog", { name: /^cp.x.delete_q/ });
   // The organisation stops at once and goes in thirty days; the operator
   // pressing it should read that before confirming, not afterwards.
   expect(within(dialog).getByText("cp.message.deletion_requested")).toBeTruthy();
-  await person.click(within(dialog).getByRole("button", { name: "cp.action.confirm" }));
+  // The red button names the action and waits for a reason, which the audit keeps.
+  const yes = within(dialog).getByRole("button", { name: "cp.x.o_delete" });
+  expect(yes.hasAttribute("disabled")).toBe(true);
+  await person.type(within(dialog).getByLabelText("cp.x.reason"), "Гэрээ дууссан");
+  await person.click(yes);
 
-  await waitFor(() => expect(api.requestDeletion).toHaveBeenCalledWith("ten-1"));
+  await waitFor(() => expect(api.requestDeletion).toHaveBeenCalledWith("ten-1", "Гэрээ дууссан"));
 });
 
 test("stepping inside opens a second window and leaves the console where it is", async () => {
@@ -201,13 +205,15 @@ test("stepping inside opens a second window and leaves the console where it is",
   const person = userEvent.setup();
 
   render(<Detail />);
-  await screen.findByText("Гэрэгэ ХХК");
-  await person.click(screen.getByRole("button", { name: "cp.action.impersonate" }));
+  await screen.findByRole("heading", { name: "Гэрэгэ ХХК" });
+  await person.click(screen.getByRole("button", { name: "cp.x.enter" }));
 
-  const dialog = await screen.findByRole("dialog", { name: "cp.action.impersonate" });
-  await person.click(within(dialog).getByRole("button", { name: "cp.action.confirm" }));
+  // As whom is chosen in the popup (the first member until another is picked), and why.
+  const dialog = await screen.findByRole("dialog", { name: /^cp.x.enter_q/ });
+  await person.type(within(dialog).getByLabelText("cp.x.reason"), "Тусламжийн хүсэлт");
+  await person.click(within(dialog).getByRole("button", { name: "cp.x.enter" }));
 
-  await waitFor(() => expect(api.impersonate).toHaveBeenCalledWith("ten-1", "usr-1"));
+  await waitFor(() => expect(api.impersonate).toHaveBeenCalledWith("ten-1", "usr-1", "Тусламжийн хүсэлт"));
   // The operator is about to be two people at once and must not lose the
   // window that can end it — and the new tab cannot reach back into it.
   expect(opened).toHaveBeenCalledWith("https://nexus.example.test/impersonate#token=abc", "_blank", "noopener");
@@ -220,7 +226,7 @@ test("an organisation that cannot be read says so instead of rendering half of o
   render(<Detail />);
 
   expect(await screen.findByText("cp.message.load_failed")).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "cp.action.delete" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "cp.x.o_delete" })).toBeNull();
 });
 
 test("adding somebody sends the roles ticked on top of user, and warns about admin", async () => {
@@ -237,7 +243,7 @@ test("adding somebody sends the roles ticked on top of user, and warns about adm
   const user = userEvent.setup();
 
   render(<Detail />);
-  await screen.findByText("Гэрэгэ ХХК");
+  await screen.findByRole("heading", { name: "Гэрэгэ ХХК" });
   await user.click(screen.getByRole("button", { name: "cp.action.add_person" }));
   const dialog = await screen.findByRole("dialog");
 
@@ -260,7 +266,7 @@ test("a member's roles are changed from the members table, the whole set at once
   const user = userEvent.setup();
 
   render(<Detail />);
-  await screen.findByText("Гэрэгэ ХХК");
+  await screen.findByRole("heading", { name: "Гэрэгэ ХХК" });
   await user.click(screen.getByRole("button", { name: "cp.action.member_roles" }));
   const dialog = await screen.findByRole("dialog");
 
@@ -277,7 +283,7 @@ test("an auditor is not offered to change anybody's roles", async () => {
   api.tenant.mockResolvedValue(aTenant());
 
   render(<Detail />);
-  await screen.findByText("Гэрэгэ ХХК");
+  await screen.findByRole("heading", { name: "Гэрэгэ ХХК" });
   expect(screen.queryByRole("button", { name: "cp.action.member_roles" })).toBeNull();
 });
 
@@ -289,7 +295,7 @@ test("an operator narrows the allowed apps, warned that an installed one will cl
 
   render(<Detail />);
   await screen.findByText("cp.allowed_apps.summary_all");
-  await user.click(screen.getByRole("button", { name: "cp.action.allowed_apps" }));
+  await user.click(screen.getByRole("button", { name: "cp.x.o_apps" }));
   const dialog = await screen.findByRole("dialog");
 
   await user.click(within(dialog).getByRole("radio", { name: /cp.allowed_apps.chosen/ }));
@@ -308,5 +314,5 @@ test("an auditor sees which apps are allowed and is not offered to change them",
 
   render(<Detail />);
   await screen.findByText(/cp.allowed_apps.summary_chosen/);
-  expect(screen.queryByRole("button", { name: "cp.action.allowed_apps" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "cp.x.o_apps" })).toBeNull();
 });

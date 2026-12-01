@@ -13,47 +13,30 @@
  * them down means adding the account again.
  */
 
-import React, { Suspense, useCallback, useEffect, useId, useState } from "react";
-import { Search, ShieldCheck, UserPlus } from "lucide-react";
+import React, { useCallback, useEffect, useId, useState } from "react";
+import { Search } from "lucide-react";
 
 import { useAction } from "@/portals/admin/console/action";
 import { useConsole } from "@/portals/admin/console/console";
-import AuditTrail from "@/portals/admin/console/audit-trail";
 import { HandoverDialog, ROLES } from "@/portals/admin/console/operator-handover";
-import OperatorsPhone from "@/portals/admin/console/phone/operators-phone";
-import { usePhone } from "@/shared/hooks/use-phone";
 import { cp, type CreatedOperator, type OperatorSummary } from "@/portals/admin/console/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Combobox } from "@/components/ui/combobox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatMoment } from "@/shared/datetime";
 import { keepTypedInput } from "@/shared/dialog";
-import { useUrlState } from "@/shared/hooks/url-state";
+import { MainButton, MidHead, Now, NowCard, k } from "@/portals/admin/console/places/kit";
 
-export default function OperatorsPage() {
-  // The tab is in the address (?tab=audit), read through useSearchParams,
-  // which Next wants inside a boundary.
-  return (
-    <Suspense fallback={<Skeleton className="h-96 w-full" />}>
-      <Operators />
-    </Suspense>
-  );
-}
-
-const TABS = ["list", "audit"] as const;
-
-function Operators() {
+export default function Operators() {
   const { t } = useI18n();
   const { operator: me } = useConsole();
   const action = useAction();
@@ -79,150 +62,120 @@ function Operators() {
   }, [load]);
 
   const superadmin = me.role === "superadmin";
-  const [{ tab }, setUrl] = useUrlState({ tab: "list" });
-  const phone = usePhone();
-  if (phone) return <OperatorsPhone {...{ operators, loaded, failure, load }} tab={tab} onTab={(value) => setUrl({ tab: value })} />;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-semibold text-foreground flex items-center gap-2">
-            <ShieldCheck className="w-6 h-6 text-accent" />
-            {t("cp.section.operators")}
-          </h1>
-          <p className="mt-1 text-sm text-muted">{t("cp.hint.operators")}</p>
-        </div>
-        {superadmin && (
-          <button
-            type="button"
-            onClick={() => setAdding(true)}
-            className="inline-flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-on-accent hover:brightness-105 max-md:h-12 max-md:w-full max-md:justify-center max-md:rounded-2xl max-md:font-bold"
-          >
-            <UserPlus className="w-4 h-4" />
-            {t("cp.action.add_operator")}
-          </button>
-        )}
-      </div>
-
-      <Tabs value={tab === "audit" ? "audit" : "list"} onValueChange={(value) => setUrl({ tab: value })}>
-        <div className="-mx-1 max-w-full min-w-0 overflow-x-auto px-1 py-0.5">
-          <TabsList variant="pills" aria-label={t("cp.section.operators")}>
-            {TABS.map((value) => (
-              <TabsTrigger key={value} value={value} className="motion-press">
-                {t(value === "audit" ? "cp.section.audit" : "cp.section.operators")}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
-        <TabsContent value="list" className="motion-tab mt-4 space-y-6">
-          {failure && (
-            <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
-              {failure}
-            </p>
-          )}
-
-          <Card padding="none" className="overflow-hidden">
-            <CardHeader className="flex-row items-center gap-3 border-b border-border px-4 py-3">
-              <h2 className="flex-1 text-base leading-tight font-semibold text-foreground">{t("cp.section.operators")}</h2>
-            </CardHeader>
-            <Table containerClassName="rounded-none border-0">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("cp.field.operator")}</TableHead>
-                  <TableHead>{t("cp.field.role")}</TableHead>
-                  <TableHead>{t("cp.field.status")}</TableHead>
-                  <TableHead>{t("cp.field.last_login")}</TableHead>
-                  <TableHead />
+    <div>
+      <MidHead title={t("cp.section.operators")} sub={t("cp.hint.operators")} />
+      {failure && (
+        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+          {failure}
+        </p>
+      )}
+      <div className="space-y-6">
+        <Card padding="none" className="overflow-hidden">
+          <Table containerClassName="rounded-none border-0">
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("cp.field.operator")}</TableHead>
+                <TableHead>{t("cp.field.role")}</TableHead>
+                <TableHead>{t("cp.field.status")}</TableHead>
+                <TableHead>{t("cp.field.last_login")}</TableHead>
+                <TableHead />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {operators.map((row) => (
+                <TableRow key={row.id}>
+                  <TableCell className="min-w-0">
+                    <strong className="text-foreground">{row.name}</strong>
+                    <span className="block text-xs text-muted font-mono">{row.email}</span>
+                  </TableCell>
+                  <TableCell>
+                    <Badge tone={row.role === "superadmin" ? "warning" : "neutral"}>{t(`cp.role.${row.role}` as "cp.role.operator")}</Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge tone={row.disabled_at ? "danger" : row.enrolled ? "success" : "warning"}>
+                      {row.disabled_at ? t("cp.state.disabled") : row.enrolled ? t("cp.state.normal") : t("cp.state.enrolment_pending")}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    {formatMoment(row.last_login_at) || <span className="text-xs text-muted">{t("cp.state.never")}</span>}
+                  </TableCell>
+                  <TableCell>
+                    {superadmin && row.id !== me.id ? (
+                      <span className="flex items-center gap-2">
+                        <Select
+                          value={row.role}
+                          onValueChange={(role) =>
+                            action.run({
+                              title: t("cp.action.change_role"),
+                              detail: `${row.email} → ${t(`cp.role.${role}` as "cp.role.operator")}`,
+                              perform: () => cp.setOperatorRole(row.id, role),
+                              onDone: load,
+                            })
+                          }
+                        >
+                          <SelectTrigger size="sm" aria-label={t("cp.field.role")} className="w-36" />
+                          <SelectContent>
+                            {ROLES.map((role) => (
+                              <SelectItem key={role} value={role}>
+                                {t(`cp.role.${role}` as "cp.role.operator")}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            action.run({
+                              title: row.disabled_at ? t("cp.action.enable") : t("cp.action.disable"),
+                              detail: row.email,
+                              danger: !row.disabled_at,
+                              perform: () => cp.setOperatorEnabled(row.id, !!row.disabled_at),
+                              onDone: load,
+                            })
+                          }
+                        >
+                          {row.disabled_at ? t("cp.action.enable") : t("cp.action.disable")}
+                        </Button>
+                      </span>
+                    ) : (
+                      <span className="text-xs text-muted">{row.id === me.id ? t("cp.state.you") : "—"}</span>
+                    )}
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {operators.map((row) => (
-                  <TableRow key={row.id}>
-                    <TableCell className="min-w-0">
-                      <strong className="text-foreground">{row.name}</strong>
-                      <span className="block text-xs text-muted font-mono">{row.email}</span>
-                    </TableCell>
-                    <TableCell>
-                      <Badge tone={row.role === "superadmin" ? "warning" : "neutral"}>
-                        {t(`cp.role.${row.role}` as "cp.role.operator")}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Badge tone={row.disabled_at ? "danger" : row.enrolled ? "success" : "warning"}>
-                        {row.disabled_at ? t("cp.state.disabled") : row.enrolled ? t("cp.state.normal") : t("cp.state.enrolment_pending")}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      {formatMoment(row.last_login_at) || <span className="text-xs text-muted">{t("cp.state.never")}</span>}
-                    </TableCell>
-                    <TableCell>
-                      {superadmin && row.id !== me.id ? (
-                        <span className="flex items-center gap-2">
-                          <Select
-                            value={row.role}
-                            onValueChange={(role) =>
-                              action.run({
-                                title: t("cp.action.change_role"),
-                                detail: `${row.email} → ${t(`cp.role.${role}` as "cp.role.operator")}`,
-                                perform: () => cp.setOperatorRole(row.id, role),
-                                onDone: load,
-                              })
-                            }
-                          >
-                            <SelectTrigger size="sm" aria-label={t("cp.field.role")} className="w-36" />
-                            <SelectContent>
-                              {ROLES.map((role) => (
-                                <SelectItem key={role} value={role}>
-                                  {t(`cp.role.${role}` as "cp.role.operator")}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() =>
-                              action.run({
-                                title: row.disabled_at ? t("cp.action.enable") : t("cp.action.disable"),
-                                detail: row.email,
-                                danger: !row.disabled_at,
-                                perform: () => cp.setOperatorEnabled(row.id, !!row.disabled_at),
-                                onDone: load,
-                              })
-                            }
-                          >
-                            {row.disabled_at ? t("cp.action.enable") : t("cp.action.disable")}
-                          </Button>
-                        </span>
-                      ) : (
-                        <span className="text-xs text-muted">{row.id === me.id ? t("cp.state.you") : "—"}</span>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-                {operators.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={5} className="py-8 text-center text-foreground-muted">
-                      {!loaded ? (
-                        <span role="status" className="inline-flex items-center gap-2">
-                          <Spinner size="sm" decorative />
-                          {t("base.message.loading")}
-                        </span>
-                      ) : (
-                        t("cp.message.no_activity")
-                      )}
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </Card>
-        </TabsContent>
-        <TabsContent value="audit" className="motion-tab mt-4">
-          <AuditTrail />
-        </TabsContent>
-      </Tabs>
+              ))}
+              {operators.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={5} className="py-8 text-center text-foreground-muted">
+                    {!loaded ? (
+                      <span role="status" className="inline-flex items-center gap-2">
+                        <Spinner size="sm" decorative />
+                        {t("base.message.loading")}
+                      </span>
+                    ) : (
+                      t("cp.message.no_activity")
+                    )}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </Card>
+      </div>
+      {/* «Одоо» (c4): the one main button, inviting an operator; the role table under the list. */}
+      <Now>
+        <NowCard
+          tone={superadmin ? "turn" : "calm"}
+          eyebrow={superadmin ? t(k("cp.x.your_turn")) : undefined}
+          title={t(superadmin ? "cp.action.add_operator" : k("cp.x.others_decide"))}
+          text={t(k(superadmin ? "cp.x.op_add_text" : "cp.x.op_admin_only"))}
+        />
+        {superadmin && (
+          <MainButton label={t("cp.action.add_operator")} note={t(k("cp.x.op_invite_note"))} onClick={() => setAdding(true)} />
+        )}
+      </Now>
 
       {adding && (
         <AddDialog

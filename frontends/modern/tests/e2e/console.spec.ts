@@ -291,15 +291,15 @@ test("walking between console screens does not rebuild the frame", async ({ page
   await expect(page.getByText(OPERATOR.name).first()).toBeVisible();
   const asked = api.seen.filter((call) => call === "GET /me").length;
 
-  // Three screens of the Platform app, all reached the way an operator
-  // reaches them: from the menu.
-  // Located by address rather than by label: these are the menu's own links,
-  // and which words are on them is the translators' business. The panel is
-  // the design system's Sidebar, which marks itself with `data-slot`.
-  await page.locator('[data-slot="sidebar"] a[href="/cp/tenants"]').click();
+  // Walked the way an operator walks them: a place in the bar, then the
+  // segment over its list. Located by address rather than by label: which
+  // words are on them is the translators' business.
+  await page.locator('header a[data-place="orgs"]').click();
   await expect(page).toHaveURL(/\/cp\/tenants$/);
-  await page.locator('[data-slot="sidebar"] a[href="/cp/people"]').click();
+  await page.locator('a[href="/cp/people"]').first().click();
   await expect(page).toHaveURL(/\/cp\/people$/);
+  await page.locator('header a[data-place="settings"]').click();
+  await expect(page).toHaveURL(/\/cp\/(settings|operators)$/);
 
   // The frame is a layout, so it survives every route beneath it: the session
   // is read once, not once per screen. When it lived inside each page this
@@ -341,4 +341,25 @@ test("an operator is added, and the handover is shown exactly once", async ({ pa
   await page.getByRole("dialog").getByRole("button").last().click();
   await expect(page.getByText(CREATED.password)).toHaveCount(0);
   await expect(page.getByText(CREATED.email)).toBeVisible();
+});
+
+test("the old addresses land in the three places", async ({ page }) => {
+  await stubApi(page, { signedIn: true });
+
+  // What waited or was wrong is a row of «Анхаарах» now; usage is the organisation's sentence.
+  for (const [old, now] of [
+    // The console's front page is served at "/" on its host (proxy.ts), so /cp reads as "/".
+    ["/cp/ops/backups", /:\d+\/(cp)?\?at=backups$/],
+    ["/cp/start", /:\d+\/(cp)?\?at=start$/],
+    ["/cp/inbox", /:\d+\/(cp)?$/],
+    ["/cp/ops/usage", /\/cp\/tenants$/],
+  ] as const) {
+    await page.goto(old);
+    await expect(page).toHaveURL(now);
+  }
+  // The account is the face's popup.
+  await page.goto("/cp/profile");
+  await expect(page).toHaveURL(/:\d+\/(cp)?\?me=1$/);
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.locator("header a[data-place]")).toHaveCount(3);
 });

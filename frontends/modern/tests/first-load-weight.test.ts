@@ -87,7 +87,6 @@ test("charts and QR codes are fetched when they are drawn", () => {
   // after the data it shows has arrived, so each is a next/dynamic import.
   const lazy: [string[], string][] = [
     [["src", "app", "(organisation)", "org", "[org]", "reports", "page.tsx"], "recharts"],
-    [["src", "app", "cp", "tenants", "[id]", "usage", "page.tsx"], "recharts"],
     [["src", "portals", "admin", "console", "setup-wizard.tsx"], "qrcode.react"],
     [["src", "app", "cp", "operators", "page.tsx"], "qrcode.react"],
   ];

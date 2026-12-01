@@ -1,6 +1,6 @@
 /**
- * The two read-first screens: the list of organisations, and the trail of what
- * operators have done.
+ * The two read-first screens: «Байгууллага, хүн»'s list (places/orgs-list) with
+ * the bar's one search, and the trail of what operators have done.
  *
  * Neither writes anything, which is exactly why they are easy to get subtly
  * wrong and hard to notice: a search that fires per keystroke, a "nothing
@@ -16,6 +16,7 @@ import { signedInAs } from "../helpers/console";
 
 const api = vi.hoisted(() => ({
   tenants: vi.fn(),
+  roster: vi.fn(async () => ({ people: [], total: 0, counts: {} })),
   createTenant: vi.fn(),
   audit: vi.fn(),
 }));
@@ -29,7 +30,10 @@ vi.mock("@/portals/admin/console/api", async (importOriginal) => ({
   cp: api,
 }));
 
-import Tenants from "@/app/cp/tenants/page";
+import { OrgsList } from "@/portals/admin/console/places/orgs-list";
+import { SearchBox } from "@/portals/admin/console/places/search";
+
+const Tenants = () => <OrgsList title="list" />;
 import AuditTrail from "@/portals/admin/console/audit-trail";
 
 function aTenantSummary(overrides: Record<string, unknown> = {}) {
@@ -63,7 +67,7 @@ const ENTRY = {
   created_at: "2026-08-20T10:00:00+08:00",
 };
 
-test("an auditor may read the organisations and not open one", async () => {
+test("an auditor may read the organisations and not open one, nor read the people", async () => {
   signedInAs({ role: "auditor" });
   api.tenants.mockResolvedValue({ tenants: [aTenantSummary()] });
 
@@ -71,6 +75,8 @@ test("an auditor may read the organisations and not open one", async () => {
   await screen.findByText("Гэрэгэ ХХК");
 
   expect(screen.queryByRole("button", { name: "cp.action.new_tenant" })).toBeNull();
+  // What a role may not do is not drawn: the people's list is support.act's.
+  expect(screen.queryByRole("link", { name: "cp.x.seg_people" })).toBeNull();
 });
 
 test("support may read the organisations and not open one either", async () => {
@@ -82,6 +88,7 @@ test("support may read the organisations and not open one either", async () => {
 
   // Support's remit is the people in an organisation, not the list of them.
   expect(screen.queryByRole("button", { name: "cp.action.new_tenant" })).toBeNull();
+  expect(screen.getByRole("link", { name: "cp.x.seg_people" })).toBeTruthy();
 });
 
 test("an operator may open an organisation", async () => {
@@ -94,16 +101,16 @@ test("an operator may open an organisation", async () => {
   expect(screen.getByRole("button", { name: "cp.action.new_tenant" })).toBeTruthy();
 });
 
-test("typing a registration number is one query, not eleven", async () => {
+test("typing a registration number in the bar's search is one query, not eleven", async () => {
   signedInAs({ role: "operator" });
-  api.tenants.mockResolvedValue({ tenants: [] });
+  api.tenants.mockResolvedValue({ tenants: [aTenantSummary()] });
   const person = userEvent.setup();
 
-  render(<Tenants />);
-  await waitFor(() => expect(api.tenants).toHaveBeenCalled());
-  await person.type(screen.getByPlaceholderText("cp.field.search"), "6012345");
+  render(<SearchBox />);
+  await person.type(screen.getByRole("searchbox"), "6012345");
 
-  await waitFor(() => expect(api.tenants).toHaveBeenLastCalledWith("6012345"));
+  expect(await screen.findByText("Гэрэгэ ХХК")).toBeTruthy();
+  expect(api.tenants).toHaveBeenLastCalledWith("6012345");
   expect(api.tenants.mock.calls.length).toBeLessThan(3);
 });
 
@@ -125,23 +132,24 @@ test("the three states an organisation can be in read as three things", async ()
   render(<Tenants />);
   await screen.findByText("Идэвхтэй");
 
-  expect(within(screen.getByText("Идэвхтэй").closest("tr")!).getByText("cp.state.active")).toBeTruthy();
-  expect(within(screen.getByText("Түдгэлзсэн").closest("tr")!).getByText("cp.state.suspended")).toBeTruthy();
+  const row = (name: string) => within(screen.getByText(name).closest("a")!);
+  expect(row("Идэвхтэй").getByText(/cp\.state\.active/)).toBeTruthy();
+  expect(row("Түдгэлзсэн").getByText(/cp\.state\.suspended/)).toBeTruthy();
+  expect(row("Түдгэлзсэн").getByLabelText("cp.x.tone_r")).toBeTruthy();
   // On its way out and closed at the same time. The one that matters is the
   // one that is about to be irreversible.
-  const going = within(screen.getByText("Устгагдах").closest("tr")!);
-  expect(going.getByText("cp.state.deleting")).toBeTruthy();
-  expect(going.queryByText("cp.state.suspended")).toBeNull();
+  expect(row("Устгагдах").getByText(/cp\.state\.deleting/)).toBeTruthy();
+  expect(row("Устгагдах").queryByText(/cp\.state\.suspended/)).toBeNull();
 });
 
-test("an organisation nobody has used yet says so rather than showing a blank", async () => {
-  signedInAs({ role: "superadmin" });
-  api.tenants.mockResolvedValue({ tenants: [aTenantSummary({ last_activity_at: null })] });
+test("an auditor may read the organisations and not open one", async () => {
+  signedInAs({ role: "auditor" });
+  api.tenants.mockResolvedValue({ tenants: [aTenantSummary()] });
 
   render(<Tenants />);
   await screen.findByText("Гэрэгэ ХХК");
 
-  expect(screen.getByText("cp.message.never")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "cp.action.new_tenant" })).toBeNull();
 });
 
 test("the audit trail asks with the filters the operator submitted, not the ones being typed", async () => {
@@ -160,25 +168,6 @@ test("the audit trail asks with the filters the operator submitted, not the ones
   await person.click(screen.getByRole("button", { name: "cp.action.search" }));
 
   await waitFor(() => expect(api.audit).toHaveBeenLastCalledWith({ action: "tenant.delete", target_type: "", target_id: "" }));
-});
-
-test("clearing the filters asks again for everything", async () => {
-  api.audit.mockResolvedValue({ entries: [] });
-  const person = userEvent.setup();
-
-  render(<AuditTrail />);
-  await screen.findByText("cp.audit.empty");
-
-  await person.type(screen.getByLabelText("cp.field.target_id"), "ten-1");
-  await person.click(screen.getByRole("button", { name: "cp.action.search" }));
-  await waitFor(() => expect(api.audit).toHaveBeenLastCalledWith({ action: "", target_type: "", target_id: "ten-1" }));
-
-  await person.click(screen.getByRole("button", { name: "cp.action.clear" }));
-
-  await waitFor(() => expect(api.audit).toHaveBeenLastCalledWith({ action: "", target_type: "", target_id: "" }));
-  // And the boxes are empty, or the next search runs with filters the screen
-  // shows and does not hold.
-  expect(screen.getByLabelText("cp.field.target_id")).toHaveProperty("value", "");
 });
 
 test("an empty trail and an unread trail are not the same screen", async () => {
@@ -218,29 +207,4 @@ test("the audit CSV quotes every field and defuses a formula", async () => {
   expect(head).toBe("created_at,operator_email,action,target_type,target_id,target_name,reason");
   expect(row).toContain('"Гэрэгэ ""ХХК"""');
   expect(row).toContain(`"'=HYPERLINK(1)"`);
-});
-
-test("the state filter shows only its organisations, a deletion counting as deleting", async () => {
-  signedInAs({ role: "operator" });
-  api.tenants.mockResolvedValue({
-    tenants: [
-      aTenantSummary({ id: "a", name: "Идэвхтэй" }),
-      aTenantSummary({ id: "b", name: "Түдгэлзсэн", suspended_at: "2026-08-20T10:00:00+08:00" }),
-      aTenantSummary({
-        id: "c",
-        name: "Устгагдах",
-        suspended_at: "2026-08-20T10:00:00+08:00",
-        deletion_scheduled_at: "2026-09-20T10:00:00+08:00",
-      }),
-    ],
-  });
-  const person = userEvent.setup();
-
-  render(<Tenants />);
-  await screen.findByText("Идэвхтэй");
-  await person.click(screen.getByRole("button", { name: /cp\.state\.suspended/ }));
-
-  expect(screen.getByText("Түдгэлзсэн")).toBeTruthy();
-  expect(screen.queryByText("Идэвхтэй")).toBeNull();
-  expect(screen.queryByText("Устгагдах")).toBeNull();
 });

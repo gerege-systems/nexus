@@ -1,24 +1,16 @@
 /**
- * What is being produced, and what is being kept.
- *
- * The rules under test are the ones that make these three screens worth
- * opening rather than reading off the front page: the busiest organisation
- * first, the broken schedule counted and the working one not, and a backup
- * history that distinguishes "we have never tested a restore" from "the last
- * one was fine".
+ * The scheduled reports, under «Анхаарах» › Арын ажил (places/health-view): the
+ * broken schedule counted and the working one not. The backups' history is that
+ * row's facts now (tests/cp/attention.test.tsx holds its rule).
  */
 
 import { expect, test, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { render, screen, within } from "@testing-library/react";
 
-import { aBackup, aPlatformUsage, aSchedule } from "../helpers/fixtures";
+import { aSchedule } from "../helpers/fixtures";
 
 const api = vi.hoisted(() => ({
-  platformUsage: vi.fn(),
   reportSchedules: vi.fn(),
-  backups: vi.fn(),
-  recordRestoreTest: vi.fn(),
 }));
 
 vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
@@ -27,73 +19,7 @@ vi.mock("@/portals/admin/console/api", async (importOriginal) => ({
   cp: api,
 }));
 
-import Usage from "@/app/cp/ops/usage/page";
 import Schedules from "@/portals/admin/console/scheduled-reports";
-import Backups from "@/app/cp/ops/backups/page";
-
-const line = (name: string, metrics: Record<string, number>, collected: string | null = "2026-08-29T02:00:00+08:00") => ({
-  tenant_id: `id-${name}`,
-  tenant_name: name,
-  slug: name.toLowerCase(),
-  suspended: false,
-  metrics,
-  collected,
-});
-
-test("the busiest organisation is the first one read, not the first one named", async () => {
-  api.platformUsage.mockResolvedValue(
-    aPlatformUsage({
-      metrics: ["documents", "storage_mb"],
-      totals: { documents: 130, storage_mb: 1300 },
-      tenants: [
-        line("Alpha", { documents: 10, storage_mb: 100 }),
-        line("Zulu", { documents: 100, storage_mb: 1000 }),
-        line("Mike", { documents: 20, storage_mb: 200 }),
-      ],
-    }),
-  );
-
-  render(<Usage />);
-  await screen.findByText("Zulu");
-
-  const names = screen.getAllByRole("link").map((link) => link.textContent);
-  expect(names).toEqual(["Zulu", "Mike", "Alpha"]);
-});
-
-test("an organisation nothing has ever been counted for does not read as a row of zeroes", async () => {
-  api.platformUsage.mockResolvedValue(
-    aPlatformUsage({
-      metrics: ["documents"],
-      totals: { documents: 0 },
-      tenants: [line("Шинэ ХХК", {}, null)],
-    }),
-  );
-
-  render(<Usage />);
-
-  const row = (await screen.findByText("Шинэ ХХК")).closest("tr")!;
-  // The metric column is genuinely zero; the collection column is not zero,
-  // it is absent, and the two mean different things to whoever is deciding
-  // whether this deployment is being used.
-  expect(within(row).getByText("0")).toBeTruthy();
-  expect(within(row).getByText("cp.state.never_counted")).toBeTruthy();
-});
-
-test("a suspended organisation is still counted, and marked", async () => {
-  api.platformUsage.mockResolvedValue(
-    aPlatformUsage({
-      metrics: ["documents"],
-      totals: { documents: 5 },
-      tenants: [{ ...line("Түдгэлзсэн ХХК", { documents: 5 }), suspended: true }],
-    }),
-  );
-
-  render(<Usage />);
-
-  const row = (await screen.findByText("Түдгэлзсэн ХХК")).closest("tr")!;
-  expect(within(row).getByText("cp.state.suspended")).toBeTruthy();
-  expect(within(row).getByText("5")).toBeTruthy();
-});
 
 test("only live schedules are counted as trouble", async () => {
   api.reportSchedules.mockResolvedValue({
@@ -139,95 +65,4 @@ test("a deleted organisation's schedule still names something", async () => {
   render(<Schedules />);
 
   expect(await screen.findByText("cp.state.deleted")).toBeTruthy();
-});
-
-test("a backup nobody has ever restored from is not shown as a backup that works", async () => {
-  api.backups.mockResolvedValue({
-    backups: [aBackup()],
-    status: {
-      read: true,
-      configured: true,
-      last_backup_at: "2026-08-29T02:00:00+08:00",
-      last_size_mb: 512,
-      last_ok: true,
-      last_detail: "",
-      last_restore_test_at: null,
-    },
-  });
-
-  render(<Backups />);
-
-  const never = await screen.findByText("cp.state.never");
-  // An untested backup is not a backup, so the tile says so in the colour the
-  // rest of the console uses for "this needs attention".
-  expect(never.className).toContain("text-warning");
-  expect(screen.getAllByText("512.0 MB").length).toBeGreaterThan(0);
-});
-
-test("a deployment with no backup configured is told, rather than shown an empty history", async () => {
-  api.backups.mockResolvedValue({
-    backups: [],
-    status: {
-      read: true,
-      configured: false,
-      last_backup_at: null,
-      last_size_mb: 0,
-      last_ok: false,
-      last_detail: "",
-      last_restore_test_at: null,
-    },
-  });
-
-  render(<Backups />);
-
-  expect(await screen.findByText("cp.message.no_backups_configured")).toBeTruthy();
-  expect(screen.getByText("cp.message.no_backups")).toBeTruthy();
-});
-
-test("a backup status that could not be read says so, not that none is configured", async () => {
-  api.backups.mockResolvedValue({
-    backups: [],
-    status: {
-      read: false,
-      configured: false,
-      last_backup_at: null,
-      last_size_mb: 0,
-      last_ok: false,
-      last_detail: "",
-      last_restore_test_at: null,
-    },
-  });
-
-  render(<Backups />);
-
-  expect(await screen.findByText("cp.message.backups_unread")).toBeTruthy();
-  expect(screen.getByText("cp.message.no_backups")).toBeTruthy();
-});
-
-test("recording a restore test asks first and reloads the history", async () => {
-  api.backups.mockResolvedValue({
-    backups: [],
-    status: {
-      read: true,
-      configured: true,
-      last_backup_at: "2026-08-29T02:00:00+08:00",
-      last_size_mb: 512,
-      last_ok: true,
-      last_detail: "",
-      last_restore_test_at: null,
-    },
-  });
-  api.recordRestoreTest.mockResolvedValue({ status: "ok" });
-  const person = userEvent.setup();
-
-  render(<Backups />);
-  await screen.findByText("cp.section.history");
-  await person.click(screen.getByRole("button", { name: "cp.action.record_restore_test" }));
-
-  const dialog = await screen.findByRole("dialog", { name: "cp.action.record_restore_test" });
-  await person.click(within(dialog).getByRole("button", { name: "cp.action.confirm" }));
-
-  await waitFor(() => expect(api.recordRestoreTest).toHaveBeenCalledWith(""));
-  // And the history is read again, so the row appears without a refresh.
-  expect(api.backups).toHaveBeenCalledTimes(2);
 });

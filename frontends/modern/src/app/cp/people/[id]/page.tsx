@@ -1,30 +1,23 @@
 "use client";
 
 /**
- * One person, and everything this console holds about them.
- *
- * The question behind the screen is "why can this account get in, and where
- * does it get to" — answered by the ways in and the memberships rather than by
- * the fact that the account exists. Below them are the sessions open right
- * now, and every time an operator looked at the platform as this person: they
- * are entitled to that answer, and the operator reading this is the one who
- * has to give it. The help desk's three actions are on it (PersonHelp).
+ * One person, in «Байгууллага, хүн»'s middle (esign's c7): one sentence, then three small parts — where they are a
+ * member, how they sign in, where they are signed in now — and every time an operator looked at the platform as
+ * them: they are entitled to that answer, and the operator reading this is the one who has to give it. «Одоо» is
+ * places/person-now: «Дотор нь орж харах» and the help desk's actions.
  */
 
 import React, { useCallback, useEffect, useState } from "react";
-import { KeyRound, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import { cp, type PersonDetail } from "@/portals/admin/console/api";
-import { PersonHelp } from "@/portals/admin/console/person-help";
+import { Facts, MidHead, Sentence, before, k } from "@/portals/admin/console/places/kit";
+import { PersonNow } from "@/portals/admin/console/places/person-now";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatMoment } from "@/shared/datetime";
+import { formatDay, formatMoment } from "@/shared/datetime";
 import { useBrand } from "@/shared/brand-context";
 
 export default function Person() {
@@ -50,11 +43,9 @@ export default function Person() {
 
   if (failure) {
     return (
-      <div className="space-y-4">
-        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
-          {failure}
-        </p>
-      </div>
+      <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+        {failure}
+      </p>
     );
   }
   if (!person) {
@@ -68,171 +59,77 @@ export default function Person() {
     );
   }
 
+  const sentence = [
+    t(k(person.verified ? "cp.x.p_verified" : "cp.x.p_unverified"), { eid: eid.name }),
+    person.memberships.length ? t(k("cp.x.p_member"), { n: String(person.memberships.length) }) : t(k("cp.x.p_homeless")),
+    person.locked_until ? t(k("cp.x.p_locked")) : person.open_sessions.length ? t(k("cp.x.p_signed_in")) : t(k("cp.x.p_signed_out")),
+    person.active ? "" : t("cp.state.disabled"),
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-foreground flex items-center gap-2">
-          <Users className="w-6 h-6 text-accent" />
-          {person.name || person.email}
-        </h1>
-        <p className="mt-1 text-sm text-muted font-mono">{person.email}</p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {person.verified && <Badge tone="success">e-ID</Badge>}
-          {!person.active && <Badge tone="neutral">{t("cp.state.disabled")}</Badge>}
-          {person.locked_until && <Badge tone="danger">{t("cp.state.locked")}</Badge>}
-          <Badge tone="neutral">
-            {t("cp.field.created")}: {formatMoment(person.created_at)}
-          </Badge>
-        </div>
-      </div>
-
-      <Card padding="none" className="overflow-hidden">
-        <CardHeader className="flex-row items-center gap-3 border-b border-border px-4 py-3">
-          <h2 className="flex-1 text-base leading-tight font-semibold text-foreground">{t("cp.field.identities")}</h2>
-        </CardHeader>
-        <Table containerClassName="rounded-none border-0">
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("cp.field.kind")}</TableHead>
-              <TableHead>{t("cp.field.subject")}</TableHead>
-              <TableHead>{t("cp.field.linked")}</TableHead>
-              <TableHead>{t("cp.field.last_seen")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {person.identities.map((identity) => (
-              <TableRow key={`${identity.kind}:${identity.subject}`}>
-                <TableCell>
-                  <span className="inline-flex items-center gap-1.5">
-                    <KeyRound className="w-3.5 h-3.5 text-muted" />
-                    <strong className="text-foreground">{identity.kind === "eid" ? eid.name : identity.kind}</strong>
-                  </span>
-                </TableCell>
-                <TableCell className="min-w-0">
-                  <span className="block font-mono text-xs truncate">{identity.subject}</span>
-                  {identity.detail && <span className="block text-xs text-muted truncate">{identity.detail}</span>}
-                </TableCell>
-                <TableCell>{formatMoment(identity.linked_at)}</TableCell>
-                <TableCell>{formatMoment(identity.last_seen_at) || "—"}</TableCell>
-              </TableRow>
-            ))}
-            {person.identities.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={4} className="py-8 text-center text-foreground-muted">
-                  {t("cp.message.password_only")}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </Card>
-
-      <PersonHelp person={person} onDone={() => void load()} />
-      <Card padding="none" className="overflow-hidden">
-        <CardHeader className="flex-row items-center gap-3 border-b border-border px-4 py-3">
-          <h2 className="flex-1 text-base leading-tight font-semibold text-foreground">{t("cp.field.organisations")}</h2>
-        </CardHeader>
-        <Table containerClassName="rounded-none border-0">
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("cp.field.organisation")}</TableHead>
-              <TableHead>{t("cp.field.roles")}</TableHead>
-              <TableHead>{t("cp.field.joined")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {person.memberships.map((membership) => (
-              <TableRow key={membership.tenant_id}>
-                <TableCell className="min-w-0">
-                  <Link href={`/cp/tenants/${membership.tenant_id}`} className="font-medium text-accent hover:underline">
-                    {membership.tenant_name}
+    <div>
+      <MidHead
+        title={person.name || person.email}
+        sub={[person.email, t(k("cp.x.registered"), { date: formatDay(person.created_at) })].filter(Boolean).join(" · ")}
+      />
+      <Sentence>{sentence}</Sentence>
+      <Facts
+        title={t(k("cp.x.p_where"))}
+        rows={
+          person.memberships.length
+            ? person.memberships.map((m) => ({
+                key: m.tenant_id,
+                k: (
+                  <Link href={`/cp/tenants/${m.tenant_id}`} className="text-foreground hover:underline">
+                    {m.tenant_name}
                   </Link>
-                  <span className="block text-xs text-muted font-mono">{membership.slug}</span>
-                </TableCell>
-                <TableCell>{membership.roles.length ? membership.roles.join(", ") : <span className="text-muted">—</span>}</TableCell>
-                <TableCell>{formatMoment(membership.joined_at)}</TableCell>
-              </TableRow>
-            ))}
-            {person.memberships.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={3} className="py-8 text-center text-foreground-muted">
-                  {t("cp.message.no_organisations")}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </Card>
-
-      <Card padding="none" className="overflow-hidden">
-        <CardHeader className="flex-row items-center gap-3 border-b border-border px-4 py-3">
-          <h2 className="flex-1 text-base leading-tight font-semibold text-foreground">{t("cp.field.sessions")}</h2>
-        </CardHeader>
-        <Table containerClassName="rounded-none border-0">
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("cp.field.organisation")}</TableHead>
-              <TableHead>{t("cp.field.when")}</TableHead>
-              <TableHead>{t("cp.field.last_seen")}</TableHead>
-              <TableHead>{t("cp.field.until")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {person.open_sessions.map((session, index) => (
-              <TableRow key={index}>
-                <TableCell>
-                  {session.tenant_id ? (
-                    person.memberships.find((m) => m.tenant_id === session.tenant_id)?.tenant_name || session.tenant_id
-                  ) : (
-                    <span className="text-muted">—</span>
-                  )}
-                </TableCell>
-                <TableCell>{formatMoment(session.created_at)}</TableCell>
-                <TableCell>{formatMoment(session.last_seen_at) || "—"}</TableCell>
-                <TableCell>{formatMoment(session.expires_at)}</TableCell>
-              </TableRow>
-            ))}
-            {person.open_sessions.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={4} className="py-8 text-center text-foreground-muted">
-                  {t("cp.message.no_sessions")}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </Card>
-
-      <Card padding="none" className="overflow-hidden">
-        <CardHeader className="flex-row items-center gap-3 border-b border-border px-4 py-3">
-          <h2 className="flex-1 text-base leading-tight font-semibold text-foreground">{t("cp.section.impersonations")}</h2>
-        </CardHeader>
-        <Table containerClassName="rounded-none border-0">
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("cp.field.when")}</TableHead>
-              <TableHead>{t("cp.field.operator")}</TableHead>
-              <TableHead>{t("cp.field.reason")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {person.impersonations.map((visit, index) => (
-              <TableRow key={index}>
-                <TableCell>{formatMoment(visit.created_at)}</TableCell>
-                <TableCell>{visit.operator_email}</TableCell>
-                <TableCell>{visit.reason}</TableCell>
-              </TableRow>
-            ))}
-            {person.impersonations.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={3} className="py-8 text-center text-foreground-muted">
-                  {t("cp.message.never_impersonated")}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </Card>
+                ),
+                v: m.roles.length ? m.roles.join(", ") : "—",
+                v2: formatDay(m.joined_at),
+              }))
+            : [{ k: t("cp.message.no_organisations"), v: "" }]
+        }
+      />
+      <Facts
+        title={t(k("cp.x.p_how"))}
+        rows={
+          person.identities.length
+            ? person.identities.map((identity) => ({
+                key: `${identity.kind}:${identity.subject}`,
+                k: identity.kind === "eid" ? eid.name : identity.kind,
+                v: <span className="font-mono text-[length:var(--t-12)]">{identity.detail || identity.subject}</span>,
+                v2: identity.last_seen_at ? before(t, identity.last_seen_at) : formatDay(identity.linked_at),
+              }))
+            : [{ k: t("cp.message.password_only"), v: "" }]
+        }
+      />
+      <Facts
+        title={t(k("cp.x.p_now"))}
+        rows={
+          person.open_sessions.length
+            ? person.open_sessions.map((session, index) => ({
+                key: String(index),
+                k: session.tenant_id
+                  ? person.memberships.find((m) => m.tenant_id === session.tenant_id)?.tenant_name || session.tenant_id
+                  : t(k("cp.x.p_personal")),
+                v: session.last_seen_at ? before(t, session.last_seen_at) : formatMoment(session.created_at),
+                v2: t(k("cp.x.until"), { date: formatMoment(session.expires_at) }),
+              }))
+            : [{ k: t("cp.message.no_sessions"), v: "" }]
+        }
+      />
+      <Facts
+        title={t("cp.section.impersonations")}
+        rows={person.impersonations.map((visit, index) => ({
+          key: String(index),
+          k: visit.operator_email,
+          v: visit.reason,
+          v2: formatMoment(visit.created_at),
+        }))}
+      />
+      <PersonNow person={person} onDone={() => void load()} />
     </div>
   );
 }
