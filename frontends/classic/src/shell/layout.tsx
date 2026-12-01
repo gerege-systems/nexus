@@ -319,12 +319,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const [storeVersions, setStoreVersions] = useState<Record<string, string>>({});
   const appVersions = storeVersions;
   const homeKind = isHome({ kind: user?.workspace_kind });
-  // The header's colour tells the two apart: an organisation's a deeper shade of the brand (app/shell-head.css).
   const organisationHere = organisationScreensVisible(user?.workspace_kind);
+  // The header is the organisation's (white) in a person's own space too (the owner, 2026-12-01): one shell, one look
+  // (app/shell-head.css keeps the brand-coloured band for a page that names no workspace).
   useEffect(() => {
-    if (organisationHere) document.documentElement.dataset.workspace = "organisation";
-    else delete document.documentElement.dataset.workspace;
-  }, [organisationHere]);
+    document.documentElement.dataset.workspace = "organisation";
+    return () => void delete document.documentElement.dataset.workspace;
+  }, []);
   // The app rail, or every app in the panel's tree (AppsTree, where everybody starts): the group switch's first segment.
   const [railChoice, setRailChoice] = useState<boolean>();
   useEffect(() => setRailChoice({ true: true, false: false }[localStorage.getItem(RAIL_KEY) ?? ""]), []);
@@ -1058,20 +1059,31 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Sidebar
           aria-label={t("web.label.app_menu")}
           header={
-            // The workspace's card is the switcher, in a person's own space as in an organisation's: their letters and
-            // name over «Хувь хүн · Эзэн», or the organisation's over its role.
-            <TenantSwitcher
-              current={user?.tenant_id}
-              currentName={homeKind ? user?.name || brand.shortName : tenantLabel}
-              variant="panel"
-              sub={homeKind ? [tenantLabel, role].filter(Boolean).join(" · ") : role}
-            >
-              <span aria-hidden className="initials grid size-9 shrink-0 place-items-center text-xs">
-                {initialsOf(homeKind ? (user?.name ?? "") : tenantLabel)}
-              </span>
-            </TenantSwitcher>
+            // An organisation's card is the switcher to another one. A person's own space has the platform's mark there
+            // instead — its logo, name and line, nothing to drop down (the owner, 2026-12-01); going to an organisation is
+            // the account menu's, top right.
+            homeKind ? (
+              <Link href={homeHref} aria-label={brand.name} className="flex min-w-0 items-center gap-2.5 rounded-[12px]">
+                {/* eslint-disable-next-line @next/next/no-img-element -- the logo URL is runtime's */}
+                <img src={brand.logoUrl} width={36} height={36} alt="" className="size-9 shrink-0 rounded-[10px] object-contain" />
+                <span className="flex min-w-0 flex-col leading-tight">
+                  <b className="truncate text-[length:var(--fs-nav)] font-bold">{brand.name}</b>
+                  {brand.tagline ? <span className="truncate text-xs opacity-80">{brand.tagline}</span> : null}
+                </span>
+              </Link>
+            ) : (
+              <TenantSwitcher current={user?.tenant_id} currentName={tenantLabel} variant="panel" sub={role}>
+                <span aria-hidden className="initials grid size-9 shrink-0 place-items-center text-xs">
+                  {initialsOf(tenantLabel)}
+                </span>
+              </TenantSwitcher>
+            )
           }
-          footer={<PanelFoot rail={homeKind ? undefined : railMark}>{groupSwitch("panel", foldButton, railButton)}</PanelFoot>}
+          footer={
+            <PanelFoot rail={homeKind ? undefined : railMark} brand={!homeKind}>
+              {groupSwitch("panel", foldButton, railButton)}
+            </PanelFoot>
+          }
           className={cn(
             "h-auto w-72 bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3 [&_[data-menu-head]]:-mt-2",
             panelOpen && "lg:flex",

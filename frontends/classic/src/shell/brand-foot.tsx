@@ -99,11 +99,12 @@ export function BrandFoot({ className, compact, rail }: { className?: string; co
 }
 
 /** The organisation panel's foot: how its groups open (shell/layout's switch), the platform's name under it. */
-export function PanelFoot({ children, rail }: { children: React.ReactNode; rail?: RailMark }) {
+export function PanelFoot({ children, rail, brand = true }: { children: React.ReactNode; rail?: RailMark; brand?: boolean }) {
   return (
     <div className="flex flex-col">
       <div className="h-9">{children}</div>
-      <BrandFoot className="-mx-2 mt-2 -mb-2" rail={rail} />
+      {/* Not where the panel's head already carries the mark (a person's own space, shell/layout). */}
+      {brand ? <BrandFoot className="-mx-2 mt-2 -mb-2" rail={rail} /> : null}
     </div>
   );
 }
