@@ -114,7 +114,7 @@ err := appsdk.InTenant(ctx, db, caller, func(tx pgx.Tx) error { … })
     return () => root.unmount();
   }
   ```
-  Shell (`frontends/classic/src/app/(apps)/apps/[slug]/[[...path]]`) энэ app-ийг `/app/<slug>/…` дээр динамикаар import хийж, өөрийн
+  Shell (`frontends/modern/src/app/(apps)/apps/[slug]/[[...path]]`) энэ app-ийг `/app/<slug>/…` дээр динамикаар import хийж, өөрийн
   layout (цэс, толгой) дотор mount хийнэ. iframe ашиглахгүй. Апп доторх шилжилт
   дээр дахин mount хийхгүй: `onPathChange` шинэ замыг мэдэгдэнэ. React болон бусад
   сангаа багц өөрөө bundle-даа авч явна, shell-ийн хувилбартай уягдахгүй.

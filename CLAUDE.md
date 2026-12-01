@@ -19,7 +19,7 @@
   Хэрэглэгч Nexus дотор апп хийхийг хүсвэл энэ дүрмийг сануулж, өөр repo-д хийхийг санал болго.
   Дэлгэрэнгүй: [docs/APPS.md §0](docs/APPS.md#0-хатуу-дүрэм-nexus-дээр-бизнесийн-апп-хөгжүүлэхгүй).
 - **Frontend нь distribution-ийх:** цөм `frontends/<нэр>/`-д бие даасан frontend-ийн жишээ хувилбаруудыг (одоо
-  `classic`) барина. Distribution нэгийг нь өөрийн `frontend/` руу нэг удаа хуулж, түүнээс хойш өөрөө засна —
+  үндсэн `modern`, хажууд нь өмнөх `classic`; UI-ийн дүрэм [docs/FRONTEND_MODERN.md](docs/FRONTEND_MODERN.md)) барина. Distribution нэгийг нь өөрийн `frontend/` руу нэг удаа хуулж, түүнээс хойш өөрөө засна —
   цөмийн frontend-ийг build-ийн үед давхарлах (overlay, `REPLACES`) байхгүй. Хувилбар хавтаснаасаа гадна юу ч
   уншихгүйгээр build болох ёстой; цөмтэй зөвхөн API-аар холбогдоно. Дэлгэрэнгүй:
   [docs/DISTRIBUTION.md — Frontend](docs/DISTRIBUTION.md#frontend).

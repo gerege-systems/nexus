@@ -114,7 +114,7 @@ API-г эрхгүй `gerege_nexus_api` role-оор ажиллуулах алхм
 Өөр terminal-д:
 
 ```bash
-cd frontends/classic
+cd frontends/modern
 npm ci
 CONTROL_PLANE_HOST=admin.nexus.localhost \
 NEXT_PUBLIC_API_URL=http://nexus.localhost:8080/api/v1 \
@@ -134,7 +134,7 @@ cd backend
 go test ./...
 go vet ./...
 
-cd ../frontends/classic
+cd ../frontends/modern
 npm ci
 npm test
 npm run lint

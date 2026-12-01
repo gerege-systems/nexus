@@ -84,7 +84,7 @@ var (
 var slugPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$`)
 
 // reservedSlug are the words after /org/ that name a screen rather than an organisation
-// (frontends/classic/src/shared/org-path.ts ORG_SECTIONS): an organisation's address is /org/<slug>/….
+// (frontends/modern/src/shared/org-path.ts ORG_SECTIONS): an organisation's address is /org/<slug>/….
 var reservedSlug = map[string]bool{"dashboard": true, "settings": true, "reports": true, "messages": true, "services": true}
 
 // MyRepresentations lists what e-ID says this person may act for.

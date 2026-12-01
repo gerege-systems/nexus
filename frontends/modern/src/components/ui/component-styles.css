@@ -1,0 +1,398 @@
+/* =============================================================================
+ * Attribute layers — shape (`data-style`), pill controls (`data-radius`) and
+ * elevation (`data-depth`).
+ *
+ * All are attributes you put on a root element and all stop at colour, so a
+ * style, a radius, a depth and a palette compose instead of fighting. The
+ * radius and depth layers are at the bottom of this file; everything above
+ * them is the style layer.
+ *
+ * A style is an attribute you put on a root element (`<html data-style="vega">`
+ * or any subtree), and everything under it is reshaped. Colour is deliberately
+ * absent: it belongs to the tokens in theme.css, so a style and a palette
+ * compose instead of fighting. Nothing here sets a colour or a background.
+ *
+ * Structure: each style declares a handful of variables, and one set of group
+ * rules maps them onto the components. Every component carries `data-slot` on
+ * its root, so a style reaches it without depending on a class a consumer might
+ * override. Adding a component to the system means adding its slot to a group
+ * below — not writing a rule per style.
+ *
+ * Radii are multipliers of the radius tokens, so the Radius control still
+ * composes with a style; the exceptions are the styles whose whole point is an
+ * absolute value (vega square, lyra pill).
+ *
+ * `nova` is the default and declares nothing: it is what theme.css already
+ * gives, which is why every rule below is scoped away from it.
+ * ========================================================================== */
+
+/* -----------------------------------------------------------------------------
+ *  Styles — each one is a set of variables.
+ * -------------------------------------------------------------------------- */
+
+[data-style="vega"] {
+  --style-radius-control: 0px;
+  --style-radius-surface: 0px;
+  --style-radius-pill: 0px;
+  --style-control-height: 2.25rem;
+  --style-control-px: 0.875rem;
+  --style-control-weight: 500;
+  --style-cell-py: 0.625rem;
+}
+
+[data-style="maia"] {
+  --style-radius-control: calc(var(--radius-md) * 2);
+  --style-radius-surface: calc(var(--radius-lg) * 2.25);
+  --style-radius-pill: 9999px;
+  --style-control-height: 2.25rem;
+  --style-control-px: 1rem;
+  --style-control-weight: 500;
+  --style-cell-py: 0.75rem;
+}
+
+[data-style="lyra"] {
+  --style-radius-control: 9999px;
+  --style-radius-surface: calc(var(--radius-lg) * 2.5);
+  --style-radius-pill: 9999px;
+  --style-control-height: 2.25rem;
+  --style-control-px: 1.125rem;
+  --style-control-weight: 500;
+  --style-cell-py: 0.75rem;
+}
+
+[data-style="mira"] {
+  --style-radius-control: calc(var(--radius-md) * 0.7);
+  --style-radius-surface: calc(var(--radius-lg) * 0.6);
+  --style-radius-pill: calc(var(--radius-md) * 0.7);
+  --style-control-height: 2rem;
+  --style-control-px: 0.625rem;
+  --style-control-weight: 500;
+  --style-cell-py: 0.375rem;
+}
+
+[data-style="luma"] {
+  --style-radius-control: calc(var(--radius-md) * 1.7);
+  --style-radius-surface: calc(var(--radius-lg) * 1.75);
+  --style-radius-pill: 9999px;
+  --style-control-height: 2.5rem;
+  --style-control-px: 1.125rem;
+  --style-control-weight: 500;
+  --style-cell-py: 0.875rem;
+}
+
+[data-style="sera"] {
+  --style-radius-control: calc(var(--radius-md) * 0.5);
+  --style-radius-surface: calc(var(--radius-lg) * 0.5);
+  --style-radius-pill: calc(var(--radius-md) * 0.5);
+  --style-control-height: 2.25rem;
+  --style-control-px: 0.875rem;
+  --style-control-weight: 600;
+  --style-cell-py: 0.75rem;
+}
+
+[data-style="rhea"] {
+  --style-radius-control: calc(var(--radius-md) * 1.35);
+  --style-radius-surface: calc(var(--radius-lg) * 1.25);
+  --style-radius-pill: 9999px;
+  --style-control-height: 2.25rem;
+  --style-control-px: 0.875rem;
+  --style-control-weight: 400;
+  --style-cell-py: 0.75rem;
+}
+
+/* Nexus — the Gerege Nexus platform's own shape, lifted from its screens after
+ * the 2026-09 audit: 6px controls and 8px cards (the radius tokens as they
+ * are), 36px controls with a full 1rem of inline padding and semibold labels,
+ * and 40px table rows. Denser than rhea, heavier than nova. */
+[data-style="nexus"] {
+  --style-radius-control: var(--radius-md);
+  --style-radius-surface: var(--radius-lg);
+  --style-radius-pill: 9999px;
+  --style-control-height: 2.25rem;
+  --style-control-px: 1rem;
+  --style-control-weight: 600;
+  --style-cell-py: 0.625rem;
+}
+
+/* -----------------------------------------------------------------------------
+ *  Groups — where those variables land. `:not([data-style='nova'])` keeps the
+ *  default untouched, and the `var(…, …)` fallbacks mean a style that declares
+ *  only some of the variables still works.
+ * -------------------------------------------------------------------------- */
+
+/* Controls: things you click or type into. Height and inline padding move with
+ * the style; block padding is left to the component so labels keep their
+ * rhythm. */
+[data-style]:not([data-style="nova"])
+  :is(
+    [data-slot="button"],
+    [data-slot="icon-button"],
+    [data-slot="select-trigger"],
+    [data-slot="input-field"],
+    [data-slot="tag-input"],
+    [data-slot="multi-select"],
+    [data-slot="combobox"],
+    [data-slot="date-picker"]
+  ) {
+  border-radius: var(--style-radius-control, var(--radius-md));
+}
+
+[data-style]:not([data-style="nova"])
+  :is([data-slot="button"], [data-slot="select-trigger"], [data-slot="input-field"], [data-slot="date-picker"]) {
+  height: var(--style-control-height, 2.25rem);
+  padding-inline: var(--style-control-px, 0.875rem);
+}
+
+[data-style]:not([data-style="nova"]) :is([data-slot="button"], [data-slot="select-trigger"]) {
+  font-weight: var(--style-control-weight, 500);
+}
+
+/* A textarea is a control by role but a box by shape: under lyra its lines
+ * would run into the arc of a 9999px corner. It takes the control radius up to
+ * the surface radius and no further. */
+[data-style]:not([data-style="nova"]) [data-slot="textarea-field"] textarea {
+  border-radius: min(var(--style-radius-control, var(--radius-md)), var(--style-radius-surface, var(--radius-lg)));
+}
+
+/* Surfaces: anything that frames content — cards, overlays, panels, states. */
+[data-style]:not([data-style="nova"])
+  :is(
+    [data-slot="card"],
+    [data-slot="alert"],
+    [data-slot="dialog-content"],
+    [data-slot="sheet-content"],
+    [data-slot="drawer-content"],
+    [data-slot="popover-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="context-menu-content"],
+    [data-slot="command"],
+    [data-slot="snackbar"],
+    [data-slot="toast"],
+    [data-slot="tooltip-content"],
+    [data-slot="empty-state"],
+    [data-slot="error-state"],
+    [data-slot="file-upload"],
+    [data-slot="calendar"],
+    [data-slot="tree"],
+    [data-slot="carousel"],
+    [data-slot="top-nav"],
+    [data-slot="sidebar"],
+    [data-slot="stepper"],
+    [data-slot="scroll-area"],
+    [data-slot="tabs-list"][data-variant="pills"],
+    [data-slot="table-container"]
+  ) {
+  border-radius: var(--style-radius-surface, var(--radius-lg));
+}
+
+/* Pills and small marks. A radio stays circular in every style: round-vs-square
+ * is how a radio is told from a checkbox, so it is not a style's to move. */
+[data-style]:not([data-style="nova"])
+  :is(
+    [data-slot="badge"],
+    [data-slot="kbd"],
+    [data-slot="avatar"],
+    [data-slot="progress"],
+    [data-slot="slider-track"],
+    [data-slot="slider-thumb"],
+    [data-slot="timeline-bullet"]
+  ) {
+  border-radius: var(--style-radius-pill, 9999px);
+}
+
+/* Small controls that live inside another component: page numbers and pill
+ * tabs. They take the control radius but not its height — their box is square
+ * by construction. */
+[data-style]:not([data-style="nova"]) :is([data-slot="pagination"] button, [data-slot="tabs-list"][data-variant="pills"] [role="tab"]) {
+  border-radius: var(--style-radius-control, var(--radius-md));
+}
+
+/* Marks and menu rows: they follow the control radius but must not become
+ * circles — a pill checkbox reads as a radio, and a fully rounded menu row
+ * loses its edge against the surface behind it. `min()` caps what lyra and maia
+ * ask for while still going square under vega. */
+[data-style]:not([data-style="nova"])
+  :is(
+    [data-slot="checkbox-field"] [role="checkbox"],
+    [role="menuitem"],
+    [role="menuitemcheckbox"],
+    [role="menuitemradio"],
+    [role="option"]
+  ) {
+  border-radius: min(var(--style-radius-control, var(--radius-sm)), 0.25rem);
+}
+
+/* A skeleton stands in for a control, so it takes the control radius — as a
+ * pill it stopped reading as a block of missing content. Capped at the surface
+ * radius: a card-sized skeleton under lyra was a stadium. */
+[data-style]:not([data-style="nova"]) [data-slot="skeleton"] {
+  border-radius: min(var(--style-radius-control, var(--radius-md)), var(--style-radius-surface, var(--radius-lg)));
+}
+
+/* Deliberately shape-free, so nothing below reaches them: separators, spinners,
+ * chart canvases, breadcrumbs, relative times, toast viewports and modal
+ * overlays have no box of their own; accordion items are a bottom border; and
+ * radios are circles by convention (see the pills group). */
+
+/* Table rhythm — the one place row height is a style decision, not a variant. */
+[data-style]:not([data-style="nova"]) [data-slot="table"] :is(th, td) {
+  padding-block: var(--style-cell-py, 0.625rem);
+}
+
+/* -----------------------------------------------------------------------------
+ *  The few things that are a style's identity rather than a variable.
+ * -------------------------------------------------------------------------- */
+
+/* vega: hard edges everywhere, including the switch, and shouted badges. */
+[data-style="vega"] :is([data-slot="button"], [data-slot="select-trigger"], [data-slot="input-field"]) {
+  border-width: 1px;
+}
+[data-style="vega"] [data-slot="badge"] {
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}
+[data-style="vega"] [data-slot="switch"] {
+  border-radius: 2px;
+}
+[data-style="vega"] [data-slot="switch"] > span {
+  border-radius: 1px;
+}
+[data-style="vega"] :is([data-slot="avatar"], [data-slot="skeleton"]) {
+  border-radius: 0;
+}
+
+/* mira / luma: density is the point, so cards move with it. */
+[data-style="mira"] [data-slot="card"] {
+  padding: 1rem;
+}
+[data-style="mira"] [data-slot="alert"] {
+  padding: 0.75rem;
+}
+[data-style="luma"] [data-slot="card"] {
+  padding: 2rem;
+}
+[data-style="maia"] [data-slot="card"] {
+  padding: 1.75rem;
+}
+[data-style="rhea"] [data-slot="card"] {
+  padding: 1.25rem;
+}
+
+/* sera: an editorial table head. */
+[data-style="sera"] [data-slot="table"] th {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}
+[data-style="sera"] :is([data-slot="button"], [data-slot="select-trigger"]) {
+  letter-spacing: -0.005em;
+}
+
+/* rhea: nothing shouts. */
+[data-style="rhea"] [data-slot="badge"] {
+  font-weight: 400;
+}
+
+/* =============================================================================
+ *  Radius layer — `data-radius="full"`.
+ *
+ * The radius tokens are lengths, and a length cannot say "pill": 9999px on
+ * `--radius-md` turns every `rounded-md` box — a textarea, a drop zone, a list
+ * row — into a stadium, and on `--radius-lg` it does the same to cards. So Full
+ * is an attribute, like a style: it pills the controls by slot and leaves the
+ * tokens to the surfaces (the theme editor pairs it with a larger card and
+ * modal radius). Marks keep their cap and radios were round already. Vega owns
+ * its square shape and is exempt; lyra is a pill already, so this is a no-op
+ * there. It composes with every other style — the selector outweighs the
+ * control group above on purpose.
+ * ========================================================================== */
+[data-radius="full"]:not([data-style="vega"])
+  :is(
+    [data-slot="button"],
+    [data-slot="icon-button"],
+    [data-slot="select-trigger"],
+    [data-slot="input-field"],
+    [data-slot="tag-input"],
+    [data-slot="multi-select"],
+    [data-slot="combobox"],
+    [data-slot="date-picker"],
+    [data-slot="pagination"] button,
+    [data-slot="tabs-list"][data-variant="pills"] [role="tab"]
+  ) {
+  border-radius: 9999px;
+}
+
+/* =============================================================================
+ *  Depth layer — how far surfaces float off the page.
+ *
+ * Why this is CSS and not a token: Tailwind resolves `--shadow-*` at build
+ * time, inlining the value into `.shadow-md` and friends, so overriding the
+ * token at runtime moves nothing. The utilities do read one variable at
+ * runtime — `--tw-shadow`, the slot the box-shadow composite is built from —
+ * so a depth re-declares that on the element the utility is on. Going through
+ * the slot rather than `box-shadow` keeps rings and insets composing: a focused
+ * card still draws its focus ring.
+ *
+ * A depth only moves shadows that already exist, which in this library means
+ * floating surfaces: cards and other inline surfaces have a hairline border and
+ * no shadow at every depth, and no depth may give them one.
+ *
+ * `soft` is the default and declares nothing: it is what theme.css already
+ * gives. Values stay neutral black at low alpha — a coloured shadow is
+ * forbidden, and depth is not allowed to become a second accent.
+ * ========================================================================== */
+
+/* flat: borders carry the layering on their own. */
+[data-depth="flat"] :is(.shadow-xs, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl) {
+  --tw-shadow: 0 0 #0000;
+}
+
+/* raised: the same shapes, lifted about half a step. */
+[data-depth="raised"] .shadow-xs {
+  --tw-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.07);
+}
+[data-depth="raised"] .shadow-sm {
+  --tw-shadow: 0 2px 4px -1px rgb(0 0 0 / 0.09), 0 1px 2px -1px rgb(0 0 0 / 0.06);
+}
+[data-depth="raised"] .shadow-md {
+  --tw-shadow: 0 6px 12px -3px rgb(0 0 0 / 0.1), 0 3px 6px -3px rgb(0 0 0 / 0.06);
+}
+[data-depth="raised"] .shadow-lg {
+  --tw-shadow: 0 16px 32px -8px rgb(0 0 0 / 0.13), 0 6px 12px -6px rgb(0 0 0 / 0.07);
+}
+[data-depth="raised"] .shadow-xl {
+  --tw-shadow: 0 28px 56px -14px rgb(0 0 0 / 0.18), 0 10px 20px -10px rgb(0 0 0 / 0.09);
+}
+
+/* deep: for dense screens where a floating surface has to win against a busy
+ * background. Still neutral, still no colour. */
+[data-depth="deep"] .shadow-xs {
+  --tw-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+}
+[data-depth="deep"] .shadow-sm {
+  --tw-shadow: 0 2px 6px -1px rgb(0 0 0 / 0.13), 0 1px 3px -1px rgb(0 0 0 / 0.09);
+}
+[data-depth="deep"] .shadow-md {
+  --tw-shadow: 0 10px 20px -4px rgb(0 0 0 / 0.16), 0 4px 8px -4px rgb(0 0 0 / 0.1);
+}
+[data-depth="deep"] .shadow-lg {
+  --tw-shadow: 0 22px 44px -10px rgb(0 0 0 / 0.2), 0 8px 16px -8px rgb(0 0 0 / 0.11);
+}
+[data-depth="deep"] .shadow-xl {
+  --tw-shadow: 0 40px 80px -20px rgb(0 0 0 / 0.26), 0 14px 28px -14px rgb(0 0 0 / 0.13);
+}
+
+/* A field's box is drawn once, by its wrapper. A screen's own stylesheet that still styles a bare
+ * `input` (`.form input { height; border; padding }`, written before the field had a wrapper) reaches the
+ * input inside too and draws a second box in the first; such rules are unlayered and outrank the
+ * utilities, hence `!important`. A screen that wants its own box styles `[data-slot='input-field']`. */
+[data-slot="input-field"] > input[data-slot="input"] {
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}

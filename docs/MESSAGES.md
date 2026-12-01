@@ -102,7 +102,7 @@ false`) хуучин `staff` ярианы мессежийг уншиж, бич�
 сэдэв (`messages`, `partners`, `notifications`) ба хамаарах хэрэглэгчдийг илгээнэ; replica бүр нэг холболтоор
 LISTEN хийж тухайн хүний Server-Sent Events урсгалд дамжуулна (`GET /api/v1/me/live`,
 `backend/internal/platform/live`, 25 секундын heartbeat). Үйл явдал өгөгдөл агуулахгүй, зөвхөн сэдэв —
-хуудас дараа нь API-гаар ердийн эрхийн шалгалттай дахин уншина (ганц үл хамаарах нь P2P-ийн `signal`) (`frontends/classic/src/shared/live.ts`):
+хуудас дараа нь API-гаар ердийн эрхийн шалгалттай дахин уншина (ганц үл хамаарах нь P2P-ийн `signal`) (`frontends/modern/src/shared/live.ts`):
 
 | Юу | Хэзээ |
 | --- | --- |
@@ -179,4 +179,4 @@ Cursor нь `(created_at, id)` хос: RFC3339Nano цаг, `|`, id-г **URL-safe
 | Хүснэгт, RLS, definer функцүүд, эрх | `backend/db/migrations/00197_messages.sql` (+ 00198–00199, 00201 түншүүд, 00223 чат устгах, 00225) |
 | Live урсгал | `backend/internal/platform/live/`, `backend/db/migrations/00216_live_events.sql` |
 | HTTP, store, мэдэгдэл | `backend/internal/workspace/messages/` |
-| Дэлгэц | `frontends/classic/src/features/messages/` |
+| Дэлгэц | `frontends/modern/src/features/messages/` |

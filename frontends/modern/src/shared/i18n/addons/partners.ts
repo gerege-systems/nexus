@@ -1,0 +1,101 @@
+/**
+ * partners — «Харилцагчид», a filter of «Мессеж» (src/features/partners, features/messages): consented
+ * links between organisations and people.
+ */
+export const partners = {
+  "partners.view.title": { mn: "Харилцагчид", en: "Connections" },
+  "partners.view.subtitle": {
+    mn: "Харилцан зөвшөөрсөн байгууллага, хүмүүс. Харилцагч нь таны ажилтан биш: таны өгөгдөл, эрхэд хандахгүй.",
+    en: "Organisations and people you agreed to work with. A connection is not your staff: they get no access to your data.",
+  },
+  "partners.tab.incoming": { mn: "Холбогдох хүсэлт", en: "Connection requests" },
+  "partners.kind.organisation": { mn: "Байгууллага", en: "Organisation" },
+  "partners.kind.personal": { mn: "Хувь хүн", en: "Person" },
+  "partners.empty.active": { mn: "Одоогоор харилцагч алга", en: "No connections yet" },
+  "partners.empty.active_hint": {
+    mn: "Байгууллага эсвэл хүнд холбогдох хүсэлт илгээгээрэй. Тэд зөвшөөрвөл энд гарна.",
+    en: "Send a connection request to an organisation or a person. Once they accept, they show here.",
+  },
+  "partners.action.add": { mn: "Харилцагч нэмэх", en: "Add a connection" },
+  "partners.section.all": { mn: "Бүх харилцагч", en: "All connections" },
+  "partners.section.sent": { mn: "Илгээсэн хүсэлт", en: "Requests sent" },
+  "partners.section.suggested": { mn: "Санал болгох", en: "Suggestions" },
+  "partners.action.become": { mn: "Холбогдох", en: "Connect" },
+  "partners.action.remove": { mn: "Хасах", en: "Remove" },
+  "partners.action.more": { mn: "Бусад үйлдэл", en: "More" },
+  "partners.contact.title": { mn: "Холбоо барих мэдээлэл", en: "Contact info" },
+  "partners.field.search": { mn: "Харилцагч хайх", en: "Search connections" },
+  "partners.empty.search": { mn: "Хайлтад тохирох харилцагч алга", en: "No connection matches the search" },
+  "partners.action.send": { mn: "Хүсэлт илгээх", en: "Send request" },
+  "partners.action.accept": { mn: "Зөвшөөрөх", en: "Accept" },
+  "partners.action.decline": { mn: "Татгалзах", en: "Decline" },
+  "partners.action.cancel": { mn: "Буцаах", en: "Withdraw" },
+  "partners.action.end": { mn: "Харилцагч цуцлах", en: "End partnership" },
+  "partners.settings.title": { mn: "Холбогдох хүсэлт", en: "Connection requests" },
+  "partners.settings.subtitle": {
+    mn: "Бусад байгууллага, хүмүүс танай байгууллагатай хэрхэн холбогдох вэ",
+    en: "How other organisations and people become this organisation's connections",
+  },
+  "partners.policy.title": { mn: "Холбогдох хүсэлтийг зөвшөөрөх", en: "Approving connection requests" },
+  "partners.policy.manual": { mn: "Админ, менежер бүгдийг зөвшөөрнө", en: "Admins and managers approve each one" },
+  "partners.policy.manual_hint": {
+    mn: "Хүсэлт бүр «Харилцагчид» › «Хүсэлт»-д хүлээгдэнэ. Анхдагч.",
+    en: "Each request waits under «Contacts» › «Requests». The default.",
+  },
+  "partners.policy.organisations": { mn: "Байгууллагаас ирснийг автоматаар", en: "Organisations automatically" },
+  "partners.policy.organisations_hint": {
+    mn: "Байгууллагын хүсэлт шууд харилцагч болно; хувь хүнийхийг админ, менежер зөвшөөрнө.",
+    en: "An organisation's request is accepted at once; a person's is approved by an admin or a manager.",
+  },
+  "partners.policy.auto": { mn: "Бүгдийг автоматаар", en: "Everyone automatically" },
+  "partners.policy.auto_hint": {
+    mn: "Хүсэлт ирмэгц шууд харилцагч болно. Танай ажилтан харилцагч болохгүй дүрэм хэвээр.",
+    en: "Every request is accepted as it arrives. Your own staff still cannot connect.",
+  },
+  "partners.developer.title": { mn: "Хөгжүүлэгч байгууллага", en: "Developer organisation" },
+  "partners.action.message": { mn: "Мессеж бичих", en: "Message" },
+  "partners.action.save": { mn: "Хадгалах", en: "Save" },
+  "partners.field.find": { mn: "Регистр, нэр эсвэл @username", en: "Register number, name or @username" },
+  "partners.field.find_hint": {
+    mn: "Хүн, байгууллагын аль алиных нь регистрийг бичихэд автоматаар хайна. Хүнийг утас, @username-аар ч олно.",
+    en: "Type a person's or an organisation's register number and it searches as you type. A person is found by phone or @username too.",
+  },
+  "partners.field.note": { mn: "Зурвас (заавал биш)", en: "Note (optional)" },
+  "partners.field.label": { mn: "Таны шошго", en: "Your label" },
+  "partners.field.label_hint": {
+    mn: "Жишээ нь: Нийлүүлэгч, Харилцагч. Зөвхөн танай тал харна.",
+    en: "E.g. Supplier, Customer. Only your side sees it.",
+  },
+  "partners.state.pending": { mn: "Хүлээгдэж буй", en: "Pending" },
+  "partners.state.active": { mn: "Харилцагч", en: "Connection" },
+  "partners.message.sent": { mn: "Хүсэлт илгээгдлээ", en: "Request sent" },
+  "partners.message.now_partners": { mn: "Та одоо харилцагч боллоо", en: "You are now connected" },
+  "partners.error.not_found": {
+    mn: "Олдсонгүй. Хүнийг яг хэрэглэгчийн нэр эсвэл утсаар нь хайна.",
+    en: "Not found. A person is found by their exact username or phone.",
+  },
+  "partners.error.staff": {
+    mn: "Энэ хүн тухайн байгууллагын ажилтан тул харилцагч болохгүй.",
+    en: "This person works at that organisation, so they are staff, not a connection.",
+  },
+  "partners.error.read_only": { mn: "Танд харилцагчдыг удирдах эрх алга", en: "You may not manage connections here" },
+  "partners.view.elsewhere": { mn: "Энэ хүсэлт өөр ажлын орчинд байна", en: "This request is in another workspace" },
+  "partners.action.switch": { mn: "Шилжих", en: "Switch" },
+  "partners.contact.open": { mn: "Нээлттэй мэдээлэл", en: "Open details" },
+  "partners.contact.show": { mn: "Холбоо барих мэдээлэл харах", en: "Show contact info" },
+  "partners.contact.not_shared": {
+    mn: "Энэ харилцагч холбоо барих мэдээллээ хуваалцаагүй байна",
+    en: "This connection does not share their contact info",
+  },
+  "partners.contact.empty": { mn: "Холбоо барих мэдээлэл бөглөөгүй байна", en: "No contact info filled in" },
+  "partners.contact.registration": { mn: "Регистр", en: "Registration" },
+  "partners.contact.share_mine": { mn: "Миний холбоо барих мэдээллийг харуулах", en: "Show my contact info" },
+  "partners.contact.sharing": {
+    mn: "Энэ харилцагч таны утас, имэйл, хаягийг харна",
+    en: "This connection sees your phone, email and address",
+  },
+  "partners.contact.not_sharing": {
+    mn: "Энэ харилцагч таны холбоо барих мэдээллийг харахгүй",
+    en: "This connection does not see your contact info",
+  },
+} as const;

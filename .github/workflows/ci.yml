@@ -365,15 +365,22 @@ jobs:
             exit 1
           fi
 
+  # Every frontend under frontends/ is checked on its own: «modern» is the one
+  # nexus.gerege.net serves, «classic» the earlier one kept beside it
+  # (frontends/README.md).
   frontend:
-    name: Frontend Build
+    name: ${{ matrix.frontend == 'modern' && 'Frontend Build' || 'Frontend Build (classic)' }}
     needs: [tested]
     if: needs.tested.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        frontend: [modern, classic]
     defaults:
       run:
-        working-directory: frontends/classic
+        working-directory: frontends/${{ matrix.frontend }}
     env:
       # `npm ci` would otherwise fetch three browsers through Playwright's
       # postinstall. The end-to-end step below installs the one this suite
@@ -385,7 +392,7 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: frontends/classic/package-lock.json
+          cache-dependency-path: frontends/${{ matrix.frontend }}/package-lock.json
       - name: Install dependencies
         run: npm ci
       - name: Typecheck
@@ -432,7 +439,7 @@ jobs:
       # with no Mongolian falls back to English, which is right at runtime and
       # invisible in review. It was a warning once, while 257 keys per language
       # were untranslated; `--warn` is still passed and no longer read
-      # (frontends/classic/scripts/i18n-check.mjs).
+      # (frontends/<name>/scripts/i18n-check.mjs).
       - name: Check every key has both languages
         run: npm run i18n:check -- --warn
       - name: Build
@@ -458,8 +465,8 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report
-          path: frontends/classic/playwright-report/
+          name: playwright-report-${{ matrix.frontend }}
+          path: frontends/${{ matrix.frontend }}/playwright-report/
           retention-days: 7
 
   build:
@@ -499,7 +506,7 @@ jobs:
             context: .
             dockerfile: deploy/Dockerfile
           - component: frontend
-            context: ./frontends/classic
+            context: ./frontends/modern
             dockerfile: Dockerfile
     env:
       PUBLISH: ${{ github.event_name == 'push' }}
@@ -520,10 +527,10 @@ jobs:
         run: |
           echo "image=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')/${{ matrix.component }}" >> "$GITHUB_OUTPUT"
           echo "version=$(grep -oE 'PlatformVersion = "[^"]+"' backend/internal/platform/config/version.go | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
-      # The docs app's pages live outside frontends/classic/, the image's context:
-      # staged into it first (frontends/classic/scripts/generate-docs.mjs).
+      # The docs app's pages live outside frontends/modern/, the image's context:
+      # staged into it first (frontends/modern/scripts/generate-docs.mjs).
       - if: matrix.component == 'frontend'
-        run: node frontends/classic/scripts/generate-docs.mjs
+        run: node frontends/modern/scripts/generate-docs.mjs
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ${{ matrix.context }}
@@ -532,7 +539,7 @@ jobs:
           tags: ${{ steps.meta.outputs.image }}:${{ github.sha }}
           # NEXT_PUBLIC_API_URL is deliberately not passed: left empty the
           # browser asks whichever host served the page
-          # (frontends/classic/src/shared/api/base.ts). The
+          # (frontends/modern/src/shared/api/base.ts). The
           # Sentry DSN is public by design, so it is a repository variable.
           build-args: |
             VERSION=${{ steps.meta.outputs.version }}

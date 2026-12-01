@@ -16,7 +16,7 @@ positioning, not a different name — puts a `copy.json` here and points
 }
 ```
 
-Keys are the ones in `frontends/classic/src/shared/i18n/`. Overrides are matched per key and
+Keys are the ones in `frontends/modern/src/shared/i18n/`. Overrides are matched per key and
 per language, so writing English overrides English and leaves every other
 language reading as it did. `{brand}` and `{eid}` still work inside an override.
 
@@ -45,7 +45,7 @@ same moment `BRAND_NAME` would.
 ## Pictures
 
 Pictures and fonts in this directory are served by the shell at `/brand/…`
-(`frontends/classic/src/app/(public)/brand/[...path]/route.ts`): `.avif .webp .png .jpg .gif .ico
+(`frontends/modern/src/app/(public)/brand/[...path]/route.ts`): `.avif .webp .png .jpg .gif .ico
 .svg .woff2 .woff`, nothing hidden, nothing outside the directory. `copy.json`
 and `media.json` are never served. So `BRAND_LOGO_URL=/brand/logo.svg` works
 without a host of its own.

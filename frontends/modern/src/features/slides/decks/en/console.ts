@@ -1,0 +1,228 @@
+import type { Deck } from "../../types";
+
+const deck: Deck = {
+  slug: "console",
+  eyebrow: "System",
+  title: "Operator console",
+  description: "Where the people who run the whole platform work: separate host, separate session, every write audited.",
+  hosts: ["admin.nexus.gerege.net"],
+  slides: [
+    {
+      kind: "cover",
+      eyebrow: "Gerege Nexus · System",
+      title: "Operator *console*",
+      sub: "Where you act for the installation, not for one organisation.",
+      tags: ["admin.nexus.gerege.net", "/cp", "/api/platform/v1"],
+      meta: "Ulaanbaatar · 2026",
+    },
+    {
+      kind: "statement",
+      eyebrow: "Problem",
+      title: "A stolen org admin must not put the platform at *risk*",
+      pill: "The console shares nothing with the tenant side",
+    },
+    {
+      kind: "cards",
+      eyebrow: "Who uses it",
+      title: "Four roles — not a *ladder*",
+      cards: [
+        { tag: "superadmin", title: "Everything", text: "Deletion, deploy, adding operators (`operator.write`)." },
+        { tag: "operator", title: "Day to day", text: "Organisations, settings, flags, notices. No deletion or impersonation." },
+        { tag: "support", title: "Helps people", text: "Search, unlock, impersonate. Cannot create organisations." },
+        { tag: "auditor", title: "Read only", text: "Reads everything, no buttons — checks the platform, never changes it." },
+      ],
+      takeaway: "One capability table (`capabilities`); no `if role == …` inside handlers.",
+    },
+    {
+      kind: "table",
+      eyebrow: "Isolation",
+      title: "One binary, *two* worlds",
+      head: ["", "Work flow", "Operator flow"],
+      rows: [
+        ["Cookie", "session_token", "cp_session"],
+        ["Absolute lifetime", "12 hours", "8 hours"],
+        ["Idle timeout", "90 minutes", "30 minutes"],
+        ["Second factor", "—", "Required"],
+        ["Accounts / sessions", "tenant tables", "operator_accounts / operator_sessions"],
+        ["DB role", "tenant role", "gerege_nexus_operator"],
+      ],
+    },
+    {
+      kind: "statement",
+      eyebrow: "Why a separate host",
+      title: "Cookies are bound to hostnames: a separate name is a separate *privilege*",
+      pill: "cp_session — host-only, HttpOnly, SameSite=Strict",
+    },
+    {
+      kind: "flow",
+      eyebrow: "Gate",
+      title: "Every request passes six *filters*",
+      nodes: [
+        { title: "HostGate", text: "Wrong Host → 404, not 403" },
+        { title: "Allowlist", text: "CONTROL_PLANE_ALLOWED_CIDRS" },
+        { title: "Rate limit", text: "Burst of 5, then one per 12 s" },
+        { title: "RequireAudit", text: "Even sign-in is a write" },
+        { title: "RequireOperator", text: "Session → operator DB role" },
+        { title: "RequireCapability", text: "Each route has its capability" },
+      ],
+      caption: "operator/middleware.go, service.go",
+    },
+    {
+      kind: "layers",
+      eyebrow: "Host protection",
+      title: "Three layers, none *trusts* the other",
+      layers: [
+        { name: "proxy.ts", items: ["/cp on other hosts → 308 to the console host"] },
+        { name: "app/cp/layout.tsx", items: ["Server component", "404 page on wrong hosts, not console HTML"] },
+        { name: "operator.HostGate", items: ["Backend checks again", "Wrong Host → 404, nginx in front"] },
+      ],
+    },
+    {
+      kind: "split",
+      eyebrow: "Configuration",
+      title: "No allowlist in production means *closed*",
+      points: [
+        "Empty CONTROL_PLANE_HOST turns the console off in production.",
+        "The allowlist is checked regardless of access mode.",
+        "Opening up is explicit: ALLOW_ALL or open.",
+        "The hostname is read on the server, not via NEXT_PUBLIC_*.",
+      ],
+      code: "CONTROL_PLANE_HOST=admin.nexus.gerege.net\nCONTROL_PLANE_ALLOWED_CIDRS=<operator network>   # or: open\n# CONTROL_PLANE_ALLOW_ALL=true\nTRUSTED_PROXY_CIDRS=<compose network gateway>",
+      codeLabel: ".env",
+    },
+    {
+      kind: "cards",
+      eyebrow: "Sign-in",
+      title: "Two paths, both with *two* factors",
+      cards: [
+        { tag: "1", title: "Password + TOTP", text: "Never says which was wrong or if the account exists; dummy bcrypt for none." },
+        { tag: "2", title: "e-ID QR", text: "For operators with e-ID. Without a gateway the routes 404, password only." },
+        { tag: "TOTP", title: "Sealed secret", text: "totp_secret is sealed with INTEGRATION_ENCRYPTION_KEY (sealed:v1:)." },
+      ],
+      takeaway: "Gate page: ConsoleLanding.tsx — password / e-ID tabs.",
+    },
+    {
+      kind: "steps",
+      eyebrow: "First operator",
+      title: "New installs start with a *wizard*",
+      steps: [
+        { title: "Setup token", text: "On start the process makes a random key, printed once in the WARN log." },
+        { title: "System checks", text: "/checks — 403 without the X-Setup-Token header." },
+        { title: "Superadmin account", text: "/enrol — creates the first account." },
+        { title: "Authenticator", text: "/complete — the key is revoked when done." },
+      ],
+      takeaway: "Or backend/cmd/operator-bootstrap on the host. Add more from /cp/operators.",
+    },
+    {
+      kind: "cards",
+      eyebrow: "Sections",
+      title: "The menu comes from three base *apps*",
+      cards: [
+        { tag: "nexus.console.platform", title: "Platform", text: "Health, organisations, people, operators, profile. Always installed." },
+        {
+          tag: "nexus.console.ops",
+          title: "System operations",
+          text: "Alerts, background jobs, usage, backups, package-runner. From the App Store.",
+        },
+        {
+          tag: "nexus.console.settings",
+          title: "Settings",
+          text: "Settings, secrets, AI assistant, banners, App Store, updates. Always installed.",
+        },
+      ],
+      takeaway: "nexus.RegisterConsoleBase — a distribution can replace them with the same id.",
+    },
+    {
+      kind: "table",
+      eyebrow: "Platform",
+      title: "Key screens at a *glance*",
+      head: ["Path", "What"],
+      rows: [
+        ["/cp", "Health: requests, errors, latency, alerts, version, last backup"],
+        ["/cp/start", "Pre-launch checklist and the open button"],
+        ["/cp/tenants/[id]", "Suspend, restore, request deletion, quota, impersonation"],
+        ["/cp/tenants/[id]/usage", "90 days, five metrics, with limits"],
+        ["/cp/people", "All accounts — read only"],
+        ["/cp/operators", "Add, role, deactivate; ?tab=audit"],
+      ],
+    },
+    {
+      kind: "flow",
+      eyebrow: "Impersonation",
+      title: "Cookies can't cross hosts, so a *token* does",
+      nodes: [
+        { title: "support / superadmin", text: "user.impersonate capability" },
+        { title: "POST /tenants/{id}/impersonate", text: "Members of active orgs only" },
+        { title: "One-time token", text: "Valid for 1 minute" },
+        { title: "/api/v1/auth/impersonation/redeem", text: "Platform side turns it into a session" },
+        { title: "30-minute session", text: "No extension, banner in tenant UI" },
+      ],
+      caption: "operator/impersonation.go",
+    },
+    {
+      kind: "cards",
+      eyebrow: "Impersonation limits",
+      title: "The right to see, not to *become*",
+      cards: [
+        { tag: "2 audits", title: "A row on both sides", text: "Operator and org audit_events — admins read «who looked» themselves." },
+        { tag: "403", title: "Long-lived things", text: "Passwords, passkeys, OAuth grants, other sessions return 403." },
+        { tag: "GET", title: "The person's own tree", text: "Only GET, HEAD in /api/v1/me/* and /api/v1/person/apps/*." },
+      ],
+    },
+    {
+      kind: "stats",
+      eyebrow: "By the numbers",
+      title: "The console's *hard* limits",
+      stats: [
+        { value: "15", label: "Capabilities, four roles, one table" },
+        { value: "8 h", label: "cp_session absolute lifetime" },
+        { value: "30 min", label: "Impersonation, no extension" },
+        { value: "30 days", label: "From deletion request to actual deletion" },
+      ],
+    },
+    {
+      kind: "cards",
+      eyebrow: "Sibling apps",
+      title: "Two hosts *borrow* the console session",
+      cards: [
+        { tag: "REPORTS_HOST", title: "Data warehouse", text: "/dwh — console dwh API." },
+        { tag: "BACKUPS_HOST", title: "Backups", text: "/backups — console backups API." },
+      ],
+      takeaway: "No session of their own: if the console is closed, so are they. Each has its own deck.",
+    },
+    {
+      kind: "cards",
+      eyebrow: "Audit and operations",
+      title: "A write without audit is not *success*",
+      cards: [
+        { tag: "operator.Do", title: "One transaction", text: "A write never reports success without its audit row (RequireAudit)." },
+        { tag: "Scoped", title: "Nothing via the login role", text: "Every query is operator.Scoped. The sole exception: org export." },
+        {
+          tag: "Runbook",
+          title: "Alerts",
+          text: "NexusControlPlaneLoginFailures, NexusBreakGlassUsed — who and where from operator_audit.",
+        },
+        {
+          tag: "Keys",
+          title: "Rotate with care",
+          text: "Rotate without keeping the old one and no operator TOTP reads — keep it in _PREVIOUS.",
+        },
+      ],
+    },
+    {
+      kind: "end",
+      title: "The console — the *core's* gate",
+      sub: "More in the docs: architecture, access, operations.",
+      links: [
+        { label: "Operator console", href: "/docs/systems-console/en" },
+        { label: "Subdomains", href: "/docs/systems-subdomains/en" },
+        { label: "Identity and access", href: "/docs/identity/en" },
+        { label: "Operations", href: "/docs/operations/en" },
+        { label: "Runbooks", href: "/docs/runbooks/en" },
+        { label: "All slides", href: "/docs/presentations/en" },
+      ],
+    },
+  ],
+};
+
+export default deck;

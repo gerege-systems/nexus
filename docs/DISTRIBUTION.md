@@ -4,14 +4,14 @@
 өөрийн репо, өөрийн `main.go`, өөрийн app-ууд, брэнд, домэйн — доороо энэ
 цөмтэй. Энэ баримт тэр хоёрын хоорондох гэрээг тайлбарлана. 2026-09-13-нд
 энэ репогийн `.github/workflows/`, `backend/pkg/nexus`, `backend/testdata/canary`,
-`frontends/classic/src/shared/brand*.ts` ба snapshot distribution-уудын `core-sync.yml`, `deploy/sync-core.sh`,
+`frontends/modern/src/shared/brand*.ts` ба snapshot distribution-уудын `core-sync.yml`, `deploy/sync-core.sh`,
 `core/SNAPSHOT`, `deploy/Dockerfile`-аас уншиж бичсэн; distribution-уудын жагсаалтыг 2026-11-19-нд
 `gerege-systems` байгууллагын репо бүрийн `go.mod` ба `core/SNAPSHOT`-оос шалгаж шинэчилсэн.
 
 [Баримтын төв](README.md) · [App бичих](MODULES.md) · [Архитектур](ARCHITECTURE.md)
 
 > **ДҮРЭМ — Frontend нь distribution-ийх.** Цөм [`frontends/`](../frontends/README.md)-д frontend-ийн хэд хэдэн
-> хувилбар (одоо `classic`) барина. Distribution нэгийг нь сонгож өөрийн `frontend/` руу **нэг удаа хуулна** —
+> хувилбар (одоо үндсэн `modern`, хажууд нь `classic`) барина. Distribution нэгийг нь сонгож өөрийн `frontend/` руу **нэг удаа хуулна** —
 > түүнээс хойш тэр код бүхэлдээ distribution-ийх: дураараа засна, нэмнэ, устгана. Цөмийн frontend-ийг build-ийн
 > үед татаж, дээр нь давхарлах (`prepare-core.sh`, `overlay-core.sh`, `REPLACES`) **больсон**: цөмд засаад
 > distribution-д дахин засах ажил байхгүй. Цөмөөс frontend хамаарах ганц зүйл бол API. Дэлгэрэнгүй: [Frontend](#frontend).
@@ -55,19 +55,19 @@ Snapshot хэлбэр нь distribution цөмийн файлд залгаас (
 ## Frontend
 
 Цөмийн [`frontends/<нэр>/`](../frontends/README.md) бүр бол бүрэн, бие даасан frontend-ийн **жишээ**
-(одоо ганц `classic` — цөмийн өөрийн nexus.gerege.net-ийнх). Distribution:
+(одоо `modern` — цөмийн өөрийн nexus.gerege.net-ийнх, ба өмнөх `classic`). Distribution:
 
 1. **Сонгоод нэг удаа хуулна.** Цөмийн tag дээрээс:
 
    ```sh
-   mkdir -p frontend && git -C ../nexus archive backend/vX.Y.Z frontends/classic | tar -x --strip-components=2 -C frontend
+   mkdir -p frontend && git -C ../nexus archive backend/vX.Y.Z frontends/modern | tar -x --strip-components=2 -C frontend
    ```
 
    Тэгээд `frontend/`-оо өөрийн repo-д commit хийнэ. Ямар хувилбар, ямар commit-оос авснаа README-дээ нэг мөрөөр
    бичнэ — дараа нь цөмийн засвар хэрэгтэй болбол хаанаас харьцуулахаа мэдэхийн тулд.
 2. **Дураараа засна.** Хуудас, цэс, бүрхүүл, `next.config.ts`, тест бүгд distribution-ийх. Цөмийн шинэ хувилбар
    frontend-ийг дагуулж өөрчлөхгүй; цөмд гарсан засвар хэрэгтэй бол distribution өөрөө (жишээ нь
-   `git diff backend/vA..backend/vB -- frontends/classic`-ээс) сонгож авна. Албадлага байхгүй.
+   `git diff backend/vA..backend/vB -- frontends/modern`-ээс) сонгож авна. Албадлага байхгүй.
 3. **Build нь өөрийн `frontend/`-оос.** `deploy/prepare-core.sh`-ийн frontend хэсэг, `overlay-core.sh`,
    `frontend/REPLACES`, `.build/core/frontend` хэрэггүй: `docker build frontend/` (хувилбарын `Dockerfile`).
    Цөмийн backend нь Go dependency хэвээр (`go.mod`).
@@ -238,7 +238,7 @@ distribution-ий `deploy/Dockerfile`). `-X` буруу замыг нэрлэв�
 | `BRAND_YOUTUBE_URL` | Footer-ийн «НӨӨЦ» хэсэгт YouTube сувгийн холбоос. Хоосон бол холбоос гарахгүй |
 | `BRAND_PHONE_TAB_PATH`, `BRAND_PHONE_TAB_LABEL`, `BRAND_PHONE_TAB_ICON` | Утасны доод мөрөнд «Харилцагчид»-ын ард distribution-ий өөрийн нэг таб: энэ host дээрх зам, нэр (хэл тус бүрээр `brand.phone_tab`-аар `BRAND_COPY_FILE`-д), цэсний дүрсний нэр (`shell/icons`). Жишээ нь contract.mn-ийн «Гэрээ» → «Миний гэрээ». Зам хоосон бол таб гарахгүй |
 | `BRAND_COPY_FILE` | `/brand/copy.json` — i18n түлхүүрийг хэл тус бүрээр дарна ([`brand/README.md`](../brand/README.md)) |
-| `LANDING_SECTIONS` | Нүүр хуудасны хэсгүүд, дарааллаар (`frontends/classic/src/features/site/landing.ts`) |
+| `LANDING_SECTIONS` | Нүүр хуудасны хэсгүүд, дарааллаар (`frontends/modern/src/features/site/landing.ts`) |
 | `LANDING_MEDIA_FILE` | `/brand/landing/media.json` — нүүр хуудасны зургууд (hero утас, showcase дэлгэц, картын зураг, хаалтын туузны дэвсгэр). `brand/` доторх зураг, фонт `/brand/…` хаягаар үйлчлэгдэнэ ([`brand/README.md`](../brand/README.md)) |
 | `BRAND_THEME_STYLE` | `data-style`: `nova vega maia lyra mira luma sera rhea nexus` (анхдагч `nexus`) |
 | `BRAND_THEME_DEPTH` | `data-depth`: `flat soft raised deep` (анхдагч `soft`) |
@@ -250,7 +250,7 @@ distribution-ий `deploy/Dockerfile`). `-X` буруу замыг нэрлэв�
 `<html>` атрибутуудыг `BRAND_THEME_*`-д, CSS блокийг `brand/theme.css`-д хийж
 `BRAND_THEME_CSS_FILE=/brand/theme.css`. Блок `<body>`-ийн төгсгөлд layer-гүй
 `<style>` болж орох тул сангийн болон цөмийн токеныг дарна
-(`frontends/classic/src/shell/brand-theme.ts`). Зөвшөөрөгдөөгүй утга чимээгүй хаягдана.
+(`frontends/modern/src/shell/brand-theme.ts`). Зөвшөөрөгдөөгүй утга чимээгүй хаягдана.
 Хэрэглэгч Тохиргоо → Харагдац дээр accent сонгосон үед л тэр хөтөч дээр
 deployment-ийн accent дарагдана. Бүгд асах үед нэг удаа уншигдана — өөрчлөлт
 контейнер дахин асахад.

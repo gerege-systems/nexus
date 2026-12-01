@@ -7,7 +7,8 @@
 
 | Хувилбар | Юу | Хэн ашигладаг |
 | --- | --- | --- |
-| [`classic/`](classic/) | Next.js 16 App Router: хүний портал (самбарын хүрээ), байгууллагын портал (shell), консол, мониторинг, тайлан, нөөц, `/docs` | цөмийн nexus.gerege.net |
+| [`modern/`](modern/) | **Үндсэн.** classic-ийн бүх дэлгэц, esign-platform-ийн UI: shadcn/ui (`src/components/ui`), нэг токен файл, гурван самбартай дэлгэцийн дүрэм — [docs/FRONTEND_MODERN.md](../docs/FRONTEND_MODERN.md) | цөмийн nexus.gerege.net |
+| [`classic/`](classic/) | Өмнөх UI, хажууд үлдсэн: Next.js 16 App Router, `@gerege-systems/ui` сан дээр — хүний портал (самбарын хүрээ), байгууллагын портал (shell), консол, мониторинг, тайлан, нөөц, `/docs` | CI-д шалгагдана; distribution хуулж авч болно |
 
 Хувилбар бүр:
 

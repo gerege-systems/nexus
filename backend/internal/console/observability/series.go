@@ -17,7 +17,7 @@ import (
 	"time"
 )
 
-// The monitoring app's charts (frontends/classic/src/app/(admin)/monitoring) draw these, over time.
+// The monitoring app's charts (frontends/modern/src/app/(admin)/monitoring) draw these, over time.
 //
 // Names cross the wire, never PromQL: the browser picks from this list and the
 // query behind each name is the same one the health screen reads as a single

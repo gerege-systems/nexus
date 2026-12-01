@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+test-results
+playwright-report
+.playwright
+# A developer's .env.local would otherwise be copied in and its NEXT_PUBLIC_*
+# values baked into the production bundle by `next build`.
+.env
+.env.*

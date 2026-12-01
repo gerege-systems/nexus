@@ -112,7 +112,7 @@ Nexus backend файлын байтад хүрэхгүй: `workspace/files` (с�
    `MESSAGES_TURN_SECRET=<coturn-ийнхтэй ижил>`. Тохируулаагүй бол `regions: []`, хэмжилт ажиллахгүй.
 3. Мессенжер нээгдсэнээс 3 секундын дараа хөтөч өдөрт нэг удаа (`localStorage`) бүс бүрт ICE цуглуулж,
    эхний хоёр бүсийн STUN-ээр NAT-ийн төрлийг тодорхойлоод `POST /messages/ice/report`-оор илгээнэ
-   (`frontends/classic/src/features/messages/ice.ts`). Peer-т юу ч явахгүй.
+   (`frontends/modern/src/features/messages/ice.ts`). Peer-т юу ч явахгүй.
 4. Prometheus: `messages_ice_probes_total{region,best}`, `messages_ice_probe_rtt_seconds{region}`,
    `messages_ice_nat_total{nat}`. Шийдвэр: `nat="symmetric"`-ийн хувь = TURN-ээр дамжих холболтын доод хязгаар.
 
@@ -131,7 +131,7 @@ Nexus backend файлын байтад хүрэхгүй: `workspace/files` (с�
 - **Peer нэр:** `sender_peer` = `hex(sha256("nexus-peer:" + яриа + ":" + хэрэглэгч))[:32]` — мессеж бүрт. Иргэнд
   байгууллагын ажилтны account id өгдөггүй дүрэм хэвээр: peer нэр зөвхөн тэр ярианд л утгатай.
 - Алдаа: 400 (`to` 32 тэмдэгт биш, `data` объект биш эсвэл том), 404 (яриа таных биш, peer тэнд байхгүй, өөртөө), 429.
-- Клиент: `frontends/classic/src/features/messages/peer.ts` — `dial(яриа, peer)` → `RTCDataChannel`, `answer(fn)`
+- Клиент: `frontends/modern/src/features/messages/peer.ts` — `dial(яриа, peer)` → `RTCDataChannel`, `answer(fn)`
   ирсэн offer бүрт хариулна. Candidate offer-оос өмнө хүрэхгүй (dialer илгээхээ хүлээнэ, хүлээн авагч
   remote description тавигдтал хадгална). `shared/live.ts`-ийн `onSignal`.
 

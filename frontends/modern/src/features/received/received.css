@@ -1,0 +1,70 @@
+/* What an assistant sent, drawn from its Markdown (markdown.ts). */
+.received-md {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.received-md > :first-child {
+  margin-top: 0;
+}
+.received-md :is(h1, h2, h3, h4) {
+  margin: 1.25em 0 0.5em;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.received-md h1 {
+  font-size: 1.375rem;
+}
+.received-md h2 {
+  font-size: 1.1875rem;
+}
+.received-md h3 {
+  font-size: 1.0625rem;
+}
+.received-md :is(p, ul, ol, pre, blockquote, table) {
+  margin: 0 0 0.85em;
+}
+.received-md :is(ul, ol) {
+  padding-left: 1.4em;
+}
+.received-md ul {
+  list-style: disc;
+}
+.received-md ol {
+  list-style: decimal;
+}
+.received-md a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.received-md code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.875em;
+  padding: 0.1em 0.35em;
+  border-radius: 6px;
+  background: var(--background-muted, rgb(0 0 0 / 5%));
+}
+.received-md pre {
+  padding: 0.85em 1em;
+  border-radius: 10px;
+  background: var(--background-muted, rgb(0 0 0 / 5%));
+  overflow-x: auto;
+}
+.received-md pre code {
+  padding: 0;
+  background: none;
+}
+.received-md blockquote {
+  padding-left: 1em;
+  border-left: 3px solid var(--border);
+  color: var(--muted-foreground);
+}
+.received-md table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+.received-md :is(th, td) {
+  padding: 0.4em 0.75em;
+  border: 1px solid var(--border);
+}

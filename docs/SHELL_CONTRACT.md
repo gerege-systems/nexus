@@ -24,7 +24,7 @@ Native бүрхүүл (Swift, C#, Kotlin) ба web app хоёрын хоорон
 `window.GeregeShell` тодорхойлогдоогүй байна; web талын бүх helper `null`
 эсвэл `false` буцаана; `data-shell` атрибут `<html>` дээр огт тавигдахгүй.
 
-Web талын хэрэгжилт: [`frontends/classic/src/shell/shell.ts`](../frontends/classic/src/shell/shell.ts).
+Web талын хэрэгжилт: [`frontends/modern/src/shell/shell.ts`](../frontends/modern/src/shell/shell.ts).
 Бүрхүүлийн талын хэрэгжилтүүд: [`native-apps/`](../native-apps).
 
 ---
@@ -77,7 +77,7 @@ Android дээр нэг scene. Нэвтрэлт, ажлын муж, тохирг
 **Апп (macOS, Windows, iOS / iPadOS, Android) шугам биш** (2026-11-03-аас): тэр нь
 «Nexus Work» (`/work`) — вэбийн бүрэн апп, UA тэмдэгтгүй, host-гүй. Вэб түүнийг
 гүүрийн `formFactor`-оор (`kiosk`-оос бусад) таньж, бүх хуудсыг Work-ийн хүрээнд
-зурна (`frontends/classic/src/shell/layout.tsx`, `work-shell.tsx`). `desktop.`, `mobile.`
+зурна (`frontends/modern/src/shell/layout.tsx`, `work-shell.tsx`). `desktop.`, `mobile.`
 host ба `/edge/desktop`, `/edge/mobile` хасагдсан. Дөрвөн апп аль нь ч UA-д
 `GeregeShell/…` тэмдэгт нэмэхгүй (Android ч, 2026-11-03-аас).
 
@@ -99,8 +99,8 @@ host ба `/edge/desktop`, `/edge/mobile` хасагдсан. Дөрвөн ап�
 ### Шугамын нүүр дэлгэц
 
 Шугам бүрийн үндэс (`/`) нь тухайн шугамын **өөрийн дэлгэц** — хаяг `/` хэвээр,
-`proxy.ts` дотооддоо [`frontends/classic/src/app/(lines)/edge/[line]/`](../frontends/classic/src/app/%28lines%29/edge) руу rewrite
-хийнэ (дэлгэцүүд: [`frontends/classic/src/features/line/`](../frontends/classic/src/features/line)). Native клиент
+`proxy.ts` дотооддоо [`frontends/modern/src/app/(lines)/edge/[line]/`](../frontends/modern/src/app/%28lines%29/edge) руу rewrite
+хийнэ (дэлгэцүүд: [`frontends/modern/src/features/line/`](../frontends/modern/src/features/line)). Native клиент
 нэвтэрсний дараа `/`-ыг нээх ба тэндээс тухайн төхөөрөмжийн web дэлгэцүүд
 хөгжинө.
 
@@ -162,9 +162,9 @@ poll-ын body-д (`flow_token`) буцааж илгээнэ; буцааж ил�
 Бүртгэлүүд — шугам нэмэхэд **хоёуланг** нь өөрчилнө:
 
 - [`native-apps/shared/device_lines.json`](../native-apps/shared/device_lines.json) — native талын эх сурвалж
-- [`frontends/classic/src/shell/device-line.ts`](../frontends/classic/src/shell/device-line.ts) — web талын хуулбар
+- [`frontends/modern/src/shell/device-line.ts`](../frontends/modern/src/shell/device-line.ts) — web талын хуулбар
 
-Web тал шугамыг UA-аар нь таньж ([`frontends/classic/src/proxy.ts`](../frontends/classic/src/proxy.ts))
+Web тал шугамыг UA-аар нь таньж ([`frontends/modern/src/proxy.ts`](../frontends/modern/src/proxy.ts))
 `Vary: User-Agent` тавьж, `/login`-ыг хаана: бүрхүүл дотор нэвтрэлт бол native UI.
 
 ---
@@ -227,7 +227,7 @@ event дамжина). `ok === false` үед `value` нь алдааны тек�
 
 ## 4. Capability нэрс
 
-Жагсаалтын эх сурвалж нь [`frontends/classic/src/shell/shell.ts`](../frontends/classic/src/shell/shell.ts)-ийн
+Жагсаалтын эх сурвалж нь [`frontends/modern/src/shell/shell.ts`](../frontends/modern/src/shell/shell.ts)-ийн
 `SHELL_CAPABILITIES`. Энэ хүснэгт түүнтэй ЯГ таарахыг
 [`scripts/check-shell-contract.mjs`](../scripts/check-shell-contract.mjs) CI дээр шалгана.
 
@@ -344,7 +344,7 @@ capability шаардахгүй.
   өмнө өөрөө шалгана.
 - **Цуцлах:** хүн хадгалах цонхыг хаавал алдааны текст нь яг `Cancelled`. Web
   тал үүнийг алдаа гэж үзүүлэхгүй; бусад текст бүр нь жинхэнэ алдаа.
-- **Web талын дуудагч:** [`saveBlob`](../frontends/classic/src/shell/save-blob.ts) — файл
+- **Web талын дуудагч:** [`saveBlob`](../frontends/modern/src/shell/save-blob.ts) — файл
   татах бүх газар (гарын үсэгтэй PDF, CSV экспорт, Drive-ийн файл) үүгээр явна.
   Бүрхүүл `fs.save` зарласан бол гүүрээр, эс бөгөөс хөтчийн `<a download>`-оор.
   Webview доторх `blob:` холбоосын шилжилт хаягддаг (§8.5) тул `fs.save`
@@ -675,7 +675,7 @@ store-ийн шалгалтаар дамжина. Webview pin хийгддэгг
 
 **A. Хөтчийн горим өөрчлөгдөөгүй эсэх**
 
-1. `cd frontends/classic && npm run dev`, дараа нь хөтчөөр `http://localhost:3000` руу
+1. `cd frontends/modern && npm run dev`, дараа нь хөтчөөр `http://localhost:3000` руу
    орж нэвтэрнэ.
 2. Толгой хэсэг, хажуугийн цэс, мобайл таб бүгд урьдын адил байгааг харна.
 3. DevTools → Elements: `<html>` дээр `data-shell` атрибут **байхгүй**.
@@ -768,7 +768,7 @@ f.contentWindow.webkit?.messageHandlers?.geregeShell; // undefined байх ёс
 Compiled app дэлгэцээ өөрөө үйлчилж болно (`nexus.PageServer`,
 [MODULES](MODULES.md#app-ийн-өөрийн-дэлгэц-r)). Web бүрхүүл тэр хуудсыг ижил
 origin-ы iframe-д, өөрийн Layout дотор (цэс, tenant сэлгэгч, native shell
-хэвээр) зурна (`frontends/classic/src/shell/module-frame.tsx`).
+хэвээр) зурна (`frontends/modern/src/shell/module-frame.tsx`).
 
 | Бүрхүүлийн зам | Frame-ийн хаяг | Gate |
 | --- | --- | --- |

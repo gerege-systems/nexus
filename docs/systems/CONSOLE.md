@@ -14,8 +14,8 @@
 | | |
 | --- | --- |
 | Хост | `admin.nexus.gerege.net` ([OPERATIONS.md](../OPERATIONS.md)); `CONTROL_PLANE_HOST` |
-| Frontend | [`frontends/classic/src/app/cp`](../../frontends/classic/src/app/cp), frame нь [`portals/admin/console/console.tsx`](../../frontends/classic/src/portals/admin/console/console.tsx) |
-| Консолын апп | Мониторинг, агуулах (DWH), нөөцлөлт — өөрийн хост дээр, консолын session-тэй: код нь `frontends/classic/src/portals/admin/{monitor,dwh,backups}`, хуудас нь `src/app/(admin)` |
+| Frontend | [`frontends/modern/src/app/cp`](../../frontends/modern/src/app/cp), frame нь [`portals/admin/console/console.tsx`](../../frontends/modern/src/portals/admin/console/console.tsx) |
+| Консолын апп | Мониторинг, агуулах (DWH), нөөцлөлт — өөрийн хост дээр, консолын session-тэй: код нь `frontends/modern/src/portals/admin/{monitor,dwh,backups}`, хуудас нь `src/app/(admin)` |
 | API | `/api/platform/v1/*` — [`backend/internal/console/service.go`](../../backend/internal/console/service.go) |
 | Session | `cp_session` — host-only, `HttpOnly`, `SameSite=Strict`, production-д `Secure`; 8 цаг (`SessionTTL`), 30 минут идэвхгүй бол дуусна (`SessionIdleTimeout`) |
 | DB role | `gerege_nexus_operator` (`dbguard.AsOperator`) |
@@ -109,7 +109,7 @@ Frontend талд `app/cp/layout.tsx` ижил хостын шалгалтыг s
 
 Дэлгэрэнгүй: [IDENTITY.md — Impersonation](../IDENTITY.md#impersonation).
 
-## Дэлгэцүүд (`frontends/classic/src/app/cp`)
+## Дэлгэцүүд (`frontends/modern/src/app/cp`)
 
 Цэс нь backend-ийн суурь appуудаас ирнэ (`backend/internal/console/apps/builtin.go`,
 `nexus.RegisterConsoleBase` — distribution ижил id-гаар сольж болно).

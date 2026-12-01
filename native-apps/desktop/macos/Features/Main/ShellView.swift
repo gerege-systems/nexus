@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Нэвтэрсэн үеийн бүрхүүл — `docs/SHELL_CONTRACT.md` §1.
 ///
-/// «Nexus Work» нь вэб дээр бүтэн (`/work`, `frontends/classic/src/shell/work-shell.tsx`) бөгөөд
+/// «Nexus Work» нь вэб дээр бүтэн (`/work`, `frontends/modern/src/shell/work-shell.tsx`) бөгөөд
 /// цонхыг дүүргэнэ. Хулгана цонхны дээд ирмэгт хүрэхэд тунгалаг native таб мөр
 /// буугаад «Work» ба «Тохиргоо»-г өгнө; Тохиргоо нь зүүн цэстэй native дэлгэц,
 /// мөн цонхыг дүүргэх ба мөр түүн дээр ч яг ижил буугаад нуугдана.

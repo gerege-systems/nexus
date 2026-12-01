@@ -218,7 +218,7 @@ func (c *webPushClient) send(ctx context.Context, s subscription, payload []byte
 	}
 }
 
-// webPushPayload is what the service worker shows (frontends/classic/public/sw.js): kept under the push services'
+// webPushPayload is what the service worker shows (frontends/modern/public/sw.js): kept under the push services'
 // 4 KB, the body cut first.
 func webPushPayload(p pendingPush) ([]byte, error) {
 	msg := map[string]string{"id": p.id, "kind": p.kind, "title": p.title, "body": p.body, "link": p.link}

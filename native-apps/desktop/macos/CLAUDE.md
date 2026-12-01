@@ -26,7 +26,7 @@ UA тэмдэгт нэмэхгүй; вэб гүүрийн `formFactor: "desktop"
 `window.GeregeShell` method нэм.
 
 ### Нэвтрэлт (LoginView) — цөмийн `/api/v1/auth/eid/*`
-UI нь вэбийн e-ID widget-ийн (`frontends/classic/public/eid-login.js`) native хуулбар:
+UI нь вэбийн e-ID widget-ийн (`frontends/modern/public/eid-login.js`) native хуулбар:
 `Features/Login/EIDLoginWidget.swift` (товч + sheet). Widget-ийн харагдац, урсгалыг
 өөрчилбөл энэ файлыг ч дагуулж засна.
 - **QR**: `POST start` → `{session_id, device_link_url, qr_refresh, flow_token, verification_code}`.
@@ -74,7 +74,7 @@ open NexusDesktop.xcodeproj    # ⌘R (build.sh үүсгэсний дараа)
 ⚠ `-scheme NexusDesktop` (`-target` биш) — local `GeregeShellKit` SPM resolve-д шаардлагатай.
 
 Локал туршилт: `backend` (`make dev-backend`, эсвэл `cd backend && ENVIRONMENT=development go run ./cmd/api`) + `frontend`
-(`cd frontends/classic && npm run dev`, :3000) хоёуланг нь асаана, дараа нь клиентийг
+(`cd frontends/modern && npm run dev`, :3000) хоёуланг нь асаана, дараа нь клиентийг
 `API_BASE_URL=http://nexus.localhost:3000`-аар тийш заа
 (`localhost` биш: байгууллагыг хостоор таньдаг тул ажлын муж 401 өгнө).
 Анхдагчаар клиент прод шугам руугаа заадаг тул энэ алхмыг ЗААВАЛ хийнэ.
