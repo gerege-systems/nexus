@@ -311,8 +311,8 @@ test("an operator is added, and the handover is shown exactly once", async ({ pa
   await stubApi(page, { signedIn: true });
 
   await page.goto("/cp/operators");
-  // The operator is named in the list (and again in the bar): the list's row is the one this asks for.
-  await expect(page.getByRole("tabpanel").getByText(OPERATOR.email)).toBeVisible();
+  // The operator is named in the middle panel's list (and again in the bar): the list's row is the one this asks for.
+  await expect(page.getByRole("main").getByText(OPERATOR.email)).toBeVisible();
 
   // cp.action.add_operator. The two buttons named by their words are the two
   // this journey is about; everything else is reached by address or by role.
