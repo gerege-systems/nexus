@@ -817,10 +817,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     // Not the conversations: they are the line at the foot (features/messages/talk-line, the owner 2026-12-01).
     ...topRows.filter((m) => !/\/messages$/.test(m.path!)).map((m) => ({ id: m.id, label: m.label, href: m.path!, icon: m.icon })),
     ...appSections.map((app) => ({ id: app.id, label: app.name, href: app.path, icon: app.icon })),
-    ...(manageGroup && manageRows[0]
-      ? [{ id: "manage", label: manageGroup.label, href: manageRows[0].path!, icon: manageGroup.icon }]
-      : []),
   ];
+  // «Удирдлага» is the bar's ⚙, not a place in the pill (the owner, 2026-12-01).
+  const manage =
+    manageGroup && manageRows[0] ? { href: manageRows[0].path!, label: manageGroup.label, on: section === "manage" } : undefined;
   const boardRows = (
     sectionRow ? sectionMenus : section === "manage" ? manageRows : selected && selected.id !== PLATFORM_APP ? appMenus(selected) : []
   )
@@ -835,7 +835,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         org={{
           places: boardPlaces.map((p) => [p.href, p.label, p.id === section, 0, <MenuIcon key="i" name={p.icon} />]),
           rows: boardRows,
-          title: boardPlaces.find((p) => p.id === section)?.label ?? tenantLabel,
+          title: section === "manage" && manage ? manage.label : (boardPlaces.find((p) => p.id === section)?.label ?? tenantLabel),
+          settings: manage,
           sub: sectionNote(section, t),
         }}
       >

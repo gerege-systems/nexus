@@ -107,6 +107,8 @@ export type OrgBoard = {
   rows: { path: string; label: string; icon?: string }[];
   title: string;
   sub?: string;
+  /** «Удирдлага», the bar's ⚙. */
+  settings?: { href: string; label: string; on: boolean };
 };
 
 export function BoardShell({
@@ -130,7 +132,7 @@ export function BoardShell({
     const inMessages = /^\/org\/[^/]+\/messages(\/|$)/.test(pathname);
     const here = org.rows.filter((r) => holds(pathname, r.path)).sort((a, b) => b.path.length - a.path.length)[0];
     return (
-      <BoardFrame side="org" me={me?.name || ""} places={org.places} messages={inMessages}>
+      <BoardFrame side="org" me={me?.name || ""} places={org.places} settingsPlace={org.settings} messages={inMessages}>
         {inMessages || org.rows.length === 0 ? (
           children
         ) : (

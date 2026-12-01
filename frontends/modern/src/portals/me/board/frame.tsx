@@ -99,6 +99,7 @@ export function BoardFrame({
   aside,
   below,
   places,
+  settingsPlace,
   children,
 }: {
   side: "me" | "org";
@@ -123,6 +124,8 @@ export function BoardFrame({
   below?: React.ReactNode;
   /** An organisation's places (shell/layout): its own sections, its apps and «Удирдлага», instead of the four. */
   places?: [href: string, label: string, on: boolean, count: number, icon: React.ReactNode][];
+  /** The bar's ⚙: an organisation's «Удирдлага» (shell/layout); a person's own settings by default. */
+  settingsPlace?: { href: string; label: string; on: boolean };
   children: React.ReactNode;
 }) {
   const { t } = useI18n();
@@ -154,14 +157,14 @@ export function BoardFrame({
       0,
       <LayoutGrid key="i" />,
     ],
-    [
-      side === "org" ? withOrgId(me?.tenant_slug, "/org/settings/general") : "/account/profile",
-      t("board.settings"),
-      inSettings,
-      0,
-      <Settings key="i" />,
-    ],
   ];
+  // «Тохиргоо» is a button of the bar, not a place in the pill (esign's, the owner 2026-12-01); a phone keeps it a tab.
+  const gear = settingsPlace ?? {
+    href: side === "org" ? withOrgId(me?.tenant_slug, "/org/settings/general") : "/account/profile",
+    label: t("board.settings"),
+    on: inSettings,
+  };
+  const phoneTabs: typeof tabs = [...tabs, [gear.href, gear.label, gear.on, 0, <Settings key="i" />]];
   return (
     <div className="flex min-h-dvh flex-col bg-[var(--c-ground)] text-foreground [--board:var(--primary)]">
       {/* The bar (docs/FRONTEND_MODERN.md, esign's): the brand and where the person stands on the left, the
@@ -215,6 +218,15 @@ export function BoardFrame({
               </Link>
             ) : null}
             <NotificationBell />
+            <Link
+              href={gear.href}
+              aria-label={gear.label}
+              title={gear.label}
+              aria-current={gear.on ? "page" : undefined}
+              className={cn(round, "max-md:hidden", gear.on && "border-primary bg-primary text-primary-foreground hover:bg-primary/90")}
+            >
+              <Settings aria-hidden />
+            </Link>
             <AccountMenu />
           </span>
         </div>
@@ -242,7 +254,7 @@ export function BoardFrame({
         aria-label={t("board.switch")}
         className="nx-tab-pill fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        {tabs.map(([href, label, on, count, icon]) => (
+        {phoneTabs.map(([href, label, on, count, icon]) => (
           <Link
             key={href}
             href={href}
