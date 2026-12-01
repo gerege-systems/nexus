@@ -9,6 +9,8 @@
 import type React from "react";
 
 import "./developer";
+// «{brand}-аар нэвтрүүлэх» reads the OAuth2 client screens' words (sso_clients.*).
+import "./sso_clients";
 // The developer console is src/portals/admin/console/Console with a different rail, so it
 // reads the operator console's words too.
 import "./cp";

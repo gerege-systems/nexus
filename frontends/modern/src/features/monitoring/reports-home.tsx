@@ -51,7 +51,7 @@ const EDGE: Record<Tone, string> = {
 };
 
 /** esign's segment: a grey track, the chosen one white, raised and bold. */
-function Segs({
+export function Segs({
   label,
   value,
   onChange,

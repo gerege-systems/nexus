@@ -26,7 +26,7 @@ import { expect, test } from "vitest";
 
 const root = join(import.meta.dirname, "..", "..");
 const goSource = readFileSync(join(root, "..", "..", "backend", "internal", "console", "operator", "operator.go"), "utf8");
-const consoleSource = readFileSync(join(root, "src", "app", "cp", "tenants", "[id]", "page.tsx"), "utf8");
+const consoleSource = readFileSync(join(root, "src", "portals", "admin", "console", "capabilities.ts"), "utf8");
 
 /** `CapTenantSuspend Capability = "tenant.suspend"` → the dotted verb. */
 function goConstants(pattern: RegExp): Record<string, string> {

@@ -39,6 +39,16 @@ const nextConfig: NextConfig = {
       // The docs site's decks moved from /docs/slides to /docs/presentations (2026-11-19).
       { source: "/docs/slides", destination: "/docs/presentations", permanent: true },
       { source: "/docs/slides/:path*", destination: "/docs/presentations/:path*", permanent: true },
+      // developer.*'s sections became three goals in three panels (2026-12-01, docs/FRONTEND_MODERN.md row 7): the
+      // OAuth2 client screens are «{brand}-аар нэвтрүүлэх», the CA application «e-ID-г шууд ашиглах», the inbox,
+      // workspace and account the bar's bell and popup.
+      { source: "/dev/start", destination: "/dev/build", permanent: false },
+      { source: "/dev/oidc", destination: "/dev/docs", permanent: false },
+      { source: "/dev/apps/keys", destination: "/dev/login?platform=server", permanent: false },
+      { source: "/dev/apps", destination: "/dev/login", permanent: false },
+      { source: "/dev/apps/:path*", destination: "/dev/login", permanent: false },
+      { source: "/dev/ca", destination: "/dev/eid", permanent: false },
+      { source: "/dev/:page(inbox|workspace|account)", destination: "/dev", permanent: false },
       // A person has no App Store (an organisation's is /apps): its old address goes home.
       { source: "/:portal(account|me)/apps", destination: "/account/dashboard", permanent: false },
       // «Аюулгүй байдал» (sign-in methods, passkeys, mail, leaving) and its phone and e-mail pages are gone (2026-11-12).
@@ -110,6 +120,19 @@ const nextConfig: NextConfig = {
       { source: "/cp/config/monitoring", destination: "/cp/config#monitoring", permanent: false },
       { source: "/cp/config/integrations", destination: "/cp/config#integrations", permanent: false },
       { source: "/cp/assistant", destination: "/cp/config#assistant", permanent: false },
+      // The console is three places (portals/admin/console/places, 2026-12-01): what waits and what is wrong is
+      // «Анхаарах» (/cp, a row each), usage is a sentence of the organisation, the account the face's popup.
+      { source: "/cp/inbox", destination: "/cp", permanent: false },
+      { source: "/cp/start", destination: "/cp?at=start", permanent: false },
+      { source: "/cp/ops", destination: "/cp?at=api", permanent: false },
+      { source: "/cp/ops/alerts", destination: "/cp", permanent: false },
+      { source: "/cp/ops/:part(jobs|schedules)", destination: "/cp?at=jobs", permanent: false },
+      { source: "/cp/ops/backups", destination: "/cp?at=backups", permanent: false },
+      { source: "/cp/ops/usage", destination: "/cp/tenants", permanent: false },
+      { source: "/cp/tenants/:id/usage", destination: "/cp/tenants/:id", permanent: false },
+      { source: "/cp/profile/:path*", destination: "/cp?me=1", permanent: false },
+      { source: "/cp/config/account", destination: "/cp?me=1", permanent: false },
+      { source: "/cp/operators", has: [{ type: "query", key: "tab", value: "audit" }], destination: "/cp/audit", permanent: false },
       { source: "/module/eid", destination: "/account/eid", permanent: false },
       { source: "/module/eid/:path*", destination: "/account/eid/:path*", permanent: false },
       { source: "/module/frame/me/:path*", destination: "/account/frame/:path*", permanent: false },
