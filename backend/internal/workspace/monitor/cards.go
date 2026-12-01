@@ -258,6 +258,8 @@ func (h *Handlers) handleOpen(w http.ResponseWriter, r *http.Request) {
 	}
 	nexus.Audit(r.Context(), s.who.tenant, s.who.user, "monitoring.dashboard_opened", "dashboard",
 		map[string]any{"uid": uid, "scope": s.kind, "range": s.rng})
-	to := "/d/" + url.PathEscape(uid) + "?" + url.Values{"var-scope": {s.kind}, "var-range": {s.rng}}.Encode()
+	to := "/d/" + url.PathEscape(uid) + "?" + url.Values{"var-scope": {s.kind}, "var-range": {s.rng}, "from": {"now-" + s.rng}, "to": {"now"}}.Encode() +
+		// kiosk: the dashboard alone, none of Grafana's menus or bars around it (as esign; Esc leaves it).
+		"&kiosk"
 	http.Redirect(w, r, h.conf.URL+"/login/generic_oauth?"+url.Values{"redirectTo": {to}}.Encode(), http.StatusFound)
 }

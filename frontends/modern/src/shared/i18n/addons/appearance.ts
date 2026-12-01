@@ -143,6 +143,13 @@ export const appearance = {
   "appearance.look.cat.locale": { mn: "Бүс ба формат", en: "Region and formats" },
   "appearance.look.cat.locale_hint": { mn: "Огноо, цаг, тоо хэрхэн бичигдэх.", en: "How dates, times and numbers are written." },
   "appearance.look.mode": { mn: "Горим", en: "Mode" },
+  "appearance.ui": { mn: "Интерфейс", en: "Interface" },
+  "appearance.ui.modern": { mn: "Modern", en: "Modern" },
+  "appearance.ui.classic": { mn: "Classic", en: "Classic" },
+  "appearance.ui.hint": {
+    mn: "Хаяг ба нэвтрэлт хэвээр; хуудас дахин ачаалагдана. Хэзээ ч буцааж сольж болно.",
+    en: "Same address, same session; the page reloads. Switch back any time.",
+  },
   "appearance.look.cardBg": { mn: "Карт", en: "Cards" },
   "appearance.look.hw": { mn: "Гарчгийн жин", en: "Heading weight" },
   "appearance.look.hw.medium": { mn: "Дунд", en: "Medium" },

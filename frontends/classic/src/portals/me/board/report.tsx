@@ -12,7 +12,7 @@ import { Download } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 
 import { saveBlob } from "@/shell/save-blob";
-import { card } from "./frame";
+import { card } from "./board-kit";
 
 export function ReportHead<S extends string>({
   title,

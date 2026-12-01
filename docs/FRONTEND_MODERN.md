@@ -5,6 +5,10 @@
 (брэнд өнгө, үсэг) тохируулсан хувилбар. Зарчмыг нь яг хуулна. nexus.gerege.net modern-ийг үйлчилнэ; classic CI-д
 шалгагдсаар (`Frontend Build (classic)`), distribution хүсвэл түүнийг хуулж авч болно ([frontends/README.md](../frontends/README.md)).
 
+Хоёуланг нь нэг хост дээр үйлчлэх суулгац (`UI_SWITCH=true`, хоёр frontend-д) хүнд сонголт өгнө: «Харагдах байдал» →
+«Загвар»-ын «Интерфейс: Modern · Classic» нь `nexus_ui` cookie тавьж хуудсаа дахин ачаална; edge тэр cookie-гоор
+classic (`frontend-classic` image) эсвэл modern руу илгээнэ — хаяг, нэвтрэлт хэвээр. nexus.gerege.net ингэж ажиллана.
+
 ## Төлөвлөгөө
 
 | # | Юу | Төлөв |

@@ -8,7 +8,6 @@
     "src/shell/api.ts → src/features/reports/api.ts": "the aggregate api object (old lib/api.ts) re-exports feature clients; plan 3b dissolves it",
     "src/shell/api.ts → src/features/store/api/appstore.ts": "the aggregate api object (old lib/api.ts) re-exports feature clients; plan 3b dissolves it",
     "src/shell/api.ts → src/features/work/api.ts": "the aggregate api object (old lib/api.ts) re-exports feature clients; plan 3b dissolves it",
-    "src/shell/layout.tsx → src/portals/me/board/board-shell.tsx": "the person's portal: at home the board frames every screen",
     "src/shell/tenant-switcher.tsx → src/portals/me/profile/organisations-section.tsx": "the organisation switcher's foot opens «join» and «register» (the profile's dialogs)",
     "src/shell/work-shell.tsx → src/portals/me/profile/organisations-section.tsx": "«Work» opens «register an organisation» on ?found=1 (a native sign-in's «Байгууллага»)"
   },

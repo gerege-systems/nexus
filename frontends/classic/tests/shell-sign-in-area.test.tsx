@@ -136,8 +136,8 @@ test("a request that failed for another reason is not a sign-out", async () => {
   });
 });
 
-test("a home is the person's portal: the board's frame, its sections in the bar — no rail, no workspace panel, no App Store", async () => {
-  localStorage.setItem("gerege_app_rail", "true"); // even with the rail asked for: it is the workspace shell's, an organisation's
+test("a home is the person's portal: the workspace shell without the rail — its screens in the panel, no App Store", async () => {
+  localStorage.setItem("gerege_app_rail", "true"); // even with the rail asked for: a person's own space has none
   // The menu workspace/menu/menu.go sends a home: one Platform app holding the
   // person's own screens, its Тохиргоо under the dashboard — a person installs
   // nothing. Not *Once*: next/navigation's useRouter() mock returns a fresh
@@ -192,15 +192,14 @@ test("a home is the person's portal: the board's frame, its sections in the bar 
 
   shellAt("/account/dashboard");
 
-  // The person's screens stand in the board's frame (portals/me/board): its bar names the sections,
-  // «Самбар» is the home where signing in lands; every section is under /me.
+  // The person's screens stand in the organisation's shell (the owner, 2026-12-01), without its rail: the panel
+  // lists them; the board's own frame is gone.
   await screen.findByText("дэлгэцийн агуулга");
-  expect(document.querySelector("[data-board-head]")).not.toBeNull();
+  expect(document.querySelector("[data-board-head]")).toBeNull();
   expect(railTiles()).toHaveLength(0);
   const hrefs = (name: string) => screen.getAllByRole("link", { name: new RegExp(name) }).map((a) => a.getAttribute("href"));
-  expect(hrefs("board\\.home")).toContain("/account/dashboard");
-  expect(hrefs("board\\.settings")).toContain("/account/profile");
-  expect(hrefs("board\\.services")).toContain("/account/services");
+  expect(hrefs("Хянах самбар")).toContain("/account/dashboard");
+  expect(hrefs("Профайл")).toContain("/account/profile");
   // A person has no App Store (backend workspace/menu gives a home no store row).
   expect(screen.queryAllByRole("link", { name: /web\.label\.store_short|web\.menu\.app_store|Дэлгүүр/ })).toHaveLength(0);
 });

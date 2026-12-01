@@ -93,6 +93,11 @@ export type Brand = {
   /** The deployment's video channel (BRAND_YOUTUBE_URL); no footer link when empty. */
   youtubeUrl: string;
   /**
+   * The deployment serves both frontends, modern and classic, on one host (UI_SWITCH=true): the edge sends a
+   * browser to the one its `nexus_ui` cookie names, and «Харагдах байдал» offers the choice. False: no choice shown.
+   */
+  uiSwitch: boolean;
+  /**
    * The identity service citizens sign in through — Gerege ID or e-ID Mongolia.
    * It travels with the brand because it is the same kind of fact: something
    * the deployment answers to, read at run time, that every screen naming it
@@ -140,6 +145,7 @@ export const DEFAULT_BRAND: Brand = {
   maskableIconUrl: "",
   docsUrl: "",
   youtubeUrl: "",
+  uiSwitch: false,
   eid: DEFAULT_EID_PROVIDER,
   eidButton: "secondary",
   homeUrl: "",

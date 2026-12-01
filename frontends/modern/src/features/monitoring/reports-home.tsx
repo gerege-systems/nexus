@@ -99,7 +99,9 @@ export function ReportsHome({ reports }: { reports: HomeReport[] }) {
   useEffect(() => {
     load().catch(() => undefined);
   }, [load]);
-  usePoll(load, (live?.every ?? 30) * 1000, !!live?.live);
+  // Until the first answer comes (the server was restarting, the network dropped), keep asking: a failed first call
+  // must not hide the live cards for the whole visit.
+  usePoll(load, live ? live.every * 1000 : 5000, live === null || live.live);
 
   const number = new Intl.NumberFormat(locale === "en" ? "en-US" : "mn-MN");
   const scopes = live?.scopes ?? [];

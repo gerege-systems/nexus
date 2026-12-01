@@ -421,7 +421,7 @@
  },
  {
   "title": "Modern frontend — цөмийн үндсэн UI",
-  "content": "Шийдвэр (эзэн, 2026-12-01): одоо байгаа frontend нь **classic** нэрээр хажууд үлдэнэ (`frontends/classic/`), шинэ\nүндсэн UI нь **modern** (`frontends/modern/`) — esign-platform-ийн UI-г бүхлээр нь авч, Nexus-ийн өөрийн дизайнд\n(брэнд өнгө, үсэг) тохируулсан хувилбар. Зарчмыг нь яг хуулна. nexus.gerege.net modern-ийг үйлчилнэ; classic CI-д\nшалгагдсаар (`Frontend Build (classic)`), distribution хүсвэл түүнийг хуулж авч болно ([frontends/README.md](../frontends/README.md)).",
+  "content": "Шийдвэр (эзэн, 2026-12-01): одоо байгаа frontend нь **classic** нэрээр хажууд үлдэнэ (`frontends/classic/`), шинэ\nүндсэн UI нь **modern** (`frontends/modern/`) — esign-platform-ийн UI-г бүхлээр нь авч, Nexus-ийн өөрийн дизайнд\n(брэнд өнгө, үсэг) тохируулсан хувилбар. Зарчмыг нь яг хуулна. nexus.gerege.net modern-ийг үйлчилнэ; classic CI-д\nшалгагдсаар (`Frontend Build (classic)`), distribution хүсвэл түүнийг хуулж авч болно ([frontends/README.md](../frontends/README.md)).\n\nХоёуланг нь нэг хост дээр үйлчлэх суулгац (`UI_SWITCH=true`, хоёр frontend-д) хүнд сонголт өгнө: «Харагдах байдал» →\n«Загвар»-ын «Интерфейс: Modern · Classic» нь `nexus_ui` cookie тавьж хуудсаа дахин ачаална; edge тэр cookie-гоор\nclassic (`frontend-classic` image) эсвэл modern руу илгээнэ — хаяг, нэвтрэлт хэвээр. nexus.gerege.net ингэж ажиллана.",
   "source": "docs/FRONTEND_MODERN.md"
  },
  {

@@ -45,7 +45,6 @@ import { AppRail, BOXED, ExternalAnchor, MenuGroup, ModuleStrip, NavLink, type T
 import { isPublicPath } from "@/shell/public-routes";
 import { isHome, organisationScreensVisible } from "@/shell/workspace-kind.mjs";
 import { WorkShell } from "@/shell/work-shell";
-import { BoardAccount, BoardShell, ownsPath } from "@/portals/me/board/board-shell";
 import { useGroupMode } from "@/shell/group-mode";
 import { GroupModeSwitch } from "@/shell/group-mode-switch";
 import { WorkAreaMark } from "@/shell/work-area-mark";
@@ -320,17 +319,19 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const [storeVersions, setStoreVersions] = useState<Record<string, string>>({});
   const appVersions = storeVersions;
   const homeKind = isHome({ kind: user?.workspace_kind });
-  // The header's colour tells the two apart: an organisation's a deeper shade of the brand (app/shell-head.css).
   const organisationHere = organisationScreensVisible(user?.workspace_kind);
+  // The header is the organisation's (white) in a person's own space too (the owner, 2026-12-01): one shell, one look
+  // (app/shell-head.css keeps the brand-coloured band for a page that names no workspace).
   useEffect(() => {
-    if (organisationHere) document.documentElement.dataset.workspace = "organisation";
-    else delete document.documentElement.dataset.workspace;
-  }, [organisationHere]);
+    document.documentElement.dataset.workspace = "organisation";
+    return () => void delete document.documentElement.dataset.workspace;
+  }, []);
   // The app rail, or every app in the panel's tree (AppsTree, where everybody starts): the group switch's first segment.
   const [railChoice, setRailChoice] = useState<boolean>();
   useEffect(() => setRailChoice({ true: true, false: false }[localStorage.getItem(RAIL_KEY) ?? ""]), []);
-  // An organisation shows its apps' rail unless its member put it away; a home starts without.
-  const showRail = railChoice ?? organisationHere;
+  // An organisation shows its apps' rail unless its member put it away; a person's own space has none — the same
+  // shell as an organisation's, without the rail (the owner, 2026-12-01).
+  const showRail = !homeKind && (railChoice ?? organisationHere);
   // How many people the organisation has, for the panel's card. Once per
   // workspace; a home has only its person, and a failure only leaves it out.
   const [memberCount, setMemberCount] = useState<number | null>(null);
@@ -929,14 +930,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // native тал эзэмшинэ. Хажуугийн цэс нь ЭНД үлдэнэ: тэр бол ажлын мужийн
   // доторх навигаци бөгөөд аль апп идэвхтэй, ямар эрхтэй, ямар хэлээр гэдгийг
   // web тал аль хэдийн мэддэг.
-  // A distribution's own screens (ownsPath) draw their frame themselves.
-  if (ownsPath(pathname))
-    return (
-      <BoardAccount user={user} onLogout={logout}>
-        {banners}
-        {children}
-      </BoardAccount>
-    );
   // «Work» (/work, src/features/work): a dashboard of its own, in a frame of its own.
   // First, before the device lines. An app (macOS, Windows, iOS, Android) is Work: every page it opens is in Work's frame.
   // The kiosk is a line of its own, not an app.
@@ -1000,18 +993,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </CommandList>
         </CommandDialog>
       </div>
-    );
-
-  // The person's portal: at home every screen stands in the board's frame, the account menu in its bar.
-  // An organisation's screens are the workspace shell's, below.
-  if (homeKind)
-    return (
-      <BoardAccount user={user} onLogout={logout}>
-        {banners}
-        <BoardShell pathname={pathname} menus={menus}>
-          {children}
-        </BoardShell>
-      </BoardAccount>
     );
 
   // A phone: the mobile prototype's frame (shell/workspace-phone), whichever design the desktop is in.
@@ -1078,29 +1059,31 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Sidebar
           aria-label={t("web.label.app_menu")}
           header={
-            // As the Easy board's bar (portals/me/board/frame.tsx): an organisation's letters and its name over
-            // the rest (role, members); the platform's logo and name only in a person's own, over «Хувь хүн · Эзэн».
-            // In an organisation the card is the switcher to another one; going home stays the profile dropdown's card
-            // (UserMenu).
+            // An organisation's card is the switcher to another one. A person's own space has the platform's mark there
+            // instead — its logo, name and line, nothing to drop down (the owner, 2026-12-01); going to an organisation is
+            // the account menu's, top right.
             homeKind ? (
-              <div className="flex min-w-0 items-center gap-2.5">
-                {/* The person's own workspace: their letters and name (the platform's is the panel's foot, shell/brand-foot). */}
-                <span className="initials grid size-10 shrink-0 place-items-center text-xs">{initialsOf(user?.name ?? "")}</span>
+              <Link href={homeHref} aria-label={brand.name} className="flex min-w-0 items-center gap-2.5 rounded-[12px]">
+                {/* eslint-disable-next-line @next/next/no-img-element -- the logo URL is runtime's */}
+                <img src={brand.logoUrl} width={36} height={36} alt="" className="size-9 shrink-0 rounded-[10px] object-contain" />
                 <span className="flex min-w-0 flex-col leading-tight">
-                  <b className="truncate text-[length:var(--fs-nav)] font-bold text-foreground">{user?.name || brand.shortName}</b>
-                  <span className="truncate text-xs text-subtle">{[tenantLabel, role].filter(Boolean).join(" · ")}</span>
+                  <b className="truncate text-[length:var(--fs-nav)] font-bold">{brand.name}</b>
+                  {brand.tagline ? <span className="truncate text-xs opacity-80">{brand.tagline}</span> : null}
                 </span>
-              </div>
+              </Link>
             ) : (
               <TenantSwitcher current={user?.tenant_id} currentName={tenantLabel} variant="panel" sub={role}>
-                {/* The organisation's letters, as its card in the account menu. */}
                 <span aria-hidden className="initials grid size-9 shrink-0 place-items-center text-xs">
                   {initialsOf(tenantLabel)}
                 </span>
               </TenantSwitcher>
             )
           }
-          footer={<PanelFoot rail={homeKind ? undefined : railMark}>{groupSwitch("panel", foldButton, railButton)}</PanelFoot>}
+          footer={
+            <PanelFoot rail={homeKind ? undefined : railMark} brand={!homeKind}>
+              {groupSwitch("panel", foldButton, railButton)}
+            </PanelFoot>
+          }
           className={cn(
             "h-auto w-72 bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3 [&_[data-menu-head]]:-mt-2",
             panelOpen && "lg:flex",

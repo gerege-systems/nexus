@@ -14,7 +14,7 @@ import { useResource } from "@/shared/hooks/use-resource";
 import { useSay } from "@/shared/landing-kit";
 import { api } from "@/shell/api";
 import type { Profile } from "@/portals/me/profile/types";
-import { initials } from "./frame";
+import { initials } from "./board-kit";
 import { menuTitle } from "./side-menu";
 
 export function SideDefault() {

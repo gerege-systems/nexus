@@ -26,6 +26,7 @@ export function brandFromEnv(env: NodeJS.ProcessEnv = process.env): Brand {
     // (see Brand.docsUrl for why it no longer falls back to the platform's).
     docsUrl: assetURL(text(env.BRAND_DOCS_URL)) || DEFAULT_BRAND.docsUrl,
     youtubeUrl: assetURL(text(env.BRAND_YOUTUBE_URL)),
+    uiSwitch: text(env.UI_SWITCH) === "true",
     eid: eidProviderFrom(env.EID_PROVIDER),
     eidButton: eidButtonFrom(env.EID_BUTTON),
     // Only a path on this host: it is where a session is sent, and a value

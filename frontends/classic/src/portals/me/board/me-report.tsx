@@ -13,7 +13,7 @@ import { auditAction } from "@/shared/audit-action";
 import { relativeDate } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { api } from "@/shell/api";
-import { useAsks } from "./frame";
+import { useAsks } from "./board-kit";
 import { Kpi, Kpis, MonthBars, Panel, PanelRow, Panels, ReportButton, ReportHead, Summary, saveCsv } from "./report";
 import { BoardSide, SideNote } from "@/shared/board-side";
 

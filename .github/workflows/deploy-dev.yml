@@ -154,7 +154,7 @@ jobs:
         run: |
           set -euo pipefail
           printf '%s' "$TOKEN" | ssh -o BatchMode=yes "$APP_HOST" "docker login ghcr.io -u '$ACTOR' --password-stdin >/dev/null"
-          ssh -o BatchMode=yes "$APP_HOST" "cd '$STACK_DIR' && IMAGE_TAG=$TAG docker compose pull -q migrate backend frontend; rc=\$?; docker logout ghcr.io >/dev/null; exit \$rc"
+          ssh -o BatchMode=yes "$APP_HOST" "cd '$STACK_DIR' && IMAGE_TAG=$TAG docker compose pull -q migrate backend frontend \$(IMAGE_TAG=$TAG docker compose config --services | grep -xE 'grafana|frontend-classic'); rc=\$?; docker logout ghcr.io >/dev/null; exit \$rc"
 
       # A rollout that does not become healthy is rolled back: the IMAGE_TAG
       # that was in .env before this run is written back and brought up again,
