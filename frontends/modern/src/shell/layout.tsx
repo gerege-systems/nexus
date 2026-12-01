@@ -814,7 +814,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // An organisation in the person's board frame (the owner, 2026-12-01): no app rail, no header of its own — its places
   // (its own sections, every installed app, «Удирдлага») in the bar, the open place's screens down the left.
   const boardPlaces = [
-    ...topRows.map((m) => ({ id: m.id, label: m.label, href: m.path!, icon: m.icon })),
+    // Not the conversations: they are the line at the foot (features/messages/talk-line, the owner 2026-12-01).
+    ...topRows.filter((m) => !/\/messages$/.test(m.path!)).map((m) => ({ id: m.id, label: m.label, href: m.path!, icon: m.icon })),
     ...appSections.map((app) => ({ id: app.id, label: app.name, href: app.path, icon: app.icon })),
     ...(manageGroup && manageRows[0]
       ? [{ id: "manage", label: manageGroup.label, href: manageRows[0].path!, icon: manageGroup.icon }]

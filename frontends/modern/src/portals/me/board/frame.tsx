@@ -13,13 +13,12 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell as BellIcon, Gauge, Handshake, LayoutGrid, Settings, BotMessageSquare, Sparkles } from "lucide-react";
+import { Bell as BellIcon, Gauge, LayoutGrid, Settings, BotMessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import { useBrand } from "@/shared/brand-context";
 import { useI18n } from "@/shared/i18n";
 import { asksSomething } from "@/shared/notification-asks";
-import { MESSAGES_READ, getUnreadMessages } from "@/shared/api/messages";
 import { onLive } from "@/shared/live";
 import { api, type MyNotification } from "@/shell/api";
 import { useAccess } from "@/shell/access";
@@ -62,27 +61,6 @@ export function useAsks() {
     );
   }, []);
   return asks;
-}
-
-/** The conversations not read yet, on «Харилцаа»: asked again when one is read. */
-function useUnreadMessages() {
-  const [unread, setUnread] = useState(0);
-  useEffect(() => {
-    const ask = () =>
-      getUnreadMessages().then(
-        (r) => setUnread(r.count),
-        () => undefined,
-      );
-    ask();
-    window.addEventListener(MESSAGES_READ, ask);
-    // …and the moment one comes or is read elsewhere (shared/live).
-    const unlisten = onLive(["messages"], ask);
-    return () => {
-      window.removeEventListener(MESSAGES_READ, ask);
-      unlisten();
-    };
-  }, []);
-  return unread;
 }
 
 /** The account: who is signed in, the workspaces, signing out (./account-switch, esign's). */
@@ -177,7 +155,6 @@ export function BoardFrame({
   // The side is where the session stands, not what the screen asked for: a personal screen opened
   // from an organisation keeps the organisation's bar, so the header always knows where you are.
   const side: "me" | "org" = me ? (inOrg ? "org" : "me") : _asked;
-  const unread = useUnreadMessages();
   // The person's settings are «Миний тохиргоо»'s rows (the profile, the e-ID record, /me/settings/…); services hold signing.
   const inSettings = !!inSettingsScreen || /^\/account\/(settings|profile|eid)(\/|$)/.test(pathname);
   const inServices = !!inServicesScreen || /^\/account\/(services|sign)(\/|$)/.test(pathname);
@@ -191,13 +168,6 @@ export function BoardFrame({
       !inSettings && !inServices && !inMessages,
       side === "org" ? waitingHere : waiting,
       <Gauge key="i" />,
-    ],
-    [
-      side === "org" ? withOrgId(me?.tenant_slug, "/org/messages") : "/account/messages",
-      t("messages.view.title"),
-      !!inMessages,
-      unread,
-      <Handshake key="i" />,
     ],
     [
       side === "org" ? withOrgId(me?.tenant_slug, "/org/services") : "/account/services",
@@ -265,12 +235,7 @@ export function BoardFrame({
               >
                 <BotMessageSquare aria-hidden />
               </Link>
-            ) : (
-              // «Work», the assistant's dashboard (/work, src/features/work): an organisation's, beside the bell.
-              <Link href="/work" aria-label={t("home.work.brand")} title={t("home.work.brand")} className={round}>
-                <Sparkles aria-hidden />
-              </Link>
-            )}
+            ) : null}
             <Bell />
             <AccountMenu />
           </span>
@@ -297,7 +262,7 @@ export function BoardFrame({
       {/* A phone's places: the same four along the bottom, an icon over its name (esign's phone bar). */}
       <nav
         aria-label={t("board.switch")}
-        className="nx-tab-pill fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="nx-tab-pill fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {tabs.map(([href, label, on, count, icon]) => (
           <Link
