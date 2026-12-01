@@ -609,6 +609,7 @@ export const cp = {
 
   "cp.section.usage": { mn: "Хэрэглээ", en: "Usage" },
   "cp.action.usage": { mn: "Хэрэглээ", en: "Usage" },
+  "cp.tab.overview": { mn: "Тойм", en: "Overview" },
   "cp.field.counted": { mn: "Сүүлд тоолсон", en: "Last counted" },
 
   "cp.metric.active_users": { mn: "Идэвхтэй хэрэглэгч (өдрийн дээд)", en: "Active people (daily peak)" },

@@ -10,24 +10,8 @@
  */
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useParams } from "next/navigation";
-import {
-  AppWindow,
-  ArrowLeft,
-  BarChart3,
-  Building2,
-  Download,
-  Eye,
-  Gauge,
-  Pause,
-  Play,
-  ShieldCheck,
-  Trash2,
-  Undo2,
-  UserPlus,
-  Wrench,
-} from "lucide-react";
+import { AppWindow, Building2, Download, Eye, Gauge, Pause, Play, ShieldCheck, Trash2, Undo2, UserPlus, Wrench } from "lucide-react";
 
 import { useConsole } from "@/portals/admin/console/console";
 import { useAction } from "@/portals/admin/console/action";
@@ -82,7 +66,6 @@ export default function Detail() {
   if (failure) {
     return (
       <div className="space-y-4">
-        <BackLink label={t("cp.action.back")} />
         <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
           {t("cp.message.load_failed")}
         </p>
@@ -104,8 +87,6 @@ export default function Detail() {
 
   return (
     <div className="space-y-6">
-      <BackLink label={t("cp.action.back")} />
-
       <div className="flex flex-wrap items-start gap-3">
         <Building2 className="w-6 h-6 text-muted mt-1" />
         <div className="flex-1 min-w-0">
@@ -201,13 +182,6 @@ export default function Detail() {
               }
             />
           )}
-          <Link
-            href={`/cp/tenants/${tenant.id}/usage`}
-            className="inline-flex items-center gap-2 rounded-lg border border-input px-3 py-2 text-sm text-foreground hover:bg-surface-hover"
-          >
-            <BarChart3 className="w-4 h-4" />
-            {t("cp.action.usage")}
-          </Link>
           {may("tenant.delete") && (
             <a
               href={cp.exportURL(tenant.id)}
@@ -220,7 +194,7 @@ export default function Detail() {
         </div>
       </section>
 
-      <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="@container grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
         <Fact label={t("cp.field.registration")} value={tenant.registration_number || "—"} />
         <Fact label={t("cp.field.tax_number")} value={tenant.tax_number || "—"} />
         <Fact label={t("cp.field.created")} value={formatMoment(tenant.created_at)} />
@@ -686,15 +660,6 @@ function Field({ label, value, onChange, hint }: { label: string; value: string;
       onChange={(event) => onChange(event.target.value.replace(/\D/g, ""))}
       helperText={hint && <span className="text-warning">{hint}</span>}
     />
-  );
-}
-
-function BackLink({ label }: { label: string }) {
-  return (
-    <Link href="/cp/tenants" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
-      <ArrowLeft className="w-4 h-4" />
-      {label}
-    </Link>
   );
 }
 

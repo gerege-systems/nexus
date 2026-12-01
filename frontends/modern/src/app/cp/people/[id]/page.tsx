@@ -12,7 +12,7 @@
  */
 
 import React, { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, KeyRound, Users } from "lucide-react";
+import { KeyRound, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
@@ -51,10 +51,6 @@ export default function Person() {
   if (failure) {
     return (
       <div className="space-y-4">
-        <Link href="/cp/people" className="inline-flex items-center gap-2 text-sm text-accent">
-          <ArrowLeft className="w-4 h-4" />
-          {t("cp.section.people")}
-        </Link>
         <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
           {failure}
         </p>
@@ -75,11 +71,7 @@ export default function Person() {
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/cp/people" className="inline-flex items-center gap-2 text-sm text-accent">
-          <ArrowLeft className="w-4 h-4" />
-          {t("cp.section.people")}
-        </Link>
-        <h1 className="mt-2 text-2xl font-semibold text-foreground flex items-center gap-2">
+        <h1 className="text-2xl font-semibold text-foreground flex items-center gap-2">
           <Users className="w-6 h-6 text-accent" />
           {person.name || person.email}
         </h1>
