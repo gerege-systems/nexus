@@ -41,7 +41,7 @@ function Dot({ kind }: { kind?: DeskItem["dot"] }) {
   );
 }
 
-function Main({ action: given }: { action: DeskItem["action"] }) {
+export function Main({ action: given }: { action: DeskItem["action"] }) {
   // A label that brings its own arrow («Бөглөх →») gets the button's one arrow only.
   const action = { ...given, label: given.label.replace(/\s*[→›]\s*$/, "") };
   const cls =

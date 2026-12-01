@@ -7,22 +7,19 @@
  * the operator is signed in and one place that draws the form. A page that made
  * that decision for itself would eventually make it differently.
  *
- * It is built from the design system's shell parts — TopNav, Sidebar, Sheet —
- * in the library's "rail + panel" arrangement: a column of app tiles, beside
- * it the panel of the current app's groups, above the work area the bar with
- * the search and the session. A deployment whose console has a single app
- * (the developer site) has no rail to draw, and gets the library's other
- * arrangement instead: one collapsible sidebar. The console had a chrome of
- * its own for a phase, copied class for class from the workspace's Layout;
- * two shells in one repository is two things to maintain and one of them
- * always falls behind. This file was that one.
+ * Signed in, the operator console (/cp) is drawn in three places
+ * (./places/place-frame: «Анхаарах», «Байгууллага, хүн», «Тохиргоо», esign's
+ * console design), its menu read from the core (GET /apps/menus) and assigned to
+ * the places by address. A console app on a host of its own (./app-frame: the
+ * DWH, the backups) brings its one app and its session, and gets the library's
+ * collapsible sidebar around it.
  */
 
 import React, { Suspense, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, CircleUser, Settings, ChevronRight, House, Menu as HamburgerIcon, PanelLeft, Search } from "lucide-react";
+import { Bell, CircleUser, Menu as HamburgerIcon, PanelLeft, Search } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -30,23 +27,18 @@ import { Sidebar, SidebarGroup, SidebarItem, SidebarSection, useSidebar } from "
 import { Spinner } from "@/components/ui/spinner";
 import { TopNav } from "@/components/ui/top-nav";
 import { cn } from "@/lib/utils";
-import { place, placesBar, sidePanel, workPanel } from "@/shared/frame-panels";
+import { workPanel } from "@/shared/frame-panels";
 
 import { cp, Unauthorized, type ConsoleTile, type Operator } from "@/portals/admin/console/api";
-import { MenuIcon } from "@/shell/icons";
-import { AccountMenu as UserMenu, initialsOf } from "@/shell/account-menu";
-import { AppRail as ShellRail, BOXED, MenuGroup, ModuleStrip, NavLink, type Tile } from "@/shell/shell-parts";
+import { AccountMenu as UserMenu } from "@/shell/account-menu";
 import { useI18n } from "@/shared/i18n";
 import { useBrand } from "@/shared/brand-context";
-import { FALLBACK, SETTINGS_APP, START, SettingsTabs, withoutStart } from "@/portals/admin/console/settings-nav";
+import { FALLBACK, SETTINGS_APP } from "@/portals/admin/console/settings-nav";
 import { ConsoleSignIn } from "@/portals/admin/console/console-sign-in";
-import { DASHBOARD, DashboardSubItems, DashboardTabs, onDashboard } from "@/portals/admin/console/dashboard-tabs";
 import { ConsolePhone } from "@/portals/admin/console/console-phone";
+import { PlaceFrame } from "@/portals/admin/console/places/place-frame";
 import { usePhone } from "@/shared/hooks/use-phone";
-import { usePoll } from "@/shared/hooks/use-poll";
 import { GroupModeSwitch } from "@/shell/group-mode-switch";
-import { BOARD_SIDE } from "@/shared/board-side";
-import { OperatorSide } from "./operator-side";
 import type { GroupMode } from "@/shell/group-mode";
 
 // Drawn once in a deployment's life, so its words and steps stay out of the
@@ -93,39 +85,8 @@ export interface ConsoleSession {
   inbox?: string;
 }
 
-// Settings (backend/internal/console/apps/builtin.go) holds the App Store.
-// It is not a tile among the apps but the rail's last, pinned to its bottom —
-// as the workspace draws its own store — and the panel it opens is its own,
-// like any app's.
+// Settings' id (backend/internal/console/apps/builtin.go), for the phone's frame of a console app.
 export { SETTINGS_APP };
-// The core's own apps (backend/internal/console/apps/builtin.go: Platform,
-// Ops, Settings) are the console's ground, not apps among the installed ones:
-// the classic shell gives them no tile, and the store's group no row.
-const CORE_PREFIX = "nexus.console.";
-const STORE_GROUP = "cp.group.store";
-const ACCOUNT = "/cp/config/account";
-// «Ерөнхий»'s tabs: the account, the platform and its updates.
-
-const ALERTS = "/cp/ops/alerts";
-
-function toApp(tile: ConsoleTile): ConsoleApp {
-  return {
-    id: tile.id,
-    label: tile.label,
-    literal: tile.literal,
-    icon: <MenuIcon name={tile.icon} />,
-    sections: (tile.sections ?? []).map((section) => ({
-      id: section.id,
-      label: section.label,
-      items: (section.items ?? []).map((item) => ({
-        href: item.href,
-        exact: item.exact,
-        label: item.label,
-        icon: <MenuIcon name={item.icon} />,
-      })),
-    })),
-  };
-}
 
 // Which app the operator is in.
 //
@@ -164,10 +125,8 @@ interface ConsoleState {
   operator: Operator;
   home: string;
   signOut: () => Promise<void>;
-  /** Reads the rail again: the store calls it after installing or switching an app. */
+  /** Reads the menu again: the store calls it after installing or switching an app. */
   reloadApps: () => Promise<void>;
-  /** Reads again whether the public site is open: getting started calls it after the switch. */
-  reloadLaunch: () => Promise<void>;
   /** Reads the signed-in operator again: My account calls it after a rename. */
   reloadOperator: () => Promise<void>;
 }
@@ -175,8 +134,7 @@ interface ConsoleState {
 const ConsoleContext = createContext<ConsoleState | null>(null);
 
 // The placeholder for the instant before there is anything else to show: the
-// session is still resolving, or the rail is empty and there is no app to
-// draw a shell around yet.
+// session is still resolving, or there is no app to draw a shell around yet.
 function Loading() {
   const { t } = useI18n();
   return (
@@ -187,18 +145,13 @@ function Loading() {
 }
 
 /**
- * useReloadConsoleApps redraws the rail from the server. Outside the frame (a
- * screen rendered on its own in a test) there is no rail and it does nothing.
+ * useReloadConsoleApps reads the menu from the server again. Outside the frame (a
+ * screen rendered on its own in a test) there is no menu and it does nothing.
  */
 export function useReloadConsoleApps(): () => Promise<void> {
   return useContext(ConsoleContext)?.reloadApps ?? noReload;
 }
 const noReload = async () => {};
-
-/** useReloadConsoleLaunch re-reads whether the site is open, for the closed-site banner. */
-export function useReloadConsoleLaunch(): () => Promise<void> {
-  return useContext(ConsoleContext)?.reloadLaunch ?? noReload;
-}
 
 /** useConsole is how a page reaches the signed-in operator. */
 export function useConsole(): ConsoleState {
@@ -223,13 +176,9 @@ export default function Console({
   const router = useRouter();
   const pathname = atHome(usePathname(), home);
   const phone = usePhone();
-  const [served, setServed] = useState<ConsoleApp[]>([]);
-  // Whether the public site is open; read below, once somebody is signed in.
-  const [launched, setLaunched] = useState<boolean | null>(null);
-  // The menu's counts: getting started's required steps, and what is alerting.
-  const [startSteps, setStartSteps] = useState<{ done: number; total: number } | null>(null);
-  const [alerting, setAlerting] = useState(0);
-  const rail = useMemo(() => withoutStart(apps ?? served, launched), [apps, served, launched]);
+  // The operator console's menu as the core served it (GET /apps/menus); a console app brings its own `apps`.
+  const [tiles, setTiles] = useState<ConsoleTile[]>([]);
+  const rail = apps ?? [];
   const maybeApp = rail.length ? appFor(pathname, rail) : undefined;
   const [operator, setOperator] = useState<Operator | null>(null);
   const [loading, setLoading] = useState(true);
@@ -319,7 +268,7 @@ export default function Console({
               }),
         ]);
         setOperator(me.operator);
-        if (!apps) setServed((menus?.apps ?? FALLBACK).map(toApp));
+        if (!apps) setTiles(menus?.apps ?? FALLBACK);
       }
     } catch (error) {
       // Anything other than "not signed in" is still answered with the form:
@@ -345,52 +294,10 @@ export default function Console({
     void load();
   }, [load]);
 
-  // Whether the public site is open. Until it is, every screen carries a line
-  // pointing at getting started, and the console's front page is getting
-  // started: the site opens only once its steps are done (internal/console/launch).
-  const reloadLaunch = useCallback(async () => {
-    if (apps || session) return;
-    try {
-      const state = await cp.launch();
-      setLaunched(state.launched);
-      const required = state.items.filter((item) => item.required);
-      setStartSteps({ done: required.filter((item) => item.done).length, total: required.length });
-    } catch {
-      // Unknown is not closed: no banner and no redirect on a failed read.
-    }
-  }, [apps, session]);
-  useEffect(() => {
-    if (operator) void reloadLaunch();
-  }, [operator, reloadLaunch]);
-  // What is alerting, for the count on its menu row: a minute apart, as the
-  // health screen reads it, and only where that row exists (Ops installed).
-  const hasAlerts =
-    !apps && !session && served.some((entry) => entry.sections.some((section) => section.items.some((item) => item.href === ALERTS)));
-  const watchingAlerts = !!operator && hasAlerts;
-  const readAlerts = useCallback(() => {
-    cp.health().then(
-      (h) => setAlerting(h.alerts.filter((alert) => !alert.silenced).length),
-      () => {},
-    );
-  }, []);
-  useEffect(() => {
-    if (watchingAlerts) readAlerts();
-  }, [watchingAlerts, readAlerts]);
-  // Not while the tab is hidden (src/shared/hooks/use-poll).
-  usePoll(readAlerts, 60_000, watchingAlerts);
-  // Once, on arriving: after that the front page is the Platform tile's own
-  // first screen, and an operator who picks it means it.
-  const sentToStart = useRef(false);
-  useEffect(() => {
-    if (launched === null || sentToStart.current) return;
-    sentToStart.current = true;
-    if (launched === false && pathname === home) router.replace("/cp/start");
-  }, [launched, pathname, home, router]);
-
   const reloadApps = useCallback(async () => {
     if (apps || session) return;
     const menus = await cp.consoleAppMenus().catch(() => null);
-    if (menus) setServed(menus.apps.map(toApp));
+    if (menus) setTiles(menus.apps);
   }, [apps, session]);
 
   const signOut = useCallback(async () => {
@@ -406,8 +313,8 @@ export default function Console({
   // useConsole() consumer through a fresh context value. Before the early
   // returns below, as every hook must be.
   const consoleValue = useMemo(
-    () => ({ operator: operator as Operator, home, signOut, reloadApps, reloadLaunch, reloadOperator: load }),
-    [operator, home, signOut, reloadApps, reloadLaunch, load],
+    () => ({ operator: operator as Operator, home, signOut, reloadApps, reloadOperator: load }),
+    [operator, home, signOut, reloadApps, load],
   );
 
   // The same-device return (app/cp/eid/callback) finishes the session the
@@ -429,17 +336,23 @@ export default function Console({
     );
   }
 
-  // The rail is only ever empty for the instant before `load()` resolves —
-  // covered by the loading screen above — unless the served menus themselves
-  // came back with nothing in them; either way this is the same placeholder
-  // rather than a crash reaching into `app.sections` below.
+  // The operator console: three places (./places/place-frame).
+  if (!apps && !session)
+    return (
+      <ConsoleContext.Provider value={consoleValue}>
+        <Suspense fallback={<Loading />}>
+          <PlaceFrame operator={operator} tiles={tiles} onSignOut={() => void signOut()}>
+            {children}
+          </PlaceFrame>
+        </Suspense>
+      </ConsoleContext.Provider>
+    );
+
+  // A console app whose menu came back empty gets the placeholder, not a crash.
   if (!maybeApp) return <Loading />;
   const app = maybeApp;
-
-  // One app is a sidebar; more than one is a rail of tiles and a panel.
-  const single = rail.length === 1;
   const appLabel = text(app, app.label);
-  // The search over every destination; both designs carry it in their bar.
+  // The search over every destination, in the bar.
   const searchBox = (
     <div className="relative">
       <Input
@@ -492,20 +405,9 @@ export default function Console({
     />
   );
 
-  // Until the site opens, every screen but getting started points at it.
-  const startBanner = launched === false && pathname !== "/cp/start" && (
-    <Link
-      href="/cp/start"
-      className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-warning-border bg-warning-soft px-4 py-2 text-sm text-warning no-underline hover:underline"
-    >
-      <span>{t("cp.start.banner")}</span>
-      <span className="shrink-0 font-medium">{t("cp.section.start")} →</span>
-    </Link>
-  );
   // The workspace's own account menu (src/shell/account-menu.tsx, without the workspace's API), so the two
-  // read the same: the operator's role under the address, their account as
-  // its one row.
-  const sessionMenu = (pill?: boolean) => (
+  // read the same: the operator's role under the address, their account as its one row.
+  const sessionMenu = () => (
     <>
       {session?.inbox && (
         <Link
@@ -519,58 +421,11 @@ export default function Console({
       <UserMenu
         user={{ name: operator.name, email: operator.email }}
         subtitle={session ? session.subtitle(operator) : t(`cp.role.${operator.role}`)}
-        links={[
-          { href: session?.account ?? "/cp/profile", label: t("cp.section.profile"), icon: <CircleUser aria-hidden /> },
-          ...(session ? [] : [{ href: "/cp/config/account", label: t("cp.app.settings"), icon: <Settings aria-hidden /> }]),
-        ]}
-        variant={pill ? "pill" : "bar"}
+        links={[{ href: session?.account ?? "/cp?me=1", label: t("cp.section.profile"), icon: <CircleUser aria-hidden /> }]}
         onLogout={() => void signOut()}
       />
     </>
   );
-
-  // Settings, in either design: a group of its own in the menu, every screen one row with its icon, in the
-  // order the backend lists them (internal/console/apps/builtin.go) — the operator's account, the platform's
-  // settings, announcements, updates — and the App Store last. No row nests others: each is where it says.
-  const settings = rail.find((entry) => entry.id === SETTINGS_APP);
-  const storeItem = settings?.sections.find((section) => section.id === STORE_GROUP)?.items[0];
-  const storeOn = !!storeItem && pathname === storeItem.href;
-  const isOn = (item: ConsoleDestination) =>
-    (item.href === DASHBOARD && onDashboard(pathname)) || item.exact
-      ? pathname === item.href
-      : pathname === item.href || pathname.startsWith(item.href + "/");
-  const settingsItems = (settings?.sections ?? []).filter((section) => section.id !== STORE_GROUP).flatMap((section) => section.items);
-  const settingsOpen = settingsItems.some(isOn);
-  // The account is on the profile (/cp/profile), no row here; a phone's Settings summary (app/cp/config/account).
-  const settingsRows = [
-    ...settingsItems
-      .filter((i) => i.href !== ACCOUNT)
-      .map((i) => ({ href: i.href, label: text(settings!, i.label), icon: i.icon, on: isOn(i) })),
-    ...(storeItem ? [{ href: storeItem.href, label: text(settings!, storeItem.label), icon: storeItem.icon, on: storeOn }] : []),
-  ];
-  // A count on a menu row, as the design has them: red for what is alerting,
-  // the accent for how far getting started has come.
-  const badgeFor = (href: string): React.ReactNode => {
-    const pill =
-      "ms-auto inline-grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full px-1.5 text-[11px] font-bold tabular-nums";
-    if (href === ALERTS && alerting > 0)
-      return (
-        <span aria-label={String(alerting)} className={cn(pill, "bg-danger-solid text-on-accent")}>
-          {alerting}
-        </span>
-      );
-    if (href === START && startSteps && startSteps.total > 0)
-      return (
-        <span className={cn(pill, "bg-accent-soft text-accent-subtle-foreground")}>
-          {startSteps.done}/{startSteps.total}
-        </span>
-      );
-    return null;
-  };
-  const nav = { items: settingsItems, isOn, name: (item: ConsoleDestination) => (settings ? text(settings, item.label) : item.label) };
-  const settingsTabs =
-    (settingsOpen && settings && <SettingsTabs {...nav} label={text(settings, settings.label)} />) ||
-    (onDashboard(pathname) && <DashboardTabs name={operator?.name || operator?.email || ""} />);
 
   if (phone)
     return (
@@ -585,29 +440,14 @@ export default function Console({
             onLogout={() => void signOut()}
             inbox={session?.inbox}
           >
-            {settingsTabs}
-            {startBanner}
             {children}
           </ConsolePhone>
         </Suspense>
       </ConsoleContext.Provider>
     );
 
-  // The classic design, as the workspace draws it (src/shell/layout.tsx):
-  // the rail holds the apps the store installed and the store itself; the
-  // core's apps are not among them but the console's ground — their groups,
-  // one after another, are the panel whenever no installed app is open, with
-  // Settings folded in as its last row, opening in place.
   // The panel's foot, as an organisation's: how the groups open, and the panel's fold.
-  // The groups on screen: at the console's home its core apps' and Settings', in an app its sections.
-  const visibleGroups =
-    !single && app.id.startsWith(CORE_PREFIX)
-      ? [
-          ...rail.filter((entry) => entry.id.startsWith(CORE_PREFIX) && entry.id !== SETTINGS_APP).map((entry) => entry.id),
-          ...(settings ? [SETTINGS_APP] : []),
-        ]
-      : app.sections.map((section) => section.id);
-  const onToggle = (id: string) => toggleGroup(id, visibleGroups);
+  const visibleGroups = app.sections.map((section) => section.id);
   const menuFoot = (
     <GroupModeSwitch
       mode={groupMode}
@@ -623,256 +463,6 @@ export default function Console({
       }
     />
   );
-  if (!single) {
-    const core = rail.filter((entry) => entry.id.startsWith(CORE_PREFIX) && entry.id !== SETTINGS_APP);
-    const atHome = app.id.startsWith(CORE_PREFIX);
-    const installed = rail.filter((entry) => !entry.id.startsWith(CORE_PREFIX));
-    // The bar's sections, as an organisation's and the person's board have theirs: each core app and Settings
-    // (an installed app is its rail tile). The panel under them lists the chosen one's screens.
-    const firstHref = (entry: ConsoleApp) => entry.sections[0]?.items[0]?.href ?? home;
-    // No «Аппууд»: an installed app is its rail tile alone, not again in the bar.
-    const consoleSection = settingsOpen || storeOn ? SETTINGS_APP : app.id;
-    const consoleSections = [
-      ...core.map((entry) => ({ id: entry.id, label: text(entry, entry.label), href: firstHref(entry) })),
-      ...(settings && settingsRows[0] ? [{ id: SETTINGS_APP, label: text(settings, settings.label), href: settingsRows[0].href }] : []),
-    ];
-    const appTiles: Tile[] = installed.map((entry) => ({
-      id: entry.id,
-      href: entry.sections[0]?.items[0]?.href ?? home,
-      external: false,
-      active: !storeOn && entry.id === app.id,
-      label: text(entry, entry.label),
-      icon: entry.icon,
-    }));
-    const homeTile: Tile = {
-      id: "home",
-      href: home,
-      external: false,
-      active: atHome && !storeOn,
-      label: t("web.label.home"),
-      icon: <House />,
-    };
-    const groups = (entry: ConsoleApp, onNavigate?: () => void) =>
-      entry.sections.map((section) => (
-        <MenuGroup
-          key={section.id}
-          id={section.id}
-          title={text(entry, section.label ?? section.id)}
-          closed={closedGroups.includes(section.id)}
-          onToggle={onToggle}
-        >
-          {section.items.map((item) => (
-            <React.Fragment key={item.href}>
-              <NavLink
-                href={item.href}
-                active={isOn(item)}
-                icon={item.icon}
-                label={text(entry, item.label)}
-                onNavigate={onNavigate}
-                badge={badgeFor(item.href)}
-              />
-              <DashboardSubItems href={item.href} onNavigate={onNavigate} />
-            </React.Fragment>
-          ))}
-        </MenuGroup>
-      ));
-    // At home the panel is the v2 sidebar's, grouped the same way: a group
-    // per core app over all its screens, then the store and Settings.
-    const panel = (onNavigate?: () => void) =>
-      atHome ? (
-        <>
-          {core
-            .filter((entry) => entry.id === consoleSection)
-            .map((entry) => (
-              <MenuGroup
-                key={entry.id}
-                id={entry.id}
-                title={text(entry, entry.label)}
-                closed={closedGroups.includes(entry.id)}
-                onToggle={onToggle}
-              >
-                {entry.sections
-                  .flatMap((section) => section.items)
-                  .map((item) => (
-                    <React.Fragment key={item.href}>
-                      <NavLink
-                        href={item.href}
-                        active={isOn(item)}
-                        icon={item.icon}
-                        label={text(entry, item.label)}
-                        onNavigate={onNavigate}
-                        badge={badgeFor(item.href)}
-                      />
-                      <DashboardSubItems href={item.href} onNavigate={onNavigate} />
-                    </React.Fragment>
-                  ))}
-              </MenuGroup>
-            ))}
-          {settings && consoleSection === SETTINGS_APP && (
-            <MenuGroup
-              id={SETTINGS_APP}
-              title={text(settings, settings.label)}
-              closed={closedGroups.includes(SETTINGS_APP)}
-              onToggle={onToggle}
-            >
-              {settingsRows.map((item) => (
-                <NavLink key={item.href} href={item.href} active={item.on} icon={item.icon} label={item.label} onNavigate={onNavigate} />
-              ))}
-            </MenuGroup>
-          )}
-        </>
-      ) : (
-        groups(app, onNavigate)
-      );
-    const here = [...app.sections.flatMap((section) => section.items)].filter(isOn).sort((a, b) => b.href.length - a.href.length)[0];
-    const crumbs = [atHome && !settingsOpen ? undefined : appLabel, here && text(app, here.label)].filter(
-      (crumb): crumb is string => !!crumb,
-    );
-    // The panel's head: the console and who is in it — words on the header's colour, not a control
-    // (there is nothing to pick; the rail's logo leads home).
-    const card = (
-      <div className="flex w-full min-w-0 items-center gap-2.5 p-1.5">
-        {/* Initials, as the workspace's card has them: the mark is already on the rail above. */}
-        <span aria-hidden className="initials grid size-9 shrink-0 place-items-center border-accent/25! bg-surface! text-[13px]">
-          {initialsOf(brand.name)}
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <b className="truncate text-sm leading-[1.2] text-foreground">{t("cp.view.title")}</b>
-          <span className="flex min-w-0">
-            <span className="truncate rounded-[5px] bg-surface px-1.5 py-px text-[11px] font-bold text-accent-subtle-foreground">
-              {session ? session.subtitle(operator) : t(`cp.role.${operator.role}`)}
-            </span>
-          </span>
-        </span>
-      </div>
-    );
-    return (
-      <ConsoleContext.Provider value={consoleValue}>
-        <div data-modern-frame className="flex h-dvh overflow-hidden bg-[var(--c-ground)] text-foreground">
-          <ShellRail
-            tiles={appTiles}
-            label={t("cp.field.apps")}
-            // No colour-mode button at its foot (the console's look is «Харагдах байдал»'s): the row stays, level with the panel's.
-            edge={<span aria-hidden />}
-            brand={
-              <Link
-                href={home}
-                aria-label={brand.name}
-                title={brand.name}
-                className="grid size-11 place-items-center rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <img src={brand.logoUrl} width={40} height={40} alt="" className="size-10 shrink-0 rounded-[12px]" />
-              </Link>
-            }
-          />
-          <Sidebar
-            aria-label={appLabel}
-            header={card}
-            footer={menuFoot}
-            className={cn(
-              "h-auto bg-surface md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3",
-              panelOpen && "lg:flex",
-            )}
-          >
-            {!atHome && (
-              <div className="flex items-center gap-2 px-2 pb-1">
-                <span className="shrink-0 text-accent [&_svg]:size-5">{app.icon}</span>
-                <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{appLabel}</h2>
-              </div>
-            )}
-            {panel()}
-          </Sidebar>
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <TopNav
-              className="h-[72px] shrink-0 gap-5 border-transparent bg-transparent px-5 max-sm:px-4"
-              logo={
-                <div className="flex min-w-0 items-center gap-2">
-                  <IconButton
-                    ref={drawerTrigger}
-                    aria-label={t("web.action.toggle_menu")}
-                    aria-expanded={mobileOpen}
-                    icon={<HamburgerIcon />}
-                    className={cn(BOXED, "lg:hidden")}
-                    onClick={togglePanel}
-                  />
-                  <IconButton
-                    aria-label={t("web.action.toggle_menu")}
-                    aria-expanded={panelOpen}
-                    icon={<PanelLeft />}
-                    className={cn(BOXED, "hidden lg:inline-flex", !panelOpen && "bg-accent-soft text-accent")}
-                    onClick={togglePanel}
-                  />
-                  {/* The bar's sections from lg (the trail below it). */}
-                  <nav aria-label={t("cp.field.apps")} className={placesBar}>
-                    {consoleSections.map((item) => (
-                      <Link
-                        key={item.id}
-                        href={item.href}
-                        data-bar-section
-                        aria-current={item.id === consoleSection ? "page" : undefined}
-                        className={place(item.id === consoleSection)}
-                      >
-                        {item.label}
-                      </Link>
-                    ))}
-                  </nav>
-                  <nav aria-label={t("web.label.breadcrumb")} className="ms-1 hidden min-w-0 items-center gap-2 text-sm sm:flex lg:hidden">
-                    <span className="shrink-0 font-semibold text-subtle max-md:hidden">{t("cp.view.title")}</span>
-                    {crumbs.map((crumb, i) => (
-                      <React.Fragment key={crumb}>
-                        <ChevronRight className="size-3.5 shrink-0 text-foreground-subtle max-md:hidden" aria-hidden />
-                        {i === crumbs.length - 1 ? (
-                          <strong className="truncate text-foreground" aria-current="page">
-                            {crumb}
-                          </strong>
-                        ) : (
-                          <span className="shrink-0 font-semibold text-subtle max-md:hidden">{crumb}</span>
-                        )}
-                      </React.Fragment>
-                    ))}
-                  </nav>
-                </div>
-              }
-              actions={
-                <>
-                  <div className="w-64">{searchBox}</div>
-                  <span aria-hidden className="mx-1.5 hidden h-7 w-px bg-line sm:block" />
-                  {sessionMenu()}
-                </>
-              }
-            />
-            {/* The work area and, from lg, the right column: what a screen picked (shared/board-side), else the operator. */}
-            <div className="flex min-h-0 flex-1">
-              <main data-work-area className={workPanel}>
-                {settingsTabs}
-                {startBanner}
-                {children}
-              </main>
-              <div data-side-column className={sidePanel}>
-                <div id={BOARD_SIDE} className="peer" />
-                <div className="peer-[:not(:empty)]:hidden">
-                  <OperatorSide name={operator.name || operator.email} email={operator.email} role={t(`cp.role.${operator.role}`)} />
-                </div>
-              </div>
-            </div>
-          </div>
-          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-            <SheetContent side="left" showClose={false} aria-describedby={undefined} returnFocusTo={drawerTrigger} className="w-72 p-0">
-              <SheetTitle className="sr-only">{t("cp.view.title")}</SheetTitle>
-              <Sidebar
-                aria-label={appLabel}
-                header={<ModuleStrip tiles={[homeTile, ...appTiles]} label={t("cp.field.apps")} />}
-                className="flex h-full w-full border-r-0 [&>button:last-child]:hidden"
-              >
-                <div className="border-b border-border px-1 pb-3">{card}</div>
-                {panel(() => setMobileOpen(false))}
-              </Sidebar>
-            </SheetContent>
-          </Sheet>
-        </div>
-      </ConsoleContext.Provider>
-    );
-  }
 
   return (
     <ConsoleContext.Provider value={consoleValue}>
@@ -932,7 +522,6 @@ export default function Console({
               label deep in a long page resolves against this pane and not
               the document. */}
           <main data-work-area className={cn(workPanel, "lg:me-5")}>
-            {startBanner}
             {children}
           </main>
         </div>

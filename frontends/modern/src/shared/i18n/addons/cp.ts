@@ -91,7 +91,7 @@ export const cp = {
   "cp.field.target_id": { mn: "Объектын ID", en: "Target ID" },
   "cp.field.target_type": { mn: "Объектын төрөл", en: "Target type" },
 
-  "cp.role.superadmin": { mn: "Ерөнхий админ", en: "Superadmin" },
+  "cp.role.superadmin": { mn: "Админ", en: "Admin" },
   "cp.role.operator": { mn: "Оператор", en: "Operator" },
   "cp.role.support": { mn: "Дэмжлэг", en: "Support" },
   "cp.role.auditor": { mn: "Аудитор", en: "Auditor" },
@@ -753,7 +753,7 @@ export const cp = {
   "cp.section.operators": { mn: "Операторууд", en: "Operators" },
   "cp.hint.operators": {
     mn: "Энэ консолд хэн хүрч болох вэ. Оператор нэмэх нь бүх бусад үйлдлийг хийж чадах хүмүүсийг өргөжүүлдэг тул зөвхөн ерөнхий админ хийж, бүртгэл үлдэнэ.",
-    en: "Who can reach this console. Adding one widens the set of people who can do everything else, so it is superadmin only, and it leaves a record.",
+    en: "Who can reach this console. Adding one widens the set of people who can do everything else, so it is for an Admin only, and it leaves a record.",
   },
   "cp.action.add_operator": { mn: "Оператор нэмэх", en: "Add operator" },
   "cp.action.change_password": { mn: "Нууц үг солих", en: "Change password" },
@@ -1043,8 +1043,8 @@ export const cp = {
     en: "It can be applied once CI passes.",
   },
   "cp.updates.superadmin_only": {
-    mn: "Зөвхөн superadmin шинэчилнэ.",
-    en: "Only a superadmin can apply it.",
+    mn: "Зөвхөн Админ шинэчилнэ.",
+    en: "Only an Admin can apply it.",
   },
   "cp.updates.started": { mn: "Шинэчлэл эхэллээ.", en: "The update has started." },
   "cp.updates.view_run": { mn: "GitHub Actions дээр харах", en: "View on GitHub Actions" },
@@ -1088,7 +1088,7 @@ export const cp = {
   "cp.updates.no_apps": { mn: "Суусан апп алга.", en: "No apps installed." },
   "cp.updates.open_store": { mn: "App Store руу", en: "Open App Store" },
 
-  "cp.section.rp_applications": { mn: "RP өргөдөл", en: "RP applications" },
+  "cp.section.rp_applications": { mn: "e-ID холбох өргөдөл", en: "e-ID connect applications" },
   "cp.rp.lead": {
     mn: "Хөгжүүлэгчид e-ID CA-д relying party болох өргөдлөө /dev/ca-аас илгээнэ. Шийдвэр, тэмдэглэл нь хөгжүүлэгчид харагдана.",
     en: "Developers apply from /dev/ca to become an e-ID CA relying party. They see the decision and its note.",

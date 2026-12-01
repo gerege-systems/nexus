@@ -11,10 +11,13 @@
 
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import { AppWindow, Building2, Download, Eye, Gauge, Pause, Play, ShieldCheck, Trash2, Undo2, UserPlus, Wrench } from "lucide-react";
+import { ShieldCheck, UserPlus } from "lucide-react";
 
 import { useConsole } from "@/portals/admin/console/console";
 import { useAction } from "@/portals/admin/console/action";
+import { allowed } from "@/portals/admin/console/capabilities";
+import { Facts, MidHead, Sentence, k } from "@/portals/admin/console/places/kit";
+import { OrgNow } from "@/portals/admin/console/places/org-now";
 import { AllowedAppsPicker, type AllowedAppsValue } from "@/portals/admin/console/allowed-apps";
 import { cp, type AppAccess, type Quota, type TenantDetail, type VerifiedPerson } from "@/portals/admin/console/api";
 import { describeError, errorStatus } from "@/shared/api/error";
@@ -30,7 +33,7 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatMoment } from "@/shared/datetime";
+import { formatDay, formatMoment } from "@/shared/datetime";
 import { keepTypedInput } from "@/shared/dialog";
 
 export default function Detail() {
@@ -86,431 +89,269 @@ export default function Detail() {
   const deleting = !!tenant.deletion_scheduled_at;
   const may = (capability: string) => allowed(operator.role, capability);
 
+  // The middle (c3): the name, one sentence — its state and how full it is — then the facts; «Одоо» is OrgNow.
+  const state = deleting ? "cp.state.deleting" : suspended ? "cp.state.suspended" : "cp.state.active";
+  const users =
+    tenant.quota.max_users === null
+      ? t(k("cp.x.users_n"), { n: String(tenant.quota.users) })
+      : t(k("cp.x.users_of"), { n: String(tenant.quota.users), max: String(tenant.quota.max_users) });
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start gap-3">
-        <Building2 className="w-6 h-6 text-muted mt-1" />
-        <div className="flex-1 min-w-0">
-          <h1 className="text-2xl font-semibold text-foreground flex items-center gap-2">
-            {tenant.name}
-            <StateBadge tenant={tenant} /> {tenant.root && <Badge tone="accent">{t("cp.state.root")}</Badge>}
-          </h1>
-          <p className="text-sm text-muted">
-            {tenant.slug}
-            {tenant.legal_name ? ` · ${tenant.legal_name}` : ""}
-          </p>
-          {suspended && tenant.suspension_reason && <p className="mt-1 text-sm text-warning">{tenant.suspension_reason}</p>}
-          {deleting && <p className="mt-1 text-sm text-danger">{formatMoment(tenant.deletion_scheduled_at)}</p>}
-        </div>
+    <div>
+      <MidHead
+        title={tenant.name}
+        sub={[tenant.registration_number, t(k("cp.x.since"), { date: formatDay(tenant.created_at) })].filter(Boolean).join(" · ")}
+      />
+      <Sentence>
+        {t(k(state))}. {users}
+        {suspended && tenant.suspension_reason ? ` ${tenant.suspension_reason}` : ""}
+        {deleting ? ` ${formatMoment(tenant.deletion_scheduled_at)}` : ""}
+      </Sentence>
+      <Facts
+        rows={[
+          { k: t("cp.field.registration"), v: tenant.registration_number || "—" },
+          { k: t("cp.field.tax_number"), v: tenant.tax_number || "—" },
+          ...(tenant.legal_name ? [{ k: t(k("cp.x.f_legal")), v: tenant.legal_name }] : []),
+          { k: t(k("cp.x.f_slug")), v: tenant.root ? `${tenant.slug} · ${t("cp.state.root")}` : tenant.slug },
+        ]}
+      />
+      <OrgNow
+        tenant={tenant}
+        onLimits={may("quota.write") ? () => setQuotaOpen(true) : undefined}
+        onApps={access && may("tenant.create") ? () => setAccessOpen(true) : undefined}
+        onChanged={() => void load()}
+      />
+      <div className="space-y-6">
+        <Card padding="none" className="overflow-hidden">
+          <CardHeader className="flex-row items-center gap-3 border-b border-border px-4 py-3">
+            <h2 className="flex-1 text-base leading-tight font-semibold text-foreground">{t("cp.section.apps")}</h2>
+            {access && (
+              <Badge tone={access.all ? "neutral" : "accent"}>
+                {access.all
+                  ? t("cp.allowed_apps.summary_all")
+                  : t("cp.allowed_apps.summary_chosen", { count: String(access.allowed.length) })}
+              </Badge>
+            )}
+          </CardHeader>
+          <Table containerClassName="rounded-none border-0">
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("cp.field.apps")}</TableHead>
+                <TableHead>{t("cp.field.version")}</TableHead>
+                <TableHead>{t("cp.field.status")}</TableHead>
+                <TableHead>{t("cp.field.installed")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {tenant.apps.map((app) => (
+                <TableRow key={app.name}>
+                  <TableCell>{app.name}</TableCell>
+                  <TableCell>{app.version}</TableCell>
+                  <TableCell>{app.enabled ? app.status : `${app.status} · ${t("cp.state.off")}`}</TableCell>
+                  <TableCell>{formatMoment(app.installed_at)}</TableCell>
+                </TableRow>
+              ))}
+              {tenant.apps.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={4} className="py-8 text-center text-foreground-muted">
+                    {t("cp.message.no_activity")}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </Card>
+
+        <Card padding="none" className="overflow-hidden">
+          <CardHeader className="flex-row items-center gap-3 border-b border-border px-4 py-3">
+            <h2 className="flex-1 text-base leading-tight font-semibold text-foreground">{t("cp.section.members")}</h2>
+            {!suspended && (
+              <Button variant="outline" size="sm" onClick={() => setAddingPerson(true)} leadingIcon={<UserPlus />}>
+                {t("cp.action.add_person")}
+              </Button>
+            )}
+          </CardHeader>
+          <Table containerClassName="rounded-none border-0">
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("cp.field.email")}</TableHead>
+                <TableHead>{t("cp.field.person")}</TableHead>
+                <TableHead>{t("cp.field.roles")}</TableHead>
+                <TableHead />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {tenant.members.map((member) => (
+                <TableRow key={member.user_id}>
+                  <TableCell>{member.email}</TableCell>
+                  <TableCell>{member.name}</TableCell>
+                  <TableCell>{member.roles.length ? member.roles.join(", ") : "—"}</TableCell>
+                  <TableCell className="flex flex-wrap gap-2">
+                    {may("tenant.create") && !suspended && (
+                      <Button variant="outline" size="sm" onClick={() => setEditingRoles(member)} leadingIcon={<ShieldCheck />}>
+                        {t("cp.action.member_roles")}
+                      </Button>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+              {tenant.members.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={4} className="py-8 text-center text-foreground-muted">
+                    {t("cp.message.no_activity")}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </Card>
+
+        <Card padding="none" className="overflow-hidden">
+          <CardHeader className="flex-row items-center gap-3 border-b border-border px-4 py-3">
+            <h2 className="flex-1 text-base leading-tight font-semibold text-foreground">{t("cp.section.impersonations")}</h2>
+          </CardHeader>
+          <Table containerClassName="rounded-none border-0">
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("cp.field.when")}</TableHead>
+                <TableHead>{t("cp.field.operator")}</TableHead>
+                <TableHead>{t("cp.field.person")}</TableHead>
+                <TableHead>{t("cp.field.reason")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {tenant.impersonations.map((visit, index) => (
+                <TableRow key={index}>
+                  <TableCell>{formatMoment(visit.created_at)}</TableCell>
+                  <TableCell>{visit.operator_email}</TableCell>
+                  <TableCell>{visit.user_email}</TableCell>
+                  <TableCell>{visit.reason}</TableCell>
+                </TableRow>
+              ))}
+              {tenant.impersonations.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={4} className="py-8 text-center text-foreground-muted">
+                    {t("cp.message.no_activity")}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </Card>
+
+        <Card padding="none" className="overflow-hidden">
+          <CardHeader className="flex-row items-center gap-3 border-b border-border px-4 py-3">
+            <h2 className="flex-1 text-base leading-tight font-semibold text-foreground">{t("cp.section.activity")}</h2>
+          </CardHeader>
+          <Table containerClassName="rounded-none border-0">
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("cp.field.when")}</TableHead>
+                <TableHead>{t("cp.field.action")}</TableHead>
+                <TableHead>{t("cp.field.resource")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {tenant.activity.map((entry, index) => (
+                <TableRow key={index}>
+                  <TableCell>{formatMoment(entry.created_at)}</TableCell>
+                  <TableCell>{auditAction(entry.action, t)}</TableCell>
+                  <TableCell>{entry.resource}</TableCell>
+                </TableRow>
+              ))}
+              {tenant.activity.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={3} className="py-8 text-center text-foreground-muted">
+                    {t("cp.message.no_activity")}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </Card>
+
+        <Card padding="none" className="overflow-hidden">
+          <CardHeader className="flex-row items-center gap-3 border-b border-border px-4 py-3">
+            <h2 className="flex-1 text-base leading-tight font-semibold text-foreground">{t("cp.section.operator_actions")}</h2>
+          </CardHeader>
+          <Table containerClassName="rounded-none border-0">
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("cp.field.when")}</TableHead>
+                <TableHead>{t("cp.field.operator")}</TableHead>
+                <TableHead>{t("cp.field.action")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {tenant.operator_actions.map((entry, index) => (
+                <TableRow key={index}>
+                  <TableCell>{formatMoment(entry.created_at)}</TableCell>
+                  <TableCell>{entry.operator_email}</TableCell>
+                  <TableCell>
+                    {auditAction(entry.action, t)}
+                    {entry.reason && <span className="block text-xs text-muted">{auditReason(entry.reason, t)}</span>}
+                  </TableCell>
+                </TableRow>
+              ))}
+              {tenant.operator_actions.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={3} className="py-8 text-center text-foreground-muted">
+                    {t("cp.message.no_activity")}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </Card>
+
+        {addingPerson && (
+          <AddPersonDialog
+            tenantID={tenant.id}
+            roles={tenant.roles ?? []}
+            memberIDs={tenant.members.map((member) => member.user_id)}
+            onClose={() => setAddingPerson(false)}
+            onAdded={() => {
+              setAddingPerson(false);
+              void load();
+            }}
+          />
+        )}
+        {editingRoles && (
+          <MemberRolesDialog
+            tenantID={tenant.id}
+            member={editingRoles}
+            roles={tenant.roles ?? []}
+            onClose={() => setEditingRoles(null)}
+            onSaved={() => {
+              setEditingRoles(null);
+              void load();
+            }}
+          />
+        )}
+        {accessOpen && access && (
+          <AllowedAppsDialog
+            access={access}
+            onClose={() => setAccessOpen(false)}
+            onSaved={() => {
+              setAccessOpen(false);
+              void load();
+            }}
+          />
+        )}
+        {quotaOpen && (
+          <QuotaDialog
+            tenantID={tenant.id}
+            quota={tenant.quota}
+            onClose={() => setQuotaOpen(false)}
+            onSaved={() => {
+              setQuotaOpen(false);
+              void load();
+            }}
+          />
+        )}
+        {action.dialog}
       </div>
-
-      <section className="bg-surface rounded-lg border border-line p-4">
-        <h2 className="text-sm font-medium text-muted mb-3">{t("cp.section.actions")}</h2>
-        <div className="flex flex-wrap gap-2">
-          {may("tenant.suspend") && !suspended && !tenant.root && (
-            <ActionButton
-              icon={<Pause className="w-4 h-4" />}
-              label={t("cp.action.suspend")}
-              onClick={() =>
-                action.run({
-                  title: t("cp.action.suspend"),
-                  detail: tenant.name,
-                  danger: true,
-                  perform: () => cp.suspend(tenant.id),
-                  onDone: load,
-                })
-              }
-            />
-          )}
-          {may("tenant.suspend") && suspended && !deleting && (
-            <ActionButton
-              icon={<Play className="w-4 h-4" />}
-              label={t("cp.action.resume")}
-              onClick={() =>
-                action.run({
-                  title: t("cp.action.resume"),
-                  detail: tenant.name,
-                  perform: () => cp.resume(tenant.id),
-                  onDone: load,
-                })
-              }
-            />
-          )}
-          {may("quota.write") && (
-            <ActionButton icon={<Gauge className="w-4 h-4" />} label={t("cp.action.quota")} onClick={() => setQuotaOpen(true)} />
-          )}
-          {may("settings.write") && (
-            <ActionButton
-              icon={<Wrench className="w-4 h-4" />}
-              label={tenant.maintenance_at ? t("cp.action.maintenance_off") : t("cp.action.maintenance_on")}
-              onClick={() =>
-                action.run({
-                  title: tenant.maintenance_at ? t("cp.action.maintenance_off") : t("cp.action.maintenance_on"),
-                  detail: tenant.name,
-                  perform: () => cp.maintenance(tenant.id, !tenant.maintenance_at, ""),
-                  onDone: load,
-                })
-              }
-            />
-          )}
-          {may("tenant.delete") && !deleting && !tenant.root && (
-            <ActionButton
-              icon={<Trash2 className="w-4 h-4" />}
-              label={t("cp.action.delete")}
-              danger
-              onClick={() =>
-                action.run({
-                  title: t("cp.action.delete"),
-                  detail: t("cp.message.deletion_requested"),
-                  danger: true,
-                  perform: () => cp.requestDeletion(tenant.id),
-                  onDone: load,
-                })
-              }
-            />
-          )}
-          {may("tenant.suspend") && deleting && (
-            <ActionButton
-              icon={<Undo2 className="w-4 h-4" />}
-              label={t("cp.action.cancel_deletion")}
-              onClick={() =>
-                action.run({
-                  title: t("cp.action.cancel_deletion"),
-                  detail: tenant.name,
-                  perform: () => cp.cancelDeletion(tenant.id),
-                  onDone: load,
-                })
-              }
-            />
-          )}
-          {may("tenant.delete") && (
-            <a
-              href={cp.exportURL(tenant.id)}
-              className="inline-flex items-center gap-2 rounded-lg border border-input px-3 py-2 text-sm hover:bg-surface-hover"
-            >
-              <Download className="w-4 h-4" />
-              {t("cp.action.export")}
-            </a>
-          )}
-        </div>
-      </section>
-
-      <dl className="@container grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
-        <Fact label={t("cp.field.registration")} value={tenant.registration_number || "—"} />
-        <Fact label={t("cp.field.tax_number")} value={tenant.tax_number || "—"} />
-        <Fact label={t("cp.field.created")} value={formatMoment(tenant.created_at)} />
-        <Fact
-          label={t("cp.field.users")}
-          value={tenant.quota.max_users === null ? String(tenant.quota.users) : `${tenant.quota.users} / ${tenant.quota.max_users}`}
-        />
-      </dl>
-
-      <Card padding="none" className="overflow-hidden">
-        <CardHeader className="flex-row items-center gap-3 border-b border-border px-4 py-3">
-          <h2 className="flex-1 text-base leading-tight font-semibold text-foreground">{t("cp.section.apps")}</h2>
-          {access && (
-            <Badge tone={access.all ? "neutral" : "accent"}>
-              {access.all
-                ? t("cp.allowed_apps.summary_all")
-                : t("cp.allowed_apps.summary_chosen", { count: String(access.allowed.length) })}
-            </Badge>
-          )}
-          {access && may("tenant.create") && (
-            <Button variant="outline" size="sm" onClick={() => setAccessOpen(true)} leadingIcon={<AppWindow />}>
-              {t("cp.action.allowed_apps")}
-            </Button>
-          )}
-        </CardHeader>
-        <Table containerClassName="rounded-none border-0">
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("cp.field.apps")}</TableHead>
-              <TableHead>{t("cp.field.version")}</TableHead>
-              <TableHead>{t("cp.field.status")}</TableHead>
-              <TableHead>{t("cp.field.installed")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {tenant.apps.map((app) => (
-              <TableRow key={app.name}>
-                <TableCell>{app.name}</TableCell>
-                <TableCell>{app.version}</TableCell>
-                <TableCell>{app.enabled ? app.status : `${app.status} · ${t("cp.state.off")}`}</TableCell>
-                <TableCell>{formatMoment(app.installed_at)}</TableCell>
-              </TableRow>
-            ))}
-            {tenant.apps.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={4} className="py-8 text-center text-foreground-muted">
-                  {t("cp.message.no_activity")}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </Card>
-
-      <Card padding="none" className="overflow-hidden">
-        <CardHeader className="flex-row items-center gap-3 border-b border-border px-4 py-3">
-          <h2 className="flex-1 text-base leading-tight font-semibold text-foreground">{t("cp.section.members")}</h2>
-          {!suspended && (
-            <Button variant="outline" size="sm" onClick={() => setAddingPerson(true)} leadingIcon={<UserPlus />}>
-              {t("cp.action.add_person")}
-            </Button>
-          )}
-        </CardHeader>
-        <Table containerClassName="rounded-none border-0">
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("cp.field.email")}</TableHead>
-              <TableHead>{t("cp.field.person")}</TableHead>
-              <TableHead>{t("cp.field.roles")}</TableHead>
-              <TableHead />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {tenant.members.map((member) => (
-              <TableRow key={member.user_id}>
-                <TableCell>{member.email}</TableCell>
-                <TableCell>{member.name}</TableCell>
-                <TableCell>{member.roles.length ? member.roles.join(", ") : "—"}</TableCell>
-                <TableCell className="flex flex-wrap gap-2">
-                  {may("tenant.create") && !suspended && (
-                    <Button variant="outline" size="sm" onClick={() => setEditingRoles(member)} leadingIcon={<ShieldCheck />}>
-                      {t("cp.action.member_roles")}
-                    </Button>
-                  )}
-                  {/* Looking at the platform as somebody is a decision about *which*
-                      somebody. It used to be a button on the action bar above that took
-                      tenant.members[0] — whoever the list happened to start with — so the
-                      operator got an arbitrary person and the reason they typed named a
-                      different one. */}
-                  {may("user.impersonate") && !suspended && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        action.run({
-                          title: t("cp.action.impersonate"),
-                          detail: member.email,
-                          perform: async () => {
-                            const { url } = await cp.impersonate(tenant.id, member.user_id);
-                            // A new tab, so the console stays where it is: the operator is
-                            // about to be two people at once and should not lose the window
-                            // that can end it.
-                            window.open(url, "_blank", "noopener");
-                          },
-                        })
-                      }
-                      leadingIcon={<Eye />}
-                    >
-                      {t("cp.action.impersonate")}
-                    </Button>
-                  )}
-                </TableCell>
-              </TableRow>
-            ))}
-            {tenant.members.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={4} className="py-8 text-center text-foreground-muted">
-                  {t("cp.message.no_activity")}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </Card>
-
-      <Card padding="none" className="overflow-hidden">
-        <CardHeader className="flex-row items-center gap-3 border-b border-border px-4 py-3">
-          <h2 className="flex-1 text-base leading-tight font-semibold text-foreground">{t("cp.section.impersonations")}</h2>
-        </CardHeader>
-        <Table containerClassName="rounded-none border-0">
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("cp.field.when")}</TableHead>
-              <TableHead>{t("cp.field.operator")}</TableHead>
-              <TableHead>{t("cp.field.person")}</TableHead>
-              <TableHead>{t("cp.field.reason")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {tenant.impersonations.map((visit, index) => (
-              <TableRow key={index}>
-                <TableCell>{formatMoment(visit.created_at)}</TableCell>
-                <TableCell>{visit.operator_email}</TableCell>
-                <TableCell>{visit.user_email}</TableCell>
-                <TableCell>{visit.reason}</TableCell>
-              </TableRow>
-            ))}
-            {tenant.impersonations.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={4} className="py-8 text-center text-foreground-muted">
-                  {t("cp.message.no_activity")}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </Card>
-
-      <Card padding="none" className="overflow-hidden">
-        <CardHeader className="flex-row items-center gap-3 border-b border-border px-4 py-3">
-          <h2 className="flex-1 text-base leading-tight font-semibold text-foreground">{t("cp.section.activity")}</h2>
-        </CardHeader>
-        <Table containerClassName="rounded-none border-0">
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("cp.field.when")}</TableHead>
-              <TableHead>{t("cp.field.action")}</TableHead>
-              <TableHead>{t("cp.field.resource")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {tenant.activity.map((entry, index) => (
-              <TableRow key={index}>
-                <TableCell>{formatMoment(entry.created_at)}</TableCell>
-                <TableCell>{auditAction(entry.action, t)}</TableCell>
-                <TableCell>{entry.resource}</TableCell>
-              </TableRow>
-            ))}
-            {tenant.activity.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={3} className="py-8 text-center text-foreground-muted">
-                  {t("cp.message.no_activity")}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </Card>
-
-      <Card padding="none" className="overflow-hidden">
-        <CardHeader className="flex-row items-center gap-3 border-b border-border px-4 py-3">
-          <h2 className="flex-1 text-base leading-tight font-semibold text-foreground">{t("cp.section.operator_actions")}</h2>
-        </CardHeader>
-        <Table containerClassName="rounded-none border-0">
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("cp.field.when")}</TableHead>
-              <TableHead>{t("cp.field.operator")}</TableHead>
-              <TableHead>{t("cp.field.action")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {tenant.operator_actions.map((entry, index) => (
-              <TableRow key={index}>
-                <TableCell>{formatMoment(entry.created_at)}</TableCell>
-                <TableCell>{entry.operator_email}</TableCell>
-                <TableCell>
-                  {auditAction(entry.action, t)}
-                  {entry.reason && <span className="block text-xs text-muted">{auditReason(entry.reason, t)}</span>}
-                </TableCell>
-              </TableRow>
-            ))}
-            {tenant.operator_actions.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={3} className="py-8 text-center text-foreground-muted">
-                  {t("cp.message.no_activity")}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </Card>
-
-      {addingPerson && (
-        <AddPersonDialog
-          tenantID={tenant.id}
-          roles={tenant.roles ?? []}
-          memberIDs={tenant.members.map((member) => member.user_id)}
-          onClose={() => setAddingPerson(false)}
-          onAdded={() => {
-            setAddingPerson(false);
-            void load();
-          }}
-        />
-      )}
-      {editingRoles && (
-        <MemberRolesDialog
-          tenantID={tenant.id}
-          member={editingRoles}
-          roles={tenant.roles ?? []}
-          onClose={() => setEditingRoles(null)}
-          onSaved={() => {
-            setEditingRoles(null);
-            void load();
-          }}
-        />
-      )}
-      {accessOpen && access && (
-        <AllowedAppsDialog
-          access={access}
-          onClose={() => setAccessOpen(false)}
-          onSaved={() => {
-            setAccessOpen(false);
-            void load();
-          }}
-        />
-      )}
-      {quotaOpen && (
-        <QuotaDialog
-          tenantID={tenant.id}
-          quota={tenant.quota}
-          onClose={() => setQuotaOpen(false)}
-          onSaved={() => {
-            setQuotaOpen(false);
-            void load();
-          }}
-        />
-      )}
-      {action.dialog}
     </div>
-  );
-}
-
-/**
- * What each role may do, mirroring the capability table the server enforces.
- *
- * A copy, and it has to be: the server is the authority and answers 403
- * whatever this says. The copy exists so an operator is not shown buttons that
- * will refuse them — and it is deliberately the same shape as the Go map, so
- * the two can be compared by eye when a capability is added.
- */
-const CAPABILITIES: Record<string, string[]> = {
-  superadmin: ["tenant.create", "tenant.suspend", "tenant.delete", "quota.write", "support.act", "user.impersonate", "settings.write"],
-  operator: ["tenant.create", "tenant.suspend", "quota.write", "support.act", "settings.write"],
-  support: ["support.act", "user.impersonate"],
-  auditor: [],
-};
-
-function allowed(role: string, capability: string): boolean {
-  return (CAPABILITIES[role] ?? []).includes(capability);
-}
-
-function StateBadge({ tenant }: { tenant: { suspended_at: string | null; deletion_scheduled_at: string | null } }) {
-  const { t } = useI18n();
-  if (tenant.deletion_scheduled_at) {
-    return <Badge tone="danger">{t("cp.state.deleting")}</Badge>;
-  }
-  if (tenant.suspended_at) {
-    return <Badge tone="warning">{t("cp.state.suspended")}</Badge>;
-  }
-  return <Badge tone="success">{t("cp.state.active")}</Badge>;
-}
-
-function ActionButton({ icon, label, onClick, danger }: { icon: React.ReactNode; label: string; onClick: () => void; danger?: boolean }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition ${
-        danger ? "border-danger-border text-danger hover:bg-danger-soft" : "border-input text-foreground hover:bg-surface-hover"
-      }`}
-    >
-      {icon}
-      {label}
-    </button>
   );
 }
 
@@ -659,15 +500,6 @@ function NumberField({ label, value, onChange }: { label: string; value: string;
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Input id={id} inputMode="numeric" value={value} onChange={(event) => onChange(event.target.value.replace(/\D/g, ""))} />
     </Field>
-  );
-}
-
-function Fact({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="bg-surface rounded-lg border border-line px-4 py-3">
-      <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
-      <dd className="mt-1 text-sm text-foreground">{value}</dd>
-    </div>
   );
 }
 
