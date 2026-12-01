@@ -13,7 +13,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell as BellIcon, Gauge, Handshake, LayoutGrid, Settings, BotMessageSquare, Sparkles, UserRound } from "lucide-react";
+import { Bell as BellIcon, Gauge, Handshake, LayoutGrid, Settings, BotMessageSquare, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import { useBrand } from "@/shared/brand-context";
@@ -24,7 +24,8 @@ import { onLive } from "@/shared/live";
 import { api, type MyNotification } from "@/shell/api";
 import { useAccess } from "@/shell/access";
 import { withOrgId } from "@/shared/org-path";
-import UserMenu from "@/shell/user-menu";
+import type UserMenu from "@/shell/user-menu";
+import { AccountSwitch } from "./account-switch";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { MenuFootSlot } from "@/shared/board-side";
 import { MenuFoot } from "./side-menu";
@@ -83,42 +84,12 @@ function useUnreadMessages() {
   return unread;
 }
 
-/** The account: who and the rest. An organisation is opened from «Миний тохиргоо» › «Харьяалагдах байгууллага». */
+/** The account: who is signed in, the workspaces, signing out (./account-switch, esign's). */
 function AccountMenu() {
   const account = useContext(AccountContext);
   const { me } = useAccess();
-  const { t } = useI18n();
-  if (!account) return null;
-  const home = !me || isHome({ kind: me.workspace_kind });
-  return (
-    // The account as a translucent tile on the brand-coloured bar (Contract MN's): its initials,
-    // and from lg up the name, in the bar's own on-colour — as big as the organisation shell's (shell/account-menu's bar:
-    // 4px around, 10px between, its own height, the chevron 14px).
-    <span
-      className={cn(
-        // The account as esign draws it: a round face on the ground, the name beside it from xl up.
-        "flex [&>button]:gap-2 [&>button]:rounded-full! [&>button]:border-line [&>button]:bg-surface! [&>button]:p-1 [&>button]:text-foreground [&>button]:shadow-none xl:[&>button]:pe-3 [&>button:hover]:bg-muted!",
-        "[&>button>span:first-child]:size-9 [&>button>span:first-child]:rounded-full [&>button>span:first-child]:bg-[var(--c-yellow)] [&>button>span:first-child]:text-[var(--c-ink)] [&>button>span:first-child]:font-extrabold",
-        "[&>button>span:nth-child(2)]:hidden xl:[&>button>span:nth-child(2)]:flex [&>button>span:nth-child(2)_b]:max-w-40 [&>button>svg]:hidden xl:[&>button>svg]:block [&>button>svg]:size-3.5",
-      )}
-    >
-      <UserMenu
-        user={account.user}
-        onLogout={account.onLogout}
-        variant="pill"
-        // The board's own screens, not the Classic ones the menu offers by default.
-        links={[
-          // A person's details first, then the rest of their settings; an organisation's settings open on its record.
-          ...(home ? [{ href: "/account/profile", label: t("details.view.person"), icon: <UserRound aria-hidden /> }] : []),
-          {
-            href: home ? "/account/settings/appearance" : withOrgId(me?.tenant_slug, "/org/settings/general"),
-            label: t("board.settings"),
-            icon: <Settings aria-hidden />,
-          },
-        ]}
-      />
-    </span>
-  );
+  if (!account?.user) return null;
+  return <AccountSwitch user={account.user} home={!me || isHome({ kind: me.workspace_kind })} onLogout={account.onLogout} />;
 }
 
 const menuFoot = (open: boolean, toggle: () => void) => <MenuFoot open={open} toggle={toggle} />;
@@ -200,17 +171,11 @@ export function BoardFrame({
   const { t } = useI18n();
   const brand = useBrand();
   const pathname = usePathname() ?? "";
-  const { me, isAdmin } = useAccess();
+  const { me } = useAccess();
   const inOrg = !!me && !isHome({ kind: me.workspace_kind });
   // The side is where the session stands, not what the screen asked for: a personal screen opened
   // from an organisation keeps the organisation's bar, so the header always knows where you are.
   const side: "me" | "org" = me ? (inOrg ? "org" : "me") : _asked;
-  // A home's person is its owner (Эзэн); in an organisation, its admin or a member.
-  const role = t(!inOrg ? "web.role.owner" : isAdmin ? "board.role.admin" : "board.role.member");
-  // The workspace on top and what the person is in it under: an organisation's name, or at home the person's own (the
-  // platform's name is the left menu's foot, shell/brand-foot).
-  const name = inOrg ? me!.tenant_name : me?.name || brand.shortName;
-  const where = inOrg ? role : `${t("board.person")} · ${role}`;
   const unread = useUnreadMessages();
   // The person's settings are «Миний тохиргоо»'s rows (the profile, the e-ID record, /me/settings/…); services hold signing.
   const inSettings = !!inSettingsScreen || /^\/account\/(settings|profile|eid)(\/|$)/.test(pathname);
@@ -264,13 +229,6 @@ export function BoardFrame({
             <b className="hidden truncate text-[length:var(--t-20)] leading-none font-extrabold tracking-[-0.03em] text-primary sm:block">
               {brand.shortName}
             </b>
-            {/* Where the session stands: the organisation's name, or the person's home. */}
-            <span
-              title={where}
-              className="min-w-0 truncate rounded-full bg-foreground px-2.5 py-1 text-[length:var(--t-12)] leading-none font-bold text-background"
-            >
-              {name}
-            </span>
           </Link>
           {/* The places: one pill, the open one filled in the brand's colour. */}
           <nav
