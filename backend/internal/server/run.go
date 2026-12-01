@@ -176,6 +176,14 @@ type Options struct {
 	// runs each provider's flow and finishes it through nexus.SignIns()
 	// (pkg/nexus/signin.go). Empty keeps the core's.
 	SignInButtons []nexus.SignInButton
+
+	// EmbedHosts is where the platforms that may open this one inside their
+	// own app are read (identity/embed.go), as EMBED_HOSTS's JSON. A
+	// distribution that keeps them in its database — set in its console, not
+	// in the host's .env — hands a function reading them; nil reads the
+	// variable. Asked at every embedded sign-in: a changed answer is taken at
+	// once, with no restart.
+	EmbedHosts func() string
 	// Version is this product's own version — the distribution's, not the
 	// core's (config.PlatformVersion). /health answers it as "version" to a
 	// signed-in caller and the shell's footer shows it; left empty, the footer
@@ -344,6 +352,7 @@ func Run(opts Options) error {
 	workspace.SetDefaultSandboxApps(opts.DefaultSandboxApps)
 	workspace.SetCoreApps(opts.CoreApps)
 	identity.SetSignInButtons(opts.SignInButtons)
+	identity.SetEmbedHosts(opts.EmbedHosts)
 
 	srv, err := newServer(db, catalogPath, bus, workspace.ExtraModules(opts.Modules))
 	if err != nil {

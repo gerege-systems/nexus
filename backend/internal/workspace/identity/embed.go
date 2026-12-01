@@ -32,6 +32,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
@@ -317,7 +318,7 @@ func (h *Handlers) HandleEmbedExchange(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
-	host, ok := h.embedHosts[body.Host]
+	host, ok := h.embedHosts()[body.Host]
 	if !ok {
 		httpx.Error(w, http.StatusNotFound, "this platform does not accept that host")
 		return
@@ -373,7 +374,7 @@ func (h *Handlers) HandleEmbedExchange(w http.ResponseWriter, r *http.Request) {
 
 // embedHostName is BindingProviderName's answer for a host's issuer.
 func (h *Handlers) embedHostName(issuer string) (string, bool) {
-	for _, host := range h.embedHosts {
+	for _, host := range h.embedHosts() {
 		if host.covers(issuer) {
 			return host.Name, true
 		}
@@ -381,6 +382,46 @@ func (h *Handlers) embedHostName(issuer string) (string, bool) {
 	return "", false
 }
 
-// embedHostsFromEnv is what New reads; a function so tests can build Handlers
-// without the environment.
-func embedHostsFromEnv() map[string]*EmbedHost { return LoadEmbedHosts(os.Getenv("EMBED_HOSTS")) }
+// embedSource is host.Options.EmbedHosts: where the hosts are read, as
+// EMBED_HOSTS's JSON. Unset, the variable itself.
+var embedSource atomic.Pointer[func() string]
+
+// SetEmbedHosts takes the distribution's source of the embed hosts — one that
+// keeps them in its database and has an operator change them in its console
+// rather than in the host's .env. nil reads EMBED_HOSTS. Set before the
+// server is built; the source is asked at every embedded sign-in.
+func SetEmbedHosts(source func() string) {
+	if source == nil {
+		embedSource.Store(nil)
+		return
+	}
+	embedSource.Store(&source)
+}
+
+func embedHostsRaw() string {
+	if source := embedSource.Load(); source != nil {
+		return (*source)()
+	}
+	return os.Getenv("EMBED_HOSTS")
+}
+
+// embedCache holds the hosts as last parsed, with the text they came from: a
+// host keeps its verifier (its JWKS, a Teams tenant's issuers) while its
+// source says the same, and a changed source is taken at once — a platform
+// approved in the console signs people in without the core being restarted.
+type embedCache struct {
+	mu    sync.Mutex
+	raw   string
+	read  bool
+	hosts map[string]*EmbedHost
+}
+
+func (h *Handlers) embedHosts() map[string]*EmbedHost {
+	raw := embedHostsRaw()
+	h.embed.mu.Lock()
+	defer h.embed.mu.Unlock()
+	if !h.embed.read || raw != h.embed.raw {
+		h.embed.hosts, h.embed.raw, h.embed.read = LoadEmbedHosts(raw), raw, true
+	}
+	return h.embed.hosts
+}

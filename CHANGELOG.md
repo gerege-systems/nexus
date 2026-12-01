@@ -6,6 +6,49 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.187.0] - 2026-12-01
+
+### Changed — Үндсэн UI нь `frontends/modern`: esign-platform-ийн UI, Nexus-ийн дизайнаар (2026-12-01)
+
+- **Юу:** одоо байгаа frontend `frontends/classic/` нэрээрээ хажууд үлдэж, шинэ үндсэн `frontends/modern/` нэмэгдсэн —
+  classic-ийн бүх дэлгэц esign-platform-ийн UI давхарга дээр: shadcn/ui (new-york-v4, Radix) `src/components/ui/`-д,
+  `@gerege-systems/ui` сан устсан (260 файлын import), theme нь shadcn-ий хувьсагч (`--primary` = Nexus индиго),
+  токен нэг файлд (`src/app/tokens.css`). Шинэ `Pagination` компонент (сангийн API-тай).
+- **Яагаад:** эзний шийдвэр — esign-platform-ийн UI-г бүхлээр нь авч, зарчмыг нь (гурван самбар, drill-downгүй,
+  маягтын `Field` стандарт, `Combobox`, e-ID апп руу шууд үсрэх) яг хуулах.
+- **Хаана:** `frontends/modern/`, CI-ийн «Frontend Build» (modern) ба «Frontend Build (classic)», image ба
+  `make`/compose modern-аас; баримт [docs/FRONTEND_MODERN.md](docs/FRONTEND_MODERN.md) (төлөвлөгөө, дүрэм).
+- **Шалгасан:** `tsc`, 697 unit тест, 19 e2e, lint, prettier, build, shell/i18n/icon/api/pwa шалгалт; нэвтрэх ба нүүр
+  хуудас 1440, 375px дээр.
+- **Үлдсэн:** маягтыг `Field` руу, гурван самбартай хүрээ, drill-down арилгах, `openEidApp` — FRONTEND_MODERN.md-ийн 2–5.
+
+### Added — `host.Options.EmbedHosts`: апп дотор нээх host-ууд өгөгдлийн сангаас, дахин асаалтгүй (2026-12-01)
+
+- **Юу:** distribution апп дотор нээх платформуудын жагсаалтыг (`EMBED_HOSTS`-ийн JSON) буцаах функцээ
+  `host.Options.EmbedHosts`-д өгнө. Цөм embed нэвтрэлт бүрт (`POST /api/v1/auth/embed/exchange`) түүнийг асууж,
+  хариу өөрчлөгдсөн үед л дахин parse хийнэ — консолоос батлагдсан host цөмийг дахин асаахгүйгээр ажиллана.
+  Өөрчлөгдөөгүй host-ийн verifier (JWKS, Teams tenant-ын кэш) хадгалагдана. Функц өгөөгүй бол `EMBED_HOSTS`.
+- **Яагаад:** distribution (esign-platform) `.env`-ээр тохируулахаа больж, host-уудаа өгөгдлийн санд хадгалан
+  консолоос баталдаг болсон; өмнө нь цөм `EMBED_HOSTS`-ийг зөвхөн асахдаа уншдаг тул шинэ host дахин асаахыг
+  шаарддаг байв.
+- **Хаана:** `internal/workspace/identity/embed.go` (`SetEmbedHosts`, `embedCache`), `identity.go`,
+  `internal/server/run.go` (`Options.EmbedHosts`); баримт [MINI_APPS.md](docs/MINI_APPS.md#host-ийг-бүртгэх--embed_hosts),
+  [MODULES.md](docs/MODULES.md).
+- **Шалгасан:** `TestEmbedHostsSource` — эх сурвалж шинээр нэрлэсэн host 404-ээс 401 болно (танигдсан, токен
+  татгалзсан), хассан host дахин 404, өөрчлөгдөөгүй эх сурвалж дахин parse хийгдэхгүй, функцгүй үед `EMBED_HOSTS`.
+
+### Added — Консол апп маршрут тус бүрийн эрх: `nexus.ConsoleOperatorFrom`, `nexus.RequireConsoleCapability` (2026-12-01)
+
+- **Юу:** консол аппын gate (`internal/console/apps/service.go` `Gate`) эрхээ шалгасны дараа нэвтэрсэн операторыг
+  (id, и-мэйл, нэр, дүр, `May(capability)`) request-ийн context-д тавина. Апп `nexus.ConsoleOperatorFrom(ctx)`-ээр уншиж,
+  маршрутаа `nexus.RequireConsoleCapability(cap)`-аар тусад нь хаана: бүх дүр уншина, Дэмжлэг асуултад хариулна,
+  Админ ба Оператор л нийтэлнэ гэх мэт.
+- **Яагаад:** апп нэг л `ConsoleCapability`-тэй байсан тул Дэмжлэг, Аудитор аппын дэлгэцийг огт харж чаддаггүй байв
+  (esign-platform-ын консол — тусламжийн асуулт, нотариатч).
+- **Хаана:** `pkg/nexus/console_operator.go`, `internal/console/apps/service.go`; баримт [MODULES.md](docs/MODULES.md).
+- **Шалгасан:** `TestRequireConsoleCapability` (401 / 403 / нэвтэрнэ), `TestTheGateOpensOnlyForAnInstalledAppAndAnEntitledRole`
+  — gate-ийн дараа апп операторыг ба түүний эрхийг авна (TEST_DATABASE_URL-тай).
+
 ## [1.186.0] - 2026-12-01
 
 ### Added — Nexus Messenger: macOS ба iOS апп (2026-11-30)

@@ -23,7 +23,8 @@ func main() {
 ```
 
 `host.Options`-оор distribution `DefaultApps`, `DefaultPersonApps`, `DefaultSandboxApps`,
-`CoreApps`, өөрийн нэвтрэх товч (`SignInButtons`) ба бүтээгдэхүүний `Version`-оо өгнө.
+`CoreApps`, өөрийн нэвтрэх товч (`SignInButtons`), апп дотор нээх host-уудын эх сурвалж (`EmbedHosts`,
+[MINI_APPS.md](MINI_APPS.md#host-ийг-бүртгэх--embed_hosts)) ба бүтээгдэхүүний `Version`-оо өгнө.
 
 `nexus.Register` нь компиляцын үеийн бүртгэл. Платформ маршрут mount хийх,
 цэс барих, суулгасан апп ард нь код байгаа эсэхийг шалгахдаа энэ бүртгэлээс
@@ -293,6 +294,12 @@ type ConsoleApp interface {
 `gate`-ээр (нэвтэрсэн оператор, апп суусан-идэвхтэй, `ConsoleCapability`)
 хүрээлэгдэнэ. Manifest-д `"surfaces": ["operator"]` (эсвэл хоёулаа) зарлана;
 гадаад (`external`) апп консолд орохгүй.
+
+**Маршрут тус бүрийн эрх.** Gate-ийн дараа request-ийн context-д нэвтэрсэн оператор байна:
+`nexus.ConsoleOperatorFrom(ctx)` нь id, и-мэйл, нэр, дүр (`superadmin`, `operator`, `support`, `auditor`)
+ба `May(capability)`-г өгнө. Апп бүх дүрд уншуулаад бичихийг өөр өөр эрхээр хаах бол `ConsoleCapability`-г
+хоосон буцааж, маршрутаа `nexus.RequireConsoleCapability("settings.write")`, `("support.act")` гэх мэтээр
+хаана — цөмийн өөрийн маршрутуудын шийдэх ижил хүснэгтээр.
 
 `ConsoleMenus`: `Path`-гүй тодорхойлолт нь бүлэг, `ParentID`-тэй нь тухайн
 бүлгийн зүйл. `Path` нь `/cp/apps/<slug>/…` (`<slug>` = `nexus.AppSlug(id)`) —
