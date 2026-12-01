@@ -95,7 +95,7 @@ function AnnounceDialog({ first, onClose }: { first: string; onClose: () => void
 }
 
 export function useHealthView(s: Subject, h: Overview | null, done: () => Promise<void>): View {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const may = useMay();
   const menu = menuHrefs(useMenu());
   const [history, setHistory] = useState<BackupEntry[]>([]);
@@ -216,7 +216,7 @@ export function useHealthView(s: Subject, h: Overview | null, done: () => Promis
                 tone: tone3(i.state),
               }))}
             />
-            <Facts title={t(k("cp.x.warnings"))} rows={h.warnings.map((x) => ({ k: "", v: x }))} />
+            <Facts title={t(k("cp.x.warnings"))} rows={h.warnings.map((x) => ({ k: "", v: oneLanguage(x, locale) }))} />
           </>
         ),
         now: nothing(t(k(tone === "g" || tone === "n" ? "cp.x.surfaces" : "cp.x.infra_now")), "/d/nexus-infra", "/cp/ops/monitoring/infra"),
@@ -377,4 +377,10 @@ export function useHealthView(s: Subject, h: Overview | null, done: () => Promis
           ),
       };
   }
+}
+
+/** The server's warnings come as «монгол / English»: the reader's language only. */
+function oneLanguage(text: string, locale: string): string {
+  const parts = text.split(" / ");
+  return parts.length === 2 ? (locale === "en" ? parts[1] : parts[0]).trim() : text;
 }

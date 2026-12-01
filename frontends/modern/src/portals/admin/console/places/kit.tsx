@@ -156,10 +156,16 @@ export function Facts({ title, rows }: { title?: string; rows: Fact[] }) {
             key={r.key ?? n}
             className={cn(
               "grid items-center gap-x-4 gap-y-1 border-b border-line px-4 py-3 last:border-0",
-              wide ? "grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_12px]" : "grid-cols-[minmax(0,180px)_minmax(0,1fr)]",
+              // A row with no label (a warning's sentence) takes the whole width.
+              wide
+                ? "grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_12px]"
+                : r.k
+                  ? "grid-cols-[minmax(0,180px)_minmax(0,1fr)]"
+                  : "grid-cols-1",
             )}
           >
             <dt
+              hidden={!r.k && !wide}
               className={cn(
                 "min-w-0 truncate",
                 wide ? "text-[length:var(--t-14)] font-bold text-foreground" : "text-[length:var(--t-12)] text-muted-foreground",
@@ -167,7 +173,14 @@ export function Facts({ title, rows }: { title?: string; rows: Fact[] }) {
             >
               {r.k}
             </dt>
-            <dd className={cn("m-0 min-w-0 text-[length:var(--t-14)] text-foreground", !wide && "font-bold break-words")}>{r.v}</dd>
+            <dd
+              className={cn(
+                "m-0 min-w-0 text-[length:var(--t-14)] text-foreground",
+                !wide && (r.k ? "font-bold break-words" : "break-words"),
+              )}
+            >
+              {r.v}
+            </dd>
             {wide ? <dd className="m-0 min-w-0 truncate text-[length:var(--t-14)] text-muted-foreground">{r.v2}</dd> : null}
             {wide ? <dd className="m-0">{r.tone ? <Dot tone={r.tone} /> : null}</dd> : null}
           </div>
