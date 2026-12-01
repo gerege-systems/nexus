@@ -1,0 +1,50 @@
+/*
+ * The organisation's shell (shell/layout, data-modern-frame) in the modern look (docs/FRONTEND_MODERN.md, esign's):
+ * the page's ground under everything, the app rail on it with no edge, and the menu, the work area and the right
+ * column as white panels with 24px corners and 20px between them. The board (portals/me/board) draws the same with
+ * classes of its own.
+ */
+@media (min-width: 1024px) {
+  [data-modern-frame] .org-rail,
+  [data-modern-frame] .org-rail-line {
+    background: transparent;
+    border-color: transparent;
+  }
+  [data-modern-frame] [data-slot="sidebar"] {
+    height: auto;
+    margin: 12px 0 20px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--r-panel);
+    background: var(--color-surface);
+    overflow: hidden;
+  }
+  [data-modern-frame] [data-slot="sidebar"] + div,
+  [data-modern-frame] [data-mini-head] + div {
+    padding-inline-start: 0;
+  }
+  [data-modern-frame] [data-work-area] {
+    margin-inline-start: 20px;
+  }
+  /* The folded menu (shell/mini-panel): a narrow panel too. */
+  [data-modern-frame] [data-mini-head] {
+    border-color: transparent;
+  }
+  [data-modern-frame] nav:has(> [data-mini-head]),
+  [data-modern-frame] div:has(> [data-mini-head]) {
+    margin: 12px 0 20px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--r-panel);
+    background: var(--color-surface);
+  }
+}
+
+/* The messenger brings its own panels: the work area around it is no panel, and gives up its edge. */
+@media (min-width: 1024px) {
+  [data-modern-frame] [data-work-area]:has([data-messenger]) {
+    border-color: transparent;
+    background: transparent;
+  }
+  [data-modern-frame] [data-messenger] {
+    padding-inline: 0 20px;
+  }
+}

@@ -143,7 +143,7 @@ export function SideNote({ children }: { children: ReactNode }) {
 export const menuSub = "text-[length:var(--fs-desc)] leading-[var(--lh-desc)] text-subtle";
 /** A title's row with something beside it: the title's line height, whatever stands at its end. */
 export const titleRow = "h-[calc(var(--fs-title)*1.25)]";
-export const menuTitle = "text-[length:var(--fs-title)] leading-[1.25] font-extrabold tracking-[-0.025em] text-accent";
+export const menuTitle = "text-[length:var(--t-20)] leading-[1.25] font-extrabold tracking-[-0.025em] text-foreground";
 
 /** A column's head as a screen's: its name, and under it a description's line, the same margins as the screen beside it. */
 /** `bare`: no place for a screen's action (MenuAction) — a head that is not the frame's left menu's. */

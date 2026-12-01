@@ -171,7 +171,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
         <LiveIndicator updatedAt={live.updatedAt} running={live.running} onRefresh={() => void live.now()} />
       </header>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-4">
         {actions.map((action) => {
           const body = (
             <>
@@ -202,7 +202,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
         })}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <WalletCard />
         <Card asChild padding="none" className={card}>
           <section>
@@ -240,7 +240,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 items-start gap-4 @3xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="space-y-2">
           <div
             className="flex gap-1 rounded-full border border-line bg-surface p-1 text-sm font-semibold"
@@ -327,7 +327,7 @@ function WalletCard() {
   );
   return (
     <Card asChild padding="none" className={card}>
-      <section className="grid grid-cols-1 md:grid-cols-[1fr_1fr]">
+      <section className="grid grid-cols-1 @xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-4 bg-accent p-5 text-on-accent">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-2 text-sm font-semibold opacity-90">

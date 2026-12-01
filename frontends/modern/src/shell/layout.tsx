@@ -935,7 +935,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     return React.createElement(WorkShell, { user, onLogout: logout, top: banners }, children);
   if (workAreaOnly)
     return (
-      <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
+      <div data-modern-frame className="flex h-dvh flex-col overflow-hidden bg-[var(--c-ground)] text-foreground">
         {skipLink}
         <ReturnBar />
         <ImpersonationBanner active={!!user?.impersonated} />
@@ -1035,7 +1035,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // min-h-dvh, so a long page scrolled the document: the rail went up with the
   // content and slid under the header, instead of staying where it was.
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
+    <div data-modern-frame className="flex h-dvh flex-col overflow-hidden bg-[var(--c-ground)] text-foreground">
       {banners}
       <div className="flex min-h-0 flex-1">
         {/* Dual shell, the top bar over the content only. The rail's mark switches organisations; Platform is its first tile. */}
@@ -1093,7 +1093,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           }
           footer={<PanelFoot rail={homeKind ? undefined : railMark}>{groupSwitch("panel", foldButton, railButton)}</PanelFoot>}
           className={cn(
-            "h-auto w-72 bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3 [&_[data-menu-head]]:-mt-2",
+            "h-auto w-72 bg-surface md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3 [&_[data-menu-head]]:-mt-2",
             panelOpen && "lg:flex",
           )}
         >
@@ -1114,7 +1114,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         )}
         <div className="relative flex min-w-0 flex-1 flex-col">
           <TopNav
-            className="h-[68px] shrink-0 gap-5 border-line bg-card px-6 max-sm:px-4 lg:grid-cols-[minmax(0,1fr)_280px_minmax(0,1fr)]"
+            className="h-[72px] shrink-0 gap-5 border-transparent bg-transparent px-5 max-sm:px-4 lg:grid-cols-[minmax(0,1fr)_280px_minmax(0,1fr)]"
             logo={
               <div className="flex min-w-0 items-center gap-2">
                 {/* Below lg the drawer; from lg the panel folds from its foot (foldButton). */}
@@ -1130,7 +1130,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             Named here once — the panel below it lists only the screens. */}
                 {/* The bar's sections from lg (the trail below it); the panel lists the chosen one's screens. */}
                 {sectioned ? (
-                  <nav aria-label={t("board.switch")} className="ms-2 hidden h-[67px] items-stretch gap-1 lg:flex">
+                  <nav
+                    aria-label={t("board.switch")}
+                    className="ms-2 hidden items-center gap-1 rounded-[16px] border border-line bg-surface p-1 shadow-xs lg:flex"
+                  >
                     {sections.map((item) => (
                       <Link
                         key={item.id}
@@ -1138,9 +1141,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                         data-bar-section
                         aria-current={item.id === section ? "page" : undefined}
                         className={cn(
-                          "flex h-full items-center px-3 whitespace-nowrap",
-                          homeKind ? "text-[length:var(--fs-nav)]" : "text-[length:var(--fs-text)]",
-                          item.id === section ? "font-bold text-accent shadow-[inset_0_-3px_0_currentColor]" : "font-semibold text-accent",
+                          "flex h-10 items-center rounded-[12px] px-3.5 text-[length:var(--t-14)] font-bold whitespace-nowrap",
+                          "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                          item.id === section ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted",
                         )}
                       >
                         {item.label}
@@ -1177,7 +1180,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     onClick={() => setSearchShown(true)}
                     aria-label={t("base.action.search")}
                     title={`${t("base.action.search")} (⌘K)`}
-                    className="grid size-[42px] place-items-center rounded-[12px]! border border-line bg-surface text-muted outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring max-md:hidden [&_svg]:size-[18px]"
+                    className="grid size-[42px] place-items-center rounded-full! border border-line bg-surface text-foreground outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring max-md:hidden [&_svg]:size-[18px]"
                   >
                     <Search aria-hidden />
                   </button>
@@ -1187,7 +1190,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   href="/work"
                   aria-label={t("home.work.brand")}
                   title={t("home.work.brand")}
-                  className="grid size-[42px] place-items-center rounded-[12px]! border border-line bg-surface text-muted outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"
+                  className="grid size-[42px] place-items-center rounded-full! border border-line bg-surface text-foreground outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"
                 >
                   <Sparkles aria-hidden />
                 </Link>
@@ -1197,7 +1200,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     href="/account/messages/received"
                     aria-label={t("home.received.title")}
                     title={t("home.received.title")}
-                    className="grid size-[42px] place-items-center rounded-[12px]! border border-line bg-surface text-muted outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"
+                    className="grid size-[42px] place-items-center rounded-full! border border-line bg-surface text-foreground outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"
                   >
                     <BotMessageSquare aria-hidden />
                   </Link>
@@ -1222,12 +1225,15 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               id="main"
               data-work-area
               tabIndex={-1}
-              className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 pt-4 outline-none sm:p-6 sm:pt-4 lg:p-8 lg:pt-3 max-lg:pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
+              className="@container relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 pt-4 outline-none sm:p-6 sm:pt-4 lg:mb-5 lg:rounded-[var(--r-panel)] lg:border lg:border-line lg:bg-surface lg:p-6 max-lg:pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
             >
               <ScreenName.Provider value={screenName}>{children}</ScreenName.Provider>
             </main>
             {!homeKind && user ? (
-              <div data-side-column className="hidden w-[340px] shrink-0 overflow-y-auto border-s border-line bg-surface lg:block">
+              <div
+                data-side-column
+                className="mx-5 mb-5 hidden w-[340px] shrink-0 overflow-y-auto rounded-[var(--r-panel)] border border-line bg-surface lg:block"
+              >
                 <div id={BOARD_SIDE} className="peer" />
                 {/* A screen that has nothing to help with says so, under its menu row's name. */}
                 <div className="peer-[:not(:empty)]:hidden">

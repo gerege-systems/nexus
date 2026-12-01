@@ -12,6 +12,8 @@
 /* The public landing page (src/features/landing). */
 @import "./landing.css";
 @import "./messages.css";
+/* The organisation's shell in the modern look (shell/layout, data-modern-frame). */
+@import "./modern-frame.css";
 /* The «багангүй» dashboard design's own palette and faces (src/shell/theme `dashboard: "v2"`). */
 
 @theme {
