@@ -28,7 +28,8 @@
     "src/features/work/pages.tsx → src/features/received/received.css": "a kept page uses the received result's prose styles",
     "src/features/work/results.tsx → src/features/received/api.ts": "Work's results list what the assistants sent, beside the kept pages",
     "src/features/work/work-canvas.tsx → src/features/received/markdown.ts": "the panel draws an answer's markdown the way a received result does",
-    "src/features/work/work-canvas.tsx → src/features/received/received.css": "the panel uses the received result's prose styles"
+    "src/features/work/work-canvas.tsx → src/features/received/received.css": "the panel uses the received result's prose styles",
+    "src/features/messages/talk-line.tsx → src/features/ai/api.ts": "the line at the board's foot asks the assistant and chats in one field (docs/FRONTEND_MODERN.md)"
   },
   "featurePortal": {
     "src/features/profile-detail/verify-dialog.tsx → src/portals/me/profile/email-row.tsx": "the profile details prove the person's email with the core's code-checked row",

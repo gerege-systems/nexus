@@ -182,7 +182,7 @@ export function WithMenu({ menu, children }: { menu: React.ReactNode; children: 
         <Folded.Provider value={!open}>{menu}</Folded.Provider>
         <MenuFoot open={open} toggle={toggle} />
       </div>
-      <div className="@container flex min-w-0 flex-col gap-4 lg:min-h-[calc(100dvh-92px)] lg:rounded-[var(--r-panel)] lg:border lg:border-line lg:bg-surface lg:px-6 lg:pt-4 lg:pb-10">
+      <div className="@container flex min-w-0 flex-col gap-4 lg:min-h-[calc(100dvh-92px)] lg:rounded-[var(--r-panel)] lg:border lg:border-line lg:bg-surface lg:px-6 lg:pt-4 lg:pb-24">
         {children}
       </div>
       {/* The right column: what the screen picked (portalled in), else the account at a glance (./side-default). */}

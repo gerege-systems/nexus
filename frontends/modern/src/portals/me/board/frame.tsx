@@ -26,6 +26,7 @@ import { useAccess } from "@/shell/access";
 import { withOrgId } from "@/shared/org-path";
 import type UserMenu from "@/shell/user-menu";
 import { AccountSwitch } from "./account-switch";
+import { TalkLine } from "@/features/messages/talk-line";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { MenuFootSlot } from "@/shared/board-side";
 import { MenuFoot } from "./side-menu";
@@ -282,7 +283,7 @@ export function BoardFrame({
         id="main"
         data-board-area
         className={cn(
-          "mx-auto flex w-full flex-col gap-4 pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-16",
+          "mx-auto flex w-full flex-col gap-4 pb-[calc(11rem+env(safe-area-inset-bottom))] md:pb-24",
           // One width for every screen in the frame, the header's too; a screen in three columns fills it.
           // The whole width, as the bar; a screen in three columns (./side-menu, data-three) brings its own margins, the messenger none (app/board-area.css).
           "px-4 pt-8 sm:px-6 lg:has-[[data-three]]:p-0",
@@ -291,6 +292,8 @@ export function BoardFrame({
         {/* A screen's own left menu (the messenger's) takes the board menu's foot. */}
         <MenuFootSlot.Provider value={menuFoot}>{children}</MenuFootSlot.Provider>
       </main>
+      {/* The chat and the assistant in one line at the foot (features/messages/talk-line, esign's); not over the messenger. */}
+      {me && !inMessages ? <TalkLine /> : null}
       {/* A phone's places: the same four along the bottom, an icon over its name (esign's phone bar). */}
       <nav
         aria-label={t("board.switch")}
