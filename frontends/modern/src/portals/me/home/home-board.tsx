@@ -8,20 +8,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowDownLeft,
-  ArrowRight,
-  ArrowUpRight,
-  Building2,
-  CircleCheck,
-  FileText,
-  IdCard,
-  KeyRound,
-  PenLine,
-  ShieldCheck,
-  Sparkles,
-  Wallet,
-} from "lucide-react";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Building2, FileText, PenLine, ShieldCheck, Sparkles, Wallet } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { api } from "@/shell/api";
@@ -86,41 +73,6 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
     timeZone: TIME_ZONE,
   }).format(new Date());
 
-  // What is left to do: each a row with where to do it. Security is four things, counted below.
-  const todo = [
-    unread > 0 && {
-      tone: "violet" as Tone,
-      icon: <PenLine />,
-      title: say(`${unread} шинэ зүйл хүлээж байна`, `${unread} new things waiting`),
-      sub: say("Үйл явдал дээр хариулна", "Answer them in Activity"),
-      href: "/account/requests",
-      action: say("Харах", "Open"),
-    },
-    !eid && {
-      tone: "amber" as Tone,
-      icon: <IdCard />,
-      title: say("eID-ээ холбох", "Link your eID"),
-      sub: say("Данс тань баталгаажаагүй", "Your account is not verified"),
-      href: "/account/profile",
-      action: say("Холбох", "Link"),
-    },
-    passkeys === 0 && {
-      tone: "blue" as Tone,
-      icon: <KeyRound />,
-      title: say("Passkey нэмэх", "Add a passkey"),
-      sub: say("Хурууны хээ, царай эсвэл PIN", "Fingerprint, face or PIN"),
-      href: "/account/settings",
-      action: say("Нэмэх", "Add"),
-    },
-    twoFactor === false && {
-      tone: "teal" as Tone,
-      icon: <ShieldCheck />,
-      title: say("Хоёр шатлалт баталгаажуулалт", "Two-step verification"),
-      sub: say("Authenticator апп-аар хамгаалах", "Protect with an authenticator app"),
-      href: "/account/settings",
-      action: say("Асаах", "Turn on"),
-    },
-  ].filter(Boolean) as { tone: Tone; icon: React.ReactNode; title: string; sub: string; href: string; action: string }[];
   const guards = [!!profile.has_password, eid, (passkeys ?? 0) > 0, !!twoFactor];
   const safe = guards.filter(Boolean).length;
 
@@ -206,27 +158,8 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
         <WalletCard />
         <Card asChild padding="none" className={card}>
           <section>
-            <HomeCardHead tone="violet" icon={<CircleCheck />} title={say("Танд хийх зүйл", "To do")} count={todo.length || undefined} />
-            {todo.length === 0 ? (
-              <p className="px-5 py-8 text-center text-sm text-subtle">
-                {say("Хийх зүйл алга — бүх зүйл бэлэн.", "Nothing to do — all set.")}
-              </p>
-            ) : (
-              <ul className="divide-y divide-line">
-                {todo.map((item) => (
-                  <li key={item.title} className={row}>
-                    <Mark tone={item.tone}>{item.icon}</Mark>
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <b className="truncate text-sm text-foreground">{item.title}</b>
-                      <span className="truncate text-xs text-subtle">{item.sub}</span>
-                    </span>
-                    <Link href={item.href} className={pill}>
-                      {item.action}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {/* What is left to do is «Нүүр»'s (portals/me/home/desk-me): here only how safe the account is. */}
+            <HomeCardHead tone="violet" icon={<ShieldCheck />} title={say("Хамгаалалт", "Protection")} />
             <div className="flex items-center gap-3 border-t border-line px-5 py-3.5 text-xs font-semibold">
               <span className="shrink-0 text-subtle">{say("Хамгаалалт", "Protection")}</span>
               <span className="flex flex-1 gap-1" aria-hidden>

@@ -128,7 +128,10 @@ vi.mock("@/shell/api", () => ({
 beforeEach(() => {
   nav.search = "";
 });
-import MyDashboardPage from "@/app/(account)/account/(home)/dashboard/page";
+import { HomePage } from "@/portals/me/home/home-page";
+
+// The person's overview (the bar's 📊 › «Тойм»); «Нүүр» itself is the desk (portals/me/home/desk-me).
+const MyDashboardPage = () => <HomePage board />;
 import ProfilePage from "@/app/(account)/account/(home)/profile/page";
 import { MyOrganisations } from "@/portals/me/profile/account-screens";
 import { Notifications } from "@/portals/me/home/notifications";

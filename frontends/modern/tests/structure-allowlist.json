@@ -40,7 +40,6 @@
   "crossPortal": {},
   "long": {
     "src/app/(account)/account/settings/appearance/page.tsx": 528,
-    "src/app/(organisation)/org/[org]/reports/page.tsx": 673,
     "src/app/(organisation)/org/[org]/settings/access/page.tsx": 683,
     "src/app/cp/tenants/[id]/page.tsx": 1006,
     "src/app/cp/tenants/page.tsx": 656,
@@ -62,7 +61,8 @@
     "src/shared/i18n/addons/auth.ts": 745,
     "src/shared/i18n/addons/cp.ts": 1114,
     "src/shell/layout.tsx": 1480,
-    "src/components/ui/theme.css": 863
+    "src/components/ui/theme.css": 863,
+    "src/portals/org/organisation/reports-engine.tsx": 673
   },
   "thickPages": {
     "src/app/(account)/account/(home)/eid/page.tsx": 37,
@@ -93,7 +93,6 @@
     "src/app/cp/ops/monitoring/infra/page.tsx": 32,
     "src/app/cp/ops/monitoring/page.tsx": 64,
     "src/app/(lines)/embed/page.tsx": 132,
-    "src/app/(organisation)/org/[org]/reports/page.tsx": 673,
     "src/app/(organisation)/org/[org]/settings/access/page.tsx": 683,
     "src/app/(public)/join/[slug]/page.tsx": 170,
     "src/app/cp/announcements/page.tsx": 261,
@@ -121,7 +120,6 @@
   },
   "namePrefixes": ["src/shared/i18n/"],
   "handLoaded": {
-    "src/app/(organisation)/org/[org]/reports/page.tsx": "reloads when the app filter changes, and one load fills reports plus schedules",
     "src/app/(organisation)/org/[org]/settings/access/page.tsx": "branches on isAdmin, loads the join queue as a separate best-effort request and resets the selected role",
     "src/portals/admin/console/app-store.tsx": "reloads after each action without swapping the list for the loading state; useResource.reload would",
     "src/app/cp/tenants/page.tsx": "debounced search that aborts the previous query; reloads when the query changes",
@@ -132,6 +130,7 @@
     "src/features/store/store-screen.tsx": "useStore takes a load that can change, and reloads after each action without the loading state",
     "src/shell/app-history.tsx": "reloads when slug changes",
     "src/shell/layout.tsx": "the frame's session check, skipped on public routes; setLoading is the frame's auth state, not a data load",
-    "src/components/ui/combobox.tsx": "the field is the search: it reloads the options as the person types (loadOptions)"
+    "src/components/ui/combobox.tsx": "the field is the search: it reloads the options as the person types (loadOptions)",
+    "src/portals/org/organisation/reports-engine.tsx": "reloads when the app filter changes, and one load fills reports plus schedules"
   }
 }

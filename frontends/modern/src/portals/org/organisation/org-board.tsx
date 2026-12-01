@@ -15,17 +15,15 @@
 // (2026-11-14): each repeated a figure, a step or the menu.
 
 import { useCallback, useContext, useEffect, useState } from "react";
-import { ClipboardCheck, LayoutGrid, Users } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { auditAction } from "@/shared/audit-action";
-import { BoardSide, ScreenName, useBoardSide } from "@/shared/board-side";
+import { ScreenName } from "@/shared/board-side";
 import { describeError } from "@/shared/api/error";
-import { Figure, MonthBars, Panel, Shares, TodoList, countBy, monthLabels, type Todo } from "@/shared/dashboard-kit";
+import { Figure, MonthBars, Panel, Shares, countBy, monthLabels } from "@/shared/dashboard-kit";
 import { todayLine } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { useSay } from "@/shared/landing-kit";
 import { profileCompleteness, type Organisation } from "@/shared/org-profile";
-import { useAccess, useOrgPath } from "@/shell/access";
 import { api } from "@/shell/api";
 import { ActivityTab } from "./activity-tab";
 
@@ -35,9 +33,6 @@ export function OrganisationBoard() {
   const { t } = useI18n();
   const say = useSay();
   const named = useContext(ScreenName);
-  const slot = useBoardSide();
-  const { isAdmin } = useAccess();
-  const orgPath = useOrgPath();
   const [organisation, setOrganisation] = useState<Organisation | null>(null);
   const [data, setData] = useState<Dashboard | null>(null);
   const [failure, setFailure] = useState("");
@@ -59,7 +54,7 @@ export function OrganisationBoard() {
   // Named as its row in the left menu («Тойм»), the organisation and the day under it.
   const head = (line?: string) => (
     <header>
-      <h1 className="m-0 truncate">{named ?? say("Нүүр", "Home")}</h1>
+      <h1 className="m-0 truncate">{named ?? t("board.dash.home")}</h1>
       {line ? <p className="m-0 mt-2 text-sm text-subtle">{line}</p> : null}
     </header>
   );
@@ -85,32 +80,6 @@ export function OrganisationBoard() {
   const locale = say("mn-MN", "en-GB");
   const today = todayLine(locale);
 
-  // What is left to set up, each done when what it asks for exists: an administrator's.
-  const todo: Todo[] = isAdmin
-    ? ([
-        profile.filled < profile.total && {
-          tone: "amber",
-          icon: <ClipboardCheck />,
-          title: t("core.dashboard.setup.profile_t"),
-          action: t("core.dashboard.cta.fill"),
-          href: orgPath("/org/settings/general"),
-        },
-        data.members <= 1 && {
-          tone: "blue",
-          icon: <Users />,
-          title: t("core.dashboard.setup.members_t"),
-          action: t("core.dashboard.cta.invite"),
-          href: orgPath("/org/settings/members"),
-        },
-        data.apps === 0 && {
-          tone: "violet",
-          icon: <LayoutGrid />,
-          title: t("core.dashboard.setup.app_t"),
-          action: t("core.dashboard.cta.store"),
-          href: "/apps",
-        },
-      ].filter(Boolean) as Todo[])
-    : [];
   const months = data.actions_by_month ?? [];
   const byKind = countBy(data.activity, (entry) => auditAction(entry.action, t));
   const none = <p className="m-0 py-10 text-center text-sm text-subtle">{t("profile.dashboard.no_activity")}</p>;
@@ -118,15 +87,6 @@ export function OrganisationBoard() {
   return (
     <div className="w-full space-y-5">
       {head(`${name} · ${today}`)}
-
-      {/* What is left to set up is the right panel's on a computer: the work beside the figures. */}
-      {slot ? (
-        <BoardSide title={t("board.side.todo")} sub={t("board.side.todo_sub")}>
-          {todo.length ? <TodoList items={todo} /> : <p className="m-0 text-sm text-subtle">{t("board.side.todo_none")}</p>}
-        </BoardSide>
-      ) : (
-        <TodoList items={todo} />
-      )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Figure label={t("core.dashboard.members")} value={data.members} sub={t("core.dashboard.unit.people")} />

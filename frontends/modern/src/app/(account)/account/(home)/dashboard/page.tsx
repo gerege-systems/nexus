@@ -1,8 +1,8 @@
 "use client";
 
-import { HomePage } from "@/portals/me/home/home-page";
+import { PersonDesk } from "@/portals/me/home/desk-me";
 
-/** «Нүүр»: the person's board (portals/me/home/home-board); the profile is «Профайл ба e-ID» (/account/profile). */
+/** «Нүүр»: the person's desk (portals/me/home/desk-me, esign's) — what waits on them, the one thing to press. */
 export default function MyDashboardPage() {
-  return <HomePage board />;
+  return <PersonDesk />;
 }

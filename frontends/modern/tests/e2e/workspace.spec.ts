@@ -82,7 +82,7 @@ async function stubApi(page: Page) {
   return state;
 }
 
-test("a password sign-in reaches the shell, and the sidebar's organisation card switches organisation", async ({ page, baseURL }) => {
+test("a password sign-in reaches the shell, and the bar's account control switches organisation", async ({ page, baseURL }) => {
   const port = new URL(baseURL!).port;
   const state = await stubApi(page);
 
@@ -96,11 +96,11 @@ test("a password sign-in reaches the shell, and the sidebar's organisation card 
   // Into the shell, which names the organisation the session is in.
   // /profile is the old address of the home; next.config redirects it to /me/dashboard.
   await expect(page).toHaveURL(/\/account\/dashboard$/);
-  // In an organisation the sidebar's card names it and changes it (shell/tenant-switcher); the account menu's
-  // card only goes home.
+  // The bar's one account control names where the session stands and lists the workspaces to work in
+  // (portals/me/board/account-switch, esign's): the person's own first, then each organisation.
   await page.goto(`http://localhost:${port}/org/dashboard`);
   await expect(page).toHaveURL(new RegExp(`/org/${TENANTS[0].slug}/dashboard$`));
-  const card = page.getByRole("button", { name: new RegExp(`${TENANTS[0].name} — `) }).first();
+  const card = page.locator("[data-board-head] button[aria-haspopup=menu]").last();
   await expect(card).toBeVisible();
   await card.click();
 

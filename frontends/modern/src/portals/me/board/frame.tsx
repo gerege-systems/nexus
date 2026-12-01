@@ -13,7 +13,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Gauge, LayoutGrid, Settings, BotMessageSquare } from "lucide-react";
+import { ChartColumn, Gauge, LayoutGrid, Settings, BotMessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import { useBrand } from "@/shared/brand-context";
@@ -139,14 +139,17 @@ export function BoardFrame({
   // The person's settings are «Миний тохиргоо»'s rows (the profile, the e-ID record, /me/settings/…); services hold signing.
   const inSettings = !!inSettingsScreen || /^\/account\/(settings|profile|eid)(\/|$)/.test(pathname);
   const inServices = !!inServicesScreen || /^\/account\/(services|sign)(\/|$)/.test(pathname);
-  // Four sections on both sides, «Самбар» first (the overview and the report, ./dash-menu), then «Харилцагчид»
+  // «Тойм» and «Тайлан»: the bar's 📊 (esign's «Тайлан» button), not a place in the pill.
+  const inReport = /^\/(account\/(overview|report)|org\/[^/]+\/(overview|reports))(\/|$)/.test(pathname);
+  const reportHref = side === "org" ? withOrgId(me?.tenant_slug, "/org/overview") : "/account/overview";
+  // Four sections on both sides, «Нүүр» first (the desk; the overview and the reports are the bar's 📊), then «Харилцагчид»
   // (the messenger, its partners and requests its filters), «Үйлчилгээ», «Тохиргоо».
   const tabs: [string, string, boolean, number, React.ReactNode][] = places ?? [
     [
       // In an organisation the bar leads to its screens, which are the shell's (docs/PORTALS.md).
       side === "org" ? withOrgId(me?.tenant_slug, "/org/dashboard") : "/account/dashboard",
       t("board.home"),
-      !inSettings && !inServices && !inMessages,
+      !inSettings && !inServices && !inMessages && !inReport,
       side === "org" ? waitingHere : waiting,
       <Gauge key="i" />,
     ],
@@ -164,7 +167,11 @@ export function BoardFrame({
     label: t("board.settings"),
     on: inSettings,
   };
-  const phoneTabs: typeof tabs = [...tabs, [gear.href, gear.label, gear.on, 0, <Settings key="i" />]];
+  const phoneTabs: typeof tabs = [
+    ...tabs,
+    [reportHref, t("board.report"), inReport, 0, <ChartColumn key="i" />],
+    [gear.href, gear.label, gear.on, 0, <Settings key="i" />],
+  ];
   return (
     <div className="flex min-h-dvh flex-col bg-[var(--c-ground)] text-foreground [--board:var(--primary)]">
       {/* The bar (docs/FRONTEND_MODERN.md, esign's): the brand and where the person stands on the left, the
@@ -217,6 +224,15 @@ export function BoardFrame({
                 <BotMessageSquare aria-hidden />
               </Link>
             ) : null}
+            <Link
+              href={reportHref}
+              aria-label={t("board.report")}
+              title={t("board.report")}
+              aria-current={inReport ? "page" : undefined}
+              className={cn(round, "max-md:hidden", inReport && "border-primary bg-primary text-primary-foreground hover:bg-primary/90")}
+            >
+              <ChartColumn aria-hidden />
+            </Link>
             <NotificationBell />
             <Link
               href={gear.href}
