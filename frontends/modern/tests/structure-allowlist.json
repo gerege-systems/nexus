@@ -49,7 +49,6 @@
     "src/portals/admin/console/api.ts": 1061,
     "src/portals/admin/console/console-landing.tsx": 751,
     "src/portals/admin/console/console.tsx": 668,
-    "src/features/dev/dev-kit.tsx": 508,
     "src/portals/admin/dwh/dwh-landing.css": 842,
     "src/portals/admin/dwh/dwh-landing.tsx": 798,
     "src/features/kiosk/resources.ts": 772,
@@ -100,10 +99,7 @@
     "src/app/cp/ops/updates/page.tsx": 387,
     "src/app/cp/people/[id]/page.tsx": 136,
     "src/app/cp/rp-applications/page.tsx": 262,
-    "src/app/cp/tenants/[id]/page.tsx": 791,
-    "src/app/cp/tenants/page.tsx": 656,
-    "src/app/dev/docs/page.tsx": 200,
-    "src/app/dev/page.tsx": 121
+    "src/app/cp/tenants/[id]/page.tsx": 791
   },
   "namePrefixes": ["src/shared/i18n/"],
   "handLoaded": {
