@@ -13,18 +13,18 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell as BellIcon, Gauge, LayoutGrid, Settings, BotMessageSquare } from "lucide-react";
+import { Gauge, LayoutGrid, Settings, BotMessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import { useBrand } from "@/shared/brand-context";
 import { useI18n } from "@/shared/i18n";
 import { asksSomething } from "@/shared/notification-asks";
-import { onLive } from "@/shared/live";
 import { api, type MyNotification } from "@/shell/api";
 import { useAccess } from "@/shell/access";
 import { withOrgId } from "@/shared/org-path";
 import type UserMenu from "@/shell/user-menu";
 import { AccountSwitch } from "./account-switch";
+import NotificationBell from "@/shell/notification-bell";
 import { TalkLine } from "@/features/messages/talk-line";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { MenuFootSlot } from "@/shared/board-side";
@@ -84,28 +84,6 @@ export const initials = (name = "") =>
 /** The bar's round buttons on the ground: white, a hairline rim. */
 const round =
   "relative grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 [&>svg]:size-[18px]";
-
-/** The bar's own tiles: notifications, as a square beside the primary action. */
-function Bell() {
-  const { t } = useI18n();
-  const [unread, setUnread] = useState(0);
-  useEffect(() => {
-    const ask = () =>
-      api.getMyUnreadCount().then(
-        (r) => setUnread(r.unread),
-        () => {},
-      );
-    void ask();
-    // A new one, or one read elsewhere, the moment it happens (shared/live).
-    return onLive(["notifications"], () => void ask());
-  }, []);
-  return (
-    <Link href="/account/messages/notifications" aria-label={t("board.bell")} title={t("board.bell")} className={round}>
-      <BellIcon aria-hidden />
-      {unread > 0 ? <span aria-hidden className="absolute top-2 right-2 size-2.5 rounded-full border-2 border-surface bg-danger" /> : null}
-    </Link>
-  );
-}
 
 /**
  * The board's bar (the layout of contract.mn's, 2026-11): the brand and where the person stands,
@@ -236,7 +214,7 @@ export function BoardFrame({
                 <BotMessageSquare aria-hidden />
               </Link>
             ) : null}
-            <Bell />
+            <NotificationBell />
             <AccountMenu />
           </span>
         </div>
