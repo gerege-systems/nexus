@@ -121,11 +121,6 @@ export function SettingsList({ title }: { title: string }) {
   useEffect(() => {
     if (wide && path === "/cp/settings" && first) router.replace(first, { scroll: false });
   }, [wide, path, first, router]);
-  const parts: [string, string][] = [
-    ["/cp/ops/updates", t(k("cp.x.part_core"))],
-    ["/cp/ops/packages", t(k("cp.x.part_packages"))],
-    ["/cp/apps", t(k("cp.x.part_store"))],
-  ];
   const group = (g: SettingsRow["group"], heading: string) => {
     const mine = rows.filter((r) => r.group === g);
     if (!mine.length) return null;
@@ -144,23 +139,6 @@ export function SettingsList({ title }: { title: string }) {
                 line={state[r.id]?.line ?? (r.id.startsWith("app:") ? t(k("cp.x.s_app")) : "…")}
                 tone={state[r.id]?.tone ?? (r.id.startsWith("app:") ? "g" : "n")}
               />
-              {on && r.id === "updates" ? (
-                <nav aria-label={r.name} className="ms-12 flex flex-col gap-0.5 pb-1">
-                  {parts.map(([href, label]) => (
-                    <Link
-                      key={href}
-                      href={href}
-                      aria-current={under(path, href) ? "page" : undefined}
-                      className={cn(
-                        "flex h-11 items-center rounded-[var(--r-btn)] px-3 text-[length:var(--t-14)] outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                        under(path, href) ? "bg-muted font-extrabold text-foreground" : "font-semibold text-muted-foreground",
-                      )}
-                    >
-                      {label}
-                    </Link>
-                  ))}
-                </nav>
-              ) : null}
             </div>
           );
         })}
@@ -175,6 +153,41 @@ export function SettingsList({ title }: { title: string }) {
         {group("reach", t(k("cp.x.g_reach")))}
       </div>
     </>
+  );
+}
+
+/**
+ * «Шинэчлэл, апп»'s three parts — the core, the packages, the App Store — as tabs over its screen in the middle panel
+ * (docs/FRONTEND_MODERN.md: a screen's categories are tabs in its panel, never a menu under a menu row).
+ */
+export function UpdateTabs() {
+  const { t } = useI18n();
+  const path = usePathname() ?? "";
+  const served = useSettingsRows().length ? UPDATE_PARTS : [];
+  if (!UPDATE_PARTS.some((href) => under(path, href))) return null;
+  const label: Record<string, string> = {
+    "/cp/ops/updates": t(k("cp.x.part_core")),
+    "/cp/ops/packages": t(k("cp.x.part_packages")),
+    "/cp/apps": t(k("cp.x.part_store")),
+  };
+  return (
+    <nav aria-label={t(k("cp.x.part_core"))} className="mb-5 flex w-fit gap-1 rounded-[12px] bg-muted p-1">
+      {served.map((href) => (
+        <Link
+          key={href}
+          href={href}
+          aria-current={under(path, href) ? "page" : undefined}
+          className={cn(
+            "flex h-10 items-center rounded-[9px] px-4 text-[length:var(--t-14)] whitespace-nowrap outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+            under(path, href)
+              ? "bg-surface font-extrabold text-foreground shadow-sm"
+              : "font-semibold text-muted-foreground hover:text-foreground",
+          )}
+        >
+          {label[href] ?? href}
+        </Link>
+      ))}
+    </nav>
   );
 }
 

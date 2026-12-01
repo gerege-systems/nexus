@@ -30,7 +30,7 @@ import { NowCard, k } from "./kit";
 import { OrgsList } from "./orgs-list";
 import { atRoot, placeOf, type Place } from "./places";
 import { SearchBox } from "./search";
-import { SettingsList, SettingsNow } from "./settings-list";
+import { SettingsList, SettingsNow, UpdateTabs } from "./settings-list";
 import { Who } from "./who";
 
 const panel = "rounded-[var(--r-panel)] border border-line bg-surface";
@@ -172,6 +172,7 @@ export function PlaceFrame({
                 root && "max-lg:hidden",
               )}
             >
+              <UpdateTabs />
               {children}
             </main>
             {/* Right: «Одоо» — what the middle puts here, else the place's own. */}
