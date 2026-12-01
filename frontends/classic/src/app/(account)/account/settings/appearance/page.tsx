@@ -6,6 +6,7 @@ import { Button, cn, toast } from "@gerege-systems/ui";
 import { DEFAULT_LOOK, LOOK_ACCENTS, LookAccent, useTheme } from "@/shell/theme";
 import { TranslationKey, useI18n } from "@/shared/i18n";
 import { BoardSide, useBoardSide } from "@/shared/board-side";
+import { UiSwitch } from "@/shell/ui-switch";
 import { Preview, type Draft } from "./preview";
 
 /**
@@ -291,6 +292,7 @@ export default function AppearanceSettingsPage() {
   // The chosen category's controls: its presets, then its rows.
   const editor = (
     <>
+      {current.presets && <UiSwitch />}
       {current.presets && (
         <div className="grid grid-cols-2 gap-2">
           {PRESETS.map((preset) => {

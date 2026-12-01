@@ -508,6 +508,10 @@ jobs:
           - component: frontend
             context: ./frontends/modern
             dockerfile: Dockerfile
+          # The earlier frontend, served beside modern where a deployment offers the choice (UI_SWITCH, nexus_ui cookie).
+          - component: frontend-classic
+            context: ./frontends/classic
+            dockerfile: Dockerfile
           # The users' Grafana (deploy/grafana, docs/systems/MONITORING.md): a deployment runs it beside the API.
           - component: grafana
             context: ./deploy/grafana
@@ -535,6 +539,8 @@ jobs:
       # staged into it first (frontends/modern/scripts/generate-docs.mjs).
       - if: matrix.component == 'frontend'
         run: node frontends/modern/scripts/generate-docs.mjs
+      - if: matrix.component == 'frontend-classic'
+        run: node frontends/classic/scripts/generate-docs.mjs
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ${{ matrix.context }}
