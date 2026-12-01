@@ -25,9 +25,8 @@ type Method = "id" | "qr";
 type Phase = "idle" | "starting" | "waiting" | "expired" | "refused" | "error" | "success";
 // expires_at is absent for push sessions: e-ID reports no deadline for them, and
 // the API no longer invents one.
-// device_link_url is what the QR code draws; device_link is what this phone
-// opens. Both are the CA's https device link — the e-ID app where the OS hands
-// it over, the CA's /dl page otherwise. Legacy: one static link for both.
+// device_link_url is what the QR code draws; device_link is what this phone opens, through openEidApp
+// (shared/eid-app: never the CA's raw link, whose /dl page asks «Allow?»). Legacy: one static link for both.
 // v3 (qr_refresh): device_link_url is the first frame of a QR code redrawn
 // every second (QR_REFRESH), device_link the Web2App link, present only when
 // the start sent a callback.
