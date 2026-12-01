@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 
 import { Glyph, I, Icon, Tick, useSay, type Tone } from "@/shared/landing-kit";
 import { useBrand } from "@/shared/brand-context";
-import DeveloperSite, { CardGrid, DocLink, MainAction, Section, primaryButton, secondaryButton } from "@/features/dev/developer-site";
+import DeveloperSite, { CardGrid, DocLink, MainAction, secondaryButton } from "@/features/dev/developer-site";
 
 /**
  * The developer site's front door (developer.*, "/" for a stranger): who it is
@@ -23,7 +22,7 @@ export default function DeveloperLanding({ next, docsBase }: { next: string; doc
     {
       tone: "blue",
       icon: I.key,
-      path: "/dev/apps",
+      path: "/dev/login",
       title: say("Миний аппууд", "My apps"),
       text: say(
         `«${brand.name}-ээр нэвтрэх» OAuth2 клиентээ бүртгэж, client_id ба нууцаа авна.`,
@@ -33,7 +32,7 @@ export default function DeveloperLanding({ next, docsBase }: { next: string; doc
     {
       tone: "violet",
       icon: I.link,
-      path: "/dev/apps/redirects",
+      path: "/dev/login",
       title: say("Буцах хаягууд", "Redirect URIs"),
       text: say(
         "Нэвтэрсний дараа хэрэглэгч буцах хаягууд — зөвхөн бүртгэсэн нь зөвшөөрөгдөнө.",
@@ -43,28 +42,28 @@ export default function DeveloperLanding({ next, docsBase }: { next: string; doc
     {
       tone: "teal",
       icon: I.eye,
-      path: "/dev/apps/scopes",
+      path: "/dev/login",
       title: say("Хамрах хүрээ", "Scopes"),
       text: say("Апп тань хэрэглэгчээс юуг асуухыг сонгоно.", "Choose what your app asks the user for."),
     },
     {
       tone: "amber",
       icon: I.shield,
-      path: "/dev/apps/signing-keys",
+      path: "/dev/login",
       title: say("Гарын үсгийн түлхүүр", "Signing keys"),
       text: say("id_token-ийг шалгах нийтийн түлхүүрүүд.", "The public keys that verify an id_token."),
     },
     {
       tone: "sky",
       icon: I.pulse,
-      path: "/dev/apps/audit",
+      path: "/dev/login",
       title: say("Хэрэглээ", "Activity"),
       text: say("Аппаараа хэн, хэзээ нэвтэрснийг харна.", "Who signed in through your app, and when."),
     },
     {
       tone: "eid",
       icon: I.fingerprint,
-      path: "/dev/ca",
+      path: "/dev/eid",
       title: ca,
       text: say(
         `Иргэнийг ${brand.eid.name}-ээр баталгаажуулах (AUTH) эсвэл гарын үсэг зуруулах (SIGN) бол итгэмжлэгдсэн тал болох өргөдөл.`,
@@ -117,7 +116,7 @@ export default function DeveloperLanding({ next, docsBase }: { next: string; doc
                 </p>
                 <div className="mt-7 flex flex-wrap gap-3">
                   <MainAction />
-                  <Link href="/dev/start" className={secondaryButton}>
+                  <Link href="/dev/login" className={secondaryButton}>
                     {say("5 минутад холбох", "Connect in 5 minutes")}
                   </Link>
                 </div>
@@ -155,7 +154,7 @@ export default function DeveloperLanding({ next, docsBase }: { next: string; doc
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
               {views.map((view) => (
                 <div
-                  key={view.path}
+                  key={view.title}
                   className="flex min-h-[150px] flex-col items-start gap-2 rounded-[18px] border border-line bg-surface p-4.5"
                 >
                   <Icon tone={view.tone}>
@@ -236,8 +235,8 @@ export default function DeveloperLanding({ next, docsBase }: { next: string; doc
                     "Апп бүртгэхээс эхний нэвтрэлт хүртэл — дөрвөн алхам, код.",
                     "From registering an app to the first sign-in — four steps and the code.",
                   ),
-                  href: "/dev/start",
-                  tag: "/dev/start",
+                  href: "/dev/login",
+                  tag: "/dev/login",
                 },
                 {
                   tone: "violet",
@@ -247,8 +246,8 @@ export default function DeveloperLanding({ next, docsBase }: { next: string; doc
                     "Урсгал, endpoint, scope, token, түлхүүр — лавлах.",
                     "Flow, endpoints, scopes, tokens and keys — the reference.",
                   ),
-                  href: "/dev/oidc",
-                  tag: "/dev/oidc",
+                  href: "/dev/docs",
+                  tag: "/dev/docs",
                 },
                 {
                   tone: "eid",
