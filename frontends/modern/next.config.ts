@@ -39,6 +39,16 @@ const nextConfig: NextConfig = {
       // The docs site's decks moved from /docs/slides to /docs/presentations (2026-11-19).
       { source: "/docs/slides", destination: "/docs/presentations", permanent: true },
       { source: "/docs/slides/:path*", destination: "/docs/presentations/:path*", permanent: true },
+      // developer.*'s sections became three goals in three panels (2026-12-01, docs/FRONTEND_MODERN.md row 7): the
+      // OAuth2 client screens are «{brand}-аар нэвтрүүлэх», the CA application «e-ID-г шууд ашиглах», the inbox,
+      // workspace and account the bar's bell and popup.
+      { source: "/dev/start", destination: "/dev/build", permanent: false },
+      { source: "/dev/oidc", destination: "/dev/docs", permanent: false },
+      { source: "/dev/apps/keys", destination: "/dev/login?platform=server", permanent: false },
+      { source: "/dev/apps", destination: "/dev/login", permanent: false },
+      { source: "/dev/apps/:path*", destination: "/dev/login", permanent: false },
+      { source: "/dev/ca", destination: "/dev/eid", permanent: false },
+      { source: "/dev/:page(inbox|workspace|account)", destination: "/dev", permanent: false },
       // A person has no App Store (an organisation's is /apps): its old address goes home.
       { source: "/:portal(account|me)/apps", destination: "/account/dashboard", permanent: false },
       // «Аюулгүй байдал» (sign-in methods, passkeys, mail, leaving) and its phone and e-mail pages are gone (2026-11-12).

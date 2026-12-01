@@ -1,16 +1,14 @@
 "use client";
 
 /**
- * The developer site's page parts, drawn from one design: a page is a header
- * (its path, title, lede and one action), an optional notice, a row of tiles,
- * then blocks under small capital labels — a table whose rows open in the
- * side panel, cards, key–value rows, code, a bullet list, a dashed «add» row.
- * The side panel («Дэлгэрэнгүй») is the shell's right column; a page fills it
- * with <DevSide>. Colours are the theme's tokens, so every distribution's
- * accent shows through.
+ * The OAuth2 client screens' page parts (app/(apps)/apps/sso-clients): a page is
+ * a header (its path, title, lede and one action), an optional notice, a row of
+ * tiles, then blocks under small capital labels — a table whose rows open in the
+ * side block, cards, key–value rows, code, a bullet list, a dashed «add» row.
+ * The developer site itself is the console's goals now (console-frame); <DevSide>
+ * draws in place, under the page. Colours are the theme's tokens.
  */
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { useState, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -19,17 +17,9 @@ import { useI18n } from "@/shared/i18n";
 // ---------------------------------------------------------------------------
 // Side panel
 
-// undefined: no developer frame around (a shared screen drawn elsewhere); null: the frame, not mounted yet.
-export const DevSideContext = createContext<HTMLElement | null | undefined>(undefined);
-
-/**
- * Puts its children in the shell's «Дэлгэрэнгүй» column (below the page on a narrow screen).
- * Outside the developer frame — a screen it shares with the workspace — they are drawn in place.
- */
+/** The «Дэлгэрэнгүй» block, under the page: what a row picked opens. */
 export function DevSide({ children }: { children: ReactNode }) {
-  const el = useContext(DevSideContext);
-  if (el === undefined) return <div className="mt-4 rounded-[18px] border border-line bg-surface px-[18px] pt-3 pb-5">{children}</div>;
-  return el ? createPortal(children, el) : null;
+  return <div className="mt-4 rounded-[18px] border border-line bg-surface px-[18px] pt-3 pb-5">{children}</div>;
 }
 
 /** What the side panel says when nothing is chosen. */
@@ -341,13 +331,6 @@ export function Table({
   onPick?: (id: string) => void;
   empty?: ReactNode;
 }) {
-  // In the developer frame a table is never without a pick: nothing chosen, its first row is — the side
-  // column always shows something (the design, 2026-11-19).
-  const inFrame = useContext(DevSideContext) !== undefined;
-  const first = rows[0]?.id;
-  useEffect(() => {
-    if (inFrame && onPick && !picked && first) onPick(first);
-  }, [inFrame, onPick, picked, first]);
   return (
     <div className="mb-3.5 overflow-hidden rounded-[18px] border border-line bg-surface">
       <div className="hidden h-[38px] items-center gap-3 border-b border-line bg-background px-4 text-[11px] font-semibold tracking-[.06em] text-subtle uppercase sm:flex">

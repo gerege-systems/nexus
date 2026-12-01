@@ -1,5 +1,2 @@
-import DevGuideBuild from "@/features/dev/dev-guide-build";
-
-export default function DevGuideBuildPage() {
-  return <DevGuideBuild />;
-}
+// Goal 1 «Nexus дээр апп бүтээх».
+export { default } from "@/features/dev/goal-build";
