@@ -78,13 +78,13 @@ async function stubHome(page: Page, { apps }: { apps: unknown[] }) {
 
 const home = (baseURL: string | undefined) => `http://localhost:${new URL(baseURL!).port}/my/dashboard`;
 
-test("the home is the person's board", async ({ page, baseURL }) => {
+test("the home is the person's desk", async ({ page, baseURL }) => {
   await stubHome(page, { apps: [] });
   await page.goto(home(baseURL));
 
-  // The home: the greeting and what is left to do; no apps card (2026-11-22, the owner's).
-  await expect(page.getByRole("heading", { name: `Сайн байна уу, ${ME.name}` })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Танд хийх зүйл" })).toBeVisible();
+  // The home is esign's desk (shared/desk): what waits on the person, and «Одоо» beside it; no apps card.
+  await expect(page.getByRole("heading", { name: "Таны ээлж" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Одоо" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Миний аппууд" })).toHaveCount(0);
 });
 
@@ -93,8 +93,8 @@ test("on a phone the page never scrolls sideways", async ({ browser, baseURL }) 
   const page = await context.newPage();
   await stubHome(page, { apps: [] });
   await page.goto(home(baseURL));
-  // The greeting, not the first mention of the name: the bar's account pill holds it too, folded away on a phone.
-  await expect(page.getByRole("heading", { name: `Сайн байна уу, ${ME.name}` })).toBeVisible();
+  // The desk's list of what waits, drawn before its width is measured.
+  await expect(page.getByRole("heading", { name: "Таны ээлж" })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
   // Nor is anything cut off: the shell's panes hide their overflow, so a card

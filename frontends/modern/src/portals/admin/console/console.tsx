@@ -30,6 +30,7 @@ import { Sidebar, SidebarGroup, SidebarItem, SidebarSection, useSidebar } from "
 import { Spinner } from "@/components/ui/spinner";
 import { TopNav } from "@/components/ui/top-nav";
 import { cn } from "@/lib/utils";
+import { place, placesBar, sidePanel, workPanel } from "@/shared/frame-panels";
 
 import { cp, Unauthorized, type ConsoleTile, type Operator } from "@/portals/admin/console/api";
 import { MenuIcon } from "@/shell/icons";
@@ -747,7 +748,7 @@ export default function Console({
     );
     return (
       <ConsoleContext.Provider value={consoleValue}>
-        <div className="flex h-dvh overflow-hidden bg-background text-foreground">
+        <div data-modern-frame className="flex h-dvh overflow-hidden bg-[var(--c-ground)] text-foreground">
           <ShellRail
             tiles={appTiles}
             label={t("cp.field.apps")}
@@ -769,7 +770,7 @@ export default function Console({
             header={card}
             footer={menuFoot}
             className={cn(
-              "h-auto bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3",
+              "h-auto bg-surface md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3",
               panelOpen && "lg:flex",
             )}
           >
@@ -783,7 +784,7 @@ export default function Console({
           </Sidebar>
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <TopNav
-              className="h-[68px] shrink-0 gap-5 border-line bg-card px-6 max-sm:px-4"
+              className="h-[72px] shrink-0 gap-5 border-transparent bg-transparent px-5 max-sm:px-4"
               logo={
                 <div className="flex min-w-0 items-center gap-2">
                   <IconButton
@@ -802,19 +803,14 @@ export default function Console({
                     onClick={togglePanel}
                   />
                   {/* The bar's sections from lg (the trail below it). */}
-                  <nav aria-label={t("cp.field.apps")} className="ms-2 hidden h-[67px] items-stretch gap-1 lg:flex">
+                  <nav aria-label={t("cp.field.apps")} className={placesBar}>
                     {consoleSections.map((item) => (
                       <Link
                         key={item.id}
                         href={item.href}
                         data-bar-section
                         aria-current={item.id === consoleSection ? "page" : undefined}
-                        className={cn(
-                          "flex h-full items-center px-3 text-[15px] whitespace-nowrap",
-                          item.id === consoleSection
-                            ? "font-bold text-foreground shadow-[inset_0_-3px_0_currentColor]"
-                            : "font-semibold text-subtle hover:text-foreground",
-                        )}
+                        className={place(item.id === consoleSection)}
                       >
                         {item.label}
                       </Link>
@@ -847,12 +843,12 @@ export default function Console({
             />
             {/* The work area and, from lg, the right column: what a screen picked (shared/board-side), else the operator. */}
             <div className="flex min-h-0 flex-1">
-              <main data-work-area className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+              <main data-work-area className={workPanel}>
                 {settingsTabs}
                 {startBanner}
                 {children}
               </main>
-              <div data-side-column className="hidden w-[340px] shrink-0 overflow-y-auto border-s border-line bg-surface lg:block">
+              <div data-side-column className={sidePanel}>
                 <div id={BOARD_SIDE} className="peer" />
                 <div className="peer-[:not(:empty)]:hidden">
                   <OperatorSide name={operator.name || operator.email} email={operator.email} role={t(`cp.role.${operator.role}`)} />
@@ -935,7 +931,7 @@ export default function Console({
               a page whose tables want the width. `relative`, so an sr-only
               label deep in a long page resolves against this pane and not
               the document. */}
-          <main data-work-area className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+          <main data-work-area className={cn(workPanel, "lg:me-5")}>
             {startBanner}
             {children}
           </main>

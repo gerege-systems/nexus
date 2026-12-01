@@ -11,13 +11,14 @@
 // organisations (GET /me/directory/organisations). An open organisation lets them in at once; the rest decide
 // (docs/REQUESTS.md).
 
-import { useEffect, useState } from "react";
+import { useId, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, Check, MessageCircle, QrCode, Search, Send } from "lucide-react";
+import { Building2, Check, MessageCircle, QrCode, Send } from "lucide-react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { describeError } from "@/shared/api/error";
@@ -33,6 +34,7 @@ type Organisation = { slug: string; name: string };
 
 export function AskToJoinDialog({ onClose, onAsked }: { onClose: () => void; onAsked: () => void }) {
   const { t } = useI18n();
+  const id = useId();
   const router = useRouter();
   // A citizen writes to an organisation from their home only (open_org_conversation);
   // the switcher opens this dialog in an organisation too.
@@ -143,18 +145,13 @@ export function AskToJoinDialog({ onClose, onAsked }: { onClose: () => void; onA
 
           {/* Or one of the registered organisations. */}
           <div className="flex flex-col gap-2">
-            <label className="flex h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-muted">
-              <Search className="size-4 shrink-0" aria-hidden />
-              <span className="sr-only">{t("me.join.search")}</span>
-              <input
-                type="text"
-                role="searchbox"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t("me.join.search")}
-                className="min-w-0 flex-1 border-0 bg-transparent text-sm text-foreground outline-none"
-              />
-            </label>
+            <Input
+              type="search"
+              aria-label={t("me.join.search")}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("me.join.search")}
+            />
             <ul className="m-0 max-h-52 list-none overflow-y-auto rounded-xl border border-line p-0">
               {found === null ? (
                 <li className="px-3 py-2.5 text-sm text-muted">…</li>
@@ -204,13 +201,16 @@ export function AskToJoinDialog({ onClose, onAsked }: { onClose: () => void; onA
             </ul>
           </div>
 
-          <Input
-            value={slug}
-            onChange={(e) => setSlug(e.target.value)}
-            placeholder={t("me.join.code_placeholder")}
-            label={t("me.join.code")}
-            className="font-mono"
-          />
+          <Field>
+            <FieldLabel htmlFor={`${id}-code`}>{t("me.join.code")}</FieldLabel>
+            <Input
+              id={`${id}-code`}
+              value={slug}
+              onChange={(e) => setSlug(e.target.value)}
+              placeholder={t("me.join.code_placeholder")}
+              className="font-mono"
+            />
+          </Field>
           {failed ? (
             <Alert variant="danger" live>
               {failed}

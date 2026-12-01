@@ -13,7 +13,6 @@ import { cn } from "@/lib/utils";
 import { IconButton } from "@/components/ui/icon-button";
 import { BOARD_SIDE, MenuHead, menuTitle, useMenuFold } from "@/shared/board-side";
 import { useI18n } from "@/shared/i18n";
-import { BrandFoot } from "@/shell/brand-foot";
 import { GroupModeSwitch } from "@/shell/group-mode-switch";
 
 export { MenuHead, menuTitle };
@@ -37,7 +36,7 @@ function Badge({ n, corner }: { n?: number; corner?: boolean }) {
   return (
     <span
       className={cn(
-        "grid h-[20px] min-w-[20px] place-items-center rounded-full bg-[var(--board)] px-1.5 text-[11px] font-bold text-on-accent",
+        "grid h-5 min-w-5 place-items-center rounded-full bg-[var(--c-yellow)] px-1.5 text-[length:var(--t-12)] font-extrabold text-[var(--c-ink)]",
         corner ? "absolute -top-1 -right-1" : "ms-auto",
       )}
     >
@@ -106,8 +105,8 @@ export function SideMenu({
       </nav>
     );
   return (
-    <nav aria-label={label} data-board-menu className="flex flex-col gap-1">
-      <div className={cn(tray, "self-start overflow-x-auto lg:hidden")}>
+    <nav aria-label={label} data-board-menu className="flex flex-col gap-2">
+      <div className={cn(tray, "max-w-full self-start overflow-x-auto lg:hidden")}>
         {items.map((item) =>
           item.key === current ? (
             <Row key={item.key} item={item} aria-current="page" className={tileOn}>
@@ -134,14 +133,14 @@ export function SideMenu({
               item={item}
               aria-current={item.key === current ? "page" : undefined}
               className={cn(
-                "flex h-[52px] items-center gap-3 rounded-[10px] px-3 text-[14.5px] [&>svg]:size-4",
-                item.key === current
-                  ? "bg-[color-mix(in_srgb,var(--board)_12%,transparent)] font-bold text-foreground"
-                  : "font-semibold text-foreground/80 hover:bg-surface-hover",
+                // A row is a card (esign's): the icon on a soft tile, the name, a count; the open one ringed in ink.
+                "flex min-h-[60px] items-center gap-3 rounded-[var(--r-card)] border bg-surface px-3 text-[length:var(--t-14)] font-bold text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                "[&>svg]:box-content [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:rounded-[10px] [&>svg]:bg-muted [&>svg]:p-2.5",
+                item.key === current ? "border-2 border-foreground px-[11px]" : "border-line hover:bg-muted/60",
               )}
             >
               {item.icon}
-              {item.label}
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
               <Badge n={item.count} />
             </Row>
           </React.Fragment>
@@ -152,7 +151,7 @@ export function SideMenu({
   );
 }
 
-const heading = "px-3 pb-2 text-[11.5px] font-extrabold tracking-[0.08em] text-subtle uppercase";
+const heading = "px-1 pb-1 text-[length:var(--t-12)] font-extrabold tracking-[0.06em] text-muted-foreground uppercase";
 
 /**
  * A screen with its menu, in three columns on a computer as contract.mn draws it, the frame's whole width.
@@ -169,22 +168,25 @@ export function WithMenu({ menu, children }: { menu: React.ReactNode; children: 
     <div
       data-three
       className={cn(
-        "grid items-start gap-7 lg:gap-0",
+        // Three panels on the ground (esign's): white, 24px corners, 20px between and around them.
+        "grid grid-cols-[minmax(0,1fr)] items-start gap-7 lg:gap-5 lg:px-5 lg:pb-5",
         open ? "lg:grid-cols-[310px_minmax(0,1fr)_340px]" : "lg:grid-cols-[72px_minmax(0,1fr)_340px]",
       )}
     >
       <div
         className={cn(
-          "lg:sticky lg:top-[72px] lg:flex lg:h-[calc(100dvh-72px)] lg:flex-col lg:overflow-y-auto lg:border-e lg:border-line lg:bg-surface lg:pt-3",
-          open ? "lg:px-3" : "lg:px-0",
+          "min-w-0 lg:sticky lg:top-[72px] lg:flex lg:h-[calc(100dvh-92px)] lg:flex-col lg:overflow-y-auto lg:rounded-[var(--r-panel)] lg:border lg:border-line lg:bg-surface lg:pt-4",
+          open ? "lg:px-4" : "lg:px-0",
         )}
       >
         <Folded.Provider value={!open}>{menu}</Folded.Provider>
         <MenuFoot open={open} toggle={toggle} />
       </div>
-      <div className="flex min-w-0 flex-col gap-4 lg:min-h-[calc(100dvh-72px)] lg:px-6 lg:pt-3 lg:pb-10">{children}</div>
+      <div className="@container flex min-w-0 flex-col gap-4 lg:min-h-[calc(100dvh-92px)] lg:rounded-[var(--r-panel)] lg:border lg:border-line lg:bg-surface lg:px-6 lg:pt-4 lg:pb-24">
+        {children}
+      </div>
       {/* The right column: what the screen picked (portalled in), else the account at a glance (./side-default). */}
-      <div className="hidden lg:sticky lg:top-[72px] lg:block lg:h-[calc(100dvh-72px)] lg:overflow-y-auto lg:border-s lg:border-line lg:bg-surface">
+      <div className="hidden lg:sticky lg:top-[72px] lg:block lg:h-[calc(100dvh-92px)] lg:overflow-y-auto lg:rounded-[var(--r-panel)] lg:border lg:border-line lg:bg-surface">
         <div id={BOARD_SIDE} className="peer" />
         <div className="peer-[:not(:empty)]:hidden">
           <SideDefault />
@@ -207,7 +209,7 @@ export function MenuFoot({ open, toggle }: { open: boolean; toggle: () => void }
     />
   );
   return (
-    <div className="sticky bottom-0 mt-auto hidden flex-col bg-surface lg:flex">
+    <div className="sticky bottom-0 mt-auto hidden flex-col bg-surface pt-2 pb-4 lg:flex">
       {open ? (
         // The organisation panel's tray (shell/group-mode-switch) without the app rail's segment, a person has no rail: their menus
         // have no groups to fold, so their modes stand as when a menu fits; the fold is its last segment.
@@ -215,7 +217,6 @@ export function MenuFoot({ open, toggle }: { open: boolean; toggle: () => void }
       ) : (
         <div className="flex h-9 items-center justify-center">{fold("size-9 rounded-[10px]")}</div>
       )}
-      <BrandFoot compact={!open} className={cn("mt-2", open && "-mx-3")} />
     </div>
   );
 }

@@ -4,6 +4,13 @@
  */
 export const messages = {
   "messages.view.title": { mn: "Харилцаа", en: "Conversations" },
+  "talk.placeholder": { mn: "Асуу, эсвэл чатла…", en: "Ask, or chat…" },
+  "talk.ask": { mn: "Асуултаа бичнэ үү…", en: "Write your question…" },
+  "talk.chats": { mn: "Яриа", en: "Chats" },
+  "talk.fold": { mn: "Хураах", en: "Fold" },
+  "talk.new": { mn: "Шинэ яриа", en: "New conversation" },
+  "talk.ai_sub": { mn: "Шууд хариулна", en: "Answers at once" },
+  "talk.ai_hello": { mn: "Сайн байна уу! Юу ч асуугаарай.", en: "Hello! Ask anything." },
   "messages.view.chat": { mn: "Чат", en: "Chat" },
   "messages.view.chats": { mn: "Мессеж", en: "Messages" },
   "messages.sub.chats": { mn: "Байгууллага, хүмүүстэй хийсэн яриа", en: "Your conversations with organisations and people" },

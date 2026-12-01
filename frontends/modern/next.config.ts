@@ -56,6 +56,11 @@ const nextConfig: NextConfig = {
       // A person's «API ба Webhook» is gone (2026-11-14); an organisation's stays (/settings/api).
       { source: "/:portal(account|me)/settings/api", destination: "/account/settings/integrations", permanent: false },
       // The organisation's side of the board is gone: its screens are the shell's (docs/PORTALS.md, step 3, 2026-11-20).
+      // «Миний тайлан» opens in «Тайлан ба мониторинг»'s popup (portals/me/home/reports-me).
+      { source: "/account/report", destination: "/account/overview?r=mine", permanent: false },
+      // «Файлын сан» is the lower half of «Холболт ба файл» (features/integrations/connections).
+      { source: "/account/settings/storage", destination: "/account/settings/integrations", permanent: false },
+      { source: "/org/:org/settings/storage", destination: "/org/:org/settings/integrations", permanent: false },
       { source: "/board/org", destination: "/org/dashboard", permanent: false },
       { source: "/board/org/settings/:part(profile|details)?", destination: "/org/settings/general", permanent: false },
       { source: "/board/org/settings/door", destination: "/org/settings/join", permanent: false },

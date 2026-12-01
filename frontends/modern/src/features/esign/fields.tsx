@@ -7,15 +7,12 @@
  */
 
 import React from "react";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { useI18n } from "@/shared/i18n";
 
-/**
- * A labelled single-choice field over the design system's Select. Radix cannot
- * carry an empty string as a value, so a "not chosen" option travels as
- * `SELECT_NONE` and comes back to the caller as "".
- */
-export const SELECT_NONE = "__none__";
-
+/** A labelled single choice; an option may carry "" (e.g. «not chosen»), and a cleared field comes back as "". */
 export function SelectField({
   id,
   label,
@@ -25,7 +22,6 @@ export function SelectField({
   options,
   disabled,
   helperText,
-  size,
   className,
   placeholder,
 }: {
@@ -37,32 +33,43 @@ export function SelectField({
   options: { value: string; label: string }[];
   disabled?: boolean;
   helperText?: string;
-  size?: "sm" | "md" | "lg";
   className?: string;
   placeholder?: string;
 }) {
   const autoId = React.useId();
   const fieldId = id ?? autoId;
   return (
-    <div className={`flex flex-col gap-1.5 ${className ?? ""}`}>
-      <label htmlFor={fieldId} className={`text-sm font-medium text-foreground ${hideLabel ? "sr-only" : ""}`}>
+    <Field className={className}>
+      <FieldLabel htmlFor={fieldId} className={hideLabel ? "sr-only" : undefined}>
         {label}
-      </label>
-      <Select
-        value={value === "" ? SELECT_NONE : value}
-        onValueChange={(next) => onValueChange(next === SELECT_NONE ? "" : next)}
+      </FieldLabel>
+      <Combobox
+        id={fieldId}
+        value={value}
+        onChange={(next) => onValueChange(next ?? "")}
+        options={options}
         disabled={disabled}
-      >
-        <SelectTrigger id={fieldId} size={size} placeholder={placeholder} />
-        <SelectContent>
-          {options.map((option) => (
-            <SelectItem key={option.value || SELECT_NONE} value={option.value === "" ? SELECT_NONE : option.value}>
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      {helperText && <p className="text-xs text-subtle">{helperText}</p>}
-    </div>
+        placeholder={placeholder}
+      />
+      {helperText && <FieldDescription>{helperText}</FieldDescription>}
+    </Field>
+  );
+}
+
+/** The signer's registration number, typed upper-case, for signing on another person's phone. */
+export function SignerIdField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const { t } = useI18n();
+  return (
+    <Field>
+      <FieldLabel htmlFor="esign-signer-id">{`${t("esign.field.signer_id")} *`}</FieldLabel>
+      <Input
+        id="esign-signer-id"
+        value={value}
+        onChange={(event) => onChange(event.target.value.toUpperCase())}
+        placeholder={t("esign.field.signer_id_placeholder")}
+        autoFocus
+      />
+      <FieldDescription>{t("esign.message.signer_id_hint")}</FieldDescription>
+    </Field>
   );
 }

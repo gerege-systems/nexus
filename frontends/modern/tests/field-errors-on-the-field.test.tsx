@@ -76,7 +76,8 @@ test("a username somebody has is the field's error; another refusal is the form'
   expect(await screen.findByText("profile.username.taken")).toBeTruthy();
   expect(field.getAttribute("aria-invalid")).toBe("true");
   expect(described(field)).toContain("profile.username.taken");
-  expect(screen.queryByRole("alert")).toBeNull();
+  // The only alert is the field's own error (FieldError), not the form's.
+  expect(screen.getAllByRole("alert").map((alert) => alert.textContent)).toEqual(["profile.username.taken"]);
 
   api.setUsername.mockRejectedValueOnce(new ApiError("deadlock detected", 500));
   await person.type(field, "2");
@@ -102,7 +103,8 @@ test("on /login/set-password a repeat that differs is the repeat field's error, 
   expect(described(repeat)).toContain("auth.hint.password_length");
   expect(document.activeElement).toBe(repeat);
   expect(screen.getByLabelText(/auth\.field\.new_password/).getAttribute("aria-invalid")).not.toBe("true");
-  expect(screen.queryByRole("alert")).toBeNull();
+  // The only alert is the field's own error (FieldError), not the form's.
+  expect(screen.getAllByRole("alert").map((alert) => alert.textContent)).toEqual(["auth.message.password_mismatch"]);
   expect(auth.redeemCode).not.toHaveBeenCalled();
 
   // Typing in it again withdraws the complaint.

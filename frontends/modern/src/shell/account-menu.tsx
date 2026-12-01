@@ -131,8 +131,8 @@ export function AccountMenu({
   // five: menu items still, so the arrow keys walk them like the rest.
   const segment = (on: boolean) =>
     cn(
-      "h-9 min-w-0 flex-auto justify-center gap-1 overflow-hidden rounded-full! px-1 text-[13px] [&_svg]:size-3.5 [&_svg]:shrink-0",
-      on ? "bg-accent-soft font-bold text-accent-subtle-foreground data-[highlighted]:bg-accent-soft" : "font-semibold text-subtle",
+      "h-9 min-w-0 flex-auto justify-center gap-1 overflow-hidden rounded-[6px]! px-2 text-[13px] whitespace-nowrap [&_svg]:size-3.5 [&_svg]:shrink-0",
+      on ? "bg-surface font-bold text-foreground shadow-sm data-[highlighted]:bg-surface" : "font-semibold text-subtle",
     );
   const avatar = (size: string) => <span className={cn("initials grid shrink-0 place-items-center", size)}>{initials}</span>;
 
@@ -160,18 +160,16 @@ export function AccountMenu({
   // small segments, and signing out.
   if (variant === "pill" || variant === "foot") {
     const foot = variant === "foot";
-    // A choice as a pill in a white track, the chosen one a soft accent bubble.
+    // A choice as esign's segment: a grey track, the chosen one white, raised and bold.
     const quick = (on: boolean) =>
       cn(
-        "h-9 min-w-0 justify-center gap-1 rounded-full! px-1 text-[13px] [&_svg]:size-[15px]",
-        on
-          ? "bg-accent-soft font-bold text-accent data-[highlighted]:bg-accent-soft [&_svg]:text-accent"
-          : "font-medium text-foreground/80",
+        "h-9 min-w-0 justify-center gap-1 rounded-[6px]! px-2 text-[13px] whitespace-nowrap [&_svg]:size-[15px]",
+        on ? "bg-surface font-bold text-foreground shadow-sm data-[highlighted]:bg-surface" : "font-semibold text-subtle",
       );
-    const track = "grid auto-cols-fr grid-flow-col gap-1 rounded-full border border-line bg-surface p-1";
+    const track = "grid auto-cols-fr grid-flow-col gap-1 rounded-[9px] bg-background-muted p-[3px]";
     // Every row as tall as the cards above and below it (52px): one rhythm down the menu.
     const item = "h-[52px] gap-3 rounded-xl px-2.5 text-sm font-semibold text-foreground [&_svg]:size-[17px] [&_svg]:text-subtle";
-    const label = "text-[11px] font-bold tracking-[0.06em] text-subtle uppercase";
+    const label = "text-xs font-bold tracking-[0.06em] text-subtle uppercase";
     return (
       <DropdownMenu open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger asChild>
@@ -383,10 +381,10 @@ export function AccountMenu({
             <>
               <DropdownMenuSeparator className="mx-1.5" />
               <div className="flex flex-col gap-2 px-1.5 py-2.5">
-                <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
+                <DropdownMenuLabel className="org-faint px-1 py-0 text-xs font-extrabold tracking-[0.08em] uppercase">
                   {t("base.field.language")}
                 </DropdownMenuLabel>
-                <div className={"flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1"}>
+                <div className={"flex min-w-0 gap-1 rounded-[9px] bg-background-muted p-[3px]"}>
                   {LOCALES.map((option) => (
                     <DropdownMenuItem
                       key={option.code}
@@ -404,10 +402,10 @@ export function AccountMenu({
                 </div>
               </div>
               <div className="flex flex-col gap-2 px-1.5 pt-1 pb-2.5">
-                <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
+                <DropdownMenuLabel className="org-faint px-1 py-0 text-xs font-extrabold tracking-[0.08em] uppercase">
                   {t("web.field.theme")}
                 </DropdownMenuLabel>
-                <div className="flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1">
+                <div className="flex min-w-0 gap-1 rounded-[9px] bg-background-muted p-[3px]">
                   {MODES.map(({ value, icon: Icon, labelKey }) => (
                     <DropdownMenuItem
                       key={value}
@@ -426,10 +424,10 @@ export function AccountMenu({
                 </div>
               </div>
               <div className="flex flex-col gap-2 px-1.5 pt-1 pb-2.5">
-                <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
+                <DropdownMenuLabel className="org-faint px-1 py-0 text-xs font-extrabold tracking-[0.08em] uppercase">
                   {t("web.field.text_size")}
                 </DropdownMenuLabel>
-                <div className="flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1">
+                <div className="flex min-w-0 gap-1 rounded-[9px] bg-background-muted p-[3px]">
                   <TextSizeItems className={segment} onSelect={keepOpen} />
                 </div>
               </div>

@@ -50,7 +50,6 @@ export const web = {
   "web.phone.filter_current": { mn: "Шүүх: {label}", en: "Filter: {label}" },
   "web.phone.clear": { mn: "Цэвэрлэх", en: "Clear" },
   "web.phone.clear_filter": { mn: "Шүүлтүүр арилгах", en: "Clear the filter" },
-  "web.phone.clear_search": { mn: "Хайлт цэвэрлэх", en: "Clear the search" },
   "web.phone.search_people": { mn: "Нэр, и-мэйл, регистрээр хайх", en: "Search by name, e-mail or registration number" },
   "web.phone.you": { mn: "Та", en: "You" },
   "web.phone.menu": { mn: "Цэс", en: "Menu" },
@@ -376,8 +375,8 @@ export const web = {
   },
   "web.settings.security": { mn: "Аюулгүй байдал", en: "Security" },
   "web.settings.security_sub": {
-    mn: "Нэвтрэх нэр, нууц үг, passkey, и-мэйлээр ирэх мэдэгдэл.",
-    en: "Your username, password, passkeys and e-mail notifications.",
+    mn: "Нэвтрэх арга, и-мэйлээр ирэх мэдэгдэл, бүртгэл устгах.",
+    en: "How you sign in, e-mail notifications, deleting the account.",
   },
   // The person's own «Тохиргоо» (app/(account)/account/settings/layout.tsx).
   "web.settings.tab.appearance": { mn: "Харагдах байдал", en: "Appearance" },

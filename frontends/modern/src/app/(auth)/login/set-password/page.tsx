@@ -13,13 +13,15 @@
  * tries only, and the sign-in budget sits in front of the route.
  */
 
-import React, { Suspense, useEffect, useRef, useState } from "react";
+import React, { Suspense, useEffect, useId, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { KeyRound } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { NewPasswordFields } from "./new-password-fields";
 
 import { ApiError } from "@/shared/api/request";
 import { redeemCode } from "@/features/auth/api";
@@ -40,6 +42,7 @@ const MIN_LENGTH = 10;
 
 function SetPassword() {
   const { t } = useI18n();
+  const id = useId();
   const router = useRouter();
   const params = useSearchParams();
   const [email, setEmail] = useState(params.get("email") ?? "");
@@ -120,58 +123,46 @@ function SetPassword() {
               </Alert>
             )}
 
-            <Input
-              type="email"
-              label={t("auth.field.email")}
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-            <Input
-              label={t("auth.field.mailed_code")}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]*"
-              maxLength={8}
-              required
-              value={code}
-              onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-              className="[&_input]:font-mono [&_input]:tracking-[0.4em]"
-            />
-            <Input
-              type="password"
-              label={t("auth.field.new_password")}
-              autoComplete="new-password"
-              required
-              minLength={MIN_LENGTH}
-              value={password}
-              onChange={(event) => {
-                setPassword(event.target.value);
+            <Field>
+              <FieldLabel htmlFor={`${id}-email`}>{t("auth.field.email")}</FieldLabel>
+              <Input
+                id={`${id}-email`}
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor={`${id}-code`}>{t("auth.field.mailed_code")}</FieldLabel>
+              <Input
+                id={`${id}-code`}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]*"
+                maxLength={8}
+                required
+                value={code}
+                onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
+                className="[&_input]:font-mono [&_input]:tracking-[0.4em]"
+              />
+            </Field>
+            <NewPasswordFields
+              password={password}
+              again={again}
+              onPassword={(value) => {
+                setPassword(value);
                 setMismatch(false);
               }}
-              aria-describedby="password-length-hint"
-            />
-            {/* The mismatch is a fact about this field: the library's Input marks it
-                invalid, points it at the words under it, and Save focuses it. */}
-            <Input
-              ref={repeat}
-              type="password"
-              label={t("auth.field.repeat_password")}
-              autoComplete="new-password"
-              required
-              minLength={MIN_LENGTH}
-              value={again}
-              onChange={(event) => {
-                setAgain(event.target.value);
+              onAgain={(value) => {
+                setAgain(value);
                 setMismatch(false);
               }}
-              error={mismatch ? t("auth.message.password_mismatch") : undefined}
-              aria-describedby="password-length-hint"
+              mismatch={mismatch}
+              minLength={MIN_LENGTH}
+              repeat={repeat}
             />
-            <p id="password-length-hint" className="text-xs text-muted">
-              {t("auth.hint.password_length")}
-            </p>
 
             <Button type="submit" loading={busy} className="w-full">
               {t("auth.action.save_password")}

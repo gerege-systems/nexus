@@ -10,7 +10,7 @@
 // as rows with counts over them, each row opening a sheet with its facts and
 // actions, the add flow as an «Урих» sheet, and the audit tab beside it.
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import Link from "next/link";
 import { Clock, Search, UserPlus } from "lucide-react";
 
@@ -36,6 +36,7 @@ import {
 } from "@/shared/phone-ui";
 import { initialsOf } from "@/shell/user-menu";
 import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
@@ -366,6 +367,7 @@ function InviteSheet({
   onAdded: (created: CreatedOperator) => void;
 }) {
   const { t } = useI18n();
+  const id = useId();
   const [registration, setRegistration] = useState("");
   const [looking, setLooking] = useState(false);
   const [found, setFound] = useState(false);
@@ -415,9 +417,10 @@ function InviteSheet({
           </p>
         ) : null}
         <div className="flex items-end gap-2">
-          <div className="min-w-0 flex-1">
-            <Input label={t("cp.field.registration")} value={registration} onChange={(event) => setRegistration(event.target.value)} />
-          </div>
+          <Field className="min-w-0 flex-1">
+            <FieldLabel htmlFor={`${id}-reg`}>{t("cp.field.registration")}</FieldLabel>
+            <Input id={`${id}-reg`} value={registration} onChange={(event) => setRegistration(event.target.value)} />
+          </Field>
           <Button
             variant="outline"
             onClick={() => void lookUp()}
@@ -431,8 +434,14 @@ function InviteSheet({
         {found ? (
           <p className="m-0 rounded-lg bg-accent-soft px-3 py-2 text-xs text-accent">{t("cp.message.from_the_register", { name })}</p>
         ) : null}
-        <Input type="email" label={t("cp.field.email")} required value={email} onChange={(event) => setEmail(event.target.value)} />
-        <Input label={t("cp.field.name")} required value={name} onChange={(event) => setName(event.target.value)} />
+        <Field>
+          <FieldLabel htmlFor={`${id}-email`}>{t("cp.field.email")}</FieldLabel>
+          <Input id={`${id}-email`} type="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor={`${id}-name`}>{t("cp.field.name")}</FieldLabel>
+          <Input id={`${id}-name`} required value={name} onChange={(event) => setName(event.target.value)} />
+        </Field>
         <div className="flex flex-col gap-2">
           <span className="text-[13px] font-semibold text-foreground">{t("cp.field.role")}</span>
           <div role="radiogroup" aria-label={t("cp.field.role")} className="grid grid-cols-2 gap-1 rounded-[14px] bg-background-muted p-1">

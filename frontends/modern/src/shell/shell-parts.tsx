@@ -228,12 +228,10 @@ export function NavLink({
         href={href}
         onClick={onNavigate}
         className={cn(
-          "h-10! gap-2.5! rounded-[12px]! px-2! text-sm",
-          // The icon in its own 28px box: white on the current row, grey on the rest.
-          "[&>span:first-child]:size-7 [&>span:first-child]:justify-center [&>span:first-child]:rounded-[8px]",
-          active
-            ? "bg-accent-soft! font-bold text-accent-subtle-foreground! [&>span:first-child]:bg-surface [&>span:first-child]:text-accent"
-            : "font-semibold text-muted [&>span:first-child]:bg-background-subtle [&>span:first-child]:text-subtle dark:[&>span:first-child]:bg-background-muted",
+          // A row is a card (docs/FRONTEND_MODERN.md, esign's): the icon on a soft tile, the open one ringed in ink.
+          "h-auto! min-h-[52px] gap-3! rounded-[var(--r-card)]! border bg-surface! px-2.5! text-[length:var(--t-14)]! font-bold text-foreground!",
+          "[&>span:first-child]:size-9 [&>span:first-child]:justify-center [&>span:first-child]:rounded-[10px] [&>span:first-child]:bg-muted",
+          active ? "border-2 border-foreground px-[9px]!" : "border-line hover:bg-muted/60!",
         )}
       >
         {label}

@@ -243,7 +243,7 @@ export default function NotificationBell({
           aria-label={label}
           title={label}
           className={cn(
-            "relative inline-flex size-10 items-center justify-center rounded-[12px] border border-line bg-surface text-muted outline-none",
+            "relative inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-foreground outline-none",
             "transition-colors duration-[var(--duration-fast)] hover:bg-background-muted hover:text-foreground",
             "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             "tone-blue data-[state=open]:border-[var(--tone-line)] data-[state=open]:bg-[var(--tone-soft)] data-[state=open]:text-accent",

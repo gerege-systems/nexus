@@ -99,7 +99,8 @@ test("the account and its authenticator end in one request, then the console", a
   expect(again.getAttribute("aria-invalid")).toBe("true");
   expect(document.activeElement).toBe(again);
   expect(screen.getByLabelText(/setup\.field\.name/).getAttribute("aria-invalid")).not.toBe("true");
-  expect(screen.queryByRole("alert")).toBeNull();
+  // The only alert is the field's own error (FieldError), not the step's.
+  expect(screen.getAllByRole("alert").map((alert) => alert.textContent)).toEqual(["setup.message.password_mismatch"]);
 
   await person.clear(screen.getByLabelText(/setup\.field\.password_again/));
   await person.type(screen.getByLabelText(/setup\.field\.password_again/), "a-long-password");

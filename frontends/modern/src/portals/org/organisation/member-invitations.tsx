@@ -10,13 +10,14 @@
 // the organisation's roles or the default member role, and sees who has not signed in yet. The person becomes a member
 // at their first e-ID sign-in — on a private platform too, where the invitation is what lets them in.
 
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { MailPlus, Trash2 } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { describeError } from "@/shared/api/error";
@@ -35,6 +36,7 @@ export function MemberInvitations({ roles }: { roles: Role[] }) {
   const slot = useBoardSide();
   const side = !!slot;
   const { t } = useI18n();
+  const id = useId();
   const pending = useResource(async () => (await invitationsApi.list()).invitations || [], { initial: [] as MemberInvitation[] });
   const [reg, setReg] = useState("");
   const [name, setName] = useState("");
@@ -85,29 +87,26 @@ export function MemberInvitations({ roles }: { roles: Role[] }) {
         <p className="text-sm text-subtle">{t("access.view.invite_hint")}</p>
       </div>
       <form onSubmit={invite} className={cn("grid gap-3 border-b border-line px-6 py-5", !side && "md:grid-cols-4 md:items-end")}>
-        <Input
-          label={t("access.field.invite_reg")}
-          required
-          maxLength={16}
-          autoComplete="off"
-          value={reg}
-          onChange={(e) => setReg(e.target.value)}
-        />
-        <Input label={t("access.field.invite_name")} required maxLength={255} value={name} onChange={(e) => setName(e.target.value)} />
-        <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-foreground">{t("access.field.invite_role")}</span>
-          <Select value={role} onValueChange={setRole}>
-            <SelectTrigger aria-label={t("access.field.invite_role")} />
-            <SelectContent>
-              <SelectItem value={DEFAULT_ROLE}>{t("access.field.invite_default_role")}</SelectItem>
-              {offered.map((r) => (
-                <SelectItem key={r.id} value={r.id}>
-                  {r.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <Field>
+          <FieldLabel htmlFor={`${id}-reg`}>{t("access.field.invite_reg")}</FieldLabel>
+          <Input id={`${id}-reg`} required maxLength={16} autoComplete="off" value={reg} onChange={(e) => setReg(e.target.value)} />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor={`${id}-name`}>{t("access.field.invite_name")}</FieldLabel>
+          <Input id={`${id}-name`} required maxLength={255} value={name} onChange={(e) => setName(e.target.value)} />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor={`${id}-role`}>{t("access.field.invite_role")}</FieldLabel>
+          <Combobox
+            id={`${id}-role`}
+            value={role}
+            onChange={(v) => setRole(v ?? DEFAULT_ROLE)}
+            options={[
+              { value: DEFAULT_ROLE, label: t("access.field.invite_default_role") },
+              ...offered.map((r) => ({ value: r.id, label: r.name })),
+            ]}
+          />
+        </Field>
         <Button type="submit" loading={busy} leadingIcon={<MailPlus />}>
           {t("access.action.invite")}
         </Button>

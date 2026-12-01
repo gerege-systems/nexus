@@ -9,10 +9,15 @@ import (
 
 // Nobody has opened the console: the card is the username and password, with
 // e-ID beside it.
-func TestSignInMethodsDefaultToBoth(t *testing.T) {
+// The core ships e-ID as the way in: a username with its password, and a passkey, are a distribution's to
+// switch on (AUTH_USERNAME_LOGIN, AUTH_PASSKEY_LOGIN or the console).
+func TestSignInMethodsDefaultToEIDOnly(t *testing.T) {
 	eid, username := SignInMethods()
-	if !eid || !username {
-		t.Fatalf("defaults: eid=%v username=%v, want both", eid, username)
+	if !eid || username {
+		t.Fatalf("defaults: eid=%v username=%v, want e-ID alone", eid, username)
+	}
+	if SignInMethodEnabled(MethodPasskey) {
+		t.Fatal("passkey sign-in is on by default")
 	}
 }
 
@@ -36,8 +41,10 @@ func TestUsernameOnly(t *testing.T) {
 
 // A passkey has its own switch, on by default, and is refused when off.
 func TestPasskeySwitch(t *testing.T) {
+	t.Setenv("AUTH_USERNAME_LOGIN", "true")
+	t.Setenv("AUTH_PASSKEY_LOGIN", "true")
 	if !SignInMethodEnabled(MethodPasskey) {
-		t.Fatal("passkey sign-in is off by default")
+		t.Fatal("passkey sign-in stays off when a distribution switches it on")
 	}
 	t.Setenv("AUTH_PASSKEY_LOGIN", "false")
 	rec := httptest.NewRecorder()

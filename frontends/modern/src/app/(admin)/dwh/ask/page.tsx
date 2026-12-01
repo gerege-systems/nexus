@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-
+import { Textarea } from "@/components/ui/textarea";
 import { MonitorHead, MonitorNotice } from "@/portals/admin/monitor/parts";
 import { cp, type DwhAnswer } from "@/portals/admin/console/api";
 import { describeError, errorStatus } from "@/shared/api/error";
@@ -45,21 +46,20 @@ export default function Ask() {
     <div className="flex w-full flex-col gap-5">
       <MonitorHead title={t("cp.dwh.ai")} hint={t("cp.dwh.ai_hint")} />
       <form onSubmit={ask} className="flex flex-col gap-3 rounded-2xl border border-line bg-card p-5">
-        <label htmlFor="dwh-question" className="text-sm font-semibold text-foreground">
-          {t("cp.dwh.question")}
-        </label>
-        <textarea
-          id="dwh-question"
-          value={question}
-          onChange={(event) => setQuestion(event.target.value)}
-          rows={3}
-          maxLength={2000}
-          placeholder={t("cp.dwh.placeholder")}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) void ask(event);
-          }}
-          className="w-full rounded-lg border border-line bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
+        <Field>
+          <FieldLabel htmlFor="dwh-question">{t("cp.dwh.question")}</FieldLabel>
+          <Textarea
+            id="dwh-question"
+            value={question}
+            onChange={(event) => setQuestion(event.target.value)}
+            rows={3}
+            maxLength={2000}
+            placeholder={t("cp.dwh.placeholder")}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) void ask(event);
+            }}
+          />
+        </Field>
         <div>
           <Button type="submit" loading={busy} leadingIcon={<Sparkles />}>
             {t("cp.dwh.ask")}

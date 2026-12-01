@@ -8,7 +8,7 @@
  * appstore-gerege-nexus). The catalogue itself is public: /registry/apps.
  */
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useResource } from "@/shared/hooks/use-resource";
 import { Boxes, Plus, RefreshCw, Server, X } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api, type RegistryApp, type RegistryPlatform } from "@/shell/api";
@@ -300,6 +301,7 @@ function PlatformCard({
 
 function RegisterDialog({ onCancel, onRegistered }: { onCancel: () => void; onRegistered: (token: string) => Promise<void> }) {
   const { t } = useI18n();
+  const id = useId();
   const [draft, setDraft] = useState({ name: "", origin: "", note: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -340,21 +342,25 @@ function RegisterDialog({ onCancel, onRegistered }: { onCancel: () => void; onRe
               {error}
             </Alert>
           )}
-          <Input
-            label={`${t("base.field.name")} *`}
-            value={draft.name}
-            required
-            onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-          />
-          <Input
-            label={t("appstore.registry.origin")}
-            type="url"
-            placeholder="https://contract.mn"
-            value={draft.origin}
-            className="font-mono"
-            onChange={(e) => setDraft({ ...draft, origin: e.target.value })}
-          />
-          <Input label={t("appstore.field.note")} value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
+          <Field>
+            <FieldLabel htmlFor={`${id}-name`}>{`${t("base.field.name")} *`}</FieldLabel>
+            <Input id={`${id}-name`} value={draft.name} required onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${id}-origin`}>{t("appstore.registry.origin")}</FieldLabel>
+            <Input
+              id={`${id}-origin`}
+              type="url"
+              placeholder="https://contract.mn"
+              value={draft.origin}
+              className="font-mono"
+              onChange={(e) => setDraft({ ...draft, origin: e.target.value })}
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${id}-note`}>{t("appstore.field.note")}</FieldLabel>
+            <Input id={`${id}-note`} value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
+          </Field>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="ghost" type="button" onClick={onCancel}>
               {t("base.action.cancel")}

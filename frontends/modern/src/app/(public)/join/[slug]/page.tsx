@@ -9,26 +9,26 @@
  */
 
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { DoorOpen, Send } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/shell/api";
-import type { JoinDoor, JoinField } from "@/shared/api/client";
+import type { JoinDoor } from "@/shared/api/client";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { useProfilePrefill } from "@/shared/profile-prefill";
 import { JoinSignIn } from "@/portals/org/organisation/join-sign-in";
-const INPUT_TYPE: Partial<Record<JoinField["type"], string>> = { phone: "tel", email: "email", date: "date", number: "number" };
+import { JoinAnswer } from "./join-answer";
 
 export default function JoinPage() {
   const { t } = useI18n();
   const router = useRouter();
+  const id = useId();
   const { slug } = useParams<{ slug: string }>();
   const [door, setDoor] = useState<JoinDoor | null | undefined>(undefined);
   const [me, setMe] = useState<{ name: string; email: string } | null | undefined>(undefined);
@@ -108,53 +108,18 @@ export default function JoinPage() {
                   <p className="text-xs text-muted">{t("join.view.you")}</p>
                   <p className="font-medium text-foreground">{me.name}</p>
                 </div>
-                {door.fields.map((f) =>
-                  f.type === "select" ? (
-                    <div key={f.key} className="flex flex-col gap-1.5">
-                      <span className="text-sm font-medium text-foreground">
-                        {f.label}
-                        {f.required ? " *" : ""}
-                      </span>
-                      <Select value={answers[f.key] || ""} onValueChange={(v) => setAnswers((a) => ({ ...a, [f.key]: v }))}>
-                        <SelectTrigger aria-label={f.label} />
-                        <SelectContent>
-                          {(f.options || []).map((o) => (
-                            <SelectItem key={o} value={o}>
-                              {o}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  ) : f.type === "textarea" ? (
-                    <Textarea
-                      key={f.key}
-                      label={`${f.label}${f.required ? " *" : ""}`}
-                      required={f.required}
-                      rows={4}
-                      maxLength={1000}
-                      value={answers[f.key] || ""}
-                      onChange={(e) => setAnswers((a) => ({ ...a, [f.key]: e.target.value }))}
-                    />
-                  ) : (
-                    <Input
-                      key={f.key}
-                      label={`${f.label}${f.required ? " *" : ""}`}
-                      required={f.required}
-                      type={INPUT_TYPE[f.type] || "text"}
-                      maxLength={1000}
-                      value={answers[f.key] || ""}
-                      onChange={(e) => setAnswers((a) => ({ ...a, [f.key]: e.target.value }))}
-                    />
-                  ),
-                )}
-                <Textarea
-                  label={t("join.field.message")}
-                  rows={3}
-                  maxLength={500}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                />
+                {door.fields.map((f) => (
+                  <JoinAnswer
+                    key={f.key}
+                    field={f}
+                    value={answers[f.key] || ""}
+                    onChange={(v) => setAnswers((a) => ({ ...a, [f.key]: v }))}
+                  />
+                ))}
+                <Field>
+                  <FieldLabel htmlFor={`${id}-message`}>{t("join.field.message")}</FieldLabel>
+                  <Textarea id={`${id}-message`} rows={3} maxLength={500} value={message} onChange={(e) => setMessage(e.target.value)} />
+                </Field>
                 {error && <Alert variant="danger">{error}</Alert>}
                 <Button type="submit" size="lg" loading={busy} leadingIcon={<Send />}>
                   {t("join.action.send")}

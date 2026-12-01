@@ -9,7 +9,7 @@
  * legible before somebody opens the before/after payloads.
  */
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { Download, Filter, RefreshCw, ScrollText, SearchX, Inbox } from "lucide-react";
 
@@ -18,6 +18,7 @@ import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatMoment } from "@/shared/datetime";
@@ -222,14 +223,18 @@ function FilterField({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const id = useId();
   return (
-    <Input
-      label={label}
-      value={value}
-      placeholder={placeholder}
-      onChange={(event) => onChange(event.target.value)}
-      className="[&_input]:font-mono"
-    />
+    <Field>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Input
+        id={id}
+        value={value}
+        placeholder={placeholder}
+        onChange={(event) => onChange(event.target.value)}
+        className="[&_input]:font-mono"
+      />
+    </Field>
   );
 }
 

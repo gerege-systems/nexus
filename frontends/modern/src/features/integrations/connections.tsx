@@ -29,6 +29,7 @@ import { ScreenTitle } from "@/shell/page-header";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { integrationsApi, type Integration, type IntegrationProvider } from "./api";
 import { TokenHubBalance } from "./tokenhub";
+import { StorageSection } from "./storage";
 import { BoardSide, SideFacts, SideNote } from "@/shared/board-side";
 
 type Offered = "google_drive" | "dropbox" | "google_meet" | "tokenhub";
@@ -120,16 +121,31 @@ export function Connections({ providers, list, onChanged }: { providers: Offered
           {banner.text}
         </Alert>
       ) : null}
-      <ul className="m-0 flex list-none flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface p-0">
+      <div className="flex items-center justify-between gap-3 border-t border-line pt-3">
+        <b className="text-[length:var(--t-12)] font-extrabold tracking-[0.06em] text-foreground uppercase">
+          {t("integrations.view.section", { n: shown.length })}
+        </b>
+        <small className="text-[length:var(--t-12)] text-muted-foreground">
+          {t("integrations.view.connected_n", { n: shown.filter((p) => list.some((i) => i.provider === p && i.connected)).length })}
+        </small>
+      </div>
+      {/* Each a card (esign's): the mark on a soft tile, the name, its state; the button inside it. */}
+      <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 @xl:grid-cols-2 @4xl:grid-cols-3">
         {shown.map((provider) => {
           const available = catalog.data!.find((c) => c.provider === provider)?.available;
           const linked = list.find((item) => item.provider === provider && item.connected);
           return (
-            <li key={provider} className={cn("flex items-center gap-3 px-4 py-3", !linked && !available && "opacity-55")}>
+            <li
+              key={provider}
+              className={cn(
+                "flex min-h-[72px] items-center gap-3 rounded-[var(--r-card)] border border-line bg-surface px-4 py-3",
+                !linked && !available && "opacity-55",
+              )}
+            >
               <span
                 aria-hidden
                 className={cn(
-                  "grid size-11 shrink-0 place-items-center rounded-[13px] bg-[var(--tone-soft)] text-[var(--tone-fg)] [&>svg]:size-5",
+                  "grid size-10 shrink-0 place-items-center rounded-[10px] bg-[var(--tone-soft)] text-[var(--tone-fg)] [&>svg]:size-5",
                   `tone-${TONE[provider]}`,
                 )}
               >
@@ -171,12 +187,16 @@ export function ConnectionsScreen() {
   const may = useMayConnect();
   const list = useResource(() => integrationsApi.getIntegrations(), { initial: null as Integration[] | null });
   return (
-    <div className="flex flex-col gap-5">
+    <div className="@container flex flex-col gap-5">
       <ScreenTitle icon={<Link2 />} title={t("integrations.view.title")} subtitle={t("integrations.view.subtitle")} />
       {may === false ? (
         <AdminOnly />
       ) : (
-        <Connections providers={["google_drive", "dropbox", "google_meet"]} list={list.data} onChanged={() => void list.reload()} />
+        <>
+          <Connections providers={["google_drive", "dropbox", "google_meet"]} list={list.data} onChanged={() => void list.reload()} />
+          {/* The connected Drives' files, under the accounts they come from: one screen (esign's «Connections and files»). */}
+          <StorageSection list={list.data} />
+        </>
       )}
       <BoardSide title={t("integrations.view.title")} sub={t("board.side.glance")}>
         <SideFacts

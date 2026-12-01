@@ -53,17 +53,26 @@ vi.mock("@/shell/api", () => ({
   },
 }));
 
-import Page from "@/app/(organisation)/org/[org]/dashboard/page";
+import { OrganisationBoard } from "@/portals/org/organisation/org-board";
+import { OrganisationDesk } from "@/portals/org/organisation/desk-org";
+
+// «Нүүр» is the desk (what is left to set up); the overview (figures, charts, trail) is the bar's 📊 › «Тойм».
+const Page = () => (
+  <>
+    <OrganisationDesk />
+    <OrganisationBoard />
+  </>
+);
 
 afterEach(cleanup);
 
 test("a new organisation: «Нүүр», what is left to set up, the profile two fields in nine", async () => {
   access.isAdmin = true;
   render(<Page />);
-  expect(await screen.findByRole("heading", { level: 1, name: "Нүүр" })).toBeTruthy();
-  expect(screen.getByText("core.dashboard.setup.profile_t")).toBeTruthy();
-  expect(screen.getByText("core.dashboard.setup.members_t")).toBeTruthy();
-  expect(screen.getByText("core.dashboard.setup.app_t")).toBeTruthy();
+  expect(await screen.findByRole("heading", { level: 1, name: "board.dash.home" })).toBeTruthy();
+  expect((await screen.findAllByText("core.dashboard.setup.profile_t")).length).toBeGreaterThan(0);
+  expect(screen.getAllByText("core.dashboard.setup.members_t").length).toBeGreaterThan(0);
+  expect(screen.getAllByText("core.dashboard.setup.app_t").length).toBeGreaterThan(0);
   expect(screen.getByText("2/9")).toBeTruthy();
   // The month and kind charts, the trail open to an administrator.
   expect(screen.getByRole("heading", { name: "Үйлдэл сар бүрээр" })).toBeTruthy();

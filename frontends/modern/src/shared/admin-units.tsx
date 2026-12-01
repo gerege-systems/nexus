@@ -12,9 +12,10 @@
 // reshaped; rebuild it from the newest table when the units change. A place is picked in three
 // steps and kept as names (what a letter prints) and the deepest code (what a register matches).
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 import { Combobox } from "@/components/ui/combobox";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { useI18n } from "@/shared/i18n";
 
 interface Unit {
@@ -68,6 +69,7 @@ function codeOf(list: Unit[], place: Place): string {
 
 export function AdminUnitPicker({ value, onChange, disabled }: { value: Place; onChange: (place: Place) => void; disabled?: boolean }) {
   const { t, locale } = useI18n();
+  const id = useId();
   const [list, setList] = useState<Unit[]>([]);
   const [failed, setFailed] = useState(false);
 
@@ -104,18 +106,18 @@ export function AdminUnitPicker({ value, onChange, disabled }: { value: Place; o
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-3">
       {levels.map((level) => (
-        <Combobox
-          key={level.digits}
-          label={level.label}
-          value={code.length >= level.digits ? code.slice(0, level.digits) : null}
-          onChange={(next) => pick(level.digits, next)}
-          options={level.parent.length === level.digits - 2 ? options(level.digits, level.parent) : []}
-          disabled={disabled || failed || (level.digits > 2 && code.length < level.digits - 2)}
-          placeholder={failed ? t("core.unit.unavailable") : level.label}
-          searchPlaceholder={t("core.unit.search")}
-          emptyText={t("core.unit.none")}
-          clearable
-        />
+        <Field key={level.digits}>
+          <FieldLabel htmlFor={`${id}-${level.digits}`}>{level.label}</FieldLabel>
+          <Combobox
+            id={`${id}-${level.digits}`}
+            value={code.length >= level.digits ? code.slice(0, level.digits) : null}
+            onChange={(next) => pick(level.digits, next)}
+            options={level.parent.length === level.digits - 2 ? options(level.digits, level.parent) : []}
+            disabled={disabled || failed || (level.digits > 2 && code.length < level.digits - 2)}
+            placeholder={failed ? t("core.unit.unavailable") : level.label}
+            emptyText={t("core.unit.none")}
+          />
+        </Field>
       ))}
       {code ? (
         <span className="text-xs text-subtle">

@@ -12,7 +12,6 @@ import React from "react";
 import { useI18n } from "@/shared/i18n";
 import { useAccess } from "@/shell/access";
 import { MenuIcon } from "@/shell/icons";
-import { DashMenu } from "./dash-menu";
 import { AccountContext, BoardFrame, useAsks, type Account } from "./frame";
 import { SideMenu, WithMenu } from "./side-menu";
 
@@ -98,19 +97,79 @@ function WithSide({ pathname, menus, children }: { pathname: string; menus: Boar
 /** The person's home, where signing in lands. */
 export const PERSON_HOME = "/account/dashboard";
 
-export function BoardShell({ pathname, menus, children }: { pathname: string; menus: BoardMenu[]; children: React.ReactNode }) {
+/**
+ * An organisation in the same frame as a person's home (the owner, 2026-12-01: «байгууллагын орчныг хувийн орчинтой
+ * ижил болго»): no app rail, no header of its own — its places in the bar, the open place's screens down the left.
+ */
+export type OrgBoard = {
+  places: NonNullable<React.ComponentProps<typeof BoardFrame>["places"]>;
+  rows: { path: string; label: string; icon?: string }[];
+  title: string;
+  sub?: string;
+  /** «Удирдлага», the bar's ⚙. */
+  settings?: { href: string; label: string; on: boolean };
+};
+
+export function BoardShell({
+  pathname,
+  menus,
+  org,
+  children,
+}: {
+  pathname: string;
+  menus: BoardMenu[];
+  org?: OrgBoard;
+  children: React.ReactNode;
+}) {
   const { me } = useAccess();
   const asks = useAsks();
   // «Харилцагчид» is a section of the bar, the messenger the whole width: its partners and requests are its own filters.
   const messages = pathname === "/account/messages" || pathname.startsWith("/account/messages/");
   // «Самбар»: the overview and the report, the bar's section with its own two-row menu.
-  const dash = pathname === PERSON_HOME ? "home" : pathname === "/account/report" ? "report" : null;
+  // «Нүүр» is the desk, whole (shared/desk, portals/me/home/desk-me); «Тайлан ба мониторинг» the bar's 📊, one panel.
+  const desk = pathname === PERSON_HOME || pathname === "/account/overview";
+  if (org) {
+    const inMessages = /^\/org\/[^/]+\/messages(\/|$)/.test(pathname);
+    // «Нүүр» is the desk, whole (shared/desk); «Тайлан ба мониторинг» the bar's 📊, one panel of its own.
+    const desk = /^\/org\/[^/]+\/dashboard\/?$/.test(pathname);
+    const report = /^\/org\/[^/]+\/(overview|reports)(\/|$)/.test(pathname);
+    if (desk || report)
+      return (
+        <BoardFrame
+          side="org"
+          me={me?.name || ""}
+          places={report ? org.places.map((p) => [p[0], p[1], false, p[3], p[4]]) : org.places}
+          settingsPlace={org.settings}
+        >
+          {children}
+        </BoardFrame>
+      );
+    const here = org.rows.filter((r) => holds(pathname, r.path)).sort((a, b) => b.path.length - a.path.length)[0];
+    return (
+      <BoardFrame side="org" me={me?.name || ""} places={org.places} settingsPlace={org.settings} messages={inMessages}>
+        {inMessages || org.rows.length === 0 ? (
+          children
+        ) : (
+          <WithMenu
+            menu={
+              <SideMenu
+                label={org.title}
+                sub={org.sub}
+                current={here?.path ?? ""}
+                items={org.rows.map((r) => ({ key: r.path, href: r.path, icon: <MenuIcon name={r.icon} />, label: r.label }))}
+              />
+            }
+          >
+            {children}
+          </WithMenu>
+        )}
+      </BoardFrame>
+    );
+  }
   return (
     <BoardFrame side="me" me={me?.name || ""} waiting={asks?.length ?? 0} messages={messages}>
-      {messages ? (
+      {messages || desk ? (
         children
-      ) : dash ? (
-        <WithMenu menu={<DashMenu current={dash} />}>{children}</WithMenu>
       ) : (
         <WithSide pathname={pathname} menus={menus}>
           {children}

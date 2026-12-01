@@ -81,7 +81,7 @@ Redis-ийн санах ой 80/90%, гадаад системийн алдаа 
 ## Workspace-ийн шууд мониторинг («Тайлан» хуудас)
 
 Байгууллагын «Тайлан» (`/org/<slug>/reports`) хуудасны дээд хэсэгт бараан картууд:
-[`features/monitoring/live-cards.tsx`](../../frontends/modern/src/features/monitoring/live-cards.tsx).
+[`features/monitoring/reports-home.tsx`](../../frontends/modern/src/features/monitoring/reports-home.tsx).
 Карт бүр нэг самбар — нэр, хариулдаг асуулт, 3–4 гол тоо (тус бүр төлөвтэй), «Grafana-д нээх».
 Апп дотор график зурахгүй; дэлгэрэнгүй бүгд Grafana-д. 30 секунд тутам шинэчлэгдэнэ; асуудалтай
 карт эхэндээ (улаан → шар → ногоон). Хэрэглэгчийн Grafana тохируулаагүй суулгацад энэ хэсэг огт

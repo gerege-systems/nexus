@@ -6,9 +6,11 @@
  * All rights reserved.
  */
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Check, Plug, Plus, Trash2 } from "lucide-react";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { api, type WorkConnector } from "@/shell/api";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
@@ -29,6 +31,7 @@ const CALLBACK = "/work/connectors/callback";
  */
 export function WorkConnectors() {
   const { t, locale } = useI18n();
+  const id = useId();
   const [items, setItems] = useState<WorkConnector[] | null>(null);
   const [tab, setTab] = useState<Tab>("market");
   const [adding, setAdding] = useState(false);
@@ -152,42 +155,39 @@ export function WorkConnectors() {
             });
           }}
         >
-          <label htmlFor="conn-name" className={ui.label}>
-            {t("work.skills.name")}
-          </label>
-          <input
-            id="conn-name"
-            required
-            maxLength={100}
-            value={draft.name}
-            onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-            className={ui.input}
-          />
-          <label htmlFor="conn-url" className={ui.label}>
-            {t("work.connectors.url")}
-          </label>
-          <input
-            id="conn-url"
-            required
-            type="url"
-            pattern="https://.*"
-            placeholder="https://example.com/mcp"
-            value={draft.url}
-            onChange={(e) => setDraft({ ...draft, url: e.target.value })}
-            className={ui.input}
-          />
-          <label htmlFor="conn-token" className={ui.label}>
-            {t("work.connectors.token")}
-          </label>
-          <input
-            id="conn-token"
-            type="password"
-            autoComplete="off"
-            value={draft.token}
-            onChange={(e) => setDraft({ ...draft, token: e.target.value })}
-            placeholder={t("work.connectors.token_hint")}
-            className={ui.input}
-          />
+          <Field>
+            <FieldLabel htmlFor={`${id}-name`}>{t("work.skills.name")}</FieldLabel>
+            <Input
+              id={`${id}-name`}
+              required
+              maxLength={100}
+              value={draft.name}
+              onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${id}-url`}>{t("work.connectors.url")}</FieldLabel>
+            <Input
+              id={`${id}-url`}
+              required
+              type="url"
+              pattern="https://.*"
+              placeholder="https://example.com/mcp"
+              value={draft.url}
+              onChange={(e) => setDraft({ ...draft, url: e.target.value })}
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${id}-token`}>{t("work.connectors.token")}</FieldLabel>
+            <Input
+              id={`${id}-token`}
+              type="password"
+              autoComplete="off"
+              value={draft.token}
+              onChange={(e) => setDraft({ ...draft, token: e.target.value })}
+              placeholder={t("work.connectors.token_hint")}
+            />
+          </Field>
           <div className="flex gap-2">
             <button type="submit" className={ui.primary}>
               {t("work.common.save")}

@@ -10,13 +10,14 @@
 // workspace — to everyone, or to their partners (migration 00204). Used by sending a request,
 // which lands in the provider's «Ирсэн хүсэлт» and this workspace's «Илгээсэн хүсэлт».
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Building2, Send } from "lucide-react";
 
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError } from "@/shared/api/request";
 import { describeError } from "@/shared/api/error";
@@ -27,6 +28,7 @@ import { offeringsApi, type Offered } from "./offerings";
 
 export function OfferedServices({ needle }: { needle: string }) {
   const { t } = useI18n();
+  const id = useId();
   const offered = useResource(() => offeringsApi.offered(), { initial: [] as Offered[] });
   const [asking, setAsking] = useState<Offered | null>(null);
   const [note, setNote] = useState("");
@@ -95,14 +97,10 @@ export function OfferedServices({ needle }: { needle: string }) {
           </DialogHeader>
           <p className="m-0 text-sm text-subtle">{asking?.tenant_name}</p>
           {failure ? <Alert variant="danger">{failure}</Alert> : null}
-          <Textarea
-            label={t("offerings.field.note")}
-            value={note}
-            maxLength={1000}
-            rows={3}
-            onChange={(e) => setNote(e.target.value)}
-            autoFocus
-          />
+          <Field>
+            <FieldLabel htmlFor={`${id}-note`}>{t("offerings.field.note")}</FieldLabel>
+            <Textarea id={`${id}-note`} value={note} maxLength={1000} rows={3} onChange={(e) => setNote(e.target.value)} autoFocus />
+          </Field>
           <Button loading={busy} onClick={() => void send()}>
             {t("offerings.action.send")}
           </Button>

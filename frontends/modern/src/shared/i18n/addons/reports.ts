@@ -76,7 +76,7 @@ export const reports = {
     en: "This deployment has no mail transport, so a scheduled report is produced but not delivered. Set gerege.api_key and gerege.email_sender_id in the console.",
   },
 
-  // «Шууд мониторинг» (features/monitoring/live-cards.tsx): the cards' own words come from the server.
+  // «Шууд мониторинг» (features/monitoring/reports-home.tsx): the cards' own words come from the server.
   "reports.live.title": { mn: "Шууд мониторинг", en: "Live monitoring" },
   "reports.live.every": { mn: "{n} секунд тутам шинэчлэгдэнэ", en: "Refreshed every {n} seconds" },
   "reports.live.badge": { mn: "Шууд", en: "Live" },
@@ -94,4 +94,28 @@ export const reports = {
   "reports.live.down": { mn: "Одоогоор холбогдохгүй байна", en: "Not reachable right now" },
   "reports.live.none": { mn: "Энэ хүрээнд харуулах самбар алга", en: "No dashboard for this reach" },
   "reports.live.unread": { mn: "Уншиж чадсангүй", en: "Could not read" },
+  "reports.live.scope.platform": { mn: "Платформ", en: "Platform" },
+  "reports.live.scope.team": { mn: "Багийн", en: "Team" },
+  "reports.home.title": { mn: "Тайлан ба мониторинг", en: "Reports and monitoring" },
+  "reports.home.live_sub": {
+    mn: "Одоо юу болж байна · {n} секунд тутам шинэчлэгдэнэ · асуудалтай нь эхэндээ",
+    en: "What is happening now · refreshed every {n} seconds · trouble first",
+  },
+  "reports.home.reports": { mn: "Тайлан", en: "Reports" },
+  "reports.home.reports_sub": { mn: "Хугацааны дүн · Excel-ээр татна, хэвлэнэ", en: "Totals over a time · download as Excel, print" },
+  "reports.home.badge": { mn: "Тайлан", en: "Report" },
+  "reports.home.open": { mn: "Нээх", en: "Open" },
+  "reports.home.close": { mn: "Хаах", en: "Close" },
+  "reports.home.overview": { mn: "Тойм", en: "Overview" },
+  "reports.home.overview_q": { mn: "Энэ хугацаанд юу хийгдсэн бэ?", en: "What was done in this time?" },
+  "reports.home.mine": { mn: "Миний тайлан", en: "My report" },
+  "reports.home.mine_q": { mn: "Би юу хийсэн бэ, файлаар нь ч татна.", en: "What I did, as a file too." },
+  "reports.home.engine": { mn: "Тайлангууд", en: "Reports" },
+  "reports.home.engine_q": {
+    mn: "Апп бүрийн тайлан — шүүж, ажиллуулж, хуваарь гаргана.",
+    en: "Each app's reports — filter, run, schedule.",
+  },
+  "reports.home.span.30d": { mn: "30 хоног", en: "30 days" },
+  "reports.home.span.all": { mn: "Бүгд", en: "All" },
+  "reports.home.span.now": { mn: "Одоо", en: "Now" },
 } as const;

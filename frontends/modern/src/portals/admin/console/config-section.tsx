@@ -11,7 +11,7 @@
  * recorded in the operator audit trail with its reason.
  */
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useId, useState } from "react";
 import { KeyRound, ListChecks, SlidersHorizontal, ToggleLeft, ToggleRight, X } from "lucide-react";
 
 import { useAction } from "@/portals/admin/console/action";
@@ -24,6 +24,7 @@ import { useUnsavedChanges } from "@/shared/hooks/use-unsaved-changes";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
@@ -334,6 +335,7 @@ export default function ConfigSection({ section, embedded }: { section: ConfigSe
  */
 function CredentialDialog({ credential, onClose, onSaved }: { credential: Credential; onClose: () => void; onSaved: () => void }) {
   const { t } = useI18n();
+  const id = useId();
   const [value, setValue] = useState("");
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
@@ -376,15 +378,18 @@ function CredentialDialog({ credential, onClose, onSaved }: { credential: Creden
 
           {failure && <p className="text-sm rounded-lg bg-warning-soft text-warning border border-warning-border px-3 py-2">{failure}</p>}
 
-          <Input
-            type="password"
-            label={t("cp.field.value")}
-            autoComplete="off"
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-            required
-            className="font-mono"
-          />
+          <Field>
+            <FieldLabel htmlFor={id}>{t("cp.field.value")}</FieldLabel>
+            <Input
+              id={id}
+              type="password"
+              autoComplete="off"
+              value={value}
+              onChange={(event) => setValue(event.target.value)}
+              required
+              className="font-mono"
+            />
+          </Field>
 
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={onClose}>

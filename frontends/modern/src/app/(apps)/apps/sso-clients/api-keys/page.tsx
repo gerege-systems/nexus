@@ -10,8 +10,10 @@
  */
 
 import { KeyRound } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useResource } from "@/shared/hooks/use-resource";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { api, type OAuth2Client, type OAuth2Scope } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
@@ -23,8 +25,6 @@ import {
   Code,
   DevPage,
   DevSide,
-  Field,
-  inputClass,
   Label,
   Notice,
   PrimaryButton,
@@ -227,6 +227,7 @@ function CreateKeyForm({
   onCreate: (name: string, scopes: string[]) => void;
 }) {
   const { t } = useI18n();
+  const id = useId();
   const [name, setName] = useState("");
   const [chosen, setChosen] = useState<string[]>(["erp.read"]);
 
@@ -237,9 +238,10 @@ function CreateKeyForm({
         onCreate(name, chosen);
       }}
     >
-      <Field label={`${t("sso_clients.keys.col_name")} *`}>
-        <input
-          className={inputClass}
+      <Field className="mt-3">
+        <FieldLabel htmlFor={`${id}-name`}>{`${t("sso_clients.keys.col_name")} *`}</FieldLabel>
+        <Input
+          id={`${id}-name`}
           value={name}
           onChange={(e) => setName(e.target.value)}
           required

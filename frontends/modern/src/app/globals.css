@@ -12,6 +12,8 @@
 /* The public landing page (src/features/landing). */
 @import "./landing.css";
 @import "./messages.css";
+/* The organisation's shell in the modern look (shell/layout, data-modern-frame). */
+@import "./modern-frame.css";
 /* The «багангүй» dashboard design's own palette and faces (src/shell/theme `dashboard: "v2"`). */
 
 @theme {
@@ -405,12 +407,6 @@ main h2 {
 a.org-step:hover,
 button.org-step:hover {
   border-color: var(--tone-fg);
-}
-.org-locked {
-  background: repeating-linear-gradient(0deg, var(--card) 0 43px, #f4f6fa 43px 44px);
-}
-.dark .org-locked {
-  background: repeating-linear-gradient(0deg, var(--card) 0 43px, var(--background-subtle) 43px 44px);
 }
 .org-tab[aria-selected="true"],
 .org-tab[data-state="active"] {

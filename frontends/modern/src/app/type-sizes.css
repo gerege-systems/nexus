@@ -116,10 +116,10 @@ body .uppercase:is(.text-xs, .text-\[10px\], .text-\[10\.5px\], .text-\[11px\], 
 
 /*
  * Every screen's title as «Харилцагчид»'s (shared/messages-shell, 2026-11-14): --fs-title, extra bold,
- * tight, in the accent — on a computer and a phone, in the classic frame and the board's.
+ * tight, in ink (esign's) — on a computer and a phone, in the shell's frame and the board's.
  */
 :is([data-work-area], [data-board-area]) h1 {
-  color: var(--primary);
+  color: var(--foreground);
   font-size: var(--fs-title);
   line-height: 1.25;
   font-weight: 800;

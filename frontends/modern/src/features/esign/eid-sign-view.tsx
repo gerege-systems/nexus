@@ -5,11 +5,10 @@ import { Building2, Clock, Download, Loader2, FileText, PenLine, Plus, RotateCcw
 import { saveBlob } from "@/shell/save-blob";
 import { esign, type Representation, type SignLook, type SignSession } from "@/features/esign/api";
 import { useI18n } from "@/shared/i18n";
-import { SelectField } from "@/features/esign/fields";
+import { SelectField, SignerIdField } from "@/features/esign/fields";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Stepper } from "@/components/ui/stepper";
 import { errorCode, useErrorMessage } from "./shared";
 import { ActionTile, SaveToDrive } from "./save-to-drive";
@@ -283,7 +282,6 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
               id="esign-onbehalf"
               label={t("esign.field.sign_as")}
               hideLabel
-              size="sm"
               className="ms-auto w-full sm:w-72"
               value={orgEtsi}
               onValueChange={setOrgEtsi}
@@ -359,15 +357,7 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
             <p className="text-sm text-muted max-w-md mx-auto text-center">{phase.message}</p>
 
             <div className="max-w-sm mx-auto mt-5">
-              <Input
-                id="esign-signer-id"
-                label={`${t("esign.field.signer_id")} *`}
-                value={signerId}
-                onChange={(event) => setSignerId(event.target.value.toUpperCase())}
-                placeholder={t("esign.field.signer_id_placeholder")}
-                autoFocus
-                helperText={t("esign.message.signer_id_hint")}
-              />
+              <SignerIdField value={signerId} onChange={setSignerId} />
               <p className="text-xs text-muted mt-1">{t("esign.message.signer_id_link_hint")}</p>
 
               <p className="text-xs text-muted mt-4 inline-flex items-center gap-1.5">

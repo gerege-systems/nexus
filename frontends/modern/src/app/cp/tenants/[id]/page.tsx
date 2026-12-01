@@ -9,25 +9,9 @@
  * useAction's confirmation.
  */
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import {
-  AppWindow,
-  ArrowLeft,
-  BarChart3,
-  Building2,
-  Download,
-  Eye,
-  Gauge,
-  Pause,
-  Play,
-  ShieldCheck,
-  Trash2,
-  Undo2,
-  UserPlus,
-  Wrench,
-} from "lucide-react";
+import { AppWindow, Building2, Download, Eye, Gauge, Pause, Play, ShieldCheck, Trash2, Undo2, UserPlus, Wrench } from "lucide-react";
 
 import { useConsole } from "@/portals/admin/console/console";
 import { useAction } from "@/portals/admin/console/action";
@@ -40,9 +24,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Combobox } from "@/components/ui/combobox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatMoment } from "@/shared/datetime";
@@ -82,7 +67,6 @@ export default function Detail() {
   if (failure) {
     return (
       <div className="space-y-4">
-        <BackLink label={t("cp.action.back")} />
         <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
           {t("cp.message.load_failed")}
         </p>
@@ -104,8 +88,6 @@ export default function Detail() {
 
   return (
     <div className="space-y-6">
-      <BackLink label={t("cp.action.back")} />
-
       <div className="flex flex-wrap items-start gap-3">
         <Building2 className="w-6 h-6 text-muted mt-1" />
         <div className="flex-1 min-w-0">
@@ -201,13 +183,6 @@ export default function Detail() {
               }
             />
           )}
-          <Link
-            href={`/cp/tenants/${tenant.id}/usage`}
-            className="inline-flex items-center gap-2 rounded-lg border border-input px-3 py-2 text-sm text-foreground hover:bg-surface-hover"
-          >
-            <BarChart3 className="w-4 h-4" />
-            {t("cp.action.usage")}
-          </Link>
           {may("tenant.delete") && (
             <a
               href={cp.exportURL(tenant.id)}
@@ -220,7 +195,7 @@ export default function Detail() {
         </div>
       </section>
 
-      <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="@container grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
         <Fact label={t("cp.field.registration")} value={tenant.registration_number || "—"} />
         <Fact label={t("cp.field.tax_number")} value={tenant.tax_number || "—"} />
         <Fact label={t("cp.field.created")} value={formatMoment(tenant.created_at)} />
@@ -589,22 +564,22 @@ function QuotaDialog({ tenantID, quota, onClose, onSaved }: { tenantID: string; 
             </p>
           )}
 
-          <Field label={t("cp.field.max_users")} value={users} onChange={setUsers} />
-          <Field label={t("cp.field.max_storage")} value={storage} onChange={setStorage} />
-          <Field label={t("cp.field.max_ai")} value={ai} onChange={setAI} />
+          <NumberField label={t("cp.field.max_users")} value={users} onChange={setUsers} />
+          <NumberField label={t("cp.field.max_storage")} value={storage} onChange={setStorage} />
+          <NumberField label={t("cp.field.max_ai")} value={ai} onChange={setAI} />
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="quota-enforcement" className="text-sm font-medium text-foreground">
-              {t("cp.field.enforcement")}
-            </label>
-            <Select value={enforcement} onValueChange={(next) => setEnforcement(next as "soft" | "hard")}>
-              <SelectTrigger id="quota-enforcement" />
-              <SelectContent>
-                <SelectItem value="soft">{t("cp.state.soft")}</SelectItem>
-                <SelectItem value="hard">{t("cp.state.hard")}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <Field>
+            <FieldLabel htmlFor="quota-enforcement">{t("cp.field.enforcement")}</FieldLabel>
+            <Combobox
+              id="quota-enforcement"
+              value={enforcement}
+              onChange={(next) => next && setEnforcement(next as "soft" | "hard")}
+              options={[
+                { value: "soft", label: t("cp.state.soft") },
+                { value: "hard", label: t("cp.state.hard") },
+              ]}
+            />
+          </Field>
 
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={onClose}>
@@ -677,24 +652,13 @@ function AllowedAppsDialog({ access, onClose, onSaved }: { access: AppAccess; on
   );
 }
 
-function Field({ label, value, onChange, hint }: { label: string; value: string; onChange: (value: string) => void; hint?: string }) {
+function NumberField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+  const id = useId();
   return (
-    <Input
-      label={label}
-      inputMode="numeric"
-      value={value}
-      onChange={(event) => onChange(event.target.value.replace(/\D/g, ""))}
-      helperText={hint && <span className="text-warning">{hint}</span>}
-    />
-  );
-}
-
-function BackLink({ label }: { label: string }) {
-  return (
-    <Link href="/cp/tenants" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
-      <ArrowLeft className="w-4 h-4" />
-      {label}
-    </Link>
+    <Field>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Input id={id} inputMode="numeric" value={value} onChange={(event) => onChange(event.target.value.replace(/\D/g, ""))} />
+    </Field>
   );
 }
 
@@ -808,17 +772,21 @@ function AddPersonDialog({
             </div>
           ) : (
             <div className="space-y-2">
-              <Input
-                type="search"
-                label={t("cp.field.search_people")}
-                hideLabel
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  void loadPeople(event.target.value);
-                }}
-                placeholder={t("cp.field.search_people")}
-              />
+              <Field>
+                <FieldLabel htmlFor="add-person-search" className="sr-only">
+                  {t("cp.field.search_people")}
+                </FieldLabel>
+                <Input
+                  id="add-person-search"
+                  type="search"
+                  value={search}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                    void loadPeople(event.target.value);
+                  }}
+                  placeholder={t("cp.field.search_people")}
+                />
+              </Field>
               <div className="max-h-48 overflow-y-auto divide-y divide-line rounded-lg border border-line">
                 {people.map((person) => {
                   const member = memberIDs.includes(person.user_id);

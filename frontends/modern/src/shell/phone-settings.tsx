@@ -12,11 +12,14 @@
 // under them the account: the workspace, notifications, signing out. The language is a row of the person's
 // own settings; the colour mode is «Харагдах байдал»'s.
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Bell, ChevronRight, CircleHelp, Languages, LogOut, Search } from "lucide-react";
+import { ArrowUpRight, Bell, ChevronRight, CircleHelp, Languages, LogOut } from "lucide-react";
 
+import { Combobox } from "@/components/ui/combobox";
+import { FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useBrand } from "@/shared/brand-context";
 import { LOCALES, useI18n } from "@/shared/i18n";
@@ -69,6 +72,7 @@ function Title({ children }: { children: ReactNode }) {
 export function PhoneSettings({ groups, account }: { groups: PhoneMenuGroup[]; account: AccountProps }) {
   const { t, locale, setLocale } = useI18n();
   const languageLabel = t("base.field.language");
+  const languageId = useId();
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
   const shown = groups
@@ -78,50 +82,43 @@ export function PhoneSettings({ groups, account }: { groups: PhoneMenuGroup[]; a
   const own = groups.find((g) => g.items.some((item) => item.href.endsWith("/settings/appearance"))) ?? groups[groups.length - 1];
   const showLanguage = !needle || languageLabel.toLowerCase().includes(needle);
   const languageRow = (
-    <li className="group/row relative">
+    <li className="group/row">
       <span className={rowLook}>
         <Icon tone="sky">
           <Languages />
         </Icon>
         <Line
-          label={languageLabel}
-          end={<span className="text-[15px] text-subtle">{LOCALES.find((l) => l.code === locale)?.label}</span>}
+          chevron={false}
+          label={<FieldLabel htmlFor={languageId}>{languageLabel}</FieldLabel>}
+          end={
+            <Combobox
+              id={languageId}
+              className="w-40"
+              value={locale}
+              onChange={(next) => {
+                if (!next) return;
+                setLocale(next as typeof locale);
+                // The account keeps it too, for e-mails and notifications.
+                void api.updatePreferences({ locale: next }).catch(() => undefined);
+              }}
+              options={LOCALES.map((option) => ({ value: option.code, label: option.label }))}
+            />
+          }
         />
       </span>
-      {/* The phone's own picker (iOS's wheel), over the whole row. */}
-      <select
-        aria-label={languageLabel}
-        value={locale}
-        onChange={(e) => {
-          setLocale(e.target.value as typeof locale);
-          // The account keeps it too, for e-mails and notifications.
-          void api.updatePreferences({ locale: e.target.value }).catch(() => undefined);
-        }}
-        className="absolute inset-0 cursor-pointer opacity-0"
-      >
-        {LOCALES.map((option) => (
-          <option key={option.code} value={option.code}>
-            {option.label}
-          </option>
-        ))}
-      </select>
     </li>
   );
   let tone = 0;
   return (
     <div className="flex flex-col gap-5 pb-4">
       <Title>{t("web.menu.settings")}</Title>
-      <label className="relative">
-        <span className="sr-only">{t("base.action.search")}</span>
-        <Search aria-hidden className="pointer-events-none absolute top-2.5 left-3 size-[18px] text-subtle" />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t("base.action.search")}
-          className="h-10 w-full rounded-[10px] border-0 bg-background-muted pr-3 pl-10 text-[16px] text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
-      </label>
+      <Input
+        type="search"
+        aria-label={t("base.action.search")}
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={t("base.action.search")}
+      />
       {shown.map((g) => (
         <section key={g.heading} className="flex flex-col">
           <h2 className={heading}>{g.heading}</h2>

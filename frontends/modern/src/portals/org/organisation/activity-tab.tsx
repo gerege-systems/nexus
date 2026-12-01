@@ -9,9 +9,10 @@
 // The organisation dashboard's Үйл явдал tab (app/(organisation)/org/[org]/dashboard).
 
 import React, { useMemo, useState } from "react";
-import { Search, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
 import { auditAction, auditTarget } from "@/shared/audit-action";
 import { Row } from "@/portals/org/organisation/activity-row";
 import { dayKey, formatDay, weekdayOf } from "@/shared/datetime";
@@ -118,16 +119,14 @@ function Trail({ data }: { data: Dashboard }) {
           {chip("all", t("core.dashboard.kind.all"), data.activity.length)}
           {KINDS.filter((k) => counts[k]).map((k) => chip(k, t(`core.dashboard.kind.${k}`), counts[k] ?? 0))}
         </div>
-        <label className="ms-auto flex h-[46px] w-[300px] items-center gap-2.5 rounded-full border border-line bg-surface px-4 text-sm max-sm:w-full">
-          <Search className="org-faint size-4 shrink-0" aria-hidden />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("core.dashboard.search")}
-            aria-label={t("core.dashboard.search")}
-            className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-subtle"
-          />
-        </label>
+        <Input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t("core.dashboard.search")}
+          aria-label={t("core.dashboard.search")}
+          className="ms-auto w-[300px] max-sm:w-full"
+        />
       </div>
 
       <section className="overflow-hidden rounded-3xl border border-line bg-surface">

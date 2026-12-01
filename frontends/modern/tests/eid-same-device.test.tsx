@@ -34,6 +34,8 @@ const IPAD_DESKTOP =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15";
 const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120 Safari/537.36";
 const LINK = "https://ca.eidmongolia.mn/dl?sessionId=s-1&vc=1234";
+// Chrome on an iPhone (IPHONE) is sent to the app's own address, never the CA's /dl page (src/shared/eid-app.ts).
+const APP = "eidmongolia://approve?deviceLink=" + encodeURIComponent(LINK);
 const STARTED = { session_id: "s-1", device_link_url: LINK, device_link: LINK, verification_code: "1234" };
 
 let nav: { href: string; origin: string; assign: ReturnType<typeof vi.fn> };
@@ -59,13 +61,13 @@ async function chooseQR() {
   await userEvent.setup().click(screen.getByRole("tab", { name: /auth\.eid\.tab_qr/ }));
 }
 
-test("a sign-in on a phone opens the CA's https link, with a callback, and keeps it as a button", async () => {
+test("a sign-in on a phone opens e-ID's app, with a callback, and keeps it as a button", async () => {
   device(IPHONE);
   render(<EIDLogin />);
   await chooseQR();
-  await waitFor(() => expect(nav.href).toBe(LINK));
+  await waitFor(() => expect(nav.href).toBe(APP));
   expect(api.startEID).toHaveBeenCalledWith("https://nexus.gerege.net/auth/eid/callback?retScheme=googlechromes");
-  expect(screen.getByRole("link", { name: /web\.eid\.open_app/ }).getAttribute("href")).toBe(LINK);
+  expect(screen.getByRole("link", { name: /web\.eid\.open_app/ }).getAttribute("href")).toBe(APP);
   expect(document.querySelector(".eid-qr")).toBeNull();
 });
 
@@ -94,7 +96,7 @@ test("linking an e-ID on a phone sends the phone's return and draws the button",
   render(<EIDLogin link />);
   await chooseQR();
   const button = await screen.findByRole("link", { name: /web\.eid\.open_app/ });
-  expect(button.getAttribute("href")).toBe(LINK);
+  expect(button.getAttribute("href")).toBe(APP);
   expect(api.startLinkEID).toHaveBeenCalledWith(undefined, "https://nexus.gerege.net/auth/eid/callback?retScheme=googlechromes");
   expect(nav.href).toBe("https://nexus.gerege.net/login");
 });
@@ -111,7 +113,7 @@ test("the console starts on mount with no tap, asks for the phone's return, and 
   const start = vi.fn().mockResolvedValue(STARTED);
   render(<EIDLogin flow={{ start, finish: () => new Promise(() => {}) }} />);
   const button = await screen.findByRole("link", { name: /web\.eid\.open_app/ });
-  expect(button.getAttribute("href")).toBe(LINK);
+  expect(button.getAttribute("href")).toBe(APP);
   expect(start).toHaveBeenCalledTimes(1);
   expect(start).toHaveBeenCalledWith({ browser: "retScheme=googlechromes" });
   expect(nav.href).toBe("https://nexus.gerege.net/login");

@@ -187,21 +187,18 @@ export function MessagesShell({
     <div
       data-messenger
       className={cn(
-        "grid h-[calc(100dvh-8.25rem)] max-md:h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] min-h-[28rem] overflow-hidden bg-surface grid-cols-[minmax(0,1fr)] md:grid-cols-[310px_minmax(0,1fr)] md:h-[calc(100dvh-4.5rem)]",
+        "grid h-[calc(100dvh-8.25rem)] max-md:h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] min-h-[28rem] grid-cols-[minmax(0,1fr)] max-md:overflow-hidden max-md:bg-surface md:grid-cols-[310px_minmax(0,1fr)] md:h-[calc(100dvh-4.5rem)] md:gap-5 md:px-5 md:pb-5",
+        // Each column a panel on the ground (docs/FRONTEND_MODERN.md): white, 24px corners.
+        "md:[&>*]:overflow-hidden md:[&>*]:rounded-[var(--r-panel)] md:[&>*]:border md:[&>*]:border-line md:[&>*]:bg-surface",
         own && (folded ? "xl:grid-cols-[72px_310px_minmax(0,1fr)]" : "xl:grid-cols-[310px_310px_minmax(0,1fr)]"),
       )}
     >
       {/* Where the frame has no left menu (the person's board, an organisation's folded panel): one of its own from xl,
           310px as a left menu — «Харилцаа», its three pages, a screen's filters under them. */}
       {own ? (
-        <aside
-          className={cn(
-            "hidden min-h-0 flex-col overflow-y-auto border-e border-line pt-4 lg:pt-3 xl:flex",
-            folded ? "items-center" : "px-3",
-          )}
-        >
+        <aside className={cn("hidden min-h-0 flex-col overflow-y-auto pt-4 xl:flex", folded ? "items-center" : "px-4")}>
           {folded ? null : <MenuHead title={t("messages.view.title")} sub={t("board.note.messages")} bare />}
-          <nav aria-label={t("messages.view.title")} className="flex flex-col gap-px">
+          <nav aria-label={t("messages.view.title")} className="mt-3 flex flex-col gap-2">
             {ROWS.map((r) => {
               const href = base + r.path;
               const on = (pathname ?? "") === href;
@@ -213,9 +210,11 @@ export function MessagesShell({
                   aria-label={folded ? t(r.label) : undefined}
                   title={folded ? t(r.label) : undefined}
                   className={cn(
-                    "flex h-11 items-center gap-3 rounded-[12px] text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring [&>svg]:size-[18px]",
-                    folded ? "w-11 justify-center" : "px-3",
-                    on ? "bg-accent-soft font-bold text-accent-subtle-foreground" : "font-semibold text-muted hover:bg-background-muted",
+                    // A row is a card, as the board's menu (portals/me/board/side-menu): the open one ringed in ink.
+                    "flex items-center gap-3 rounded-[var(--r-card)] border bg-surface text-[length:var(--t-14)] font-bold text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                    "[&>svg]:box-content [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:rounded-[10px] [&>svg]:bg-muted [&>svg]:p-2.5",
+                    folded ? "size-[60px] justify-center" : "min-h-[60px] px-3",
+                    on ? "border-2 border-foreground" : "border-line hover:bg-muted/60",
                   )}
                 >
                   {r.icon}
@@ -229,10 +228,7 @@ export function MessagesShell({
           {foot ? <div className="mt-auto self-stretch">{foot(menuOpen, toggle)}</div> : null}
         </aside>
       ) : null}
-      <section
-        aria-label={label}
-        className={cn("relative min-h-0 min-w-0 flex-col border-line md:flex md:border-r", showDetail ? "hidden" : "flex")}
-      >
+      <section aria-label={label} className={cn("relative min-h-0 min-w-0 flex-col md:flex", showDetail ? "hidden" : "flex")}>
         <div className="flex flex-col gap-3 px-4 pt-4 pb-2 lg:pt-3">
           {head}
           <label className="relative">

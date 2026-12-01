@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { SideOrDialog } from "@/shared/board-side";
 
@@ -38,6 +39,7 @@ export function PasswordDialog({
   onSaved?: () => void;
 }) {
   const { t } = useI18n();
+  const id = useId();
   // The mode is the one the dialog opened in. onSaved makes the parent flip
   // has_password while this is still on screen, and a first password must not
   // turn into "change" in its own success message.
@@ -146,26 +148,33 @@ export function PasswordDialog({
               {failure}
             </Alert>
           )}
-          {fields.map((field) => (
-            <Input
-              key={field.label}
-              ref={(node) => {
-                inputs.current[field.name] = node;
-              }}
-              type="password"
-              label={field.label}
-              required
-              minLength={field.minLength}
-              maxLength={field.maxLength}
-              autoComplete={field.autoComplete}
-              value={field.value}
-              error={wrong?.field === field.name ? wrong.text : undefined}
-              onChange={(event) => {
-                field.set(event.target.value);
-                setWrong(null);
-              }}
-            />
-          ))}
+          {fields.map((field) => {
+            const error = wrong?.field === field.name ? wrong.text : undefined;
+            return (
+              <Field key={field.label} data-invalid={error ? true : undefined}>
+                <FieldLabel htmlFor={`${id}-${field.name}`}>{field.label}</FieldLabel>
+                <Input
+                  id={`${id}-${field.name}`}
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? `${id}-${field.name}-error` : undefined}
+                  ref={(node) => {
+                    inputs.current[field.name] = node;
+                  }}
+                  type="password"
+                  required
+                  minLength={field.minLength}
+                  maxLength={field.maxLength}
+                  autoComplete={field.autoComplete}
+                  value={field.value}
+                  onChange={(event) => {
+                    field.set(event.target.value);
+                    setWrong(null);
+                  }}
+                />
+                <FieldError id={`${id}-${field.name}-error`}>{error}</FieldError>
+              </Field>
+            );
+          })}
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={onClose}>
               {t("base.action.cancel")}

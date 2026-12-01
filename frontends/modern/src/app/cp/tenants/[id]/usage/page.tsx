@@ -15,9 +15,8 @@
  */
 
 import React, { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Download } from "lucide-react";
+import { Download } from "lucide-react";
 import dynamic from "next/dynamic";
 
 import { cp, type Usage, type UsageSeries } from "@/portals/admin/console/api";
@@ -74,11 +73,6 @@ export default function UsageScreen() {
 
   return (
     <div className="space-y-6">
-      <Link href={`/cp/tenants/${id}`} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="w-4 h-4" />
-        {t("cp.action.back")}
-      </Link>
-
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex-1">
           <h1 className="text-2xl font-semibold text-foreground">{t("cp.section.usage")}</h1>
@@ -95,7 +89,7 @@ export default function UsageScreen() {
         </a>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 xl:grid-cols-2">
         {usage.series.map((series) => (
           <MetricCard key={series.metric} series={series} />
         ))}

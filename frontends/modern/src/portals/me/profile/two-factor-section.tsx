@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useId, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { ShieldCheck } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
 import { api } from "@/shell/api";
@@ -25,6 +26,7 @@ type Step = { kind: "idle" } | { kind: "scan"; secret: string; uri: string } | {
  */
 export function TwoFactorSection() {
   const { t } = useI18n();
+  const id = useId();
   const [status, setStatus] = useState<{ enabled: boolean; recovery_codes_remaining: number } | null>(null);
   const [step, setStep] = useState<Step>({ kind: "idle" });
   const [code, setCode] = useState("");
@@ -129,15 +131,18 @@ export function TwoFactorSection() {
             <p className="text-sm text-muted">
               {t("profile.twofactor.manual")} <code className="break-all select-all">{step.secret}</code>
             </p>
-            <Input
-              label={t("auth.field.code")}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              required
-            />
+            <Field>
+              <FieldLabel htmlFor={`${id}-code`}>{t("auth.field.code")}</FieldLabel>
+              <Input
+                id={`${id}-code`}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                required
+              />
+            </Field>
             <div className="flex gap-2">
               <Button type="submit" loading={busy}>
                 {t("auth.action.verify")}
@@ -165,14 +170,17 @@ export function TwoFactorSection() {
         {step.kind === "disable" && (
           <form onSubmit={disable} className="grid gap-3 max-w-sm">
             <p className="text-sm">{t("profile.twofactor.disable_prompt")}</p>
-            <Input
-              label={t("auth.field.code")}
-              autoComplete="one-time-code"
-              maxLength={24}
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              required
-            />
+            <Field>
+              <FieldLabel htmlFor={`${id}-disable-code`}>{t("auth.field.code")}</FieldLabel>
+              <Input
+                id={`${id}-disable-code`}
+                autoComplete="one-time-code"
+                maxLength={24}
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                required
+              />
+            </Field>
             <div className="flex gap-2">
               <Button type="submit" variant="destructive" loading={busy}>
                 {t("profile.twofactor.disable")}

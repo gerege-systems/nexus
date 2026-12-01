@@ -13,22 +13,22 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell as BellIcon, Gauge, Handshake, LayoutGrid, Settings, BotMessageSquare, UserRound } from "lucide-react";
+import { ChartColumn, Gauge, LayoutGrid, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import { useBrand } from "@/shared/brand-context";
 import { useI18n } from "@/shared/i18n";
 import { asksSomething } from "@/shared/notification-asks";
-import { MESSAGES_READ, getUnreadMessages } from "@/shared/api/messages";
-import { onLive } from "@/shared/live";
 import { api, type MyNotification } from "@/shell/api";
 import { useAccess } from "@/shell/access";
 import { withOrgId } from "@/shared/org-path";
-import UserMenu from "@/shell/user-menu";
+import type UserMenu from "@/shell/user-menu";
+import { AccountSwitch } from "./account-switch";
+import NotificationBell from "@/shell/notification-bell";
+import { TalkLine } from "@/features/messages/talk-line";
 import { isHome } from "@/shell/workspace-kind.mjs";
-import { tabPill, tabPillItem, tabPillOff, tabPillRaised } from "@/shared/tab-pill";
 import { MenuFootSlot } from "@/shared/board-side";
-import { MenuFoot, tileOff, tileOn, tray } from "./side-menu";
+import { MenuFoot } from "./side-menu";
 
 // The signed-in person and signing out, handed down by the shell (shell/layout.tsx): Custom draws the
 // same account menu as Classic, so the person can switch back, change language or sign out.
@@ -42,8 +42,8 @@ export function Count({ n, quiet }: { n: number; quiet?: boolean }) {
   return (
     <span
       className={cn(
-        "rounded-full px-[7px] py-px text-[11.5px] font-bold",
-        quiet ? "bg-surface text-accent" : "tone-amber bg-[var(--tone-fg)] text-on-accent",
+        "grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[length:var(--t-12)] leading-none font-extrabold",
+        quiet ? "bg-surface text-primary" : "bg-[var(--c-yellow)] text-[var(--c-ink)]",
       )}
     >
       {n}
@@ -63,65 +63,12 @@ export function useAsks() {
   return asks;
 }
 
-/** The conversations not read yet, on «Харилцаа»: asked again when one is read. */
-function useUnreadMessages() {
-  const [unread, setUnread] = useState(0);
-  useEffect(() => {
-    const ask = () =>
-      getUnreadMessages().then(
-        (r) => setUnread(r.count),
-        () => undefined,
-      );
-    ask();
-    window.addEventListener(MESSAGES_READ, ask);
-    // …and the moment one comes or is read elsewhere (shared/live).
-    const unlisten = onLive(["messages"], ask);
-    return () => {
-      window.removeEventListener(MESSAGES_READ, ask);
-      unlisten();
-    };
-  }, []);
-  return unread;
-}
-
-/** The account: who and the rest. An organisation is opened from «Миний тохиргоо» › «Харьяалагдах байгууллага». */
+/** The account: who is signed in, the workspaces, signing out (./account-switch, esign's). */
 function AccountMenu() {
   const account = useContext(AccountContext);
   const { me } = useAccess();
-  const { t } = useI18n();
-  if (!account) return null;
-  const home = !me || isHome({ kind: me.workspace_kind });
-  return (
-    // The account as a translucent tile on the brand-coloured bar (Contract MN's): its initials,
-    // and from lg up the name, in the bar's own on-colour — as big as the organisation shell's (shell/account-menu's bar:
-    // 4px around, 10px between, its own height, the chevron 14px).
-    // From lg over the right column, as wide as it, as an organisation's (app/shell-head.css data-account-side).
-    <span
-      data-account-side=""
-      className={cn(
-        "flex [&>button]:gap-2.5 [&>button]:rounded-[14px]! [&>button]:border-on-accent/25 [&>button]:bg-on-accent/12! [&>button]:p-1 [&>button]:pe-2.5 [&>button]:text-on-accent [&>button]:shadow-none [&>button:hover]:bg-on-accent/20! [&>button[data-state=open]]:border-on-accent/40 [&>button[data-state=open]]:bg-on-accent/20!",
-        "[&>button_*]:text-on-accent [&>button>span:first-child]:size-9 [&>button>span:first-child]:rounded-full [&>button>span:first-child]:bg-on-accent/15",
-        // The name and address from lg up, as the shell shows them: below that the bar keeps one line.
-        "[&>button>span:nth-child(2)_b]:max-w-60 [&>button>svg]:size-3.5",
-      )}
-    >
-      <UserMenu
-        user={account.user}
-        onLogout={account.onLogout}
-        variant="pill"
-        // The board's own screens, not the Classic ones the menu offers by default.
-        links={[
-          // A person's details first, then the rest of their settings; an organisation's settings open on its record.
-          ...(home ? [{ href: "/account/profile", label: t("details.view.person"), icon: <UserRound aria-hidden /> }] : []),
-          {
-            href: home ? "/account/settings/appearance" : withOrgId(me?.tenant_slug, "/org/settings/general"),
-            label: t("board.settings"),
-            icon: <Settings aria-hidden />,
-          },
-        ]}
-      />
-    </span>
-  );
+  if (!account?.user) return null;
+  return <AccountSwitch user={account.user} home={!me || isHome({ kind: me.workspace_kind })} onLogout={account.onLogout} />;
 }
 
 const menuFoot = (open: boolean, toggle: () => void) => <MenuFoot open={open} toggle={toggle} />;
@@ -134,36 +81,9 @@ export const initials = (name = "") =>
     .map((w) => w[0]?.toUpperCase())
     .join("");
 
-/** The bar's tiles on the brand colour: translucent, with a hairline rim (Contract MN's bar). */
-const glass =
-  "rounded-xl border border-on-accent/25 bg-on-accent/12 text-on-accent backdrop-blur-sm transition-colors hover:bg-on-accent/20";
-
-/** The bar's own tiles: notifications, as a square beside the primary action. */
-function Bell() {
-  const { t } = useI18n();
-  const [unread, setUnread] = useState(0);
-  useEffect(() => {
-    const ask = () =>
-      api.getMyUnreadCount().then(
-        (r) => setUnread(r.unread),
-        () => {},
-      );
-    void ask();
-    // A new one, or one read elsewhere, the moment it happens (shared/live).
-    return onLive(["notifications"], () => void ask());
-  }, []);
-  return (
-    <Link
-      href="/account/messages/notifications"
-      aria-label={t("board.bell")}
-      title={t("board.bell")}
-      className={glass + " relative grid size-11 place-items-center [&>svg]:size-[18px]"}
-    >
-      <BellIcon aria-hidden />
-      {unread > 0 ? <span aria-hidden className="absolute top-2.5 right-2.5 size-2 rounded-full bg-danger" /> : null}
-    </Link>
-  );
-}
+/** The bar's round buttons on the ground: white, a hairline rim. */
+const round =
+  "relative grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 [&>svg]:size-[18px]";
 
 /**
  * The board's bar (the layout of contract.mn's, 2026-11): the brand and where the person stands,
@@ -178,6 +98,8 @@ export function BoardFrame({
   waiting = 0,
   aside,
   below,
+  places,
+  settingsPlace,
   children,
 }: {
   side: "me" | "org";
@@ -200,43 +122,36 @@ export function BoardFrame({
   sub?: string;
   aside?: React.ReactNode;
   below?: React.ReactNode;
+  /** An organisation's places (shell/layout): its own sections, its apps and «Удирдлага», instead of the four. */
+  places?: [href: string, label: string, on: boolean, count: number, icon: React.ReactNode][];
+  /** The bar's ⚙: an organisation's «Удирдлага» (shell/layout); a person's own settings by default. */
+  settingsPlace?: { href: string; label: string; on: boolean };
   children: React.ReactNode;
 }) {
   const { t } = useI18n();
   const brand = useBrand();
   const pathname = usePathname() ?? "";
-  const { me, isAdmin } = useAccess();
+  const { me } = useAccess();
   const inOrg = !!me && !isHome({ kind: me.workspace_kind });
   // The side is where the session stands, not what the screen asked for: a personal screen opened
   // from an organisation keeps the organisation's bar, so the header always knows where you are.
   const side: "me" | "org" = me ? (inOrg ? "org" : "me") : _asked;
-  // A home's person is its owner (Эзэн); in an organisation, its admin or a member.
-  const role = t(!inOrg ? "web.role.owner" : isAdmin ? "board.role.admin" : "board.role.member");
-  // The workspace on top and what the person is in it under: an organisation's name, or at home the person's own (the
-  // platform's name is the left menu's foot, shell/brand-foot).
-  const name = inOrg ? me!.tenant_name : me?.name || brand.shortName;
-  const where = inOrg ? role : `${t("board.person")} · ${role}`;
-  const unread = useUnreadMessages();
   // The person's settings are «Миний тохиргоо»'s rows (the profile, the e-ID record, /me/settings/…); services hold signing.
   const inSettings = !!inSettingsScreen || /^\/account\/(settings|profile|eid)(\/|$)/.test(pathname);
   const inServices = !!inServicesScreen || /^\/account\/(services|sign)(\/|$)/.test(pathname);
-  // Four sections on both sides, «Самбар» first (the overview and the report, ./dash-menu), then «Харилцагчид»
+  // «Тойм» and «Тайлан»: the bar's 📊 (esign's «Тайлан» button), not a place in the pill.
+  const inReport = /^\/(account\/(overview|report)|org\/[^/]+\/(overview|reports))(\/|$)/.test(pathname);
+  const reportHref = side === "org" ? withOrgId(me?.tenant_slug, "/org/overview") : "/account/overview";
+  // Four sections on both sides, «Нүүр» first (the desk; the overview and the reports are the bar's 📊), then «Харилцагчид»
   // (the messenger, its partners and requests its filters), «Үйлчилгээ», «Тохиргоо».
-  const tabs: [string, string, boolean, number, React.ReactNode][] = [
+  const tabs: [string, string, boolean, number, React.ReactNode][] = places ?? [
     [
       // In an organisation the bar leads to its screens, which are the shell's (docs/PORTALS.md).
       side === "org" ? withOrgId(me?.tenant_slug, "/org/dashboard") : "/account/dashboard",
       t("board.home"),
-      !inSettings && !inServices && !inMessages,
+      !inSettings && !inServices && !inMessages && !inReport,
       side === "org" ? waitingHere : waiting,
       <Gauge key="i" />,
-    ],
-    [
-      side === "org" ? withOrgId(me?.tenant_slug, "/org/messages") : "/account/messages",
-      t("messages.view.title"),
-      !!inMessages,
-      unread,
-      <Handshake key="i" />,
     ],
     [
       side === "org" ? withOrgId(me?.tenant_slug, "/org/services") : "/account/services",
@@ -245,108 +160,78 @@ export function BoardFrame({
       0,
       <LayoutGrid key="i" />,
     ],
-    [
-      side === "org" ? withOrgId(me?.tenant_slug, "/org/settings/general") : "/account/profile",
-      t("board.settings"),
-      inSettings,
-      0,
-      <Settings key="i" />,
-    ],
+  ];
+  // «Тохиргоо» is a button of the bar, not a place in the pill (esign's, the owner 2026-12-01); a phone keeps it a tab.
+  const gear = settingsPlace ?? {
+    href: side === "org" ? withOrgId(me?.tenant_slug, "/org/settings/general") : "/account/profile",
+    label: t("board.settings"),
+    on: inSettings,
+  };
+  const phoneTabs: typeof tabs = [
+    ...tabs,
+    [reportHref, t("board.report"), inReport, 0, <ChartColumn key="i" />],
+    [gear.href, gear.label, gear.on, 0, <Settings key="i" />],
   ];
   return (
-    <div className="flex min-h-dvh flex-col bg-background text-foreground [--board:var(--primary)]">
-      {/* Held at the top while the page scrolls, on a phone too: where you are never scrolls away. In the
-          deployment's own colour, as Contract MN's bar: the brand is the frame, the page the work. */}
-      <header data-board-head className="sticky top-0 z-30 bg-[var(--board)] pt-[env(safe-area-inset-top)] text-on-accent">
-        {/* As wide as the work area under it, so the logo and the account stand over its edges. */}
-        <div className="flex min-h-[72px] w-full flex-nowrap items-center gap-x-4 px-4 sm:px-6 lg:gap-x-8 lg:px-5">
-          {/* One width whatever the line under it says, so the sections never move between screens. On a computer the
-              sections start where the work area's screen does: the side menu's 310px and its 24px margin
-              (./side-menu), less the bar's 20px edge and 32px gap. */}
+    <div className="flex min-h-dvh flex-col bg-[var(--c-ground)] text-foreground [--board:var(--primary)]">
+      {/* The bar (docs/FRONTEND_MODERN.md, esign's): the brand and where the person stands on the left, the
+          places as one segmented pill in the middle, the bell and the account on the right — on the page's
+          own ground, held at the top while the page scrolls. */}
+      <header data-board-head className="sticky top-0 z-30 bg-[var(--c-ground)] pt-[env(safe-area-inset-top)]">
+        <div className="flex h-[72px] w-full flex-nowrap items-center gap-3 px-4 lg:px-5">
           <Link
             href={inOrg ? withOrgId(me?.tenant_slug, "/org/dashboard") : "/account/dashboard"}
-            className="flex w-[200px] min-w-0 shrink items-center gap-2.5 lg:w-[282px] lg:shrink-0 [[data-menu-folded]_&]:lg:-ms-0.5 [[data-menu-folded]_&]:lg:w-[46px]"
+            className="flex min-w-0 shrink items-center gap-2.5 rounded-[12px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 lg:w-[310px] lg:shrink-0"
           >
-            {/* The workspace's letters on a white disc: the organisation's, or the person's at home. */}
-            <span
-              aria-hidden
-              className="grid size-9 shrink-0 place-items-center rounded-full bg-on-accent text-[13px] font-extrabold text-accent shadow-sm"
-            >
-              {initials(name)}
-            </span>
-            {/* The menu folded to its 72px (./side-menu): the letters alone over it, the sections where the screen starts. */}
-            <span className="flex min-w-0 flex-col leading-tight [[data-menu-folded]_&]:lg:hidden">
-              {/* The workspace's name a step over the chosen text size (as the header's sections), bold (as the account menu names the person). */}
-              <b className="truncate text-[length:var(--fs-nav)] leading-[1.25] font-bold">{name}</b>
-              <small className="truncate text-[11.5px] text-on-accent/75" title={where}>
-                {where}
-              </small>
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime */}
+            <img src={brand.logoUrl} width={36} height={36} alt="" className="size-9 shrink-0 rounded-[10px] object-contain" />
+            <b className="hidden truncate text-[length:var(--t-20)] leading-none font-extrabold tracking-[-0.03em] text-primary sm:block">
+              {brand.shortName}
+            </b>
           </Link>
-          {/* A desktop's sections as words, the active one underlined. */}
-          <nav aria-label={t("board.switch")} className="hidden shrink-0 items-stretch gap-7 self-stretch lg:flex">
-            {tabs.map(([href, label, on, count]) => (
+          {/* The places: one pill, the open one filled in the brand's colour. */}
+          <nav
+            aria-label={t("board.switch")}
+            className="mx-auto hidden shrink-0 items-center gap-1 rounded-[16px] border border-line bg-surface p-1 shadow-xs md:flex"
+          >
+            {tabs.map(([href, label, on, count, icon]) => (
               <Link
                 key={href}
                 href={href}
                 aria-current={on ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-2 text-[length:var(--fs-nav)] whitespace-nowrap",
-                  on ? "font-bold shadow-[inset_0_-3px_0_currentColor]" : "font-semibold text-on-accent/75 hover:text-on-accent",
+                  "flex h-10 items-center gap-2 rounded-[12px] px-3.5 text-[length:var(--t-14)] font-bold whitespace-nowrap outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&>svg]:size-4",
+                  on ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted",
                 )}
               >
-                {label}
+                {icon}
+                <span className="hidden lg:inline">{label}</span>
+                <span className="sr-only lg:hidden">{label}</span>
                 <Count n={count} />
               </Link>
             ))}
           </nav>
-          {/* A tablet's: the same as a tray of tiles, to keep the bar on one line. */}
-          <nav aria-label={t("board.switch")} className={cn(tray, "hidden border-on-accent/20 bg-on-accent/10 md:flex lg:hidden")}>
-            {tabs.map(([href, label, on, count, icon]) =>
-              on ? (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-current="page"
-                  className={cn(tileOn, "border-transparent bg-surface text-[var(--board)]")}
-                >
-                  {icon}
-                  {label}
-                  <Count n={count} />
-                </Link>
-              ) : (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-label={label}
-                  title={label}
-                  className={cn(tileOff, "bg-transparent text-on-accent shadow-none hover:bg-on-accent/10")}
-                >
-                  {icon}
-                  {count ? (
-                    <span className="absolute -top-1.5 -right-1.5">
-                      <Count n={count} />
-                    </span>
-                  ) : null}
-                </Link>
-              ),
-            )}
-          </nav>
-          <span className="ml-auto flex shrink-0 items-center gap-3">
+          <span className="ms-auto flex shrink-0 items-center gap-2 md:ms-0 lg:w-[310px] lg:justify-end">
             {aside}
-            {/* What the person's AI assistants sent («Мессеж» › «AI-аас ирсэн»): theirs alone, beside the bell. */}
-            {side === "me" ? (
-              <Link
-                href="/account/messages/received"
-                aria-label={t("home.received.title")}
-                title={t("home.received.title")}
-                className={glass + " grid size-11 place-items-center [&>svg]:size-[18px]"}
-              >
-                <BotMessageSquare aria-hidden />
-              </Link>
-            ) : null}
-            <Bell />
-            <span aria-hidden className="h-7 w-px bg-on-accent/25" />
+            <Link
+              href={reportHref}
+              aria-label={t("board.report")}
+              title={t("board.report")}
+              aria-current={inReport ? "page" : undefined}
+              className={cn(round, "max-md:hidden", inReport && "border-primary bg-primary text-primary-foreground hover:bg-primary/90")}
+            >
+              <ChartColumn aria-hidden />
+            </Link>
+            <NotificationBell />
+            <Link
+              href={gear.href}
+              aria-label={gear.label}
+              title={gear.label}
+              aria-current={gear.on ? "page" : undefined}
+              className={cn(round, "max-md:hidden", gear.on && "border-primary bg-primary text-primary-foreground hover:bg-primary/90")}
+            >
+              <Settings aria-hidden />
+            </Link>
             <AccountMenu />
           </span>
         </div>
@@ -358,7 +243,7 @@ export function BoardFrame({
         id="main"
         data-board-area
         className={cn(
-          "mx-auto flex w-full flex-col gap-4 pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-16",
+          "mx-auto flex w-full flex-col gap-4 pb-[calc(11rem+env(safe-area-inset-bottom))] md:pb-24",
           // One width for every screen in the frame, the header's too; a screen in three columns fills it.
           // The whole width, as the bar; a screen in three columns (./side-menu, data-three) brings its own margins, the messenger none (app/board-area.css).
           "px-4 pt-8 sm:px-6 lg:has-[[data-three]]:p-0",
@@ -367,38 +252,27 @@ export function BoardFrame({
         {/* A screen's own left menu (the messenger's) takes the board menu's foot. */}
         <MenuFootSlot.Provider value={menuFoot}>{children}</MenuFootSlot.Provider>
       </main>
-      {/* Where the session stands, as a watermark in the corner of the work area: always in view,
-          never in the way (no pointer, not read aloud — the bar says it in words). Not over a conversation's
-          wallpaper and composer: the messenger's head already names whom it is with. */}
-      {me && !inMessages ? (
-        <div
-          aria-hidden
-          className="pointer-events-none fixed right-6 bottom-24 z-0 flex max-w-[60vw] flex-col items-end text-right opacity-[0.07] select-none md:bottom-6"
-        >
-          <span className="truncate text-[44px] leading-none font-black tracking-[-0.03em] max-md:text-[28px]">
-            {inOrg ? me.tenant_name : t("board.person")}
-          </span>
-          <span className="mt-1.5 text-[15px] font-extrabold tracking-[0.12em] uppercase max-md:text-[11px]">
-            {`${t(inOrg ? "board.ws.org_kind" : "board.ws.home_kind")} · ${role}`}
-          </span>
-        </div>
-      ) : null}
-      {/* A phone's sections: the same four as a floating tab bar along the bottom. */}
-      <nav aria-label={t("board.switch")} className={cn(tabPill, "nx-tab-pill md:hidden")}>
-        {tabs.map(([href, label, on, count, icon]) => (
+      {/* The chat and the assistant in one line at the foot (features/messages/talk-line, esign's); not over the messenger. */}
+      {me && !inMessages ? <TalkLine /> : null}
+      {/* A phone's places: the same four along the bottom, an icon over its name (esign's phone bar). */}
+      <nav
+        aria-label={t("board.switch")}
+        className="nx-tab-pill fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        {phoneTabs.map(([href, label, on, count, icon]) => (
           <Link
             key={href}
             href={href}
             aria-current={on ? "page" : undefined}
             className={cn(
-              tabPillItem,
-              on ? cn(tabPillRaised, "bg-[color-mix(in_oklab,var(--board)_14%,var(--color-surface))] text-[var(--board)]") : tabPillOff,
+              "relative flex h-16 flex-col items-center justify-center gap-1 text-[length:var(--t-12)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&>svg]:size-5",
+              on ? "font-extrabold text-primary" : "font-semibold text-foreground",
             )}
           >
             {icon}
-            {label}
+            <span className="max-w-full truncate px-1">{label}</span>
             {count ? (
-              <span className="absolute top-1 left-1/2 ml-2">
+              <span className="absolute top-1.5 left-1/2 ml-2.5">
                 <Count n={count} />
               </span>
             ) : null}

@@ -6,22 +6,10 @@
  * All rights reserved.
  */
 
+import { useSignInMethods } from "@/shared/hooks/sign-in-methods";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowDownLeft,
-  ArrowRight,
-  ArrowUpRight,
-  Building2,
-  CircleCheck,
-  FileText,
-  IdCard,
-  KeyRound,
-  PenLine,
-  ShieldCheck,
-  Sparkles,
-  Wallet,
-} from "lucide-react";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Building2, FileText, PenLine, ShieldCheck, Sparkles, Wallet } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { api } from "@/shell/api";
@@ -86,42 +74,13 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
     timeZone: TIME_ZONE,
   }).format(new Date());
 
-  // What is left to do: each a row with where to do it. Security is four things, counted below.
-  const todo = [
-    unread > 0 && {
-      tone: "violet" as Tone,
-      icon: <PenLine />,
-      title: say(`${unread} шинэ зүйл хүлээж байна`, `${unread} new things waiting`),
-      sub: say("Үйл явдал дээр хариулна", "Answer them in Activity"),
-      href: "/account/requests",
-      action: say("Харах", "Open"),
-    },
-    !eid && {
-      tone: "amber" as Tone,
-      icon: <IdCard />,
-      title: say("eID-ээ холбох", "Link your eID"),
-      sub: say("Данс тань баталгаажаагүй", "Your account is not verified"),
-      href: "/account/profile",
-      action: say("Холбох", "Link"),
-    },
-    passkeys === 0 && {
-      tone: "blue" as Tone,
-      icon: <KeyRound />,
-      title: say("Passkey нэмэх", "Add a passkey"),
-      sub: say("Хурууны хээ, царай эсвэл PIN", "Fingerprint, face or PIN"),
-      href: "/account/settings",
-      action: say("Нэмэх", "Add"),
-    },
-    twoFactor === false && {
-      tone: "teal" as Tone,
-      icon: <ShieldCheck />,
-      title: say("Хоёр шатлалт баталгаажуулалт", "Two-step verification"),
-      sub: say("Authenticator апп-аар хамгаалах", "Protect with an authenticator app"),
-      href: "/account/settings",
-      action: say("Асаах", "Turn on"),
-    },
-  ].filter(Boolean) as { tone: Tone; icon: React.ReactNode; title: string; sub: string; href: string; action: string }[];
-  const guards = [!!profile.has_password, eid, (passkeys ?? 0) > 0, !!twoFactor];
+  // The password, its second step and a passkey count only where they are a way in (useSignInMethods).
+  const methods = useSignInMethods();
+  const guards = [
+    eid,
+    ...(methods?.password ? [!!profile.has_password, !!twoFactor] : []),
+    ...(methods?.passkey ? [(passkeys ?? 0) > 0] : []),
+  ];
   const safe = guards.filter(Boolean).length;
 
   const actions = [
@@ -171,7 +130,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
         <LiveIndicator updatedAt={live.updatedAt} running={live.running} onRefresh={() => void live.now()} />
       </header>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-4">
         {actions.map((action) => {
           const body = (
             <>
@@ -202,31 +161,12 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
         })}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <WalletCard />
         <Card asChild padding="none" className={card}>
           <section>
-            <HomeCardHead tone="violet" icon={<CircleCheck />} title={say("Танд хийх зүйл", "To do")} count={todo.length || undefined} />
-            {todo.length === 0 ? (
-              <p className="px-5 py-8 text-center text-sm text-subtle">
-                {say("Хийх зүйл алга — бүх зүйл бэлэн.", "Nothing to do — all set.")}
-              </p>
-            ) : (
-              <ul className="divide-y divide-line">
-                {todo.map((item) => (
-                  <li key={item.title} className={row}>
-                    <Mark tone={item.tone}>{item.icon}</Mark>
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <b className="truncate text-sm text-foreground">{item.title}</b>
-                      <span className="truncate text-xs text-subtle">{item.sub}</span>
-                    </span>
-                    <Link href={item.href} className={pill}>
-                      {item.action}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {/* What is left to do is «Нүүр»'s (portals/me/home/desk-me): here only how safe the account is. */}
+            <HomeCardHead tone="violet" icon={<ShieldCheck />} title={say("Хамгаалалт", "Protection")} />
             <div className="flex items-center gap-3 border-t border-line px-5 py-3.5 text-xs font-semibold">
               <span className="shrink-0 text-subtle">{say("Хамгаалалт", "Protection")}</span>
               <span className="flex flex-1 gap-1" aria-hidden>
@@ -234,13 +174,15 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
                   <i key={i} className={cn("h-1.5 flex-1 rounded-full", on ? "bg-accent" : "bg-background-muted")} />
                 ))}
               </span>
-              <span className="shrink-0 font-mono text-foreground">{safe}/4</span>
+              <span className="shrink-0 font-mono text-foreground">
+                {safe}/{guards.length}
+              </span>
             </div>
           </section>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 items-start gap-4 @3xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="space-y-2">
           <div
             className="flex gap-1 rounded-full border border-line bg-surface p-1 text-sm font-semibold"
@@ -285,9 +227,18 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
               />
               <dl className="divide-y divide-line text-sm">
                 {[
-                  [say("Нэвтрэх нэр ба нууц үг", "Username and password"), profile.username || profile.email, profile.has_password],
-                  [say("Хоёр шатлалт баталгаажуулалт", "Two-step verification"), "Authenticator", twoFactor],
-                  [say("Passkey", "Passkeys"), say("Хурууны хээ, царай, PIN", "Fingerprint, face, PIN"), (passkeys ?? 0) > 0],
+                  ["e-ID", say("e-ID Mongolia", "e-ID Mongolia"), eid] as const,
+                  ...(methods?.password
+                    ? ([
+                        [say("Нэвтрэх нэр ба нууц үг", "Username and password"), profile.username || profile.email, profile.has_password],
+                        [say("Хоёр шатлалт баталгаажуулалт", "Two-step verification"), "Authenticator", twoFactor],
+                      ] as const)
+                    : []),
+                  ...(methods?.passkey
+                    ? ([
+                        [say("Passkey", "Passkeys"), say("Хурууны хээ, царай, PIN", "Fingerprint, face, PIN"), (passkeys ?? 0) > 0],
+                      ] as const)
+                    : []),
                 ].map(([label, sub, on]) => (
                   <div key={String(label)} className={row}>
                     <span className="flex min-w-0 flex-1 flex-col">
@@ -327,7 +278,7 @@ function WalletCard() {
   );
   return (
     <Card asChild padding="none" className={card}>
-      <section className="grid grid-cols-1 md:grid-cols-[1fr_1fr]">
+      <section className="grid grid-cols-1 @xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-4 bg-accent p-5 text-on-accent">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-2 text-sm font-semibold opacity-90">

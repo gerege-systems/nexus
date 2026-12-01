@@ -9,6 +9,7 @@ import { useI18n } from "@/shared/i18n";
 import { useAccess } from "@/shell/access";
 import { AdoptMark } from "./adopt-mark";
 import { DocumentView, FIELD_DRAG, STAMP, type PlacedMark } from "./document-view";
+import { openEidApp } from "@/shared/eid-app";
 
 // A ceremony left for e-ID's app (Web2App): picked up again when the app returns here.
 const AWAY_KEY = "esign-web2app";
@@ -16,7 +17,7 @@ const AWAY_KEY = "esign-web2app";
 /** Opens e-ID's app in this tab for a Web2App ceremony, remembering it for the return. */
 export function leaveForApp(session: SignSession, orgName?: string) {
   localStorage.setItem(AWAY_KEY, JSON.stringify({ id: session.session_id, orgName }));
-  window.location.href = session.device_link!;
+  openEidApp(session.device_link!);
 }
 
 /** Calls back with the ceremony this tab left for e-ID's app, once, when the app has returned here. */

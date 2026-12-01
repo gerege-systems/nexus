@@ -6,8 +6,11 @@
  * All rights reserved.
  */
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import { Plus } from "lucide-react";
+import { Combobox } from "@/components/ui/combobox";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { api, type WorkAPIKey } from "@/shell/api";
 import { useI18n } from "@/shared/i18n";
@@ -17,6 +20,7 @@ import { Failure, WorkScreen, ui } from "./screen";
 /** «API түлхүүр» (/work/api-keys, backend person/work_tools.go): a key is shown once. */
 export function WorkAPIKeys() {
   const { t } = useI18n();
+  const id = useId();
   const [keys, setKeys] = useState<WorkAPIKey[] | null>(null);
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
@@ -62,21 +66,22 @@ export function WorkAPIKeys() {
               .catch(() => setFailure(t("work.common.failed")));
           }}
         >
-          <div className="flex min-w-[220px] flex-1 flex-col gap-1.5">
-            <label htmlFor="key-name" className={ui.label}>
-              {t("work.keys.name")}
-            </label>
-            <input id="key-name" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} className={ui.input} />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="key-scope" className={ui.label}>
-              {t("work.keys.scope")}
-            </label>
-            <select id="key-scope" value={scope} onChange={(e) => setScope(e.target.value as "read" | "tasks")} className={ui.input}>
-              <option value="read">{t("work.keys.scope_read")}</option>
-              <option value="tasks">{t("work.keys.scope_tasks")}</option>
-            </select>
-          </div>
+          <Field className="min-w-[220px] flex-1">
+            <FieldLabel htmlFor={`${id}-name`}>{t("work.keys.name")}</FieldLabel>
+            <Input id={`${id}-name`} required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
+          </Field>
+          <Field className="w-56">
+            <FieldLabel htmlFor={`${id}-scope`}>{t("work.keys.scope")}</FieldLabel>
+            <Combobox
+              id={`${id}-scope`}
+              value={scope}
+              onChange={(v) => setScope((v as "read" | "tasks" | null) ?? scope)}
+              options={[
+                { value: "read", label: t("work.keys.scope_read") },
+                { value: "tasks", label: t("work.keys.scope_tasks") },
+              ]}
+            />
+          </Field>
           <button type="submit" className={ui.primary}>
             {t("work.keys.new")}
           </button>
