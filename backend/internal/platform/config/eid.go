@@ -23,7 +23,7 @@ import (
 // to disagree. (Gerege ID at ca.gerege.mn was the other until 2026-09-25, when
 // that test CA was shut down; "gerege" is now an unknown value like any other.)
 //
-// EID_PROVIDER is read by the browser app as well (frontends/classic/src/shared/eid-provider.ts)
+// EID_PROVIDER is read by the browser app as well (frontends/modern/src/shared/eid-provider.ts)
 // — the two are halves of one setting, like BRAND_NAME: a deployment that
 // switches only one of them sends the citizen to one CA while telling them to
 // open the other's app.

@@ -10,7 +10,7 @@
  *
  *   node scripts/check-doc-links.mjs
  *
- * `frontends/classic/scripts/check-shell-links.mjs` does this for the routes a shell
+ * `frontends/modern/scripts/check-shell-links.mjs` does this for the routes a shell
  * offers. Nothing did it for the documents, and the gap cost exactly what that
  * one did: when `docs/adr/`, `docs/RELEASING.md`, `docs/MONITORING.md` and six
  * more were removed, twenty-eight links from CHANGELOG.md kept pointing at

@@ -1,0 +1,22 @@
+/* A focused field in the sign-in card is its accent border alone: the
+   library's ring around it read as a second frame. */
+.cp-card [data-slot="input-field"]:focus-within {
+  box-shadow: none;
+}
+
+/* The e-ID widget's foot (the other way in, the PIN line) spans the card as
+   its own foot: out to the card's edges and down to its bottom. */
+.cp-card .cp-card__eid .eidw-inline .eidw-foot {
+  margin: 0.75rem -1.25rem -1.25rem;
+  border-top: 1px solid var(--lx-line);
+  border-radius: 0;
+}
+
+/* One width whichever tab is open — the e-ID widget's two columns (the QR
+   beside the code and the steps) set it, and the password tab keeps it rather
+   than jumping narrower: wherever the card is drawn (the console door's band, a
+   console app's page, a popup). */
+.cp-card.cp-card--wide {
+  flex-basis: 40rem;
+  width: min(40rem, 100%) !important;
+}

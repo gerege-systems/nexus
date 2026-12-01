@@ -4,9 +4,9 @@
 асуултыг AI-аар SQL болгон хариулдаг консолын app. Кодоос уншиж бичсэн (2026-11-19) — зорилго биш,
 одоогийн байдал. Эх сурвалж:
 [`backend/internal/console/dwh`](../../backend/internal/console/dwh/dwh.go),
-[`frontends/classic/src/app/(admin)/dwh`](../../frontends/classic/src/app/%28admin%29/dwh/layout.tsx),
-[`frontends/classic/src/shell/control-plane-host.mjs`](../../frontends/classic/src/shell/control-plane-host.mjs),
-[`frontends/classic/src/portals/admin/console/console-app.ts`](../../frontends/classic/src/portals/admin/console/console-app.ts).
+[`frontends/modern/src/app/(admin)/dwh`](../../frontends/modern/src/app/%28admin%29/dwh/layout.tsx),
+[`frontends/modern/src/shell/control-plane-host.mjs`](../../frontends/modern/src/shell/control-plane-host.mjs),
+[`frontends/modern/src/portals/admin/console/console-app.ts`](../../frontends/modern/src/portals/admin/console/console-app.ts).
 
 [Баримтын төв](../README.md) · [AI үйлчилгээ үзүүлэгчид](AI.md) · [Тайлан](../REPORTS.md) ·
 [Нэвтрэлт ба эрх](../IDENTITY.md) · [Ажиллагаа](../OPERATIONS.md)
@@ -20,7 +20,7 @@
 
 **`/org/reports`-тэй андуурахгүй.** `/org/reports` бол workspace-ийн өөрийн тайлангийн дэлгэц — app-уудын
 зарласан тайланг байгууллага дотор ажиллуулдаг ([Тайлан](../REPORTS.md)). Тэр зам эзэлсэн тул
-агуулахын app `reports.*` хост дээр байсан ч `/dwh` гэсэн замтай (`frontends/classic/src/proxy.ts`-ийн тайлбар).
+агуулахын app `reports.*` хост дээр байсан ч `/dwh` гэсэн замтай (`frontends/modern/src/proxy.ts`-ийн тайлбар).
 Агуулах нь байгууллага бүрийнх биш, **платформын** түвшний — операторт зориулсан.
 
 Нөөцлөлт (`BACKUPS_HOST`)-ийн адил «консолын өөр хост дээрх app»
@@ -28,7 +28,7 @@
 
 ## Хостын шийдвэр
 
-`frontends/classic/src/proxy.ts` нь `consoleAppHostDecision(host, REPORTS_HOST, path, "/dwh")`-ийг дуудна:
+`frontends/modern/src/proxy.ts` нь `consoleAppHostDecision(host, REPORTS_HOST, path, "/dwh")`-ийг дуудна:
 
 | Нөхцөл | Хариу |
 | --- | --- |
@@ -45,7 +45,7 @@
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
-| `REPORTS_HOST` | `frontends/classic/src/proxy.ts`, `app/(admin)/dwh/layout.tsx` | анхдагчгүй; `docker-compose.yml`-д `reports.nexus.localhost`, `makefile`-д `DEV_REPORTS_HOST ?= reports.nexus.localhost` | Агуулахын хост. Хоосон бол production-д app байхгүй |
+| `REPORTS_HOST` | `frontends/modern/src/proxy.ts`, `app/(admin)/dwh/layout.tsx` | анхдагчгүй; `docker-compose.yml`-д `reports.nexus.localhost`, `makefile`-д `DEV_REPORTS_HOST ?= reports.nexus.localhost` | Агуулахын хост. Хоосон бол production-д app байхгүй |
 | `CONTROL_PLANE_HOST` | `portals/admin/console/console-app.ts` → `monitorAPIBase` | — | Консолын хост: хөтөч API-г тэнд дуудна, «Миний данс» `/cp/profile` руу |
 | `NEXT_PUBLIC_CONTROL_PLANE_API_URL` | `monitorAPIBase` | — | Үнэмлэхүй (`http(s)://…`) өгвөл түүнийг ашиглана (development-д) |
 | `ALLOWED_ORIGINS` | консолын API | — | `https://reports.<домэйн>`-ийг агуулах ёстой, эс бөгөөс credentialed дуудлагад хариу өгөхгүй |

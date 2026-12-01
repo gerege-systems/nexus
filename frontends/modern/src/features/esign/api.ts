@@ -1,0 +1,348 @@
+/**
+ * Typed client for the PDF e-signature app (io.gerege.nexus.esign). Every DTO here
+ * mirrors the Go structs in backend/internal/apps/esign; nothing on these
+ * screens uses `any`.
+ *
+ * Two signing rails share one document store:
+ *
+ *   EID — Gerege ID qualified remote signing. Asynchronous: the citizen's
+ *         own device holds the key and approves with PIN2, so the browser
+ *         starts a ceremony, shows a verification code and polls.
+ *   HSM — Gerege eSign hardware module. Synchronous: prove a certificate,
+ *         draw a signature, the service stamps it.
+ */
+
+import { ApiError, request as send, type RequestOptions } from "@/shared/api/request";
+
+export type Provider = "EID" | "HSM";
+
+/**
+ * The vocabulary the signing view polls for. "stamping" is a signature the
+ * citizen has given and the server has verified, waiting on e-ID's stamp; the
+ * server retries the stamp while the view keeps polling.
+ */
+export type SessionState = "pending" | "stamping" | "completed" | "failed" | "expired" | "rejected";
+
+export type BatchStatus = "DRAFT" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
+export type BatchItemStatus = "PENDING" | "RUNNING" | "SIGNED" | "FAILED" | "SKIPPED";
+
+export type LogAction = "CERT_CHECK" | "SIGN" | "SIGN_START" | "BATCH_SIGN" | "DOWNLOAD";
+export type LogOutcome = "OK" | "FAILED" | "REJECTED" | "EXPIRED" | "CANCELLED" | "UNVERIFIED";
+
+export interface SignSession {
+  session_id: string;
+  document_id?: string;
+  provider: Provider;
+  state: SessionState;
+  failure_reason?: string;
+  filename: string;
+  document_hash: string;
+  verification_code?: string;
+  signer_name?: string;
+  signer_etsi?: string;
+  on_behalf_of_etsi?: string;
+  on_behalf_of_name?: string;
+  certificate_level?: string;
+  created_at: string;
+  completed_at?: string;
+  expires_at: string;
+  /** e-ID's verification page for the signed document (its QR), once registered. */
+  verify_url?: string;
+  /** On the answer that starts a ceremony in a phone's browser: the Web2App link to open. */
+  device_link?: string;
+}
+
+/** How the signed document is laid out, and how the phone is reached. */
+/** A data: URL's bytes, as a file to upload. */
+function dataURLBlob(src: string) {
+  const [head, data] = src.split(",", 2);
+  const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+  return new Blob([bytes], { type: /data:([^;]+)/.exec(head)?.[1] ?? "image/png" });
+}
+
+export interface SignLook {
+  /** "auto": placed by the signer's turn (two columns at the foot of the last page); null: invisible. */
+  appearance?: { page: number; x: number; y: number; width: number; height: number } | "auto" | null;
+  verifyPageFirst?: boolean;
+  web2app?: boolean;
+  /** The signer's signature and stamp images (data URLs) and where they go, in points. */
+  marks?: { page: number; x: number; y: number; width: number; src: string; all?: boolean }[];
+}
+
+/** An organisation the signer may act for, read live from the registry. */
+export interface Representation {
+  org_etsi: string;
+  org_register: string;
+  org_name: string;
+  org_name_en?: string;
+  role?: string;
+  right_type?: string;
+  source?: string;
+}
+
+export interface SignatureLogEntry {
+  id: string;
+  document_id?: string;
+  document_title?: string;
+  session_id?: string;
+  provider: Provider;
+  action: LogAction;
+  outcome: LogOutcome;
+  reg_no?: string;
+  phone_no?: string;
+  first_name?: string;
+  last_name?: string;
+  detail?: string;
+  created_at: string;
+}
+
+export interface Batch {
+  id: string;
+  name: string;
+  provider: Provider;
+  status: BatchStatus;
+  total: number;
+  signed: number;
+  failed: number;
+  created_at: string;
+  started_at?: string;
+  finished_at?: string;
+  items?: BatchItem[];
+}
+
+export interface BatchItem {
+  id: string;
+  document_id: string;
+  document_title: string;
+  file_name: string;
+  position: number;
+  status: BatchItemStatus;
+  session_id?: string;
+  error?: string;
+  signed_at?: string;
+}
+
+export interface Placement {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** 0 places the stamp on the last page, whatever its number. */
+  page_number: number;
+  text: string;
+}
+
+export interface Probe {
+  ok: boolean;
+  message: string;
+  latency_ms: number;
+  checked_at: string;
+  checked_by?: string;
+}
+
+export interface HSMSettings {
+  login_url: string;
+  sign_url: string;
+  enabled: boolean;
+  mock_mode: boolean;
+  has_token: boolean;
+  last_probe?: Probe;
+}
+
+export interface Policy {
+  default_provider: Provider;
+  require_eid: boolean;
+  min_certificate_level: "ADVANCED" | "QUALIFIED" | "QSCD";
+  allow_on_behalf_of: boolean;
+  allow_self_sign: boolean;
+  retention_days: number;
+  max_upload_mb: number;
+}
+
+export interface Settings {
+  placement: Placement;
+  hsm: HSMSettings;
+  policy: Policy;
+  updated_at?: string;
+}
+
+export interface Page<T> {
+  items: T[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+/** Carries the backend's machine code so a screen can branch without parsing prose. */
+export class EsignApiError extends Error {
+  readonly code: string;
+  readonly status: number;
+  /** Set when the message is the platform's own wording for a bare status — a dictionary key the screen translates. */
+  readonly messageKey?: string;
+
+  constructor(message: string, code: string, status: number, messageKey?: string) {
+    super(message);
+    this.name = "EsignApiError";
+    this.code = code;
+    this.status = status;
+    this.messageKey = messageKey;
+  }
+}
+
+/** The dictionary key for a status with no usable body — the screen translates it. */
+function httpErrorKey(status: number): string {
+  if (status === 413) return "esign.message.http_too_large";
+  if (status === 401 || status === 403) return "esign.message.http_forbidden";
+  if (status === 429) return "esign.message.http_rate_limited";
+  if (status >= 500) return "esign.message.http_unavailable";
+  return "esign.message.http_failed";
+}
+
+/** The backend's own message when it sent one; otherwise a translatable key for the bare status. */
+function apiError(body: { error?: string; code?: string } | null, status: number): EsignApiError {
+  const key = body?.error ? undefined : httpErrorKey(status);
+  return new EsignApiError(body?.error || key || "", body?.code || "UNKNOWN", status, key);
+}
+
+/** Sends through the shared request(), refusals re-thrown as the esign screens' EsignApiError. */
+async function request<T>(path: string, init: RequestOptions & { as?: "json" | "blob" } = {}): Promise<T> {
+  try {
+    return await send<T>(path, init);
+  } catch (err) {
+    if (err instanceof ApiError) throw apiError((err.body as { error?: string; code?: string } | undefined) ?? null, err.status);
+    throw err;
+  }
+}
+
+const toQuery = (params: Record<string, string | number | boolean | undefined>) => {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "" && value !== false) search.set(key, String(value));
+  }
+  const qs = search.toString();
+  return qs ? `?${qs}` : "";
+};
+
+const download = (path: string) => request<Blob>(path, { as: "blob" });
+
+export interface LogFilter {
+  action?: string;
+  outcome?: string;
+  provider?: string;
+  document_id?: string;
+  q?: string;
+  from?: string;
+  to?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export const esign = {
+  // ─── Gerege ID rail ────────────────────────────────────────────────────
+
+  /** Starts a ceremony for a freshly picked file. */
+  signFile: async (file: File, onBehalfOf?: string, signerId?: string, look?: SignLook): Promise<SignSession> => {
+    const form = new FormData();
+    form.set("file", file, file.name);
+    if (onBehalfOf) form.set("onBehalfOf", onBehalfOf);
+    if (signerId) form.set("signer_id", signerId);
+    // As e-ID's demo: where the visible stamp goes, the verification page first, a phone's Web2App.
+    if (look?.appearance) form.set("appearance", look.appearance === "auto" ? "auto" : JSON.stringify(look.appearance));
+    if (look?.verifyPageFirst) form.set("verify_page_first", "true");
+    if (look?.web2app) form.set("flow", "web2app");
+    if (look?.marks?.length) {
+      form.set("marks", JSON.stringify(look.marks.map(({ page, x, y, width, all }) => ({ page, x, y, width, all: !!all }))));
+      for (const m of look.marks) form.append("mark", dataURLBlob(m.src), "mark.png");
+    }
+
+    return request<SignSession>("/esign/sign/init", { method: "POST", body: form, timeout: false });
+  },
+
+  /**
+   * Starts a ceremony for a document already in the store.
+   *
+   * signerId names the citizen when the account is not linked to e-ID. It goes
+   * in the body rather than a form field because this route is JSON — the
+   * multipart form value the upload path uses is not readable here.
+   */
+  signDocument: (documentId: string, onBehalfOf?: string, signerId?: string) =>
+    request<SignSession>("/esign/sign/init", {
+      method: "POST",
+      body: JSON.stringify({ document_id: documentId, on_behalf_of: onBehalfOf, signer_id: signerId }),
+    }),
+
+  session: (id: string) => request<SignSession>(`/esign/sign/${id}`),
+  cancelSession: (id: string) => request<SignSession>(`/esign/sign/${id}/cancel`, { method: "POST" }),
+  downloadSigned: (id: string) => download(`/esign/sign/${id}/download`),
+  // Where a signed PDF can be saved: the workspace's file connectors (Google Drive, Dropbox).
+  connectors: () => request<Array<{ id: string; name: string; provider: string; connected: boolean }>>("/integrations"),
+  saveToConnector: (connectorID: string, blob: Blob, fileName: string) => {
+    const form = new FormData();
+    form.append("file", blob, fileName);
+    return request<{ url?: string; integration_name: string }>(`/integrations/${connectorID}/files`, {
+      method: "POST",
+      body: form,
+      timeout: false,
+    });
+  },
+
+  organizations: () => request<Representation[]>("/esign/organizations"),
+
+  // ─── HSM rail ─────────────────────────────────────────────────────────────
+  checkCertificate: (body: { phone_no: string; civil_id: string; data?: string }) =>
+    request<{ is_valid: boolean; given_name: string; surname: string; common_name: string; uid: string }>("/esign/cert/check", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  signWithHSM: (
+    id: string,
+    body: {
+      phone_no: string;
+      signer_name: string;
+      signer_reg_no: string;
+      signature_image64: string;
+      signature_text?: string;
+      x?: number;
+      y?: number;
+      width?: number;
+      height?: number;
+      page_number?: number;
+    },
+  ) =>
+    request<{ status: string; document_id: string; signed_at: string; page_number: number; provider: Provider }>(
+      `/esign/documents/${id}/sign`,
+      { method: "POST", body: JSON.stringify(body) },
+    ),
+
+  // ─── Signature log ────────────────────────────────────────────────────────
+  logs: (filter: LogFilter = {}) => request<Page<SignatureLogEntry>>(`/esign/logs${toQuery({ ...filter, paginated: true })}`),
+
+  exportLogs: (filter: LogFilter = {}) => download(`/esign/logs/export${toQuery({ ...filter })}`),
+
+  // ─── Batches ──────────────────────────────────────────────────────────────
+  batches: (params: { limit?: number; offset?: number } = {}) => request<Page<Batch>>(`/esign/batches${toQuery(params)}`),
+
+  batch: (id: string) => request<Batch>(`/esign/batches/${id}`),
+
+  createBatch: (body: { name: string; provider?: Provider; document_ids: string[] }) =>
+    request<Batch>("/esign/batches", { method: "POST", body: JSON.stringify(body) }),
+
+  /** Advances the batch by one document and returns the ceremony to confirm. */
+  runBatch: (id: string) =>
+    request<{ batch: Batch; session: SignSession | null; error?: string }>(`/esign/batches/${id}/run`, {
+      method: "POST",
+    }),
+
+  cancelBatch: (id: string) => request<Batch>(`/esign/batches/${id}/cancel`, { method: "POST" }),
+
+  // ─── Settings ─────────────────────────────────────────────────────────────
+  settings: () => request<Settings>("/esign/settings"),
+
+  savePlacement: (placement: Placement) =>
+    request<Placement>("/esign/settings/placement", { method: "PUT", body: JSON.stringify(placement) }),
+
+  savePolicy: (policy: Policy) => request<Policy>("/esign/settings/policy", { method: "PUT", body: JSON.stringify(policy) }),
+
+  testHSM: () => request<Probe>("/esign/settings/hsm/test", { method: "POST" }),
+};

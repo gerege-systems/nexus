@@ -74,6 +74,6 @@ __pycache__/
 
 # e-ID mutual-TLS client certificate and key — never committed.
 eid-client/
-# The docs app's staged pages (frontends/classic/scripts/generate-docs.mjs).
+# The docs app's staged pages (frontends/modern/scripts/generate-docs.mjs).
 frontends/*/content/docs/
 frontends/*/public/docs/

@@ -6,7 +6,7 @@
  * «Work»'s schedules: a task the person wants started at a set time — every
  * weekday at 08:40, every Friday, once. When one is due, StartSchedules makes
  * it a task (person_tasks, origin 'schedule') and rings the person's bell; the
- * page answers it when the person opens it (frontends/classic/src/features/work).
+ * page answers it when the person opens it (frontends/modern/src/features/work).
  */
 
 package person

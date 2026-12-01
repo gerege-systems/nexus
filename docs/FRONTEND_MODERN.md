@@ -1,0 +1,86 @@
+# Modern frontend — цөмийн үндсэн UI
+
+Шийдвэр (эзэн, 2026-12-01): одоо байгаа frontend нь **classic** нэрээр хажууд үлдэнэ (`frontends/classic/`), шинэ
+үндсэн UI нь **modern** (`frontends/modern/`) — esign-platform-ийн UI-г бүхлээр нь авч, Nexus-ийн өөрийн дизайнд
+(брэнд өнгө, үсэг) тохируулсан хувилбар. Зарчмыг нь яг хуулна. nexus.gerege.net modern-ийг үйлчилнэ; classic CI-д
+шалгагдсаар (`Frontend Build (classic)`), distribution хүсвэл түүнийг хуулж авч болно ([frontends/README.md](../frontends/README.md)).
+
+## Төлөвлөгөө
+
+| # | Юу | Төлөв |
+| --- | --- | --- |
+| 1 | **Суурь.** classic-ийг `frontends/modern/` руу хуулж, esign-ийн shadcn/ui давхаргыг (`src/components/ui/`, `src/lib/utils.ts`, `components.json`) авчирсан; 260 файлын `@gerege-systems/ui` import-ийг `@/components/ui/<файл>` болгосон, сангаа устгасан; theme нь shadcn-ий хувьсагч (`--primary` = Nexus индиго), токен нэг файлд (`src/app/tokens.css`); CI хоёр frontend-ийг шалгаж, image, `make`, compose modern-аас | **хийгдсэн** |
+| 2 | **Маягт.** Маягт бүрийг `Field` стандарт руу (доорх «Маягт»), сонголт бүрийг `Combobox` руу | дараагийн |
+| 3 | **Хүрээ ба гол дэлгэц.** esign-ийн дээд зурвас ба гурван самбар (`desk-shell`): «Нүүр» (таны ээлж · сонгосон зүйл · «Одоо»), «Тохиргоо» (хэсгүүд · сонгосон хэсэг · анхаарах зүйл, хэл) | дараагийн |
+| 4 | **Drill-down-ыг арилгах.** «‹ Буцах»-тай дэд хуудсыг тухайн дэлгэцийн голд нээгддэг болгох; давхардсан дэлгэцийг устгах | дараагийн |
+| 5 | **e-ID апп руу шууд үсрэх** (доорх дүрэм): `openEidApp` нэг замаар | дараагийн |
+
+Үе шат бүр тусдаа PR; classic-д хүрэхгүй.
+
+## Дэлгэцийн дүрэм (esign-platform-оос, заавал)
+
+Шинэ дэлгэц хийх, байгааг өөрчлөх бүрд баримтална.
+
+0. **Гол дэлгэц бүр гурван самбартай:** зүүнд жагсаалт / сонголт, голд сонгосон зүйл өөрөө, баруунд одоо анхаарах,
+   хийх зүйл. Сонголт голд нээгдэнэ — popup аль болох байхгүй.
+1. **Бүгдийг нэг дэлгэцэд.** Шинэ хуудас нээхээс өмнө «энэ дэлгэцийн аль самбарт багтах вэ» гэж асууна.
+2. **Багтахгүй бол дээд зурвасын таб.** Зайлшгүй тусдаа дэлгэц бол дээд зурваст таб нэмж бүтэн дэлгэц хийнэ.
+   Дэлгэц доторх ангилал нь самбар доторх таб.
+3. **Drill-down байхгүй.** «‹ Буцах» товчтой хуудас, жагсаалтаас нээгддэг дэд хуудас хийхгүй. **Жижиг цэс биш,
+   хавтан:** нэмэлт зүйлсийг баруун самбарт хавтан (нэр + нэг мөр тайлбар, эсвэл нэг тоо) болгоно.
+4. **Зайлшгүйг popup-аар:** үг бичих маягт, баталгаажуулах асуулт, төлбөрийн QR.
+5. **Popup ч drill-гүй.** Нэг цонх — нэг ажил — нэг товч; цонхноос цонх нээхгүй.
+6. **Энгийн хүн ойлгохоор.** Үг богино; товч нь үйлдлээ нэрлэнэ. Нэг үйлдэл нэг л газар; давхардсан дэлгэцийг устгана.
+   Буцаах боломжгүй үйлдлийг хөтчийн цонхоор биш, товч дээр нь асууна.
+7. **Функц хаяхгүй.** Дүрэмд нийцүүлэхийн тулд функцийг хасахгүй — самбар, «Бусад», эсвэл цонхонд байр олгоно.
+8. **Жижгийг нэгтгэнэ.** Бараг хоосон хэсэгт өөрийн дэлгэц өгөхгүй, нэг хэсэгт бүлэглэнэ.
+
+**Утас:** нэг багана; брэнд өнгийн дээд мөр, хөвдөг таб; товч 48px (`tokens.css`).
+
+## e-ID апп нээх дүрэм
+
+«eID апп руу шууд үсэрнэ. Тэгээд заавал хаанаас үсэрсэн тэндээ буцаж ирнэ.» Нэвтрэх, гарын үсэг зурах, дахин илгээх
+даралт утсан дээр хүсэлтээ авмагцаа e-ID апп руу шууд үсэрнэ — хоёр дахь даралт, завсрын хуудас байхгүй; дуусмагц
+яг гарсан хуудас руугаа буцна. Үсрэлт ганц замаар (`openEidApp`); CA-ийн түүхий `ca.eidmongolia.mn/dl` холбоос руу
+хэзээ ч очихгүй (iPhone-ийн Chrome «Allow / Don't allow» цонх гаргадаг).
+
+## Маягт
+
+Талбар бүр `@/components/ui/field`:
+
+```tsx
+<Field data-invalid={error ? true : undefined}>
+  <FieldLabel htmlFor={id}>Нэр</FieldLabel>
+  <Input id={id} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined} />
+  <FieldDescription>Тайлбар.</FieldDescription>
+  <FieldError id={`${id}-error`}>{error}</FieldError>
+</Field>
+```
+
+- Шошго дээр, зүүн тийш; удирдлага бүтэн өргөн, нэг өндөр. Бүлэг нь `FieldSet` + `FieldLegend`, хүрээгүй.
+- Field дотор Input, Textarea, Combobox-д `label`/`helperText`/`error` өгөхгүй.
+- Сонголт бүр `Combobox`; `Select` зөвхөн хэрэгслийн мөр, хүснэгтийн мөрөнд ≤4 сонголттой.
+- Удирдлагад өөрийн хүрээ, ring, өнгө байхгүй; алдаа `aria-invalid`-ээр улаан.
+
+## Компонент
+
+Бүгд `src/components/ui/`-д, shadcn new-york-v4 бүтэцтэй (React 19 `ref` prop, `data-slot`, `cva`, `radix-ui`,
+`lucide`), API нь хуучин сангийнх тул import солиход л шилжсэн:
+
+| Сангийн export | Файл |
+| --- | --- |
+| `cn` | `@/lib/utils` |
+| `Button`, `IconButton`, `Spinner`, `Badge`, `Alert`, `Card…`, `Skeleton`, `Input`, `Textarea`, `Checkbox`, `Switch`, `Progress`, `Separator`, `Label` | ижил нэртэй файл (`button`, `icon-button`…) |
+| `Dialog…`, `ConfirmationDialog`, `Sheet…`, `Popover…`, `Tooltip…`, `DropdownMenu…`, `Command…` | `dialog`, `confirmation-dialog`, `sheet`, `popover`, `tooltip`, `dropdown-menu`, `command` |
+| `Select…`, `Combobox`, `Autocomplete`, `RadioGroup`/`RadioItem`, `Field…` | `select`, `combobox`, `autocomplete`, `radio-group`, `field` |
+| `Table…`, `Tabs…`, `Pagination`, `Stepper`, `TopNav`, `Sidebar…`, `EmptyState`, `ErrorState`, `RelativeTime`, `LineChart`, `toast`/`Toaster` | `table`, `tabs`, `pagination`, `stepper`, `top-nav`, `sidebar`, `empty-state`, `error-state`, `relative-time`, `line-chart`, `toast` |
+
+Компонентын үгс (aria-label, «Хаах») `src/components/ui/strings.ts`-д; provider байхгүй.
+
+## Өнгө, үсэг
+
+- `src/app/tokens.css` — үсэг 12/14/16/20/32, жин 500/700/800, Manrope (Ө Ү-тэй, cyrillic-ext); брэнд `--c-brand`
+  (Nexus индиго `hsl(238 50% 49%)`, харанхуйд `hsl(238 60% 67%)`); товч, талбар 44 (утсанд 48); булан 12/16/24; зай 4–32.
+- `src/components/ui/theme.css` — shadcn-ий хувьсагч (neutral, oklch); `--primary`, `--ring` = `--c-brand`.
+  `--accent` нь shadcn-ий hover өнгө боллоо; брэнд нь `--primary` (хуучин `var(--accent)` бүр `--primary` болсон).
+- Distribution өнгөө `BRAND_THEME_CSS` / `BRAND_THEME_ACCENT`-ээр солино, дэлгэцэнд биш.

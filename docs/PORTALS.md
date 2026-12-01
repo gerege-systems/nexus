@@ -278,7 +278,7 @@ Backend гурван урсгалтай (хүн, байгууллага, опе�
 ## Шалгах жагсаалт (алхам бүрд)
 
 ```bash
-cd frontends/classic
+cd frontends/modern
 npx tsc --noEmit && npm run lint && npm test
 npm run i18n:check && npm run api:check && npm run links:check && npm run host:check
 npm run test:e2e

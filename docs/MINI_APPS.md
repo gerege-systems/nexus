@@ -88,7 +88,7 @@ fragment-аар ирдэг — сервер рүү, access log руу явахг
 `sandbox="allow-scripts allow-same-origin allow-forms allow-popups
 allow-popups-to-escape-sandbox allow-downloads"`, `allow=""` (камер, байршил,
 төлбөр — үгүй), `referrerPolicy="no-referrer"`. CSP нь `frame-src 'self' https:`
-(шалтгааныг `frontends/classic/src/proxy.ts`).
+(шалтгааныг `frontends/modern/src/proxy.ts`).
 
 `allow-scripts` + `allow-same-origin` хоёр платформын өөрийн origin дээр хуудсанд
 sandbox-оо өөрөө авах боломж өгдөг тул **платформын өөрийн site дээрх
@@ -122,7 +122,7 @@ const token = await app.refreshToken();   // шинэ launch токен
 await app.close();
 ```
 
-Утас (`frontends/classic/src/shared/miniapp-protocol.ts`):
+Утас (`frontends/modern/src/shared/miniapp-protocol.ts`):
 
 | Чиглэл | Мессеж |
 | --- | --- |
@@ -150,7 +150,7 @@ Host мессеж бүрт гурвыг шалгана: `event.source` нь яг
 ### Хаяг
 
 `embed.<домэйн>` (жишээ нь `embed.docarys.mn`) — device line-ийн адил
-эхний шошгоор танигдана (`isEmbedHost`), ижил frontends/classic/API upstream.
+эхний шошгоор танигдана (`isEmbedHost`), ижил frontends/modern/API upstream.
 
 | | Юу өөр вэ |
 | --- | --- |
@@ -201,7 +201,7 @@ Payload-ыг tab-ын `sessionStorage`-д хадгална. Session дуусах
 
 ### Host руу буцаж ярих
 
-`frontends/classic/src/shared/miniapp-guest.ts`: Telegram-д `web_app_ready`/`web_app_expand`/
+`frontends/modern/src/shared/miniapp-guest.ts`: Telegram-д `web_app_ready`/`web_app_expand`/
 `web_app_close`/`web_app_open_link` (`TelegramWebviewProxy` эсвэл
 `web.telegram.org` руу postMessage — тэдний скриптийг ачаалахгүй), Nexus
 host-д дээрх протокол.
@@ -217,7 +217,7 @@ vhost байхгүй (nexus.gerege.mn ба түүний `embed.` 2026-10-25-нд
 
 1. DNS (wildcard хангалттай).
 2. `certbot --nginx -d embed.<домэйн>`.
-3. Vhost-ыг reverse proxy-д, ижил frontends/classic/API upstream руу.
+3. Vhost-ыг reverse proxy-д, ижил frontends/modern/API upstream руу.
 4. `.env`: `EMBED_HOSTS`, `EMBED_FRAME_ANCESTORS` (хоосон бол хэн ч
    нэвтрэхгүй, хэн ч frame хийхгүй).
 5. Telegram: BotFather → Mini App URL `https://embed.<домэйн>/?host=telegram`.

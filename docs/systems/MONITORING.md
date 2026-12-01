@@ -29,13 +29,13 @@ Deploy хийхдээ хасах зүйл: nginx-ийн `monitoring.<домэй�
 
 | Зам | Файл | Юу харуулна | Эх |
 | --- | --- | --- | --- |
-| `/cp/ops/monitoring` | [`page.tsx`](../../frontends/classic/src/app/cp/ops/monitoring/page.tsx) | RPS, алдааны хувь (босго 1%), p95, идэвхтэй дохионы тоо; RPS, алдаа, p95, CPU, санах ойн график | `/health` + `rps`, `error_rate`, `p95`, `cpu`, `memory` |
-| `/cp/ops/monitoring/api` | [`api/page.tsx`](../../frontends/classic/src/app/cp/ops/monitoring/api/page.tsx) | Хүсэлт хариултын төлөвийн кодоор, RPS, алдаа, p95 | `requests_by_status`, `rps`, `error_rate`, `p95` |
-| `/cp/ops/monitoring/external` | [`external/page.tsx`](../../frontends/classic/src/app/cp/ops/monitoring/external/page.tsx) | Гадаад систем бүр өөрийн шугамаар — алдааны хувь ба p95 | `external_error_rate`, `external_p95` |
-| `/cp/ops/monitoring/infra` | [`infra/page.tsx`](../../frontends/classic/src/app/cp/ops/monitoring/infra/page.tsx) | CPU, санах ой, диск, Postgres-ийн холболт (%) | `cpu`, `memory`, `disk`, `postgres_connections` |
+| `/cp/ops/monitoring` | [`page.tsx`](../../frontends/modern/src/app/cp/ops/monitoring/page.tsx) | RPS, алдааны хувь (босго 1%), p95, идэвхтэй дохионы тоо; RPS, алдаа, p95, CPU, санах ойн график | `/health` + `rps`, `error_rate`, `p95`, `cpu`, `memory` |
+| `/cp/ops/monitoring/api` | [`api/page.tsx`](../../frontends/modern/src/app/cp/ops/monitoring/api/page.tsx) | Хүсэлт хариултын төлөвийн кодоор, RPS, алдаа, p95 | `requests_by_status`, `rps`, `error_rate`, `p95` |
+| `/cp/ops/monitoring/external` | [`external/page.tsx`](../../frontends/modern/src/app/cp/ops/monitoring/external/page.tsx) | Гадаад систем бүр өөрийн шугамаар — алдааны хувь ба p95 | `external_error_rate`, `external_p95` |
+| `/cp/ops/monitoring/infra` | [`infra/page.tsx`](../../frontends/modern/src/app/cp/ops/monitoring/infra/page.tsx) | CPU, санах ой, диск, Postgres-ийн холболт (%) | `cpu`, `memory`, `disk`, `postgres_connections` |
 | `/cp/ops/alerts` | консолын өөрийн дэлгэц | Alertmanager одоо юу дуугарч байгаа | `/health` → `alerts` |
 
-Хугацааны сонголт ба `ChartCard` нь [`portals/admin/monitor/parts.tsx`](../../frontends/classic/src/portals/admin/monitor/parts.tsx)-д.
+Хугацааны сонголт ба `ChartCard` нь [`portals/admin/monitor/parts.tsx`](../../frontends/modern/src/portals/admin/monitor/parts.tsx)-д.
 
 ### Backend
 
@@ -81,7 +81,7 @@ Redis-ийн санах ой 80/90%, гадаад системийн алдаа 
 ## Workspace-ийн шууд мониторинг («Тайлан» хуудас)
 
 Байгууллагын «Тайлан» (`/org/<slug>/reports`) хуудасны дээд хэсэгт бараан картууд:
-[`features/monitoring/live-cards.tsx`](../../frontends/classic/src/features/monitoring/live-cards.tsx).
+[`features/monitoring/live-cards.tsx`](../../frontends/modern/src/features/monitoring/live-cards.tsx).
 Карт бүр нэг самбар — нэр, хариулдаг асуулт, 3–4 гол тоо (тус бүр төлөвтэй), «Grafana-д нээх».
 Апп дотор график зурахгүй; дэлгэрэнгүй бүгд Grafana-д. 30 секунд тутам шинэчлэгдэнэ; асуудалтай
 карт эхэндээ (улаан → шар → ногоон). Хэрэглэгчийн Grafana тохируулаагүй суулгацад энэ хэсэг огт

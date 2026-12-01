@@ -24,8 +24,8 @@ import (
 // testdata/me.json and testdata/maintenance_refusal.json are now the one
 // spelling: what this package sends has to be those files (below, and against
 // the real handlers in me_contract_db_test.go), and the frontend draws the
-// shell from the same two files (frontends/classic/tests/me-contract.test.tsx,
-// frontends/classic/tests/describe-error.test.ts). Changing a name means changing the
+// shell from the same two files (frontends/modern/tests/me-contract.test.tsx,
+// frontends/modern/tests/describe-error.test.ts). Changing a name means changing the
 // file, and the other side's test says what it broke.
 
 // wireFixture is testdata/<name> as a JSON client reads it.
@@ -122,7 +122,7 @@ func TestMeIsTheFixtureTheShellIsDrawnFrom(t *testing.T) {
 	}
 	if want := wireFixture(t, "me.json"); !reflect.DeepEqual(onTheWire(t, got), want) {
 		t.Errorf("/me is no longer testdata/me.json, which the shell is tested against.\n got: %v\nwant: %v\n"+
-			"A name the shell reads has changed: change the fixture with it, and frontends/classic/tests/me-contract.test.tsx will say what else has to.",
+			"A name the shell reads has changed: change the fixture with it, and frontends/modern/tests/me-contract.test.tsx will say what else has to.",
 			onTheWire(t, got), want)
 	}
 }
@@ -137,7 +137,7 @@ func TestTheMaintenanceRefusalIsTheFixtureTheClientReads(t *testing.T) {
 	}
 	if want := wireFixture(t, "maintenance_refusal.json"); !reflect.DeepEqual(onTheWire(t, got), want) {
 		t.Errorf("the Maintenance refusal is no longer testdata/maintenance_refusal.json.\n got: %v\nwant: %v\n"+
-			"frontends/classic/src/shared/api/error.ts tells this 503 from a server fault by these names.",
+			"frontends/modern/src/shared/api/error.ts tells this 503 from a server fault by these names.",
 			onTheWire(t, got), want)
 	}
 }

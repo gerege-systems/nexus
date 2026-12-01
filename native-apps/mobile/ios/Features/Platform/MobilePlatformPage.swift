@@ -167,12 +167,12 @@ private struct WorkAreaWebView: UIViewRepresentable {
 
         let config = WKWebViewConfiguration()
         // Nexus Messenger says so in the user agent: the web then draws the messenger alone, not Work's frame
-        // (frontends/classic/src/shell/messenger-app.ts, docs/native/MESSENGER.md).
+        // (frontends/modern/src/shell/messenger-app.ts, docs/native/MESSENGER.md).
         if AppConfig.isMessenger { config.applicationNameForUserAgent = AppConfig.messengerUserAgent }
         config.userContentController = controller
         // UA-д шугамын тэмдэгт (`GeregeShell/…`) НЭМЭХГҮЙ (2026-11-03): апп нь шугам
         // биш, вэбийн Work. Вэб түүнийг гүүрийн `formFactor`-оор таньж, бүх хуудсыг
-        // Work-ийн хүрээнд зурна (`frontends/classic/src/shell/layout.tsx`) — macOS-тэй ижил.
+        // Work-ийн хүрээнд зурна (`frontends/modern/src/shell/layout.tsx`) — macOS-тэй ижил.
         // Ажлын муж тусдаа цонх нээхийг оролдвол систем браузарт очно — §1a:
         // хүрээнээс гарч болох цорын ганц зүйл нь popup, вэб хуудас биш.
         config.preferences.javaScriptCanOpenWindowsAutomatically = false

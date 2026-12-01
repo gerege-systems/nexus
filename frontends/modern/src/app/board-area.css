@@ -1,0 +1,49 @@
+/*
+ * The core's screens inside the Easy board (portals/me/board/frame.tsx, data-board-area) in the board's own
+ * look: its titles (28px, heavy, no icon tile) and its 18px cards. Unlayered, so it outranks the library's
+ * and Tailwind's classes; inside :where(), so it weighs nothing — a distribution's theme.css overrides it.
+ */
+:where([data-board-area] [data-slot="screen-title-icon"]) {
+  display: none;
+}
+:where([data-board-area] [data-slot="screen-title"] h1) {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+:where([data-board-area] [data-slot="card"]) {
+  border-radius: 18px;
+}
+/*
+ * Every screen's title in the board as «Харилцагчид» draws its own (shared/messages-shell): the chosen title
+ * size (type-sizes.css), heavy, in the accent; the line under it a description's size, quiet.
+ */
+:where([data-board-area] h1) {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-accent);
+}
+:where([data-board-area] h1 + :is(p, span), [data-board-area] [data-slot="screen-subtitle"]) {
+  font-size: var(--fs-desc);
+  color: var(--color-subtle);
+}
+
+/*
+ * The messenger (shared/messages-shell, data-messenger) fills the work area edge to edge, in the person's board
+ * and in an organisation's shell alike: the area gives up its margins, and in the shell — a column of fixed
+ * height — the messenger takes all of it.
+ */
+:is([data-work-area], [data-board-area]):has([data-messenger]) {
+  padding: 0;
+}
+[data-work-area] [data-messenger] {
+  height: 100%;
+}
+
+/* The right column steps aside for the messenger, which has its own (shell/layout, data-side-column). */
+:has([data-messenger]) > [data-side-column] {
+  display: none;
+}

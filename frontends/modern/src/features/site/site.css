@@ -1,0 +1,417 @@
+/* The public site's rules (from the landing design's <style>), scoped to
+   .site so they do not leak into the signed-in app. */
+/* In the base layer, like the design's own rules: an element's own utility
+   classes (its colour) win, as its inline style did in the design. */
+/* The deployment's accent (BRAND_THEME_COLOR, set on the page as --brand-accent)
+   and the shades the design drew from its blue; the design's own blue without one. */
+.site {
+  --site-accent: var(--brand-accent, #1869eb);
+  --site-accent-2: color-mix(in oklab, var(--site-accent) 72%, white);
+  --site-tint: color-mix(in oklab, var(--site-accent) 10%, white);
+  --site-accent-ink: color-mix(in oklab, var(--site-accent) 85%, black);
+}
+/* The accent the shared e-ID pill (app/landing.css .lx-pill--primary) reads,
+   which the old landing defined on its own wrapper. */
+.site {
+  --lx-accent-fill: var(--primary);
+  --lx-accent-fill-hover: color-mix(in oklab, var(--primary) 82%, black);
+  --lx-on-accent: var(--primary-foreground, white);
+}
+/* The header's language switch, as the old landing drew it (app/landing.css
+   .lx-lang, which only applies under its own .lx wrapper). */
+.site .lx-lang > [role="group"] {
+  height: 2.75rem;
+  padding: 0 0.25rem;
+  gap: 0.125rem;
+  border-radius: 9999px;
+  border: 1px solid #eceff7;
+  background: transparent;
+}
+.site .lx-lang > [role="group"] button {
+  height: 2.125rem;
+  min-height: 0;
+  padding: 0 0.6875rem;
+  border-radius: 9999px;
+  box-shadow: none;
+  background: transparent;
+  color: #5f6989;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.site .lx-lang > [role="group"] button:hover {
+  background: #f6f8fc;
+  color: #0f1a4a;
+}
+.site .lx-lang > [role="group"] button[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--primary) 9%, white);
+  color: color-mix(in oklab, var(--primary) 88%, black);
+  font-weight: 800;
+}
+@layer base {
+  .site a {
+    color: var(--site-accent);
+    text-decoration: none;
+  }
+  .site a:hover {
+    color: var(--site-accent-ink);
+  }
+  .site details summary {
+    list-style: none;
+  }
+  .site details summary::-webkit-details-marker {
+    display: none;
+  }
+}
+.lp-card {
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+.lp-card:hover {
+  border-color: #cbd6ee !important;
+  transform: translateY(-2px);
+}
+.lp-nav a:hover {
+  color: var(--site-accent) !important;
+}
+@keyframes nxBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes nxSpin {
+  0% {
+    transform: perspective(600px) rotateY(-26deg);
+  }
+  100% {
+    transform: perspective(600px) rotateY(26deg);
+  }
+}
+@keyframes nxBlink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes nxCoin {
+  0% {
+    transform: rotateY(0deg);
+  }
+  100% {
+    transform: rotateY(360deg);
+  }
+}
+.nx-bob {
+  animation: nxBob 4s ease-in-out infinite;
+}
+.nx-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nxSpin 3.5s ease-in-out infinite alternate;
+}
+.nx-led {
+  animation: nxBlink 1.6s ease-in-out infinite;
+}
+.nx-coin {
+  animation: nxCoin 6s linear infinite;
+}
+.lp-flink:hover {
+  color: var(--site-accent) !important;
+}
+.hla-layer {
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.3s;
+}
+.hla-rig {
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-bob,
+  .nx-spin,
+  .nx-led,
+  .nx-coin {
+    animation: none;
+  }
+  .nx-pk {
+    display: none;
+  }
+}
+/* Narrower, the header is two rows: brand and actions, then the menu, which
+   scrolls sideways when it does not fit. */
+@media (max-width: 1320px) {
+  .lp-head {
+    height: auto !important;
+    padding: 10px !important;
+    border-radius: 26px !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-areas: "brand acts" "nav nav";
+    row-gap: 10px !important;
+  }
+  .lp-head .lp-brand {
+    grid-area: brand;
+    min-width: 0;
+    overflow: hidden;
+    padding-left: 6px;
+  }
+  .lp-head .si-brand {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lp-head .lp-acts {
+    grid-area: acts;
+  }
+  .lp-head .lp-nav {
+    grid-area: nav;
+    min-width: 0;
+    justify-content: flex-start !important;
+  }
+  .lp-head .lp-nav > div {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .lp-head .lp-nav > div::-webkit-scrollbar {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  .hla-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .hla-band {
+    position: static !important;
+  }
+  .hla-flow {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 1000px) {
+  .lp-fwater {
+    font-size: 90px !important;
+  }
+  .lp-2,
+  .lp-2w {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .lp-3,
+  .lp-4,
+  .lp-6 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .lp-7 {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  /* A line joins a row of steps; wrapped, it would cross the first only. */
+  .lp-7-line {
+    display: none;
+  }
+  .lp-7 {
+    row-gap: 18px !important;
+  }
+  .lp-chain {
+    flex-wrap: wrap !important;
+  }
+}
+@media (max-width: 760px) {
+  .hla-scene {
+    transform: scale(0.45);
+    transform-origin: top center;
+  }
+  .hla-stage {
+    height: 420px !important;
+  }
+  .hla-flow {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+@media (max-width: 640px) {
+  .lp-fwater {
+    font-size: 44px !important;
+  }
+  .lp-3,
+  .lp-4,
+  .lp-6,
+  .lp-7 {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  /* One middleware a row: its icon, then its name. */
+  .lp-7 > div {
+    flex-direction: row !important;
+    text-align: left !important;
+    gap: 14px !important;
+  }
+  .lp-7 {
+    row-gap: 10px !important;
+  }
+  /* The three schemas one a row: their names do not break mid-word. */
+  .lp-schemas {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .lp-h1 {
+    font-size: 38px !important;
+  }
+  .lp-h2 {
+    font-size: 30px !important;
+  }
+  .lp-water {
+    font-size: 120px !important;
+  }
+  .lp-tbl {
+    font-size: 12px !important;
+  }
+}
+/* The scene's two drawings that move (subsystems/platform.tsx) are layers of
+   their own: a frame repaints their dots and lights, never the floor and the
+   buildings between them. Their box is a layer too, so all four drawings start
+   from the same whole pixel. */
+@media (min-width: 1001px) {
+  .nx-stage,
+  .nx-moving {
+    will-change: transform;
+  }
+}
+/* Phones: the 3D scene keeps only its turning mark (its own layer, cheap).
+   The packets, their glow and the blinking lights stand still; the SVG's own
+   <animate>s are paused in subsystems/platform.tsx. */
+@media (max-width: 1000px) {
+  .nx-pk {
+    display: none;
+  }
+  .nx-led,
+  .nx-spin,
+  svg .nx-bob {
+    animation: none !important;
+  }
+}
+@media (max-width: 1000px) {
+  .si-scene {
+    display: none !important;
+  }
+}
+@media (max-width: 560px) {
+  /* On a phone the header's e-ID button keeps only its wordmark. */
+  .site .lp-head .eid-btn {
+    padding: 0 16px;
+  }
+  .site .lp-head .eid-btn__label,
+  .site .lp-head .eid-btn__sep,
+  .site .lp-head .eid-btn > svg:last-child:not(:first-child) {
+    display: none;
+  }
+  .site .lp-head .lp-acts {
+    gap: 6px !important;
+  }
+}
+/* A small phone: the language switch lives in the footer, so the brand keeps its name. */
+@media (max-width: 420px) {
+  .site .lp-head .lx-lang {
+    display: none;
+  }
+}
+@media (max-width: 340px) {
+  .site .lp-head .si-brand {
+    display: none;
+  }
+}
+
+/* Phones: the design's fixed columns, re-laid for a narrow screen. */
+@media (max-width: 640px) {
+  .lp-h1 {
+    font-size: 32px !important;
+    overflow-wrap: break-word;
+  }
+  /* Icon · text · tags rows: the tags drop under the text. */
+  [class*="[grid-template-columns:auto_minmax(0,_1fr)_auto]"] {
+    grid-template-columns: auto minmax(0, 1fr) !important;
+  }
+  [class*="[grid-template-columns:auto_minmax(0,_1fr)_auto]"] > :last-child {
+    grid-column: 1 / -1;
+  }
+  /* The address list: icon, name, arrow — the HTTPS badge goes. */
+  [class*="[grid-template-columns:34px_minmax(0,_1fr)_auto_auto]"] {
+    grid-template-columns: 34px minmax(0, 1fr) auto !important;
+  }
+  [class*="[grid-template-columns:34px_minmax(0,_1fr)_auto_auto]"] > :nth-child(3) {
+    display: none;
+  }
+  /* The console and App Store mocks without their sidebars. */
+  .lp-mock {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .lp-mock > :first-child {
+    display: none !important;
+  }
+  /* Security's layers: the callouts above the rings, the rings tighter, their tags gone. */
+  .lp-layers {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .lp-layers [class*="[right:-14px]"] {
+    display: none;
+  }
+  .lp-rings {
+    padding: 8px !important;
+  }
+  .lp-rings div[class*="[padding:34px_12px_12px]"] {
+    padding: 32px 6px 6px !important;
+  }
+  .lp-rings span[class*="[top:9px]"] {
+    left: 10px !important;
+    right: 6px !important;
+  }
+  .lp-rings span[class*="[margin-left:auto]"] {
+    display: none !important;
+  }
+  /* The comparison: no icons in the label column… */
+  .lp-cmp > [class*="[grid-column:1]"] > span:first-child {
+    display: none !important;
+  }
+  .lp-cmp {
+    min-width: 540px;
+    column-gap: 8px !important;
+  }
+  /* …and the comparison scrolls sideways rather than crushing its three columns. */
+  :has(> .lp-cmp) {
+    overflow-x: auto;
+  }
+  /* The native bridge's features, two a row. */
+  .lp-feat {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  /* The SDK's packages, one a row: their names are code, not to be cut. */
+  .lp-sdk {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  /* Security's four standards, one a row. */
+  .lp-std {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-auto-rows: auto !important;
+  }
+  /* The closing CTA every page draws: less padding, its four figures two a row. */
+  .lp-2[class*="[padding:48px]"] {
+    padding: 22px !important;
+  }
+  .lp-2[class*="[padding:48px]"] [class*="[grid-template-columns:repeat(4,_minmax(0,_1fr))]"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  /* The console mock's audit and TOTP panels, one under the other. */
+  [class*="[grid-template-columns:minmax(0,_1fr)_180px]"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* A phone: the header scrolls away with the page (as petronet.mn's does) —
+   a sticky, translucent bar over the 3D scene repainted it on every scroll. */
+@media (max-width: 767px) {
+  .lp-sticky {
+    position: static !important;
+  }
+}

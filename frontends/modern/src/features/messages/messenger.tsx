@@ -1,0 +1,468 @@
+"use client";
+
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+// «Мессеж» (/account/messages): the conversation list beside the open thread, picked by ?c=. In a home, the
+// citizen's threads with organisations; in an organisation, its staff's and the citizens' the person may see.
+// On a phone the thread takes the list's place. One list, no other screens (2026-11-14): what waits on an answer
+// (a connection, an app's request) on top, then the conversations, then a partner not written to yet. A request
+// about a partner is a card in that partner's chat, not a row (?f=requests&r= and ?f=partners&r= still open them).
+// The list is read again on the live stream (shared/live); what the open thread does is patched in place.
+
+import { useContext, useEffect, useState, type ReactNode } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { CircleCheck, MessageCircle, UserPlus, Users } from "lucide-react";
+
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { describeError } from "@/shared/api/error";
+import { useResource } from "@/shared/hooks/use-resource";
+import { useLive } from "@/shared/live";
+import { useI18n } from "@/shared/i18n";
+import { MenuAction, useMenuSlot } from "@/shared/board-side";
+import { ConversationMarks, MessagesEmpty, MessagesShell, MessengerFilters } from "@/shared/messages-shell";
+import { partnersApi } from "@/features/partners/api";
+import { usePhone } from "@/shared/hooks/use-phone";
+import { RequestDetail, RequestEntry } from "@/shared/request-table";
+import { useAccess } from "@/shell/access";
+import { useTenants } from "@/shell/tenant-choices";
+import { isHome } from "@/shell/workspace-kind.mjs";
+import { messagesApi, partyOf, type Conversation } from "./api";
+import { AddPartnerDialog, AskDetails, PartnerEntry, PartnerTools, usePartners } from "@/features/partners/partners";
+import { useShareRequests } from "@/features/profile-detail/profile-detail";
+import { useRequests } from "./requests";
+import { Thread } from "./thread";
+import { FilterGroups, FilterTray, useOwnCounts, type FilterGroup } from "./filters";
+import { useP2P } from "./attachments";
+import { ConversationRow } from "./row";
+
+/** What a conversation is called, to this reader. */
+export function titleOf(c: Conversation, home: boolean, me: string | undefined): string {
+  if (c.kind === "org") return home ? c.tenant_name : c.citizen_name || c.title;
+  if (c.kind === "partner") return c.party_name || c.title;
+  return (
+    c.title ||
+    (c.members ?? [])
+      .filter((m) => m.id !== me)
+      .map((m) => m.name)
+      .join(", ")
+  );
+}
+
+export function Messenger() {
+  const { t } = useI18n();
+  const router = useRouter();
+  const search = useSearchParams();
+  // The person's (/account/messages) or an organisation's (/org/<slug>/messages): the links stay where it is.
+  const PATH = (usePathname() ?? "").match(/^.*?\/messages(?=\/|$)/)?.[0] ?? "/account/messages";
+  const openId = search.get("c") ?? "";
+  // A notification names the workspace its conversation is read in (&w=, messages.go).
+  const wanted = search.get("w") ?? "";
+  const { me, can } = useAccess();
+  const { switchTo, switching, failed: switchFailed } = useTenants(false);
+  const home = isHome({ kind: me?.workspace_kind });
+  const [failure, setFailure] = useState("");
+  const conversations = useResource(() => messagesApi.conversations(), {
+    initial: null as Conversation[] | null,
+    onError: (error) => setFailure(describeError(error, t)),
+  });
+  const list = conversations.data;
+  const setList = conversations.setData;
+  // Read again the moment a message comes, or one is read on another device (shared/live); quietly — a read
+  // that fails waits for the next.
+  useLive(["messages", "partners"], () => {
+    messagesApi.conversations().then(
+      (rows) => {
+        setFailure("");
+        setList(rows);
+      },
+      () => undefined,
+    );
+  });
+  /** Applies what the open thread changed to its row; a new message moves it to the top. */
+  const patch = (id: string, change: Partial<Conversation>) =>
+    setList((rows) => {
+      const row = rows?.find((r) => r.id === id);
+      if (!rows || !row) return rows;
+      const next = { ...row, ...change };
+      return change.last_message ? [next, ...rows.filter((r) => r !== row)] : rows.map((r) => (r === row ? next : r));
+    });
+
+  const select = (id: string) => router.replace(id ? `${PATH}?c=${encodeURIComponent(id)}` : PATH);
+  // «Харилцагчид» and «Хүсэлт» (?f=): the list is the partners or the requests, ?r= the one open.
+  const mode = search.get("f") === "requests" ? "requests" : search.get("f") === "partners" ? "partners" : "";
+  const asking = mode === "requests";
+  const picked = search.get("r") ?? "";
+  const pick = (f: string, key = "") => router.replace(`${PATH}?f=${f}${key ? `&r=${encodeURIComponent(key)}` : ""}`);
+  const pickRequest = (key: string) => pick("requests", key);
+  // A distribution's own filter (MessengerFilters), picked as the core's are; the core's it leaves out.
+  const extension = useContext(MessengerFilters);
+  const own = extension.filters?.find((f) => f.key === search.get("f"));
+  const shows = (key: "unread" | "partners" | "requests") => !extension.hide?.includes(key);
+  const pickedRequest = asking ? picked : "";
+  const partners = usePartners();
+  const asked = useRequests();
+  const shares = useShareRequests();
+  const requests = { ...asked, rows: [...partners.requests, ...shares, ...asked.rows].sort((a, b) => b.at.localeCompare(a.at)) };
+  const [adding, setAdding] = useState(false);
+  // An app's marks on the list (ConversationMarks): a row's state, and what waits on the reader over the list.
+  const marks = (useContext(ConversationMarks) ?? noMarks)();
+  const current = list?.find((c) => c.id === openId);
+  // A link that names another workspace (a notification's &w=) is read there: a request or a partner is the
+  // workspace's own. It is switched to at once, so a notification lands where it points (2026-11-14); failing
+  // that, the switch is offered.
+  const elsewhere = !!wanted && !!me && wanted !== me.tenant_id && (mode ? true : !!openId && !!list && !current);
+  useP2P();
+  const [tried, setTried] = useState(false);
+  useEffect(() => {
+    if (!elsewhere || tried) return;
+    setTried(true);
+    void switchTo(wanted, true);
+  }, [elsewhere, tried, wanted, switchTo]);
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  // «Төрөл»: whom it is with (a partner, an organisation, colleagues), or the requests alone; "" every one.
+  const [kind, setKind] = useState("");
+  const kindOf = (c: Conversation) => (partyOf(c, home) ? "partner" : c.kind);
+  const shown = list?.filter(
+    (c) =>
+      (!unreadOnly || c.unread > 0) &&
+      (!kind || kind === kindOf(c)) &&
+      (!needle || titleOf(c, home, me?.id).toLowerCase().includes(needle)),
+  );
+  const shownRequests = requests.rows.filter(
+    (row) => !needle || `${row.title} ${row.detail ?? ""} ${row.party} ${row.app}`.toLowerCase().includes(needle),
+  );
+  const openRequest = requests.rows.find((row) => row.key === pickedRequest);
+  const isPartner = (party?: string) => !!party && partners.active.some((p) => p.party_id === party);
+  // In the list: what waits on an answer, unless it is a card in a partner's chat (a request for details) — on
+  // this side's on top, what this side sent under the conversations.
+  const waitingAll = shownRequests.filter((row) => row.bucket === "pending" && !isPartner((row as { party_id?: string }).party_id));
+  const waitingRows = !kind || kind === "requests" ? waitingAll : [];
+  // A partner not written to yet: a row, opened (and its conversation made) when picked.
+  const unwritten = partners.active.filter(
+    (p) =>
+      (!kind || kind === "partner") &&
+      !list?.some((c) => partyOf(c, home) === p.party_id) &&
+      (!needle || `${p.name} ${p.label}`.toLowerCase().includes(needle)),
+  );
+  // A partner, or a request about one, is read in that partner's conversation: everything between the two in
+  // one place (the app's cards among the messages, ThreadCards). Opened for them when there is none yet.
+  const [partyOfRequest, setPartyOfRequest] = useState<Record<string, string | null>>({});
+  const threadParty = (() => {
+    if (mode === "partners") return partners.active.find((p) => p.id === picked)?.party_id ?? null;
+    // Whether it is a partner is checked now, not when it was asked: the partners may load after.
+    const party = asking && picked ? partyOfRequest[picked] : null;
+    return party && partners.active.some((p) => p.party_id === party) ? party : null;
+  })();
+  const partyThread = threadParty ? list?.find((c) => partyOf(c, home) === threadParty) : undefined;
+  useEffect(() => {
+    if (!asking || !picked || picked in partyOfRequest) return;
+    const row = requests.rows.find((r) => r.key === picked) as { partner?: () => Promise<string | null> } | undefined;
+    if (!row) return;
+    if (!row.partner) return setPartyOfRequest((m) => ({ ...m, [picked]: null }));
+    row.partner().then(
+      (party) => setPartyOfRequest((m) => ({ ...m, [picked]: party })),
+      () => setPartyOfRequest((m) => ({ ...m, [picked]: null })),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- asked once a request
+  }, [asking, picked, requests.rows.length]);
+  // A request read in its partner's conversation is read.
+  useEffect(() => {
+    if (!asking || !picked || !partyThread) return;
+    (requests.rows.find((r) => r.key === picked) as { seen?: () => void } | undefined)?.seen?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once a request opened there
+  }, [asking, picked, partyThread?.id]);
+  const [opening, setOpening] = useState("");
+  useEffect(() => {
+    if (!threadParty || partyThread || !list || opening === threadParty) return;
+    const partner = partners.active.find((p) => p.party_id === threadParty);
+    if (!partner) return;
+    setOpening(threadParty);
+    partnersApi.message(partner.id).then(
+      () => void conversations.reload(),
+      () => undefined,
+    );
+  }, [threadParty, partyThread, list, opening, partners.active, conversations]);
+  const openPartner = mode === "partners" ? partners.active.find((p) => p.id === picked) : undefined;
+  // A computer opens on the first one (as Messenger does): the list's first conversation, partner or request.
+  // A phone's list is its own screen, so nothing opens there by itself.
+  const phone = usePhone();
+  const first = shown?.[0]?.id;
+  const open = mode ? picked : openId;
+  useEffect(() => {
+    if (phone || elsewhere || open || !first || own) return;
+    select(first);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once the list has a first and nothing is open
+  }, [phone, elsewhere, open, first, mode]);
+  const unreadCount = list?.filter((c) => c.unread > 0).length ?? 0;
+  const ownCounts = useOwnCounts(extension.filters);
+  const slot = useMenuSlot();
+  const plain = !mode && !own;
+  const status = (unread: boolean) => () => {
+    setUnreadOnly(unread);
+    if (mode || own) select("");
+  };
+  const kinds: [string, string, number, string][] = (
+    [
+      ["partner", t("messages.view.partners"), list?.filter((c) => kindOf(c) === "partner").length ?? 0, "bg-accent"],
+      ["org", t("messages.view.organisation"), list?.filter((c) => kindOf(c) === "org").length ?? 0, "bg-info"],
+      ["staff", t("messages.view.staff"), list?.filter((c) => kindOf(c) === "staff").length ?? 0, "bg-success"],
+      ["requests", t("web.inbox.requests"), waitingAll.length, "bg-warning"],
+    ] as [string, string, number, string][]
+  ).filter(([key, , n]) => n > 0 || key === kind);
+  const groups: FilterGroup[] = [
+    {
+      title: t("messages.group.state"),
+      rows: [
+        {
+          key: "all",
+          label: t("messages.filter.all"),
+          n: list?.length,
+          on: plain && !unreadOnly,
+          tone: "bg-accent",
+          onPick: status(false),
+        },
+        ...(shows("unread")
+          ? [
+              {
+                key: "unread",
+                label: t("messages.state.unread"),
+                n: unreadCount,
+                on: plain && unreadOnly,
+                tone: "bg-warning",
+                onPick: status(true),
+              },
+            ]
+          : []),
+        ...(extension.filters ?? []).map((f) => ({
+          key: f.key,
+          label: f.label,
+          n: ownCounts[f.key],
+          on: f === own,
+          tone: "bg-line-strong",
+          icon: f.icon,
+          onPick: () => pick(f.key),
+        })),
+      ],
+    },
+    ...(kinds.length
+      ? [
+          {
+            title: t("messages.group.kind"),
+            rows: kinds.map(([key, label, n, tone]) => ({
+              key,
+              label,
+              n,
+              tone,
+              on: plain && kind === key,
+              onPick: () => {
+                setKind(kind === key ? "" : key);
+                if (mode || own) select("");
+              },
+            })),
+          },
+        ]
+      : []),
+  ];
+  // A partner's conversation: their tools in the «i» panel, «+ Мэдээлэл» in the composer.
+  const withPartner = (p: (typeof partners.active)[number] | undefined, back: () => void) =>
+    p ? { aside: <PartnerTools partner={p} state={partners} onEnded={back} />, ask: <AskDetails partner={p} /> } : {};
+  const threadOf = (c: Conversation, back: () => void) => (
+    <Thread
+      key={c.id}
+      conversation={c}
+      title={titleOf(c, home, me?.id)}
+      me={me!.id}
+      home={home}
+      mayBlock={!home && c.kind === "org" && can("messages.reply")}
+      onBack={back}
+      onChange={(change) => patch(c.id, change)}
+      onLeft={() => {
+        back();
+        setList((rows) => rows?.filter((r) => r.id !== c.id) ?? rows);
+      }}
+      {...withPartner(
+        partners.active.find((p) => p.party_id === partyOf(c, home)),
+        back,
+      )}
+    />
+  );
+
+  return (
+    <>
+      <MessagesShell
+        label={t("messages.view.title")}
+        search={query}
+        onSearch={setQuery}
+        placeholder={t(mode ? "base.action.search" : "messages.field.search")}
+        showDetail={own ? !!picked : asking ? !!openRequest : mode === "partners" ? !!openPartner : !!openId}
+        // Adding a contact: a round button after the left menu's «Харилцагчид», else beside the title.
+        action={
+          partners.manage ? (
+            <MenuAction>
+              <button
+                type="button"
+                onClick={() => setAdding(true)}
+                aria-label={t("partners.action.add")}
+                title={t("partners.action.add")}
+                className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-on-accent outline-none hover:bg-accent/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                <UserPlus className="size-5" aria-hidden />
+              </button>
+            </MenuAction>
+          ) : null
+        }
+        sub={list ? t("messages.view.count", { count: String(list.length) }) : undefined}
+        rail={<FilterGroups groups={groups} label={t("messages.group.label")} />}
+        top={
+          <>
+            {/* The chips where the groups are not: no left menu for them, and narrower than xl. */}
+            <div className={slot ? "hidden" : "xl:hidden"}>
+              <FilterTray groups={groups} />
+            </div>
+            {slot ? <FilterGroups groups={groups} label={t("messages.group.label")} slot={slot} /> : null}
+          </>
+        }
+        list={
+          <>
+            {partners.notice ? (
+              <Alert variant="success" className="m-2">
+                {partners.notice}
+              </Alert>
+            ) : null}
+            {own ? (
+              <own.List query={query} picked={picked} onPick={(key) => pick(own.key, key)} />
+            ) : (
+              <>
+                {failure ? (
+                  <Alert variant="danger" className="m-2">
+                    {failure}
+                  </Alert>
+                ) : null}
+                {list === null && !failure ? [0, 1, 2].map((i) => <Skeleton key={i} className="m-2 h-12" />) : null}
+                {!needle && !unreadOnly ? marks.turn : null}
+                {/* What waits on an answer and is not a partner's chat card: a connection, an app's request. */}
+                {unreadOnly
+                  ? null
+                  : waitingRows
+                      .filter((row) => !row.sent)
+                      .map((row) => (
+                        <RequestEntry
+                          key={row.key}
+                          row={row}
+                          sent={row.sent}
+                          on={row.key === pickedRequest}
+                          onPick={() => pickRequest(row.key)}
+                        />
+                      ))}
+                {shown?.length === 0 && !waitingRows.length && !unwritten.length ? (
+                  <p className="m-0 px-4 py-10 text-center text-sm text-subtle">{t("messages.view.empty")}</p>
+                ) : null}
+                {shown?.map((c) => (
+                  <ConversationRow
+                    key={c.id}
+                    c={c}
+                    name={titleOf(c, home, me?.id)}
+                    on={c.id === openId}
+                    me={me?.id}
+                    tag={marks.tag({ ...c, kind: partyOf(c, home) ? "partner" : c.kind, party_id: partyOf(c, home) })}
+                    onPick={() => select(c.id)}
+                  />
+                ))}
+                {unreadOnly
+                  ? null
+                  : waitingRows
+                      .filter((row) => row.sent)
+                      .map((row) => (
+                        <RequestEntry key={row.key} row={row} sent on={row.key === pickedRequest} onPick={() => pickRequest(row.key)} />
+                      ))}
+                {unreadOnly
+                  ? null
+                  : unwritten.map((p) => (
+                      <PartnerEntry
+                        key={p.id}
+                        partner={p}
+                        state={partners}
+                        on={mode === "partners" && p.id === picked}
+                        onPick={() => pick("partners", p.id)}
+                      />
+                    ))}
+              </>
+            )}
+          </>
+        }
+        detail={
+          elsewhere ? (
+            <MessagesEmpty
+              icon={<MessageCircle />}
+              title={t("messages.view.elsewhere")}
+              text={switchFailed || undefined}
+              action={
+                <Button size="sm" loading={switching} onClick={() => void switchTo(wanted, true)}>
+                  {t("messages.action.switch")}
+                </Button>
+              }
+            />
+          ) : own ? (
+            picked ? (
+              <own.Detail key={picked} picked={picked} onBack={() => pick(own.key)} />
+            ) : (
+              <MessagesEmpty icon={<MessageCircle />} title={own.label} />
+            )
+          ) : mode === "partners" ? (
+            openPartner ? (
+              partyThread && me ? (
+                threadOf(partyThread, () => pick("partners"))
+              ) : (
+                <MessagesEmpty icon={<MessageCircle />} title={t("messages.view.pick")} />
+              )
+            ) : (
+              <MessagesEmpty icon={<Users />} title={t(partners.active.length ? "partners.field.search" : "partners.empty.active")} />
+            )
+          ) : asking ? (
+            openRequest ? (
+              partyThread && me ? (
+                threadOf(partyThread, () => pickRequest(""))
+              ) : (
+                <RequestDetail row={openRequest} sent={openRequest.sent} onBack={() => pickRequest("")} />
+              )
+            ) : (
+              <MessagesEmpty icon={<CircleCheck />} title={t(requests.rows.length ? "web.requests.pick" : "web.inbox.none")} />
+            )
+          ) : current && me ? (
+            threadOf(current, () => select(""))
+          ) : (
+            <MessagesEmpty
+              icon={<MessageCircle />}
+              title={t(openId && list ? "messages.view.not_found" : list?.length === 0 ? "messages.view.empty" : "messages.view.pick")}
+              // On a phone this column is the whole screen: the way back is needed when nothing opened too.
+              action={
+                openId ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="md:hidden"
+                    aria-label={t("messages.action.back")}
+                    onClick={() => select("")}
+                  >
+                    ← {t("messages.action.back")}
+                  </Button>
+                ) : undefined
+              }
+            />
+          )
+        }
+      />
+      <AddPartnerDialog open={adding} state={partners} onClose={() => setAdding(false)} />
+    </>
+  );
+}
+
+const noMarks = (): { tag: (c: unknown) => ReactNode; turn?: ReactNode } => ({ tag: () => null });

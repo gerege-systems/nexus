@@ -1,0 +1,57 @@
+/*
+ * The design tokens — THE one place a size, a colour or a corner is written (docs/FRONTEND_MODERN.md). A screen's
+ * stylesheet names these and writes no number of its own. The washes and edges are mixed from the base colours, so
+ * they follow them and add no colour of their own. A distribution changes the look here (or through
+ * BRAND_THEME_CSS), never in a screen.
+ */
+:root {
+  /* Type — Manrope (app/fonts.css, cyrillic-ext: Ө Ү); weights 500 · 700 · 800; nothing under 12px. */
+  --t-font: "Manrope Variable", Manrope, system-ui, sans-serif;
+  --t-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --t-32: 32px; /* 800 — the greeting */
+  --t-20: 20px; /* 800 — a title */
+  --t-16: 16px; /* 800 — a sub-title */
+  --t-14: 14px; /* 500 — the text */
+  --t-12: 12px; /* 500 — a note */
+
+  /* Colour — Nexus indigo is the brand: the main button, the focus ring, the selected place. */
+  --c-brand: hsl(238 50% 49%);
+  --c-ink: #0f1430;
+  --c-yellow: #f5b927; /* your turn */
+  --c-orange: #e07b00; /* someone else's turn */
+  --c-red: #b42318;
+  --c-ground: #f3f4fa;
+  --c-surface: #ffffff;
+  --c-line: #e2e4f0;
+
+  --c-brand-soft: color-mix(in srgb, var(--c-brand) 10%, var(--c-surface));
+  --c-brand-line: color-mix(in srgb, var(--c-brand) 40%, var(--c-surface));
+  --c-yellow-soft: color-mix(in srgb, var(--c-yellow) 14%, var(--c-surface));
+  --c-orange-soft: color-mix(in srgb, var(--c-orange) 12%, var(--c-surface));
+  --c-red-soft: color-mix(in srgb, var(--c-red) 9%, var(--c-surface));
+
+  /* Controls: a button and a field are one height, one corner; a touch is never under 44. */
+  --h-btn: 44px;
+  --h-field: 44px;
+  --r-btn: 12px;
+  --r-card: 16px;
+  --r-panel: 24px;
+  --r-pill: 999px;
+
+  /* Space */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+}
+.dark {
+  --c-brand: hsl(238 60% 67%);
+}
+/* A phone's button is 48. */
+@media (max-width: 960px) {
+  :root {
+    --h-btn: 48px;
+  }
+}

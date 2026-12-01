@@ -32,7 +32,7 @@ on:
       - "scripts/check-shell-contract.mjs"
       - "scripts/teams-package.mjs"
       - "scripts/check-teams-package.mjs"
-      - "frontends/classic/src/shell/shell.ts"
+      - "frontends/modern/src/shell/shell.ts"
       - "docs/SHELL_CONTRACT.md"
   pull_request:
     branches: [main]
@@ -57,7 +57,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: node scripts/check-native-tests.mjs
-      # Бүрхүүлийн гэрээ НЭГ жагсаалттай: frontends/classic/src/shell/shell.ts. Баримтын
+      # Бүрхүүлийн гэрээ НЭГ жагсаалттай: frontends/modern/src/shell/shell.ts. Баримтын
       # хүснэгтүүд, клиент бүрийн зарлал (manifest), pin багц, гүүрийн скриптийн
       # зан төлөв бүгд түүнтэй тулгагдана. 2026-09-13 хүртэл macOS «бүрэн» гэж
       # бичигдсэн байхад ямар ч клиент window.GeregeShell-ийг тодорхойлдоггүй байв.
@@ -91,7 +91,7 @@ jobs:
         shell: bash
         run: |
           if [ "${{ github.event_name }}" != "pull_request" ]; then echo "native=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -Eq '^(native-apps/|\.github/workflows/native-clients\.yml$|scripts/check-native-tests\.mjs$|scripts/check-shell-contract\.mjs$|frontends/classic/src/shell/shell\.ts$|docs/SHELL_CONTRACT\.md$)'; then
+          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -Eq '^(native-apps/|\.github/workflows/native-clients\.yml$|scripts/check-native-tests\.mjs$|scripts/check-shell-contract\.mjs$|frontends/modern/src/shell/shell\.ts$|docs/SHELL_CONTRACT\.md$)'; then
             echo "native=true" >> "$GITHUB_OUTPUT"
           else
             echo "native=false" >> "$GITHUB_OUTPUT"

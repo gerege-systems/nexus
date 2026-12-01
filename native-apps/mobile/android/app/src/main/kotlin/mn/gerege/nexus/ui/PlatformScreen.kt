@@ -90,7 +90,7 @@ fun PlatformScreen(
                 settings.allowContentAccess = false
                 // UA-д шугамын тэмдэгт (`GeregeShell/…`) НЭМЭХГҮЙ (2026-11-03, iOS-тэй ижил):
                 // апп нь шугам биш, вэбийн Work. Вэб түүнийг гүүрийн `formFactor`-оор таньж,
-                // бүх хуудсыг Work-ийн хүрээнд зурна (`frontends/classic/src/shell/layout.tsx`).
+                // бүх хуудсыг Work-ийн хүрээнд зурна (`frontends/modern/src/shell/layout.tsx`).
                 webViewClient = WorkAreaWebViewClient(policy, onOffline) { view, url ->
                     canGoBack = view.canGoBack()
                     if (isSignedOutPage(url, policy)) state.logout()

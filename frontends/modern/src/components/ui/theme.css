@@ -1,0 +1,858 @@
+/* The theme src/components/ui is drawn in — tokens, semantic vars, dark variant, base layer — and, through
+ * ./component-styles.css, the `data-style` / `data-radius` / `data-depth` attribute layers. Imported once by
+ * src/app/globals.css, after tailwindcss and tw-animate-css.
+ *
+ * The colours are shadcn/ui's (new-york v4, neutral base, oklch), with the product green (#0F5C45) as `--primary` and
+ * `--ring` (owner's decision, 2026-11-26). Below shadcn's variables sit the names this codebase used before
+ * (`--background-muted`, `--foreground-subtle`, `--border-input`, `--danger-*`, `--accent-subtle`…), each an alias
+ * of a shadcn variable, so a screen that still names them draws in the new look.
+ *
+ * One name changed meaning: `--accent` was the brand colour and is now shadcn's hover wash; the brand is
+ * `--primary`. The Tailwind utilities keep their old names for the screens (`bg-accent`, `text-accent`,
+ * `text-on-accent`, `bg-accent-soft` are the brand, through `--primary`), so in src/components/ui shadcn's
+ * `bg-accent` / `text-accent-foreground` are written `bg-(--accent)` / `text-(--accent-foreground)`.
+ * The same holds for `text-muted` (the old secondary-text colour, 300+ uses) against shadcn's `bg-muted`
+ * (the muted surface): `bg-muted` is registered on the background namespace only.
+ * ============================================================================= */
+
+/* Geist + Geist Mono are loaded via a <link> in index.html (Google Fonts). */
+
+/* The dark variant flips on the `dark` class anywhere up the tree. */
+/* Style layer — per-component shape rules keyed off `data-style`. Colour never
+ * appears there, so a style and a palette compose. */
+@import "./component-styles.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* -----------------------------------------------------------------------------
+ *  Raw tokens — palette, type, space, radius, shadow, motion, z-index
+ * --------------------------------------------------------------------------- */
+@theme {
+  /* Font families ---------------------------------------------------------- */
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Headings resolve through their own token so a theme can pair a display
+   * face with a body face; it falls back to the body stack. */
+  --font-heading: var(--font-sans);
+
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /* Type scale — paired size + line-height + tracking ---------------------- */
+  --text-xs: 0.75rem; /* 12 */
+  --text-xs--line-height: 1rem; /* 16 */
+  --text-xs--letter-spacing: 0.005em;
+
+  --text-sm: 0.8125rem; /* 13 — UI default */
+  --text-sm--line-height: 1.25rem; /* 20 */
+  --text-sm--letter-spacing: 0;
+
+  --text-base: 0.875rem; /* 14 — body */
+  --text-base--line-height: 1.5rem; /* 24 — 1.71 */
+  --text-base--letter-spacing: 0;
+
+  --text-lg: 1rem; /* 16 */
+  --text-lg--line-height: 1.5rem;
+  --text-lg--letter-spacing: -0.005em;
+
+  --text-xl: 1.125rem; /* 18 */
+  --text-xl--line-height: 1.75rem;
+  --text-xl--letter-spacing: -0.01em;
+
+  --text-2xl: 1.375rem; /* 22 */
+  --text-2xl--line-height: 1.875rem;
+  --text-2xl--letter-spacing: -0.015em;
+
+  --text-3xl: 1.75rem; /* 28 */
+  --text-3xl--line-height: 2.125rem;
+  --text-3xl--letter-spacing: -0.02em;
+
+  --text-4xl: 2.25rem; /* 36 */
+  --text-4xl--line-height: 2.5rem;
+  --text-4xl--letter-spacing: -0.025em;
+
+  --text-5xl: 3rem; /* 48 */
+  --text-5xl--line-height: 1.1;
+  --text-5xl--letter-spacing: -0.03em;
+
+  --text-6xl: 3.75rem; /* 60 */
+  --text-6xl--line-height: 1.05;
+  --text-6xl--letter-spacing: -0.035em;
+
+  --text-7xl: 4.5rem; /* 72 */
+  --text-7xl--line-height: 1.05;
+  --text-7xl--letter-spacing: -0.04em;
+
+  /* Font weights — restricted to three. ------------------------------------ */
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  /* Spacing scale (rem) — disciplined, no orphan steps. -------------------- */
+  --spacing-0: 0rem;
+  --spacing-px: 1px;
+  --spacing-0_5: 0.125rem;
+  --spacing-1: 0.25rem;
+  --spacing-1_5: 0.375rem;
+  --spacing-2: 0.5rem;
+  --spacing-2_5: 0.625rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.25rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+  --spacing-10: 2.5rem;
+  --spacing-12: 3rem;
+  --spacing-16: 4rem;
+  --spacing-20: 5rem;
+  --spacing-24: 6rem;
+  --spacing-32: 8rem;
+
+  /* Border radius — shadcn's, derived from `--radius` (0.625rem) in `@theme inline` below. */
+
+  /* Shadow — Tailwind's defaults, as shadcn/ui draws with them. -------------- */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+  /* Z-index scale — semantic. ---------------------------------------------- */
+  --z-dropdown: 1000;
+  --z-sticky: 1100;
+  --z-overlay: 1200;
+  --z-modal: 1300;
+  --z-popover: 1400;
+  --z-toast: 1500;
+  --z-tooltip: 1600;
+
+  /* Motion ---------------------------------------------------------------- */
+  --duration-fast: 120ms;
+  --duration-base: 160ms;
+  --duration-slow: 240ms;
+
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Breakpoints ----------------------------------------------------------- */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+
+  /* ============================================================================
+   * Raw palette — cool-gray neutrals + graphite-indigo accent + semantic ramps.
+   *
+   * Light- and dark-mode surface choices live further down, in the
+   * `:root` / `.dark` blocks. These raw steps are stable across modes.
+   * ========================================================================== */
+
+  /* Neutral — cool gray (hue ≈ 220°) -------------------------------------- */
+  --color-neutral-50: hsl(210 40% 98%); /* #f8fafc */
+  --color-neutral-100: hsl(210 40% 96%); /* #f1f5f9 */
+  --color-neutral-200: hsl(214 32% 91%); /* #e2e8f0 */
+  --color-neutral-300: hsl(213 27% 84%); /* #cbd5e1 */
+  --color-neutral-400: hsl(215 20% 65%); /* #94a3b8 */
+  --color-neutral-500: hsl(215 16% 47%); /* #64748b */
+  --color-neutral-600: hsl(215 19% 35%); /* #475569 */
+  --color-neutral-700: hsl(215 25% 27%); /* #334155 */
+  --color-neutral-800: hsl(217 33% 17%); /* #1e293b */
+  --color-neutral-900: hsl(222 47% 11%); /* #0f172a */
+  --color-neutral-950: hsl(229 50% 6%); /* #0a0d14  (slightly warmer than slate-950) */
+
+  /* Accent — graphite indigo (desaturated indigo, hue ≈ 238°) ------------- */
+  --color-accent-50: hsl(232 100% 97%); /* #eef2ff */
+  --color-accent-100: hsl(232 87% 94%); /* #e0e6ff */
+  --color-accent-200: hsl(233 79% 87%); /* #c7d0fb */
+  --color-accent-300: hsl(234 71% 78%); /* #a5b1f7 */
+  --color-accent-400: hsl(238 60% 67%); /* #828df0 */
+  --color-accent-500: hsl(238 55% 58%); /* #6371df */
+  --color-accent-600: hsl(238 50% 49%); /* #4e5fc4 */
+  --color-accent-700: hsl(238 48% 40%); /* #4350a7 */
+  --color-accent-800: hsl(238 43% 32%); /* #3a4385 */
+  --color-accent-900: hsl(238 40% 26%); /* #312f6c */
+  --color-accent-950: hsl(238 50% 16%); /* #1c1d50 */
+
+  /* Success — emerald, muted -------------------------------------------- */
+  --color-success-50: hsl(152 76% 96%);
+  --color-success-100: hsl(152 71% 91%);
+  --color-success-200: hsl(152 64% 80%);
+  --color-success-300: hsl(154 60% 64%);
+  --color-success-400: hsl(157 55% 50%);
+  --color-success-500: hsl(160 60% 42%);
+  --color-success-600: hsl(161 64% 33%);
+  --color-success-700: hsl(163 70% 26%);
+  --color-success-800: hsl(163 70% 18%);
+  --color-success-900: hsl(164 75% 12%);
+  --color-success-950: hsl(165 80% 6%);
+
+  /* Warning — amber, muted ---------------------------------------------- */
+  --color-warning-50: hsl(48 100% 96%);
+  --color-warning-100: hsl(48 96% 89%);
+  --color-warning-200: hsl(45 95% 78%);
+  --color-warning-300: hsl(40 92% 65%);
+  --color-warning-400: hsl(35 90% 56%);
+  --color-warning-500: hsl(30 85% 48%);
+  --color-warning-600: hsl(26 80% 40%);
+  --color-warning-700: hsl(23 75% 33%);
+  --color-warning-800: hsl(22 70% 26%);
+  --color-warning-900: hsl(22 65% 19%);
+  --color-warning-950: hsl(20 60% 10%);
+
+  /* Danger — red, muted -------------------------------------------------- */
+  --color-danger-50: hsl(0 86% 97%);
+  --color-danger-100: hsl(0 93% 94%);
+  --color-danger-200: hsl(0 96% 89%);
+  --color-danger-300: hsl(0 94% 82%);
+  --color-danger-400: hsl(0 91% 71%);
+  --color-danger-500: hsl(0 84% 60%);
+  --color-danger-600: hsl(0 72% 51%);
+  --color-danger-700: hsl(0 74% 42%);
+  --color-danger-800: hsl(0 70% 35%);
+  --color-danger-900: hsl(0 63% 31%);
+  --color-danger-950: hsl(0 75% 15%);
+
+  /* Info — re-use the accent. Documented intentionally so future authors do not
+     introduce a fifth hue for informational state. ----------------------- */
+  --color-info-50: var(--color-accent-50);
+  --color-info-100: var(--color-accent-100);
+  --color-info-200: var(--color-accent-200);
+  --color-info-300: var(--color-accent-300);
+  --color-info-400: var(--color-accent-400);
+  --color-info-500: var(--color-accent-500);
+  --color-info-600: var(--color-accent-600);
+  --color-info-700: var(--color-accent-700);
+  --color-info-800: var(--color-accent-800);
+  --color-info-900: var(--color-accent-900);
+  --color-info-950: var(--color-accent-950);
+}
+
+/* -----------------------------------------------------------------------------
+ *  shadcn/ui's variables — new-york v4, neutral base, oklch. `--primary` and
+ *  `--ring` are the brand colour (var(--c-brand), app/tokens.css) in both modes.
+ * --------------------------------------------------------------------------- */
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: var(--c-brand);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: var(--c-brand);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --chart-6: oklch(0.558 0.288 302.321);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: var(--c-brand);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: var(--c-brand);
+
+  /* Status colours: shadcn has only `--destructive`; success / warning / info keep this theme's ramps. */
+  --success-subtle: hsl(152 76% 96%);
+  --success-border: hsl(152 64% 80%);
+  --success-foreground: hsl(163 70% 26%);
+  --success-solid: hsl(162 66% 29%);
+  --on-success: hsl(0 0% 100%);
+
+  --warning-subtle: hsl(48 100% 96%);
+  --warning-border: hsl(45 95% 78%);
+  --warning-foreground: hsl(23 75% 33%);
+  --warning-solid: hsl(26 80% 40%);
+  --on-warning: hsl(0 0% 100%);
+
+  --info-border: hsl(213 80% 85%);
+
+  /* Old names, light-mode values that are not a plain alias. */
+  --border-strong: oklch(0.87 0 0);
+  --overlay: oklch(0 0 0 / 50%);
+  --accent-subtle-foreground: color-mix(in oklab, var(--primary) 90%, var(--foreground));
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: var(--c-brand);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: var(--c-brand);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --chart-6: oklch(0.715 0.143 215.221);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: var(--c-brand);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: var(--c-brand);
+
+  --success-subtle: hsl(165 80% 8%);
+  --success-border: hsl(163 70% 18%);
+  --success-foreground: hsl(154 60% 64%);
+  --success-solid: hsl(157 55% 50%);
+  --on-success: oklch(0.145 0 0);
+
+  --warning-subtle: hsl(20 60% 10%);
+  --warning-border: hsl(22 70% 26%);
+  --warning-foreground: hsl(40 92% 65%);
+  --warning-solid: hsl(35 90% 56%);
+  --on-warning: oklch(0.145 0 0);
+
+  --info-border: hsl(213 50% 30%);
+
+  --border-strong: oklch(1 0 0 / 20%);
+  --overlay: oklch(0 0 0 / 50%);
+  /* #0F5C45 is dark green: as text on a dark page it is lifted towards the text colour. */
+  --accent-subtle-foreground: color-mix(in oklab, var(--primary) 45%, var(--foreground));
+}
+
+/* -----------------------------------------------------------------------------
+ *  The codebase's older names, as aliases of shadcn's. App CSS (globals.css,
+ *  app-screens.css, landing.css, shell-head.css, tabs.css…) and the
+ *  `--gerege-*` layer read these; they follow whatever the variables above say,
+ *  in both modes. `--accent` is NOT among them: it is shadcn's wash now, and the
+ *  brand colour is `--primary` (see the header).
+ * --------------------------------------------------------------------------- */
+:root,
+.dark {
+  --background-subtle: color-mix(in oklab, var(--muted) 50%, var(--background));
+  --background-muted: var(--muted);
+  --foreground-muted: var(--muted-foreground);
+  --foreground-subtle: var(--muted-foreground);
+  --border-input: var(--input);
+
+  /* The brand: was `--accent` / `--accent-foreground`. */
+  --accent-subtle: color-mix(in oklab, var(--primary) 10%, var(--background));
+  --accent-hover: color-mix(in oklab, var(--primary) 90%, var(--background));
+  --accent-active: color-mix(in oklab, var(--primary) 80%, var(--background));
+
+  --secondary-hover: color-mix(in oklab, var(--secondary) 80%, var(--background));
+  --secondary-active: color-mix(in oklab, var(--secondary), var(--foreground) 6%);
+  --surface-hover: var(--accent);
+  --tooltip: var(--foreground);
+  --tooltip-foreground: var(--background);
+  --switch-track-off: var(--input);
+  --switch-thumb: var(--background);
+
+  --danger-solid: var(--destructive);
+  --on-danger: var(--destructive-foreground);
+  --danger-foreground: var(--destructive);
+  --danger-subtle: color-mix(in oklab, var(--destructive) 10%, var(--background));
+  --danger-border: color-mix(in oklab, var(--destructive) 30%, var(--background));
+  --danger-hover: color-mix(in oklab, var(--destructive) 90%, var(--background));
+  --danger-active: color-mix(in oklab, var(--destructive) 80%, var(--background));
+
+  /* Info re-uses the brand, as before, so no fifth hue appears. */
+  --info-subtle: var(--accent-subtle);
+  --info-foreground: var(--accent-subtle-foreground);
+  --info-solid: var(--primary);
+  --on-info: var(--primary-foreground);
+
+  --ring-offset: var(--background);
+  --selection: var(--accent-subtle);
+  --selection-foreground: var(--accent-subtle-foreground);
+}
+
+/* -----------------------------------------------------------------------------
+ *  Accent presets — opt in by setting `data-accent="<name>"` on <html>
+ *  (BRAND_THEME_ACCENT, or Settings → Appearance). A preset recolours the brand
+ *  (`--primary`, `--ring`) and its soft text; the light value is
+ *  :root[data-accent], the brightened dark one .dark[data-accent] (listed
+ *  second so it wins in dark mode). Applied pre-paint by theme-init.js.
+ * --------------------------------------------------------------------------- */
+:root[data-accent="blue"] {
+  --primary: oklch(0.53 0.16 250);
+  --accent-subtle-foreground: oklch(0.45 0.15 250);
+  --ring: oklch(0.62 0.16 250);
+}
+.dark[data-accent="blue"] {
+  --primary: oklch(0.64 0.15 250);
+  --accent-subtle-foreground: oklch(0.82 0.1 250);
+  --ring: oklch(0.68 0.15 250);
+}
+
+:root[data-accent="violet"] {
+  --primary: oklch(0.53 0.2 295);
+  --accent-subtle-foreground: oklch(0.46 0.18 295);
+  --ring: oklch(0.6 0.2 295);
+}
+.dark[data-accent="violet"] {
+  --primary: oklch(0.64 0.18 295);
+  --accent-subtle-foreground: oklch(0.83 0.12 295);
+  --ring: oklch(0.68 0.18 295);
+}
+
+:root[data-accent="emerald"] {
+  --primary: oklch(0.51 0.13 160);
+  --accent-subtle-foreground: oklch(0.42 0.12 160);
+  --ring: oklch(0.6 0.13 160);
+}
+.dark[data-accent="emerald"] {
+  --primary: oklch(0.64 0.14 160);
+  --accent-subtle-foreground: oklch(0.8 0.12 160);
+  --ring: oklch(0.68 0.14 160);
+}
+
+:root[data-accent="rose"] {
+  --primary: oklch(0.54 0.19 12);
+  --accent-subtle-foreground: oklch(0.48 0.18 12);
+  --ring: oklch(0.62 0.19 12);
+}
+.dark[data-accent="rose"] {
+  --primary: oklch(0.65 0.18 12);
+  --accent-subtle-foreground: oklch(0.83 0.12 12);
+  --ring: oklch(0.7 0.18 12);
+}
+
+:root[data-accent="amber"] {
+  --primary: oklch(0.53 0.14 65);
+  --accent-subtle-foreground: oklch(0.48 0.12 65);
+  --ring: oklch(0.64 0.14 65);
+}
+.dark[data-accent="amber"] {
+  --primary: oklch(0.66 0.14 65);
+  --accent-subtle-foreground: oklch(0.85 0.12 80);
+  --ring: oklch(0.72 0.14 65);
+}
+
+/* -----------------------------------------------------------------------------
+ *  Semantic colour names exposed to Tailwind utilities.
+ *
+ *  Naming convention:
+ *    bg-<status>           solid surface (button fill, badge fill)
+ *    text-on-<status>      foreground on a solid surface
+ *    bg-<status>-soft      subtle / tinted surface
+ *    text-<status>         standalone status text or text on a soft surface
+ *    border-<status>       border matched to a soft surface
+ *
+ *  This keeps utility class names readable in JSX (no `bg-accent-bg`).
+ *  Raw scale (`bg-accent-500`, `bg-success-100`, …) is still available
+ *  for the rare case a designer needs a specific step.
+ * --------------------------------------------------------------------------- */
+/* -----------------------------------------------------------------------------
+ *  Preference overrides — forced colours and prefers-contrast.
+ *
+ *  These must stay OUTSIDE `@layer base`: the `:root` / `.dark` token blocks
+ *  above are unlayered, and an unlayered declaration beats any layered one
+ *  regardless of order or specificity. The `[data-accent]` presets set `--ring`
+ *  at (0,2,0), so the forced-colours selector matches that specificity and
+ *  wins by source order.
+ * --------------------------------------------------------------------------- */
+@media (forced-colors: active) {
+  :root,
+  :root[data-accent],
+  .dark,
+  .dark[data-accent] {
+    --border: CanvasText;
+    --border-strong: CanvasText;
+    --input: CanvasText;
+    --ring: Highlight;
+    --ring-offset: Canvas;
+  }
+}
+
+/* prefers-contrast: more — darker hairlines and secondary text; control edges at 3:1. */
+@media (prefers-contrast: more) {
+  :root {
+    --border: oklch(0.8 0 0);
+    --border-strong: oklch(0.6 0 0);
+    --input: oklch(0.6 0 0);
+    --muted-foreground: oklch(0.4 0 0);
+  }
+  .dark {
+    --border: oklch(1 0 0 / 25%);
+    --border-strong: oklch(1 0 0 / 40%);
+    --input: oklch(1 0 0 / 40%);
+    --muted-foreground: oklch(0.85 0 0);
+  }
+}
+
+@theme inline {
+  /* shadcn/ui's colours (bg-primary, text-muted-foreground, border-input, ring-ring…). */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  /* `bg-muted` is shadcn's muted surface; `text-muted` stays the old secondary-text colour (globals.css). */
+  --background-color-muted: var(--muted);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* The older utility names, kept for the screens that still write them. */
+  --color-background-subtle: var(--background-subtle);
+  --color-background-muted: var(--background-muted);
+  --color-foreground-muted: var(--foreground-muted);
+  --color-foreground-subtle: var(--foreground-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-border-input: var(--border-input);
+
+  /* `accent` utilities are the brand (now `--primary`), not shadcn's wash: 89 screen files use them that way.
+   * Inside src/components/ui shadcn's wash is written `bg-(--accent)`. */
+  --color-accent: var(--primary);
+  --color-on-accent: var(--primary-foreground);
+  --color-accent-foreground: var(--primary-foreground);
+  --color-accent-soft: var(--accent-subtle);
+  --color-on-accent-soft: var(--accent-subtle-foreground);
+  --color-accent-subtle-foreground: var(--accent-subtle-foreground);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-active: var(--accent-active);
+
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-active: var(--secondary-active);
+  --color-surface-hover: var(--surface-hover);
+  --color-overlay: var(--overlay);
+  --color-tooltip: var(--tooltip);
+  --color-tooltip-foreground: var(--tooltip-foreground);
+  --color-switch-track-off: var(--switch-track-off);
+  --color-switch-thumb: var(--switch-thumb);
+
+  --color-success: var(--success-solid);
+  --color-on-success: var(--on-success);
+  --color-success-soft: var(--success-subtle);
+  --color-success-text: var(--success-foreground);
+  --color-success-border-soft: var(--success-border);
+
+  --color-warning: var(--warning-solid);
+  --color-on-warning: var(--on-warning);
+  --color-warning-soft: var(--warning-subtle);
+  --color-warning-text: var(--warning-foreground);
+  --color-warning-border-soft: var(--warning-border);
+
+  --color-danger: var(--danger-solid);
+  --color-on-danger: var(--on-danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-active: var(--danger-active);
+  --color-danger-soft: var(--danger-subtle);
+  --color-danger-text: var(--danger-foreground);
+  --color-danger-border-soft: var(--danger-border);
+
+  --color-info: var(--info-solid);
+  --color-on-info: var(--on-info);
+  --color-info-soft: var(--info-subtle);
+  --color-info-text: var(--info-foreground);
+  --color-info-border-soft: var(--info-border);
+}
+
+/* The radius scale as plain variables too, for the CSS that reads `var(--radius-md)` (component-styles.css,
+ * the `--gerege-radius-*` aliases) whether or not Tailwind emits the theme value. */
+:root {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* -----------------------------------------------------------------------------
+ *  Base layer — sensible global defaults.
+ * --------------------------------------------------------------------------- */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: var(--border);
+  }
+
+  /* Radix's modal layers (Dialog, Sheet, Select, DropdownMenu…) lock the page
+   * with react-remove-scroll, which hides the page scrollbar and then adds
+   * `padding-right` to <body> to compensate for the width it just reclaimed.
+   * The gutter below already reserves that width permanently, so the
+   * compensation double-counts and shoves the whole page sideways for as long
+   * as a menu is open — most visible on systems with classic (non-overlay)
+   * scrollbars. Refuse it; the gutter is doing the job. */
+  body[data-scroll-locked] {
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  html {
+    /* Reserve the scrollbar track so layout doesn't shift when content height
+     * changes, and so hiding the scrollbar for a modal reclaims nothing. */
+    scrollbar-gutter: stable;
+    font-family: var(--font-sans);
+    font-feature-settings:
+      "cv11" on,
+      /* Geist: stylistic single-storey a in numbers context */ "ss03" on,
+      /* Geist: alternate G */ "rlig" on;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-heading);
+  }
+
+  :root {
+    color-scheme: light;
+  }
+  .dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-weight: var(--font-weight-normal);
+    /* Long Cyrillic words / URLs must never overflow their container. */
+    /* break-word, not anywhere: `anywhere` shrinks min-content so flex/table
+       columns collapse to one character on narrow screens (Cyrillic or not). */
+    overflow-wrap: break-word;
+    font-synthesis: none;
+  }
+
+  ::selection {
+    background-color: var(--selection);
+    color: var(--selection-foreground);
+  }
+
+  /* Visible default focus indicator. Components that draw their own
+     `focus-visible:ring-*` set `outline-hidden` locally to avoid doubling. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* Chart series are focusable SVG <g> groups. Tailwind's ring utilities are
+     box-shadow based and do not paint on SVG groups; CSS `outline` does
+     (Chromium + Firefox), drawn around the group's bounding box. */
+  [data-chart-series]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* tw-animate-css `animate-in` / `animate-out` defaults. Set as the
+     overridable `--tw-*` fallbacks so `duration-*` / `ease-*` utilities on
+     the same element still win. */
+  .animate-in,
+  .animate-out {
+    --tw-duration: var(--duration-base);
+    --tw-ease: var(--ease-out);
+  }
+
+  /* Tailwind v4 preflight resets buttons to `cursor: default`; restore the
+     v3 behaviour so every enabled button (and Radix triggers rendered with
+     role="button") reads as clickable. Disabled state keeps the default
+     arrow — most components also set `disabled:pointer-events-none`. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Numbers and tabular data use tabular-nums by default for alignment. -- */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Honour reduced-motion globally. -------------------------------------- */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+    /* Opt-out for essential progress indicators (Spinner, indeterminate
+       Progress): they keep a slow (≥1s), non-flashing opacity pulse so the
+       "busy" state remains perceivable. Never use on decorative motion. */
+    [data-motion-keep],
+    .motion-safe-keep {
+      animation-name: motion-keep-pulse !important;
+      animation-duration: 1.6s !important;
+      animation-timing-function: ease-in-out !important;
+      animation-iteration-count: infinite !important;
+      transform: none !important;
+    }
+  }
+
+  /* Forced colors (Windows High Contrast): keep focus visible. The token
+     overrides live outside this layer — see "Preference overrides" above. */
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+
+  /* prefers-reduced-transparency — components must not rely on backdrop
+     blur; anything still using `backdrop-blur*` falls back to an opaque
+     surface here. */
+  @media (prefers-reduced-transparency: reduce) {
+    [class*="backdrop-blur"] {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background-color: var(--background) !important;
+    }
+  }
+
+  /* Global subtle scrollbars — thin, transparent track, low-contrast thumb
+     always visible, brightened on hover of the scroll container. Applies to every scrollable surface
+     unless a component explicitly opts out. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--color-border-strong) 45%, transparent) transparent;
+  }
+  *:hover {
+    scrollbar-color: var(--color-border-strong) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background-color: color-mix(in oklab, var(--color-border-strong) 45%, transparent);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    transition: background-color 0.15s ease;
+  }
+  *:hover::-webkit-scrollbar-thumb,
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-border-strong);
+  }
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+ *  Utilities — tiny refined-minimal helpers reused across components.
+ * --------------------------------------------------------------------------- */
+@keyframes motion-keep-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes progress-indeterminate {
+  0% {
+    transform: translateX(-100%) scaleX(0.6);
+  }
+  50% {
+    transform: translateX(0%) scaleX(0.4);
+  }
+  100% {
+    transform: translateX(100%) scaleX(0.6);
+  }
+}
+
+@layer utilities {
+  /* Indeterminate <Progress> bar sweep. */
+  .animate-progress-indeterminate {
+    animation: progress-indeterminate 1.4s ease-in-out infinite;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+ *  Print — paper is light, has no overlays and no chrome. Kept minimal: the
+ *  tokens flip to the light set, floating layers and the page frame go, links
+ *  keep their text. Unlayered for the same reason as the preference overrides.
+ * --------------------------------------------------------------------------- */
+@media print {
+  :root,
+  .dark {
+    color-scheme: light;
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --border: oklch(0.922 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+  }
+  html {
+    scrollbar-gutter: auto;
+  }
+  [data-slot="toast"],
+  [data-slot="tooltip-content"],
+  [data-slot="dialog-content"],
+  [data-slot="sheet-content"],
+  [data-slot="drawer-content"],
+  [data-slot="popover-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="context-menu-content"],
+  [data-slot="top-nav"],
+  [data-slot="sidebar"] {
+    display: none !important;
+  }
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+}

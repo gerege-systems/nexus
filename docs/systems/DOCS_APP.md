@@ -1,7 +1,7 @@
 # Баримт бичиг (docs.*)
 
 Репогийн баримт бичгийг консолын загвараар, нэвтрэлтгүй харуулдаг app — `DOCS_HOST` дээр,
-`frontends/classic/src/app/(public)/docs`. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш, одоогийн байдал.
+`frontends/modern/src/app/(public)/docs`. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш, одоогийн байдал.
 
 [Баримтын төв](../README.md) · [Ажиллагаа](../OPERATIONS.md) · [Орчуулга](../TRANSLATION.md) ·
 [Диаграмм](../DIAGRAMS.md) · [Мониторинг](MONITORING.md) · [Нөөцлөлт](BACKUPS.md)
@@ -12,16 +12,16 @@
 
 1.65.0-д (2026-10-28) нэмэгдсэн. Дата агуулах, нөөцлөлтөөс ялгаатай нь **консолын session ашиглахгүй,
 API дуудахгүй**: хуудас бүр build-ийн үед статикаар үүснэ, ажиллаж буй сервер Markdown файл
-нээхгүй ([`app/docs/layout.tsx`](../../frontends/classic/src/app/%28public%29/docs/layout.tsx)). Хэн ч нэвтрэлтгүй уншина.
+нээхгүй ([`app/docs/layout.tsx`](../../frontends/modern/src/app/%28public%29/docs/layout.tsx)). Хэн ч нэвтрэлтгүй уншина.
 
 | Хэсэг | Юу |
 | --- | --- |
-| Нүүр (`/docs`) | Hub: зорилго ба хайлт, баримтын зураглал, дөрвөн хэсгийн карт, сүүлийн гурван хувилбар ([`docs-landing.tsx`](../../frontends/classic/src/features/docs/docs-landing.tsx)) |
-| Эхлэх (`/docs/start`) | «Хаанаас эхлэх вэ?» гурван зам, зам бүр гурван баримт дарааллаараа ([`docs-start.tsx`](../../frontends/classic/src/features/docs/docs-start.tsx)) |
-| Баримтын сан (`/docs/library`) | Бүх баримт бүлгээр — тайлбар, унших хугацаа ([`docs-library.tsx`](../../frontends/classic/src/features/docs/docs-library.tsx)) |
-| Шинэчлэл (`/docs/updates`) | CHANGELOG-ийн сүүлийн хувилбарууд, баримт хэрхэн нийтлэгддэг ([`docs-updates.tsx`](../../frontends/classic/src/features/docs/docs-updates.tsx)) |
+| Нүүр (`/docs`) | Hub: зорилго ба хайлт, баримтын зураглал, дөрвөн хэсгийн карт, сүүлийн гурван хувилбар ([`docs-landing.tsx`](../../frontends/modern/src/features/docs/docs-landing.tsx)) |
+| Эхлэх (`/docs/start`) | «Хаанаас эхлэх вэ?» гурван зам, зам бүр гурван баримт дарааллаараа ([`docs-start.tsx`](../../frontends/modern/src/features/docs/docs-start.tsx)) |
+| Баримтын сан (`/docs/library`) | Бүх баримт бүлгээр — тайлбар, унших хугацаа ([`docs-library.tsx`](../../frontends/modern/src/features/docs/docs-library.tsx)) |
+| Шинэчлэл (`/docs/updates`) | CHANGELOG-ийн сүүлийн хувилбарууд, баримт хэрхэн нийтлэгддэг ([`docs-updates.tsx`](../../frontends/modern/src/features/docs/docs-updates.tsx)) |
 | Баримт (`/docs/<slug>`) | Дээд мөр (хайлт ⌘K, хэл, «Засах»), бүлгийн өнгөтэй хажуу цэс, гарчиг ба мета (хугацаа, эх файл, GitHub дээр засах), өмнөх/дараах, идэвхтэй хэсгийг тэмдэглэх «Энэ хуудсанд» |
-| Хэсэг бүрийн англи хувилбар | `/docs/en`, `/docs/start/en`, `/docs/library/en`, `/docs/updates/en`. Дөрвөн хуудас нэг frame-тэй ([`docs-site.tsx`](../../frontends/classic/src/features/docs/docs-site.tsx)): дээд мөрөнд хэсгүүд жинхэнэ хуудас болж (`aria-current`), хайлт `/`, хэл, footer; дараагийн хэсэг рүү холбоос |
+| Хэсэг бүрийн англи хувилбар | `/docs/en`, `/docs/start/en`, `/docs/library/en`, `/docs/updates/en`. Дөрвөн хуудас нэг frame-тэй ([`docs-site.tsx`](../../frontends/modern/src/features/docs/docs-site.tsx)): дээд мөрөнд хэсгүүд жинхэнэ хуудас болж (`aria-current`), хайлт `/`, хэл, footer; дараагийн хэсэг рүү холбоос |
 | Орчуулга (`/docs/<slug>/<lang>`) | Ижил хуудас тэр хэлээр; араб нь RTL |
 
 ## Танилцуулга (`/docs/presentations`)
@@ -30,10 +30,10 @@ API дуудахгүй**: хуудас бүр build-ийн үед статика
 308-аар энд ирнэ): `/docs/presentations` — галерей, `/docs/presentations/<deck>` — бүтэн
 дэлгэцийн deck (1920×1080 тайз, сум/Space/Home/End, F — бүтэн дэлгэц, хаяг `#N` слайдыг хадгална,
 «PDF» нь хэвлэх хуудсаар слайд бүрийг тусдаа 16:9 хуудас болгоно, «PPTX» нь
-[`to-pptx.ts`](../../frontends/classic/src/features/slides/to-pptx.ts)-ээр засварлах боломжтой PowerPoint
+[`to-pptx.ts`](../../frontends/modern/src/features/slides/to-pptx.ts)-ээр засварлах боломжтой PowerPoint
 файлыг хөтөч дотор үүсгэнэ — өнгийг deck-ийн CSS хувьсагчаас уншина). Deck бүр өгөгдөл —
-[`features/slides/decks/<slug>.ts`](../../frontends/classic/src/features/slides/decks), слайдын төрлүүд
-[`types.ts`](../../frontends/classic/src/features/slides/types.ts)-д (cover, statement, cards, steps, stats,
+[`features/slides/decks/<slug>.ts`](../../frontends/modern/src/features/slides/decks), слайдын төрлүүд
+[`types.ts`](../../frontends/modern/src/features/slides/types.ts)-д (cover, statement, cards, steps, stats,
 table, flow, layers, split, end). Англи хувилбар нь `decks/en/<slug>.ts` (слайд бүр монголынхтой ижил дараалалтай), хаяг нь `/docs/presentations/en`,
 `/docs/presentations/<deck>/en`. Шинэ deck: хоёр хэлний файлаа нэмээд `features/slides/decks.ts`-д бүртгэнэ, өнгийг
 `tones.css`-ийн `[data-deck="<slug>"]`-д (галерейн карт ба слайд хоёул ашиглана). Тоо, нэр бүр баримтаас — баримт өөрчлөгдвөл deck-ийг дагуулж засна.
@@ -42,15 +42,15 @@ table, flow, layers, split, end). Англи хувилбар нь `decks/en/<sl
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
-| `DOCS_HOST` | frontend — [`proxy.ts`](../../frontends/classic/src/proxy.ts) | анхдагчгүй; local-д `docs.localhost` (`docker-compose.yml`, `makefile`) | App-ийн хост |
-| `SERVICE_URL_DOCS` | frontend ([`features/site/services-data.ts`](../../frontends/classic/src/features/site/services-data.ts)) | хоосон | Платформын нүүрэнд үйлчилгээний карт; хоосон бол зурагдахгүй |
+| `DOCS_HOST` | frontend — [`proxy.ts`](../../frontends/modern/src/proxy.ts) | анхдагчгүй; local-д `docs.localhost` (`docker-compose.yml`, `makefile`) | App-ийн хост |
+| `SERVICE_URL_DOCS` | frontend ([`features/site/services-data.ts`](../../frontends/modern/src/features/site/services-data.ts)) | хоосон | Платформын нүүрэнд үйлчилгээний карт; хоосон бол зурагдахгүй |
 
 `ALLOWED_ORIGINS`, `CONTROL_PLANE_HOST` хэрэггүй — app консолын API руу хүрэхгүй, CSP-ийн
 `connect-src`-д ч консолын хост нэмэгдэхгүй.
 
 ## Хост
 
-`consoleAppHostDecision(…, "/docs")` ([`lib/controlPlaneHost.mjs`](../../frontends/classic/src/shell/control-plane-host.mjs)):
+`consoleAppHostDecision(…, "/docs")` ([`lib/controlPlaneHost.mjs`](../../frontends/modern/src/shell/control-plane-host.mjs)):
 
 | Нөхцөл | Хариу |
 | --- | --- |
@@ -65,7 +65,7 @@ table, flow, layers, split, end). Англи хувилбар нь `decks/en/<sl
 `/docs` нь платформын аль ч хост дээр (жишээ нь үндсэн хост) нээгдэнэ. Нийтийн баримт тул энэ нь
 нууц задруулах биш, гэхдээ тусдаа хост хүсвэл хувьсагчийг тавина.
 
-`/docs` нь `isPublicPath`-д ([`lib/publicRoutes.ts`](../../frontends/classic/src/shell/public-routes.ts)) байгаа тул
+`/docs` нь `isPublicPath`-д ([`lib/publicRoutes.ts`](../../frontends/modern/src/shell/public-routes.ts)) байгаа тул
 workspace-ийн shell нэвтрэлт шаардахгүй, өөрийн rail-аар ороохгүй — app өөрийн frame-ээ
 (`components/docs/DocsShell`) зурна.
 
@@ -75,9 +75,9 @@ workspace-ийн shell нэвтрэлт шаардахгүй, өөрийн rail-
 репогийн Markdown (docs/ …)
         │   docs/mkdocs/pages.mjs  — нийтлэх хуудсын ганц жагсаалт
         ▼
-frontends/classic/scripts/generate-docs.mjs
+frontends/modern/scripts/generate-docs.mjs
         ▼
-frontends/classic/content/docs/            (gitignore)
+frontends/modern/content/docs/            (gitignore)
   manifest.json                   — pages[], releases[]
   <slug>.md, <slug>.<lang>.md
         ▼
@@ -85,7 +85,7 @@ lib/docs.ts → app/docs/*          (build-ийн үед статик HTML)
 ```
 
 - `generate-docs.mjs` нь `npm run build` ба `npm run dev`-ийн өмнө (`prebuild`/`predev`), CI-д image
-  build-ийн өмнө ажиллана — хуудсууд `frontends/classic/`-ээс гадуур байдаг тул image-ийн context руу урьдчилан
+  build-ийн өмнө ажиллана — хуудсууд `frontends/modern/`-ээс гадуур байдаг тул image-ийн context руу урьдчилан
   бэлдэнэ ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)).
 - Баримт хоорондын холбоос `/docs/<slug>` болно; `pages.mjs`-д ороогүй файл руу заасан холбоос
   GitHub руу.
@@ -98,7 +98,7 @@ lib/docs.ts → app/docs/*          (build-ийн үед статик HTML)
 
 ## Хэрхэн зурдаг
 
-[`lib/docs.ts`](../../frontends/classic/src/features/docs/docs.ts) — `renderDoc(slug, lang?)`, `marked` (GFM):
+[`lib/docs.ts`](../../frontends/modern/src/features/docs/docs.ts) — `renderDoc(slug, lang?)`, `marked` (GFM):
 
 - **Гарчиг.** Эхний `#` хасагдана — нийтлэлийн толгой түүнийг бүлэг, мета мөртэй хамт зурна. `##`,
   `###` нь «Энэ хуудсанд» жагсаалтад орно.
@@ -154,7 +154,7 @@ lib/docs.ts → app/docs/*          (build-ийн үед статик HTML)
    ```
 
    Гарчгийн anchor, Mermaid, холбоос, хажуу цэсний бүлгийг хөтчөөр харна.
-5. Commit-д `frontends/classic/content/docs` орохгүй (gitignore) — CI image build-ийн өмнө дахин бэлдэнэ.
+5. Commit-д `frontends/modern/content/docs` орохгүй (gitignore) — CI image build-ийн өмнө дахин бэлдэнэ.
 
 ## Ажиллахгүй үед
 

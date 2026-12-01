@@ -15,7 +15,7 @@ Fixes # (issue)
 - [ ] I have commented my code, particularly in hard-to-understand areas.
 - [ ] I have added unit tests (`*_test.go`) that prove my fix is effective or that my feature works.
 - [ ] New and existing unit tests pass locally with my changes (`cd backend && go test ./...`).
-- [ ] Next.js frontend builds cleanly (`cd frontends/classic && npm run build`).
+- [ ] Next.js frontend builds cleanly (`cd frontends/modern && npm run build`).
 - [ ] The change is described in `changelog.d/<YYYY-MM-DD>-<topic>.md`, not in `CHANGELOG.md` ([changelog.d/README.md](../changelog.d/README.md)).
 
 ## The ecosystem's contract

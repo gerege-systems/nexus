@@ -93,7 +93,7 @@ import mn.gerege.nexus.net.AuthSession
 import java.time.OffsetDateTime
 
 /*
- * e-ID Mongolia's sign-in widget, native: the web's `frontends/classic/public/eid-login.js`
+ * e-ID Mongolia's sign-in widget, native: the web's `frontends/modern/public/eid-login.js`
  * (and the Apple clients' `EIDLoginWidget.swift`) in Compose — the same button,
  * the same dialog, on the same `/api/v1/auth/eid/…` routes. Keep them alike.
  *

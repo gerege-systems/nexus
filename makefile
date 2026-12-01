@@ -51,7 +51,7 @@ dev-packages-down:
 	./scripts/dev-packages.sh down
 
 dev-frontend:
-	cd frontends/classic && CONTROL_PLANE_HOST="$(DEV_CONTROL_PLANE_HOST)" REPORTS_HOST="$(DEV_REPORTS_HOST)" BACKUPS_HOST="$(DEV_BACKUPS_HOST)" DOCS_HOST="$(DEV_DOCS_HOST)" \
+	cd frontends/modern && CONTROL_PLANE_HOST="$(DEV_CONTROL_PLANE_HOST)" REPORTS_HOST="$(DEV_REPORTS_HOST)" BACKUPS_HOST="$(DEV_BACKUPS_HOST)" DOCS_HOST="$(DEV_DOCS_HOST)" \
 		NEXT_PUBLIC_API_URL=http://$(DEV_TENANT_HOST):8080/api/v1 \
 		NEXT_PUBLIC_CONTROL_PLANE_API_URL=http://$(DEV_CONTROL_PLANE_HOST):8080/api/platform/v1 \
 		npm run dev
@@ -75,7 +75,7 @@ test:
 
 build:
 	cd backend && go build ./...
-	cd frontends/classic && npm run build
+	cd frontends/modern && npm run build
 	cd native-apps/desktop/macos && ./build.sh
 
 build-mac:
