@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useId, useEffect, useState } from "react";
 import { Mail } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
 import { api } from "@/shell/api";
@@ -123,6 +124,7 @@ function EmailDialog({
   onChanged: (email: string) => void;
 }) {
   const { t } = useI18n();
+  const id = useId();
   const [address, setAddress] = useState(resumed?.email ?? verify ?? "");
   const [pending, setPending] = useState<PendingEmailChange | null>(resumed);
   const [code, setCode] = useState("");
@@ -246,17 +248,20 @@ function EmailDialog({
                 {failure}
               </Alert>
             )}
-            <Input
-              label={t("profile.email.code_label")}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]{6}"
-              maxLength={6}
-              required
-              autoFocus
-              value={code}
-              onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-            />
+            <Field>
+              <FieldLabel htmlFor={`${id}-code`}>{t("profile.email.code_label")}</FieldLabel>
+              <Input
+                id={`${id}-code`}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                required
+                autoFocus
+                value={code}
+                onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
+              />
+            </Field>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex gap-2">
                 <Button
@@ -293,18 +298,21 @@ function EmailDialog({
                 {failure}
               </Alert>
             )}
-            <Input
-              type="email"
-              label={t("profile.email.new_label")}
-              autoComplete="email"
-              autoCapitalize="none"
-              spellCheck={false}
-              maxLength={320}
-              required
-              autoFocus
-              value={address}
-              onChange={(event) => setAddress(event.target.value)}
-            />
+            <Field>
+              <FieldLabel htmlFor={`${id}-email`}>{t("profile.email.new_label")}</FieldLabel>
+              <Input
+                id={`${id}-email`}
+                type="email"
+                autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                maxLength={320}
+                required
+                autoFocus
+                value={address}
+                onChange={(event) => setAddress(event.target.value)}
+              />
+            </Field>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={onClose}>
                 {t("base.action.cancel")}

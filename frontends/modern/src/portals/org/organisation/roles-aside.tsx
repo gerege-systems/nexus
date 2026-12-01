@@ -9,24 +9,16 @@
 // «Дүр ба эрх»'s roles and a new one (app/(organisation)/org/[org]/settings/access): on a computer the right panel
 // (shared/board-side), beside the role's rights; elsewhere the column before them.
 
-import React from "react";
+import React, { useId } from "react";
 import { Info, Plus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { BoardSide, useBoardSide } from "@/shared/board-side";
 import { useI18n } from "@/shared/i18n";
 import { roleLook, type Role } from "./members-phone";
-
-const FIELD =
-  "h-10 w-full rounded-[12px] border border-line bg-surface px-3 text-sm text-foreground outline-none placeholder:text-subtle focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-ring/30 dark:border-line";
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="flex flex-col gap-[5px]">
-      <span className="text-xs font-bold text-muted">{label}</span>
-      {children}
-    </label>
-  );
-}
 
 type NewRole = { code: string; name: string; description: string };
 
@@ -48,6 +40,7 @@ export function RolesAside({
   saving: boolean;
 }) {
   const { t } = useI18n();
+  const id = useId();
   const slot = useBoardSide();
   const aside = (
     <aside className="flex flex-col gap-3">
@@ -107,31 +100,35 @@ export function RolesAside({
           </span>
           <h2 className="text-sm font-bold text-foreground">{t("access.view.create_role")}</h2>
         </span>
-        <Field label={t("access.field.code")}>
-          <input
+        <Field>
+          <FieldLabel htmlFor={`${id}-code`}>{t("access.field.code")}</FieldLabel>
+          <Input
+            id={`${id}-code`}
             required
             value={newRole.code}
             onChange={(e) => onNewRole({ ...newRole, code: e.target.value })}
             placeholder={t("access.field.code_placeholder")}
-            className={cn(FIELD, "font-mono font-medium")}
+            className="font-mono"
           />
         </Field>
-        <Field label={t("access.field.name")}>
-          <input
+        <Field>
+          <FieldLabel htmlFor={`${id}-name`}>{t("access.field.name")}</FieldLabel>
+          <Input
+            id={`${id}-name`}
             required
             value={newRole.name}
             onChange={(e) => onNewRole({ ...newRole, name: e.target.value })}
             placeholder={t("access.field.name_placeholder")}
-            className={FIELD}
           />
         </Field>
-        <Field label={t("access.field.description")}>
-          <textarea
+        <Field>
+          <FieldLabel htmlFor={`${id}-description`}>{t("access.field.description")}</FieldLabel>
+          <Textarea
+            id={`${id}-description`}
             value={newRole.description}
             onChange={(e) => onNewRole({ ...newRole, description: e.target.value })}
             placeholder={t("access.field.description_placeholder")}
             rows={2}
-            className={cn(FIELD, "h-16 resize-none py-2.5")}
           />
         </Field>
         <button

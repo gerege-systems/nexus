@@ -10,7 +10,7 @@
  * the point of a Report being a declaration.
  */
 
-import React, { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { BarChart3, Building2, CalendarClock, Download, FileSpreadsheet, Play, Plus, Trash2 } from "lucide-react";
 import dynamic from "next/dynamic";
 
@@ -37,17 +37,10 @@ import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { EmptyState } from "@/components/ui/empty-state";
 import { IconButton } from "@/components/ui/icon-button";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { keepTypedInput } from "@/shared/dialog";
-
-// Radix Select refuses an empty-string item value, so "no choice" is carried
-// under a sentinel and written back to the form as "".
-const NO_CHOICE = "__none__";
+import { ParamField, ScheduleModal } from "./report-forms";
 
 // The app ids the platform ships, so a group heading reads as a name rather
 // than as a reverse-domain string. An app not in this list falls back to its
@@ -436,85 +429,6 @@ function defaultsFor(meta: ReportMetadata): Record<string, string> {
   return values;
 }
 
-function ParamField({
-  param,
-  values,
-  onChange,
-  label,
-}: {
-  param: ReportMetadata["params"][number];
-  values: Record<string, string>;
-  onChange: (key: string, value: string) => void;
-  label: (titles: Record<string, string> | undefined, fallback: string) => string;
-}) {
-  const { t } = useI18n();
-  const fieldId = useId();
-  const name = label(param.titles, param.key);
-
-  if (param.kind === "date_range") {
-    return (
-      <fieldset className="sm:col-span-2">
-        <legend className="text-sm font-medium text-foreground mb-1.5">{name}</legend>
-        <div className="flex items-center gap-2">
-          <Input
-            type="date"
-            label={`${name} — ${t("reports.field.from")}`}
-            hideLabel
-            className="flex-1"
-            value={values[`${param.key}_from`] || ""}
-            onChange={(e) => onChange(`${param.key}_from`, e.target.value)}
-          />
-          <span className="text-subtle" aria-hidden="true">
-            —
-          </span>
-          <Input
-            type="date"
-            label={`${name} — ${t("reports.field.to")}`}
-            hideLabel
-            className="flex-1"
-            value={values[`${param.key}_to`] || ""}
-            onChange={(e) => onChange(`${param.key}_to`, e.target.value)}
-          />
-        </div>
-      </fieldset>
-    );
-  }
-
-  if (param.kind === "select" || param.kind === "uuid") {
-    return (
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={fieldId} className="text-sm font-medium text-foreground">
-          {name}
-        </label>
-        <Select value={values[param.key] || NO_CHOICE} onValueChange={(next) => onChange(param.key, next === NO_CHOICE ? "" : next)}>
-          <SelectTrigger id={fieldId} />
-          <SelectContent>
-            <SelectItem value={NO_CHOICE}>—</SelectItem>
-            {(param.options || []).map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {label(option.titles, option.value)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-    );
-  }
-
-  if (param.kind === "bool") {
-    return (
-      <Checkbox
-        className="mt-6"
-        checked={values[param.key] === "true"}
-        onCheckedChange={(checked) => onChange(param.key, String(checked === true))}
-        label={name}
-      />
-    );
-  }
-
-  return <Input label={name} value={values[param.key] || ""} onChange={(e) => onChange(param.key, e.target.value)} />;
-}
-
 /** mergeOrganisations folds a consolidated result back into one set of figures.
  *
  *  Every row keyed by the same category is summed across organisations, and the
@@ -727,111 +641,6 @@ function SchedulesCard({
         </Table>
       )}
     </Card>
-  );
-}
-
-function ScheduleModal({
-  reportKey,
-  reportTitle,
-  values,
-  onClose,
-  onSaved,
-}: {
-  reportKey: string;
-  reportTitle: string;
-  values: Record<string, string>;
-  onClose: () => void;
-  onSaved: () => void;
-}) {
-  const { t } = useI18n();
-  const [name, setName] = useState(reportTitle);
-  const [cron, setCron] = useState("0 9 1 * *");
-  const [format, setFormat] = useState<"xlsx" | "csv">("xlsx");
-  const [recipients, setRecipients] = useState("");
-  const [failure, setFailure] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  const save = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setSaving(true);
-    setFailure("");
-    try {
-      await api.createReportSchedule({
-        report_key: reportKey,
-        name,
-        params: values,
-        cron,
-        format,
-        recipients: recipients
-          .split(",")
-          .map((address) => address.trim())
-          .filter(Boolean),
-      });
-      onSaved();
-    } catch (err) {
-      setFailure(describeError(err, t));
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <Dialog open>
-      <DialogContent {...keepTypedInput({ dismissible: false })} showClose={false} aria-describedby={undefined}>
-        <DialogHeader>
-          <DialogTitle>{t("reports.action.schedule")}</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={save} className="space-y-4">
-          {failure && (
-            <Alert variant="danger" live>
-              {failure}
-            </Alert>
-          )}
-
-          <Input label={t("reports.field.schedule_name")} value={name} onChange={(e) => setName(e.target.value)} />
-
-          <Input
-            label={t("reports.field.cron")}
-            className="[&_input]:font-mono"
-            value={cron}
-            onChange={(e) => setCron(e.target.value)}
-            required
-            helperText={t("reports.hint.cron")}
-          />
-
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="report-schedule-format" className="text-sm font-medium text-foreground">
-              {t("reports.field.format")}
-            </label>
-            <Select value={format} onValueChange={(next) => setFormat(next as "xlsx" | "csv")}>
-              <SelectTrigger id="report-schedule-format" />
-              <SelectContent>
-                <SelectItem value="xlsx">Excel (.xlsx)</SelectItem>
-                <SelectItem value="csv">CSV</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <Input
-            label={t("reports.field.recipients")}
-            value={recipients}
-            onChange={(e) => setRecipients(e.target.value)}
-            placeholder="a@example.mn, b@example.mn"
-            required
-            helperText={t("reports.hint.recipients")}
-          />
-
-          <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="ghost" onClick={onClose}>
-              {t("base.action.cancel")}
-            </Button>
-            <Button type="submit" loading={saving}>
-              {t("base.action.save")}
-            </Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
   );
 }
 

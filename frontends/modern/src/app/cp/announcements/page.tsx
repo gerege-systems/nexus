@@ -10,7 +10,7 @@
  * Friday.
  */
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useId, useState } from "react";
 import { Megaphone } from "lucide-react";
 
 import { useAction } from "@/portals/admin/console/action";
@@ -20,9 +20,10 @@ import { useI18n } from "@/shared/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
+import { Combobox } from "@/components/ui/combobox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
@@ -154,6 +155,7 @@ export default function Announcements() {
 
 function WriteDialog({ onClose, onPublished }: { onClose: () => void; onPublished: () => void }) {
   const { t } = useI18n();
+  const id = useId();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [kind, setKind] = useState<"info" | "warning" | "maintenance">("info");
@@ -203,33 +205,37 @@ function WriteDialog({ onClose, onPublished }: { onClose: () => void; onPublishe
             </p>
           )}
 
-          <Input label={t("cp.field.title")} required value={title} onChange={(event) => setTitle(event.target.value)} />
-
-          <Textarea label={t("cp.field.body")} rows={3} value={body} onChange={(event) => setBody(event.target.value)} />
-
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="announcement-kind" className="text-sm font-medium text-foreground">
-              {t("cp.field.kind")}
-            </label>
-            <Select value={kind} onValueChange={(value) => setKind(value as typeof kind)}>
-              <SelectTrigger id="announcement-kind" />
-              <SelectContent>
-                <SelectItem value="info">{t("cp.kind.info")}</SelectItem>
-                <SelectItem value="warning">{t("cp.kind.warning")}</SelectItem>
-                <SelectItem value="maintenance">{t("cp.kind.maintenance")}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <Input
-            label={t("cp.field.organisation")}
-            value={tenantID}
-            onChange={(event) => setTenantID(event.target.value)}
-            placeholder={t("cp.state.everyone")}
-            className="[&_input]:font-mono [&_input]:text-xs"
-          />
-
-          <Input type="datetime-local" label={t("cp.field.until")} value={endsAt} onChange={(event) => setEndsAt(event.target.value)} />
+          <Field>
+            <FieldLabel htmlFor={`${id}-title`}>{t("cp.field.title")}</FieldLabel>
+            <Input id={`${id}-title`} required value={title} onChange={(event) => setTitle(event.target.value)} />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${id}-body`}>{t("cp.field.body")}</FieldLabel>
+            <Textarea id={`${id}-body`} rows={3} value={body} onChange={(event) => setBody(event.target.value)} />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${id}-kind`}>{t("cp.field.kind")}</FieldLabel>
+            <Combobox
+              id={`${id}-kind`}
+              value={kind}
+              onChange={(value) => value && setKind(value as typeof kind)}
+              options={(["info", "warning", "maintenance"] as const).map((k) => ({ value: k, label: t(`cp.kind.${k}`) }))}
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${id}-organisation`}>{t("cp.field.organisation")}</FieldLabel>
+            <Input
+              id={`${id}-organisation`}
+              value={tenantID}
+              onChange={(event) => setTenantID(event.target.value)}
+              placeholder={t("cp.state.everyone")}
+              className="[&_input]:font-mono [&_input]:text-xs"
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${id}-until`}>{t("cp.field.until")}</FieldLabel>
+            <Input id={`${id}-until`} type="datetime-local" value={endsAt} onChange={(event) => setEndsAt(event.target.value)} />
+          </Field>
 
           <div className="flex justify-end gap-2 pt-1">
             <Button variant="ghost" onClick={onClose}>

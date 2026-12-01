@@ -11,20 +11,22 @@
 // chosen here is a claim: it waits until an administrator of the parent confirms it (migration 00208),
 // and choosing another parent makes it wait again.
 
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
+import { FieldLabel } from "@/components/ui/field";
 import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { api } from "@/shell/api";
 
-// Radix Select refuses an empty-string value, so «independent» is carried under a sentinel.
+// «Independent» is carried under a sentinel, so the list can name it.
 const NONE = "__none__";
 
 export function ParentRow({ canEdit }: { canEdit: boolean }) {
   const { t } = useI18n();
+  const id = useId();
   const [failure, setFailure] = useState("");
   const data = useResource(
     async () => {
@@ -52,18 +54,20 @@ export function ParentRow({ canEdit }: { canEdit: boolean }) {
 
   return (
     <li className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3 last:border-b-0">
-      <span className="w-full shrink-0 text-[13px] font-bold text-foreground sm:w-48">{t("core.field.parent_organisation")}</span>
-      <Select value={data.data?.parent ?? NONE} disabled={!canEdit || !data.data} onValueChange={(v) => void choose(v)}>
-        <SelectTrigger className="w-64" aria-label={t("core.field.parent_organisation")} />
-        <SelectContent>
-          <SelectItem value={NONE}>{t("core.state.independent")}</SelectItem>
-          {(data.data?.others ?? []).map((o) => (
-            <SelectItem key={o.id} value={o.id}>
-              {o.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <FieldLabel htmlFor={id} className="w-full shrink-0 sm:w-48">
+        {t("core.field.parent_organisation")}
+      </FieldLabel>
+      <Combobox
+        id={id}
+        className="w-64"
+        value={data.data?.parent ?? NONE}
+        disabled={!canEdit || !data.data}
+        onChange={(v) => v !== null && void choose(v)}
+        options={[
+          { value: NONE, label: t("core.state.independent") },
+          ...(data.data?.others ?? []).map((o) => ({ value: o.id, label: o.name })),
+        ]}
+      />
       {link ? <Badge tone={link.confirmed ? "success" : "warning"}>{t(stateKey)}</Badge> : null}
       {link && !link.confirmed ? <span className="basis-full text-xs text-subtle">{t("details.parent.pending")}</span> : null}
       {failure ? <span className="basis-full text-xs text-danger">{failure}</span> : null}

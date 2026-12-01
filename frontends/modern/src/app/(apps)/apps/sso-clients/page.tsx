@@ -10,9 +10,11 @@
  */
 
 import { AppWindow } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { useResource } from "@/shared/hooks/use-resource";
 import { api, type OAuth2Client, type OAuth2ClientDraft, type OAuth2Scope } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
@@ -25,8 +27,6 @@ import {
   Chips,
   DevPage,
   DevSide,
-  Field,
-  inputClass,
   KV,
   Label,
   Notice,
@@ -347,7 +347,7 @@ function AppForm({
   const [draft, setDraft] = useState(initial);
   const [uris, setUris] = useState(initial.redirect_uris.join("\n"));
   const [logoutUris, setLogoutUris] = useState((initial.post_logout_redirect_uris || []).join("\n"));
-  const area = cn(inputClass, "h-auto min-h-20 py-2.5 font-mono");
+  const id = useId();
 
   function toggle(field: "scopes" | "grant_types", value: string) {
     setDraft((d) => {
@@ -363,9 +363,10 @@ function AppForm({
         onSave({ ...draft, redirect_uris: lines(uris), post_logout_redirect_uris: lines(logoutUris) });
       }}
     >
-      <Field label={`${t("sso_clients.field.name")} *`}>
-        <input
-          className={inputClass}
+      <Field className="mt-3">
+        <FieldLabel htmlFor={`${id}-name`}>{`${t("sso_clients.field.name")} *`}</FieldLabel>
+        <Input
+          id={`${id}-name`}
           value={draft.client_name}
           onChange={(e) => setDraft({ ...draft, client_name: e.target.value })}
           placeholder="shop.example.mn"
@@ -373,26 +374,32 @@ function AppForm({
         />
       </Field>
       {/* Exact matching is what stops a code being delivered somewhere else. */}
-      <Field label={`${t("sso_clients.field.redirect_uris")} *`}>
-        <textarea
-          className={area}
+      <Field className="mt-3">
+        <FieldLabel htmlFor={`${id}-uris`}>{`${t("sso_clients.field.redirect_uris")} *`}</FieldLabel>
+        <Textarea
+          id={`${id}-uris`}
+          className="[&_textarea]:font-mono"
           value={uris}
           onChange={(e) => setUris(e.target.value)}
           placeholder={"https://shop.example.mn/callback\nhttp://localhost:3000/callback"}
         />
       </Field>
       {/* Matched exactly too: an unchecked return address would make the logout endpoint an open redirector. */}
-      <Field label={t("sso_clients.field.post_logout_redirect_uris")}>
-        <textarea
-          className={area}
+      <Field className="mt-3">
+        <FieldLabel htmlFor={`${id}-logout`}>{t("sso_clients.field.post_logout_redirect_uris")}</FieldLabel>
+        <Textarea
+          id={`${id}-logout`}
+          className="[&_textarea]:font-mono"
           value={logoutUris}
           onChange={(e) => setLogoutUris(e.target.value)}
           placeholder={t("sso_clients.hint.post_logout_redirect_uris")}
         />
       </Field>
-      <Field label={t("sso_clients.field.homepage")}>
-        <input
-          className={cn(inputClass, "font-mono")}
+      <Field className="mt-3">
+        <FieldLabel htmlFor={`${id}-homepage`}>{t("sso_clients.field.homepage")}</FieldLabel>
+        <Input
+          id={`${id}-homepage`}
+          className="font-mono"
           value={draft.client_uri || ""}
           onChange={(e) => setDraft({ ...draft, client_uri: e.target.value })}
           placeholder="https://"

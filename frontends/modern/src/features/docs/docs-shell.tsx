@@ -15,6 +15,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ListFilter, Menu as HamburgerIcon, PenLine, Presentation, Search } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
+import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
@@ -120,16 +121,14 @@ export default function DocsShell({ nav, repo, children }: { nav: DocsNav[]; rep
         <Presentation className="size-4 text-subtle" aria-hidden />
         {english ? "Presentations" : "Танилцуулга"}
       </Link>
-      <label className="mb-2 flex h-[38px] items-center gap-2 rounded-[10px] border border-line bg-card px-2.5 text-[13px] font-semibold text-foreground-subtle">
-        <ListFilter className="size-4 shrink-0" aria-hidden />
-        <input
-          value={filter}
-          onChange={(event) => setFilter(event.target.value)}
-          placeholder={english ? "Filter the menu…" : "Цэс шүүх…"}
-          aria-label={english ? "Filter the menu" : "Цэс шүүх"}
-          className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-foreground-subtle"
-        />
-      </label>
+      <Input
+        className="mb-2"
+        prefix={<ListFilter aria-hidden />}
+        value={filter}
+        onChange={(event) => setFilter(event.target.value)}
+        placeholder={english ? "Filter the menu…" : "Цэс шүүх…"}
+        aria-label={english ? "Filter the menu" : "Цэс шүүх"}
+      />
       {nav.map((entry) => {
         const visible = entry.pages.filter((page) => !shown || `${page.title} ${page.titleEn}`.toLocaleLowerCase().includes(shown));
         if (visible.length === 0) return null;

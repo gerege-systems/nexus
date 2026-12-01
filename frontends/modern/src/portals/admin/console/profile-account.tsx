@@ -8,7 +8,7 @@
  * screen: the console dashboard (app/cp/profile).
  */
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useId, useState } from "react";
 import { Activity, Check, Fingerprint, KeyRound, Pencil, X } from "lucide-react";
 
 import { useAction } from "@/portals/admin/console/action";
@@ -21,6 +21,7 @@ import { keepTypedInput } from "@/shared/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { formatMoment } from "@/shared/datetime";
@@ -234,11 +235,12 @@ function LinkEIDDialog({ onClose, onLinked }: { onClose: () => void; onLinked: (
 
 function PasswordDialog({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
+  const id = useId();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [again, setAgain] = useState("");
   const [failure, setFailure] = useState("");
-  // A repeat that differs is the repeat field's own error (Input's `error`:
+  // A repeat that differs is the repeat field's own error (FieldError:
   // aria-invalid, aria-describedby and the words under it), not the form's.
   const [differs, setDiffers] = useState(false);
   const differ = differs ? t("cp.message.passwords_differ") : undefined;
@@ -280,23 +282,34 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
             </p>
           )}
           {[
-            { label: t("cp.field.current_password"), value: current, set: setCurrent, autoComplete: "current-password" },
-            { label: t("cp.field.new_password"), value: next, set: setNext, autoComplete: "new-password" },
-            { label: t("cp.field.repeat_password"), value: again, set: setAgain, autoComplete: "new-password", error: differ },
+            { key: "current", label: t("cp.field.current_password"), value: current, set: setCurrent, autoComplete: "current-password" },
+            { key: "next", label: t("cp.field.new_password"), value: next, set: setNext, autoComplete: "new-password" },
+            {
+              key: "again",
+              label: t("cp.field.repeat_password"),
+              value: again,
+              set: setAgain,
+              autoComplete: "new-password",
+              error: differ,
+            },
           ].map((field) => (
-            <Input
-              key={field.label}
-              type="password"
-              label={field.label}
-              required
-              autoComplete={field.autoComplete}
-              value={field.value}
-              error={field.error}
-              onChange={(event) => {
-                field.set(event.target.value);
-                setDiffers(false);
-              }}
-            />
+            <Field key={field.key} data-invalid={field.error ? true : undefined}>
+              <FieldLabel htmlFor={`${id}-${field.key}`}>{field.label}</FieldLabel>
+              <Input
+                id={`${id}-${field.key}`}
+                type="password"
+                required
+                autoComplete={field.autoComplete}
+                value={field.value}
+                aria-invalid={field.error ? true : undefined}
+                aria-describedby={field.error ? `${id}-${field.key}-error` : undefined}
+                onChange={(event) => {
+                  field.set(event.target.value);
+                  setDiffers(false);
+                }}
+              />
+              <FieldError id={`${id}-${field.key}-error`}>{field.error}</FieldError>
+            </Field>
           ))}
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={onClose}>

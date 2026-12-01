@@ -10,11 +10,12 @@
 // is and how it stands — and the row opens its dialog (the section that sets it). The rows' state is
 // read once and again after a dialog closes.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useId, useCallback, useEffect, useRef, useState } from "react";
 import { AtSign, ChevronRight, Fingerprint, KeyRound, Lock, Mail, ShieldCheck, Trash2 } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -181,6 +182,7 @@ export function SecurityCard({ username, hasPassword, onChange }: { username: st
  */
 export function UsernameForm({ username, onSaved }: { username: string; onSaved: () => void }) {
   const { t } = useI18n();
+  const id = useId();
   const [draft, setDraft] = useState(username);
   const [busy, setBusy] = useState(false);
   const [wrong, setWrong] = useState("");
@@ -213,23 +215,28 @@ export function UsernameForm({ username, onSaved }: { username: string; onSaved:
 
   return (
     <form onSubmit={save} className="grid gap-3">
-      <Input
-        ref={field}
-        label={t("profile.username.label")}
-        helperText={t("profile.username.hint")}
-        error={wrong || undefined}
-        autoCapitalize="none"
-        autoCorrect="off"
-        spellCheck={false}
-        // "username" invites the browser to fill in the saved e-mail, which this field refuses with a 400.
-        autoComplete="off"
-        maxLength={32}
-        value={draft}
-        onChange={(event) => {
-          setDraft(event.target.value);
-          setWrong("");
-        }}
-      />
+      <Field data-invalid={wrong ? true : undefined}>
+        <FieldLabel htmlFor={`${id}-username`}>{t("profile.username.label")}</FieldLabel>
+        <Input
+          id={`${id}-username`}
+          aria-invalid={wrong ? true : undefined}
+          aria-describedby={wrong ? `${id}-username-error` : `${id}-username-desc`}
+          ref={field}
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          // "username" invites the browser to fill in the saved e-mail, which this field refuses with a 400.
+          autoComplete="off"
+          maxLength={32}
+          value={draft}
+          onChange={(event) => {
+            setDraft(event.target.value);
+            setWrong("");
+          }}
+        />
+        <FieldDescription id={`${id}-username-desc`}>{t("profile.username.hint")}</FieldDescription>
+        <FieldError id={`${id}-username-error`}>{wrong}</FieldError>
+      </Field>
       {failure ? (
         <Alert variant="danger" live>
           {failure}

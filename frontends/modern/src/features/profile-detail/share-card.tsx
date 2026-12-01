@@ -12,13 +12,14 @@
 // The asker's side: each tile waits until it is shared, then shows its value (read through the logged
 // share, backend profiledetail). Read again on the live stream, never on a timer.
 
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useId, useState } from "react";
 import { Check, ListChecks, Lock, Plus } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
+import { Field as FormField, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { describeError } from "@/shared/api/error";
 import { AdminUnitPicker, type Place } from "@/shared/admin-units";
@@ -410,6 +411,7 @@ function Editor({
   onSave: (set: [string, string][]) => void;
 }) {
   const { t } = useI18n();
+  const id = useId();
   const side = tile.key.startsWith("org.") ? "org" : "person";
   const codes = placeCodes(side);
   const place = !tile.field;
@@ -454,20 +456,19 @@ function Editor({
         <>
           <AdminUnitPicker value={where} onChange={setWhere} />
           {asksLine ? (
-            <Input label={t("details.card.line")} value={line} maxLength={1000} onChange={(e) => setLine(e.target.value)} />
+            <FormField>
+              <FieldLabel htmlFor={`${id}-line`}>{t("details.card.line")}</FieldLabel>
+              <Input id={`${id}-line`} value={line} maxLength={1000} onChange={(e) => setLine(e.target.value)} />
+            </FormField>
           ) : null}
         </>
       ) : f?.kind === "select" ? (
-        <Select value={draft} onValueChange={setDraft}>
-          <SelectTrigger aria-label={tile.label} />
-          <SelectContent>
-            {f.options.map((o) => (
-              <SelectItem key={o} value={o}>
-                {o}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <Combobox
+          aria-label={tile.label}
+          value={draft || null}
+          onChange={(v) => setDraft(v ?? draft)}
+          options={f.options.map((o) => ({ value: o, label: o }))}
+        />
       ) : (
         <Input
           aria-label={tile.label}

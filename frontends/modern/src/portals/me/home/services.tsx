@@ -19,9 +19,10 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Search, Store } from "lucide-react";
+import { Store } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BoardSide, Named, useBoardSide } from "@/shared/board-side";
 import { httpUrl } from "@/shared/external-url";
@@ -117,17 +118,13 @@ export function Services() {
   );
 
   const searchBox = (
-    <label className="relative">
-      <span className="sr-only">{t("web.services.search")}</span>
-      <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-subtle" />
-      <input
-        type="search"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        placeholder={t("web.services.search")}
-        className="h-11 w-full rounded-xl border-0 bg-background-muted pr-3 pl-10 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      />
-    </label>
+    <Input
+      type="search"
+      aria-label={t("web.services.search")}
+      value={query}
+      onChange={(event) => setQuery(event.target.value)}
+      placeholder={t("web.services.search")}
+    />
   );
   const storePromo = (
     <section className="flex flex-wrap items-center gap-3.5 rounded-3xl border border-dashed border-accent/30 bg-accent-soft px-5 py-4">

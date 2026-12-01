@@ -14,6 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DialogFooter, DialogHeader, DialogTitle, Dialog, DialogContent } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { Pagination } from "@/components/ui/pagination";
@@ -330,41 +331,44 @@ export default function ResourceScreen({ resource }: { resource: KioskResource }
                   const label = `${t(f.label)}${f.required ? " *" : ""}`;
                   if (f.type === "boolean") {
                     return (
-                      <Checkbox
-                        key={f.key}
-                        id={`kiosk-${f.key}`}
-                        label={label}
-                        checked={Boolean(form[f.key])}
-                        onCheckedChange={(checked) => setForm({ ...form, [f.key]: checked === true })}
-                      />
+                      <Field key={f.key} orientation="horizontal">
+                        <Checkbox
+                          id={`kiosk-${f.key}`}
+                          checked={Boolean(form[f.key])}
+                          onCheckedChange={(checked) => setForm({ ...form, [f.key]: checked === true })}
+                        />
+                        <FieldLabel htmlFor={`kiosk-${f.key}`}>{label}</FieldLabel>
+                      </Field>
                     );
                   }
                   if (f.type === "textarea" || f.type === "json") {
                     return (
-                      <Textarea
-                        key={f.key}
-                        id={`kiosk-${f.key}`}
-                        label={label}
-                        value={String(form[f.key] ?? "")}
-                        onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
-                        required={f.required}
-                        minRows={f.type === "json" ? 6 : 3}
-                        placeholder={f.placeholder}
-                        className="font-mono"
-                      />
+                      <Field key={f.key}>
+                        <FieldLabel htmlFor={`kiosk-${f.key}`}>{label}</FieldLabel>
+                        <Textarea
+                          id={`kiosk-${f.key}`}
+                          value={String(form[f.key] ?? "")}
+                          onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
+                          required={f.required}
+                          minRows={f.type === "json" ? 6 : 3}
+                          placeholder={f.placeholder}
+                          className="font-mono"
+                        />
+                      </Field>
                     );
                   }
                   return (
-                    <Input
-                      key={f.key}
-                      id={`kiosk-${f.key}`}
-                      label={label}
-                      type={f.type === "number" ? "number" : f.type === "date" ? "date" : "text"}
-                      value={String(form[f.key] ?? "")}
-                      onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
-                      required={f.required}
-                      placeholder={f.placeholder}
-                    />
+                    <Field key={f.key}>
+                      <FieldLabel htmlFor={`kiosk-${f.key}`}>{label}</FieldLabel>
+                      <Input
+                        id={`kiosk-${f.key}`}
+                        type={f.type === "number" ? "number" : f.type === "date" ? "date" : "text"}
+                        value={String(form[f.key] ?? "")}
+                        onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
+                        required={f.required}
+                        placeholder={f.placeholder}
+                      />
+                    </Field>
                   );
                 })}
               <DialogFooter>

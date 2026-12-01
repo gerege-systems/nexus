@@ -9,7 +9,7 @@
  * screen that tries to do both does neither at a glance.
  */
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { Building2, Plus, Search } from "lucide-react";
 
@@ -32,6 +32,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input, type InputProps } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -161,15 +162,19 @@ export default function Tenants() {
         ))}
       </div>
 
-      <Input
-        type="search"
-        label={t("cp.field.search")}
-        hideLabel
-        prefix={<Search className="size-4" />}
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-        placeholder={t("cp.field.search")}
-      />
+      <Field>
+        <FieldLabel htmlFor="tenants-search" className="sr-only">
+          {t("cp.field.search")}
+        </FieldLabel>
+        <Input
+          id="tenants-search"
+          type="search"
+          prefix={<Search className="size-4" />}
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder={t("cp.field.search")}
+        />
+      </Field>
 
       {failure && (
         <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
@@ -482,17 +487,21 @@ function NewTenantDialog({ onClose, onCreated }: { onClose: () => void; onCreate
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <Input
-                      type="search"
-                      label={t("cp.field.search_people")}
-                      hideLabel
-                      value={search}
-                      onChange={(event) => {
-                        setSearch(event.target.value);
-                        void loadPeople(event.target.value);
-                      }}
-                      placeholder={t("cp.field.search_people")}
-                    />
+                    <Field>
+                      <FieldLabel htmlFor="new-tenant-admin-search" className="sr-only">
+                        {t("cp.field.search_people")}
+                      </FieldLabel>
+                      <Input
+                        id="new-tenant-admin-search"
+                        type="search"
+                        value={search}
+                        onChange={(event) => {
+                          setSearch(event.target.value);
+                          void loadPeople(event.target.value);
+                        }}
+                        placeholder={t("cp.field.search_people")}
+                      />
+                    </Field>
                     <div className="max-h-48 overflow-y-auto divide-y divide-line rounded-lg border border-line">
                       {people.map((person) => (
                         <button
@@ -517,19 +526,9 @@ function NewTenantDialog({ onClose, onCreated }: { onClose: () => void; onCreate
                     {filing ? (
                       <div className="space-y-2 rounded-lg border border-line p-3">
                         <p className="m-0 text-xs text-muted">{t("cp.hint.file_person")}</p>
-                        <Input
-                          label={t("cp.field.reg_number")}
-                          value={newReg}
-                          onChange={(event) => setNewReg(event.target.value)}
-                          placeholder="АА00112233"
-                        />
-                        <Input label={t("cp.field.name")} value={newName} onChange={(event) => setNewName(event.target.value)} />
-                        <Input
-                          label={t("cp.field.email_optional")}
-                          type="email"
-                          value={newEmail}
-                          onChange={(event) => setNewEmail(event.target.value)}
-                        />
+                        <TextField label={t("cp.field.reg_number")} value={newReg} onChange={setNewReg} placeholder="АА00112233" />
+                        <TextField label={t("cp.field.name")} value={newName} onChange={setNewName} />
+                        <TextField label={t("cp.field.email_optional")} type="email" value={newEmail} onChange={setNewEmail} />
                         <div className="flex justify-end gap-2">
                           <Button type="button" variant="ghost" size="sm" onClick={() => setFiling(false)}>
                             {t("cp.action.cancel")}
@@ -620,14 +619,29 @@ function TextField({
   onChange,
   required,
   type = "text",
+  placeholder,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   required?: boolean;
   type?: InputProps["type"];
+  placeholder?: string;
 }) {
-  return <Input type={type} label={label} required={required} value={value} onChange={(event) => onChange(event.target.value)} />;
+  const id = useId();
+  return (
+    <Field>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Input
+        id={id}
+        type={type}
+        required={required}
+        value={value}
+        placeholder={placeholder}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </Field>
+  );
 }
 
 type TenantState = "active" | "suspended" | "deleting";

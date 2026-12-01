@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { loadAdopted, saveAdopted } from "@/shared/adopted-mark";
 import { keepTypedInput } from "@/shared/dialog";
@@ -338,9 +339,10 @@ export function AdoptMark({
           {!signature && mode === "draw" ? (
             // The department and the shape on one row.
             <div className="flex flex-wrap items-end gap-4">
-              <div className="min-w-48 flex-1">
-                <Input id="adopt-dept" label={t("esign.field.department")} value={dept} onChange={(e) => setDept(e.target.value)} />
-              </div>
+              <Field className="min-w-48 flex-1">
+                <FieldLabel htmlFor="adopt-dept">{t("esign.field.department")}</FieldLabel>
+                <Input id="adopt-dept" value={dept} onChange={(e) => setDept(e.target.value)} />
+              </Field>
               <div role="radiogroup" aria-label={t("esign.field.stamp_shape")} className="flex gap-1 rounded-2xl bg-background-muted p-1">
                 {(["round", "square"] as const).map((v) => (
                   <button

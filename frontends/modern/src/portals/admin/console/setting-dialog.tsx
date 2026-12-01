@@ -2,7 +2,7 @@
 
 /** Changing one setting: its value, and a reason when the AI data policy loosens. */
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 
 import { cp, type Setting } from "@/portals/admin/console/api";
 import { describeError } from "@/shared/api/error";
@@ -12,7 +12,8 @@ import { useUnsavedChanges } from "@/shared/hooks/use-unsaved-changes";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { keepTypedInput } from "@/shared/dialog";
 
 /** The AI data policies, strictest first: a move to the right loosens (llm.Policies). */
@@ -20,6 +21,7 @@ const AI_POLICIES = ["off", "blind", "public", "local"];
 
 export default function SettingDialog({ setting, onClose, onSaved }: { setting: Setting; onClose: () => void; onSaved: () => void }) {
   const { t } = useI18n();
+  const id = useId();
   const [value, setValue] = useState(setting.current);
   const [reason, setReason] = useState("");
   // Letting more data reach a model is said in words (the server refuses it otherwise).
@@ -58,49 +60,46 @@ export default function SettingDialog({ setting, onClose, onSaved }: { setting: 
 
           {failure && <p className="text-sm rounded-lg bg-warning-soft text-warning border border-warning-border px-3 py-2">{failure}</p>}
 
-          {setting.kind === "enum" || setting.kind === "bool" ? (
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="setting-value" className="text-sm font-medium text-foreground">
-                {t("cp.field.value")}
-              </label>
-              <Select value={value} onValueChange={setValue}>
-                <SelectTrigger id="setting-value" aria-describedby="setting-value-default" />
-                <SelectContent>
-                  {(setting.kind === "bool" ? ["false", "true"] : (setting.options ?? [])).map((option) => (
-                    <SelectItem key={option} value={option}>
-                      {option}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <span id="setting-value-default" className="text-xs text-muted">
-                {t("cp.field.default")}: <span className="font-mono">{setting.default || "—"}</span>
-                {setting.env ? ` · ${setting.env}` : ""}
-              </span>
-            </div>
-          ) : (
-            <Input
-              label={t("cp.field.value")}
-              value={value}
-              onChange={(event) => setValue(event.target.value)}
-              className="[&_input]:font-mono [&_input]:text-sm"
-              helperText={
-                <>
-                  {t("cp.field.default")}: <span className="font-mono">{setting.default || "—"}</span>
-                  {setting.env ? ` · ${setting.env}` : ""}
-                </>
-              }
-            />
-          )}
+          <Field>
+            <FieldLabel htmlFor={`${id}-value`}>{t("cp.field.value")}</FieldLabel>
+            {setting.kind === "enum" || setting.kind === "bool" ? (
+              <Combobox
+                id={`${id}-value`}
+                aria-describedby={`${id}-default`}
+                value={value}
+                onChange={(next) => setValue(next ?? value)}
+                options={(setting.kind === "bool" ? ["false", "true"] : (setting.options ?? [])).map((option) => ({
+                  value: option,
+                  label: option,
+                }))}
+              />
+            ) : (
+              <Input
+                id={`${id}-value`}
+                aria-describedby={`${id}-default`}
+                value={value}
+                onChange={(event) => setValue(event.target.value)}
+                className="[&_input]:font-mono [&_input]:text-sm"
+              />
+            )}
+            <FieldDescription id={`${id}-default`}>
+              {t("cp.field.default")}: <span className="font-mono">{setting.default || "—"}</span>
+              {setting.env ? ` · ${setting.env}` : ""}
+            </FieldDescription>
+          </Field>
 
           {loosens && (
-            <Input
-              label={t("cp.field.reason")}
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
-              helperText={t("cp.hint.ai_policy_loosens")}
-              required
-            />
+            <Field>
+              <FieldLabel htmlFor={`${id}-reason`}>{t("cp.field.reason")}</FieldLabel>
+              <Input
+                id={`${id}-reason`}
+                aria-describedby={`${id}-reason-desc`}
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+                required
+              />
+              <FieldDescription id={`${id}-reason-desc`}>{t("cp.hint.ai_policy_loosens")}</FieldDescription>
+            </Field>
           )}
 
           <div className="flex justify-end gap-2">

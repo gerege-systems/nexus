@@ -2,17 +2,16 @@
 
 import { FileText } from "lucide-react";
 import React, { useCallback, useEffect, useState } from "react";
-
 import { formatDay, formatMoment } from "@/shared/datetime";
 import { request } from "@/shared/api/client";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import {
   Chips,
   DevPage,
   DevSide,
-  Field,
-  inputClass,
   Label,
   Notice,
   Panel,
@@ -66,9 +65,10 @@ export default function CAApplicationPage() {
   }, [t]);
   useEffect(load, [load]);
 
-  const field = (key: keyof typeof EMPTY, label: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
-    <Field label={label}>
-      <input className={inputClass} value={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.value })} {...extra} />
+  const field = (key: keyof typeof EMPTY, label: string, extra: React.ComponentProps<typeof Input> = {}) => (
+    <Field className="mt-3">
+      <FieldLabel htmlFor={`ca-${key}`}>{label}</FieldLabel>
+      <Input id={`ca-${key}`} value={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.value })} {...extra} />
     </Field>
   );
 

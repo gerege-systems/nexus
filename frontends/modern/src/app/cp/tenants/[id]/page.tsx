@@ -9,7 +9,7 @@
  * useAction's confirmation.
  */
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -40,9 +40,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Combobox } from "@/components/ui/combobox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatMoment } from "@/shared/datetime";
@@ -589,22 +590,22 @@ function QuotaDialog({ tenantID, quota, onClose, onSaved }: { tenantID: string; 
             </p>
           )}
 
-          <Field label={t("cp.field.max_users")} value={users} onChange={setUsers} />
-          <Field label={t("cp.field.max_storage")} value={storage} onChange={setStorage} />
-          <Field label={t("cp.field.max_ai")} value={ai} onChange={setAI} />
+          <NumberField label={t("cp.field.max_users")} value={users} onChange={setUsers} />
+          <NumberField label={t("cp.field.max_storage")} value={storage} onChange={setStorage} />
+          <NumberField label={t("cp.field.max_ai")} value={ai} onChange={setAI} />
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="quota-enforcement" className="text-sm font-medium text-foreground">
-              {t("cp.field.enforcement")}
-            </label>
-            <Select value={enforcement} onValueChange={(next) => setEnforcement(next as "soft" | "hard")}>
-              <SelectTrigger id="quota-enforcement" />
-              <SelectContent>
-                <SelectItem value="soft">{t("cp.state.soft")}</SelectItem>
-                <SelectItem value="hard">{t("cp.state.hard")}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <Field>
+            <FieldLabel htmlFor="quota-enforcement">{t("cp.field.enforcement")}</FieldLabel>
+            <Combobox
+              id="quota-enforcement"
+              value={enforcement}
+              onChange={(next) => next && setEnforcement(next as "soft" | "hard")}
+              options={[
+                { value: "soft", label: t("cp.state.soft") },
+                { value: "hard", label: t("cp.state.hard") },
+              ]}
+            />
+          </Field>
 
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={onClose}>
@@ -677,15 +678,13 @@ function AllowedAppsDialog({ access, onClose, onSaved }: { access: AppAccess; on
   );
 }
 
-function Field({ label, value, onChange, hint }: { label: string; value: string; onChange: (value: string) => void; hint?: string }) {
+function NumberField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+  const id = useId();
   return (
-    <Input
-      label={label}
-      inputMode="numeric"
-      value={value}
-      onChange={(event) => onChange(event.target.value.replace(/\D/g, ""))}
-      helperText={hint && <span className="text-warning">{hint}</span>}
-    />
+    <Field>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Input id={id} inputMode="numeric" value={value} onChange={(event) => onChange(event.target.value.replace(/\D/g, ""))} />
+    </Field>
   );
 }
 
@@ -808,17 +807,21 @@ function AddPersonDialog({
             </div>
           ) : (
             <div className="space-y-2">
-              <Input
-                type="search"
-                label={t("cp.field.search_people")}
-                hideLabel
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  void loadPeople(event.target.value);
-                }}
-                placeholder={t("cp.field.search_people")}
-              />
+              <Field>
+                <FieldLabel htmlFor="add-person-search" className="sr-only">
+                  {t("cp.field.search_people")}
+                </FieldLabel>
+                <Input
+                  id="add-person-search"
+                  type="search"
+                  value={search}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                    void loadPeople(event.target.value);
+                  }}
+                  placeholder={t("cp.field.search_people")}
+                />
+              </Field>
               <div className="max-h-48 overflow-y-auto divide-y divide-line rounded-lg border border-line">
                 {people.map((person) => {
                   const member = memberIDs.includes(person.user_id);

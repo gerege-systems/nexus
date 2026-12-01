@@ -10,12 +10,13 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { IconButton } from "@/components/ui/icon-button";
+import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
-import { Building2, Check, DoorOpen, FileText, Grid3x3, Puzzle, Search, ShieldCheck, Trash2, Users, X } from "lucide-react";
+import { Building2, Check, DoorOpen, FileText, Grid3x3, Puzzle, ShieldCheck, Trash2, Users, X } from "lucide-react";
 import { initialsOf } from "@/shell/user-menu";
 import { toneFor, type Tone } from "@/shared/tones";
 import { usePhone } from "@/shared/hooks/use-phone";
@@ -540,16 +541,14 @@ function Editor({
       </div>
 
       <div className="flex flex-wrap items-center gap-3 border-b border-line bg-background-subtle px-6 py-3.5 dark:bg-background-subtle">
-        <label className="flex h-10 max-w-[360px] flex-1 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-sm max-sm:max-w-none max-sm:basis-full">
-          <Search className="org-faint size-4 shrink-0" aria-hidden />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("access.field.search")}
-            aria-label={t("access.field.search")}
-            className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-subtle"
-          />
-        </label>
+        <Input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t("access.field.search")}
+          aria-label={t("access.field.search")}
+          className="max-w-[360px] flex-1 max-sm:max-w-none max-sm:basis-full"
+        />
         <span className="flex gap-1 rounded-full border border-line bg-surface p-1" role="group">
           {(["all", "on", "off"] as Filter[]).map((value) => (
             <button

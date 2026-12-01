@@ -10,15 +10,16 @@
 // office's list, the street and the postal code — or the bank account — the bank picked from the licensed
 // banks, the IBAN checked, the holder one's own name until changed. Everything changed is saved together.
 
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { describeError } from "@/shared/api/error";
 import { AdminUnitPicker, type Place } from "@/shared/admin-units";
 import { useI18n } from "@/shared/i18n";
-import { detailsApi, labelOf, type Field } from "./api";
+import { detailsApi, labelOf, type Field as DetailField } from "./api";
 
 /** The codes the aimag-soum-bag picker stands for, a person's or an organisation's, in the order they are saved. */
 export const placeCodes = (side: "person" | "org") => ({
@@ -41,7 +42,7 @@ export function ibanOf(text: string): string | null {
 }
 
 export interface Part {
-  field: Field;
+  field: DetailField;
   value: string;
 }
 
@@ -67,6 +68,7 @@ export function GroupEditor({
   onClose: () => void;
 }) {
   const { t, locale } = useI18n();
+  const id = useId();
   const [where, setWhere] = useState<Place | undefined>(place);
   const [draft, setDraft] = useState<Record<string, string>>(() =>
     Object.fromEntries(parts.map((p) => [p.field.code, p.value || defaults[p.field.code] || ""])),
@@ -114,36 +116,38 @@ export function GroupEditor({
         const label = labelOf(f, locale);
         const value = draft[f.code] ?? "";
         const set = (v: string) => setDraft((d) => ({ ...d, [f.code]: v }));
+        const fieldId = `${id}-${f.code}`;
         if (f.kind === "select" && f.options.length) {
           return (
-            <label key={f.code} className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
-              {label}
-              <Select value={value} onValueChange={set}>
-                <SelectTrigger aria-label={label} />
-                <SelectContent>
-                  {f.options.map((o) => (
-                    <SelectItem key={o} value={o}>
-                      {o}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </label>
+            <Field key={f.code}>
+              <FieldLabel htmlFor={fieldId}>{label}</FieldLabel>
+              <Combobox
+                id={fieldId}
+                value={value || null}
+                onChange={(v) => set(v ?? value)}
+                options={f.options.map((o) => ({ value: o, label: o }))}
+              />
+            </Field>
           );
         }
         const iban = IBAN_CODES.includes(f.code);
+        const error = iban && value.trim() && !ibanOf(value) ? t("details.iban.invalid") : undefined;
         return (
-          <Input
-            key={f.code}
-            label={iban ? t("details.iban.label") : label}
-            value={value}
-            maxLength={1000}
-            placeholder={iban ? "MN12 0005 0000 1234 5678" : undefined}
-            autoCapitalize={iban ? "characters" : undefined}
-            spellCheck={iban ? false : undefined}
-            error={iban && value.trim() && !ibanOf(value) ? t("details.iban.invalid") : undefined}
-            onChange={(e) => set(e.target.value)}
-          />
+          <Field key={f.code} data-invalid={error ? true : undefined}>
+            <FieldLabel htmlFor={fieldId}>{iban ? t("details.iban.label") : label}</FieldLabel>
+            <Input
+              id={fieldId}
+              value={value}
+              maxLength={1000}
+              placeholder={iban ? "MN12 0005 0000 1234 5678" : undefined}
+              autoCapitalize={iban ? "characters" : undefined}
+              spellCheck={iban ? false : undefined}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? `${fieldId}-error` : undefined}
+              onChange={(e) => set(e.target.value)}
+            />
+            <FieldError id={`${fieldId}-error`}>{error}</FieldError>
+          </Field>
         );
       })}
       {failure ? <span className="text-xs text-danger">{failure}</span> : null}

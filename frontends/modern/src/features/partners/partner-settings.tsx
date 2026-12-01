@@ -12,7 +12,7 @@
 
 import { useState } from "react";
 
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
@@ -51,16 +51,13 @@ export function PartnerPolicyRow() {
         </span>
       </div>
       {policy.data ? (
-        <Select value={policy.data} onValueChange={(v) => void choose(v as PartnerPolicy)}>
-          <SelectTrigger className="w-80" aria-label={t("partners.policy.title")} />
-          <SelectContent>
-            {CHOICES.map((choice) => (
-              <SelectItem key={choice} value={choice}>
-                {t(`partners.policy.${choice}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <Combobox
+          className="w-80"
+          aria-label={t("partners.policy.title")}
+          value={policy.data}
+          onChange={(v) => v && void choose(v as PartnerPolicy)}
+          options={CHOICES.map((choice) => ({ value: choice, label: t(`partners.policy.${choice}`) }))}
+        />
       ) : failure ? null : (
         <Skeleton className="h-9 w-80" />
       )}

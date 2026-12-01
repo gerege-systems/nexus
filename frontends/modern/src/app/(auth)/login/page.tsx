@@ -12,21 +12,16 @@ import { describeError, errorStatus } from "@/shared/api/error";
 import { useBrand } from "@/shared/brand-context";
 import { useI18n } from "@/shared/i18n";
 import type { TranslationKey } from "@/shared/i18n";
-import { KeyRound, Lock, ShieldCheck, UserRound } from "lucide-react";
+import { KeyRound, ShieldCheck } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { GoogleMark, SocialMark } from "@/shell/provider-mark";
 import { getPasskey, passkeyCancelled, passkeysSupported } from "@/features/auth/passkey";
 import { safeReturnPath } from "@/shared/safe-return-path.mjs";
 import { CodeBox, Newcomer } from "@/features/auth/login-extras";
-import { PASSWORD_MAX_LENGTH } from "@/portals/me/profile/password-dialog";
-
-// The login field takes a username (at most 32, migration 00122) or an e-mail
-// address — registry.users.email is varchar(320) — so the e-mail bounds it.
-const LOGIN_MAX = 320;
+import { PasswordForm } from "./password-form";
 
 /** Серверийн богино кодыг хүн уншихаар мессеж болгоно. Танихгүй кодыг — жишээ
     нь провайдерийн өөрийнх нь илгээсэн ер бусын алдааг — ерөнхий мэдэгдэл
@@ -218,67 +213,20 @@ export default function LoginPage() {
   const usernameOn = sso?.username_login === true;
   const eidOn = sso?.eid_login !== false || !usernameOn;
   const localLede = usernameOn ? t("auth.frame.subtitle") : t("auth.signin.lede");
-  const passwordForm = challenge ? (
-    <form className="grid gap-3 text-start" onSubmit={secondFactor}>
-      <p className="text-sm text-muted">{t("auth.hint.second_factor")}</p>
-      <Input
-        type="text"
-        label={t("auth.field.code")}
-        prefix={<Lock aria-hidden="true" />}
-        inputMode="text"
-        autoCapitalize="characters"
-        autoCorrect="off"
-        spellCheck={false}
-        autoComplete="one-time-code"
-        maxLength={24}
-        value={code}
-        onChange={(e) => setCode(e.target.value)}
-        autoFocus
-        required
-      />
-      <Button type="submit" size="lg" loading={busy} className="w-full">
-        {t("auth.action.verify")}
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        onClick={() => {
-          setChallenge("");
-          setError("");
-        }}
-      >
-        {t("auth.action.back")}
-      </Button>
-    </form>
-  ) : (
-    <form className="grid gap-3 text-start" onSubmit={passwordLogin}>
-      <Input
-        type="text"
-        label={t("auth.field.login")}
-        prefix={<UserRound aria-hidden="true" />}
-        autoCapitalize="none"
-        autoCorrect="off"
-        spellCheck={false}
-        autoComplete="username"
-        maxLength={LOGIN_MAX}
-        value={login}
-        onChange={(e) => setLogin(e.target.value)}
-        required
-      />
-      <Input
-        type="password"
-        label={t("auth.field.password")}
-        prefix={<Lock aria-hidden="true" />}
-        autoComplete="current-password"
-        maxLength={PASSWORD_MAX_LENGTH}
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        required
-      />
-      <Button type="submit" size="lg" loading={busy} className="mt-1 w-full max-lg:h-14 max-lg:text-base">
-        {t("auth.action.sign_in_password")}
-      </Button>
-    </form>
+  const passwordForm = (
+    <PasswordForm
+      challenge={!!challenge}
+      busy={busy}
+      code={[code, setCode]}
+      login={[login, setLogin]}
+      password={[password, setPassword]}
+      onPassword={passwordLogin}
+      onSecondFactor={secondFactor}
+      onBack={() => {
+        setChallenge("");
+        setError("");
+      }}
+    />
   );
 
   return (
