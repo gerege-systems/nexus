@@ -11,16 +11,18 @@ import { useI18n } from "@/shared/i18n";
 const HERE = "classic";
 const UIS = ["modern", "classic"] as const;
 
+/** Outside the component: the cookie and the reload are the browser's, not React state. */
+function pick(ui: string) {
+  if (ui === HERE) return;
+  const secure = location.protocol === "https:" ? "; secure" : "";
+  document.cookie = `nexus_ui=${ui}; path=/; max-age=31536000; samesite=lax${secure}`;
+  location.reload();
+}
+
 export function UiSwitch() {
   const { t } = useI18n();
   const { uiSwitch } = useBrand();
   if (!uiSwitch) return null;
-  const pick = (ui: string) => {
-    if (ui === HERE) return;
-    const secure = location.protocol === "https:" ? "; secure" : "";
-    document.cookie = `nexus_ui=${ui}; path=/; max-age=31536000; samesite=lax${secure}`;
-    location.reload();
-  };
   const label = t("appearance.ui");
   return (
     <div className="flex flex-col gap-2">
