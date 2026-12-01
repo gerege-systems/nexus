@@ -157,10 +157,19 @@ export const dev_reference = {
   "devc.eid.note": { mn: "Илгээх хүртэл энд хадгалагдана", en: "Kept here until you send it" },
   "devc.eid.org.name": { mn: "Байгууллага", en: "Organisation" },
   "devc.eid.org.what": { mn: "Нэр, регистр", en: "Name, register number" },
-  "devc.eid.org.title": { mn: "Байгууллагаа бич", en: "Name your organisation" },
+  "devc.eid.org.title": { mn: "Байгууллага", en: "The organisation" },
+  "devc.eid.org.need": {
+    mn: "Өргөдлийг байгууллага өгнө: байгууллага үндсэн сайт дээр бүртгэгдсэн байж, түүгээрээ энд орж ирнэ.",
+    en: "An organisation applies: register it on the main site, then come in here as it.",
+  },
+  "devc.eid.org.main_site": { mn: "Үндсэн сайт дээр бүртгүүлэх, сонгох", en: "Register or pick one on the main site" },
+  "devc.eid.org.no_register": {
+    mn: "Регистр бөглөөгүй — үндсэн сайтын «Байгууллагын мэдээлэл»-д",
+    en: "No register number — fill it in the main site's organisation details",
+  },
   "devc.eid.org.text": {
-    mn: "Итгэмжлэгдсэн тал нь байгууллага; өргөдөл нь таных.",
-    en: "The relying party is the organisation; the application is yours.",
+    mn: "Итгэмжлэгдсэн тал нь таны ажиллаж буй байгууллага — үндсэн сайт дээрх бүртгэлээс нь уншина.",
+    en: "The relying party is the organisation you work in — read from its record on the main site.",
   },
   "devc.eid.contact.name": { mn: "Холбоо барих", en: "Contact" },
   "devc.eid.contact.what": { mn: "Хүн, и-мэйл, утас", en: "Person, e-mail, phone" },

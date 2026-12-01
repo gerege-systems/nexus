@@ -6,11 +6,12 @@
  * the code is the CA's API and the application's own request, beside it the person's applications and their state.
  * Steps are the application (POST /me/rp-applications): Байгууллага · Холбоо барих · Зориулалт · Илгээх · Шийдвэр.
  */
-import { useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { request } from "@/shared/api/client";
+import { coreApi, request } from "@/shared/api/client";
+import { isHome } from "@/shell/workspace-kind.mjs";
 import { useBrand } from "@/shared/brand-context";
 import { formatDay, formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
@@ -78,17 +79,47 @@ export default function GoalEid() {
     setDrafting(false);
     await d.reload();
   };
+  // The organisation is the one the developer works in, registered on the main site — never typed here: its name and
+  // register number are read from its record. In their own space they are sent to the main site to register or pick one.
+  const inOrg = !!d.me && !isHome({ kind: d.me.workspace_kind });
+  const [org, setOrg] = useState<{ name: string; register: string } | null>(null);
+  useEffect(() => {
+    if (!inOrg) return;
+    coreApi.getOrganisation().then(
+      (o) => {
+        const found = { name: o.legal_name || o.name, register: o.registration_number ?? "" };
+        setOrg(found);
+        setForm((f) => ({ ...f, org_name: found.name, org_register: found.register }));
+      },
+      () => setOrg(null),
+    );
+  }, [inOrg]);
+  const mainSite =
+    typeof window === "undefined"
+      ? "/"
+      : `${window.location.protocol}//${window.location.host.replace(/^developer\./, "")}/account/settings/organisations`;
   const shownOrg = fresh ? form.org_name : (last?.org_name ?? "");
   const steps: Step[] = [
     ...signIn,
     step(
       "org",
       0,
-      <>
-        {input("org_name", t("developer.ca.org_name"), { required: true })}
-        {input("org_register", t("developer.ca.org_register"), { required: true })}
-      </>,
-      !!form.org_name.trim() && !!form.org_register.trim(),
+      inOrg ? (
+        <KV
+          rows={[
+            [t("developer.ca.org_name"), org?.name || "…"],
+            [t("developer.ca.org_register"), org ? org.register || t("devc.eid.org.no_register") : "…"],
+          ]}
+        />
+      ) : (
+        <p className="m-0 text-[length:var(--t-14)] text-muted-foreground">
+          {t("devc.eid.org.need")}{" "}
+          <a href={mainSite} className="font-bold text-primary underline">
+            {t("devc.eid.org.main_site")}
+          </a>
+        </p>
+      ),
+      inOrg && !!form.org_name.trim() && !!form.org_register.trim(),
       shownOrg,
     ),
     step(
