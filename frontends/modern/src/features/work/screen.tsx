@@ -22,9 +22,6 @@ export const ui = {
     "inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-[8px] px-2.5 text-[13px] font-semibold text-muted outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5",
   input:
     "h-11 w-full rounded-[10px] border border-line bg-surface px-3.5 text-sm text-foreground outline-none placeholder:text-subtle focus-visible:ring-2 focus-visible:ring-ring",
-  textarea:
-    "w-full resize-y rounded-[10px] border border-line bg-surface px-3.5 py-3 text-sm leading-relaxed text-foreground outline-none placeholder:text-subtle focus-visible:ring-2 focus-visible:ring-ring",
-  label: "text-sm font-semibold text-foreground",
   form: "flex flex-col gap-3 rounded-[14px] border border-accent-soft bg-background-muted p-[18px]",
   chip: (on: boolean) =>
     cn(

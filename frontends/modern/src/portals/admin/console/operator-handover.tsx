@@ -9,7 +9,7 @@
 // The panel a new operator's password and authenticator secret are handed
 // over in, shared by the operators board and its phone layout.
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import dynamic from "next/dynamic";
 
 import { cp, type CreatedOperator } from "@/portals/admin/console/api";
@@ -17,6 +17,7 @@ import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { keepTypedInput } from "@/shared/dialog";
@@ -39,6 +40,7 @@ const QRCodeSVG = dynamic(() => import("qrcode.react").then((m) => m.QRCodeSVG),
  */
 export function HandoverDialog({ created, onClose }: { created: CreatedOperator; onClose: () => void }) {
   const { t } = useI18n();
+  const id = useId();
   const [code, setCode] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [failure, setFailure] = useState("");
@@ -79,9 +81,9 @@ export function HandoverDialog({ created, onClose }: { created: CreatedOperator;
               <QRCodeSVG value={created.uri} size={148} />
             </div>
             <div className="space-y-2 min-w-0">
-              <Field label={t("cp.field.email")} value={created.email} />
-              <Field label={t("cp.field.password")} value={created.password} />
-              <Field label={t("cp.field.secret")} value={created.secret} />
+              <Shown label={t("cp.field.email")} value={created.email} />
+              <Shown label={t("cp.field.password")} value={created.password} />
+              <Shown label={t("cp.field.secret")} value={created.secret} />
             </div>
           </div>
 
@@ -98,10 +100,12 @@ export function HandoverDialog({ created, onClose }: { created: CreatedOperator;
                 </p>
               )}
               <div className="flex items-end gap-2">
-                <div className="w-40">
+                <Field className="w-40">
+                  <FieldLabel htmlFor={id} className="sr-only">
+                    {t("cp.field.code")}
+                  </FieldLabel>
                   <Input
-                    label={t("cp.field.code")}
-                    hideLabel
+                    id={id}
                     inputMode="numeric"
                     pattern="[0-9]*"
                     maxLength={6}
@@ -110,7 +114,7 @@ export function HandoverDialog({ created, onClose }: { created: CreatedOperator;
                     onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
                     className="[&_input]:font-mono [&_input]:tracking-[0.4em]"
                   />
-                </div>
+                </Field>
                 <Button type="submit" loading={busy}>
                   {t("cp.action.confirm")}
                 </Button>
@@ -129,7 +133,7 @@ export function HandoverDialog({ created, onClose }: { created: CreatedOperator;
   );
 }
 
-function Field({ label, value }: { label: string; value: string }) {
+function Shown({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
       <p className="text-xs font-semibold uppercase tracking-wider text-muted">{label}</p>

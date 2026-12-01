@@ -6,7 +6,7 @@
  * All rights reserved.
  */
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 
 import { cp, type RPApplication } from "@/portals/admin/console/api";
 import { describeError } from "@/shared/api/error";
@@ -14,6 +14,7 @@ import { keepTypedInput } from "@/shared/dialog";
 import { useI18n } from "@/shared/i18n";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 
 export type Decision = "APPROVED" | "REJECTED";
@@ -31,6 +32,7 @@ export default function DecideDialog({
   onDone: () => void;
 }) {
   const { t } = useI18n();
+  const id = useId();
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
@@ -70,14 +72,17 @@ export default function DecideDialog({
               {failure}
             </p>
           )}
-          <Textarea
-            label={t("cp.rp.note")}
-            rows={3}
-            maxLength={2000}
-            required={decision === "REJECTED"}
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-          />
+          <Field>
+            <FieldLabel htmlFor={id}>{t("cp.rp.note")}</FieldLabel>
+            <Textarea
+              id={id}
+              rows={3}
+              maxLength={2000}
+              required={decision === "REJECTED"}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+            />
+          </Field>
           <div className="flex justify-end gap-2 pt-1">
             <Button variant="ghost" onClick={onClose}>
               {t("cp.action.cancel")}

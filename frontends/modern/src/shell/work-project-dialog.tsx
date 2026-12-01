@@ -6,10 +6,11 @@
  * All rights reserved.
  */
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { api } from "@/shell/api";
 import { useI18n } from "@/shared/i18n";
@@ -30,6 +31,7 @@ export function WorkProjectDialog({
   onMade: () => void;
 }) {
   const { t } = useI18n();
+  const id = useId();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
@@ -61,9 +63,10 @@ export function WorkProjectDialog({
             if (name.trim()) void make();
           }}
         >
-          <label className="flex flex-col gap-1.5 text-sm font-semibold text-foreground">
-            {t("home.work.project.name")}
+          <Field>
+            <FieldLabel htmlFor={`${id}-name`}>{t("home.work.project.name")}</FieldLabel>
             <Input
+              id={`${id}-name`}
               autoFocus
               required
               maxLength={100}
@@ -71,19 +74,14 @@ export function WorkProjectDialog({
               onChange={(e) => setName(e.target.value)}
               placeholder={t("home.work.project.name_hint")}
             />
-          </label>
-          <div className="flex flex-col gap-1.5">
-            <span className="text-sm font-semibold text-foreground">{t("home.work.project.folder")}</span>
-            <button
-              type="button"
-              disabled
-              className="flex h-11 items-center gap-2 rounded-[10px] border border-line px-3.5 text-start text-sm text-subtle disabled:cursor-not-allowed"
-            >
-              <Plus aria-hidden className="size-4" />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${id}-folder`}>{t("home.work.project.folder")}</FieldLabel>
+            <Button id={`${id}-folder`} type="button" variant="outline" disabled leadingIcon={<Plus />} className="justify-start">
               {t("home.work.project.choose_folder")}
-            </button>
-            <span className="text-xs text-subtle">{t("home.work.project.folder_hint")}</span>
-          </div>
+            </Button>
+            <FieldDescription>{t("home.work.project.folder_hint")}</FieldDescription>
+          </Field>
           {failure && (
             <p role="alert" className="m-0 text-sm text-danger">
               {failure}

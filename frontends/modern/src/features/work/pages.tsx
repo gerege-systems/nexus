@@ -6,10 +6,12 @@
  * All rights reserved.
  */
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Link2, Plus, Trash2 } from "lucide-react";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { api, type WorkPageItem } from "@/shell/api";
 import { useI18n } from "@/shared/i18n";
@@ -148,6 +150,7 @@ export function WorkPages() {
 /** One kept page (/work/pages/<id>): read, or edited in place. */
 export function WorkPageView({ id }: { id: string }) {
   const { t } = useI18n();
+  const bodyId = useId();
   const router = useRouter();
   const [page, setPage] = useState<WorkPageItem | null>(null);
   const [missing, setMissing] = useState(false);
@@ -219,16 +222,12 @@ export function WorkPageView({ id }: { id: string }) {
               .catch(() => setFailure(t("work.common.failed")));
           }}
         >
-          <label htmlFor="page-body" className="sr-only">
-            {page.title}
-          </label>
-          <textarea
-            id="page-body"
-            rows={18}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            className={cn(ui.textarea, "font-mono")}
-          />
+          <Field>
+            <FieldLabel htmlFor={bodyId} className="sr-only">
+              {page.title}
+            </FieldLabel>
+            <Textarea id={bodyId} rows={18} value={draft} onChange={(e) => setDraft(e.target.value)} className="font-mono" />
+          </Field>
           <div className="flex gap-2">
             <button type="submit" className={ui.primary}>
               {t("work.common.save")}

@@ -14,8 +14,8 @@ import { useState } from "react";
 import { Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
@@ -48,22 +48,16 @@ function PickOrType({
   const list = !typed && value && !options.includes(value) ? [value, ...options] : options;
   return (
     <>
-      <Select
-        value={other ? OTHER : value}
-        onValueChange={(v) => {
+      <Combobox
+        aria-label={label}
+        value={other ? OTHER : value || null}
+        onChange={(v) => {
+          if (v === null) return;
           setOther(typed && v === OTHER);
           onChange(v === OTHER ? "" : v);
         }}
-      >
-        <SelectTrigger aria-label={label} />
-        <SelectContent>
-          {list.map((o) => (
-            <SelectItem key={o} value={o}>
-              {o}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+        options={list.map((o) => ({ value: o, label: o }))}
+      />
       {other ? (
         <Input
           aria-label={label}

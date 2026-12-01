@@ -13,7 +13,7 @@
  * them down means adding the account again.
  */
 
-import React, { Suspense, useCallback, useEffect, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useId, useState } from "react";
 import { Search, ShieldCheck, UserPlus } from "lucide-react";
 
 import { useAction } from "@/portals/admin/console/action";
@@ -28,7 +28,9 @@ import { useI18n } from "@/shared/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
+import { Combobox } from "@/components/ui/combobox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -248,6 +250,7 @@ function Operators() {
 
 function AddDialog({ onClose, onAdded }: { onClose: () => void; onAdded: (created: CreatedOperator) => void }) {
   const { t } = useI18n();
+  const id = useId();
   const [registration, setRegistration] = useState("");
   const [looking, setLooking] = useState(false);
   const [found, setFound] = useState(false);
@@ -313,9 +316,10 @@ function AddDialog({ onClose, onAdded }: { onClose: () => void; onAdded: (create
           {/* The register first: the two fields below are filled from its
             answer, and typed over only when it is wrong or silent. */}
           <div className="flex items-end gap-2">
-            <div className="flex-1">
-              <Input label={t("cp.field.registration")} value={registration} onChange={(event) => setRegistration(event.target.value)} />
-            </div>
+            <Field className="flex-1">
+              <FieldLabel htmlFor={`${id}-registration`}>{t("cp.field.registration")}</FieldLabel>
+              <Input id={`${id}-registration`} value={registration} onChange={(event) => setRegistration(event.target.value)} />
+            </Field>
             <Button
               variant="outline"
               onClick={() => void lookUp()}
@@ -330,23 +334,23 @@ function AddDialog({ onClose, onAdded }: { onClose: () => void; onAdded: (create
             <p className="text-xs rounded-lg bg-accent-soft text-accent px-3 py-2">{t("cp.message.from_the_register", { name })}</p>
           )}
 
-          <Input type="email" label={t("cp.field.email")} required value={email} onChange={(event) => setEmail(event.target.value)} />
-          <Input label={t("cp.field.name")} required value={name} onChange={(event) => setName(event.target.value)} />
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="add-operator-role" className="text-sm font-medium text-foreground">
-              {t("cp.field.role")}
-            </label>
-            <Select value={role} onValueChange={setRole}>
-              <SelectTrigger id="add-operator-role" />
-              <SelectContent>
-                {ROLES.map((option) => (
-                  <SelectItem key={option} value={option}>
-                    {t(`cp.role.${option}` as "cp.role.operator")}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <Field>
+            <FieldLabel htmlFor={`${id}-email`}>{t("cp.field.email")}</FieldLabel>
+            <Input id={`${id}-email`} type="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${id}-name`}>{t("cp.field.name")}</FieldLabel>
+            <Input id={`${id}-name`} required value={name} onChange={(event) => setName(event.target.value)} />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${id}-role`}>{t("cp.field.role")}</FieldLabel>
+            <Combobox
+              id={`${id}-role`}
+              value={role}
+              onChange={(next) => next && setRole(next)}
+              options={ROLES.map((option) => ({ value: option, label: t(`cp.role.${option}` as "cp.role.operator") }))}
+            />
+          </Field>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={onClose}>
               {t("cp.action.cancel")}

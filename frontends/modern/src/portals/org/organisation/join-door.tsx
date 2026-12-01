@@ -7,15 +7,17 @@
  * wall; what it asks can change behind it.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Copy, Download, Plus, Save, Trash2 } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Combobox } from "@/components/ui/combobox";
+import { Field, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { api } from "@/shell/api";
 import type { JoinField } from "@/shared/api/client";
 import { describeError } from "@/shared/api/error";
@@ -42,6 +44,7 @@ export function JoinDoor({
   canManage: boolean;
 }) {
   const { t, locale } = useI18n();
+  const id = useId();
   const [fields, setFields] = useState<JoinField[]>(saved);
   // Whether a request waits for an administrator or lets the person in at once
   // (join_policy, migration 00104) — decided here, beside the QR it governs.
@@ -137,16 +140,19 @@ export function JoinDoor({
           qrBlock
         )}
 
-        <div className="flex max-w-md flex-col gap-1.5">
-          <span className="text-sm font-semibold text-foreground">{t("join.field.approval")}</span>
-          <Select value={policy} disabled={!canManage} onValueChange={setPolicy}>
-            <SelectTrigger aria-label={t("join.field.approval")} />
-            <SelectContent>
-              <SelectItem value="on_request">{t("core.state.join_on_request")}</SelectItem>
-              <SelectItem value="open">{t("core.state.join_open")}</SelectItem>
-              <SelectItem value="closed">{t("core.state.join_closed")}</SelectItem>
-            </SelectContent>
-          </Select>
+        <Field className="max-w-md">
+          <FieldLabel htmlFor={`${id}-policy`}>{t("join.field.approval")}</FieldLabel>
+          <Combobox
+            id={`${id}-policy`}
+            value={policy}
+            disabled={!canManage}
+            onChange={(v) => setPolicy(v ?? policy)}
+            options={[
+              { value: "on_request", label: t("core.state.join_on_request") },
+              { value: "open", label: t("core.state.join_open") },
+              { value: "closed", label: t("core.state.join_closed") },
+            ]}
+          />
           {/* What opening the door gives: membership is not empty — every new
               member gets the platform's «user» role and reads what it allows. */}
           {policy !== "on_request" && (
@@ -154,7 +160,7 @@ export function JoinDoor({
               {t(policy === "open" ? "core.message.join_open_note" : "core.message.join_closed_note")}
             </Alert>
           )}
-        </div>
+        </Field>
 
         <div className="space-y-3">
           <div>
@@ -163,39 +169,40 @@ export function JoinDoor({
           </div>
           {fields.length === 0 && <p className="text-sm text-muted">{t("join.message.no_fields")}</p>}
           {fields.map((f, i) => (
-            <div
+            <FieldSet
               key={i}
-              className="grid gap-2 rounded-lg border border-line p-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto_auto] sm:items-end"
+              className="grid gap-2 border-t border-line pt-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto_auto] sm:items-end"
             >
-              <Input
-                label={t("join.field.label")}
-                value={f.label}
-                maxLength={100}
-                disabled={!canManage}
-                onChange={(e) => patch(i, { label: e.target.value })}
-              />
-              <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-medium text-foreground">{t("join.field.type")}</span>
-                <Select value={f.type} disabled={!canManage} onValueChange={(v) => patch(i, { type: v as JoinField["type"] })}>
-                  <SelectTrigger aria-label={t("join.field.type")} />
-                  <SelectContent>
-                    {TYPES.map((type) => (
-                      <SelectItem key={type} value={type}>
-                        {t(`join.type.${type}`)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <label className="flex items-center gap-2 pb-2 text-sm text-foreground">
-                <input
-                  type="checkbox"
+              <FieldLegend className="sr-only">{f.label || t("join.field.label")}</FieldLegend>
+              <Field>
+                <FieldLabel htmlFor={`${id}-${i}-label`}>{t("join.field.label")}</FieldLabel>
+                <Input
+                  id={`${id}-${i}-label`}
+                  value={f.label}
+                  maxLength={100}
+                  disabled={!canManage}
+                  onChange={(e) => patch(i, { label: e.target.value })}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor={`${id}-${i}-type`}>{t("join.field.type")}</FieldLabel>
+                <Combobox
+                  id={`${id}-${i}-type`}
+                  value={f.type}
+                  disabled={!canManage}
+                  onChange={(v) => v && patch(i, { type: v as JoinField["type"] })}
+                  options={TYPES.map((type) => ({ value: type, label: t(`join.type.${type}`) }))}
+                />
+              </Field>
+              <Field orientation="horizontal" className="pb-2">
+                <Checkbox
+                  id={`${id}-${i}-required`}
                   checked={f.required}
                   disabled={!canManage}
-                  onChange={(e) => patch(i, { required: e.target.checked })}
+                  onCheckedChange={(checked) => patch(i, { required: checked === true })}
                 />
-                {t("join.field.required")}
-              </label>
+                <FieldLabel htmlFor={`${id}-${i}-required`}>{t("join.field.required")}</FieldLabel>
+              </Field>
               <Button
                 type="button"
                 size="icon"
@@ -206,31 +213,31 @@ export function JoinDoor({
               >
                 <Trash2 />
               </Button>
-              <div className="flex flex-col gap-1.5 sm:col-span-4">
-                <span className="text-sm font-medium text-foreground">{t("details.join.prefill")}</span>
-                <Select value={f.code || "-"} disabled={!canManage} onValueChange={(v) => patch(i, { code: v === "-" ? undefined : v })}>
-                  <SelectTrigger aria-label={t("details.join.prefill")} />
-                  <SelectContent>
-                    <SelectItem value="-">{t("details.join.none")}</SelectItem>
-                    {details.data.map((d) => (
-                      <SelectItem key={d.code} value={d.code}>
-                        {locale === "en" ? d.label_en : d.label_mn}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              <Field className="sm:col-span-4">
+                <FieldLabel htmlFor={`${id}-${i}-prefill`}>{t("details.join.prefill")}</FieldLabel>
+                <Combobox
+                  id={`${id}-${i}-prefill`}
+                  value={f.code || "-"}
+                  disabled={!canManage}
+                  onChange={(v) => patch(i, { code: !v || v === "-" ? undefined : v })}
+                  options={[
+                    { value: "-", label: t("details.join.none") },
+                    ...details.data.map((d) => ({ value: d.code, label: locale === "en" ? d.label_en : d.label_mn })),
+                  ]}
+                />
+              </Field>
               {f.type === "select" && (
-                <div className="sm:col-span-4">
+                <Field className="sm:col-span-4">
+                  <FieldLabel htmlFor={`${id}-${i}-options`}>{t("join.field.options")}</FieldLabel>
                   <Input
-                    label={t("join.field.options")}
+                    id={`${id}-${i}-options`}
                     value={(f.options || []).join(", ")}
                     disabled={!canManage}
                     onChange={(e) => patch(i, { options: e.target.value.split(",").map((o) => o.trim()) })}
                   />
-                </div>
+                </Field>
               )}
-            </div>
+            </FieldSet>
           ))}
           {canManage && (
             <div className="flex flex-wrap gap-2">

@@ -11,10 +11,11 @@
 // it back (/verify/check), and only then is the address written to the record — the server
 // refuses one it has not seen proven (backend profile/organisation.go, email_unverified).
 
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { request } from "@/shared/api/request";
 import { describeError } from "@/shared/api/error";
@@ -22,6 +23,7 @@ import { useI18n } from "@/shared/i18n";
 
 export function OrgEmail({ current, onDone }: { current: string; onDone: () => void }) {
   const { t } = useI18n();
+  const id = useId();
   const [email, setEmail] = useState(current);
   const [sent, setSent] = useState<{ id: string; to: string } | null>(null);
   const [code, setCode] = useState("");
@@ -70,15 +72,18 @@ export function OrgEmail({ current, onDone }: { current: string; onDone: () => v
           }}
         >
           <p className="m-0 text-sm text-subtle">{t("details.org_email.sent", { email: sent.to })}</p>
-          <Input
-            label={t("details.org_email.code")}
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            value={code}
-            maxLength={12}
-            onChange={(e) => setCode(e.target.value)}
-            autoFocus
-          />
+          <Field>
+            <FieldLabel htmlFor={`${id}-code`}>{t("details.org_email.code")}</FieldLabel>
+            <Input
+              id={`${id}-code`}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              value={code}
+              maxLength={12}
+              onChange={(e) => setCode(e.target.value)}
+              autoFocus
+            />
+          </Field>
           <div className="flex gap-2">
             <Button type="submit" loading={busy} disabled={code.trim().length < 4}>
               {t("details.action.verify")}
@@ -96,14 +101,10 @@ export function OrgEmail({ current, onDone }: { current: string; onDone: () => v
             void send();
           }}
         >
-          <Input
-            label={t("details.org_email.address")}
-            type="email"
-            value={email}
-            maxLength={254}
-            onChange={(e) => setEmail(e.target.value)}
-            autoFocus
-          />
+          <Field>
+            <FieldLabel htmlFor={`${id}-email`}>{t("details.org_email.address")}</FieldLabel>
+            <Input id={`${id}-email`} type="email" value={email} maxLength={254} onChange={(e) => setEmail(e.target.value)} autoFocus />
+          </Field>
           <Button type="submit" loading={busy} disabled={!/^\S+@\S+\.\S+$/.test(email.trim())}>
             {t("details.org_email.send")}
           </Button>

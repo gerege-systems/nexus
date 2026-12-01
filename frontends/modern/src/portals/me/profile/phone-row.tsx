@@ -6,12 +6,13 @@
  * All rights reserved.
  */
 
-import { useEffect, useState } from "react";
+import { useId, useEffect, useState } from "react";
 import { Smartphone } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
 import { api } from "@/shell/api";
@@ -120,6 +121,7 @@ export function PhoneRow() {
 
 function PhoneDialog({ initial, pending: resumed, onClose }: { initial: string; pending: PendingPhone | null; onClose: () => void }) {
   const { t } = useI18n();
+  const id = useId();
   const [phone, setPhone] = useState(resumed?.phone ?? initial);
   const [pending, setPending] = useState<PendingPhone | null>(resumed);
   const [code, setCode] = useState("");
@@ -225,17 +227,20 @@ function PhoneDialog({ initial, pending: resumed, onClose }: { initial: string; 
           ) : pending ? (
             <form onSubmit={confirm} className="space-y-4">
               <p className="text-sm text-muted">{t("profile.phone.code_sent", { phone: pending.phone, minutes: String(CODE_MINUTES) })}</p>
-              <Input
-                label={t("profile.email.code_label")}
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]{6}"
-                maxLength={6}
-                required
-                autoFocus
-                value={code}
-                onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-              />
+              <Field>
+                <FieldLabel htmlFor={`${id}-code`}>{t("profile.email.code_label")}</FieldLabel>
+                <Input
+                  id={`${id}-code`}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  required
+                  autoFocus
+                  value={code}
+                  onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
+                />
+              </Field>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex gap-2">
                   <Button type="button" variant="ghost" onClick={() => setPending(null)}>
@@ -257,17 +262,20 @@ function PhoneDialog({ initial, pending: resumed, onClose }: { initial: string; 
             </form>
           ) : (
             <form onSubmit={send} className="space-y-4">
-              <Input
-                type="tel"
-                label={t("profile.phone.number_label")}
-                autoComplete="tel"
-                inputMode="tel"
-                maxLength={20}
-                required
-                autoFocus
-                value={phone}
-                onChange={(event) => setPhone(event.target.value)}
-              />
+              <Field>
+                <FieldLabel htmlFor={`${id}-phone`}>{t("profile.phone.number_label")}</FieldLabel>
+                <Input
+                  id={`${id}-phone`}
+                  type="tel"
+                  autoComplete="tel"
+                  inputMode="tel"
+                  maxLength={20}
+                  required
+                  autoFocus
+                  value={phone}
+                  onChange={(event) => setPhone(event.target.value)}
+                />
+              </Field>
               <div className="flex justify-end gap-2">
                 <Button type="button" variant="outline" onClick={onClose}>
                   {t("base.action.cancel")}

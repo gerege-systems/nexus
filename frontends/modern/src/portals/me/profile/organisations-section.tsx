@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useId, useEffect, useState } from "react";
 import { Building2, ChevronRight, FlaskConical, Plus } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { HomeCardHead } from "@/portals/me/home/cards";
@@ -192,6 +193,7 @@ function representationNote(rep: Representation, t: (key: DictionaryKey) => stri
  */
 export function FoundOrganisationDialog({ onClose, register = "" }: { onClose: () => void; register?: string }) {
   const { t } = useI18n();
+  const id = useId();
   const [reps, setReps] = useState<Representation[] | null>(null);
   const [chosen, setChosen] = useState(register);
   // Хаяг нь анхдагчаар регистрийн дугаар — хүн өөрчилж болно.
@@ -279,17 +281,18 @@ export function FoundOrganisationDialog({ onClose, register = "" }: { onClose: (
                             size="sm"
                             variant="outline"
                             onClick={() => {
-                              const id = rep.workspace_id as string;
-                              void api.switchTenant(id).then(() => window.location.assign(homeAfterSwitch()));
+                              const workspace = rep.workspace_id as string;
+                              void api.switchTenant(workspace).then(() => window.location.assign(homeAfterSwitch()));
                             }}
                           >
                             {t("me.action.open_workspace")}
                           </Button>
                         </div>
                       ) : (
-                        <label className="flex items-center gap-3 px-3 py-2 cursor-pointer has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60">
+                        <Field orientation="horizontal" data-disabled={!rep.can_found || undefined} className="px-3 py-2">
                           <input
                             type="radio"
+                            id={`${id}-${rep.register}`}
                             name="register"
                             value={rep.register}
                             checked={chosen === rep.register}
@@ -299,29 +302,33 @@ export function FoundOrganisationDialog({ onClose, register = "" }: { onClose: (
                               setSlug(slugOf(rep.register));
                             }}
                           />
-                          <span className="min-w-0">
+                          <FieldLabel htmlFor={`${id}-${rep.register}`} className="min-w-0 flex-col items-start gap-0 font-normal">
                             <strong className="block text-sm truncate">{rep.name}</strong>
                             <small className="text-xs text-muted">
                               {rep.register}
                               {rep.role && ` · ${rep.role}`}
                               {representationNote(rep, t) && ` · ${representationNote(rep, t)}`}
                             </small>
-                          </span>
-                        </label>
+                          </FieldLabel>
+                        </Field>
                       )}
                     </li>
                   ))}
                 </ul>
               )}
               {chosen && (
-                <Input
-                  required
-                  value={slug}
-                  onChange={(e) => setSlug(e.target.value)}
-                  pattern="[a-z0-9][a-z0-9\-]{1,62}[a-z0-9]"
-                  label={t("me.field.found_slug")}
-                  helperText={t("me.field.found_slug_hint")}
-                />
+                <Field>
+                  <FieldLabel htmlFor={`${id}-slug`}>{t("me.field.found_slug")}</FieldLabel>
+                  <Input
+                    id={`${id}-slug`}
+                    aria-describedby={`${id}-slug-desc`}
+                    required
+                    value={slug}
+                    onChange={(e) => setSlug(e.target.value)}
+                    pattern="[a-z0-9][a-z0-9\-]{1,62}[a-z0-9]"
+                  />
+                  <FieldDescription id={`${id}-slug-desc`}>{t("me.field.found_slug_hint")}</FieldDescription>
+                </Field>
               )}
             </>
           )}

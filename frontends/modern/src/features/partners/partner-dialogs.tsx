@@ -11,11 +11,12 @@
 // e-ID vouched for it), @username or verified phone, and never shown by name — the request goes, or
 // «nobody found» comes back (migrations 00200, 00213).
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError } from "@/shared/api/request";
@@ -39,6 +40,7 @@ const PERSON = /^(@\S+|\+?\d{8,}|[А-ЯЁӨҮа-яёөү]{2}\d{8})$/;
 
 export function AddPartner({ open, onClose, onSent }: { open: boolean; onClose: () => void; onSent: (status: string) => void }) {
   const { t } = useI18n();
+  const id = useId();
   const [query, setQuery] = useState("");
   const [orgs, setOrgs] = useState<Array<{ slug: string; name: string }> | null>(null);
   const [note, setNote] = useState("");
@@ -86,13 +88,11 @@ export function AddPartner({ open, onClose, onSent }: { open: boolean; onClose: 
           <DialogTitle>{t("partners.action.add")}</DialogTitle>
         </DialogHeader>
         {failure ? <Alert variant="danger">{failure}</Alert> : null}
-        <Input
-          label={t("partners.field.find")}
-          helperText={t("partners.field.find_hint")}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          autoFocus
-        />
+        <Field>
+          <FieldLabel htmlFor={`${id}-find`}>{t("partners.field.find")}</FieldLabel>
+          <Input id={`${id}-find`} value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />
+          <FieldDescription>{t("partners.field.find_hint")}</FieldDescription>
+        </Field>
         <ul className="m-0 flex max-h-[40dvh] list-none flex-col overflow-y-auto p-0">
           {/* A person is never shown by name: the request goes to whoever holds it, or says nobody does. */}
           {person ? (

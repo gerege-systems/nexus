@@ -6,11 +6,12 @@
  * All rights reserved.
  */
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Lock, Mail } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
 import EIDWidget from "@/features/auth/eid-widget";
@@ -45,6 +46,7 @@ export function ConsoleSignIn({
   eidNext?: string;
 }) {
   const { t, locale } = useI18n();
+  const id = useId();
   const pathname = usePathname();
   // Kept whole: `?next=` is where a console app sent the operator from (app/cp/return-to-app.tsx).
   const search = useSearchParams().toString();
@@ -119,25 +121,31 @@ export function ConsoleSignIn({
             {failure}
           </Alert>
         )}
-        <Input
-          type="email"
-          label={t("cp.field.email")}
-          prefix={<Mail aria-hidden="true" />}
-          placeholder="operator@gerege.mn"
-          autoComplete="username"
-          required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
-        <Input
-          type="password"
-          label={t("cp.field.password")}
-          prefix={<Lock aria-hidden="true" />}
-          autoComplete="current-password"
-          required
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
+        <Field>
+          <FieldLabel htmlFor={`${id}-email`}>{t("cp.field.email")}</FieldLabel>
+          <Input
+            id={`${id}-email`}
+            type="email"
+            prefix={<Mail aria-hidden="true" />}
+            placeholder="operator@gerege.mn"
+            autoComplete="username"
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor={`${id}-password`}>{t("cp.field.password")}</FieldLabel>
+          <Input
+            id={`${id}-password`}
+            type="password"
+            prefix={<Lock aria-hidden="true" />}
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+        </Field>
         <CodeBoxes
           label={t("cp.field.code")}
           meta={locale === "mn" ? "6 орон" : "6 digits"}

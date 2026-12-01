@@ -6,7 +6,7 @@
  * All rights reserved.
  */
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 
 import { cp, type AudienceMember } from "@/portals/admin/console/api";
 import { describeError } from "@/shared/api/error";
@@ -17,6 +17,8 @@ import { useI18n } from "@/shared/i18n";
 type Key = Parameters<ReturnType<typeof useI18n>["t"]>[0];
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -152,6 +154,7 @@ function Picker({
   list: (q: string) => Promise<AudienceMember[]>;
 }) {
   const { t } = useI18n();
+  const id = useId();
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<AudienceMember[] | null>(null);
 
@@ -175,17 +178,21 @@ function Picker({
   const toggle = (member: AudienceMember) =>
     onChange(taken.has(member.id) ? chosen.filter((m) => m.id !== member.id) : [...chosen, member]);
   return (
-    <fieldset className="space-y-2">
-      <legend className="text-sm font-semibold text-foreground">
+    <FieldSet className="gap-2">
+      <FieldLegend variant="label" className="mb-0 font-semibold text-foreground">
         {t(label)} <span className="font-mono text-xs text-muted">{chosen.length}</span>
-      </legend>
-      <Input
-        label={t("cp.apps.audience.search")}
-        hideLabel
-        placeholder={t("cp.apps.audience.search")}
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-      />
+      </FieldLegend>
+      <Field>
+        <FieldLabel htmlFor={`${id}-search`} className="sr-only">
+          {t("cp.apps.audience.search")}
+        </FieldLabel>
+        <Input
+          id={`${id}-search`}
+          placeholder={t("cp.apps.audience.search")}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </Field>
       <ul className="max-h-48 overflow-y-auto rounded-lg border border-line">
         {found === null ? (
           <li className="px-3 py-2 text-sm text-muted">…</li>
@@ -194,22 +201,17 @@ function Picker({
         ) : (
           rows.map((member) => (
             <li key={member.id} className="border-t border-line first:border-t-0">
-              <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-background-muted">
-                <input
-                  type="checkbox"
-                  checked={taken.has(member.id)}
-                  onChange={() => toggle(member)}
-                  className="size-4 accent-[var(--primary)]"
-                />
-                <span className="flex min-w-0 flex-col">
+              <Field orientation="horizontal" className="px-3 py-2 text-sm hover:bg-background-muted">
+                <Checkbox id={`${id}-${member.id}`} checked={taken.has(member.id)} onCheckedChange={() => toggle(member)} />
+                <FieldLabel htmlFor={`${id}-${member.id}`} className="flex min-w-0 cursor-pointer flex-col items-start gap-0">
                   <span className="truncate font-semibold text-foreground">{member.name || member.email}</span>
                   {member.email && member.name ? <span className="truncate text-xs text-muted">{member.email}</span> : null}
-                </span>
-              </label>
+                </FieldLabel>
+              </Field>
             </li>
           ))
         )}
       </ul>
-    </fieldset>
+    </FieldSet>
   );
 }

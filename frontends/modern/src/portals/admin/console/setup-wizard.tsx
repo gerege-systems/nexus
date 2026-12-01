@@ -13,11 +13,12 @@
  * which creates the account already confirmed.
  */
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { CircleAlert, CircleCheck, CircleX } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Stepper } from "@/components/ui/stepper";
@@ -33,7 +34,7 @@ const QRCodeSVG = dynamic(() => import("qrcode.react").then((m) => m.QRCodeSVG),
 
 type Step = 1 | 2 | 3;
 
-type Field = "token" | "name" | "email" | "password" | "again" | "code";
+type FieldName = "token" | "name" | "email" | "password" | "again" | "code";
 
 const STEP_TITLES = ["setup.view.step_check", "setup.view.step_account", "setup.view.step_totp"] as const;
 
@@ -50,14 +51,16 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
   const [step, setStep] = useState<Step>(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  // What is wrong with one field is that field's own error: the library's
-  // Input marks it invalid and points it at the words under it, and the field
+  // What is wrong with one field is that field's own error: its Field marks the
+  // input invalid and points it at the words under it, and the field
   // is focused so they are read where they apply. What the server refuses is
   // the wizard's (the alert above the step).
-  const [wrong, setWrong] = useState<{ field: Field; text: string } | null>(null);
-  const inputs = useRef<Partial<Record<Field, HTMLInputElement | null>>>({});
+  const [wrong, setWrong] = useState<{ field: FieldName; text: string } | null>(null);
+  const wrongAt = (field: FieldName) => (wrong?.field === field ? wrong.text : undefined);
+  const id = useId();
+  const inputs = useRef<Partial<Record<FieldName, HTMLInputElement | null>>>({});
 
-  const refuse = (field: Field, text: string) => {
+  const refuse = (field: FieldName, text: string) => {
     setWrong({ field, text });
     inputs.current[field]?.focus();
   };
@@ -113,7 +116,7 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
     }
   }
 
-  function accountProblem(): { field: Field; text: string } | null {
+  function accountProblem(): { field: FieldName; text: string } | null {
     if (!name.trim()) return { field: "name", text: t("setup.message.name_required") };
     if (!/^[^\s@]+@[^\s@]+$/.test(email.trim())) return { field: "email", text: t("setup.message.email_invalid") };
     if (password.length < MIN_SETUP_PASSWORD) return { field: "password", text: t("setup.message.password_rule") };
@@ -228,22 +231,27 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
             id="setup-token"
           >
             <p className="m-0 text-sm text-muted">{t("setup.token.lede")}</p>
-            <Input
-              ref={(node) => {
-                inputs.current.token = node;
-              }}
-              label={t("setup.field.token")}
-              value={token}
-              required
-              autoFocus
-              autoComplete="off"
-              spellCheck={false}
-              error={wrong?.field === "token" ? wrong.text : undefined}
-              onChange={(e) => {
-                setToken(e.target.value);
-                setWrong(null);
-              }}
-            />
+            <Field data-invalid={wrongAt("token") ? true : undefined}>
+              <FieldLabel htmlFor={`${id}-token`}>{t("setup.field.token")}</FieldLabel>
+              <Input
+                id={`${id}-token`}
+                aria-invalid={wrongAt("token") ? true : undefined}
+                aria-describedby={wrongAt("token") ? `${id}-token-error` : undefined}
+                ref={(node) => {
+                  inputs.current.token = node;
+                }}
+                value={token}
+                required
+                autoFocus
+                autoComplete="off"
+                spellCheck={false}
+                onChange={(e) => {
+                  setToken(e.target.value);
+                  setWrong(null);
+                }}
+              />
+              <FieldError id={`${id}-token-error`}>{wrongAt("token")}</FieldError>
+            </Field>
           </form>
           <p className="m-0 text-sm text-muted">{t("setup.check.lede")}</p>
           {busy && !checks && <Skeleton className="h-48 w-full" />}
@@ -277,69 +285,89 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
           id="setup-account"
         >
           <p className="m-0 text-sm text-muted">{t("setup.account.lede")}</p>
-          <Input
-            ref={(node) => {
-              inputs.current.name = node;
-            }}
-            label={t("setup.field.name")}
-            value={name}
-            required
-            autoFocus
-            maxLength={200}
-            autoComplete="name"
-            error={wrong?.field === "name" ? wrong.text : undefined}
-            onChange={(e) => {
-              setName(e.target.value);
-              setWrong(null);
-            }}
-          />
-          <Input
-            ref={(node) => {
-              inputs.current.email = node;
-            }}
-            type="email"
-            label={t("setup.field.email")}
-            value={email}
-            required
-            autoComplete="email"
-            error={wrong?.field === "email" ? wrong.text : undefined}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              setWrong(null);
-            }}
-          />
-          <Input
-            ref={(node) => {
-              inputs.current.password = node;
-            }}
-            type="password"
-            label={t("auth.field.password")}
-            value={password}
-            required
-            autoComplete="new-password"
-            minLength={MIN_SETUP_PASSWORD}
-            helperText={t("setup.message.password_rule")}
-            error={wrong?.field === "password" ? wrong.text : undefined}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              setWrong(null);
-            }}
-          />
-          <Input
-            ref={(node) => {
-              inputs.current.again = node;
-            }}
-            type="password"
-            label={t("setup.field.password_again")}
-            value={again}
-            required
-            autoComplete="new-password"
-            error={wrong?.field === "again" ? wrong.text : undefined}
-            onChange={(e) => {
-              setAgain(e.target.value);
-              setWrong(null);
-            }}
-          />
+          <Field data-invalid={wrongAt("name") ? true : undefined}>
+            <FieldLabel htmlFor={`${id}-name`}>{t("setup.field.name")}</FieldLabel>
+            <Input
+              id={`${id}-name`}
+              aria-invalid={wrongAt("name") ? true : undefined}
+              aria-describedby={wrongAt("name") ? `${id}-name-error` : undefined}
+              ref={(node) => {
+                inputs.current.name = node;
+              }}
+              value={name}
+              required
+              autoFocus
+              maxLength={200}
+              autoComplete="name"
+              onChange={(e) => {
+                setName(e.target.value);
+                setWrong(null);
+              }}
+            />
+            <FieldError id={`${id}-name-error`}>{wrongAt("name")}</FieldError>
+          </Field>
+          <Field data-invalid={wrongAt("email") ? true : undefined}>
+            <FieldLabel htmlFor={`${id}-email`}>{t("setup.field.email")}</FieldLabel>
+            <Input
+              id={`${id}-email`}
+              aria-invalid={wrongAt("email") ? true : undefined}
+              aria-describedby={wrongAt("email") ? `${id}-email-error` : undefined}
+              ref={(node) => {
+                inputs.current.email = node;
+              }}
+              type="email"
+              value={email}
+              required
+              autoComplete="email"
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setWrong(null);
+              }}
+            />
+            <FieldError id={`${id}-email-error`}>{wrongAt("email")}</FieldError>
+          </Field>
+          <Field data-invalid={wrongAt("password") ? true : undefined}>
+            <FieldLabel htmlFor={`${id}-password`}>{t("auth.field.password")}</FieldLabel>
+            <Input
+              id={`${id}-password`}
+              aria-invalid={wrongAt("password") ? true : undefined}
+              aria-describedby={wrongAt("password") ? `${id}-password-error` : `${id}-password-desc`}
+              ref={(node) => {
+                inputs.current.password = node;
+              }}
+              type="password"
+              value={password}
+              required
+              autoComplete="new-password"
+              minLength={MIN_SETUP_PASSWORD}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setWrong(null);
+              }}
+            />
+            <FieldDescription id={`${id}-password-desc`}>{t("setup.message.password_rule")}</FieldDescription>
+            <FieldError id={`${id}-password-error`}>{wrongAt("password")}</FieldError>
+          </Field>
+          <Field data-invalid={wrongAt("again") ? true : undefined}>
+            <FieldLabel htmlFor={`${id}-again`}>{t("setup.field.password_again")}</FieldLabel>
+            <Input
+              id={`${id}-again`}
+              aria-invalid={wrongAt("again") ? true : undefined}
+              aria-describedby={wrongAt("again") ? `${id}-again-error` : undefined}
+              ref={(node) => {
+                inputs.current.again = node;
+              }}
+              type="password"
+              value={again}
+              required
+              autoComplete="new-password"
+              onChange={(e) => {
+                setAgain(e.target.value);
+                setWrong(null);
+              }}
+            />
+            <FieldError id={`${id}-again-error`}>{wrongAt("again")}</FieldError>
+          </Field>
         </form>
       )}
 
@@ -361,23 +389,28 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
               <p className="m-0 text-sm text-muted">
                 {t("setup.totp.manual")} <code className="break-all select-all">{enrolment.secret}</code>
               </p>
-              <Input
-                ref={(node) => {
-                  inputs.current.code = node;
-                }}
-                label={t("setup.field.code")}
-                value={code}
-                required
-                autoFocus
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                error={wrong?.field === "code" ? wrong.text : undefined}
-                onChange={(e) => {
-                  setCode(e.target.value);
-                  setWrong(null);
-                }}
-              />
+              <Field data-invalid={wrongAt("code") ? true : undefined}>
+                <FieldLabel htmlFor={`${id}-code`}>{t("setup.field.code")}</FieldLabel>
+                <Input
+                  id={`${id}-code`}
+                  aria-invalid={wrongAt("code") ? true : undefined}
+                  aria-describedby={wrongAt("code") ? `${id}-code-error` : undefined}
+                  ref={(node) => {
+                    inputs.current.code = node;
+                  }}
+                  value={code}
+                  required
+                  autoFocus
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  onChange={(e) => {
+                    setCode(e.target.value);
+                    setWrong(null);
+                  }}
+                />
+                <FieldError id={`${id}-code-error`}>{wrongAt("code")}</FieldError>
+              </Field>
             </div>
           </div>
         </form>

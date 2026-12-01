@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { KeyRound, Trash2 } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
 import { api } from "@/shell/api";
@@ -20,6 +21,7 @@ type Passkey = { id: string; name: string; created_at: string; last_used_at: str
  */
 export function PasskeysSection() {
   const { t } = useI18n();
+  const id = useId();
   const [list, setList] = useState<Passkey[] | null>(null);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -98,9 +100,10 @@ export function PasskeysSection() {
         )}
         {supported ? (
           <form onSubmit={add} className="flex flex-wrap items-end gap-3">
-            <div className="flex-1 min-w-0">
-              <Input label={t("profile.passkeys.name")} maxLength={64} value={name} onChange={(e) => setName(e.target.value)} />
-            </div>
+            <Field className="flex-1 min-w-0">
+              <FieldLabel htmlFor={`${id}-name`}>{t("profile.passkeys.name")}</FieldLabel>
+              <Input id={`${id}-name`} maxLength={64} value={name} onChange={(e) => setName(e.target.value)} />
+            </Field>
             <Button type="submit" variant="outline" loading={busy}>
               {t("profile.passkeys.add")}
             </Button>

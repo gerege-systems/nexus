@@ -16,8 +16,9 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { BadgeCheck, ChevronDown, ChevronRight, ListFilter, Plus, Search, X } from "lucide-react";
+import { BadgeCheck, ChevronDown, ChevronRight, ListFilter, Plus, X } from "lucide-react";
 
+import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/shared/i18n";
@@ -245,27 +246,15 @@ export function PhoneFilter({
 export function PhoneSearch({ value, onChange, placeholder }: { value: string; onChange: (value: string) => void; placeholder: string }) {
   const { t } = useI18n();
   return (
-    <label className="flex h-12 items-center gap-2.5 rounded-[14px] border border-line bg-surface ps-3.5 pe-1.5 text-subtle">
-      <Search className="size-[18px] shrink-0" aria-hidden />
-      <span className="sr-only">{t("base.action.search")}</span>
-      <input
-        type="search"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        placeholder={placeholder}
-        className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-subtle [&::-webkit-search-cancel-button]:hidden"
-      />
-      {value ? (
-        <button
-          type="button"
-          aria-label={t("web.phone.clear_search")}
-          onClick={() => onChange("")}
-          className="grid size-9 place-items-center rounded-full bg-background-muted text-muted [&>svg]:size-3.5"
-        >
-          <X aria-hidden strokeWidth={2.4} />
-        </button>
-      ) : null}
-    </label>
+    <Input
+      type="search"
+      aria-label={t("base.action.search")}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      placeholder={placeholder}
+      clearable
+      onClear={() => onChange("")}
+    />
   );
 }
 

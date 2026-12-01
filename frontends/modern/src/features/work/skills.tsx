@@ -6,7 +6,7 @@
  * All rights reserved.
  */
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import {
   BarChart3,
   Check,
@@ -22,6 +22,9 @@ import {
   UserRound,
   Zap,
 } from "lucide-react";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { api, type WorkSkill } from "@/shell/api";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
@@ -47,6 +50,7 @@ const ICONS: Record<string, React.ReactNode> = {
  */
 export function WorkSkills() {
   const { t, locale } = useI18n();
+  const id = useId();
   const [skills, setSkills] = useState<WorkSkill[] | null>(null);
   const [tab, setTab] = useState<Tab>("market");
   const [category, setCategory] = useState("all");
@@ -131,41 +135,38 @@ export function WorkSkills() {
             });
           }}
         >
-          <label htmlFor="skill-name" className={ui.label}>
-            {t("work.skills.name")}
-          </label>
-          <input
-            id="skill-name"
-            required
-            maxLength={100}
-            value={draft.name}
-            onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-            className={ui.input}
-          />
-          <label htmlFor="skill-when" className={ui.label}>
-            {t("work.skills.description")}
-          </label>
-          <input
-            id="skill-when"
-            maxLength={500}
-            value={draft.description}
-            onChange={(e) => setDraft({ ...draft, description: e.target.value })}
-            placeholder={t("work.skills.description_hint")}
-            className={ui.input}
-          />
-          <label htmlFor="skill-how" className={ui.label}>
-            {t("work.skills.instructions")}
-          </label>
-          <textarea
-            id="skill-how"
-            required
-            rows={5}
-            maxLength={20000}
-            value={draft.instructions}
-            onChange={(e) => setDraft({ ...draft, instructions: e.target.value })}
-            placeholder={t("work.skills.instructions_hint")}
-            className={ui.textarea}
-          />
+          <Field>
+            <FieldLabel htmlFor={`${id}-name`}>{t("work.skills.name")}</FieldLabel>
+            <Input
+              id={`${id}-name`}
+              required
+              maxLength={100}
+              value={draft.name}
+              onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${id}-when`}>{t("work.skills.description")}</FieldLabel>
+            <Input
+              id={`${id}-when`}
+              maxLength={500}
+              value={draft.description}
+              onChange={(e) => setDraft({ ...draft, description: e.target.value })}
+              placeholder={t("work.skills.description_hint")}
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${id}-how`}>{t("work.skills.instructions")}</FieldLabel>
+            <Textarea
+              id={`${id}-how`}
+              required
+              rows={5}
+              maxLength={20000}
+              value={draft.instructions}
+              onChange={(e) => setDraft({ ...draft, instructions: e.target.value })}
+              placeholder={t("work.skills.instructions_hint")}
+            />
+          </Field>
           <div className="flex gap-2">
             <button type="submit" className={ui.primary}>
               {t("work.common.save")}

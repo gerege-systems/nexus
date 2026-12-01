@@ -6,11 +6,11 @@
  * All rights reserved.
  */
 
-import React, { useEffect, useId } from "react";
+import React, { useEffect } from "react";
 import { LayoutGrid, Rows3 } from "lucide-react";
+import { Combobox } from "@/components/ui/combobox";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 
 import type { ViewMode } from "./app-card";
 
@@ -60,7 +60,6 @@ export function StoreToolbar({
   viewGridLabel,
   viewListLabel,
 }: StoreToolbarProps) {
-  const filterId = useId();
   // Server and first client render must agree, so the stored preference is
   // applied in an effect rather than during initial state — the same rule the
   // sidebar follows for its collapsed groups.
@@ -85,8 +84,7 @@ export function StoreToolbar({
       <div className="flex flex-wrap items-center gap-3">
         <Input
           type="search"
-          label={searchPlaceholder}
-          hideLabel
+          aria-label={searchPlaceholder}
           placeholder={searchPlaceholder}
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
@@ -94,22 +92,14 @@ export function StoreToolbar({
           className="w-64"
         />
 
-        <Select value={filterValue} onValueChange={onFilterChange}>
-          {/* Named after what it currently says, the way a native select is
-              announced — there is no separate caption for this control. */}
-          <SelectTrigger
-            id={filterId}
-            aria-label={filterLabel ?? filterOptions.find((option) => option.value === filterValue)?.label}
-            className="w-44"
-          />
-          <SelectContent>
-            {filterOptions.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        {/* Named after what it currently says when no caption is given — there is no visible label in a toolbar. */}
+        <Combobox
+          value={filterValue}
+          onChange={(next) => next && onFilterChange(next)}
+          options={filterOptions}
+          aria-label={filterLabel ?? filterOptions.find((option) => option.value === filterValue)?.label}
+          className="w-44"
+        />
 
         {/* Two buttons rather than a third dropdown entry: it is one choice
             with two answers, and the icons say which is which without being

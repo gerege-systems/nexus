@@ -103,8 +103,7 @@ export default function People() {
         <div className="flex-1 min-w-56">
           <Input
             type="search"
-            label={t("cp.field.search_people")}
-            hideLabel
+            aria-label={t("cp.field.search_people")}
             value={search}
             onChange={(event) => {
               setOffset(0);

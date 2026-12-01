@@ -6,10 +6,15 @@
  * All rights reserved.
  */
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Clock, Plus, Trash2 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Combobox } from "@/components/ui/combobox";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { api, WORK_TASKS_CHANGED, type WorkCadence, type WorkSchedule } from "@/shell/api";
 import { useI18n } from "@/shared/i18n";
@@ -21,6 +26,7 @@ const CADENCES: WorkCadence[] = ["weekdays", "daily", "weekly", "monthly", "once
 /** «Хуваарьт ажил» (/work/scheduled, backend person/schedules.go). */
 export function WorkSchedules() {
   const { t } = useI18n();
+  const id = useId();
   const router = useRouter();
   const [items, setItems] = useState<WorkSchedule[] | null>(null);
   const [adding, setAdding] = useState(false);
@@ -71,38 +77,30 @@ export function WorkSchedules() {
             });
           }}
         >
-          <div className="col-span-full flex flex-col gap-1.5">
-            <label htmlFor="schedule-prompt" className={ui.label}>
-              {t("work.schedules.prompt")}
-            </label>
-            <textarea
-              id="schedule-prompt"
+          <Field className="col-span-full">
+            <FieldLabel htmlFor={`${id}-prompt`}>{t("work.schedules.prompt")}</FieldLabel>
+            <Textarea
+              id={`${id}-prompt`}
               required
               rows={3}
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               placeholder={t("work.schedules.prompt_hint")}
-              className={ui.textarea}
             />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="schedule-cadence" className={ui.label}>
-              {t("work.schedules.cadence")}
-            </label>
-            <select id="schedule-cadence" value={cadence} onChange={(e) => setCadence(e.target.value as WorkCadence)} className={ui.input}>
-              {CADENCES.map((c) => (
-                <option key={c} value={c}>
-                  {t(`work.schedules.${c}`)}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="schedule-time" className={ui.label}>
-              {t("work.schedules.time")}
-            </label>
-            <input id="schedule-time" type="time" required value={time} onChange={(e) => setTime(e.target.value)} className={ui.input} />
-          </div>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${id}-cadence`}>{t("work.schedules.cadence")}</FieldLabel>
+            <Combobox
+              id={`${id}-cadence`}
+              value={cadence}
+              onChange={(v) => setCadence((v as WorkCadence | null) ?? cadence)}
+              options={CADENCES.map((c) => ({ value: c, label: t(`work.schedules.${c}`) }))}
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${id}-time`}>{t("work.schedules.time")}</FieldLabel>
+            <Input id={`${id}-time`} type="time" required value={time} onChange={(e) => setTime(e.target.value)} />
+          </Field>
           <div className="col-span-full flex gap-2">
             <button type="submit" className={ui.primary}>
               {t("work.common.save")}
@@ -151,15 +149,14 @@ export function WorkSchedules() {
               >
                 {t("work.schedules.run_now")}
               </button>
-              <label className="flex w-[104px] cursor-pointer items-center gap-2 text-[13px] text-muted">
-                <input
-                  type="checkbox"
+              <Field orientation="horizontal" className="w-[104px]">
+                <Checkbox
+                  id={`${id}-on-${s.id}`}
                   checked={s.enabled}
-                  onChange={(e) => void attempt(() => api.switchWorkSchedule(s.id, e.target.checked))}
-                  className="size-[18px] accent-accent"
+                  onCheckedChange={(on) => void attempt(() => api.switchWorkSchedule(s.id, on === true))}
                 />
-                {s.enabled ? t("work.schedules.on") : t("work.schedules.stopped")}
-              </label>
+                <FieldLabel htmlFor={`${id}-on-${s.id}`}>{s.enabled ? t("work.schedules.on") : t("work.schedules.stopped")}</FieldLabel>
+              </Field>
               <button
                 type="button"
                 className={ui.ghost}

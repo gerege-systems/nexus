@@ -135,19 +135,7 @@ export function SideCode({ title, children }: { title?: ReactNode; children: str
 }
 
 // ---------------------------------------------------------------------------
-// Inputs, in the design's size
-
-export function Field({ label, children }: { label: ReactNode; children: ReactNode }) {
-  return (
-    <label className="block">
-      <div className="mt-3 text-sm font-semibold">{label}</div>
-      {children}
-    </label>
-  );
-}
-
-export const inputClass =
-  "mt-1.5 h-11 w-full rounded-xl border border-input bg-surface px-3.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring";
+// Choices, in the design's size (a text field is Field + Input from components/ui)
 
 export function Chips<T extends string>({
   options,

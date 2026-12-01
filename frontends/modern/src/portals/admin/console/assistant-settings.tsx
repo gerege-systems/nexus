@@ -11,7 +11,7 @@
  * reason, in the audit trail.
  */
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useId, useState } from "react";
 import { BookOpen, BrainCircuit, MessageSquareText, Plus, Save, Trash2 } from "lucide-react";
 
 import { useAction } from "@/portals/admin/console/action";
@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
@@ -31,6 +32,7 @@ import { useI18n } from "@/shared/i18n";
 
 export default function Assistant() {
   const { t } = useI18n();
+  const id = useId();
   const action = useAction();
   const [prompts, setPrompts] = useState<Prompt[]>([]);
   const [knowledge, setKnowledge] = useState<Knowledge[]>([]);
@@ -113,30 +115,42 @@ export default function Assistant() {
 
         <Card padding="none" className="p-4 space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
-            <Input
-              label={t("ai.field.knowledge_title")}
-              hideLabel
-              placeholder={t("ai.field.knowledge_title")}
-              value={draft.title}
-              onChange={(event) => setDraft({ ...draft, title: event.target.value })}
-            />
-            <Input
-              type="url"
-              label={t("ai.field.source_url")}
-              hideLabel
-              placeholder={t("ai.field.source_url")}
-              value={draft.source_url}
-              onChange={(event) => setDraft({ ...draft, source_url: event.target.value })}
-            />
+            <Field>
+              <FieldLabel htmlFor={`${id}-title`} className="sr-only">
+                {t("ai.field.knowledge_title")}
+              </FieldLabel>
+              <Input
+                id={`${id}-title`}
+                placeholder={t("ai.field.knowledge_title")}
+                value={draft.title}
+                onChange={(event) => setDraft({ ...draft, title: event.target.value })}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor={`${id}-url`} className="sr-only">
+                {t("ai.field.source_url")}
+              </FieldLabel>
+              <Input
+                id={`${id}-url`}
+                type="url"
+                placeholder={t("ai.field.source_url")}
+                value={draft.source_url}
+                onChange={(event) => setDraft({ ...draft, source_url: event.target.value })}
+              />
+            </Field>
           </div>
-          <Textarea
-            label={t("ai.field.knowledge_content")}
-            hideLabel
-            placeholder={t("ai.field.knowledge_content")}
-            value={draft.content}
-            onChange={(event) => setDraft({ ...draft, content: event.target.value })}
-            rows={4}
-          />
+          <Field>
+            <FieldLabel htmlFor={`${id}-content`} className="sr-only">
+              {t("ai.field.knowledge_content")}
+            </FieldLabel>
+            <Textarea
+              id={`${id}-content`}
+              placeholder={t("ai.field.knowledge_content")}
+              value={draft.content}
+              onChange={(event) => setDraft({ ...draft, content: event.target.value })}
+              rows={4}
+            />
+          </Field>
           <div className="flex justify-end">
             <Button
               size="sm"
@@ -237,9 +251,7 @@ function PromptEditor({ prompt, onSave }: { prompt: Prompt; onSave: (content: st
           <MessageSquareText className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <label htmlFor={`prompt-${prompt.key}`} className="font-medium text-foreground">
-            {label}
-          </label>
+          <FieldLabel htmlFor={`prompt-${prompt.key}`}>{label}</FieldLabel>
           {hint !== `cp.prompt.${prompt.key}_hint` && <p className="mt-1 text-sm text-muted">{hint}</p>}
           <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-subtle">
             {/* Switched off, the assistant answers with the built-in default instead. */}
