@@ -6,6 +6,42 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.186.0] - 2026-12-01
+
+### Added — Nexus Messenger: macOS ба iOS апп (2026-11-30)
+
+- **Юу:** `NexusMessenger` target macOS (`mn.gerege.nexus.messenger`) ба iOS (`mn.gerege.nexus.messenger.ios`)-д — Nexus
+  Work / Nexus аппын ижил код, эхлэх хуудас нь `/account/messages` (Info.plist `StartPath`), өөрийн нэр, icon, нэвтрэх
+  дэлгэцийн лого, уриа. P2P файл, relay, «Уншсан», «бичиж байна…» бүгд вэбийнх.
+- **Хаана:** `native-apps/desktop/macos/project.yml`, `native-apps/mobile/ios/project.yml`, `AppConfig.isMessenger`,
+  `SignInIntent.startPath`; баримт [MESSENGER.md](docs/native/MESSENGER.md). CI-ийн `macos` job хоёуланг барина.
+- **Шалгасан:** дөрвөн апп компайл; iOS Simulator (iPhone 17 Pro, iOS 26.5) ба macOS дээр ажиллуулж нэвтрэх дэлгэц, icon-ыг харсан.
+- **Үлдсэн:** push (APNs түлхүүр), e-ID app2app буцах scheme-ийн бүртгэл, AASA, App Store бүртгэл.
+
+### Changed — Мессенжерийн харагдац: хээтэй дэвсгэр, бөмбөлөг дотор цаг ба ✓✓ (2026-11-30)
+
+- **Юу:** Thread мессенжерийн хэв маягаар: брэндийн өнгөтэй, Nexus-ийн өөрийн тэмдгүүдийн хээтэй дэвсгэр
+  (`src/app/messages.css`, mask тул distribution-ий `--accent` ба dark mode-ийг дагана); хөвөгч толгой, бичих мөр,
+  хавчаар ба илгээх нь бөөрөнхий; бөмбөлөг сүүлтэй, цаг нь дотроо, миний мессежид ✓ / ✓✓ (уншсан); өдрийн тэмдэг
+  «Өнөөдөр / Өчигдөр»; файл бөмбөлөг дотор. Жагсаалтад нээлттэй яриа брэндийн өнгөөр, аватар 48px. «i» самбар
+  компьютер дээр товчоор нээгдэнэ. Утсан дээр самбарын хөвөгч tab бичих мөрийг дардаг байсныг засав (яриа нээлттэй үед нуугдана).
+- **Хаана:** `features/messages/bubble.tsx`, `row.tsx`, `thread.tsx`, `src/app/messages.css`.
+- **Шалгасан:** vitest 696; Chromium-д 1440 ба 375 өргөнд, гэрэл ба dark mode-д screenshot (хэвтээ scroll байхгүй).
+
+### Fixed — Nexus Messenger апп Work-ийн хүрээнд нээгддэг байсан (2026-11-30)
+
+- **Юу:** Native апп бүрийг вэб Work-ийн хүрээнд (`WorkShell`) зурдаг тул Messenger апп Work-ийн цэстэй харагддаг байв.
+  Messenger апп одоо User-Agent-даа `NexusMessenger/<хувилбар>` гэж хэлнэ; вэб (`shell/messenger-app.ts`) тэгвэл
+  мессенжерийг цонх дүүрэн, зөвхөн жагсаалт ба ярианаар зурна.
+- **Шалгасан:** vitest (UA-ийн тэмдэг), Chromium-д апп-ын UA ба macOS бүрхүүлтэй screenshot; macOS ба iOS build.
+
+### Added — «бичиж байна…» (2026-11-30)
+
+- **Юу:** Бичиж буй хүний тухай ярианы бусад оролцогчид live урсгалаар (`event: typing`) хүрнэ, хадгалахгүй.
+  `POST …/conversations/{id}/typing`; live hub «нэг хүнд нэг үйл явдал» сувгаар `signal`, `typing` хоёрыг дамжуулна.
+  Thread-ийн дараалал `features/messages/order.ts`-д (thread.tsx 500 мөрөөс доош).
+- **Шалгасан:** DB тест (бусад оролцогчид, гадны хүн 404), live hub-ийн тест, vitest.
+
 ## [1.185.0] - 2026-11-30
 
 ### Added — Мессенжерийн swarm: файлыг авсан хүн бусдад цааш өгнө (2026-11-30)
