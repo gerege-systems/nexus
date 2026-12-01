@@ -63,9 +63,10 @@ type Handlers struct {
 	// Redis, and a nil one allows.
 	pushLocal  *pushLimiter
 	pushShared sharedPushLimiter
-	// embedHosts are the platforms allowed to open this one and vouch for
-	// its user (embed.go), from EMBED_HOSTS.
-	embedHosts map[string]*EmbedHost
+	// embed are the platforms allowed to open this one and vouch for its
+	// user (embed.go): read from their source at each embedded sign-in, parsed
+	// again only when it changed.
+	embed embedCache
 }
 
 // New builds them. It performs no I/O.
@@ -79,10 +80,9 @@ func New(deps Deps) *Handlers {
 		db: deps.DB, sessions: deps.Sessions,
 		eidSvc:      deps.EID,
 		googleLogin: deps.Google, ssoClient: deps.SSO,
-		authn:      deps.Authn,
-		accounts:   deps.Accounts,
-		flows:      eidflow.NewStore(db),
-		pushLocal:  newPushLimiter(),
-		embedHosts: embedHostsFromEnv(),
+		authn:     deps.Authn,
+		accounts:  deps.Accounts,
+		flows:     eidflow.NewStore(db),
+		pushLocal: newPushLimiter(),
 	}
 }

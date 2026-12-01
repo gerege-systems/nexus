@@ -23,7 +23,8 @@ func main() {
 ```
 
 `host.Options`-оор distribution `DefaultApps`, `DefaultPersonApps`, `DefaultSandboxApps`,
-`CoreApps`, өөрийн нэвтрэх товч (`SignInButtons`) ба бүтээгдэхүүний `Version`-оо өгнө.
+`CoreApps`, өөрийн нэвтрэх товч (`SignInButtons`), апп дотор нээх host-уудын эх сурвалж (`EmbedHosts`,
+[MINI_APPS.md](MINI_APPS.md#host-ийг-бүртгэх--embed_hosts)) ба бүтээгдэхүүний `Version`-оо өгнө.
 
 `nexus.Register` нь компиляцын үеийн бүртгэл. Платформ маршрут mount хийх,
 цэс барих, суулгасан апп ард нь код байгаа эсэхийг шалгахдаа энэ бүртгэлээс
