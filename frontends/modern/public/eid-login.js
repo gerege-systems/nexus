@@ -941,6 +941,13 @@
 
   // Only a phone holds the e-ID app: a tablet (an iPad, or Android without
   // "Mobile") is a second screen and gets the QR code like a desktop.
+  // Where e-ID's app is (docs/FRONTEND_MODERN.md, THE RULE): Safari and Android take the CA's https link (the OS hands
+  // it to the app); Chrome, Firefox, Edge… on an iPhone do not, and would load the CA's /dl page — so there it is the
+  // app's own address, the one that page goes to. src/shared/eid-app.ts is the same function.
+  function appHref(link) {
+    var ua = navigator.userAgent;
+    return /iPhone|iPod|iPad/.test(ua) && /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|DuckDuckGo/.test(ua) ? "eidmongolia://approve?deviceLink=" + encodeURIComponent(link) : link;
+  }
   function isPhone() {
     var ua = navigator.userAgent;
     return /iPhone|iPod/i.test(ua) || /Android.*Mobile/i.test(ua);
@@ -1179,7 +1186,7 @@
       var nodes = [];
       if (handoff) {
         var box = el("div", "eidw-handoff"), a = el("a", "eidw-primary");
-        a.href = session.device_link;
+        a.href = appHref(session.device_link);
         a.appendChild(icon("phone"));
         a.appendChild(document.createTextNode(t.openApp));
         box.appendChild(a);
@@ -1351,7 +1358,7 @@
         if (mine !== ticket) return;
         if (o.onStart) o.onStart(session);
         // On the phone that holds the app, hand the session over straight away.
-        if (mode === "qr" && isPhone() && session.device_link) window.location.href = session.device_link;
+        if (mode === "qr" && isPhone() && session.device_link) window.location.href = appHref(session.device_link);
         waitFor(session, mode);
       }, function (err) {
         if (mine === ticket) fail(mode, err.message || t.error);
