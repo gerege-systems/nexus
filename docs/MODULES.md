@@ -295,6 +295,12 @@ type ConsoleApp interface {
 хүрээлэгдэнэ. Manifest-д `"surfaces": ["operator"]` (эсвэл хоёулаа) зарлана;
 гадаад (`external`) апп консолд орохгүй.
 
+**Маршрут тус бүрийн эрх.** Gate-ийн дараа request-ийн context-д нэвтэрсэн оператор байна:
+`nexus.ConsoleOperatorFrom(ctx)` нь id, и-мэйл, нэр, дүр (`superadmin`, `operator`, `support`, `auditor`)
+ба `May(capability)`-г өгнө. Апп бүх дүрд уншуулаад бичихийг өөр өөр эрхээр хаах бол `ConsoleCapability`-г
+хоосон буцааж, маршрутаа `nexus.RequireConsoleCapability("settings.write")`, `("support.act")` гэх мэтээр
+хаана — цөмийн өөрийн маршрутуудын шийдэх ижил хүснэгтээр.
+
 `ConsoleMenus`: `Path`-гүй тодорхойлолт нь бүлэг, `ParentID`-тэй нь тухайн
 бүлгийн зүйл. `Path` нь `/cp/apps/<slug>/…` (`<slug>` = `nexus.AppSlug(id)`) —
 консол тэр замыг app-ийн өөрийн `/r/cp/<slug>/…` хуудсаар frame хийж зурна

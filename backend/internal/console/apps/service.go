@@ -142,6 +142,11 @@ func (s *Service) Gate(appID, capability string) func(http.Handler) http.Handler
 				httpx.Error(w, http.StatusForbidden, "your role may not use this app")
 				return
 			}
+			// The app's own routes may ask for more than its one capability (pkg/nexus/console_operator.go).
+			role := sess.Role
+			r = r.WithContext(nexus.WithConsoleOperator(r.Context(), nexus.NewConsoleOperator(
+				sess.ID, sess.Email, sess.Name, string(role),
+				func(c string) bool { return role.Can(operator.Capability(c)) })))
 			switch r.Method {
 			case http.MethodGet, http.MethodHead, http.MethodOptions:
 			default:

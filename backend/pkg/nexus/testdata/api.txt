@@ -30,6 +30,10 @@
   ConsoleItem.Href string
   ConsoleItem.Icon string
   ConsoleItem.Label string
+  ConsoleOperator.Email string
+  ConsoleOperator.ID string
+  ConsoleOperator.Name string
+  ConsoleOperator.Role string
   ConsolePageServer.RegisterConsolePages(r chi.Router, gate func(http.Handler) http.Handler)
   ConsoleSection.ID string
   ConsoleSection.Items []ConsoleItem
@@ -480,6 +484,7 @@ const SignatureFailed
 const SignatureRejected
 const SignatureRunning
 func (*EmailRateLimitedError) Error() string
+func (ConsoleOperator) May(capability string) bool
 func (MenuDefinition) LocalizedLabel(locale string) string
 func (MenuDefinition) ValidateBadge() error
 func (MenuDefinition) ValidateFrame(appID string) error
@@ -511,6 +516,7 @@ func ClientIP(r *http.Request) netip.Addr
 func Collect(rows Rows, scan func() (map[string]any, error)) ([]map[string]any, error)
 func ConsoleBase(id string) (ConsoleBaseApp, bool)
 func ConsoleBases() []ConsoleBaseApp
+func ConsoleOperatorFrom(ctx context.Context) (ConsoleOperator, bool)
 func EID() (EIDSigner, error)
 func EIDClientCertFiles() (certFile, keyFile string)
 func EIDTransport() http.RoundTripper
@@ -532,6 +538,7 @@ func MembersOnly() func(http.Handler) http.Handler
 func MenuPermissionOf(m Module) string
 func Migrations(moduleID string, fsys fs.FS)
 func MigrationsOf(moduleID string) (fs.FS, bool)
+func NewConsoleOperator(id, email, name, role string, may func(capability string) bool) ConsoleOperator
 func NewParams(values map[string]any, locale string) Params
 func NewPlatform(db DB, permissions PermissionStore) Platform
 func Notify(ctx context.Context, n Notification) error
@@ -551,6 +558,7 @@ func Register(m Module)
 func RegisterConsoleBase(a ConsoleBaseApp)
 func RegisterReport(report Report)
 func Reports() (ReportEngine, error)
+func RequireConsoleCapability(capability string) func(http.Handler) http.Handler
 func RequireFreshSignIn(within time.Duration) func(http.Handler) http.Handler
 func RequirePermission(store PermissionStore, permissionCode string) func(http.Handler) http.Handler
 func RequireWorkspace(w http.ResponseWriter, r *http.Request) (string, bool)
@@ -568,6 +576,7 @@ func ValidateNotificationLink(link string) error
 func VerifyModuleExists(id string) error
 func WithAllowedWorkspaces(ctx context.Context, workspaceIDs []string) context.Context
 func WithAppID(ctx context.Context, appID string) context.Context
+func WithConsoleOperator(ctx context.Context, op ConsoleOperator) context.Context
 func WithPersonScope(ctx context.Context) context.Context
 func WithSessionToken(ctx context.Context, token string) context.Context
 func WithUser(ctx context.Context, claims UserClaims) context.Context
@@ -590,6 +599,7 @@ type ColumnSpec struct
 type ConsoleApp interface
 type ConsoleBaseApp interface
 type ConsoleItem struct
+type ConsoleOperator struct
 type ConsolePageServer interface
 type ConsoleSection struct
 type ConsoleTile struct

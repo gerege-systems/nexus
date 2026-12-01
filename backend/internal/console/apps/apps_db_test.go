@@ -426,6 +426,17 @@ func TestTheGateOpensOnlyForAnInstalledAppAndAnEntitledRole(t *testing.T) {
 		t.Fatalf("an auditor without settings.write got %d, want 403", got)
 	}
 
+	// Past the gate, the app is told who is asking and what their role may do (pkg/nexus/console_operator.go).
+	var seen nexus.ConsoleOperator
+	req := httptest.NewRequest(http.MethodGet, "/api/platform/v1/apps/"+id+"/ping", nil)
+	req = req.WithContext(operator.WithSession(req.Context(), superadmin))
+	service.Gate(id, string(operator.CapSettingsWrite))(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seen, _ = nexus.ConsoleOperatorFrom(r.Context())
+	})).ServeHTTP(httptest.NewRecorder(), req)
+	if seen.ID != superadmin.ID || seen.Role != string(operator.RoleSuperadmin) || !seen.May(string(operator.CapSupport)) {
+		t.Fatalf("the app was not handed the operator: %+v", seen)
+	}
+
 	// The rail agrees with the gate: an installed app's tile is offered to a
 	// role that holds its capability and withheld from one that does not.
 	ctx := context.Background()
