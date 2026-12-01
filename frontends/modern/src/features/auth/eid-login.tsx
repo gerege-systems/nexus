@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { safeReturnPath } from "@/shared/safe-return-path.mjs";
 import { MockEIDApprove } from "@/shared/mock-eid-approve";
+import { eidAppHref, openEidApp } from "@/shared/eid-app";
 
 // Fetched when a QR code is actually drawn, which is after the visitor has
 // chosen to sign in with their phone. Imported at the top it was 15 KB over the
@@ -349,7 +350,7 @@ export default function EIDLogin({
         // it is the one that sent a callback, so the app brings the browser
         // back. The other modes, and the console that starts on mount with no
         // tap at all, draw the same link as a button below.
-        if (selected === "qr" && !flow && !link && !binding && data.device_link && mobile()) window.location.href = data.device_link;
+        if (selected === "qr" && !flow && !link && !binding && data.device_link && mobile()) openEidApp(data.device_link);
         void watch(data);
       } catch (err) {
         if (ticket.current !== mine) return;
@@ -534,7 +535,7 @@ export default function EIDLogin({
         <div className="eid-wait">
           {handoff ? (
             <Button asChild size="xl" className="mb-3 w-full">
-              <a href={start.device_link}>
+              <a href={eidAppHref(start.device_link!)}>
                 <Smartphone /> {t("web.eid.open_app")}
               </a>
             </Button>
