@@ -13,7 +13,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell as BellIcon, Gauge, Handshake, LayoutGrid, Settings, BotMessageSquare, UserRound } from "lucide-react";
+import { Bell as BellIcon, Gauge, Handshake, LayoutGrid, Settings, BotMessageSquare, Sparkles, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import { useBrand } from "@/shared/brand-context";
@@ -170,6 +170,7 @@ export function BoardFrame({
   waiting = 0,
   aside,
   below,
+  places,
   children,
 }: {
   side: "me" | "org";
@@ -192,6 +193,8 @@ export function BoardFrame({
   sub?: string;
   aside?: React.ReactNode;
   below?: React.ReactNode;
+  /** An organisation's places (shell/layout): its own sections, its apps and «Удирдлага», instead of the four. */
+  places?: [href: string, label: string, on: boolean, count: number, icon: React.ReactNode][];
   children: React.ReactNode;
 }) {
   const { t } = useI18n();
@@ -214,7 +217,7 @@ export function BoardFrame({
   const inServices = !!inServicesScreen || /^\/account\/(services|sign)(\/|$)/.test(pathname);
   // Four sections on both sides, «Самбар» first (the overview and the report, ./dash-menu), then «Харилцагчид»
   // (the messenger, its partners and requests its filters), «Үйлчилгээ», «Тохиргоо».
-  const tabs: [string, string, boolean, number, React.ReactNode][] = [
+  const tabs: [string, string, boolean, number, React.ReactNode][] = places ?? [
     [
       // In an organisation the bar leads to its screens, which are the shell's (docs/PORTALS.md).
       side === "org" ? withOrgId(me?.tenant_slug, "/org/dashboard") : "/account/dashboard",
@@ -303,7 +306,12 @@ export function BoardFrame({
               >
                 <BotMessageSquare aria-hidden />
               </Link>
-            ) : null}
+            ) : (
+              // «Work», the assistant's dashboard (/work, src/features/work): an organisation's, beside the bell.
+              <Link href="/work" aria-label={t("home.work.brand")} title={t("home.work.brand")} className={round}>
+                <Sparkles aria-hidden />
+              </Link>
+            )}
             <Bell />
             <AccountMenu />
           </span>

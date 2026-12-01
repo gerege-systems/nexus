@@ -1,16 +1,15 @@
 "use client";
 
-import React, { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
 import { usePathname, useRouter } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { CommandDialog, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { IconButton } from "@/components/ui/icon-button";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+
 import { Sidebar, SidebarItem } from "@/components/ui/sidebar";
-import { TopNav } from "@/components/ui/top-nav";
-import { cn } from "@/lib/utils";
+
 import { api, APP_MENU_CHANGED_EVENT } from "@/shell/api";
 import { loadMe, resetAccess, type Identity } from "@/shell/access";
 import { isUnauthorized } from "@/shared/api/error";
@@ -18,53 +17,34 @@ import { httpUrl } from "@/shared/external-url";
 import { useI18n } from "@/shared/i18n";
 import { RouteSubTabs } from "@/shell/route-sub-tabs";
 import { useBrand } from "@/shared/brand-context";
-import { BrandMark, PanelFoot } from "@/shell/brand-foot";
-import UserMenu, { initialsOf, orgQuickLinks } from "@/shell/user-menu";
+import UserMenu from "@/shell/user-menu";
 import NotificationBell from "@/shell/notification-bell";
 import { signOut } from "@/shell/sign-out";
 import { invokeShell, useShell, SHELL_EVENTS, SHELL_METHODS, type ShellNavigatePayload, type ShellSearchPayload } from "@/shell/shell";
 import { currentDeviceLine, type DeviceLine } from "@/shell/device-line";
 import { isEmbedHost } from "@/shared/miniapp-guest";
 import { MenuIcon } from "@/shell/icons";
-import { BOARD_SIDE, MENU_FILTERS, MenuHead, ScreenName, SideEmpty } from "@/shared/board-side";
+import { MENU_FILTERS, MenuHead, ScreenName } from "@/shared/board-side";
 import { orgSectionScreens, sectionNote } from "@/shell/org-sections";
 import { TenantSwitcher } from "@/shell/tenant-switcher";
-import { WorkspacePhone } from "@/shell/workspace-phone";
-import { usePhone } from "@/shared/hooks/use-phone";
 import { CountBadge, useBadgeCounts } from "@/shell/menu-badge";
-import { AppRail, BOXED, ExternalAnchor, MenuGroup, ModuleStrip, NavLink, type Tile } from "@/shell/shell-parts";
+import { AppRail, ExternalAnchor, MenuGroup, NavLink, type Tile } from "@/shell/shell-parts";
 import { isPublicPath } from "@/shell/public-routes";
 import { isHome, organisationScreensVisible } from "@/shell/workspace-kind.mjs";
 import { WorkShell } from "@/shell/work-shell";
 import { BoardAccount, BoardShell, ownsPath } from "@/portals/me/board/board-shell";
 import { useGroupMode } from "@/shell/group-mode";
 import { GroupModeSwitch } from "@/shell/group-mode-switch";
-import { WorkAreaMark } from "@/shell/work-area-mark";
+
 import { MenuFits } from "@/shell/menu-fits";
 import { AppPanelHead, AppsTree } from "@/shell/apps-tree";
-import { MiniPanel } from "@/shell/mini-panel";
+
 import { ImpersonationBanner } from "@/shell/impersonation-banner";
 import { PlatformNotices } from "@/shell/platform-notices";
 import { ReturnBar } from "@/shell/return-bar";
 import { useSessionExpiry } from "@/shell/use-session-expiry";
 import { ShellLoading } from "@/shell/shell-loading";
-import {
-  House,
-  LayoutGrid,
-  Menu as HamburgerIcon,
-  Building2,
-  Search,
-  Sparkles,
-  BotMessageSquare,
-  ShieldCheck,
-  RefreshCw,
-  ChevronRight,
-  ChevronsDownUp,
-  ChevronsUpDown,
-  ExternalLink,
-  PanelLeft,
-  Plus,
-} from "lucide-react";
+import { House, LayoutGrid, Building2, Search, ShieldCheck, RefreshCw, ChevronsDownUp, ChevronsUpDown, ExternalLink } from "lucide-react";
 
 // app_order and app_chrome describe the app, not the entry: where its tile sits in the rail, and whether it has one at
 // all. Both come from the app's manifest — see backend/pkg/catalog.Manifest.
@@ -157,12 +137,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const [menus, setMenus] = useState<MenuItem[]>([]),
     [user, setUser] = useState<Identity | null>(null),
     [loading, setLoading] = useState(true);
-  const [mobileOpen, setMobileOpen] = useState(false),
-    [panelOpen, setPanelOpen] = useState(true);
+  const [, setMobileOpen] = useState(false);
   const [query, setQuery] = useState("");
   // The bar's search: a glass tile (as the bell) that opens into the field, ⌘K / Ctrl+K too; empty, it folds back.
   const searchInput = useRef<HTMLInputElement>(null);
-  const searchListId = useId();
   const [searchShown, setSearchShown] = useState(false);
   useEffect(() => {
     if (searchShown) searchInput.current?.focus();
@@ -178,8 +156,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  // The hamburger that opens the drawer — focus returns to it on close.
-  const drawerTrigger = useRef<HTMLButtonElement>(null);
   // Бүрхүүлийн доторх хайлт: толгой хэсэг зурагдахгүй тул хайлтын талбар нь
   // ажлын мужид түр нээгддэг давхарга болно.
   const [shellSearchOpen, setShellSearchOpen] = useState(false);
@@ -197,12 +173,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname(),
     router = useRouter(),
     { t, locale } = useI18n(),
-    brand = useBrand(),
-    phone = usePhone();
+    brand = useBrand();
   const isPublic = isPublicPath(pathname);
   useSessionExpiry(user !== null && !isPublic && !inShell);
 
-  useEffect(() => setPanelOpen(localStorage.getItem("gerege_sidebar_open") !== "false"), []);
   useEffect(() => setDeviceLine(currentDeviceLine()), []);
   const workAreaOnly = inShell || deviceLine !== null;
   // Хэн, ямар цэстэй вэ — нэг удаа. `pathname` энд deps-д байсан тул client
@@ -306,10 +280,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     setMobileOpen(false);
     setShellSearchOpen(false);
   }, [pathname]);
-  // The installed apps' versions, for the work area's corner while one is open: an organisation's from the
-  // store (an administrator's; anyone else sees the name).
-  const [storeVersions, setStoreVersions] = useState<Record<string, string>>({});
-  const appVersions = storeVersions;
   const homeKind = isHome({ kind: user?.workspace_kind });
   // The header's colour tells the two apart: an organisation's a deeper shade of the brand (app/shell-head.css).
   const organisationHere = organisationScreensVisible(user?.workspace_kind);
@@ -322,26 +292,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   useEffect(() => setRailChoice({ true: true, false: false }[localStorage.getItem(RAIL_KEY) ?? ""]), []);
   // An organisation shows its apps' rail unless its member put it away; a home starts without.
   const showRail = railChoice ?? organisationHere;
-  // How many people the organisation has, for the panel's card. Once per
-  // workspace; a home has only its person, and a failure only leaves it out.
-  const [memberCount, setMemberCount] = useState<number | null>(null);
-  const workspaceID = user && !isHome({ kind: user.workspace_kind }) ? user.tenant_id : undefined;
-  useEffect(() => {
-    if (!workspaceID) {
-      setMemberCount(null);
-      return;
-    }
-    let alive = true;
-    void api
-      .getOrganisationDashboard()
-      .then((d) => {
-        if (alive) setMemberCount(d.members);
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [workspaceID]);
 
   const apps = useMemo<AppNav[]>(() => {
     const groups = new Map<string, MenuItem[]>();
@@ -462,15 +412,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // "home" — the rail's brand mark, the way back, a phone's first tab.
   const platform = apps.find((app) => app.id === PLATFORM_APP);
   const inApp = !!selected && selected.id !== PLATFORM_APP;
-  useEffect(() => {
-    if (!inApp || homeKind || !user?.is_admin) return;
-    void api
-      .getStoreApps()
-      .then((list) =>
-        setStoreVersions(Object.fromEntries(list.filter((app) => app.installed).map((app) => [app.id, app.installed_version ?? ""]))),
-      )
-      .catch(() => {});
-  }, [inApp, homeKind, user?.is_admin]);
   // The App Store is an organisation's «Тохиргоо» group's last row (/apps, backend workspace/menu); a home
   // has none. The shell draws no row of its own.
   const homeHref = platform?.path || "/";
@@ -498,40 +439,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     setShellSearchOpen(false);
   };
 
-  // The app rail, or every app in the panel's tree: the switch's first segment, and the platform's mark (shell/brand-foot).
-  const toggleRail = () => (localStorage.setItem(RAIL_KEY, String(!showRail)), setRailChoice(!showRail));
-  const railMark = { open: showRail, toggle: toggleRail, label: t("web.action.toggle_rail") };
-  const railButton = (
-    <IconButton
-      aria-label={t("web.action.toggle_rail")}
-      aria-pressed={showRail}
-      icon={<LayoutGrid />}
-      className={cn("size-full rounded-[8px] [&_svg]:size-4", showRail ? "border border-line text-accent" : "text-subtle")}
-      onClick={toggleRail}
-    />
-  );
-  const foldButton = (
-    <IconButton
-      aria-label={t("web.action.fold_panel")}
-      aria-expanded={panelOpen}
-      icon={<PanelLeft />}
-      className={cn(
-        panelOpen
-          ? "size-full rounded-[8px] text-subtle hover:bg-background-muted hover:text-foreground [&_svg]:size-4"
-          : "size-9 rounded-[10px] text-subtle hover:bg-background-muted hover:text-foreground",
-        "shrink-0",
-      )}
-      onClick={togglePanel}
-    />
-  );
-  function togglePanel() {
-    if (window.matchMedia("(min-width:1024px)").matches) {
-      setPanelOpen((v) => {
-        localStorage.setItem("gerege_sidebar_open", String(!v));
-        return !v;
-      });
-    } else setMobileOpen((v) => !v);
-  }
   // Only the groups on screen. Expand-all on the Documents menu should not
   // silently reopen everything the operator shut on Billing — the button says
   // what it does to the panel in front of them, and nothing else.
@@ -606,8 +513,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // (shell/sign-out, which the phone's settings call too)
   const logout = () => signOut((href) => router.replace(href));
   const brandTitle = inApp ? selected!.name : tenantLabel;
-  // The drawer's strip of apps: home first, then the apps.
-  const mobileTiles = [homeTile, ...appTiles];
 
   if (isPublic)
     return (
@@ -664,33 +569,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <Building2 className="size-4" aria-hidden />
     </span>
   );
-  const role = user
-    ? [
-        t(homeKind ? "web.role.owner" : user.is_admin ? "web.role.admin" : "web.role.member"),
-        memberCount !== null && t("web.label.members_n", { n: memberCount }),
-      ]
-        .filter(Boolean)
-        .join(" · ")
-    : "";
-  // Where you are: the platform, the app, the screen — each once (here, current: above).
-  // The workspace is named by the panel's card above: the trail is the menu's group, then the page — the
-  // headingless first rows too («Хувь хүн» / «Байгууллага»).
-  // Without the rail the panel is Platform's even on an app's page: the trail reads the app's own menu then.
-  const trail = inApp && !showRail ? appMenus(selected!) : panelMenus;
-  const page =
-    inApp && !showRail
-      ? trail.find(
-          (m) =>
-            m.path &&
-            m.path ===
-              currentPath(
-                pathname,
-                trail.map((x) => x.path || ""),
-              ),
-        )
-      : current;
-  const group = trail.find((m) => m.id === page?.parent_id)?.label;
-  const crumbs = [inApp ? selected!.name : undefined, group, page?.label].filter((c, i, all): c is string => !!c && all.indexOf(c) === i);
   const panelHeader = (
     <PanelHeader
       title={brandTitle}
@@ -843,78 +721,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <GroupModeSwitch {...{ mode: groups.mode, onChange: groups.setMode, fits: menuFits[slot], lead, extra }} />
   );
 
-  // The bar's search over every screen in the menu, ⌘K to reach it: wide in
-  // the v2 bar, short and pushed to the end in the classic one.
-  const searchBox = (className: string) => (
-    <div className={cn("relative min-w-0 max-md:hidden", className)}>
-      <label className="flex h-[42px] items-center gap-2.5 rounded-[12px] border border-line bg-background-subtle px-3 text-sm text-subtle">
-        <Search className="size-4 shrink-0" aria-hidden />
-        <input
-          ref={searchInput}
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t("web.view.global_search")}
-          aria-label={t("base.action.search")}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && results[0]) go(results[0].path);
-            if (e.key === "Escape") {
-              setQuery("");
-              setSearchShown(false);
-            }
-          }}
-          onBlur={() => {
-            if (!query) setSearchShown(false);
-          }}
-          role="combobox"
-          aria-expanded={results.length > 0}
-          aria-controls={searchListId}
-          aria-autocomplete="list"
-          className="min-w-0 flex-1 bg-transparent text-foreground outline-none"
-        />
-        {!query && (
-          <kbd aria-hidden className="rounded-[6px] border border-line bg-surface px-1.5 py-0.5 font-mono text-[11px] font-semibold">
-            ⌘K
-          </kbd>
-        )}
-      </label>
-      {(results.length > 0 || searchEmpty) && (
-        <div
-          id={searchListId}
-          role={results.length > 0 ? "listbox" : undefined}
-          className="absolute inset-x-0 top-full z-dropdown mt-1 rounded-[14px] border border-line bg-popover p-1 shadow-md"
-        >
-          {results.length > 0 ? (
-            results.map((item, i) => (
-              <button
-                key={item.path}
-                type="button"
-                role="option"
-                aria-selected={i === 0}
-                onClick={() => go(item.path)}
-                className={cn(
-                  "flex w-full items-center gap-3 rounded-[10px] px-3 py-2 text-start text-sm outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring",
-                  i === 0 && "bg-background-muted",
-                )}
-              >
-                <span className="shrink-0 text-accent">
-                  <MenuIcon name={item.icon} className="size-4" />
-                </span>
-                <span className="min-w-0 flex-1 truncate font-semibold text-foreground">
-                  {item.app === platform?.name ? item.label : `${item.app} › ${item.label}`}
-                </span>
-              </button>
-            ))
-          ) : (
-            <p role="status" className="px-3 py-2 text-sm text-subtle">
-              {t("web.message.search_empty")}
-            </p>
-          )}
-        </div>
-      )}
-    </div>
-  );
-
   // Бүрхүүл дотор ба төхөөрөмжийн domain шугам дээр: толгой хэсэг ба мобайл
   // навигаци зурагдахгүй — хайлт, хэрэглэгч, нэвтрэлт, цонхны үйлдлүүдийг
   // native тал эзэмшинэ. Хажуугийн цэс нь ЭНД үлдэнэ: тэр бол ажлын мужийн
@@ -1005,265 +811,36 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </BoardAccount>
     );
 
-  // A phone: the mobile prototype's frame (shell/workspace-phone), whichever design the desktop is in.
-  if (phone)
-    return (
-      <Suspense fallback={null}>
-        <WorkspacePhone
-          admin={!!user?.is_admin}
-          person={homeKind}
-          tenant={{ id: user?.tenant_id, slug: user?.tenant_slug, name: tenantLabel }}
-          user={{ name: user?.name, email: user?.email }}
-          apps={appTiles.map((tile) => ({
-            ...tile,
-            // The app's own screens, as the sidebar lists them: a row each under the app's.
-            links: (apps.find((app) => app.id === tile.id)?.menus ?? [])
-              .filter((m) => m.parent_id && m.path)
-              .map((m) => ({ href: m.path!, label: m.label })),
-          }))}
-          memberCount={memberCount}
-          platformMenus={platform?.menus ?? []}
-          onLogout={() => void logout()}
-          banners={banners}
-        >
-          {children}
-        </WorkspacePhone>
-      </Suspense>
-    );
-
-  // The frame is exactly one screen tall and only <main> scrolls. It used to be
-  // min-h-dvh, so a long page scrolled the document: the rail went up with the
-  // content and slid under the header, instead of staying where it was.
+  // An organisation in the person's board frame (the owner, 2026-12-01): no app rail, no header of its own — its places
+  // (its own sections, every installed app, «Удирдлага») in the bar, the open place's screens down the left.
+  const boardPlaces = [
+    ...topRows.map((m) => ({ id: m.id, label: m.label, href: m.path!, icon: m.icon })),
+    ...appSections.map((app) => ({ id: app.id, label: app.name, href: app.path, icon: app.icon })),
+    ...(manageGroup && manageRows[0]
+      ? [{ id: "manage", label: manageGroup.label, href: manageRows[0].path!, icon: manageGroup.icon }]
+      : []),
+  ];
+  const boardRows = (
+    sectionRow ? sectionMenus : section === "manage" ? manageRows : selected && selected.id !== PLATFORM_APP ? appMenus(selected) : []
+  )
+    .filter((m) => m.path)
+    .map((m) => ({ path: m.path!, label: m.label, icon: m.icon }));
   return (
-    <div data-modern-frame className="flex h-dvh flex-col overflow-hidden bg-[var(--c-ground)] text-foreground">
+    <BoardAccount user={user} onLogout={logout}>
       {banners}
-      <div className="flex min-h-0 flex-1">
-        {/* Dual shell, the top bar over the content only. The rail's mark switches organisations; Platform is its first tile. */}
-        {showRail && (
-          <AppRail
-            tiles={[...tiles.filter((tile) => tile.id === PLATFORM_APP), ...appTiles]}
-            store={
-              store && {
-                id: "add-app",
-                href: store.path!,
-                external: false,
-                active: pathname === store.path,
-                label: addLabel,
-                icon: <Plus />,
-              }
-            }
-            label={t("web.label.apps")}
-            edge={<BrandMark rail={{ ...railMark, open: true }} />}
-            brand={
-              <Link href={homeHref} className="rounded-[12px]">
-                {/* eslint-disable-next-line @next/next/no-img-element -- the logo URL is runtime's; the mark leads home (Тойм) */}
-                <img src={brand.logoUrl} width={40} height={40} alt={t("board.home")} className="size-10 shrink-0 rounded-[12px]" />
-              </Link>
-            }
-          />
-        )}
-        {/* The library's rail is `hidden md:flex`; this shell promotes the
-          breakpoint to lg and serves a drawer below it. Beside a rail the
-          panel is fixed-width, so its own collapse control is hidden — the
-          rail already is the icon tier. */}
-        <Sidebar
-          aria-label={t("web.label.app_menu")}
-          header={
-            // As the Easy board's bar (portals/me/board/frame.tsx): an organisation's letters and its name over
-            // the rest (role, members); the platform's logo and name only in a person's own, over «Хувь хүн · Эзэн».
-            // In an organisation the card is the switcher to another one; going home stays the profile dropdown's card
-            // (UserMenu).
-            homeKind ? (
-              <div className="flex min-w-0 items-center gap-2.5">
-                {/* The person's own workspace: their letters and name (the platform's is the panel's foot, shell/brand-foot). */}
-                <span className="initials grid size-10 shrink-0 place-items-center text-xs">{initialsOf(user?.name ?? "")}</span>
-                <span className="flex min-w-0 flex-col leading-tight">
-                  <b className="truncate text-[length:var(--fs-nav)] font-bold text-foreground">{user?.name || brand.shortName}</b>
-                  <span className="truncate text-xs text-subtle">{[tenantLabel, role].filter(Boolean).join(" · ")}</span>
-                </span>
-              </div>
-            ) : (
-              <TenantSwitcher current={user?.tenant_id} currentName={tenantLabel} variant="panel" sub={role}>
-                {/* The organisation's letters, as its card in the account menu. */}
-                <span aria-hidden className="initials grid size-9 shrink-0 place-items-center text-xs">
-                  {initialsOf(tenantLabel)}
-                </span>
-              </TenantSwitcher>
-            )
-          }
-          footer={<PanelFoot rail={homeKind ? undefined : railMark}>{groupSwitch("panel", foldButton, railButton)}</PanelFoot>}
-          className={cn(
-            "h-auto w-72 bg-surface md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3 [&_[data-menu-head]]:-mt-2",
-            panelOpen && "lg:flex",
-          )}
-        >
-          {panel()}
-        </Sidebar>
-        {/* Folded, from lg: the panel's icons rather than nothing. */}
-        {!panelOpen && selected && (
-          <MiniPanel
-            foot={foldButton}
-            tree={menuTree(panelMenus, pathname)}
-            label={t("web.label.app_menu")}
-            mark={
-              <span aria-hidden className="initials grid size-10 place-items-center text-xs">
-                {initialsOf(tenantLabel)}
-              </span>
-            }
-          />
-        )}
-        <div className="relative flex min-w-0 flex-1 flex-col">
-          <TopNav
-            className="h-[72px] shrink-0 gap-5 border-transparent bg-transparent px-5 max-sm:px-4 lg:grid-cols-[minmax(0,1fr)_280px_minmax(0,1fr)]"
-            logo={
-              <div className="flex min-w-0 items-center gap-2">
-                {/* Below lg the drawer; from lg the panel folds from its foot (foldButton). */}
-                <IconButton
-                  ref={drawerTrigger}
-                  aria-label={t("web.action.toggle_menu")}
-                  aria-expanded={mobileOpen}
-                  icon={<HamburgerIcon />}
-                  className={cn(BOXED, "lg:hidden")}
-                  onClick={togglePanel}
-                />
-                {/* Which app the panel shows: the trail the dual shell's bar carries.
-            Named here once — the panel below it lists only the screens. */}
-                {/* The bar's sections from lg (the trail below it); the panel lists the chosen one's screens. */}
-                {sectioned ? (
-                  <nav
-                    aria-label={t("board.switch")}
-                    className="ms-2 hidden items-center gap-1 rounded-[16px] border border-line bg-surface p-1 shadow-xs lg:flex"
-                  >
-                    {sections.map((item) => (
-                      <Link
-                        key={item.id}
-                        href={item.href}
-                        data-bar-section
-                        aria-current={item.id === section ? "page" : undefined}
-                        className={cn(
-                          "flex h-10 items-center rounded-[12px] px-3.5 text-[length:var(--t-14)] font-bold whitespace-nowrap",
-                          "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                          item.id === section ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted",
-                        )}
-                      >
-                        {item.label}
-                      </Link>
-                    ))}
-                  </nav>
-                ) : null}
-                <nav
-                  aria-label={t("web.label.breadcrumb")}
-                  className={cn("ms-1 hidden min-w-0 items-center gap-2 text-sm sm:flex", sectioned && "lg:hidden")}
-                >
-                  {crumbs.map((crumb, i) =>
-                    i === crumbs.length - 1 ? (
-                      <strong key={crumb} className="truncate text-foreground" aria-current="page">
-                        {crumb}
-                      </strong>
-                    ) : (
-                      <React.Fragment key={crumb}>
-                        <span className="shrink-0 font-semibold text-subtle max-md:hidden">{crumb}</span>
-                        <ChevronRight className="org-ghost size-3.5 shrink-0 max-md:hidden" aria-hidden />
-                      </React.Fragment>
-                    ),
-                  )}
-                </nav>
-              </div>
-            }
-            actions={
-              <>
-                {searchShown ? (
-                  searchBox("w-60 me-1")
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setSearchShown(true)}
-                    aria-label={t("base.action.search")}
-                    title={`${t("base.action.search")} (⌘K)`}
-                    className="grid size-[42px] place-items-center rounded-full! border border-line bg-surface text-foreground outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring max-md:hidden [&_svg]:size-[18px]"
-                  >
-                    <Search aria-hidden />
-                  </button>
-                )}
-                {/* «Work», the assistant's dashboard of its own (/work, src/features/work): beside the bell, as the bell is drawn. */}
-                <Link
-                  href="/work"
-                  aria-label={t("home.work.brand")}
-                  title={t("home.work.brand")}
-                  className="grid size-[42px] place-items-center rounded-full! border border-line bg-surface text-foreground outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"
-                >
-                  <Sparkles aria-hidden />
-                </Link>
-                {/* What the person's AI assistants sent («Мессеж» › «AI-аас ирсэн»): theirs alone, beside the bell. */}
-                {homeKind ? (
-                  <Link
-                    href="/account/messages/received"
-                    aria-label={t("home.received.title")}
-                    title={t("home.received.title")}
-                    className="grid size-[42px] place-items-center rounded-full! border border-line bg-surface text-foreground outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"
-                  >
-                    <BotMessageSquare aria-hidden />
-                  </Link>
-                ) : null}
-                <NotificationBell appName={(id) => apps.find((app) => app.id === id)?.name} />
-                <span aria-hidden className="mx-1.5 hidden h-7 w-px bg-line sm:block" />
-                {/* An organisation's: over the right panel, as wide as it (app/shell-head.css data-account-side). */}
-                <div data-account-side={homeKind ? undefined : ""} className="flex">
-                  <UserMenu user={user} onLogout={logout} links={homeKind ? undefined : orgQuickLinks(manageRows, user?.tenant_slug, t)} />
-                </div>
-              </>
-            }
-          />
-
-          {/* `relative`, so an sr-only label deep in a long page resolves against
-          this pane and not the document. Below lg the 4rem tab bar is fixed
-          over the page, and the padding keeps the last row above it. */}
-          {/* The work area and, from lg, the right column (shared/board-side): a screen's own actions or what it picked —
-              never a fixed page; with nothing in it, no column (app/board-area.css). Not beside the messenger. */}
-          <div className="flex min-h-0 flex-1">
-            <main
-              id="main"
-              data-work-area
-              tabIndex={-1}
-              className="@container relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 pt-4 outline-none sm:p-6 sm:pt-4 lg:mb-5 lg:rounded-[var(--r-panel)] lg:border lg:border-line lg:bg-surface lg:p-6 max-lg:pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
-            >
-              <ScreenName.Provider value={screenName}>{children}</ScreenName.Provider>
-            </main>
-            {!homeKind && user ? (
-              <div
-                data-side-column
-                className="mx-5 mb-5 hidden w-[340px] shrink-0 overflow-y-auto rounded-[var(--r-panel)] border border-line bg-surface lg:block"
-              >
-                <div id={BOARD_SIDE} className="peer" />
-                {/* A screen that has nothing to help with says so, under its menu row's name. */}
-                <div className="peer-[:not(:empty)]:hidden">
-                  <SideEmpty title={screenName ?? sections.find((item) => item.id === section)?.label ?? tenantLabel} />
-                </div>
-              </div>
-            ) : null}
-          </div>
-          <WorkAreaMark name={inApp ? selected!.name : brand.name} version={inApp ? (appVersions[selected!.id] ?? "") : undefined} />
-        </div>
-      </div>
-
-      {/* Below lg the rail and the panel slide in together as a drawer. Escape,
-        the backdrop and the focus trap are the Sheet's; a destination chosen
-        inside it closes it, a tile only switches the panel. */}
-      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" showClose={false} aria-describedby={undefined} returnFocusTo={drawerTrigger} className="w-72 p-0">
-          <SheetTitle className="sr-only">{t("web.label.app_menu")}</SheetTitle>
-          <Sidebar
-            aria-label={t("web.label.app_menu")}
-            header={<ModuleStrip tiles={mobileTiles} label={t("web.label.apps")} />}
-            footer={groupSwitch("drawer") || undefined}
-            className="flex h-full w-full border-r-0 [&>button:last-child]:hidden"
-          >
-            <div className="border-b border-border px-3 pb-3">{panelHeader}</div>
-            {panel(() => setMobileOpen(false), "drawer")}
-          </Sidebar>
-        </SheetContent>
-      </Sheet>
-    </div>
+      <BoardShell
+        pathname={pathname}
+        menus={menus}
+        org={{
+          places: boardPlaces.map((p) => [p.href, p.label, p.id === section, 0, <MenuIcon key="i" name={p.icon} />]),
+          rows: boardRows,
+          title: boardPlaces.find((p) => p.id === section)?.label ?? tenantLabel,
+          sub: sectionNote(section, t),
+        }}
+      >
+        <ScreenName.Provider value={screenName}>{children}</ScreenName.Provider>
+      </BoardShell>
+    </BoardAccount>
   );
 }
 

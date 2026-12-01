@@ -86,15 +86,16 @@ html:not([data-focus="strong"]) [data-slot="sidebar"] :is(a, button):not([aria-c
   background-color: var(--color-surface-hover);
 }
 
-/* The bar's sections are words, underlined when current: no box on hover, focus or click. */
-[data-slot="top-nav"] a[data-bar-section] {
+/* The bar's sections: in the modern frames a pill (shared/frame-panels place) that draws its own focus ring;
+   elsewhere words, underlined when current. */
+[data-slot="top-nav"]:not([data-modern-frame] *) a[data-bar-section] {
   outline: none;
   box-shadow: none;
 }
-[data-slot="top-nav"] a[data-bar-section][aria-current="page"] {
+[data-slot="top-nav"]:not([data-modern-frame] *) a[data-bar-section][aria-current="page"] {
   box-shadow: inset 0 -3px 0 currentColor;
 }
-[data-slot="top-nav"] a[data-bar-section]:focus-visible {
+[data-slot="top-nav"]:not([data-modern-frame] *) a[data-bar-section]:focus-visible {
   text-decoration: underline;
 }
 

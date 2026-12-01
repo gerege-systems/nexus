@@ -106,7 +106,7 @@ export function SideMenu({
     );
   return (
     <nav aria-label={label} data-board-menu className="flex flex-col gap-2">
-      <div className={cn(tray, "self-start overflow-x-auto lg:hidden")}>
+      <div className={cn(tray, "max-w-full self-start overflow-x-auto lg:hidden")}>
         {items.map((item) =>
           item.key === current ? (
             <Row key={item.key} item={item} aria-current="page" className={tileOn}>
@@ -169,13 +169,13 @@ export function WithMenu({ menu, children }: { menu: React.ReactNode; children: 
       data-three
       className={cn(
         // Three panels on the ground (esign's): white, 24px corners, 20px between and around them.
-        "grid items-start gap-7 lg:gap-5 lg:px-5 lg:pb-5",
+        "grid grid-cols-[minmax(0,1fr)] items-start gap-7 lg:gap-5 lg:px-5 lg:pb-5",
         open ? "lg:grid-cols-[310px_minmax(0,1fr)_340px]" : "lg:grid-cols-[72px_minmax(0,1fr)_340px]",
       )}
     >
       <div
         className={cn(
-          "lg:sticky lg:top-[72px] lg:flex lg:h-[calc(100dvh-92px)] lg:flex-col lg:overflow-y-auto lg:rounded-[var(--r-panel)] lg:border lg:border-line lg:bg-surface lg:pt-4",
+          "min-w-0 lg:sticky lg:top-[72px] lg:flex lg:h-[calc(100dvh-92px)] lg:flex-col lg:overflow-y-auto lg:rounded-[var(--r-panel)] lg:border lg:border-line lg:bg-surface lg:pt-4",
           open ? "lg:px-4" : "lg:px-0",
         )}
       >

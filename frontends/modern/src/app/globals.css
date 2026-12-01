@@ -408,12 +408,6 @@ a.org-step:hover,
 button.org-step:hover {
   border-color: var(--tone-fg);
 }
-.org-locked {
-  background: repeating-linear-gradient(0deg, var(--card) 0 43px, #f4f6fa 43px 44px);
-}
-.dark .org-locked {
-  background: repeating-linear-gradient(0deg, var(--card) 0 43px, var(--background-subtle) 43px 44px);
-}
 .org-tab[aria-selected="true"],
 .org-tab[data-state="active"] {
   background: var(--accent-subtle) !important;

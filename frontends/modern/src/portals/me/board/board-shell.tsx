@@ -98,13 +98,58 @@ function WithSide({ pathname, menus, children }: { pathname: string; menus: Boar
 /** The person's home, where signing in lands. */
 export const PERSON_HOME = "/account/dashboard";
 
-export function BoardShell({ pathname, menus, children }: { pathname: string; menus: BoardMenu[]; children: React.ReactNode }) {
+/**
+ * An organisation in the same frame as a person's home (the owner, 2026-12-01: «байгууллагын орчныг хувийн орчинтой
+ * ижил болго»): no app rail, no header of its own — its places in the bar, the open place's screens down the left.
+ */
+export type OrgBoard = {
+  places: NonNullable<React.ComponentProps<typeof BoardFrame>["places"]>;
+  rows: { path: string; label: string; icon?: string }[];
+  title: string;
+  sub?: string;
+};
+
+export function BoardShell({
+  pathname,
+  menus,
+  org,
+  children,
+}: {
+  pathname: string;
+  menus: BoardMenu[];
+  org?: OrgBoard;
+  children: React.ReactNode;
+}) {
   const { me } = useAccess();
   const asks = useAsks();
   // «Харилцагчид» is a section of the bar, the messenger the whole width: its partners and requests are its own filters.
   const messages = pathname === "/account/messages" || pathname.startsWith("/account/messages/");
   // «Самбар»: the overview and the report, the bar's section with its own two-row menu.
   const dash = pathname === PERSON_HOME ? "home" : pathname === "/account/report" ? "report" : null;
+  if (org) {
+    const inMessages = /^\/org\/[^/]+\/messages(\/|$)/.test(pathname);
+    const here = org.rows.filter((r) => holds(pathname, r.path)).sort((a, b) => b.path.length - a.path.length)[0];
+    return (
+      <BoardFrame side="org" me={me?.name || ""} places={org.places} messages={inMessages}>
+        {inMessages || org.rows.length === 0 ? (
+          children
+        ) : (
+          <WithMenu
+            menu={
+              <SideMenu
+                label={org.title}
+                sub={org.sub}
+                current={here?.path ?? ""}
+                items={org.rows.map((r) => ({ key: r.path, href: r.path, icon: <MenuIcon name={r.icon} />, label: r.label }))}
+              />
+            }
+          >
+            {children}
+          </WithMenu>
+        )}
+      </BoardFrame>
+    );
+  }
   return (
     <BoardFrame side="me" me={me?.name || ""} waiting={asks?.length ?? 0} messages={messages}>
       {messages ? (

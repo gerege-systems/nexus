@@ -23,6 +23,7 @@ const route = vi.hoisted(() => ({ pathname: "/account/dashboard", push: vi.fn() 
 const shell = vi.hoisted(() => ({ inShell: false }));
 const api = vi.hoisted(() => ({
   getMyUnreadCount: vi.fn(async () => ({ unread: 0 })),
+  getMyNotifications: vi.fn(async () => ({ items: [] })),
   getMe: vi.fn(async () => ({ id: "u-1", name: "Батболд", workspace_kind: "none" })),
   getMenus: vi.fn(async () => [
     {
@@ -136,45 +137,15 @@ function shellOnAPhone() {
   );
 }
 
-test("the hamburger opens a drawer that carries the current app's screens", async () => {
+test("a narrow screen has no drawer: the places ride along the bottom, in the board's frame", async () => {
+  // The owner, 2026-12-01: an organisation is drawn as a home is (portals/me/board) — no hamburger and no drawer;
+  // a phone's places are the bar along the bottom, the open place's screens a row of tiles over the screen.
   shellOnAPhone();
   await screen.findByText("дэлгэцийн агуулга");
-
-  // Shut: no dialog, and the button says so.
+  expect(screen.queryByRole("button", { name: "web.action.toggle_menu" })).toBeNull();
   expect(screen.queryByRole("dialog")).toBeNull();
-  const [hamburger] = screen.getAllByRole("button", { name: "web.action.toggle_menu" });
-  expect(hamburger.getAttribute("aria-expanded")).toBe("false");
-
-  await userEvent.click(hamburger);
-
-  const drawer = await screen.findByRole("dialog", { name: "web.label.app_menu" });
-  // The panel's screens are reachable inside it, and the rail's tiles ride
-  // along as a strip — Settings among them, so a phone can reach it too.
-  expect(
-    within(drawer)
-      .getByRole("link", { name: /Миний данс/ })
-      .getAttribute("href"),
-  ).toBe("/account/profile");
-  expect(within(drawer).getByRole("link", { name: "Тохиргоо" }).getAttribute("href")).toBe("/org/settings/appearance");
-  await waitFor(() => expect(hamburger.getAttribute("aria-expanded")).toBe("true"));
-
-  // Escape closes it, as it does every other layer in the shell.
-  await userEvent.keyboard("{Escape}");
-  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-});
-
-test("choosing a screen inside the drawer closes it", async () => {
-  shellOnAPhone();
-  await screen.findByText("дэлгэцийн агуулга");
-  await userEvent.click(screen.getAllByRole("button", { name: "web.action.toggle_menu" })[0]);
-  const drawer = await screen.findByRole("dialog", { name: "web.label.app_menu" });
-
-  // jsdom cannot navigate and says so loudly when a link is followed; the
-  // shell's own handler runs regardless, and it is the one under test.
-  document.addEventListener("click", (event) => event.preventDefault(), { capture: true, once: true });
-  await userEvent.click(within(drawer).getByRole("link", { name: /Миний данс/ }));
-
-  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(document.querySelector("[data-board-head]")).not.toBeNull();
+  expect(document.querySelector("nav.nx-tab-pill")).not.toBeNull();
 });
 
 test("inside the native shell the panel is part of the layout, never a drawer", async () => {
