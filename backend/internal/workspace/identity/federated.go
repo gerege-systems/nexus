@@ -36,7 +36,7 @@ func SetSignInButtons(list []nexus.SignInButton) {
 		switch {
 		case !buttonKey.MatchString(b.Key) || slices.Contains(reservedKeys, b.Key):
 			slog.Error("a sign-in button's key is not usable; it is not offered", "key", b.Key)
-		case b.Issuer == "" || b.StartURL == "":
+		case b.Issuer == "" || (b.StartURL == "" && !b.Hidden):
 			slog.Error("a sign-in button has no issuer or start; it is not offered", "key", b.Key)
 		case slices.ContainsFunc(buttons, func(o nexus.SignInButton) bool { return o.Key == b.Key || o.Issuer == b.Issuer }):
 			slog.Error("two sign-in buttons share a key or an issuer; the later is not offered", "key", b.Key)
@@ -50,8 +50,10 @@ func SetSignInButtons(list []nexus.SignInButton) {
 var reservedKeys = []string{"sso", "bind", "embed", "eid", "passkey", "login", "logout", "device-grants"}
 
 // OwnButtons is whether the distribution brought its own buttons, and so the
-// core offers none of its own.
-func OwnButtons() bool { return len(buttons) > 0 }
+// core offers none of its own. A hidden one is no button: it takes nothing away.
+func OwnButtons() bool {
+	return slices.ContainsFunc(buttons, func(b nexus.SignInButton) bool { return !b.Hidden })
+}
 
 func buttonOn(b nexus.SignInButton) bool { return b.Enabled == nil || b.Enabled() }
 
@@ -159,7 +161,7 @@ func proven(id nexus.FederatedIdentity) *ssoclient.Identity {
 func ownLogins() []map[string]string {
 	logins := []map[string]string{}
 	for _, b := range buttons {
-		if !buttonOn(b) {
+		if !buttonOn(b) || b.Hidden {
 			continue
 		}
 		login := map[string]string{"key": b.Key, "name": b.Name, "start_url": b.StartURL}
