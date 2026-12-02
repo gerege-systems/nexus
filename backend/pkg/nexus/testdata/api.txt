@@ -385,6 +385,7 @@
   SecretSealer.Open(ciphertext []byte) ([]byte, error)
   SecretSealer.Seal(plaintext []byte) ([]byte, error)
   SignInButton.Enabled func() bool
+  SignInButton.Hidden bool
   SignInButton.Issuer string
   SignInButton.Key string
   SignInButton.Name string

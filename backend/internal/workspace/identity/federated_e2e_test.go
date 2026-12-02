@@ -16,6 +16,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -112,5 +113,39 @@ func TestSignInButtonsRefuseWhatTheyCannotServe(t *testing.T) {
 	})
 	if got := ownLogins(); len(got) != 1 || got[0]["key"] != "ok" || got[0]["name"] != "OK" || got[0]["peer"] != "true" {
 		t.Errorf("offered %v, want the one usable, switched-on button", got)
+	}
+}
+
+// A hidden way in is started by the distribution, not offered: the core's own
+// buttons stay, the screen lists nothing of it, and it still lands on the rail
+// — e-ID the first time, a session the next.
+func TestAHiddenWayInKeepsTheCoresButtonsAndLandsOnTheRail(t *testing.T) {
+	f := newBindFixture(t)
+	issuer := "chat-" + uuid.NewString()
+	SetSignInButtons([]nexus.SignInButton{{Key: "chat", Name: "Chat", Issuer: issuer, Hidden: true}})
+	t.Cleanup(func() { SetSignInButtons(nil) })
+	if OwnButtons() {
+		t.Error("a hidden way in took the core's buttons away")
+	}
+	if got := ownLogins(); len(got) != 0 {
+		t.Errorf("the sign-in screen offers %v, want nothing of the hidden way in", got)
+	}
+	fed := f.server.AsFederatedSignIn()
+	id := nexus.FederatedIdentity{Subject: "s-" + uuid.NewString(), Name: "Chat person"}
+	signIn := func() string {
+		rec := httptest.NewRecorder()
+		fed.SignIn(rec, httptest.NewRequest(http.MethodGet, "https://nexus.test.invalid/api/v1/chat/sign-in", nil), "chat", id, "/account/dashboard")
+		f.callbackCookies = rec.Result().Cookies()
+		return rec.Header().Get("Location")
+	}
+	token := bindingTokenFrom(t, signIn())
+	if rec := f.completeEID(t, token); rec.Code != http.StatusOK {
+		t.Fatalf("the first sign-in failed with %d: %s", rec.Code, rec.Body.String())
+	}
+	if loc := signIn(); strings.Contains(loc, "/login/bind") || !strings.HasSuffix(loc, "/account/dashboard") {
+		t.Errorf("the second sign-in went to %q, want the dashboard with no e-ID", loc)
+	}
+	if !slices.ContainsFunc(f.callbackCookies, func(c *http.Cookie) bool { return c.Name == auth.SessionCookieName && c.Value != "" }) {
+		t.Error("the second sign-in set no session")
 	}
 }

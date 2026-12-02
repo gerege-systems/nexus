@@ -40,6 +40,12 @@ type SignInButton struct {
 	StartURL string
 	// Enabled is asked on every request; nil is always on.
 	Enabled func() bool
+	// Hidden is a way in with no button: the distribution starts it itself,
+	// from somewhere the person already is (a chat that proved who wrote to
+	// it, a device it paired). It is not on the screen and does not take the
+	// core's buttons away; StartURL may be empty. The rest is any button's: a
+	// first sign-in waits on e-ID, then the identity alone opens a session.
+	Hidden bool
 }
 
 // FederatedIdentity is an account at a provider, as the provider proved it.
