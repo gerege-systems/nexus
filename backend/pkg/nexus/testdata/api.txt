@@ -94,8 +94,10 @@
   FederatedIdentity.Email string
   FederatedIdentity.EmailVerified bool
   FederatedIdentity.Name string
+  FederatedIdentity.Start string
   FederatedIdentity.Subject string
   FederatedSignIn.Allowed() bool
+  FederatedSignIn.Begin(w http.ResponseWriter, r *http.Request, key string) (start string)
   FederatedSignIn.CanLink(r *http.Request) (reason string)
   FederatedSignIn.Fail(w http.ResponseWriter, r *http.Request, key, reason string, link bool)
   FederatedSignIn.Link(w http.ResponseWriter, r *http.Request, key string, id FederatedIdentity, next string)

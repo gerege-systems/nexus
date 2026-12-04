@@ -12,11 +12,17 @@
 package identity
 
 import (
+	"crypto/rand"
+	"crypto/subtle"
+	"encoding/hex"
 	"log/slog"
 	"net/http"
 	"regexp"
 	"slices"
+	"time"
 
+	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/platform/secrethash"
 	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoclient"
@@ -78,10 +84,68 @@ type federated struct{ h *Handlers }
 
 func (f federated) Allowed() bool { return f.h.LocalLoginAllowed() }
 
+// A hidden way in is started by the distribution, often from a link a chat
+// or a device sent — and a link is a thing that can be forwarded. A sign-in
+// that trusted the link alone would open the sender's account in whatever
+// browser clicked it (login CSRF), or park the sender's identity with a
+// gerege_bind cookie in the recipient's browser, whose e-ID approval would
+// then attach it to the recipient's account (binding.go). So a hidden sign-in
+// has to be finished by the browser that began it: Begin sets a cookie there
+// carrying the start's digest and the button's key, the distribution carries
+// the start through its own flow, and SignIn requires the two to agree.
+const hiddenStartCookieName = "gerege_signin_start"
+
+// hiddenStartTTL is how long a started hidden sign-in may take: long enough to
+// switch to a chat app and back.
+const hiddenStartTTL = 15 * time.Minute
+
+// hiddenStartCookiePath is the whole plane: the distribution finishes on its
+// own routes, which the core does not know.
+const hiddenStartCookiePath = "/"
+
+func hiddenStartValue(key, start string) string { return key + "." + secrethash.Hex(start) }
+
+func (f federated) Begin(w http.ResponseWriter, r *http.Request, key string) string {
+	b, ok := button(key)
+	if !ok || !b.Hidden || !buttonOn(b) || !f.h.LocalLoginAllowed() {
+		return ""
+	}
+	buf := make([]byte, 32)
+	if _, err := rand.Read(buf); err != nil {
+		slog.Error("could not start a hidden sign-in", "provider", key, "error", err)
+		return ""
+	}
+	start := hex.EncodeToString(buf)
+	httpx.SetCookie(w, hiddenStartCookieName, hiddenStartValue(key, start), hiddenStartCookiePath, int(hiddenStartTTL.Seconds()))
+	return start
+}
+
+// holdsHiddenStart says whether r's browser was given start for key by Begin.
+// Constant-time: the cookie carries a digest of the secret.
+func holdsHiddenStart(r *http.Request, key, start string) bool {
+	if start == "" {
+		return false
+	}
+	cookie, err := r.Cookie(hiddenStartCookieName)
+	if err != nil || cookie.Value == "" {
+		return false
+	}
+	return subtle.ConstantTimeCompare([]byte(cookie.Value), []byte(hiddenStartValue(key, start))) == 1
+}
+
 func (f federated) SignIn(w http.ResponseWriter, r *http.Request, key string, id nexus.FederatedIdentity, next string) {
 	b, ok := f.ready(w, r, key, id, false)
 	if !ok {
 		return
+	}
+	if b.Hidden {
+		if !holdsHiddenStart(r, key, id.Start) {
+			slog.Warn("a hidden sign-in was finished by a browser that did not begin it", "provider", key)
+			f.Fail(w, r, key, linkNotAskedFor, false)
+			return
+		}
+		// Spent: one start, one sign-in.
+		httpx.ClearCookie(w, hiddenStartCookieName, hiddenStartCookiePath)
 	}
 	f.h.signInSocial(w, r, asSocial(b), proven(id), ssoclient.SafeNext(next, defaultLandingPath), socialFailure(asSocial(b)))
 }

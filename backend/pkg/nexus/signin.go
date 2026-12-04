@@ -45,6 +45,15 @@ type SignInButton struct {
 	// it, a device it paired). It is not on the screen and does not take the
 	// core's buttons away; StartURL may be empty. The rest is any button's: a
 	// first sign-in waits on e-ID, then the identity alone opens a session.
+	//
+	// It must begin in the browser that will finish it. The distribution calls
+	// FederatedSignIn.Begin from that browser's request, carries the start it
+	// returns through its own flow (the chat's deep link, the pairing code)
+	// and hands it back in FederatedIdentity.Start; SignIn refuses a hidden
+	// sign-in whose start this browser was not given. Without that, a sign-in
+	// link proved for one person's chat and forwarded to another would sign
+	// the second into the first's account, or bind the first's identity to
+	// the second's on their e-ID approval.
 	Hidden bool
 }
 
@@ -59,6 +68,10 @@ type FederatedIdentity struct {
 	EmailVerified bool
 	// Claims is what the provider said, shown to the person on their profile.
 	Claims map[string]any
+	// Start is what FederatedSignIn.Begin returned for this sign-in, carried
+	// through the provider's flow. Required for a Hidden button; ignored for
+	// any other.
+	Start string
 }
 
 // FederatedSignIn finishes what a distribution's button started. Each method
@@ -68,9 +81,15 @@ type FederatedSignIn interface {
 	// Allowed is false on a deployment that federates (SSO_CLIENT_ISSUER): its
 	// own ways in are closed, the distribution's buttons with them.
 	Allowed() bool
+	// Begin starts a Hidden button's sign-in in the browser r came from: it
+	// sets a short-lived cookie there and returns the start the distribution
+	// carries to SignIn in FederatedIdentity.Start. Empty when key is not a
+	// hidden button that is on, on a deployment whose own ways in are open.
+	Begin(w http.ResponseWriter, r *http.Request, key string) (start string)
 	// SignIn opens a session for the account that holds id, or parks id and
 	// sends the person to prove themselves with e-ID once. next is a path in
-	// the shell.
+	// the shell. For a Hidden button it first requires id.Start to be the one
+	// Begin gave this browser, and spends it.
 	SignIn(w http.ResponseWriter, r *http.Request, key string, id FederatedIdentity, next string)
 	// CanLink is whether r's session may add a provider: empty when it may,
 	// otherwise the reason to hand Fail(link: true).

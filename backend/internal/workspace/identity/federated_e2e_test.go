@@ -132,9 +132,31 @@ func TestAHiddenWayInKeepsTheCoresButtonsAndLandsOnTheRail(t *testing.T) {
 	}
 	fed := f.server.AsFederatedSignIn()
 	id := nexus.FederatedIdentity{Subject: "s-" + uuid.NewString(), Name: "Chat person"}
+	// A link forwarded to a browser that did not begin the sign-in names
+	// nothing there: no binding cookie, no session.
+	forwarded := httptest.NewRecorder()
+	fed.SignIn(forwarded, httptest.NewRequest(http.MethodGet, "https://nexus.test.invalid/api/v1/chat/sign-in", nil), "chat", id, "/account/dashboard")
+	if loc := forwarded.Header().Get("Location"); strings.Contains(loc, "/login/bind") {
+		t.Errorf("a hidden sign-in with no start went to %q, want a refusal", loc)
+	}
+	if slices.ContainsFunc(forwarded.Result().Cookies(), func(c *http.Cookie) bool {
+		return (c.Name == bindingCookieName || c.Name == auth.SessionCookieName) && c.Value != ""
+	}) {
+		t.Error("a hidden sign-in with no start set a binding or session cookie")
+	}
 	signIn := func() string {
+		begin := httptest.NewRecorder()
+		started := id
+		started.Start = fed.Begin(begin, httptest.NewRequest(http.MethodGet, "https://nexus.test.invalid/api/v1/chat/start", nil), "chat")
+		if started.Start == "" {
+			t.Fatal("Begin gave no start for a hidden button")
+		}
+		req := httptest.NewRequest(http.MethodGet, "https://nexus.test.invalid/api/v1/chat/sign-in", nil)
+		for _, c := range begin.Result().Cookies() {
+			req.AddCookie(c)
+		}
 		rec := httptest.NewRecorder()
-		fed.SignIn(rec, httptest.NewRequest(http.MethodGet, "https://nexus.test.invalid/api/v1/chat/sign-in", nil), "chat", id, "/account/dashboard")
+		fed.SignIn(rec, req, "chat", started, "/account/dashboard")
 		f.callbackCookies = rec.Result().Cookies()
 		return rec.Header().Get("Location")
 	}
