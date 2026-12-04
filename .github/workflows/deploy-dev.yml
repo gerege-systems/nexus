@@ -110,12 +110,44 @@ jobs:
     env:
       TAG: ${{ inputs.tag || github.event.workflow_run.head_sha || github.sha }}
     steps:
+      # workflow_run fires once per finished CI run, and CI runs of merges
+      # close together can finish out of order: the last to finish would roll
+      # out, so an older merge could replace a newer one. A run following CI,
+      # or started by hand without a `tag`, therefore rolls out only main's
+      # current head and stands down (successfully, with a notice) otherwise;
+      # the newer commit's own CI run brings its rollout. A manual run with an
+      # explicit `tag` is a deliberate choice (a rollback, say) and is not
+      # checked. curl rather than gh: the self-hosted runner is not promised
+      # to have gh. `contents: read` covers the call.
+      - name: Stand down unless this is main's head
+        id: head
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPLICIT_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || '' }}
+        run: |
+          set -euo pipefail
+          if [ -n "$EXPLICIT_TAG" ]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          head=$(curl -fsS --max-time 20 -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github.sha" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/commits/main")
+          [[ "$head" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::could not read main's head commit; nothing was rolled out."; exit 1; }
+          if [ "$head" != "$TAG" ]; then
+            echo "::notice::$TAG is no longer main's head ($head); standing down, that commit's own rollout follows its CI run."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
       # Read here, in a step, rather than in the job's `env`: an environment's
       # variables exist once the job has been given its environment. Each value
       # ends up inside a command line on the app host, so each has to be a
       # plain name or path — and so does the tag, which a manual run types in.
       # Names are printed on failure, values never.
       - name: Check the rollout target is configured
+        if: steps.head.outputs.go == 'true'
         shell: bash
         env:
           DEPLOY_SSH_HOST: ${{ vars.DEPLOY_SSH_HOST }}
@@ -148,6 +180,7 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Pull images on the app host
+        if: steps.head.outputs.go == 'true'
         env:
           TOKEN: ${{ github.token }}
           ACTOR: ${{ github.actor }}
@@ -174,6 +207,7 @@ jobs:
       # one `rollback-to: <tag>` line, which the summary below reads; container
       # log lines carry a service prefix and cannot start with it.
       - name: Roll out
+        if: steps.head.outputs.go == 'true'
         run: |
           set -euo pipefail
           log="$RUNNER_TEMP/rollout.log"
@@ -224,7 +258,25 @@ jobs:
           # `up` itself fails when migrate exits non-zero or a dependency turns
           # unhealthy; that is a failed rollout too, not a reason to stop here.
           if docker compose up -d --remove-orphans && healthy "$HEALTH_WINDOW"; then
-            echo "healthy on $TAG"; docker image prune -f >/dev/null; exit 0
+            echo "healthy on $TAG"
+            # `prune -f` removes only dangling images, and every rollout leaves
+            # a fully tagged one behind, so old SHA images used to pile up.
+            # This stack's images are the ones compose now names with $TAG;
+            # of those repositories every tag other than $TAG and $prev (kept
+            # for a rollback) goes. Best effort: an image still in use fails
+            # to delete and stays, and nothing here fails the rollout.
+            docker compose config --images 2>/dev/null | grep -F ":$TAG" | sed "s|:$TAG\$||" | sort -u |
+              while read -r repo; do
+                docker image ls --format '{{.Repository}}:{{.Tag}}' "$repo" |
+                  while read -r ref; do
+                    t=${ref##*:}
+                    if [ "$t" != "$TAG" ] && [ "$t" != "$prev" ]; then
+                      docker image rm "$ref" >/dev/null 2>&1 || true
+                    fi
+                  done
+              done || true
+            docker image prune -f >/dev/null || true
+            exit 0
           fi
           echo "::error::$TAG did not become healthy within ${HEALTH_WINDOW}s"
           diagnose "new tag $TAG"
@@ -272,6 +324,7 @@ jobs:
           exit 1
 
       - name: Verify public HTTPS
+        if: steps.head.outputs.go == 'true'
         run: |
           set -euo pipefail
           test "$(curl -sS -o /dev/null -w '%{http_code}' https://nexus.gerege.net/health)" = 200
