@@ -302,8 +302,30 @@ func (s *Store) MailPending(ctx context.Context, send Mailer) (int, error) {
 	}
 
 	origin := strings.TrimRight(strings.TrimSpace(os.Getenv("PUBLIC_ORIGIN")), "/")
+	// Outcomes are recorded on a context that outlives a shutdown, and mails
+	// claimed but not attempted go back to 'pending' on an early return, so a
+	// database error or a restart mid-batch does not leave them 'claimed'.
+	recordCtx := context.WithoutCancel(ctx)
+	next := 0
+	defer func() {
+		if next >= len(batch) {
+			return
+		}
+		ids := make([]string, 0, len(batch)-next)
+		for _, m := range batch[next:] {
+			ids = append(ids, m.id)
+		}
+		if _, err := s.db.Exec(recordCtx, `
+			UPDATE registry.notifications SET email_state = 'pending'
+			 WHERE id = ANY($1::uuid[]) AND email_state = 'claimed'`, ids); err != nil {
+			slog.Error("could not release unsent notification mail", "count", len(ids), "error", err)
+		}
+	}()
 	sent := 0
-	for _, m := range batch {
+	for i, m := range batch {
+		if err := ctx.Err(); err != nil {
+			return sent, err
+		}
 		text := m.body
 		if m.link != "" {
 			text += "\n\n" + origin + m.link
@@ -315,7 +337,10 @@ func (s *Store) MailPending(ctx context.Context, send Mailer) (int, error) {
 		} else {
 			sent++
 		}
-		if _, err := s.db.Exec(ctx, `
+		// Attempted: never released back to 'pending', even if recording fails,
+		// so a mail that may have gone is not sent twice.
+		next = i + 1
+		if _, err := s.db.Exec(recordCtx, `
 			UPDATE registry.notifications
 			   SET email_state = $2::varchar, email_sent_at = CASE WHEN $2::varchar = 'sent' THEN NOW() END
 			 WHERE id = $1::uuid`, m.id, state); err != nil {

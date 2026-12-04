@@ -11,5 +11,9 @@
   15 секундын `statement_timeout`-д устгаж байсан тул хуримтлал ихсэхэд бүгд буцаагддаг байв. Одоо
   нэг бүртгэлийг нэг transaction-д `SET LOCAL statement_timeout`-тай (`purgeTenant`-тай адил),
   `SKIP LOCKED`-оор, нэг удаад 500 хүртэл устгана. Хаана: `backend/internal/console/tenants/deletion.go`.
+- **Push ба имэйл мэдэгдлийн sweep:** DB алдаа эсвэл унтрах үед авсан (`claimed`) багцын үлдсэн мөрүүд
+  үүрд `claimed` хэвээр үлддэг байв. Одоо үр дүнг `context.WithoutCancel`-аар бичиж, оролдоогүй
+  мөрүүдийг эрт буцахад `pending` руу буцаана; оролдсон мөрийг давхар илгээхгүйн тулд буцаахгүй.
+  Хаана: `backend/internal/workspace/pushtokens/deliver.go`, `backend/internal/workspace/person/notify.go`.
 
 Шалгасан: статик уншилт, `gofmt -l`; тест/build CI дээр.
