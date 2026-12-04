@@ -26,6 +26,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/gerege-systems/nexus/backend/internal/platform/async"
 	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
 	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/access"
@@ -153,6 +154,7 @@ func (w *world) send(user, tenant, conv, body string) int {
 // switch there.
 func (w *world) rings(user, workspace, conv string) int {
 	w.t.Helper()
+	waitRings(w.t)
 	var n int
 	if err := w.plain.QueryRow(context.Background(),
 		`SELECT count(*) FROM registry.notifications WHERE user_id=$1::uuid AND kind='message' AND link=$2`,
@@ -160,6 +162,16 @@ func (w *world) rings(user, workspace, conv string) int {
 		w.t.Fatal(err)
 	}
 	return n
+}
+
+// waitRings lets the bells Post rings after answering go out.
+func waitRings(t *testing.T) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	if err := async.Wait(ctx); err != nil {
+		t.Fatalf("waiting for the bells: %v", err)
+	}
 }
 
 func TestACitizenOpensOneThreadPerOrganisation(t *testing.T) {
@@ -437,6 +449,7 @@ func TestACitizensMessageRingsOnlyThoseWhoAnswer(t *testing.T) {
 	if n := w.rings(manager, org, c.ID); n != 1 {
 		t.Errorf("the manager was rung %d times at the organisation's link, want 1", n)
 	}
+	waitRings(t)
 	var rung int
 	if err := w.plain.QueryRow(context.Background(),
 		`SELECT count(*) FROM registry.notifications WHERE user_id=$1::uuid AND kind='message'`, plainMember).Scan(&rung); err != nil {
