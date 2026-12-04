@@ -88,6 +88,11 @@ const nextConfig: NextConfig = {
       { source: "/platform", destination: "/about#subsystems", permanent: false },
       { source: "/trust", destination: "/about#security", permanent: false },
       { source: "/subsystems", destination: "/about#subsystems", permanent: false },
+      // Pages that exist only in modern: with UI_SWITCH a link or reload from there lands here, on classic's own page.
+      { source: "/account/overview", destination: "/account/dashboard", permanent: false },
+      { source: "/org/:org/overview", destination: "/org/:org/dashboard", permanent: false },
+      { source: "/cp/settings", destination: "/cp/config", permanent: false },
+      { source: "/dev/login", destination: "/dev/oidc", permanent: false },
       { source: "/identity", destination: "/about#identity", permanent: false },
       { source: "/security", destination: "/about#security", permanent: false },
       // Ирсэн and Илгээсэн are «Хүсэлт»'s tabs (app/(account)/account/requests).

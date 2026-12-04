@@ -14,7 +14,9 @@ import { useEffect, useRef } from "react";
  * and reads again when one comes, as a social app does. Nothing here asks on a timer.
  *
  * One stream for the whole page, opened by the first screen that listens and closed after the last; the
- * browser opens it again by itself after a drop (the server asks for 3 s). Every listener is told to read
+ * browser opens it again by itself after a drop (the server asks for 3 s) — but not after an answer that is
+ * not a stream (a 502 while the server restarts): then it stays closed, and it is opened here again, waiting
+ * longer each time (up to a minute). Every listener is told to read
  * again when it is back (something may have changed meanwhile), and when the page comes back into view (a
  * phone's browser closes it in the background).
  */
@@ -26,6 +28,9 @@ const listeners = new Set<Listener>();
 let source: EventSource | null = null;
 let wasDown = false;
 const heard = new Set<string>();
+// Reopening a stream the browser gave up on: the pending timer and how many tries in a row.
+let retry: ReturnType<typeof setTimeout> | null = null;
+let retries = 0;
 
 const tell = (topic: LiveTopic) => {
   for (const l of listeners) if (topic === "all" || l.topics.includes(topic)) l.fn();
@@ -46,12 +51,27 @@ function open() {
   if (source || typeof window === "undefined" || typeof EventSource === "undefined") return;
   source = new EventSource("/api/v1/me/live", { withCredentials: true });
   heard.clear();
+  const self = source;
   source.onopen = () => {
+    retries = 0;
     if (wasDown) tell("all");
     wasDown = false;
   };
   source.onerror = () => {
     wasDown = true;
+    // CONNECTING: the browser tries again by itself. CLOSED: it will not — a new stream, after a pause.
+    if (self.readyState !== EventSource.CLOSED || source !== self) return;
+    source = null;
+    heard.clear();
+    attached.clear();
+    const delay = Math.min(3000 * 2 ** retries, 60_000);
+    retries++;
+    retry = setTimeout(() => {
+      retry = null;
+      if (listeners.size === 0) return;
+      open();
+      for (const event of dataListeners.keys()) attach(event);
+    }, delay);
   };
   hear("all");
   for (const l of listeners) for (const t of l.topics) hear(t);
@@ -59,9 +79,13 @@ function open() {
 }
 
 function close() {
+  if (retry) clearTimeout(retry);
+  retry = null;
+  retries = 0;
   source?.close();
   source = null;
   heard.clear();
+  attached.clear();
   document.removeEventListener("visibilitychange", onVisible);
 }
 
@@ -108,16 +132,21 @@ const onDataEvent = (e: Event) => {
   for (const fn of dataListeners.get(e.type) ?? []) fn(s);
 };
 
+/** Puts the data listener for `event` on the current stream, once per stream. */
+function attach(event: string) {
+  if (source && attached.get(event) !== source) {
+    attached.set(event, source);
+    source.addEventListener(event, onDataEvent);
+  }
+}
+
 /** `fn` on every `event` that carries data ("signal", "typing"), until the returned function is called. */
 export function onLiveData(event: "signal" | "typing", fn: (s: LiveSignal) => void): () => void {
   const set = dataListeners.get(event) ?? new Set();
   dataListeners.set(event, set);
   set.add(fn);
   const stop = onLive([event], () => undefined);
-  if (source && attached.get(event) !== source) {
-    attached.set(event, source);
-    source.addEventListener(event, onDataEvent);
-  }
+  attach(event);
   return () => {
     set.delete(fn);
     stop();
