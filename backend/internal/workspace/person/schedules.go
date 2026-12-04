@@ -13,6 +13,8 @@ package person
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -251,16 +253,17 @@ func (s *Store) runSchedule(ctx context.Context, userID string, k Schedule, due 
 // started once.
 func (s *Store) StartSchedules(ctx context.Context) {
 	async.Every(ctx, "work-schedules", time.Minute, func(ctx context.Context) error {
-		s.runDueSchedules(ctx)
-		return nil
+		return s.runDueSchedules(ctx)
 	})
 }
 
-func (s *Store) runDueSchedules(ctx context.Context) {
+// runDueSchedules starts up to 50 due schedules. No due row ends the run
+// quietly; any other database error is returned so the loop logs it.
+func (s *Store) runDueSchedules(ctx context.Context) error {
 	for range 50 {
 		tx, err := s.db.Begin(ctx)
 		if err != nil {
-			return
+			return fmt.Errorf("begin schedule tx: %w", err)
 		}
 		var userID string
 		k, err := func() (Schedule, error) {
@@ -273,7 +276,10 @@ func (s *Store) runDueSchedules(ctx context.Context) {
 		}()
 		if err != nil {
 			_ = tx.Rollback(ctx)
-			return
+			if errors.Is(err, pgx.ErrNoRows) {
+				return nil
+			}
+			return fmt.Errorf("take due schedule: %w", err)
 		}
 		// Moved on inside the lock, so no other process takes it again.
 		next := nextRun(k.Cadence, k.AtTime, k.Timezone, time.Now(), true)
@@ -281,13 +287,14 @@ func (s *Store) runDueSchedules(ctx context.Context) {
 			`UPDATE registry.person_schedules SET next_run_at = $2, enabled = enabled AND $2::timestamptz IS NOT NULL WHERE id = $1`,
 			k.ID, next); err != nil {
 			_ = tx.Rollback(ctx)
-			return
+			return fmt.Errorf("advance schedule %s: %w", k.ID, err)
 		}
 		if err := tx.Commit(ctx); err != nil {
-			return
+			return fmt.Errorf("commit schedule %s: %w", k.ID, err)
 		}
 		if _, err := s.runSchedule(ctx, userID, k, false); err != nil {
 			slog.Warn("a scheduled task did not start", "schedule", k.ID, "error", err)
 		}
 	}
+	return nil
 }
