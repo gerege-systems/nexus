@@ -7,7 +7,8 @@
 -- +goose Up
 
 -- +goose StatementBegin
--- post_message holds the conversation row FOR UPDATE, so two posts of one id cannot both pass.
+-- post_message holds the conversation row FOR UPDATE, so two posts of one id cannot both pass. Only another
+-- sender's id is refused: the sender's own retry of a post whose answer was lost reuses its ids.
 CREATE FUNCTION registry.messages_attachment_ids_unique() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path = pg_catalog, registry, pg_temp
@@ -16,6 +17,7 @@ BEGIN
     IF jsonb_array_length(NEW.attachments) > 0 AND EXISTS (
         SELECT 1 FROM registry.messages m, jsonb_array_elements(NEW.attachments) a
          WHERE m.conversation_id = NEW.conversation_id AND m.id <> NEW.id
+           AND m.sender_id IS DISTINCT FROM NEW.sender_id
            AND m.attachments @> jsonb_build_array(jsonb_build_object('id', a->>'id'))) THEN
         RAISE EXCEPTION 'attachment id already used in this conversation' USING ERRCODE = 'unique_violation';
     END IF;

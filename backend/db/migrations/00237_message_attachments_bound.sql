@@ -6,12 +6,10 @@
 ALTER TABLE registry.messages DROP CONSTRAINT messages_attachments_bounded;
 ALTER TABLE registry.messages ADD CONSTRAINT messages_attachments_bounded CHECK (
     jsonb_typeof(attachments) = 'array' AND jsonb_array_length(attachments) <= 10
-    AND octet_length(attachments::text) <= 262144) NOT VALID;
-ALTER TABLE registry.messages VALIDATE CONSTRAINT messages_attachments_bounded;
+    AND octet_length(attachments::text) <= 262144);
 
 -- +goose Down
-DELETE FROM registry.messages WHERE octet_length(attachments::text) > 16384;
 ALTER TABLE registry.messages DROP CONSTRAINT messages_attachments_bounded;
 ALTER TABLE registry.messages ADD CONSTRAINT messages_attachments_bounded CHECK (
     jsonb_typeof(attachments) = 'array' AND jsonb_array_length(attachments) <= 10
-    AND octet_length(attachments::text) <= 16384);
+    AND octet_length(attachments::text) <= 16384) NOT VALID;

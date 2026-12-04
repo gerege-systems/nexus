@@ -205,7 +205,11 @@ jobs:
       max-parallel: 1
       fail-fast: true
       matrix:
-        component: [backend, frontend, frontend-classic, grafana]
+        # frontend-classic and grafana are not pruned yet: every version they have
+        # was pushed with attestations, so ignore-versions (tags only) would keep
+        # a protected tag's index but delete its untagged children. Add them once
+        # their pre-2026-12-04 versions are gone or protected some other way.
+        component: [backend, frontend]
     steps:
       - name: Resolve the package
         id: protect
@@ -256,7 +260,8 @@ jobs:
       # and sbom off): with attestations each tag was an index whose child
       # manifests were untagged versions, and pruning those broke the kept,
       # protected images. Images pushed before that change still have such
-      # children; they leave the window together with their images.
+      # children, and a protected tag older than the window can still lose
+      # them: roll back only to tags pushed after 2026-12-04.
       #
       # The action has no dry-run of its own, so the whole step is skipped
       # instead. inputs is an ordinary context and is allowed in `if:`.

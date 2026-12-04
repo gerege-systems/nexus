@@ -48,7 +48,7 @@ type event struct {
 	Conversation string   `json:"c"`
 }
 
-// resolveTimeout bounds one lookup of whom an event concerns; the listener waits on it.
+// resolveTimeout bounds one lookup of whom an event concerns.
 const resolveTimeout = 5 * time.Second
 
 // frame is one Server-Sent Event: its name, and its data ("{}" for a topic).
@@ -130,20 +130,28 @@ func (h *Hub) dispatch(ctx context.Context, payload string) {
 	if json.Unmarshal([]byte(payload), &e) != nil || e.Topic == "" {
 		return
 	}
-	users := e.Users
-	if (len(e.Tenants) > 0 || e.Conversation != "") && h.resolve != nil && h.open() {
-		rctx, cancel := context.WithTimeout(ctx, resolveTimeout)
-		more, err := h.resolve(rctx, e.Tenants, e.Conversation)
-		cancel()
-		if err != nil {
-			// Whom is unknown: every open page reads its topic again rather than miss it.
-			slog.Warn("live: resolving an event's users", "topic", e.Topic, "error", err)
-			h.everyone(e.Topic)
-			return
-		}
-		users = append(users, more...)
+	for _, u := range e.Users {
+		h.send(u, e.Topic)
 	}
-	for _, u := range users {
+	if (len(e.Tenants) > 0 || e.Conversation != "") && h.resolve != nil && h.open() {
+		// Off the listener: a slow lookup (a busy pool) must not hold back the next
+		// notification, call signalling included.
+		go h.resolveAndSend(ctx, e)
+	}
+}
+
+// resolveAndSend looks up whom an event's workspaces and conversation concern and tells them.
+func (h *Hub) resolveAndSend(ctx context.Context, e event) {
+	rctx, cancel := context.WithTimeout(ctx, resolveTimeout)
+	more, err := h.resolve(rctx, e.Tenants, e.Conversation)
+	cancel()
+	if err != nil {
+		// Whom is unknown: every open page reads its topic again rather than miss it.
+		slog.Warn("live: resolving an event's users", "topic", e.Topic, "error", err)
+		h.everyone(e.Topic)
+		return
+	}
+	for _, u := range more {
 		h.send(u, e.Topic)
 	}
 }

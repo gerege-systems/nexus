@@ -2,6 +2,7 @@ package tenants
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
@@ -169,14 +170,21 @@ func (s *Service) SweepDeletions(ctx context.Context) {
 	// own timeout: a single DELETE over every due account cascades through
 	// each one's home and would hit the pool's 15s default as the backlog grew,
 	// rolling back all of them on every sweep.
+	// An account that fails is passed over for the rest of the sweep, so one that
+	// always fails does not block every account due after it.
 	var deletedAccounts int
+	failed := []string{}
 	for range accountPurgeBatch {
-		deleted, err := s.purgeOneAccount(sweepCtx)
+		id, err := s.purgeOneAccount(sweepCtx, failed)
 		if err != nil {
 			slog.Error("control plane: could not delete an account whose grace period ended", "error", err)
-			break
+			if id == "" || sweepCtx.Err() != nil {
+				break
+			}
+			failed = append(failed, id)
+			continue
 		}
-		if !deleted {
+		if id == "" {
 			break
 		}
 		deletedAccounts++
@@ -190,31 +198,40 @@ func (s *Service) SweepDeletions(ctx context.Context) {
 // for the next hourly run.
 const accountPurgeBatch = 500
 
-// purgeOneAccount deletes one account whose grace period has ended and reports
-// whether there was one. The row is taken with SKIP LOCKED so two API
-// processes sweeping at once do not wait on each other.
-func (s *Service) purgeOneAccount(ctx context.Context) (bool, error) {
+// purgeOneAccount deletes one account whose grace period has ended, other than
+// those in skip, and returns its id ("" when none is due). On an error after the
+// account was picked it returns that id too, so the sweep can pass it over. The
+// row is taken with SKIP LOCKED so two API processes sweeping at once do not
+// wait on each other.
+func (s *Service) purgeOneAccount(ctx context.Context, skip []string) (string, error) {
 	tx, err := s.db.Begin(ctx)
 	if err != nil {
-		return false, fmt.Errorf("begin the account purge: %w", err)
+		return "", fmt.Errorf("begin the account purge: %w", err)
 	}
 	defer func() { _ = tx.Rollback(context.WithoutCancel(ctx)) }()
 
 	if _, err := tx.Exec(ctx, "SET LOCAL statement_timeout = "+purgeStatementTimeout); err != nil {
-		return false, fmt.Errorf("bound the account purge: %w", err)
+		return "", fmt.Errorf("bound the account purge: %w", err)
 	}
-	tag, err := tx.Exec(ctx,
-		`DELETE FROM registry.users
-		  WHERE id = (SELECT id FROM registry.users
-		               WHERE deletion_scheduled_at IS NOT NULL AND deletion_scheduled_at <= NOW()
-		               ORDER BY deletion_scheduled_at LIMIT 1 FOR UPDATE SKIP LOCKED)`)
+	var id string
+	err = tx.QueryRow(ctx,
+		`SELECT id::text FROM registry.users
+		  WHERE deletion_scheduled_at IS NOT NULL AND deletion_scheduled_at <= NOW()
+		    AND NOT (id = ANY(COALESCE($1::uuid[], ARRAY[]::uuid[])))
+		  ORDER BY deletion_scheduled_at LIMIT 1 FOR UPDATE SKIP LOCKED`, skip).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", nil
+	}
 	if err != nil {
-		return false, fmt.Errorf("purge the account: %w", err)
+		return "", fmt.Errorf("pick an account to purge: %w", err)
+	}
+	if _, err := tx.Exec(ctx, `DELETE FROM registry.users WHERE id = $1::uuid`, id); err != nil {
+		return id, fmt.Errorf("purge the account: %w", err)
 	}
 	if err := tx.Commit(ctx); err != nil {
-		return false, fmt.Errorf("commit the account purge: %w", err)
+		return id, fmt.Errorf("commit the account purge: %w", err)
 	}
-	return tag.RowsAffected() > 0, nil
+	return id, nil
 }
 
 // purgeStatementTimeout bounds the one DELETE that cascades through every table
