@@ -37,8 +37,9 @@ type Attachment struct {
 const (
 	maxAttachments = 10
 	maxFileBytes   = 4 << 30
-	maxThumbChars  = 11_000 // an 8 KB WebP in base64
-	thumbPrefix    = "data:image/webp;base64,"
+	// Ten of these with their other fields stay under messages_attachments_bounded (00237: 256 KiB).
+	maxThumbChars = 11_000 // an 8 KB WebP in base64
+	thumbPrefix   = "data:image/webp;base64,"
 )
 
 var errBadAttachment = errors.New("bad attachment")
@@ -56,14 +57,14 @@ func cleanAttachments(in []Attachment) ([]Attachment, error) {
 		key, keyErr := base64.StdEncoding.DecodeString(a.Key)
 		name := strings.TrimSpace(a.Name)
 		_, _, typeErr := mime.ParseMediaType(a.Type)
-		if uuid.Validate(a.ID) != nil || seen[a.ID] || err != nil || len(root) != 32 ||
+		if uuid.Validate(a.ID) != nil || seen[strings.ToLower(a.ID)] || err != nil || len(root) != 32 ||
 			name == "" || utf8.RuneCountInString(name) > 255 || strings.ContainsAny(name, "/\\\x00") ||
 			a.Size <= 0 || a.Size > maxFileBytes || typeErr != nil || len(a.Type) > 127 ||
 			len(a.Thumb) > maxThumbChars || (a.Thumb != "" && !strings.HasPrefix(a.Thumb, thumbPrefix)) ||
 			(a.Key != "" && (keyErr != nil || len(key) != 32)) {
 			return nil, errBadAttachment
 		}
-		seen[a.ID] = true
+		seen[strings.ToLower(a.ID)] = true
 		out = append(out, Attachment{ID: strings.ToLower(a.ID), Name: name, Size: a.Size, Type: strings.ToLower(a.Type),
 			Root: strings.ToLower(a.Root), Thumb: a.Thumb, Key: a.Key})
 	}

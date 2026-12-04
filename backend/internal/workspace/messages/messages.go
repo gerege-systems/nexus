@@ -28,6 +28,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/gerege-systems/nexus/backend/internal/platform/async"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
@@ -479,9 +480,18 @@ func (s *Store) Post(ctx context.Context, claims auth.UserClaims, conversation, 
 		where.partner = true
 		tenantName = mySide
 	}
-	s.ring(ctx, conversation, m, kind, citizenID, tenantName, myName, claims.UserID, where)
+	// The bells go after the answer: one statement per recipient would hold the POST for a large
+	// organisation. The request's values (the guard's session) stay; its cancellation does not.
+	ringCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), ringTimeout)
+	async.Go("messages-ring", func() {
+		defer cancel()
+		s.ring(ringCtx, conversation, m, kind, citizenID, tenantName, myName, claims.UserID, where)
+	})
 	return m, nil
 }
+
+// ringTimeout bounds the bells of one message, rung after the POST has answered.
+const ringTimeout = time.Minute
 
 // workspaces are where a conversation is read: the organisation by its staff,
 // the citizen's home by the citizen.
