@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Building2, Clock, Download, Loader2, FileText, PenLine, Plus, RotateCcw, ShieldCheck, Smartphone, UserRound } from "lucide-react";
 import { saveBlob } from "@/shell/save-blob";
-import { esign, type Representation, type SignLook, type SignSession } from "@/features/esign/api";
+import { esign, EsignApiError, type Representation, type SignLook, type SignSession } from "@/features/esign/api";
 import { useI18n } from "@/shared/i18n";
 import { SelectField, SignerIdField } from "@/features/esign/fields";
 import { Alert } from "@/components/ui/alert";
@@ -40,6 +40,7 @@ const POLL_PAUSE_MS = 1500;
 
 /** The pause while the stamp is outstanding: the server retries it 30 s to 5 min apart. */
 const STAMP_POLL_PAUSE_MS = 5000;
+const MAX_POLL_FAILURES = 10; // failed status reads in a row (network, 5xx, timeouts) before the wait is given up
 
 /** Which of the three steps a phase is on: pick → confirm on the phone → done. */
 function stepOf(phase: Phase): number {
@@ -71,9 +72,8 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
   const [orgsLoading, setOrgsLoading] = useState(true);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
-  // Flipped on unmount and on reset so an in-flight long poll cannot resurrect
-  // a ceremony the user has already walked away from.
-  const cancelled = useRef(false);
+  // Bumped by each ceremony, watch, reset, cancel and unmount: a stale ticket's poll or upload is abandoned.
+  const ticket = useRef(0);
 
   const orgLabel = useCallback((org: Representation) => (locale === "en" && org.org_name_en ? org.org_name_en : org.org_name), [locale]);
 
@@ -91,7 +91,7 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
 
   useEffect(
     () => () => {
-      cancelled.current = true;
+      ticket.current++;
     },
     [],
   );
@@ -99,19 +99,25 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
   /** Polls until the ceremony reaches a terminal state. */
   const watch = useCallback(
     async (session: SignSession, orgName?: string) => {
+      const mine = ++ticket.current;
       let stampingSince: number | undefined;
-      while (!cancelled.current) {
+      let failures = 0;
+      while (ticket.current === mine) {
         let current: SignSession;
         try {
           current = await esign.session(session.session_id);
-        } catch {
-          // A transient failure is not a verdict. The ceremony is still open
-          // on the citizen's phone, so keep waiting rather than declaring it
-          // failed under them.
+          failures = 0;
+        } catch (err) {
+          // Transient (network, 5xx, timeout) is no verdict, the phone still waits; 403/404 or a long outage is.
+          const final = err instanceof EsignApiError && (err.status === 403 || err.status === 404);
+          if (final || ++failures >= MAX_POLL_FAILURES) {
+            if (ticket.current === mine) setPhase({ kind: "error", message: describe(err, t("esign.message.sign_failed")) });
+            return;
+          }
           await sleep(POLL_PAUSE_MS);
           continue;
         }
-        if (cancelled.current) return;
+        if (ticket.current !== mine) return;
 
         if (current.state === "completed") {
           setPhase({ kind: "completed", session: current, orgName });
@@ -142,7 +148,7 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
         await sleep(POLL_PAUSE_MS);
       }
     },
-    [onSigned, t],
+    [onSigned, t, describe],
   );
 
   // Back from e-ID's app (Web2App): the ceremony this tab started, watched again.
@@ -192,11 +198,11 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
 
   /** Starts a ceremony, asking who signs when the account cannot say. */
   async function start(file: File, orgName: string | undefined, signer: string, look?: SignLook) {
-    cancelled.current = false;
+    const mine = ++ticket.current;
     setPhase({ kind: "uploading", filename: file.name, orgName });
     try {
       const session = await esign.signFile(file, orgEtsi || undefined, signer.trim() || undefined, look);
-      if (cancelled.current) return;
+      if (ticket.current !== mine) return;
       if (session.device_link) {
         // A phone's browser: e-ID's app opens in this tab and returns through /auth/eid/callback.
         leaveForApp(session, orgName);
@@ -217,12 +223,12 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
   }
 
   function reset() {
-    cancelled.current = true;
+    ticket.current++;
     setPhase({ kind: "idle" });
   }
 
   async function cancel(session: SignSession) {
-    cancelled.current = true;
+    ticket.current++;
     try {
       await esign.cancelSession(session.session_id);
     } catch {

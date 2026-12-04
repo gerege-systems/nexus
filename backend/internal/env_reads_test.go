@@ -48,7 +48,7 @@ var envReaders = map[string]string{
 	"internal/server/packagerunner": "a package's own settings, PKG_<SLUG>_<NAME>, when the runner was given no other source",
 
 	// The floor's configuration packages: the places a read belongs.
-	"internal/platform/config":      "the deployment's shape: ENVIRONMENT, origins, the e-ID provider and trust store, mock switches",
+	"internal/platform/config":      "the deployment's shape: ENVIRONMENT, origins, the e-ID provider, RP name and trust store, mock switches",
 	"internal/platform/settings":    "a console setting's environment fallback (Spec.Env)",
 	"internal/platform/credentials": "a console credential's environment fallback (Spec.Env), and PUBLIC_ORIGIN for the callback it describes",
 
@@ -57,7 +57,6 @@ var envReaders = map[string]string{
 	"internal/platform/geregecore": "GEREGE_API_URL",
 	"internal/platform/hsm":        "the eSign HSM: ESIGN_*",
 	"internal/platform/llm":        "the deployment's own model server: AI_LOCAL_*",
-	"internal/platform/mailrail":   "PUBLIC_ORIGIN, for the links in outgoing mail",
 	"internal/platform/netguard":   "INTEGRATION_ALLOW_PRIVATE_TARGETS",
 	"internal/platform/security":   "ALLOWED_ORIGINS, TRUSTED_PROXY_CIDRS, the encryption key and the one it replaced",
 	"internal/platform/sms":        "GEREGE_API_URL",
@@ -80,13 +79,12 @@ var envReaders = map[string]string{
 	"internal/workspace/files":                "FILES_MAX_MB",
 	"internal/workspace/messages":             "the messenger's own TURN hosts and file relay: MESSAGES_ICE_REGIONS, MESSAGES_TURN_SECRET, MESSAGES_RELAY_*",
 	"internal/workspace/monitor":              "where the users' Grafana is: MONITOR_GRAFANA_URL, MONITOR_GRAFANA_INTERNAL_URL, MONITOR_OAUTH_SECRET, MONITOR_GRAFANA_ADMIN_PASSWORD",
-	"internal/workspace/identity":             "EID_APP_CALLBACKS, EMBED_HOSTS and PUBLIC_ORIGIN",
+	"internal/workspace/identity":             "EID_APP_CALLBACKS and EMBED_HOSTS",
 	"internal/workspace/identity/eid":         "the e-ID sign-in rail: EID_*",
-	"internal/workspace/identity/eidmongolia": "the e-ID signing rail: EID_SIGN_*, EID_RP_NAME",
-	"internal/workspace/integration":          "INTEGRATION_OAUTH_ORIGIN and PUBLIC_ORIGIN, for the OAuth callback",
-	"internal/workspace/person":               "MCP_HOST, the Telegram channel's TELEGRAM_* and the origins",
+	"internal/workspace/identity/eidmongolia": "the e-ID signing rail: EID_SIGN_*",
+	"internal/workspace/integration":          "INTEGRATION_OAUTH_ORIGIN, for the OAuth callback",
+	"internal/workspace/person":               "MCP_HOST, the Telegram channel's TELEGRAM_* and ALLOWED_ORIGINS",
 	"internal/workspace/pushtokens":           "APNS_* and PUSH_TOKEN_ENCRYPTION_KEY",
-	"internal/workspace/signing":              "the eSign HSM: ESIGN_*",
 	"internal/workspace/ssoclient":            "the upstream providers: SSO_CLIENT_*, GOOGLE_LOGIN_*, SSO_ISSUER",
 	"internal/workspace/ssoprovider":          "this deployment as a provider: SSO_DEFAULT_CLIENT_*, DEVELOPER_CONSOLE_*, OAUTH_REDIRECT_HOSTS",
 

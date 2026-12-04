@@ -190,6 +190,7 @@ var platformTables = map[string]table{
 	"messages":                  {"operator", "messenger"},
 	"attachment_relays":         {"operator", "messenger"},
 	"attachment_holders":        {"operator", "messenger"},
+	"message_attachment_ids":    {"operator", "messenger: each attachment id's first sender in a conversation"},
 	"partnerships":              {"operator", "partners: a link between two tenants, so neither one's"},
 	"service_audience":          {"operator", "who an organisation's services are for; read across tenants by offered_services"},
 	// Profile details (00205): the platform's one dictionary of codes and bundles, each

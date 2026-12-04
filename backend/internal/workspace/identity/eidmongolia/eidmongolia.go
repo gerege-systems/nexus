@@ -133,13 +133,13 @@ func New(db *pgxpool.Pool) (*Service, error) {
 	build := func(uuid, secret string) (coreeid.Client, signuc.Usecase, error) {
 		rp := coreeid.NewClient(
 			config.EIDBaseURL(), uuid,
-			firstNonEmpty(os.Getenv("EID_RP_NAME"), config.BrandName()), secret,
+			config.EIDRPName(), secret,
 			certLevel, coreeid.WithTransport(transport),
 		)
 		signer, err := signuc.NewUsecase(&stateStore{db: db}, signuc.Config{
 			BaseURL:   firstNonEmpty(os.Getenv("EID_SIGN_BASE_URL"), config.EIDBaseURL()),
 			RPUUID:    uuid,
-			RPName:    firstNonEmpty(os.Getenv("EID_RP_NAME"), config.BrandName()),
+			RPName:    config.EIDRPName(),
 			APISecret: secret,
 			Transport: transport,
 			Trust:     trust,

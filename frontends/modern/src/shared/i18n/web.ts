@@ -222,6 +222,10 @@ export const web = {
   "web.action.stop_recording": { mn: "Бичлэг зогсоох", en: "Stop recording" },
 
   "web.action.logout": { mn: "Гарах", en: "Sign out" },
+  "web.error.sign_out_failed": {
+    mn: "Гарч чадсангүй — сервертэй холбогдож болохгүй байна. Дахин оролдоно уу.",
+    en: "Could not sign out — the server could not be reached. Please try again.",
+  },
   "web.action.close_menu": { mn: "Цэс хаах", en: "Close menu" },
   "web.action.toggle_menu": { mn: "Цэс нээх, хаах", en: "Toggle menu" },
   "web.action.add_app": { mn: "Апп нэмэх", en: "Add an app" },

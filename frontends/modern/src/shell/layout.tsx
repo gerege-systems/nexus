@@ -44,6 +44,7 @@ import { PlatformNotices } from "@/shell/platform-notices";
 import { ReturnBar } from "@/shell/return-bar";
 import { useSessionExpiry } from "@/shell/use-session-expiry";
 import { ShellLoading } from "@/shell/shell-loading";
+import { toast } from "@/components/ui/toast";
 import { House, LayoutGrid, Building2, Search, ShieldCheck, RefreshCw, ChevronsDownUp, ChevronsUpDown, ExternalLink } from "lucide-react";
 
 // app_order and app_chrome describe the app, not the entry: where its tile sits in the rail, and whether it has one at
@@ -511,7 +512,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // тийш нь илгээнэ — провайдер өөрийнхөө session-ийг хааж, бүртгэлтэй
   // post-logout хаягаар нь энэ суулгац руу буцаана.
   // (shell/sign-out, which the phone's settings call too)
-  const logout = () => signOut((href) => router.replace(href));
+  const logout = () =>
+    signOut(
+      (href) => router.replace(href),
+      () => toast({ title: t("web.error.sign_out_failed"), variant: "danger" }),
+    );
   const brandTitle = inApp ? selected!.name : tenantLabel;
 
   if (isPublic)

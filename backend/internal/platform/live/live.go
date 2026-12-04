@@ -3,8 +3,10 @@
 // app does, instead of on a timer.
 //
 // The database says what changed (migration 00216: triggers on registry.partnerships, messages,
-// conversation_participants and notifications pg_notify the channel "nexus_live" with a topic and the
-// users it concerns). One connection per replica LISTENs and hands each event to that user's open
+// conversation_participants and notifications pg_notify the channel "nexus_live" with a topic and whom it
+// concerns: a few users by id, or (since 00236, as a notify payload ends at 8000 bytes and an organisation
+// may have hundreds of people) the workspaces or the conversation, which the hub turns into users through
+// registry.live_recipients). One connection per replica LISTENs and hands each event to that user's open
 // streams; the page reads them as Server-Sent Events (GET /api/v1/me/live) and reloads what the topic
 // names. An event carries no data, only its topic: what the page then reads goes through the API's
 // own checks, as any read does.
@@ -23,6 +25,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/async"
@@ -39,9 +42,14 @@ const SignalChannel = "nexus_signal"
 const heartbeat = 25 * time.Second
 
 type event struct {
-	Topic string   `json:"t"`
-	Users []string `json:"u"`
+	Topic        string   `json:"t"`
+	Users        []string `json:"u"`
+	Tenants      []string `json:"g"`
+	Conversation string   `json:"c"`
 }
+
+// resolveTimeout bounds one lookup of whom an event concerns.
+const resolveTimeout = 5 * time.Second
 
 // frame is one Server-Sent Event: its name, and its data ("{}" for a topic).
 type frame struct{ event, data string }
@@ -55,6 +63,8 @@ type stream struct {
 type Hub struct {
 	mu      sync.Mutex
 	streams map[string]map[*stream]struct{}
+	// resolve turns an event's workspaces and conversation into its users (set by Start).
+	resolve func(ctx context.Context, tenants []string, conversation string) ([]string, error)
 }
 
 // Default is the process's hub.
@@ -107,14 +117,64 @@ func (h *Hub) everyone(topic string) {
 	}
 }
 
+// open reports whether any stream is open on this replica.
+func (h *Hub) open() bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return len(h.streams) > 0
+}
+
 // dispatch reads one notification's payload.
-func (h *Hub) dispatch(payload string) {
+func (h *Hub) dispatch(ctx context.Context, payload string) {
 	var e event
 	if json.Unmarshal([]byte(payload), &e) != nil || e.Topic == "" {
 		return
 	}
 	for _, u := range e.Users {
 		h.send(u, e.Topic)
+	}
+	if (len(e.Tenants) > 0 || e.Conversation != "") && h.resolve != nil && h.open() {
+		// Off the listener: a slow lookup (a busy pool) must not hold back the next
+		// notification, call signalling included.
+		async.Go("live-resolve", func() { h.resolveAndSend(ctx, e) })
+	}
+}
+
+// resolveAndSend looks up whom an event's workspaces and conversation concern and tells them.
+func (h *Hub) resolveAndSend(ctx context.Context, e event) {
+	rctx, cancel := context.WithTimeout(ctx, resolveTimeout)
+	more, err := h.resolve(rctx, e.Tenants, e.Conversation)
+	cancel()
+	if err != nil {
+		// Whom is unknown: every open page reads its topic again rather than miss it.
+		slog.Warn("live: resolving an event's users", "topic", e.Topic, "error", err)
+		h.everyone(e.Topic)
+		return
+	}
+	for _, u := range more {
+		h.send(u, e.Topic)
+	}
+}
+
+// resolver looks an event's users up in db (registry.live_recipients, migration 00236).
+func resolver(db *pgxpool.Pool) func(context.Context, []string, string) ([]string, error) {
+	return func(ctx context.Context, tenants []string, conversation string) ([]string, error) {
+		var conv any
+		if conversation != "" {
+			conv = conversation
+		}
+		if tenants == nil {
+			tenants = []string{}
+		}
+		rows, err := db.Query(ctx, `SELECT u::text FROM registry.live_recipients($1::uuid[], $2::uuid) u`, tenants, conv)
+		if err != nil {
+			return nil, fmt.Errorf("live_recipients: %w", err)
+		}
+		users, err := pgx.CollectRows(rows, pgx.RowTo[string])
+		if err != nil {
+			return nil, fmt.Errorf("live_recipients: %w", err)
+		}
+		return users, nil
 	}
 }
 
@@ -147,6 +207,7 @@ func (h *Hub) dispatchSignal(payload string) {
 // Start LISTENs on db until ctx ends, coming back after a dropped connection; after a gap every open
 // page is told to read everything again, as it may have missed something.
 func (h *Hub) Start(ctx context.Context, db *pgxpool.Pool) {
+	h.resolve = resolver(db)
 	async.Go("live-listen", func() {
 		missed := false
 		for ctx.Err() == nil {
@@ -185,7 +246,7 @@ func (h *Hub) listen(ctx context.Context, db *pgxpool.Pool, missed *bool) error 
 		if n.Channel == SignalChannel {
 			h.dispatchSignal(n.Payload)
 		} else {
-			h.dispatch(n.Payload)
+			h.dispatch(ctx, n.Payload)
 		}
 	}
 }

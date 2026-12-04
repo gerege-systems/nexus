@@ -35,7 +35,7 @@ import { api } from "@/shell/api";
 import { getShell, invokeShell, SHELL_METHODS } from "@/shell/shell";
 import { LOCALES, useI18n } from "@/shared/i18n";
 import { MenuIcon } from "@/shell/icons";
-import { endSession, useIdle } from "./parts";
+import { SignOutBlocked, staffOrgs, useIdle, useVisitEnd } from "./parts";
 import { initials, registryNumber, shortName, useLineData } from "./use-line-data";
 import { MockEIDApprove } from "@/shared/mock-eid-approve";
 
@@ -312,7 +312,6 @@ export default function KioskLine() {
   const [contrast, setContrast] = useState(false);
   const [voice, setVoice] = useState(false);
   const [bottom, setBottom] = useState(false);
-  const [doneLeft, setDoneLeft] = useState(DONE);
   const [paused, setPaused] = useState<{ until: string } | null>(null);
   const [staff, setStaff] = useState<"off" | "signin" | "on">("off");
   const [staffError, setStaffError] = useState("");
@@ -338,33 +337,16 @@ export default function KioskLine() {
     if (locale !== "mn") setLocale("mn");
     data.reload();
   }, [data, locale, setLocale]);
+  const { leaving, left: doneLeft, end, leave } = useVisitEnd(DONE, step === "done", resetVisit);
 
   const finish = useCallback(async () => {
     save(CONFIRMED, null);
     setStep("done");
-    setDoneLeft(DONE);
-    await endSession();
-  }, []);
+    await end();
+  }, [end]);
 
   const inVisit = step === "eid" || step === "confirm" || step === "services";
   const idle = useIdle(IDLE, inVisit && staff === "off", () => void finish());
-
-  useEffect(() => {
-    if (step !== "done") return;
-    const id = setInterval(
-      () =>
-        setDoneLeft((n) => {
-          if (n <= 1) {
-            clearInterval(id);
-            resetVisit();
-            return 0;
-          }
-          return n - 1;
-        }),
-      1000,
-    );
-    return () => clearInterval(id);
-  }, [step, resetVisit]);
 
   const eid = useEID(() => {
     bumpStat("sessions");
@@ -385,7 +367,7 @@ export default function KioskLine() {
     }
     let cancelled = false;
     void (async () => {
-      const orgs = (data.tenants?.tenants ?? []).filter((one) => one.id !== data.tenants?.current && one.kind !== "person");
+      const orgs = staffOrgs(data.tenants?.tenants, data.tenants?.current);
       for (const org of orgs) {
         try {
           await api.switchTenant(org.id);
@@ -404,12 +386,12 @@ export default function KioskLine() {
       if (cancelled) return;
       setStaffError(t("line.kx.staff_denied"));
       setStaff("off");
-      void endSession().then(resetVisit);
+      void leave();
     })();
     return () => {
       cancelled = true;
     };
-  }, [staff, data.state, data.me, data.tenants, reload, t, resetVisit]);
+  }, [staff, data.state, data.me, data.tenants, reload, t, leave]);
 
   // The voice guide reads each screen's heading.
   useEffect(() => {
@@ -469,6 +451,7 @@ export default function KioskLine() {
   const rootClass = `kx${contrast ? " is-contrast" : ""}${bottom ? " is-bottom" : ""}`;
   const style = { ["--k" as string]: scale };
 
+  if (leaving === "failed") return <SignOutBlocked className={rootClass} style={style} bar={pointBar} onRetry={() => void leave()} />;
   if (staff === "on") {
     return (
       <div className={`${rootClass} kx-stf`} style={style}>
@@ -484,7 +467,7 @@ export default function KioskLine() {
           }}
           onExit={() => {
             setStaff("off");
-            void endSession().then(resetVisit);
+            void leave();
           }}
         />
       </div>
@@ -638,7 +621,7 @@ export default function KioskLine() {
                 <Ring value={doneLeft} total={DONE} size="calc(var(--u) * 64)" />
                 <p>{t("line.kx.restart", { seconds: doneLeft })}</p>
               </div>
-              <button type="button" className="kx-btn p" onClick={resetVisit}>
+              <button type="button" className="kx-btn p" disabled={leaving !== "idle"} onClick={resetVisit}>
                 {t("line.kiosk.finish_now")}
               </button>
             </main>

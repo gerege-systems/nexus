@@ -123,14 +123,35 @@ func (d *Delivery) SendPending(ctx context.Context) (int, error) {
 	if err := rows.Err(); err != nil {
 		return 0, err
 	}
+	// Outcomes are recorded on a context that outlives a shutdown, and
+	// whatever was claimed but not attempted goes back to 'pending' on an
+	// early return, so a database error or a restart mid-batch does not leave
+	// rows 'claimed' for ever.
+	recordCtx := context.WithoutCancel(ctx)
+	unsent := make(map[string]bool, len(batch)+len(silenced))
 	for _, id := range silenced {
-		if err := d.record(ctx, id, "none"); err != nil {
+		unsent[id] = true
+	}
+	for _, p := range batch {
+		unsent[p.id] = true
+	}
+	defer d.release(recordCtx, unsent)
+
+	for _, id := range silenced {
+		if err := d.record(recordCtx, id, "none"); err != nil {
 			return 0, err
 		}
+		delete(unsent, id)
 	}
 
 	sent := 0
 	for _, p := range batch {
+		if err := ctx.Err(); err != nil {
+			return sent, err
+		}
+		// Attempted from here on: never released, so a push that may have
+		// reached a phone is not sent twice (lost beats doubled).
+		delete(unsent, p.id)
 		state, err := d.deliver(ctx, p)
 		if err != nil {
 			return sent, err
@@ -138,11 +159,28 @@ func (d *Delivery) SendPending(ctx context.Context) (int, error) {
 		if state == "sent" {
 			sent++
 		}
-		if err := d.record(ctx, p.id, state); err != nil {
+		if err := d.record(recordCtx, p.id, state); err != nil {
 			return sent, err
 		}
 	}
 	return sent, nil
+}
+
+// release puts claimed pushes that were never attempted back to 'pending' for
+// the next sweep.
+func (d *Delivery) release(ctx context.Context, ids map[string]bool) {
+	if len(ids) == 0 {
+		return
+	}
+	list := make([]string, 0, len(ids))
+	for id := range ids {
+		list = append(list, id)
+	}
+	if _, err := d.db.Exec(ctx, `
+		UPDATE registry.notifications SET push_state = 'pending'
+		 WHERE id = ANY($1::uuid[]) AND push_state = 'claimed'`, list); err != nil {
+		slog.Error("push: could not release unsent claimed pushes", "count", len(list), "error", err)
+	}
 }
 
 func (d *Delivery) record(ctx context.Context, id, state string) error {

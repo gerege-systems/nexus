@@ -547,6 +547,13 @@ jobs:
           file: ${{ matrix.context }}/${{ matrix.dockerfile }}
           push: ${{ env.PUBLISH == 'true' }}
           tags: ${{ steps.meta.outputs.image }}:${{ github.sha }}
+          # One plain manifest per tag, no attestation children. buildx adds a
+          # provenance attestation by default, which turns the tag into an
+          # index whose children are untagged GHCR versions, and
+          # ghcr-retention.yml deletes untagged versions: it would break the
+          # very images it protects by tag.
+          provenance: false
+          sbom: false
           # NEXT_PUBLIC_API_URL is deliberately not passed: left empty the
           # browser asks whichever host served the page
           # (frontends/modern/src/shared/api/base.ts). The

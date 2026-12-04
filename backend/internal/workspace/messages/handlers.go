@@ -55,7 +55,7 @@ func (s *Store) Routes(r chi.Router) {
 
 // fail answers an error from the store. The definer functions say what went
 // wrong by SQLSTATE: not a party (P0002) is 404, refused (42501) is 403,
-// the rate limit (54000) is 429, and a bad value is 400.
+// the rate limit (54000) is 429, a reused attachment id (23505) is 409, and a bad value is 400.
 func fail(w http.ResponseWriter, r *http.Request, err error) {
 	var pg *pgconn.PgError
 	switch {
@@ -71,6 +71,8 @@ func fail(w http.ResponseWriter, r *http.Request, err error) {
 			httpx.Error(w, http.StatusForbidden, "forbidden")
 		case "54000":
 			httpx.Error(w, http.StatusTooManyRequests, "too many messages; wait a minute")
+		case "23505":
+			httpx.Error(w, http.StatusConflict, "attachment id already used in this conversation")
 		case "23514", "22001", "22023", "22P02":
 			httpx.Error(w, http.StatusBadRequest, "bad request")
 		default:

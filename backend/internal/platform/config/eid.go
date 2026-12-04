@@ -87,6 +87,17 @@ func normalizeEIDProvider(value string) string {
 	return strings.NewReplacer("-", "", "_", "", " ", "", ".", "").Replace(id)
 }
 
+// EIDRPName is the relying-party name the citizen's e-ID app shows when this
+// deployment asks for a sign-in or a signature: EID_RP_NAME, else the brand
+// name. One reading for both e-ID clients, so the phone does not name the
+// platform one way at sign-in and another when signing.
+func EIDRPName() string {
+	if name := strings.TrimSpace(os.Getenv("EID_RP_NAME")); name != "" {
+		return name
+	}
+	return BrandName()
+}
+
 // EIDClientCertFiles and EIDTransport live in pkg/nexus, where a module can
 // reach them; these delegate, so there is one certificate and not two.
 func EIDClientCertFiles() (certFile, keyFile string) { return nexus.EIDClientCertFiles() }

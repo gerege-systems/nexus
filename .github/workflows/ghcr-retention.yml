@@ -2,7 +2,7 @@ name: Prune old container images
 
 # Every main CI run pushes one immutable image per component, tagged with the
 # commit SHA, and the server pins that exact tag in its .env. Nothing ever removed
-# them, so the two packages grew by one version per deploy forever.
+# them, so the packages grew by one version per deploy forever.
 #
 # This prunes old *versions*. It never deletes a *package*: the package is the
 # only channel by which built code reaches the server, so deleting one breaks
@@ -51,27 +51,26 @@ permissions:
   contents: read
 
 concurrency:
-  # Shares the deploy's group so a prune can never run while images are being
-  # pushed or pulled — nor while a rollout whose tag the history below does
-  # not show yet is still in flight. The name has to match deploy-dev.yml's
-  # exactly.
-  group: core-dev-nexus-rollout
+  # Its own group. It used to share the rollout's (core-dev-nexus-rollout),
+  # but a group holds one running and one pending run: a prune queued there
+  # replaced, and so cancelled, a rollout that was waiting. A rollout in
+  # flight is checked for in the first job instead, and the prune stands down.
+  group: ghcr-retention
   cancel-in-progress: false
 
 jobs:
   deployed:
     name: Resolve deployed image tags
     runs-on: ubuntu-latest
-    # This workflow holds the rollout's concurrency group while it runs, so a
-    # job that hangs here holds back every rollout behind it — for GitHub's
-    # default six hours unless told otherwise. The whole workflow takes under
-    # a minute on a good day.
+    # The whole workflow takes under a minute on a good day; a job that hangs
+    # would otherwise run for GitHub's default six hours.
     timeout-minutes: 10
     permissions:
       actions: read
       # git ls-remote of the release tags, below.
       contents: read
     outputs:
+      busy: ${{ steps.busy.outputs.busy }}
       pattern: ${{ steps.protect.outputs.pattern }}
       tags: ${{ steps.protect.outputs.tags }}
     steps:
@@ -81,6 +80,30 @@ jobs:
         with:
           fetch-depth: 1
           sparse-checkout: .github
+      # A rollout queued, waiting for its environment or running may be about
+      # to put a tag on the host that the history below does not show yet.
+      # Rather than guess, this run stands down (successfully, with a notice)
+      # and next week's run prunes. Fails safe: an API error fails the job.
+      - name: Stand down while a rollout is in flight
+        id: busy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          n=0
+          for st in queued in_progress waiting pending requested; do
+            c=$(gh api "repos/$REPO/actions/workflows/deploy-dev.yml/runs?status=$st&per_page=1" --jq '.total_count')
+            [[ "$c" =~ ^[0-9]+$ ]] || { echo "::error::Unexpected answer for $st deploy runs; refusing to prune."; exit 1; }
+            n=$((n + c))
+          done
+          if [ "$n" -gt 0 ]; then
+            echo "::notice::$n deploy-dev run(s) queued or running; not pruning this time."
+            echo "busy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "busy=false" >> "$GITHUB_OUTPUT"
+          fi
+
       # Walks deploy-dev.yml's runs on main, newest first, and protects the commit
       # of every run whose rollout job actually started, back to and including
       # the newest one that succeeded:
@@ -98,18 +121,19 @@ jobs:
       # github.sha, which is the run's head_sha. For workflow_run the tag is the
       # CI run's commit, while the run's head_sha is main's HEAD when CI
       # finished: the same commit unless main moved while CI ran. deploy-dev.yml
-      # used to have a preflight job that stood down in that case; it no longer
-      # does, so the two can differ by the merges of those minutes. A manual run
-      # with a `tag` input rolls out that tag under main's head_sha as well.
-      # What covers both today is min-versions-to-keep in the prune job: the
-      # newest images are never deleted, whatever this step protects. A
-      # rollback to an image older than those is not protected by name.
+      # stands down in that case (its first step rolls out main's head only),
+      # so a run that got past that step rolled out its head_sha. A manual run
+      # with a `tag` input rolls out that tag under main's head_sha, though.
+      # What covers it is min-versions-to-keep in the prune job: the newest
+      # images are never deleted, whatever this step protects. A rollback to
+      # an image older than those is not protected by name.
       #
       # Fail safe: if no successful rollout is found in the window, or the API
       # answers with anything unexpected, this job fails and nothing is pruned.
       #
       # The job name is matched literally.
       - name: Find the tags production may be running
+        if: steps.busy.outputs.busy == 'false'
         id: protect
         env:
           GH_TOKEN: ${{ github.token }}
@@ -170,14 +194,21 @@ jobs:
     # protected ones are never candidates.
     timeout-minutes: 15
     needs: [deployed]
+    if: needs.deployed.outputs.busy == 'false'
     permissions:
       contents: read
       packages: write
     strategy:
-      # Sequential: a failure to prune one component should stop the other
-      # before it deletes anything.
+      # Sequential: a failure to prune one component should stop the others
+      # before they delete anything. Every image ci.yml's Image jobs push, all
+      # under the same commit-SHA tags, so one protection pattern serves all.
       max-parallel: 1
+      fail-fast: true
       matrix:
+        # frontend-classic and grafana are not pruned yet: every version they have
+        # was pushed with attestations, so ignore-versions (tags only) would keep
+        # a protected tag's index but delete its untagged children. Add them once
+        # their pre-2026-12-04 versions are gone or protected some other way.
         component: [backend, frontend]
     steps:
       - name: Resolve the package
@@ -224,6 +255,14 @@ jobs:
             echo "| Dry run | ${{ inputs.dry_run || false }} |"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # Untagged versions count as candidates too. They are safe to delete
+      # only because ci.yml pushes plain single-manifest images (provenance
+      # and sbom off): with attestations each tag was an index whose child
+      # manifests were untagged versions, and pruning those broke the kept,
+      # protected images. Images pushed before that change still have such
+      # children, and a protected tag older than the window can still lose
+      # them: roll back only to tags pushed after 2026-12-04.
+      #
       # The action has no dry-run of its own, so the whole step is skipped
       # instead. inputs is an ordinary context and is allowed in `if:`.
       - name: Delete old versions

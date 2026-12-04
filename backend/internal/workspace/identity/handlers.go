@@ -227,11 +227,7 @@ func validEIDCallback(raw string) (string, error) {
 	if err != nil || callback.User != nil || (callback.Scheme != "https" && (config.IsProduction() || callback.Scheme != "http")) {
 		return "", errors.New("invalid callback")
 	}
-	publicOrigin := strings.TrimSpace(os.Getenv("PUBLIC_ORIGIN"))
-	if publicOrigin == "" {
-		publicOrigin = "http://localhost:3000"
-	}
-	origin, err := url.Parse(publicOrigin)
+	origin, err := url.Parse(config.WebOrigin())
 	if err != nil || callback.Path != "/auth/eid/callback" {
 		return "", errors.New("callback not allowed")
 	}
