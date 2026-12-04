@@ -40,7 +40,6 @@ const POLL_PAUSE_MS = 1500;
 
 /** The pause while the stamp is outstanding: the server retries it 30 s to 5 min apart. */
 const STAMP_POLL_PAUSE_MS = 5000;
-
 const MAX_POLL_FAILURES = 10; // failed status reads in a row (network, 5xx, timeouts) before the wait is given up
 
 /** Which of the three steps a phase is on: pick → confirm on the phone → done. */

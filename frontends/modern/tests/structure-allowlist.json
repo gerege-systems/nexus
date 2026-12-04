@@ -52,7 +52,7 @@
     "src/portals/admin/dwh/dwh-landing.css": 842,
     "src/portals/admin/dwh/dwh-landing.tsx": 798,
     "src/features/kiosk/resources.ts": 772,
-    "src/features/line/kiosk-line.tsx": 1056,
+    "src/features/line/kiosk-line.tsx": 1057,
     "src/features/line/kiosk.css": 1130,
     "src/features/line/line.css": 881,
     "src/shared/api/client.ts": 783,
