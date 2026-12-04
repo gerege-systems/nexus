@@ -167,7 +167,7 @@ Digest ёслол (`InitDigest`) 1–2-ыг алгасна: утсан дээр 
 | `EID_BUTTON` | `frontends/modern/src/shell/brand-env.ts` | `secondary` | e-ID нэвтрэх товчны загвар: `primary` — цэнхэр, «Нэвтрэх» →; `secondary` — цагаан, «e-ID Mongolia»; `small` — хар цэнхэр, «e-ID Нэвтрэх», 44px. Зөвхөн нэвтрэх хуудасны виджет (`public/eid-login.js`); нүүрний header-т үргэлж цэнхэр товч |
 | `EID_BASE_URL` | `config.EIDBaseURL` | `https://rp.eidmongolia.mn` | `/v3`-гүй |
 | `EID_RP_UUID`, `EID_RP_SECRET` | `platform/credentials` | хоосон | Консолын `eid.rp_uuid` / `eid.rp_secret` env-ээс давуу; солигдоход клиент restart-гүй шинэчлэгдэнэ |
-| `EID_RP_NAME` | `identity/eid`, `eidmongolia` | нэвтрэлтэд `Gerege Nexus`, гарын үсэгт брэндийн нэр (`config.BrandName`) | Утсан дээрх RP нэр |
+| `EID_RP_NAME` | `config.EIDRPName` | брэндийн нэр (`config.BrandName`) | Утсан дээрх RP нэр; нэвтрэлт, гарын үсэг хоёуланд ижил |
 | `EID_CERT_LEVEL` | `identity/eid/eid.go` | `ADVANCED` | Нэвтрэлтийн доод түвшин |
 | `EID_DISPLAY_TEXT` | `identity/eid/eid.go` | `Gerege Nexus-д нэвтрэх` | Нэвтрэх үеийн текст |
 | `EID_VERIFY_RESPONSE` | `identity/eid/env.go`, `config/production.go` | `warn` | `enforce` / `warn` / `off` |

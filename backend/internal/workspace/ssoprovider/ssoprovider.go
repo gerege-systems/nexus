@@ -23,14 +23,13 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"os"
-	"strings"
 	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/async"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 	"github.com/gerege-systems/nexus/backend/internal/platform/secrethash"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
@@ -96,12 +95,8 @@ const keyLoadTimeout = 5 * time.Second
 // took no arguments and kept clients and tokens in Go maps, which meant every
 // deploy silently deregistered every integration.
 func NewSSOProvider(db *pgxpool.Pool) *SSOProvider {
-	issuer := strings.TrimSuffix(os.Getenv("SSO_ISSUER"), "/")
-	if issuer == "" {
-		issuer = strings.TrimSuffix(os.Getenv("PUBLIC_ORIGIN"), "/")
-	}
-	if issuer == "" {
-		issuer = "http://localhost:8080"
+	issuer := config.SelfOrigin()
+	if issuer == "http://localhost:8080" {
 		slog.Warn("SSO_ISSUER is not set; falling back to localhost, which no external client can reach",
 			"issuer", issuer)
 	}

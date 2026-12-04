@@ -13,10 +13,9 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
-	"os"
 	"strconv"
-	"strings"
 
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
@@ -348,7 +347,7 @@ func (h *Handler) HandleDeliveries(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) HandleOAuthCallback(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()
 	// Read before the state is redeemed below: it names the workspace the connect began in.
-	settingsURL := strings.TrimRight(strings.TrimSpace(os.Getenv("PUBLIC_ORIGIN")), "/") + h.mgr.screenFor(r.Context(), query.Get("state"))
+	settingsURL := config.WebOrigin() + h.mgr.screenFor(r.Context(), query.Get("state"))
 
 	if providerErr := query.Get("error"); providerErr != "" {
 		http.Redirect(w, r, settingsURL+"?connected=0&reason="+url.QueryEscape(providerErr), http.StatusFound)

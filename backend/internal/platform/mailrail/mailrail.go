@@ -22,10 +22,10 @@ import (
 	"context"
 	"errors"
 	"net/mail"
-	"os"
 	"strings"
 	"time"
 
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
 )
 
@@ -82,19 +82,14 @@ type Sender interface {
 // EMAIL_VERIFY_API_KEY: a key set without restarting is a key that was meant.
 func Configured() bool { return credentials.Get(credentials.EmailVerifyAPIKey) != "" }
 
-// PublicOrigin is the address a recipient's browser can reach.
+// PublicOrigin is the address a recipient's browser can reach: the browser
+// app's origin (config.WebOrigin), because every link built from it is a page.
 //
-// It is read from PUBLIC_ORIGIN rather than from the incoming request: the
+// It comes from configuration rather than from the incoming request: the
 // return address is handed to somebody else's service and outlives the request,
 // and taking the host from a request would let a forged Host header point every
 // verification return at another server.
-func PublicOrigin() string {
-	origin := strings.TrimRight(strings.TrimSpace(os.Getenv("PUBLIC_ORIGIN")), "/")
-	if origin == "" {
-		origin = "http://localhost:8080"
-	}
-	return origin
-}
+func PublicOrigin() string { return config.WebOrigin() }
 
 // PlainAddress accepts one plain address and returns it lowercased.
 //

@@ -20,5 +20,14 @@
   нэг уншилтыг өгч, дэлгэц болон probe түүнийг ашиглана; token-ийг `NewEsignService`-д нэг удаа
   `TrimSpace` хийнэ. Хаана: `backend/internal/platform/hsm/esign.go`,
   `backend/internal/workspace/signing/handlers_settings.go`.
+- **e-ID RP нэр:** `EID_RP_NAME` тохируулаагүй үед нэвтрэлтийн клиент «Gerege Nexus», гарын үсгийн
+  клиент брэндийн нэрийг утсанд харуулдаг байв. Одоо хоёулаа `config.EIDRPName()`-ийг (анхдагч
+  `config.BrandName()`) ашиглана. Хаана: `backend/internal/platform/config/eid.go`,
+  `identity/eid/eid.go`, `identity/eidmongolia/eidmongolia.go`, `docs/systems/EID.md`.
+- **PUBLIC_ORIGIN уншилт:** mailrail, identity, eid, integration, ssoprovider, person тус тусдаа
+  `PUBLIC_ORIGIN`-ийг өөр анхдагчтай уншиж, хуудасны холбоосыг API-ийн origin (`:8080`)-оос
+  бүтээдэг байв. Одоо хуудасны холбоос `config.WebOrigin()`, API callback/issuer `config.SelfOrigin()`
+  ашиглана; `PUBLIC_ORIGIN` тохируулсан үед утга өөрчлөгдөхгүй. `env_reads_test` allowlist,
+  `docs/systems/NOTIFY.md` шинэчлэгдсэн.
 
 Шалгасан: статик уншилт, `gofmt -l`; тест/build CI дээр.

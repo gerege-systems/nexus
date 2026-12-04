@@ -14,14 +14,13 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"os"
 	"sort"
-	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/async"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
@@ -301,7 +300,7 @@ func (s *Store) MailPending(ctx context.Context, send Mailer) (int, error) {
 		return 0, err
 	}
 
-	origin := strings.TrimRight(strings.TrimSpace(os.Getenv("PUBLIC_ORIGIN")), "/")
+	origin := config.WebOrigin()
 	// Outcomes are recorded on a context that outlives a shutdown, and mails
 	// claimed but not attempted go back to 'pending' on an early return, so a
 	// database error or a restart mid-batch does not leave them 'claimed'.
