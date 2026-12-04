@@ -19,6 +19,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
+
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 )
 
 // oauthStateTTL bounds how long a half-finished connect attempt stays valid.
@@ -39,10 +41,7 @@ const oauthStateTTL = 15 * time.Minute
 func RedirectURI() string {
 	origin := strings.TrimRight(strings.TrimSpace(os.Getenv("INTEGRATION_OAUTH_ORIGIN")), "/")
 	if origin == "" {
-		origin = strings.TrimRight(strings.TrimSpace(os.Getenv("PUBLIC_ORIGIN")), "/")
-	}
-	if origin == "" {
-		origin = "http://localhost:8080"
+		origin = config.SelfOrigin()
 	}
 	return origin + "/api/v1/integrations/oauth/callback"
 }

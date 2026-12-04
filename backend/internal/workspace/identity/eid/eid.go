@@ -134,7 +134,7 @@ func NewEIDService(extra ...coreeid.Option) *EIDService {
 				return coreeid.Mock{}
 			}
 			return coreeid.NewClient(config.EIDBaseURL(), uuid,
-				valueOr(os.Getenv("EID_RP_NAME"), "Gerege Nexus"), secret,
+				config.EIDRPName(), secret,
 				valueOr(os.Getenv("EID_CERT_LEVEL"), "ADVANCED"), opts...)
 		},
 		mockSessions: make(map[string]mockSession),
@@ -191,15 +191,11 @@ func (s *EIDService) UseDeviceLinkMode(mode coreeid.DeviceLinkMode) *EIDService 
 }
 
 // CallbackURL is this deployment's same-device return page,
-// PUBLIC_ORIGIN/auth/eid/callback, with query added. It is the address a
+// config.WebOrigin()/auth/eid/callback, with query added. It is the address a
 // relying party registers with the CA (callback_hosts), so a screen served
 // elsewhere — the console, on its own hostname — returns through it too.
 func CallbackURL(query url.Values) (string, error) {
-	origin := strings.TrimSpace(os.Getenv("PUBLIC_ORIGIN"))
-	if origin == "" {
-		origin = "http://localhost:3000"
-	}
-	u, err := url.Parse(origin)
+	u, err := url.Parse(config.WebOrigin())
 	if err != nil || u.Host == "" || u.User != nil || (u.Scheme != "https" && (config.IsProduction() || u.Scheme != "http")) {
 		return "", errors.New("PUBLIC_ORIGIN is not a usable return address")
 	}

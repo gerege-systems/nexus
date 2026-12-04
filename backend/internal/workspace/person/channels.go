@@ -35,6 +35,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
 
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 )
 
@@ -207,7 +208,7 @@ func (s *Store) HandleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 }
 
 func publicOrigin() string {
-	return strings.TrimRight(os.Getenv("PUBLIC_ORIGIN"), "/")
+	return config.WebOrigin()
 }
 
 // telegramAPI is where the bot answers; a test points it at its own server.

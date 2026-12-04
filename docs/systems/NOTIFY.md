@@ -73,7 +73,7 @@ App-ууд HTTP-ээр биш, процесс дотор `*emailverify.Service`-
 ### PUBLIC_ORIGIN дүрэм
 
 Хүлээн авагчийн хөтөч буцаж ирэх хаяг `mailrail.PublicOrigin()` — **зөвхөн**
-`PUBLIC_ORIGIN`-оос (төгсгөлийн `/` хасна, хоосон бол `http://localhost:8080`), хэзээ ч
+`config.WebOrigin()`-оос (`PUBLIC_ORIGIN`; хоосон бол `ALLOWED_ORIGINS`-ийн эхнийх, эсвэл `http://localhost:3000`), хэзээ ч
 ирж буй хүсэлтээс биш. Буцах хаяг өөр хэн нэгний үйлчилгээнд очиж хүсэлтээс урт наслана;
 хүсэлтийн host-ийг авбал хуурамч `Host` толгой бүх буцах хаягийг өөр сервер рүү заах
 байсан. Production-д `PUBLIC_ORIGIN` заавал, абсолют HTTPS, замгүй байна

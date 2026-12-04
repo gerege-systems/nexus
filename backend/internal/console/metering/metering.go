@@ -67,9 +67,9 @@ func NewCollector(db *pgxpool.Pool) *Collector { return &Collector{db: db} }
 // Start runs the collection shortly after every midnight, and once at startup.
 //
 // The startup run is what makes a deployment that was switched off overnight
-// catch up: CollectDay is idempotent — the primary key is (tenant, day,
-// metric) and the write is an upsert — so running it again for a day already
-// counted rewrites the same numbers.
+// catch up: the primary key is (tenant, day, metric) and the write is an
+// upsert, and running it again for a day already counted never lowers a closed
+// day's numbers (see collect).
 func (c *Collector) Start(ctx context.Context) {
 	startup := true
 	wait := func() time.Duration { return untilNextRun(time.Now()) }
@@ -204,6 +204,14 @@ var queries = map[string]string{
 // process's zone while `created_at::date` used the database's, so on a machine
 // east of UTC the collector spent the small hours counting a day the database
 // had not reached: every figure came back zero, and nothing said why.
+//
+// A closed day — one before the database's current date — is never lowered by
+// a later run. Active users are counted from sessions.last_seen_at, which keeps
+// moving: recounting yesterday at the next startup dropped everybody seen
+// since, so each rerun shrank the figure. For a closed day an event count keeps
+// the larger of the stored and the new value, and storage, a state measured
+// when it was measured, keeps the stored one. The open day is rewritten on
+// every run as before.
 func (c *Collector) collect(ctx context.Context, metric, query string, day time.Time) error {
 	// A transaction only so the statement can carry its own timeout: the pool's
 	// session default (DB_STATEMENT_TIMEOUT, 15s) is sized for requests, and an
@@ -227,8 +235,16 @@ func (c *Collector) collect(ctx context.Context, metric, query string, day time.
 		  FROM (%s) AS counted(tenant_id, value)
 		  JOIN registry.tenants t ON t.id = counted.tenant_id AND t.kind = 'organisation'
 		ON CONFLICT (tenant_id, day, metric)
-		DO UPDATE SET value = EXCLUDED.value, recorded_at = NOW()`, query),
-		day, metric); err != nil {
+		DO UPDATE SET value = CASE
+		                WHEN EXCLUDED.day >= current_date THEN EXCLUDED.value
+		                WHEN EXCLUDED.metric = $3 THEN registry.usage_events.value
+		                ELSE GREATEST(registry.usage_events.value, EXCLUDED.value)
+		              END,
+		              recorded_at = CASE
+		                WHEN EXCLUDED.day >= current_date THEN NOW()
+		                ELSE registry.usage_events.recorded_at
+		              END`, query),
+		day, metric, usage.StorageMB); err != nil {
 		return fmt.Errorf("collect %s: %w", metric, err)
 	}
 	if err := tx.Commit(ctx); err != nil {
