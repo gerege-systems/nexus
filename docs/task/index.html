@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexus код шинжилгээ</title>
+<style>
+  :root{
+    --paper:#F4F5F8;--surface:#FFFFFF;--surface-2:#EDEFF4;--ink:#12161D;--ink-2:#3C4655;--muted:#6B7686;
+    --line:#DDE1E9;--line-strong:#C3CAD6;--accent:#2A3FB8;--accent-soft:#E7EAF8;
+    --crit:#A81C14;--crit-soft:#FBE7E5;--high:#8A4A00;--high-soft:#FBEEDE;--med:#2D5B63;--med-soft:#E2EFF1;
+    --low:#5C6472;--low-soft:#E8EAEF;--ok:#1F6B3E;--ok-soft:#E2F1E7;--shadow:0 1px 2px rgba(18,22,29,.06);
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme=light]){
+      --paper:#0D1015;--surface:#151A22;--surface-2:#1C222C;--ink:#E8EBF1;--ink-2:#BCC4D1;--muted:#8A95A5;
+      --line:#262E3A;--line-strong:#39434F;--accent:#8D9BF2;--accent-soft:#1D2440;
+      --crit:#F08279;--crit-soft:#361B1A;--high:#E0A45C;--high-soft:#332614;--med:#79BCC6;--med-soft:#152A2E;
+      --low:#9AA4B3;--low-soft:#1E242E;--ok:#6FC08E;--ok-soft:#14291D;--shadow:0 1px 2px rgba(0,0,0,.4);
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme=dark]{
+    --paper:#0D1015;--surface:#151A22;--surface-2:#1C222C;--ink:#E8EBF1;--ink-2:#BCC4D1;--muted:#8A95A5;
+    --line:#262E3A;--line-strong:#39434F;--accent:#8D9BF2;--accent-soft:#1D2440;
+    --crit:#F08279;--crit-soft:#361B1A;--high:#E0A45C;--high-soft:#332614;--med:#79BCC6;--med-soft:#152A2E;
+    --low:#9AA4B3;--low-soft:#1E242E;--ok:#6FC08E;--ok-soft:#14291D;--shadow:0 1px 2px rgba(0,0,0,.4);
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px 72px}
+  code{font-family:"SF Mono",Menlo,monospace;font-size:.86em;background:var(--surface-2);padding:.1em .38em;border-radius:3px;color:var(--ink-2);overflow-wrap:anywhere}
+  a{color:var(--accent)}
+  h1,h2,h3{margin:0}
+  header.top{border-bottom:2px solid var(--ink);margin-bottom:28px;padding:32px 0 16px}
+  .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:10px}
+  h1{font-size:clamp(28px,5vw,40px);line-height:1.1;font-weight:700;letter-spacing:-.02em}
+  .standfirst{margin-top:14px;max-width:70ch;color:var(--ink-2);font-size:16.5px}
+  section{margin-bottom:46px}
+  .sechead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line-strong);padding-bottom:8px;margin-bottom:22px}
+  .sechead h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+  .sechead .note{font-size:13px;color:var(--muted);margin-left:auto}
+  .regwrap{overflow-x:auto;border:1px solid var(--line);border-radius:2px;background:var(--surface);box-shadow:var(--shadow)}
+  table.gate{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.gate th{text-align:left;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:9px 14px;border-bottom:1px solid var(--line-strong);background:var(--surface-2);white-space:nowrap}
+  table.gate td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.gate tr:last-child td{border-bottom:0}
+  table.gate td.k{font-family:"SF Mono",Menlo,monospace;font-size:12px;color:var(--ink-2);white-space:nowrap}
+  table.gate td.v{font-size:13px}
+  table.gate td.n{white-space:nowrap;font-family:"SF Mono",Menlo,monospace;font-size:12px;color:var(--muted)}
+  .prodnow{margin-top:20px}
+  .prodnow .lbl{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}
+  .scoreline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:42px}
+  .scoreline>div{background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:14px 16px;box-shadow:var(--shadow)}
+  .scoreline .n{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+  .scoreline .k{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+  .scoreline .c1 .n{color:var(--crit)} .scoreline .c2 .n{color:var(--high)} .scoreline .c3 .n{color:var(--low)} .scoreline .c4 .n{color:var(--med)} .scoreline .c5 .n{color:var(--ok)}
+  @media(max-width:760px){.scoreline{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .oi-list{display:flex;flex-direction:column;gap:12px}
+  .oi{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;scroll-margin-top:16px}
+  .oi .num{font-family:"SF Mono",Menlo,monospace;font-weight:500;color:var(--accent);font-size:1rem;line-height:1.5}
+  .oi .body{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .oi .top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+  .oi .title{font-weight:600}
+  .st{font-size:.75rem;font-weight:600;padding:1px 8px;border-radius:999px;order:-1;white-space:nowrap}
+  .st.agent,.st.ci,.st.review{color:var(--med);background:var(--med-soft)} .st.commit{color:var(--high);background:var(--high-soft)} .st.next{color:var(--muted);background:var(--low-soft)} .st.done{color:var(--ok);background:var(--ok-soft)} .st.skip{color:var(--muted);background:var(--low-soft)}
+  .closed ul{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+  .closed li{padding-left:16px;position:relative;color:var(--ink-2);font-size:13.5px}
+  .closed li::before{content:"";position:absolute;left:0;top:.58em;width:6px;height:6px;background:var(--ok);border-radius:1px}
+  .closed li b{color:var(--ink)}
+  .pl{font-size:.6875rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:1px 7px;border-radius:999px;white-space:nowrap}
+  .pl.crit{color:var(--crit);background:var(--crit-soft)} .pl.high{color:var(--high);background:var(--high-soft)} .pl.low{color:var(--low);background:var(--low-soft)}
+  .tg{font-family:"SF Mono",Menlo,monospace;font-size:.6875rem;color:var(--muted);border:1px solid var(--line);padding:0 6px;border-radius:4px;white-space:nowrap}
+  .oi dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:.875rem}
+  .oi dt{color:var(--muted)} .oi dd{margin:0;color:var(--ink-2)}
+  .oi-group{display:flex;flex-direction:column;gap:12px}
+  .oi-grp{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--muted);padding-bottom:4px;border-bottom:1px solid var(--line);margin-top:10px}
+  @media (max-width:520px){.oi{grid-template-columns:1fr}.oi dl{grid-template-columns:1fr}}
+  .other{background:var(--surface-2);border-radius:6px;padding:12px 16px}
+  .other ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px;font-size:.875rem;color:var(--ink-2)}
+  details.arc{background:var(--surface);border:1px solid var(--line);border-radius:2px;margin-bottom:14px;box-shadow:var(--shadow)}
+  details.arc>summary{cursor:pointer;padding:14px 18px;font-weight:600;font-size:14px;list-style:none}
+  details.arc>summary::-webkit-details-marker{display:none}
+  details.arc>summary::before{content:"▸";color:var(--muted);margin-right:9px;display:inline-block}
+  details.arc[open]>summary::before{content:"▾"}
+  details.arc[open]>summary{border-bottom:1px solid var(--line)}
+  details.arc>summary .cnt{font-family:"SF Mono",Menlo,monospace;font-size:11.5px;color:var(--muted);font-weight:400;margin-left:8px}
+  details.arc .inner{padding:16px 18px;font-size:13.5px;color:var(--ink-2)}
+  details.arc .inner ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+  footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:12.5px;font-family:"SF Mono",Menlo,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="eyebrow">Nexus код шинжилгээ · 2026-12-04 · засвар явж байна</div>
+  <h1>Nexus: 27 баталгаажсан асуудал, 2 нь яаралтай</h1>
+  <p class="standfirst"><code>gerege-systems/nexus</code>-ийн бүх кодыг 5 чиглэлээр уншиж шинжлэв. Олдвор бүрийг өөр агент кодоос нь няцаахыг оролдож, тэсвэрлэсэн нь л энд орсон. Хамгийн эхэнд: pg_notify-ийн 8000 байтын хязгаар (B1) ба киоскийн logout (F1).</p>
+  <div class="prodnow">
+    <div class="lbl">Шинжилсэн хувилбар</div>
+    <div class="regwrap"><table class="gate">
+      <thead><tr><th>Зүйл</th><th>Утга</th><th>Огноо</th></tr></thead>
+      <tbody>
+        <tr><td class="k">main</td><td class="v"><code>1d674eb4</code> · release 1.188.0 (PR #258)</td><td class="n">12-03</td></tr>
+        <tr><td class="k">live</td><td class="v">nexus.gerege.net · сүүлийн deploy <code>50b4fb3d</code> (PR #259)</td><td class="n">12-05</td></tr>
+        <tr><td class="k">хэмжээ</td><td class="v">~450k мөр · backend Go+Postgres, frontends/modern + classic, native-apps</td><td class="n">12-04</td></tr>
+        <tr><td class="k">арга</td><td class="v">10 агент, статик уншилт · тест/build ажиллуулаагүй · сервер рүү хүсэлт үгүй</td><td class="n">12-04</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</header>
+
+<div class="scoreline">
+  <div class="c1"><div class="n">2</div><div class="k">Өндөр</div></div>
+  <div class="c2"><div class="n">12</div><div class="k">Дунд</div></div>
+  <div class="c3"><div class="n">13</div><div class="k">Бага</div></div>
+  <div class="c5"><div class="n" id="sc-closed">0</div><div class="k">Хаагдсан</div></div>
+</div>
+
+<section id="findings">
+  <div class="sechead"><h2>Нээлттэй</h2><span class="note" id="statusnote"></span></div>
+  <div class="oi-list" id="list"></div>
+</section>
+
+<section id="closed">
+  <div class="sechead"><h2>Хаагдсан</h2><span class="note">main-д merge болж CI ногоон</span></div>
+  <details class="arc closed" open><summary>Хаагдсан<span class="cnt" id="closedcnt">0</span></summary><div class="inner"><ul id="closedlist"></ul></div></details>
+</section>
+
+<section id="rest">
+  <div class="sechead"><h2>Бусад</h2></div>
+  <details class="arc"><summary>Няцаагдсан олдвор<span class="cnt">5</span></summary><div class="inner"><ul>
+    <li>DWH mart-ийн reload бүх түүхийг 15 с-ийн timeout дотор нэгтгэдэг <span class="tg">backend</span></li>
+    <li>Консолын Go цэс modern-оос устсан хуудсуудыг зарласаар <span class="tg">architecture</span></li>
+    <li>Хоёр frontend-ийн 498 ижил файл (санаатай давхардал) <span class="tg">architecture</span></li>
+    <li>modern-ийн components/ui дотор хэрэглэгдэхгүй primitive-ууд <span class="tg">architecture</span></li>
+    <li>Android ажлын бүсийн бодлогыг POST navigation тойрдог <span class="tg">native</span></li>
+  </ul></div></details>
+  <details class="arc" open><summary>Хамраагүй хэсэг<span class="cnt">дараагийн шат</span></summary><div class="inner">
+    Консол/операторын хавтгай (impersonation, setup wizard), ssoprovider OAuth2/OIDC сервер (PKCE, redirect_uri), passkey/TOTP/device grant, relay-ээс бусад RLS бодлого, esign upload, webhook/netguard SSRF, MCP route, лог дахь PII.
+  </div></details>
+</section>
+
+<footer>nexus-full-audit · wf_f6082cd7-3f6 · 2026-12-04</footer>
+</div>
+
+<script>
+{
+const AREAS=[
+{id:"security",name:"Аюулгүй байдал",items:[
+{k:"S1",s:"m",t:"SignInButton.Hidden нь gerege_bind cookie-ийн хаасан холбох халдлагыг дахин нээнэ",f:"backend/internal/workspace/identity/federated.go:82",d:"Hidden нэвтрэлт хөтөч дээр эхлэлгүй тул халдагч өөрийн нэг удаагийн холбоосыг иргэн рүү дамжуулбал core тэр иргэний хөтөчид binding cookie тавина. Иргэн e-ID-ээр зөвшөөрвөл халдагчийн chat бүртгэл иргэний account-д байнга холбогдоно. Холбогдсон бол login CSRF. Одоогоор энэ репод Hidden ашигласан distribution алга.",x:"Hidden эхлэлийг core-ийн нэг удаагийн nonce (SameSite cookie)-оор хөтөчтэй холбох, эсвэл анхны холболтыг Hidden-ээр хориглох."},
+{k:"S2",s:"m",t:"Ярианы аль ч гишүүн бусдын relay файлыг дахин ашигласан хавсралтын ID-аар дарж бичнэ",f:"backend/db/migrations/00233_attachment_relays.sql:43",d:"Хавсралтын ID-г клиент сонгодог бөгөөд зөвхөн нэг мессеж дотор давтагдашгүй. relay_attachment нь дуудагч ижил ID-тэй ямар нэг мессеж илгээсэн эсэхийг л шалгадаг тул бусдын файлын объект руу presigned PUT авна. attachment_held ч эзнийг LIMIT 1-ээр тааж олдог. (backend агент ижил асуудлыг тусад нь олсон.)",x:"Ярианд хавсралтын ID-г unique болгох, relay объектыг conversation/sender/aid түлхүүрээр хадгалах."}]},
+{id:"backend",name:"Go + Postgres",items:[
+{k:"B1",s:"h",t:"pg_notify payload 8000 байтаас хэтэрч 200+ идэвхтэй гишүүнтэй байгууллагад мессеж, түншлэл унана",f:"backend/db/migrations/00216_live_events.sql:30",d:"Хүлээн авагчдын жагсаалтыг бүхэлд нь notify payload-д хийдэг. Postgres-ийн 8000 байтын хязгаараас давбал транзакц бүхэлдээ алдаа өгнө.",x:"Хэрэглэгч бүрд эсвэл 8000-аас бага багцаар notify хийх, эсвэл зөвхөн conversation/tenant ID илгээж Go hub-аар хүлээн авагчийг олох."},
+{k:"B2",s:"m",t:"Usage metering өнгөрсөн өдрийг sessions.last_seen_at-аас дахин тоолж, deploy бүрд өчигдрийн ActiveUsers-ийг багасгана",f:"backend/internal/console/metering/metering.go:150",d:"last_seen_at байнга шинэчлэгддэг тул хаагдсан өдрийг дахин тоолоход тоо буурна.",x:"Өдрийн идэвхийг тусдаа хүснэгтэд insert-on-conflict-оор бичих, эсвэл хаагдсан өдрийг дахин тооцохгүй байх."},
+{k:"B3",s:"m",t:"Хавсралтын нийт 16 KB CHECK нь API/frontend-ийн зөвшөөрдөг 2-3 thumbnail-тэй мессежийг татгалзана",f:"backend/db/migrations/00232_message_attachments.sql:10",d:"cleanAttachments нэг бүрийн thumbnail-ийг 11000 хүртэл зөвшөөрдөг ч DB нийлбэрийг 16 KB-аар хязгаарладаг.",x:"cleanAttachments болон клиентэд нийлбэр хэмжээг DB-ийн хязгаараас доош барих, эсвэл CHECK-ийг өсгөх."},
+{k:"B4",s:"l",t:"Бүртгэл устгах sweep нь хязгааргүй cascade DELETE-г 15 с-ийн statement_timeout дор ажиллуулна",f:"backend/internal/console/tenants/deletion.go:168",d:"Олон хэрэглэгчтэй үед timeout-оор унаж устгал хэзээ ч дуусахгүй.",x:"purgeTenant шиг багцаар, SET LOCAL statement_timeout-тэй устгах."},
+{k:"B5",s:"l",t:"Push ба mail sweep DB алдаа эсвэл shutdown үед багцын үлдсэнийг 'claimed' төлөвт гацаана",f:"backend/internal/workspace/pushtokens/deliver.go:136",d:"Буцаах механизм байхгүй тул тэдгээр мөр дахин илгээгдэхгүй.",x:"Үр дүнг context.WithoutCancel-оор бичих, илгээгдээгүйг 'pending' болгох, эсвэл хуучирсан 'claimed'-ийг дахин авах."},
+{k:"B6",s:"l",t:"runDueSchedules бүх DB алдааг логгүй залгидаг",f:"backend/internal/workspace/person/schedules.go:261",d:"Ажлын хуваарь чимээгүй зогсож болно.",x:"pgx.ErrNoRows-ийг ялгаж, бусдыг лог хийж буцаах."},
+{k:"B7",s:"l",t:"Мессежийн ringing хүлээн авагч бүрд Notify-г POST хүсэлт дотор синхрон дууддаг",f:"backend/internal/workspace/messages/messages.go:558",d:"Том бүлэгт хүсэлт удааширна.",x:"Нэг set-based INSERT, эсвэл context.WithoutCancel-тэй асинхрон."}]},
+{id:"frontend",name:"Frontend",items:[
+{k:"F1",s:"h",t:"Киоск: logout амжилтгүй бол өмнөх зочин нэвтэрсэн хэвээр, дараагийн зочинд «энэ та юу?» дэлгэц гарна",f:"frontends/modern/src/features/line/parts.tsx:12",d:"Алдааг үл тоож resetVisit/reload хийдэг тул сесс амьд үлдэнэ.",x:"Logout-ийг дахин оролдох, бүтэлгүйтвэл «гарч чадсангүй» хаалттай төлөв үзүүлэх; сесс амьд байж болзошгүй үед reset хийхгүй."},
+{k:"F2",s:"m",t:"signOut /auth/logout-ийн алдааг залгиж гарсан мэт landing руу шилжүүлнэ",f:"frontends/modern/src/shell/sign-out.ts:25",d:"Хэрэглэгч гарсан гэж бодох ч серверт сесс үлдэнэ.",x:"Алдаа гарвал мэдэгдээд хуудсанд үлдэх; 401-ийг гарсан гэж тооцох."},
+{k:"F3",s:"m",t:"Нийтийн live stream (EventSource) 200 бус reconnect-ийн дараа (deploy үеийн 502) үхсэн хэвээр",f:"frontends/modern/src/shared/live.ts:54",d:"readyState CLOSED болоход дахин нээдэг код алга; хуудсыг refresh хийх хүртэл live шинэчлэл ирэхгүй.",x:"onerror-д CLOSED бол source-ийг цэвэрлээд backoff-той дахин нээж, listener-үүдийг холбоод tell('all')."},
+{k:"F4",s:"m",t:"QrScan unmount үед камерын stream алдагдана, эцэг компонент re-render бүрд камер дахин асна",f:"frontends/modern/src/portals/me/profile/qr-scan.tsx:40",d:"getUserMedia resolve болохоос өмнө unmount болбол track зогсдоггүй; onCode/onFail тогтворгүй тул effect давтагдана.",x:"done үнэн бол track-уудыг зогсоох; callback-уудыг ref-д хадгалах."},
+{k:"F5",s:"l",t:"eSign poll 404/403 дээр зогсдоггүй",f:"frontends/modern/src/features/esign/eid-sign-view.tsx:106",d:"Бүх алдааг түр зуурынх гэж үзнэ.",x:"Зөвхөн сүлжээ/5xx/timeout-д дахин оролдох, 403/404-д алдааны төлөв."},
+{k:"F6",s:"l",t:"eSign: нэг cancelled туг цуцлагдсан ceremony-ийн poll-ыг сэргээж шинэ дэлгэцийг дарж бичнэ",f:"frontends/modern/src/features/esign/eid-sign-view.tsx:195",d:"Цуцлаад шууд дахин эхлүүлэхэд хуучин poll амилна.",x:"watch() бүр өсөх ticket авч, ticket.current !== mine бол гарах."},
+{k:"F7",s:"l",t:"Киоскийн ажилтны горим kind \"person\"-оор шүүдэг ч API \"personal\" илгээдэг",f:"frontends/modern/src/features/line/kiosk-line.tsx:388",d:"Шүүлтүүр хэзээ ч таарахгүй.",x:"@/shell/workspace-kind.mjs-ийн PERSONAL эсвэл isHome ашиглах."}]},
+{id:"architecture",name:"Архитектур",items:[
+{k:"A1",s:"m",t:"UI_SWITCH: classic нь modern-тэй нэг host дээр байгаа ч modern-д л байдаг хуудсууд classic-д 404",f:"frontends/classic/next.config.ts:37",d:"Жишээ: /account/overview, /org/:org/overview, /cp/settings, /dev/login. Хэрэглэгч Classic руу сольход эдгээр холбоос эвдэрнэ.",x:"classic-д эсрэг чиглэлийн redirect нэмэх; хоёр frontend-ийн route-ыг харьцуулдаг CI шалгалт."},
+{k:"A2",s:"l",t:"EID_RP_NAME-ийн default хоёр e-ID клиентэд өөр: нэвтрэлт \"Gerege Nexus\", гарын үсэг BrandName()",f:"backend/internal/workspace/identity/eid/eid.go:137",d:"Distribution нэр өгөөгүй бол хэрэглэгч хоёр өөр RP нэр харна.",x:"config.EIDRPName() нэг getter (default = BrandName)."},
+{k:"A3",s:"l",t:"PUBLIC_ORIGIN-ийг 11 багц тус тусад нь уншдаг, default нь 4 янз; хуудасны линк API origin (:8080)-оос үүснэ",f:"backend/internal/platform/mailrail/mailrail.go:92",d:"Имэйлийн линк буруу host руу заах эрсдэлтэй.",x:"Хуудасны линкэд config.WebOrigin(), API/issuer-т config.SelfOrigin(); env_reads_test allowlist-ээс хасах."},
+{k:"A4",s:"l",t:"ESIGN тохиргоог engine ба тохиргооны дэлгэц тусдаа уншдаг: default давхар, token өөрөөр нормчлогдоно",f:"backend/internal/workspace/signing/handlers_settings.go:80",d:"Дэлгэц ажиллаж буй тохиргооноос өөрийг харуулж болно.",x:"EsignService.Settings()-ээс уншуулах, token-ийг нэг газар TrimSpace."}]},
+{id:"ops",name:"Ops/CI + Native",items:[
+{k:"O1",s:"m",t:"deploy-dev хамгийн сүүлд дууссан CI run-ийг гаргадаг: хуучин merge шинийг дарж болно",f:".github/workflows/deploy-dev.yml:111",d:"workflow_run нь дуусах дарааллаар ажилладаг тул удаан CI-тай хуучин commit сүүлд deploy болно.",x:"TAG нь main-ийн одоогийн SHA биш бол зогсох (workflow_dispatch-д алгасах)."},
+{k:"O2",s:"m",t:"App host дээрх хуучин SHA image-ууд устдаггүй (prune -f зөвхөн dangling)",f:".github/workflows/deploy-dev.yml:227",d:"Диск аажмаар дүүрнэ.",x:"Амжилттай rollout-ын дараа $TAG ба $prev-ээс бусад tag-ийг устгах."},
+{k:"O3",s:"m",t:"GHCR prune хамгаалагдсан (release/deployed) image-ийн untagged child manifest-ийг устгаж болно",f:".github/workflows/ghcr-retention.yml:236",d:"provenance/sbom manifest-ууд untagged харагдана; устгавал хамгаалагдсан image эвдэрнэ.",x:"Build-д provenance:false, sbom:false, эсвэл хадгалсан index-ийн лавлаагүйг л устгах."},
+{k:"O6",s:"m",t:"coturn deny-list зөвхөн IPv4: relay хувийн IPv6 сүлжээнд (Tailscale fd7a:115c:a1e0::/48 г.м.) хүрнэ",f:"deploy/coturn/turnserver.conf:33",d:"TURN-ээр дотоод сүлжээ рүү SSRF маягийн хандалт боломжтой.",x:"fc00::/7, fe80::/10, ::ffff:0:0/96-г denied-peer-ip-д нэмэх, эсвэл IPv6 relay-г унтраах."},
+{k:"O4",s:"l",t:"GHCR prune rollout-той нэг concurrency group-т байж хүлээгдэж буй deploy-г цуцалж болно",f:".github/workflows/ghcr-retention.yml:58",d:"Prune ажиллах үед queue-д байсан deploy алга болно.",x:"Тусдаа group, deploy ажиллаж байгаа эсэхийг API-аар шалгах."},
+{k:"O5",s:"l",t:"Prune зөвхөн backend, frontend-ийг хамардаг; frontend-classic, grafana хязгааргүй өснө",f:".github/workflows/ghcr-retention.yml:181",d:"Хоёр package-ийн хувилбар хуримтлагдана.",x:"Matrix-д нэмэх, ижил хамгаалалттай."},
+{k:"O7",s:"l",t:"native-release macOS .app хавтсыг artifact болгон upload хийж exec bit, symlink алдана",f:".github/workflows/native-release.yml:28",d:"Татсан апп ажиллахгүй байж болно.",x:"ditto -c -k --keepParent-аар zip хийж upload."}]}];
+
+
+// Төлөв: next | agent | commit | ci | done | skip
+const STATUS={
+ O1:"done",O2:"done",O3:"done",O4:"done",O5:"skip",O6:"done",O7:"done",
+ B1:"done",B3:"done",S2:"done",B7:"done",
+ S1:"done",B2:"done",B4:"done",B5:"done",B6:"done",A2:"done",A3:"done",A4:"done",
+ F1:"done",F2:"done",F3:"done",F4:"done",F5:"done",F6:"done",F7:"done",A1:"done"};
+const STL={next:"○ эхлээгүй",agent:"◐ агент засаж байна",commit:"◐ commit хийгдсэн, PR хүлээж байна",ci:"◐ CI явж байна · PR #259",review:"◐ CI ногоон · code owner review хүлээж байна (PR #259)",done:"✓ хаагдсан",skip:"– хойшлуулсан: attestation-тэй хуучин хувилбар"};
+const BRANCH={O:"fix/audit-ci",B1:"fix/audit-messages",B3:"fix/audit-messages",S2:"fix/audit-messages",B7:"fix/audit-messages"};
+const DONE={}; const DONE_ALL="PR #259 (50b4fb3d) · 12-05 · main CI ногоон, nexus.gerege.net deploy + /health 200";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const PL={h:["crit","High"],m:["high","Medium"],l:["low","Low"]};
+const ord={h:0,m:1,l:2};
+document.getElementById("list").innerHTML=AREAS.map(a=>{
+  const it=a.items.filter(i=>STATUS[i.k]!=="done").sort((x,y)=>ord[x.s]-ord[y.s]);
+  if(!it.length)return "";
+  return `<div class="oi-group" id="${a.id}"><div class="oi-grp">${esc(a.name)} · ${it.length}</div>${it.map(i=>`<div class="oi" id="${i.k}"><div class="num">${esc(i.k)}</div><div class="body"><div class="top"><span class="st ${STATUS[i.k]||"next"}">${STL[STATUS[i.k]||"next"]}</span><span class="title">${esc(i.t)}</span><span class="pl ${PL[i.s][0]}">${PL[i.s][1]}</span><span class="tg">${esc(a.id)}</span></div><dl><dt>Хаана</dt><dd><code>${esc(i.f)}</code></dd><dt>Юу</dt><dd>${esc(i.d)}</dd><dt>Засвар</dt><dd>${esc(i.x)}</dd></dl></div></div>`).join("")}</div>`;
+}).join("");
+const all=AREAS.flatMap(a=>a.items);
+const done=all.filter(i=>STATUS[i.k]==="done");
+document.getElementById("closedcnt").textContent=done.length;
+document.getElementById("sc-closed").textContent=done.length;
+document.getElementById("closedlist").innerHTML=done.length?done.map(i=>`<li><b>${esc(i.k)}</b> ${esc(i.t)} · ${esc(DONE[i.k]||DONE_ALL)}</li>`).join(""):"<li>Одоогоор алга</li>";
+const cnt=st=>all.filter(i=>STATUS[i.k]===st).length;
+document.getElementById("statusnote").textContent=`агент ${cnt("agent")} · commit ${cnt("commit")} · CI ${cnt("ci")} · review ${cnt("review")} · хаагдсан ${done.length}`;
+}
+</script>
+</body>
+</html>
