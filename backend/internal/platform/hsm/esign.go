@@ -21,6 +21,7 @@ import (
 	"os"
 	"regexp"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/config"
@@ -139,7 +140,7 @@ func NewEsignService() *EsignService {
 	// signature that silently is not one is worse than a signing error: the
 	// error is visible, the fake is not.
 	mock := config.MockEnabled("ESIGN_MOCK_MODE")
-	token := os.Getenv("ESIGN_TOKEN")
+	token := strings.TrimSpace(os.Getenv("ESIGN_TOKEN"))
 
 	return &EsignService{
 		loginURL: loginURL,
@@ -149,6 +150,27 @@ func NewEsignService() *EsignService {
 		// Signing large PDFs through the HSM can take tens of seconds, but not
 		// longer than the response can wait: see SignTimeout.
 		client: &http.Client{Timeout: SignTimeout},
+	}
+}
+
+// EsignSettings is the connection as this client holds it, for the settings
+// screen. The token itself is never exposed; only whether one is set.
+type EsignSettings struct {
+	LoginURL string
+	SignURL  string
+	MockMode bool
+	HasToken bool
+}
+
+// Settings reports the endpoints, mode and token presence this client was
+// built with, so a screen describing the connection reads the same values the
+// signing calls use rather than a second reading of the environment.
+func (s *EsignService) Settings() EsignSettings {
+	return EsignSettings{
+		LoginURL: s.loginURL,
+		SignURL:  s.signURL,
+		MockMode: s.mockMode,
+		HasToken: s.token != "",
 	}
 }
 

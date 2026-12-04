@@ -12,7 +12,6 @@ package signing
 import (
 	"log/slog"
 	"net/http"
-	"os"
 	"strings"
 	"time"
 
@@ -59,32 +58,16 @@ func (m *Rails) settings(r *http.Request, tenantID string) (*Settings, error) {
 //
 // The token is never returned; only whether one is present.
 func (m *Rails) hsmSettings(probe *Probe) HSMSettings {
-	loginURL := os.Getenv("ESIGN_LOGIN_URL")
-	if loginURL == "" {
-		loginURL = "https://hsm.gerege.mn/esign/login"
-	}
-	signURL := os.Getenv("ESIGN_SIGN_URL")
-	if signURL == "" {
-		signURL = "https://hsm.gerege.mn/signer/signpdf"
-	}
-	// The same reading the signing engine uses, rather than a second one.
-	//
-	// This computed `os.Getenv("ESIGN_MOCK_MODE") != "false"`, which treats an
-	// unset flag as mock ON — the opposite of what config.MockEnabled decides
-	// in production. On a deployment that leaves the flag unset, the engine
-	// would refuse to sign while this screen told the administrator the rail
-	// was enabled and merely mocking. The production compose file always
-	// passes a value, so the two never disagreed in practice; a screen that is
-	// only accidentally right is still worth making right on purpose.
-	mock := config.MockEnabled("ESIGN_MOCK_MODE")
-	token := strings.TrimSpace(os.Getenv("ESIGN_TOKEN"))
+	// The signing client's own reading, so the screen and the engine cannot
+	// disagree on endpoints, mock mode (config.MockEnabled) or the token.
+	cfg := m.hsm.Settings()
 
 	return HSMSettings{
-		LoginURL:  loginURL,
-		SignURL:   signURL,
-		MockMode:  mock,
-		HasToken:  token != "",
-		Enabled:   mock || token != "",
+		LoginURL:  cfg.LoginURL,
+		SignURL:   cfg.SignURL,
+		MockMode:  cfg.MockMode,
+		HasToken:  cfg.HasToken,
+		Enabled:   cfg.MockMode || cfg.HasToken,
 		LastProbe: probe,
 	}
 }
@@ -165,7 +148,7 @@ func (m *Rails) testHSMHandler(w http.ResponseWriter, r *http.Request) {
 	probe.LatencyMs = time.Since(started).Milliseconds()
 
 	switch {
-	case config.MockEnabled("ESIGN_MOCK_MODE"):
+	case m.hsm.Settings().MockMode:
 		probe.OK = true
 		probe.Message = "The eSign service is in mock mode; no live HSM was contacted."
 	case err == nil:

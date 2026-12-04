@@ -15,5 +15,10 @@
   үүрд `claimed` хэвээр үлддэг байв. Одоо үр дүнг `context.WithoutCancel`-аар бичиж, оролдоогүй
   мөрүүдийг эрт буцахад `pending` руу буцаана; оролдсон мөрийг давхар илгээхгүйн тулд буцаахгүй.
   Хаана: `backend/internal/workspace/pushtokens/deliver.go`, `backend/internal/workspace/person/notify.go`.
+- **ESIGN тохиргоо (signing):** тохиргооны дэлгэц `ESIGN_*`-ийг гарын үсгийн клиентээс тусад нь
+  дахин уншиж, token-ийг өөрөөр (TrimSpace) хэвийн болгодог байв. Одоо `EsignService.Settings()`
+  нэг уншилтыг өгч, дэлгэц болон probe түүнийг ашиглана; token-ийг `NewEsignService`-д нэг удаа
+  `TrimSpace` хийнэ. Хаана: `backend/internal/platform/hsm/esign.go`,
+  `backend/internal/workspace/signing/handlers_settings.go`.
 
 Шалгасан: статик уншилт, `gofmt -l`; тест/build CI дээр.
