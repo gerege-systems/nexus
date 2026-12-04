@@ -164,15 +164,57 @@ func (s *Service) SweepDeletions(ctx context.Context) {
 	// and did not sign in again within the thirty days. Their home goes with
 	// them by owner_user_id's cascade; organisations they belong to keep
 	// everything but the membership.
-	tag, err := s.db.Exec(sweepCtx,
-		`DELETE FROM registry.users WHERE deletion_scheduled_at IS NOT NULL AND deletion_scheduled_at <= NOW()`)
+	//
+	// One account per statement, each in its own transaction under the purge's
+	// own timeout: a single DELETE over every due account cascades through
+	// each one's home and would hit the pool's 15s default as the backlog grew,
+	// rolling back all of them on every sweep.
+	var deletedAccounts int
+	for range accountPurgeBatch {
+		deleted, err := s.purgeOneAccount(sweepCtx)
+		if err != nil {
+			slog.Error("control plane: could not delete an account whose grace period ended", "error", err)
+			break
+		}
+		if !deleted {
+			break
+		}
+		deletedAccounts++
+	}
+	if deletedAccounts > 0 {
+		slog.Warn("control plane: accounts whose grace period ended were deleted", "count", deletedAccounts)
+	}
+}
+
+// accountPurgeBatch caps how many accounts one sweep deletes; the rest wait
+// for the next hourly run.
+const accountPurgeBatch = 500
+
+// purgeOneAccount deletes one account whose grace period has ended and reports
+// whether there was one. The row is taken with SKIP LOCKED so two API
+// processes sweeping at once do not wait on each other.
+func (s *Service) purgeOneAccount(ctx context.Context) (bool, error) {
+	tx, err := s.db.Begin(ctx)
 	if err != nil {
-		slog.Error("control plane: could not delete accounts whose grace period ended", "error", err)
-		return
+		return false, fmt.Errorf("begin the account purge: %w", err)
 	}
-	if n := tag.RowsAffected(); n > 0 {
-		slog.Warn("control plane: accounts whose grace period ended were deleted", "count", n)
+	defer func() { _ = tx.Rollback(context.WithoutCancel(ctx)) }()
+
+	if _, err := tx.Exec(ctx, "SET LOCAL statement_timeout = "+purgeStatementTimeout); err != nil {
+		return false, fmt.Errorf("bound the account purge: %w", err)
 	}
+	tag, err := tx.Exec(ctx,
+		`DELETE FROM registry.users
+		  WHERE id = (SELECT id FROM registry.users
+		               WHERE deletion_scheduled_at IS NOT NULL AND deletion_scheduled_at <= NOW()
+		               ORDER BY deletion_scheduled_at LIMIT 1 FOR UPDATE SKIP LOCKED)`)
+	if err != nil {
+		return false, fmt.Errorf("purge the account: %w", err)
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return false, fmt.Errorf("commit the account purge: %w", err)
+	}
+	return tag.RowsAffected() > 0, nil
 }
 
 // purgeStatementTimeout bounds the one DELETE that cascades through every table
