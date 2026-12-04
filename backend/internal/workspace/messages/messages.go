@@ -38,12 +38,18 @@ type Store struct {
 	db     *pgxpool.Pool
 	notify nexus.Notifier
 	authn  *auth.Handlers
+	// rings bounds how many messages ring at once, so a burst of posts in a large
+	// organisation does not take the request pool's connections from requests.
+	rings chan struct{}
 }
+
+// ringSlots is how many messages may ring at once on one replica.
+const ringSlots = 4
 
 // New builds the messenger. authn is for the one permission gate the routes
 // need (blocking a citizen).
 func New(db *pgxpool.Pool, notify nexus.Notifier, authn *auth.Handlers) *Store {
-	return &Store{db: db, notify: notify, authn: authn}
+	return &Store{db: db, notify: notify, authn: authn, rings: make(chan struct{}, ringSlots)}
 }
 
 // Member is one person in a staff conversation.
@@ -485,6 +491,15 @@ func (s *Store) Post(ctx context.Context, claims auth.UserClaims, conversation, 
 	ringCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), ringTimeout)
 	async.Go("messages-ring", func() {
 		defer cancel()
+		if s.rings != nil {
+			select {
+			case s.rings <- struct{}{}:
+				defer func() { <-s.rings }()
+			case <-ringCtx.Done():
+				slog.WarnContext(ringCtx, "messages: too many messages ringing; this one was not rung", "conversation", conversation, "message", m.ID)
+				return
+			}
+		}
 		s.ring(ringCtx, conversation, m, kind, citizenID, tenantName, myName, claims.UserID, where)
 	})
 	return m, nil

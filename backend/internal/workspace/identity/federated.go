@@ -93,7 +93,11 @@ func (f federated) Allowed() bool { return f.h.LocalLoginAllowed() }
 // has to be finished by the browser that began it: Begin sets a cookie there
 // carrying the start's digest and the button's key, the distribution carries
 // the start through its own flow, and SignIn requires the two to agree.
-const hiddenStartCookieName = "gerege_signin_start"
+//
+// Each start has a cookie of its own, named after a prefix of the start's
+// digest, so two starts in one browser (two tabs, two buttons) do not
+// overwrite each other; the cookies end with hiddenStartTTL.
+const hiddenStartCookiePrefix = "gerege_signin_start_"
 
 // hiddenStartTTL is how long a started hidden sign-in may take: long enough to
 // switch to a chat app and back.
@@ -104,6 +108,11 @@ const hiddenStartTTL = 15 * time.Minute
 const hiddenStartCookiePath = "/"
 
 func hiddenStartValue(key, start string) string { return key + "." + secrethash.Hex(start) }
+
+// hiddenStartCookieName is the cookie that carries start.
+func hiddenStartCookieName(start string) string {
+	return hiddenStartCookiePrefix + secrethash.Hex(start)[:16]
+}
 
 func (f federated) Begin(w http.ResponseWriter, r *http.Request, key string) string {
 	b, ok := button(key)
@@ -116,7 +125,7 @@ func (f federated) Begin(w http.ResponseWriter, r *http.Request, key string) str
 		return ""
 	}
 	start := hex.EncodeToString(buf)
-	httpx.SetCookie(w, hiddenStartCookieName, hiddenStartValue(key, start), hiddenStartCookiePath, int(hiddenStartTTL.Seconds()))
+	httpx.SetCookie(w, hiddenStartCookieName(start), hiddenStartValue(key, start), hiddenStartCookiePath, int(hiddenStartTTL.Seconds()))
 	return start
 }
 
@@ -126,7 +135,7 @@ func holdsHiddenStart(r *http.Request, key, start string) bool {
 	if start == "" {
 		return false
 	}
-	cookie, err := r.Cookie(hiddenStartCookieName)
+	cookie, err := r.Cookie(hiddenStartCookieName(start))
 	if err != nil || cookie.Value == "" {
 		return false
 	}
@@ -145,7 +154,7 @@ func (f federated) SignIn(w http.ResponseWriter, r *http.Request, key string, id
 			return
 		}
 		// Spent: one start, one sign-in.
-		httpx.ClearCookie(w, hiddenStartCookieName, hiddenStartCookiePath)
+		httpx.ClearCookie(w, hiddenStartCookieName(id.Start), hiddenStartCookiePath)
 	}
 	f.h.signInSocial(w, r, asSocial(b), proven(id), ssoclient.SafeNext(next, defaultLandingPath), socialFailure(asSocial(b)))
 }

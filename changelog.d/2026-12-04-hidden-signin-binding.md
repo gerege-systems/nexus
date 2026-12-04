@@ -6,7 +6,7 @@
   түүний e-ID зөвшөөрлөөр илгээгчийн identity хүлээн авагчийн бүртгэлд холбогдох (binding.go-д
   тайлбарласан халдлага), холбогдсон identity-д login CSRF болох боломжтой байв.
 - **Одоо:** дистрибьюшн `FederatedSignIn.Begin`-ийг хэрэглэгчийн хөтөчөөс дуудаж, богино
-  хугацаатай `gerege_signin_start` cookie (SameSite=Lax, HttpOnly) авч, буцаасан start-ыг
+  хугацаатай `gerege_signin_start_<digest>` cookie (эхлэл бүрд тусдаа, хоёр tab бие биеэ дарахгүй; SameSite=Lax, HttpOnly) авч, буцаасан start-ыг
   өөрийн урсгалаар дамжуулж `FederatedIdentity.Start`-д өгнө. `SignIn` Hidden товчинд cookie
   ба start таарахыг шаардаж (таарахгүй бол `not_from_this_site`), нэг удаа зарцуулна.
 - **Яагаад:** дамжуулсан холбоос өөр хөтөчид нэвтрэлт/холболт үүсгэхгүй байх.

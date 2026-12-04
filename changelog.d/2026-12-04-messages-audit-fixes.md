@@ -11,11 +11,14 @@
   409; `relay_attachment`, `attachment_held` ганц эзэн илгээгчтэй id-г л хүлээн авч, өөр хүний relay мөрийг дарж
   бичихгүй. id-ийн давхардлыг жижиг/том үсэг харгалзахгүй шалгана.
 - **Мэдэгдэл (B7).** Өмнө: хүлээн авагч бүрт `Notify`-г POST хүсэлт дотор дараалан дууддаг байв. Одоо: хариу
-  өгсний дараа `context.WithoutCancel`-тэй (1 минутын хязгаар) background ажлаар илгээнэ.
+  өгсний дараа `context.WithoutCancel`-тэй (1 минутын хязгаар) background ажлаар илгээнэ; нэг replica дээр зэрэг
+  4 мессеж л дуугарна, бусад нь хязгаар дотроо ээлж хүлээнэ.
+- **Хавсралтын id-ийн шалгалтын хурд.** 00238-ийн trigger ярианы бүх мессежийг уншдаг байсныг `registry.message_attachment_ids`
+  (PK = conversation_id, attachment_id) хүснэгтийн нэг хайлтаар сольсон; байгаа id-уудыг нэг удаа хуулна.
 
 Яагаад: 2026-12-04-ний аудитын олдвор (main 1d674eb4).
 
-Хаана: migration `00236_live_events_by_reference`, `00237_message_attachments_bound`, `00238_attachment_id_owner`;
+Хаана: migration `00236_live_events_by_reference`, `00237_message_attachments_bound`, `00238_attachment_id_owner`, `00239_message_attachment_ids`;
 `backend/internal/platform/live/live.go`, `backend/internal/workspace/messages/{messages,attachments,handlers}.go`.
 
 Шалгасан: статик уншлага, `gofmt`; локалд тест ажиллуулаагүй — CI-аар баталгаажуулна.
