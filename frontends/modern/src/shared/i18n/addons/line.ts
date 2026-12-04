@@ -125,6 +125,12 @@ export const line = {
   "line.kx.staff": { mn: "Ажилтны горим", en: "Staff mode" },
   "line.kx.staff_signin": { mn: "Ажилтан e-ID-ээр нэвтэрнэ", en: "Staff sign in with e-ID" },
   "line.kx.staff_denied": { mn: "Ажилтны горим зөвхөн админд нээгдэнэ.", en: "Staff mode is for administrators only." },
+  "line.kx.signout_failed_title": { mn: "Гарч чадсангүй", en: "Could not sign out" },
+  "line.kx.signout_failed_body": {
+    mn: "Сервертэй холбогдож чадсангүй тул өмнөх хүний нэвтрэлт хаагдаагүй байж магадгүй. Дахин оролдоно уу эсвэл ажилтанд хандана уу.",
+    en: "The server could not be reached, so the previous visitor may still be signed in. Try again or ask a member of staff.",
+  },
+  "line.kx.signout_retry": { mn: "Дахин оролдох", en: "Try again" },
   "line.kx.device": { mn: "Төхөөрөмж", en: "Device" },
   "line.kx.browser": { mn: "Хөтөч", en: "Browser" },
   "line.kx.printer": { mn: "Принтер", en: "Printer" },

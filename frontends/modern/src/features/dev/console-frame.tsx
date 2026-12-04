@@ -179,7 +179,11 @@ function WorkspacePop({ me, onClose }: { me: Me; onClose: () => void }) {
             <small className="truncate text-[length:var(--t-12)] text-muted-foreground">{me.email}</small>
           </span>
           <LanguageSwitcher />
-          <button type="button" className={lineButton} onClick={() => void signOut((href) => window.location.assign(href))}>
+          <button
+            type="button"
+            className={lineButton}
+            onClick={() => void signOut((href) => window.location.assign(href), () => setError(t("web.error.sign_out_failed")))}
+          >
             <LogOut aria-hidden /> {t("devc.ws.sign_out")}
           </button>
         </div>

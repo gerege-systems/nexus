@@ -28,6 +28,11 @@ export function joinSlug(text: string) {
 export function QrScan({ onCode, onFail }: { onCode: (text: string) => void; onFail: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [live, setLive] = useState(false);
+  // The latest handlers: a parent that passes new ones each render must not restart the camera.
+  const handlers = useRef({ onCode, onFail });
+  useEffect(() => {
+    handlers.current = { onCode, onFail };
+  });
 
   useEffect(() => {
     let stream: MediaStream | null = null;
@@ -39,26 +44,33 @@ export function QrScan({ onCode, onFail }: { onCode: (text: string) => void; onF
       .getUserMedia({ video: { facingMode: "environment" } })
       .then(async (media) => {
         stream = media;
-        if (!video.current || done) return;
+        // Unmounted while the browser was asking: the camera it just opened is closed again.
+        if (!video.current || done) {
+          media.getTracks().forEach((track) => track.stop());
+          return;
+        }
         video.current.srcObject = media;
         await video.current.play();
+        if (done) return;
         setLive(true);
         timer = window.setInterval(async () => {
           if (!video.current || done) return;
           const [first] = await detector.detect(video.current).catch(() => []);
           if (first?.rawValue) {
             done = true;
-            onCode(first.rawValue);
+            handlers.current.onCode(first.rawValue);
           }
         }, 300);
       })
-      .catch(onFail);
+      .catch(() => {
+        if (!done) handlers.current.onFail();
+      });
     return () => {
       done = true;
       window.clearInterval(timer);
       stream?.getTracks().forEach((track) => track.stop());
     };
-  }, [onCode, onFail]);
+  }, []);
 
   return (
     <div className="relative aspect-square w-full max-w-64 self-center overflow-hidden rounded-2xl bg-foreground">

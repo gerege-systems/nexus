@@ -48,3 +48,22 @@ test("installed from the browser, it opens the sign-in, not the landing", async 
   await signOut(replace);
   expect(replace).toHaveBeenCalledWith("/login");
 });
+
+test("a logout the server did not confirm keeps the person where they are", async () => {
+  const { api } = await import("@/shell/api");
+  vi.mocked(api.logout).mockRejectedValueOnce(new Error("offline")).mockRejectedValueOnce(new Error("offline"));
+  const replace = vi.fn();
+  const onFail = vi.fn();
+  expect(await signOut(replace, onFail)).toBe(false);
+  expect(onFail).toHaveBeenCalled();
+  expect(replace).not.toHaveBeenCalled();
+});
+
+test("a 401 means the session had already ended", async () => {
+  const { api } = await import("@/shell/api");
+  const { Unauthorized } = await import("@/shared/api/request");
+  vi.mocked(api.logout).mockRejectedValueOnce(new Unauthorized("gone"));
+  const replace = vi.fn();
+  expect(await signOut(replace)).toBe(true);
+  expect(replace).toHaveBeenCalledWith("/");
+});
