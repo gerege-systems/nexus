@@ -85,7 +85,6 @@ var envReaders = map[string]string{
 	"internal/workspace/integration":          "INTEGRATION_OAUTH_ORIGIN, for the OAuth callback",
 	"internal/workspace/person":               "MCP_HOST, the Telegram channel's TELEGRAM_* and ALLOWED_ORIGINS",
 	"internal/workspace/pushtokens":           "APNS_* and PUSH_TOKEN_ENCRYPTION_KEY",
-	"internal/workspace/signing":              "the eSign HSM: ESIGN_*",
 	"internal/workspace/ssoclient":            "the upstream providers: SSO_CLIENT_*, GOOGLE_LOGIN_*, SSO_ISSUER",
 	"internal/workspace/ssoprovider":          "this deployment as a provider: SSO_DEFAULT_CLIENT_*, DEVELOPER_CONSOLE_*, OAUTH_REDIRECT_HOSTS",
 

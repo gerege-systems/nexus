@@ -182,7 +182,12 @@ function WorkspacePop({ me, onClose }: { me: Me; onClose: () => void }) {
           <button
             type="button"
             className={lineButton}
-            onClick={() => void signOut((href) => window.location.assign(href), () => setError(t("web.error.sign_out_failed")))}
+            onClick={() =>
+              void signOut(
+                (href) => window.location.assign(href),
+                () => setError(t("web.error.sign_out_failed")),
+              )
+            }
           >
             <LogOut aria-hidden /> {t("devc.ws.sign_out")}
           </button>

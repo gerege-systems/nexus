@@ -136,7 +136,7 @@ func (h *Hub) dispatch(ctx context.Context, payload string) {
 	if (len(e.Tenants) > 0 || e.Conversation != "") && h.resolve != nil && h.open() {
 		// Off the listener: a slow lookup (a busy pool) must not hold back the next
 		// notification, call signalling included.
-		go h.resolveAndSend(ctx, e)
+		async.Go("live-resolve", func() { h.resolveAndSend(ctx, e) })
 	}
 }
 
