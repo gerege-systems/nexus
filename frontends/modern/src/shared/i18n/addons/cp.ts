@@ -140,6 +140,7 @@ export const cp = {
   "cp.setting.platform.maintenance": { mn: "Засварын горим", en: "Maintenance mode" },
   "cp.setting.platform.maintenance_message": { mn: "Засварын мэдэгдэл", en: "Maintenance message" },
   "cp.setting.session.idle_timeout": { mn: "Идэвхгүй session-ий хугацаа", en: "Session idle timeout" },
+  "cp.setting.session.ttl": { mn: "Session-ий бүтэн хугацаа", en: "Session lifetime" },
   "cp.credential.connector.webhook_url": { mn: "Webhook хүлээн авагч — хаяг", en: "Webhook receiver — URL" },
   "cp.credential.connector.webhook_secret": { mn: "Webhook хүлээн авагч — гарын үсгийн нууц", en: "Webhook receiver — signing secret" },
   "cp.credential.connector.government_url": { mn: "Төрийн гарц — хаяг", en: "Government gateway — URL" },

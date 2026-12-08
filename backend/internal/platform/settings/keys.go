@@ -1,6 +1,9 @@
 package settings
 
-import "strings"
+import (
+	"strings"
+	"time"
+)
 
 // Every setting this platform has, in one file.
 //
@@ -27,6 +30,13 @@ const (
 
 	// SessionIdleTimeout is how long a session may go unused.
 	SessionIdleTimeout = "session.idle_timeout"
+
+	// SessionTTL is how long one workspace sign-in lasts at most, used or not:
+	// the expiry written into every new session row and its cookie. Read by
+	// auth.SessionStore when it issues a session; a session already issued
+	// keeps the expiry it was given. The operator console's sessions have
+	// their own, fixed lifetime (operator.SessionTTL) and do not read this.
+	SessionTTL = "session.ttl"
 
 	// CatalogSyncInterval is how often the app catalogue is refetched.
 	CatalogSyncInterval = "catalog.sync_interval"
@@ -242,6 +252,24 @@ func init() {
 		Default:     "90m",
 		Env:         "SESSION_IDLE_TIMEOUT",
 		Description: "Session хэдэн хугацаанд ашиглагдаагүй бол дуусах вэ. 0 нь хугацаагүй.",
+	})
+
+	Register(Spec{
+		Key:     SessionTTL,
+		Kind:    KindDuration,
+		Default: "12h",
+		Env:     "SESSION_TTL",
+		// An hour at least, because anything shorter signs people out in the
+		// middle of ordinary work and is no safer than the idle timeout, which
+		// already ends a session left alone. Ninety days at most, the same
+		// horizon as a device grant left unused (auth.DeviceGrantIdle): a
+		// social app keeps people signed in for weeks, but a cookie that
+		// outlives that is one nobody would remember handing out.
+		MinDuration: time.Hour,
+		MaxDuration: 90 * 24 * time.Hour,
+		Description: "Нэг нэвтрэлтийн session ашиглагдсан эсэхээс үл хамааран хэдэн хугацааны дараа дуусах вэ. " +
+			"1h-ээс 2160h (90 хоног) хооронд. Зөвхөн шинээр нэвтрэхэд үйлчилнэ — байгаа session анхны " +
+			"хугацаагаараа дуусна. Операторын консолын session-д хамаарахгүй.",
 	})
 
 	Register(Spec{
