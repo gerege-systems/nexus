@@ -250,7 +250,17 @@ func (f *linkFixture) sessionFor(userID, tenantID string) (string, time.Time, er
 // them exactly as a browser would present them.
 func (f *linkFixture) press(t *testing.T, sessionToken string) (location string, jar []*http.Cookie) {
 	t.Helper()
-	req := httptest.NewRequest(http.MethodGet, "https://nexus.test.invalid/api/v1/auth/google/link", nil)
+	return f.pressOn(t, sessionToken, "")
+}
+
+// pressOn is press on a page that asks to be returned to (?next=).
+func (f *linkFixture) pressOn(t *testing.T, sessionToken, next string) (location string, jar []*http.Cookie) {
+	t.Helper()
+	target := "https://nexus.test.invalid/api/v1/auth/google/link"
+	if next != "" {
+		target += "?next=" + url.QueryEscape(next)
+	}
+	req := httptest.NewRequest(http.MethodGet, target, nil)
 	// The button is on the profile page, which is what the browser says of it
 	// (security.OwnNavigation); link_start_origin_test.go has the other cases.
 	req.Header.Set("Sec-Fetch-Site", "same-origin")
@@ -394,6 +404,34 @@ func TestAGoogleAccountCannotBeTakenFromAnotherPerson(t *testing.T) {
 	}
 	if got := len(f.server.LinkedIdentities(context.Background(), otherID)); got != 1 {
 		t.Errorf("the other person ended up with %d identities, want only their e-ID", got)
+	}
+}
+
+// A link started with ?next= returns there, through the provider and back;
+// a refusal on the way back lands there too, with the reason; and a next that
+// could leave the deployment is the default again.
+func TestALinkReturnsToThePageThatStartedIt(t *testing.T) {
+	t.Setenv("PUBLIC_ORIGIN", "https://nexus.test.invalid")
+	f := newLinkFixture(t)
+
+	authorizeURL, jar := f.pressOn(t, f.session, "/account/security?tab=sso")
+	landing := f.returnFromGoogle(t, authorizeURL, jar, f.session)
+	if landing != "https://nexus.test.invalid/account/security?tab=sso" {
+		t.Fatalf("landed at %q, want the page that started the link", landing)
+	}
+
+	_, otherSession := f.newSignedInPerson(t)
+	authorizeURL, jar = f.pressOn(t, otherSession, "/account/security")
+	landing = f.returnFromGoogle(t, authorizeURL, jar, otherSession)
+	if landing != "https://nexus.test.invalid/account/security?link_error=already_linked_elsewhere" {
+		t.Fatalf("a refused link landed at %q, want the page with link_error", landing)
+	}
+
+	for _, next := range []string{"//evil.example/", "https://evil.example/", "/\\evil.example"} {
+		authorizeURL, jar = f.pressOn(t, f.session, next)
+		if landing := f.returnFromGoogle(t, authorizeURL, jar, f.session); landing != "https://nexus.test.invalid/account/dashboard" {
+			t.Fatalf("next=%q landed at %q, want the dashboard", next, landing)
+		}
 	}
 }
 

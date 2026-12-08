@@ -254,6 +254,87 @@ func (h *Handlers) HandleTwoFactorDisable(w http.ResponseWriter, r *http.Request
 	httpx.JSON(w, http.StatusOK, map[string]any{"enabled": false})
 }
 
+// HandleRecoveryCodesRegenerate replaces every recovery code with
+// auth.RecoveryCodeCount new ones and shows them, once.
+//
+// Guarded as switching the factor off is: a current TOTP code or a recovery
+// code, spent by auth.VerifySecondFactor. A fresh sign-in would not do — the
+// codes are the factor's own fallback, and whoever can mint a new set without
+// the factor holds a way past it; and a password would leave out every account
+// e-ID opened. A recovery code is accepted so that somebody down to their last
+// ones can renew them; it is spent either way, and the old set goes with it.
+func (h *Handlers) HandleRecoveryCodesRegenerate(w http.ResponseWriter, r *http.Request) {
+	claims, err := auth.UserFromContext(r.Context())
+	if err != nil {
+		httpx.Error(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+	var body struct {
+		Code string `json:"code"`
+	}
+	if err := httpx.DecodeLimited(r, &body, 1<<10); err != nil {
+		httpx.Error(w, http.StatusBadRequest, "could not read the request")
+		return
+	}
+	enrolled, err := auth.SecondFactorEnrolled(r.Context(), h.db, claims.UserID)
+	if err != nil {
+		httpx.ServerError(w, r, err, "could not read the account")
+		return
+	}
+	if !enrolled {
+		httpx.JSON(w, http.StatusConflict, map[string]string{
+			"error": "there is no second factor to renew the codes of", "code": "second_factor_not_enabled",
+		})
+		return
+	}
+	ok, err := auth.VerifySecondFactor(r.Context(), h.db, claims.UserID, body.Code)
+	if err != nil {
+		slog.Error("could not check a second factor", "user_id", claims.UserID, "error", err)
+		httpx.Error(w, http.StatusInternalServerError, "could not read the account")
+		return
+	}
+	if !ok {
+		httpx.JSON(w, http.StatusUnauthorized, map[string]string{
+			"error": "that code is not right", "code": auth.SecondFactorInvalid,
+		})
+		return
+	}
+	codes, err := auth.NewRecoveryCodes()
+	if err != nil {
+		httpx.ServerError(w, r, err, "could not renew the codes")
+		return
+	}
+	ctx := nexus.WithoutWorkspace(r.Context())
+	// The old set out, the new in, and the audit row last, in one transaction.
+	tx, err := h.db.Begin(ctx)
+	if err != nil {
+		httpx.ServerError(w, r, err, "could not renew the codes")
+		return
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	if _, err := tx.Exec(ctx, `DELETE FROM registry.user_recovery_codes WHERE user_id = $1::uuid`, claims.UserID); err != nil {
+		httpx.ServerError(w, r, err, "could not renew the codes")
+		return
+	}
+	for _, code := range codes {
+		if _, err := tx.Exec(ctx,
+			`INSERT INTO registry.user_recovery_codes (user_id, code_hash) VALUES ($1::uuid, $2)`,
+			claims.UserID, auth.HashRecoveryCode(code)); err != nil {
+			httpx.ServerError(w, r, err, "could not renew the codes")
+			return
+		}
+	}
+	if err := audit.RecordTx(ctx, tx, claims.WorkspaceID, claims.UserID, "profile.recovery_codes_regenerated", "user", nil); err != nil {
+		httpx.ServerError(w, r, err, "could not renew the codes")
+		return
+	}
+	if err := tx.Commit(ctx); err != nil {
+		httpx.ServerError(w, r, err, "could not renew the codes")
+		return
+	}
+	httpx.JSON(w, http.StatusOK, map[string]any{"recovery_codes": codes})
+}
+
 // signedInRecently answers 403 fresh_sign_in_required unless the caller's
 // session was opened within TwoFactorSignInWindow.
 func (h *Handlers) signedInRecently(w http.ResponseWriter, r *http.Request, userID string) bool {

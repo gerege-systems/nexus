@@ -183,12 +183,12 @@ func (f federated) Link(w http.ResponseWriter, r *http.Request, key string, id n
 	if !ok {
 		return
 	}
-	f.h.linkSocialToCurrentAccount(w, r, asSocial(b), proven(id), ssoclient.SafeNext(next, "/account/dashboard"))
+	f.h.linkSocialToCurrentAccount(w, r, asSocial(b), proven(id), ssoclient.SafeNext(next, ""))
 }
 
 func (f federated) Fail(w http.ResponseWriter, r *http.Request, key, reason string, link bool) {
 	if link {
-		failSocialLink(w, r, reason)
+		failSocialLink(w, r, "", reason)
 		return
 	}
 	// The login counter is labelled by key: only a button's, so a caller's

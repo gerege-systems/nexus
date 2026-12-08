@@ -129,6 +129,7 @@ func newProfileFixture(t *testing.T) *profileFixture {
 	router.Post("/api/v1/profile/2fa/setup", srv.HandleTwoFactorSetup)
 	router.Post("/api/v1/profile/2fa/confirm", srv.HandleTwoFactorConfirm)
 	router.Post("/api/v1/profile/2fa/disable", srv.HandleTwoFactorDisable)
+	router.Post("/api/v1/profile/2fa/recovery-codes", srv.HandleRecoveryCodesRegenerate)
 	f.router = router
 	return f
 }

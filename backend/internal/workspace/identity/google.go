@@ -107,13 +107,14 @@ func (h *Handlers) HandleGoogleLinkStart(w http.ResponseWriter, r *http.Request)
 	// else. This is a GET that ends with a new way into the account, and the
 	// session cookie alone does not say the person asked for it: it also rides
 	// on a link from another site and on one a native shell opens.
+	next := linkNext(r)
 	if !security.OwnNavigation(r) {
-		h.failGoogleLink(w, r, linkNotAskedFor)
+		h.failGoogleLink(w, r, next, linkNotAskedFor)
 		return
 	}
 	google := h.enabledGoogle()
 	if google == nil {
-		h.failGoogleLink(w, r, "google_not_configured")
+		h.failGoogleLink(w, r, next, "google_not_configured")
 		return
 	}
 	// A linked Google account is a way in, not merely a label on a profile —
@@ -122,7 +123,7 @@ func (h *Handlers) HandleGoogleLinkStart(w http.ResponseWriter, r *http.Request)
 	// themselves a second door from inside, which is the same reason
 	// HandleGoogleStart refuses.
 	if !h.LocalLoginAllowed() {
-		h.failGoogleLink(w, r, "sso_required")
+		h.failGoogleLink(w, r, next, "sso_required")
 		return
 	}
 	// Checked before the trip to Google rather than only on the way back. The
@@ -131,17 +132,19 @@ func (h *Handlers) HandleGoogleLinkStart(w http.ResponseWriter, r *http.Request)
 	// is a worse way to say "you are not signed in".
 	if claims, err := h.sessions.Resolve(r.Context(), auth.TokenFromRequest(r)); err != nil {
 		slog.Info("a Google link was started without a live session", "error", err)
-		h.failGoogleLink(w, r, "session_expired")
+		h.failGoogleLink(w, r, next, "session_expired")
 		return
 	} else if claims.Impersonated {
 		// A linked Google account is a door the operator would keep after the
 		// impersonation ends — see auth.RefuseImpersonated.
-		h.failGoogleLink(w, r, "impersonated")
+		h.failGoogleLink(w, r, next, "impersonated")
 		return
 	}
 
-	beginOIDC(w, r, google, ssoclient.GoogleFlow, ssoclient.Flow{Next: "/account/dashboard", Link: true},
-		"could not start a Google link", h.failGoogleLink)
+	beginOIDC(w, r, google, ssoclient.GoogleFlow, ssoclient.Flow{Next: next, Link: true},
+		"could not start a Google link", func(w http.ResponseWriter, r *http.Request, reason string) {
+			h.failGoogleLink(w, r, next, reason)
+		})
 }
 
 // linkGoogleToCurrentAccount finishes a flow that began on the profile screen.
@@ -162,11 +165,11 @@ func (h *Handlers) linkGoogleToCurrentAccount(w http.ResponseWriter, r *http.Req
 		// answer. Nothing is linked, and saying so is better than silently
 		// turning this into a sign-in for whoever holds the browser.
 		slog.Info("a Google link came back without a live session", "error", err)
-		h.failGoogleLink(w, r, "session_expired")
+		h.failGoogleLink(w, r, next, "session_expired")
 		return
 	}
 	if claims.Impersonated {
-		h.failGoogleLink(w, r, "impersonated")
+		h.failGoogleLink(w, r, next, "impersonated")
 		return
 	}
 
@@ -181,7 +184,7 @@ func (h *Handlers) linkGoogleToCurrentAccount(w http.ResponseWriter, r *http.Req
 	case err == nil && owner != claims.UserID:
 		slog.Info("refused to move a Google identity between accounts",
 			"issuer", issuer, "requested_by", claims.UserID)
-		h.failGoogleLink(w, r, "already_linked_elsewhere")
+		h.failGoogleLink(w, r, next, "already_linked_elsewhere")
 		return
 	case err == nil:
 		// Already theirs. Re-running the flow refreshes what Google says about
@@ -192,7 +195,7 @@ func (h *Handlers) linkGoogleToCurrentAccount(w http.ResponseWriter, r *http.Req
 	audit.Record(r.Context(), claims.WorkspaceID, claims.UserID, "identity.google_linked", "user",
 		map[string]any{"issuer": issuer})
 	slog.Info("a person linked Google to their account", "user_id", claims.UserID)
-	http.Redirect(w, r, config.WebOrigin()+next, http.StatusFound)
+	http.Redirect(w, r, config.WebOrigin()+linkLanding(next), http.StatusFound)
 }
 
 // HandleGoogleCallback is where Google returns the browser.
@@ -230,7 +233,7 @@ func (h *Handlers) HandleGoogleCallback(w http.ResponseWriter, r *http.Request) 
 	// verified is no more usable as a label on somebody's profile than it is
 	// as a way in.
 	if flow.Link {
-		h.linkGoogleToCurrentAccount(w, r, google.Config().Issuer, identity, ssoclient.SafeNext(flow.Next, "/account/dashboard"))
+		h.linkGoogleToCurrentAccount(w, r, google.Config().Issuer, identity, ssoclient.SafeNext(flow.Next, ""))
 		return
 	}
 
@@ -306,10 +309,49 @@ func (h *Handlers) failGoogle(w http.ResponseWriter, r *http.Request, reason str
 // Separate from failGoogle because the sign-in screen is the wrong place to
 // send them: they have a session, so /login bounces them straight back, and
 // the round trip looks from the outside like the button did nothing at all.
-// Sent back to the screen they pressed it on, carrying the reason.
-func (h *Handlers) failGoogleLink(w http.ResponseWriter, r *http.Request, reason string) {
+// Sent back to the screen they pressed it on, carrying the reason: the page
+// the start named in ?next=, or the profile.
+func (h *Handlers) failGoogleLink(w http.ResponseWriter, r *http.Request, next, reason string) {
 	slog.Info("a Google link attempt failed", "reason", reason)
-	http.Redirect(w, r, config.WebOrigin()+"/profile?link_error="+reason, http.StatusFound)
+	http.Redirect(w, r, linkErrorURL(next, reason), http.StatusFound)
+}
+
+// linkLandingPath is where a link that named no page returns on success, and
+// linkErrorPath where it returns on failure.
+const (
+	linkLandingPath = "/account/dashboard"
+	linkErrorPath   = "/profile"
+)
+
+// linkNext is the page a link start was asked to return to (?next=), narrowed
+// by ssoclient.SafeNext to a path on this deployment; "" when none was named
+// or the one named could leave it ("//host", "/\host", "https://host").
+// It travels in the flow cookie, and the callback narrows it again: the cookie
+// is not signed.
+func linkNext(r *http.Request) string {
+	return ssoclient.SafeNext(r.URL.Query().Get("next"), "")
+}
+
+// linkLanding is where a link that succeeded returns.
+func linkLanding(next string) string {
+	return ssoclient.SafeNext(next, linkLandingPath)
+}
+
+// linkErrorURL is where a link that failed returns: next with link_error
+// added to whatever query it carries, or the profile.
+func linkErrorURL(next, reason string) string {
+	target := ssoclient.SafeNext(next, "")
+	if target == "" {
+		return config.WebOrigin() + linkErrorPath + "?link_error=" + url.QueryEscape(reason)
+	}
+	parsed, err := url.Parse(target)
+	if err != nil {
+		return config.WebOrigin() + linkErrorPath + "?link_error=" + url.QueryEscape(reason)
+	}
+	query := parsed.Query()
+	query.Set("link_error", reason)
+	parsed.RawQuery = query.Encode()
+	return config.WebOrigin() + parsed.String()
 }
 
 // domainOf is for the log line only: the address itself is somebody's, and the
