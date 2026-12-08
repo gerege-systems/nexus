@@ -13,12 +13,51 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/internal/console/operator"
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/platform/waysin"
 )
 
 // refusals are this screen's own answers, checked before the console's.
 var refusals = []operator.Refuse{
 	{Err: ErrUserNotFound, Status: http.StatusNotFound},
 	{Err: ErrMailNotConfigured, Status: http.StatusBadRequest},
+	{Err: ErrPasskeyNotFound, Status: http.StatusNotFound},
+	{Err: ErrDeletionNotScheduled, Status: http.StatusConflict},
+	{Err: ErrDeletionScheduled, Status: http.StatusConflict},
+	{Err: waysin.ErrUnknownKind, Status: http.StatusBadRequest},
+	{Err: waysin.ErrLast, Status: http.StatusConflict},
+	{Err: waysin.ErrNoSuch, Status: http.StatusNotFound},
+}
+
+func (s *Service) handleDeletePasskey(w http.ResponseWriter, r *http.Request) {
+	sess, _ := operator.SessionFrom(r.Context())
+	var body operator.Reasoned
+	if !operator.Decode(w, r, &body) {
+		return
+	}
+	if err := s.DeletePasskey(r.Context(), sess, chi.URLParam(r, "id"), chi.URLParam(r, "passkeyID"), body.Reason); err != nil {
+		operator.Fail(w, err, "could not remove the passkey", refusals...)
+		return
+	}
+	httpx.JSON(w, http.StatusOK, map[string]string{"status": "removed"})
+}
+
+func (s *Service) handleUnlinkIdentity(w http.ResponseWriter, r *http.Request) {
+	sess, _ := operator.SessionFrom(r.Context())
+	var body struct {
+		operator.Reasoned
+		Kind    string `json:"kind"`
+		Issuer  string `json:"issuer"`
+		Subject string `json:"subject"`
+	}
+	if !operator.Decode(w, r, &body) {
+		return
+	}
+	if err := s.UnlinkIdentity(r.Context(), sess, chi.URLParam(r, "id"),
+		body.Kind, body.Issuer, body.Subject, body.Reason); err != nil {
+		operator.Fail(w, err, "could not unlink the identity", refusals...)
+		return
+	}
+	httpx.JSON(w, http.StatusOK, map[string]string{"status": "unlinked"})
 }
 
 func (s *Service) handleFindPeople(w http.ResponseWriter, r *http.Request) {
@@ -36,12 +75,12 @@ func (s *Service) handleRevokeSessions(w http.ResponseWriter, r *http.Request) {
 	if !operator.Decode(w, r, &body) {
 		return
 	}
-	ended, err := s.RevokeSessions(r.Context(), sess, chi.URLParam(r, "id"), body.Reason)
+	ended, grants, err := s.RevokeSessions(r.Context(), sess, chi.URLParam(r, "id"), body.Reason)
 	if err != nil {
 		operator.Fail(w, err, "could not end the sessions", refusals...)
 		return
 	}
-	httpx.JSON(w, http.StatusOK, map[string]any{"status": "revoked", "sessions": ended})
+	httpx.JSON(w, http.StatusOK, map[string]any{"status": "revoked", "sessions": ended, "device_grants": grants})
 }
 
 func (s *Service) handleCredentialLink(w http.ResponseWriter, r *http.Request) {
@@ -75,4 +114,18 @@ func (s *Service) Routes(r chi.Router) {
 		Post("/people/{id}/unlock", operator.Act("id", "could not unlock the account", "unlocked", s.Unlock, refusals...))
 	r.With(s.op.RequireCapability(operator.CapSupport)).Post("/people/{id}/sessions/revoke", s.handleRevokeSessions)
 	r.With(s.op.RequireCapability(operator.CapSupport)).Post("/people/{id}/credential-link", s.handleCredentialLink)
+	r.With(s.op.RequireCapability(operator.CapSupport)).
+		Post("/people/{id}/2fa/reset", operator.Act("id", "could not reset the second factor", "reset", s.ResetTwoFactor, refusals...))
+	r.With(s.op.RequireCapability(operator.CapSupport)).Delete("/people/{id}/passkeys/{passkeyID}", s.handleDeletePasskey)
+	r.With(s.op.RequireCapability(operator.CapSupport)).Post("/people/{id}/identities/unlink", s.handleUnlinkIdentity)
+	// Switching an account off, and the deletion list, are gated like the
+	// organisation's suspension and deletion they mirror.
+	r.With(s.op.RequireCapability(operator.CapTenantSuspend)).
+		Post("/people/{id}/deactivate", operator.Act("id", "could not deactivate the account", "inactive", s.Deactivate, refusals...))
+	r.With(s.op.RequireCapability(operator.CapTenantSuspend)).
+		Post("/people/{id}/activate", operator.Act("id", "could not activate the account", "active", s.Activate, refusals...))
+	r.With(s.op.RequireCapability(operator.CapTenantDelete)).
+		Post("/people/{id}/deletion", operator.Act("id", "could not schedule the deletion", "deletion scheduled", s.ScheduleAccountDeletion, refusals...))
+	r.With(s.op.RequireCapability(operator.CapTenantSuspend)).
+		Delete("/people/{id}/deletion", operator.Act("id", "could not cancel the deletion", "deletion cancelled", s.CancelAccountDeletion, refusals...))
 }

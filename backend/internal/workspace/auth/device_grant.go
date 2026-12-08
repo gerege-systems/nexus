@@ -89,6 +89,8 @@ type grant struct {
 	used, revoked                        *time.Time
 	// The person has asked for their account to be deleted (migration 00157).
 	leaving bool
+	// The account has been switched off (registry.users.active).
+	inactive bool
 }
 
 // grantExpiry is when a grant minted now in a family begun at started expires.
@@ -307,7 +309,9 @@ const (
 	grantSpent   = "spent"
 	grantRevoked = "revoked"
 	grantLeaving = "account deletion scheduled"
-	grantExpired = "expired"
+	// grantInactive is an account the operator console switched off.
+	grantInactive = "account inactive"
+	grantExpired  = "expired"
 )
 
 // refusal is why g cannot be exchanged at now, or "" when it can.
@@ -323,6 +327,8 @@ func (g grant) refusal(now time.Time) string {
 		// phone in a pocket must not undo that. Scheduling also revokes the
 		// grants (00158) — this is the second wall.
 		return grantLeaving
+	case g.inactive:
+		return grantInactive
 	case !g.expires.After(now) || !g.familyStarted.Add(DeviceGrantLifetime).After(now):
 		return grantExpired
 	}
@@ -379,12 +385,12 @@ func lockGrant(ctx context.Context, tx pgx.Tx, tokenHash string) (grant, error) 
 	err := tx.QueryRow(ctx,
 		`SELECT g.id::text, g.family_id::text, g.user_id::text, g.auth_method, g.device_name,
 		        g.family_started_at, g.expires_at, g.used_at, g.revoked_at,
-		        u.deletion_scheduled_at IS NOT NULL
+		        u.deletion_scheduled_at IS NOT NULL, NOT u.active
 		   FROM registry.device_grants g
 		   JOIN registry.users u ON u.id = g.user_id
 		  WHERE g.token_hash = $1 FOR UPDATE OF g`, tokenHash).
 		Scan(&g.id, &g.familyID, &g.userID, &g.method, &g.device,
-			&g.familyStarted, &g.expires, &g.used, &g.revoked, &g.leaving)
+			&g.familyStarted, &g.expires, &g.used, &g.revoked, &g.leaving, &g.inactive)
 	return g, err
 }
 

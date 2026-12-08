@@ -9,6 +9,7 @@ package auth_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"testing"
 	"time"
@@ -264,5 +265,56 @@ func TestADeviceGrantDoesNotUndoLeaving(t *testing.T) {
 	if err := pool.QueryRow(ctx,
 		`SELECT bool_and(revoked_at IS NOT NULL) FROM registry.device_grants WHERE user_id = $1::uuid`, userID).Scan(&revoked); err != nil || !revoked {
 		t.Fatalf("scheduling the deletion left a grant live (%v)", err)
+	}
+}
+
+// An account switched off (registry.users.active, the operator console's
+// deactivate) gets no new session by any route, loses the ones it has at the
+// next request, and cannot refresh a device grant; switched back on, all three
+// work again.
+func TestAnInactiveAccountCannotSignInOrRefresh(t *testing.T) {
+	pool := openPool(t)
+	h := secondFactorHandlers(pool)
+	userID := seedPerson(t, pool)
+	sessions := auth.NewSessionStore(pool, 0)
+	ctx := context.Background()
+	signedIn := auth.WithUserContext(ctx, auth.UserClaims{UserID: userID})
+	token, _, err := sessions.Create(ctx, userID, "", "eid-app", "test-agent", "127.0.0.1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	res := call(t, h.HandleDeviceGrantIssue, signedIn, token, `{}`)
+	if res.Code != http.StatusCreated {
+		t.Fatalf("issue: %d %s", res.Code, res.Body.String())
+	}
+	grant := decodeGrant(t, res.Body.Bytes()).RefreshToken
+
+	setActive := func(active bool) {
+		t.Helper()
+		if _, err := pool.Exec(ctx, `UPDATE registry.users SET active = $2 WHERE id = $1::uuid`, userID, active); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	setActive(false)
+	if _, err := sessions.Resolve(ctx, token); !errors.Is(err, auth.ErrSessionInvalid) {
+		t.Errorf("an inactive account's session still resolves: %v", err)
+	}
+	if _, _, err := sessions.Create(ctx, userID, "", "password", "test-agent", "127.0.0.1"); !errors.Is(err, auth.ErrAccountInactive) {
+		t.Errorf("an inactive account was given a session: %v", err)
+	}
+	if res := call(t, h.HandleDeviceGrantRefresh, ctx, "", `{"refresh_token":"`+grant+`"}`); res.Code != http.StatusUnauthorized {
+		t.Errorf("an inactive account refreshed a device grant: %d %s", res.Code, res.Body.String())
+	}
+
+	setActive(true)
+	if _, err := sessions.Resolve(ctx, token); err != nil {
+		t.Errorf("the session did not come back with the account: %v", err)
+	}
+	if _, _, err := sessions.Create(ctx, userID, "", "password", "test-agent", "127.0.0.1"); err != nil {
+		t.Errorf("an active account was refused a session: %v", err)
+	}
+	if res := call(t, h.HandleDeviceGrantRefresh, ctx, "", `{"refresh_token":"`+grant+`"}`); res.Code != http.StatusOK {
+		t.Errorf("the device grant did not refresh once the account was active: %d %s", res.Code, res.Body.String())
 	}
 }

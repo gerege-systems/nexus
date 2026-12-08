@@ -173,3 +173,43 @@ func TestTheRosterPagesByCursorWithoutRepeatingAnybody(t *testing.T) {
 		}
 	}
 }
+
+// The detail carries what the help desk's account actions change: the second
+// factor, the passkeys (never their credential) and the deletion date. Read as
+// the console's role (operator.Scoped), which asserts migration 00240's column
+// grants.
+func TestTheDetailCarriesTheAccountState(t *testing.T) {
+	pool := optest.Pool(t)
+	service := New(operator.New(pool), pool, nil)
+	tenantID, _ := optest.Tenant(t, pool)
+	userID, _ := optest.Person(t, pool, tenantID)
+	ctx := context.Background()
+
+	for _, statement := range []string{
+		`INSERT INTO registry.user_totp (user_id, secret, confirmed_at) VALUES ($1::uuid, 'SECRET', NOW())`,
+		`INSERT INTO registry.user_passkeys (user_id, credential_id, credential, name)
+		 VALUES ($1::uuid, convert_to($1::text, 'UTF8'), '{}', 'Laptop')`,
+		`UPDATE registry.users SET deletion_scheduled_at = NOW() + INTERVAL '30 days' WHERE id = $1::uuid`,
+	} {
+		if _, err := pool.Exec(ctx, statement, userID); err != nil {
+			t.Fatalf("set up: %v", err)
+		}
+	}
+
+	detail, err := service.Read(ctx, userID)
+	if err != nil {
+		t.Fatalf("read: %v", err)
+	}
+	if !detail.TOTPEnabled {
+		t.Error("a confirmed authenticator reads as none")
+	}
+	if len(detail.Passkeys) != 1 || detail.Passkeys[0].Name != "Laptop" {
+		t.Errorf("passkeys read %+v", detail.Passkeys)
+	}
+	if detail.DeletionScheduledAt == nil {
+		t.Error("the deletion date is missing")
+	}
+	if !detail.Active {
+		t.Error("an active account reads as inactive")
+	}
+}

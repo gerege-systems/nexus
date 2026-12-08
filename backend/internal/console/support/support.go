@@ -215,12 +215,13 @@ func (s *Service) Unlock(ctx context.Context, sess operator.Session, userID, rea
 //
 // What a person needs after leaving themselves signed in on a machine they no
 // longer have, and what an operator needs the moment an account is suspected.
-func (s *Service) RevokeSessions(ctx context.Context, sess operator.Session, userID, reason string) (int64, error) {
+// The device grants (a signed-in app's refresh token) end with them: a session
+// ended while the phone can mint a new one is not ended.
+func (s *Service) RevokeSessions(ctx context.Context, sess operator.Session, userID, reason string) (sessions, grants int64, err error) {
 	before, err := s.person(ctx, userID)
 	if err != nil {
-		return 0, err
+		return 0, 0, err
 	}
-	var ended int64
 	err = s.op.Do(ctx, sess, operator.Change{
 		Action:     "user.sessions.revoke",
 		TargetType: "user",
@@ -228,16 +229,28 @@ func (s *Service) RevokeSessions(ctx context.Context, sess operator.Session, use
 		Reason:     reason,
 		Before:     map[string]any{"email": before.Email},
 	}, func(ctx context.Context, tx pgx.Tx) error {
-		tag, err := tx.Exec(ctx,
-			`UPDATE workspace.sessions SET revoked_at = NOW()
-			  WHERE user_id = $1::uuid AND revoked_at IS NULL AND expires_at > NOW()`, userID)
-		if err != nil {
-			return fmt.Errorf("end the sessions: %w", err)
-		}
-		ended = tag.RowsAffected()
-		return nil
+		sessions, grants, err = endEveryWayIn(ctx, tx, userID)
+		return err
 	})
-	return ended, err
+	return sessions, grants, err
+}
+
+// endEveryWayIn revokes somebody's open sessions and device grants.
+func endEveryWayIn(ctx context.Context, tx pgx.Tx, userID string) (sessions, grants int64, err error) {
+	tag, err := tx.Exec(ctx,
+		`UPDATE workspace.sessions SET revoked_at = NOW()
+		  WHERE user_id = $1::uuid AND revoked_at IS NULL AND expires_at > NOW()`, userID)
+	if err != nil {
+		return 0, 0, fmt.Errorf("end the sessions: %w", err)
+	}
+	sessions = tag.RowsAffected()
+	tag, err = tx.Exec(ctx,
+		`UPDATE registry.device_grants SET revoked_at = NOW()
+		  WHERE user_id = $1::uuid AND revoked_at IS NULL AND expires_at > NOW()`, userID)
+	if err != nil {
+		return 0, 0, fmt.Errorf("end the device grants: %w", err)
+	}
+	return sessions, tag.RowsAffected(), nil
 }
 
 // SendCredentialLink invites somebody in, or lets them back in.

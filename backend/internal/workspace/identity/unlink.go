@@ -21,6 +21,7 @@ import (
 	"net/http"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/platform/waysin"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 )
@@ -85,10 +86,11 @@ func (h *Handlers) HandleUnlinkIdentity(w http.ResponseWriter, r *http.Request) 
 	httpx.JSON(w, http.StatusOK, map[string]any{"identities": h.LinkedIdentities(ctx, claims.UserID)})
 }
 
+// The guard's answers, from the floor the console's unlink shares (waysin).
 var (
-	errUnknownIdentityKind = errors.New("unknown identity kind")
-	errLastIdentity        = errors.New("the last way of signing in cannot be removed")
-	errNoSuchIdentity      = errors.New("no such linked identity")
+	errUnknownIdentityKind = waysin.ErrUnknownKind
+	errLastIdentity        = waysin.ErrLast
+	errNoSuchIdentity      = waysin.ErrNoSuch
 )
 
 // unlinkIdentity counts and deletes in one transaction, one person at a time.
@@ -101,45 +103,17 @@ var (
 // their user row: it serialises exactly these two statements and needs no write
 // privilege on registry.users from the role the request runs as.
 func (h *Handlers) unlinkIdentity(ctx context.Context, userID string, req unlinkRequest) error {
-	var remove string
-	var args []any
-	switch req.Kind {
-	case "eid":
-		remove = `DELETE FROM registry.user_eid_identities WHERE user_id = $1 AND person_etsi = $2`
-		args = []any{userID, req.Subject}
-	case "sso":
-		remove = `DELETE FROM registry.user_sso_identities WHERE user_id = $1 AND issuer = $2 AND subject = $3`
-		args = []any{userID, req.Issuer, req.Subject}
-	default:
+	if req.Kind != "eid" && req.Kind != "sso" {
 		return errUnknownIdentityKind
 	}
-
 	tx, err := h.db.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("unlink identity: %w", err)
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 
-	if _, err := tx.Exec(ctx,
-		`SELECT pg_advisory_xact_lock(hashtextextended('identity.unlink:' || $1::text, 0))`, userID); err != nil {
-		return fmt.Errorf("unlink identity: lock: %w", err)
-	}
-	var linked int
-	if err := tx.QueryRow(ctx,
-		`SELECT (SELECT count(*) FROM registry.user_sso_identities WHERE user_id = $1::uuid)
-		      + (SELECT count(*) FROM registry.user_eid_identities WHERE user_id = $1::uuid)`,
-		userID).Scan(&linked); err != nil {
-		return fmt.Errorf("unlink identity: count: %w", err)
-	}
-	if linked <= 1 {
-		return errLastIdentity
-	}
-	tag, err := tx.Exec(ctx, remove, args...)
-	if err != nil {
-		return fmt.Errorf("unlink identity: delete: %w", err)
-	}
-	if tag.RowsAffected() == 0 {
-		return errNoSuchIdentity
+	if err := waysin.Unlink(ctx, tx, userID, req.Kind, req.Issuer, req.Subject); err != nil {
+		return err
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return fmt.Errorf("unlink identity: commit: %w", err)

@@ -6,6 +6,161 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.189.0] - 2026-12-08
+
+### Added — консол хүний бүртгэлийг удирдана (2026-12-08)
+
+- **Өмнө:** операторын консол (`/api/platform/v1`) хүнийг түгжээнээс гаргах, session цуцлах,
+  нэвтрэх холбоос илгээхээс өөр юу ч хийж чаддаггүй байв; session цуцлахад device grant (аппын
+  refresh token) хэвээр үлдэж, апп шинэ session гаргаж чаддаг байв.
+- **Одоо:** шинэ endpoint-ууд (шалтгаантай, аудиттай, нэг транзакцид):
+  - `POST /people/{id}/deactivate`, `/activate` (`tenant.suspend`) — `users.active`; идэвхгүй
+    болгоход session ба device grant цуцлагдана. Идэвхгүй бүртгэлд `SessionStore.Create` session
+    олгохгүй (бүх нэвтрэх зам: нууц үг, e-ID, SSO, passkey — 403 «this account cannot sign in»),
+    `Resolve` байгаа session-ийг хүлээн авахгүй, device grant refresh 401 буцаана.
+  - 2FA reset, passkey устгалд «сүүлийн нэвтрэх зам» хамгаалалт байхгүй — хүний өөрийн
+    тохиргоотой адил (нууц үг үлдэнэ).
+  - `POST /people/{id}/2fa/reset` (`support.act`) — `user_totp`, `user_recovery_codes` устгана.
+  - `DELETE /people/{id}/passkeys/{passkeyID}` (`support.act`).
+  - `POST /people/{id}/identities/unlink` `{kind: "eid"|"sso", issuer, subject}` (`support.act`) —
+    хүний өөрийн unlink-ийн хамгаалалтыг (`waysin.Unlink`, `backend/internal/platform/waysin`) дахин ашиглана: сүүлийн нэвтрэх замыг
+    салгахгүй (409).
+  - `POST /people/{id}/deletion` (`tenant.delete`) / `DELETE /people/{id}/deletion`
+    (`tenant.suspend`) — хүний өөрийн «бүртгэл устгах»-тай ижил `registry.schedule_account_deletion`;
+    ганц админ бол 409.
+  - `POST /people/{id}/sessions/revoke` device grant-ийг ч цуцалж, `device_grants` тоог буцаана.
+  - `GET /people/{id}` нь `totp_enabled`, `passkeys`, `deletion_scheduled_at`-ийг нэмж буцаана.
+- **Яагаад:** дэмжлэгийн ажилтан бүртгэлийг идэвхгүй болгох, алдсан 2FA/passkey-г цэвэрлэх,
+  устгалын хүсэлтийг хүний өмнөөс хийх боломжгүй байсан.
+- **Хаана:** `backend/internal/console/support/accounts.go`, `support.go`, `handlers.go`,
+  `backend/internal/console/people/people.go`, `backend/internal/workspace/identity/unlink.go`
+  (хамгаалалт `platform/waysin` руу шилжсэн), migration `00240_console_manages_people.sql` (операторын ролд баганын
+  grant, `console_unlinks_eid_identities`/`console_unlinks_sso_identities` policy,
+  `schedule_account_deletion`-ийг консолд нээсэн), `internal/server/testdata/routes.txt`,
+  `backend/internal/workspace/auth/session.go`, `device_grant.go`, `suspension.go`, `handlers.go`.
+
+Шалгасан: `accounts_db_test.go` (tenant роль бусдын устгалыг товлож чадахгүй, оператор `secret`/
+`token_hash` уншиж чадахгүй), `people_db_test.go`, `device_grant_db_test.go` (идэвхгүй → нэвтрэлт/refresh
+татгалзана, идэвхтэй → ажиллана) (CI); локалд зөвхөн `gofmt -l`.
+
+### Added — docs: ажлын бүртгэл репод (2026-12-05)
+
+- **Өмнө:** 12-04-ийн кодын шинжилгээний олдворууд, тэдгээрийн төлөв зөвхөн claude.ai artifact дээр байв.
+- **Одоо:** бүртгэл [`docs/task/index.html`](docs/task/index.html)-д, PR-аар шинэчлэгдэнэ: 27 олдвор, 26 нь
+  PR #259-өөр хаагдсан, O5 хойшлуулсан.
+- **Яагаад:** ажлын бүртгэл репод хадгалагдаж, түүх нь git-ээр үлдэнэ.
+- **Хаана:** `docs/task/index.html`. `docs/mkdocs/pages.mjs`-д ороогүй тул docs апп руу нийтлэгдэхгүй.
+- **Шалгасан:** статик HTML; CI.
+
+### Fixed — messages: live payload, хавсралтын хязгаар, хавсралтын id-ийн эзэн, асинхрон мэдэгдэл (2026-12-04)
+
+- **Live үйл явдал (B1).** Өмнө: `nexus_live` payload хүлээн авагч бүрийн id-г агуулдаг тул ~200+ идэвхтэй
+  гишүүнтэй байгууллагад 8000 байтаас хэтэрч мессеж, түншлэлийн transaction бүхэлдээ унадаг байв. Одоо: триггер
+  зөвхөн ажлын орчин (`g`) эсвэл ярианы (`c`) id-г илгээж, live hub хүлээн авагчдыг
+  `registry.live_recipients`-ээр тодорхойлно; хайлт амжилтгүй бол бүх нээлттэй хуудас тухайн сэдвээ дахин уншина.
+- **Хавсралтын нийт хэмжээ (B3).** Өмнө: DB-ийн 16 КБ CHECK нь backend-ийн зөвшөөрдөг 2-3 thumbnail-тай мессежийг
+  500-аар унагадаг байв. Одоо: хязгаар 256 КБ (арван хавсралтын дээд хэмжээ ~130 КБ, POST бие 128 КБ).
+- **Хавсралтын id-ийн эзэн (S2).** Өмнө: клиентийн сонгосон id нь зөвхөн нэг мессеж дотор давтагдахгүй байсан тул
+  ярианы өөр оролцогч бусдын relay объект дээр presigned PUT авч чаддаг байв. Одоо: ярианд өөр илгээгчийн ашигласан id-тай мессеж
+  409; `relay_attachment`, `attachment_held` ганц эзэн илгээгчтэй id-г л хүлээн авч, өөр хүний relay мөрийг дарж
+  бичихгүй. id-ийн давхардлыг жижиг/том үсэг харгалзахгүй шалгана.
+- **Мэдэгдэл (B7).** Өмнө: хүлээн авагч бүрт `Notify`-г POST хүсэлт дотор дараалан дууддаг байв. Одоо: хариу
+  өгсний дараа `context.WithoutCancel`-тэй (1 минутын хязгаар) background ажлаар илгээнэ; нэг replica дээр зэрэг
+  4 мессеж л дуугарна, бусад нь хязгаар дотроо ээлж хүлээнэ.
+- **Хавсралтын id-ийн шалгалтын хурд.** 00238-ийн trigger ярианы бүх мессежийг уншдаг байсныг `registry.message_attachment_ids`
+  (PK = conversation_id, attachment_id) хүснэгтийн нэг хайлтаар сольсон; байгаа id-уудыг нэг удаа хуулна.
+
+Яагаад: 2026-12-04-ний аудитын олдвор (main 1d674eb4).
+
+Хаана: migration `00236_live_events_by_reference`, `00237_message_attachments_bound`, `00238_attachment_id_owner`, `00239_message_attachment_ids`;
+`backend/internal/platform/live/live.go`, `backend/internal/workspace/messages/{messages,attachments,handlers}.go`.
+
+Шалгасан: статик уншлага, `gofmt`; локалд тест ажиллуулаагүй — CI-аар баталгаажуулна.
+
+### Security — нууц нэвтрэх зам (Hidden) хөтөчтэй холбогдлоо (2026-12-04)
+
+- **Өмнө:** `SignInButton.Hidden` нэвтрэлт `federated.SignIn`-ээс шууд `signInSocial` руу орж,
+  ямар хөтөч эхлүүлсэнийг шалгадаггүй байв. Нэг хүний чатад баталсан нэвтрэх холбоосыг өөр
+  хүнд дамжуулбал холбогдоогүй identity-д хүлээн авагчийн хөтөчид `gerege_bind` cookie тавигдаж,
+  түүний e-ID зөвшөөрлөөр илгээгчийн identity хүлээн авагчийн бүртгэлд холбогдох (binding.go-д
+  тайлбарласан халдлага), холбогдсон identity-д login CSRF болох боломжтой байв.
+- **Одоо:** дистрибьюшн `FederatedSignIn.Begin`-ийг хэрэглэгчийн хөтөчөөс дуудаж, богино
+  хугацаатай `gerege_signin_start_<digest>` cookie (эхлэл бүрд тусдаа, хоёр tab бие биеэ дарахгүй; SameSite=Lax, HttpOnly) авч, буцаасан start-ыг
+  өөрийн урсгалаар дамжуулж `FederatedIdentity.Start`-д өгнө. `SignIn` Hidden товчинд cookie
+  ба start таарахыг шаардаж (таарахгүй бол `not_from_this_site`), нэг удаа зарцуулна.
+- **Яагаад:** дамжуулсан холбоос өөр хөтөчид нэвтрэлт/холболт үүсгэхгүй байх.
+- **Хаана:** `backend/pkg/nexus/signin.go` (API нэмэлт; `testdata/api.txt`, `api_changes.txt`),
+  `backend/internal/workspace/identity/federated.go`, `federated_e2e_test.go`.
+- **Нийцэл:** Hidden товчтой дистрибьюшн `Begin` дуудаж `Start` дамжуулах ёстой; эс бөгөөс
+  Hidden нэвтрэлт татгалзагдана. Бусад товч өөрчлөгдөхгүй.
+
+Шалгасан: статик уншилт, `gofmt -l`; тест CI дээр (локалд ажиллуулаагүй).
+
+### Fixed — frontend: аудитын засварууд (гаралт, live stream, камер, e-ID poll, classic redirect) (2026-12-04)
+
+- **Өмнө:** киоск ба shell-ийн «Гарах» `/auth/logout` амжилтгүй болсныг үл тоож дараагийн дэлгэц рүү шилждэг байсан —
+  киоскт өмнөх зочны session амьд үлдэж, дараагийн хүн «Энэ та мөн үү?» харж болох байв. `/api/v1/me/live` 502 гэх мэт
+  stream биш хариу авбал дахин нээгддэггүй байв. QR камер нь getUserMedia хариулахаас өмнө unmount болбол урсгалаа
+  хаадаггүй, эцэг render бүрд дахин асдаг байв. e-ID гарын үсгийн poll 403/404-д мөнхөд давтаж, цуцалсан ёслолын poll
+  дахин сэргэж болдог байв. Киоскийн ажилтны горим `kind: "person"`-оор шүүдэг байсан (API `"personal"` илгээдэг).
+  `UI_SWITCH`-тэй үед зөвхөн modern-д байдаг хуудас classic-д 404 өгдөг байв.
+- **Одоо:** гаралт нэг удаа дахин оролдож, сервер баталсан (401 ч мөн) үед л шилжинэ; эс бол shell алдаа харуулж хэвээр
+  үлдэнэ, киоск «Гарч чадсангүй» хаалттай дэлгэц харуулна. Live stream хаагдвал 3 с-ээс 1 мин хүртэл өсөх завсартай дахин
+  нээгдэж, listener-ээ дахин холбоод бүгдэд «дахин унш» гэнэ. QR камер mount бүрд нэг л удаа асаж, хоцорсон урсгалыг
+  хаана. e-ID poll 403/404 эсвэл 10 дараалсан алдааны дараа алдааны төлөвт зогсоно; ёслол бүр өөрийн ticket-тэй.
+  Ажилтны горим `PERSONAL` тогтмолыг хэрэглэнэ. Classic: `/account/overview`→`/account/dashboard`,
+  `/org/:org/overview`→`/org/:org/dashboard`, `/cp/settings`→`/cp/config`, `/dev/login`→`/dev/oidc`.
+- **Яагаад:** frontend аудит (main 1d674eb4) — нийтийн төхөөрөмж дээр өөр хүний session үлдэх эрсдэл ба тасарсан
+  бодит цагийн шинэчлэл.
+- **Хаана:** `frontends/modern/src/shell/sign-out.ts`, `shell/layout.tsx`, `features/dev/console-frame.tsx`,
+  `features/line/parts.tsx`, `features/line/kiosk-line.tsx`, `shared/live.ts`, `portals/me/profile/qr-scan.tsx`,
+  `features/esign/eid-sign-view.tsx`, `shared/i18n/web.ts`, `shared/i18n/addons/line.ts`, `tests/sign-out.test.ts`;
+  `frontends/classic/next.config.ts`.
+- **Шалгасан:** статикаар (код уншиж) л; тест, build, typecheck локалд ажиллуулаагүй — CI-аар баталгаажна.
+
+### Fixed — CI/ops аудитын олдворууд: deploy-ийн дараалал, image цэвэрлэгээ, GHCR prune, TURN IPv6 (2026-12-04)
+
+- **Өмнө:** `deploy-dev.yml` хамгийн сүүлд дууссан CI run-ийг гаргадаг байсан тул хуучин merge шинийг дарж болох байв; сервер дээр `docker image prune -f` зөвхөн dangling image устгаж, хуучин SHA image хуримтлагдаж байв. `ghcr-retention.yml` rollout-ын concurrency group-ийг хуваалцаж хүлээж буй deploy-г цуцалж болох байв, зөвхөн backend/frontend-ийг цэвэрлэж, provenance attestation-ий tag-гүй хүүхэд manifest-ийг устгаж хамгаалсан image-ийг эвдэж болох байв. coturn зөвхөн IPv4 дотоод сүлжээг хаадаг байв. macOS `.app` хавтсаар артефакт болж exec бит, symlink алдагдаж байв.
+- **Одоо:** deploy нь `main`-ийн head биш бол (тодорхой `tag`-тай гар run-аас бусад) notice өгөөд зогсоно; эрүүл rollout-ын дараа стекийн image-ээс `$TAG`, өмнөх tag-аас бусдыг устгана. Prune өөрийн `ghcr-retention` group-тэй, deploy-dev run хүлээгдэж/ажиллаж байвал алгасна; `frontend-classic`, `grafana`-г хараахан цэвэрлэхгүй (бүх хувилбар нь attestation-тэй тул хамгаалагдсан tag-ийн child manifest устах эрсдэлтэй). CI image-ийг `provenance: false`, `sbom: false`-оор түлхэнэ. coturn IPv6 loopback/ULA/link-local/IPv4-mapped болон `0.0.0.0/8`-ыг хаана. macOS артефакт `ditto`-оор zip болно (нэр хэвээр).
+- **Яагаад:** CI/ops аудит (O1–O7).
+- **Хаана:** `.github/workflows/deploy-dev.yml`, `ghcr-retention.yml`, `ci.yml`, `native-release.yml`, `deploy/coturn/turnserver.conf`.
+- **Шалгасан:** статикаар уншиж шалгасан; локалд юу ч ажиллуулаагүй, CI-аар баталгаажаагүй.
+- **Үлдсэн:** өмнө нь attestation-тэй түлхсэн image-ийн хүүхэд manifest-ууд хуучин image-тэйгээ хамт window-оос гарна.
+
+### Fixed — backend-ийн аудитын засварууд (2026-12-04)
+
+- **Хуваарьт ажил (person):** `runDueSchedules` өгөгдлийн сангийн бүх алдааг чимээгүй залгидаг
+  байв. Одоо `pgx.ErrNoRows`-ийг (хугацаа болсон мөр алга) л энгийн төгсгөл гэж үзэж, бусад алдааг
+  контексттэй буцааж log-д бичнэ. Хаана: `backend/internal/workspace/person/schedules.go`.
+- **Хэрэглээний тоолуур (metering):** хаагдсан өдрийг өөрчлөгддөг `sessions.last_seen_at`-аас
+  дахин тоолж, ажиллах бүрд өчигдрийн идэвхтэй хэрэглэгчийн тоо буурдаг байв. Одоо хаагдсан
+  өдрийн утгыг дахин бууруулахгүй (үйл явдлын тоонд их нь, storage-д хадгалсан нь үлдэнэ); зөвхөн
+  нээлттэй өдрийг дахин бичнэ. Migration шаардаагүй. Хаана: `backend/internal/console/metering/metering.go`.
+- **Бүртгэл устгах цэвэрлэгээ (tenants):** хугацаа нь дууссан бүх бүртгэлийг нэг cascade `DELETE`-ээр
+  15 секундын `statement_timeout`-д устгаж байсан тул хуримтлал ихсэхэд бүгд буцаагддаг байв. Одоо
+  нэг бүртгэлийг нэг transaction-д `SET LOCAL statement_timeout`-тай (`purgeTenant`-тай адил),
+  `SKIP LOCKED`-оор, нэг удаад 500 хүртэл устгана. Хаана: `backend/internal/console/tenants/deletion.go`.
+- **Push ба имэйл мэдэгдлийн sweep:** DB алдаа эсвэл унтрах үед авсан (`claimed`) багцын үлдсэн мөрүүд
+  үүрд `claimed` хэвээр үлддэг байв. Одоо үр дүнг `context.WithoutCancel`-аар бичиж, оролдоогүй
+  мөрүүдийг эрт буцахад `pending` руу буцаана; оролдсон мөрийг давхар илгээхгүйн тулд буцаахгүй.
+  Хаана: `backend/internal/workspace/pushtokens/deliver.go`, `backend/internal/workspace/person/notify.go`.
+- **ESIGN тохиргоо (signing):** тохиргооны дэлгэц `ESIGN_*`-ийг гарын үсгийн клиентээс тусад нь
+  дахин уншиж, token-ийг өөрөөр (TrimSpace) хэвийн болгодог байв. Одоо `EsignService.Settings()`
+  нэг уншилтыг өгч, дэлгэц болон probe түүнийг ашиглана; token-ийг `NewEsignService`-д нэг удаа
+  `TrimSpace` хийнэ. Хаана: `backend/internal/platform/hsm/esign.go`,
+  `backend/internal/workspace/signing/handlers_settings.go`.
+- **e-ID RP нэр:** `EID_RP_NAME` тохируулаагүй үед нэвтрэлтийн клиент «Gerege Nexus», гарын үсгийн
+  клиент брэндийн нэрийг утсанд харуулдаг байв. Одоо хоёулаа `config.EIDRPName()`-ийг (анхдагч
+  `config.BrandName()`) ашиглана. Хаана: `backend/internal/platform/config/eid.go`,
+  `identity/eid/eid.go`, `identity/eidmongolia/eidmongolia.go`, `docs/systems/EID.md`.
+- **PUBLIC_ORIGIN уншилт:** mailrail, identity, eid, integration, ssoprovider, person тус тусдаа
+  `PUBLIC_ORIGIN`-ийг өөр анхдагчтай уншиж, хуудасны холбоосыг API-ийн origin (`:8080`)-оос
+  бүтээдэг байв. Одоо хуудасны холбоос `config.WebOrigin()`, API callback/issuer `config.SelfOrigin()`
+  ашиглана; `PUBLIC_ORIGIN` тохируулсан үед утга өөрчлөгдөхгүй. `env_reads_test` allowlist,
+  `docs/systems/NOTIFY.md` шинэчлэгдсэн.
+
+Шалгасан: статик уншилт, `gofmt -l`; тест/build CI дээр.
+
 ## [1.188.0] - 2026-12-03
 
 ### Added — Товчгүй нэвтрэлт: `SignInButton.Hidden` (2026-12-03)
