@@ -18,7 +18,7 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/internal/console/operator"
 	"github.com/gerege-systems/nexus/backend/internal/console/operator/optest"
-	"github.com/gerege-systems/nexus/backend/internal/workspace/identity"
+	"github.com/gerege-systems/nexus/backend/internal/platform/waysin"
 )
 
 // Every statement below runs as the console's own role: operator.Scoped binds
@@ -148,7 +148,7 @@ func TestUnlinkRefusesTheLastIdentity(t *testing.T) {
 		t.Fatalf("unlink e-ID: %v", err)
 	}
 	err := w.service.UnlinkIdentity(ctx, w.sess, w.userID, "sso", "https://accounts.google.com", subject, "asked to")
-	if !errors.Is(err, identity.ErrLastIdentity) {
+	if !errors.Is(err, waysin.ErrLast) {
 		t.Fatalf("unlink the last identity: got %v, want ErrLastIdentity", err)
 	}
 	if n := w.count(t, `SELECT count(*) FROM registry.user_sso_identities WHERE user_id = $1::uuid`, w.userID); n != 1 {

@@ -13,7 +13,7 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/internal/console/operator"
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
-	"github.com/gerege-systems/nexus/backend/internal/workspace/identity"
+	"github.com/gerege-systems/nexus/backend/internal/platform/waysin"
 )
 
 // refusals are this screen's own answers, checked before the console's.
@@ -23,9 +23,9 @@ var refusals = []operator.Refuse{
 	{Err: ErrPasskeyNotFound, Status: http.StatusNotFound},
 	{Err: ErrDeletionNotScheduled, Status: http.StatusConflict},
 	{Err: ErrDeletionScheduled, Status: http.StatusConflict},
-	{Err: identity.ErrUnknownIdentityKind, Status: http.StatusBadRequest},
-	{Err: identity.ErrLastIdentity, Status: http.StatusConflict},
-	{Err: identity.ErrNoSuchIdentity, Status: http.StatusNotFound},
+	{Err: waysin.ErrUnknownKind, Status: http.StatusBadRequest},
+	{Err: waysin.ErrLast, Status: http.StatusConflict},
+	{Err: waysin.ErrNoSuch, Status: http.StatusNotFound},
 }
 
 func (s *Service) handleDeletePasskey(w http.ResponseWriter, r *http.Request) {

@@ -19,7 +19,7 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
   - `POST /people/{id}/2fa/reset` (`support.act`) — `user_totp`, `user_recovery_codes` устгана.
   - `DELETE /people/{id}/passkeys/{passkeyID}` (`support.act`).
   - `POST /people/{id}/identities/unlink` `{kind: "eid"|"sso", issuer, subject}` (`support.act`) —
-    хүний өөрийн unlink-ийн хамгаалалтыг (`identity.Unlink`) дахин ашиглана: сүүлийн нэвтрэх замыг
+    хүний өөрийн unlink-ийн хамгаалалтыг (`waysin.Unlink`, `backend/internal/platform/waysin`) дахин ашиглана: сүүлийн нэвтрэх замыг
     салгахгүй (409).
   - `POST /people/{id}/deletion` (`tenant.delete`) / `DELETE /people/{id}/deletion`
     (`tenant.suspend`) — хүний өөрийн «бүртгэл устгах»-тай ижил `registry.schedule_account_deletion`;
@@ -30,7 +30,7 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
   устгалын хүсэлтийг хүний өмнөөс хийх боломжгүй байсан.
 - **Хаана:** `backend/internal/console/support/accounts.go`, `support.go`, `handlers.go`,
   `backend/internal/console/people/people.go`, `backend/internal/workspace/identity/unlink.go`
-  (`Unlink` экспортлогдсон), migration `00240_console_manages_people.sql` (операторын ролд баганын
+  (хамгаалалт `platform/waysin` руу шилжсэн), migration `00240_console_manages_people.sql` (операторын ролд баганын
   grant, `console_unlinks_eid_identities`/`console_unlinks_sso_identities` policy,
   `schedule_account_deletion`-ийг консолд нээсэн), `internal/server/testdata/routes.txt`.
 

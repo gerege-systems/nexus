@@ -15,7 +15,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/gerege-systems/nexus/backend/internal/console/operator"
-	"github.com/gerege-systems/nexus/backend/internal/workspace/identity"
+	"github.com/gerege-systems/nexus/backend/internal/platform/waysin"
 )
 
 // The rest of the help desk: switching an account off and on, clearing a
@@ -123,12 +123,12 @@ func (s *Service) DeletePasskey(ctx context.Context, sess operator.Session, user
 }
 
 // UnlinkIdentity removes one linked identity, with the same guard the person's
-// own unlink has (identity.Unlink): never the last way in. An e-ID identity is
+// own unlink has (waysin.Unlink): never the last way in. An e-ID identity is
 // one per person, so it is named by kind alone; the console only ever sees its
 // subject masked.
 func (s *Service) UnlinkIdentity(ctx context.Context, sess operator.Session, userID, kind, issuer, subject, reason string) error {
 	if kind != "eid" && kind != "sso" {
-		return identity.ErrUnknownIdentityKind
+		return waysin.ErrUnknownKind
 	}
 	if _, err := s.person(ctx, userID); err != nil {
 		return err
@@ -144,13 +144,13 @@ func (s *Service) UnlinkIdentity(ctx context.Context, sess operator.Session, use
 			err := tx.QueryRow(ctx,
 				`SELECT person_etsi FROM registry.user_eid_identities WHERE user_id = $1::uuid`, userID).Scan(&subject)
 			if errors.Is(err, pgx.ErrNoRows) {
-				return identity.ErrNoSuchIdentity
+				return waysin.ErrNoSuch
 			}
 			if err != nil {
 				return fmt.Errorf("read the e-ID identity: %w", err)
 			}
 		}
-		return identity.Unlink(ctx, tx, userID, kind, issuer, subject)
+		return waysin.Unlink(ctx, tx, userID, kind, issuer, subject)
 	})
 }
 
