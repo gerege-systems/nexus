@@ -134,4 +134,10 @@ func (s *Service) Routes(r chi.Router) {
 	r.With(s.passwordLimit).Post("/me/password", s.handleChangePassword)
 	r.Put("/me/name", s.handleChangeName)
 	r.Get("/me/activity", s.handleMyActivity)
+	// The caller's own sessions, and ending them. No capability and no second
+	// factor: see RevokeMySession for why. Another operator's sessions are not
+	// reachable from here at all.
+	r.Get("/me/sessions", s.handleMySessions)
+	r.Post("/me/sessions/revoke-others", s.handleRevokeOtherSessions)
+	r.Post("/me/sessions/{id}/revoke", s.handleRevokeMySession)
 }
