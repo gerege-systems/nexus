@@ -15,7 +15,11 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
   refresh token) хэвээр үлдэж, апп шинэ session гаргаж чаддаг байв.
 - **Одоо:** шинэ endpoint-ууд (шалтгаантай, аудиттай, нэг транзакцид):
   - `POST /people/{id}/deactivate`, `/activate` (`tenant.suspend`) — `users.active`; идэвхгүй
-    болгоход session ба device grant цуцлагдана.
+    болгоход session ба device grant цуцлагдана. Идэвхгүй бүртгэлд `SessionStore.Create` session
+    олгохгүй (бүх нэвтрэх зам: нууц үг, e-ID, SSO, passkey — 403 «this account cannot sign in»),
+    `Resolve` байгаа session-ийг хүлээн авахгүй, device grant refresh 401 буцаана.
+  - 2FA reset, passkey устгалд «сүүлийн нэвтрэх зам» хамгаалалт байхгүй — хүний өөрийн
+    тохиргоотой адил (нууц үг үлдэнэ).
   - `POST /people/{id}/2fa/reset` (`support.act`) — `user_totp`, `user_recovery_codes` устгана.
   - `DELETE /people/{id}/passkeys/{passkeyID}` (`support.act`).
   - `POST /people/{id}/identities/unlink` `{kind: "eid"|"sso", issuer, subject}` (`support.act`) —
@@ -32,9 +36,12 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
   `backend/internal/console/people/people.go`, `backend/internal/workspace/identity/unlink.go`
   (хамгаалалт `platform/waysin` руу шилжсэн), migration `00240_console_manages_people.sql` (операторын ролд баганын
   grant, `console_unlinks_eid_identities`/`console_unlinks_sso_identities` policy,
-  `schedule_account_deletion`-ийг консолд нээсэн), `internal/server/testdata/routes.txt`.
+  `schedule_account_deletion`-ийг консолд нээсэн), `internal/server/testdata/routes.txt`,
+  `backend/internal/workspace/auth/session.go`, `device_grant.go`, `suspension.go`, `handlers.go`.
 
-Шалгасан: `accounts_db_test.go`, `people_db_test.go` (CI); локалд зөвхөн `gofmt -l`.
+Шалгасан: `accounts_db_test.go` (tenant роль бусдын устгалыг товлож чадахгүй, оператор `secret`/
+`token_hash` уншиж чадахгүй), `people_db_test.go`, `device_grant_db_test.go` (идэвхгүй → нэвтрэлт/refresh
+татгалзана, идэвхтэй → ажиллана) (CI); локалд зөвхөн `gofmt -l`.
 
 ### Added — docs: ажлын бүртгэл репод (2026-12-05)
 
