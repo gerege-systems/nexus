@@ -287,6 +287,22 @@ type Detail struct {
 	// count the roster row carries.
 	OpenSessions []Session `json:"open_sessions"`
 	Visits       []Visit   `json:"impersonations"`
+	// TOTPEnabled is a confirmed authenticator; the help desk's 2FA reset
+	// removes it.
+	TOTPEnabled bool      `json:"totp_enabled"`
+	Passkeys    []Passkey `json:"passkeys"`
+	// DeletionScheduledAt is when the account is removed, nil when it is not
+	// on the deletion list.
+	DeletionScheduledAt *time.Time `json:"deletion_scheduled_at"`
+}
+
+// Passkey is one of somebody's passkeys: its name and when it was used, never
+// the credential itself.
+type Passkey struct {
+	ID         string     `json:"id"`
+	Name       string     `json:"name"`
+	CreatedAt  time.Time  `json:"created_at"`
+	LastUsedAt *time.Time `json:"last_used_at"`
 }
 
 // Read assembles it.
@@ -294,7 +310,7 @@ func (s *Service) Read(ctx context.Context, id string) (Detail, error) {
 	ctx = operator.Scoped(ctx)
 	detail := Detail{
 		Identities: []Identity{}, Memberships: []Membership{},
-		OpenSessions: []Session{}, Visits: []Visit{},
+		OpenSessions: []Session{}, Visits: []Visit{}, Passkeys: []Passkey{},
 	}
 
 	err := s.db.QueryRow(ctx, `
@@ -305,13 +321,15 @@ func (s *Service) Read(ctx context.Context, id string) (Detail, error) {
 		       (SELECT count(*) FROM workspace.sessions s
 		         WHERE s.user_id = u.id AND s.revoked_at IS NULL AND s.expires_at > NOW()),
 		       (SELECT max(s.last_seen_at) FROM workspace.sessions s WHERE s.user_id = u.id),
-		       u.locked_until, u.active, u.created_at
+		       u.locked_until, u.active, u.created_at, u.deletion_scheduled_at,
+		       EXISTS (SELECT 1 FROM registry.user_totp t WHERE t.user_id = u.id AND t.confirmed_at IS NOT NULL)
 		  FROM registry.users u
 		  LEFT JOIN registry.user_eid_identities e ON e.user_id = u.id
 		 WHERE u.id = $1::uuid`, id).
 		Scan(&detail.ID, &detail.Email, &detail.Name, &detail.Verified, &detail.Providers,
 			&detail.Organisations, &detail.Sessions, &detail.LastSeenAt,
-			&detail.LockedUntil, &detail.Active, &detail.CreatedAt)
+			&detail.LockedUntil, &detail.Active, &detail.CreatedAt,
+			&detail.DeletionScheduledAt, &detail.TOTPEnabled)
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
 		return Detail{}, operator.NotFound("no such person")
@@ -412,6 +430,17 @@ func (s *Service) Read(ctx context.Context, id string) (Detail, error) {
 	}
 	if detail.Visits, err = pgx.AppendRows(detail.Visits, rows, pgx.RowToStructByPos[Visit]); err != nil {
 		return Detail{}, fmt.Errorf("control plane: read an impersonation: %w", err)
+	}
+
+	rows, err = s.db.Query(ctx, `
+		SELECT id::text, name, created_at, last_used_at
+		  FROM registry.user_passkeys
+		 WHERE user_id = $1::uuid ORDER BY created_at`, id)
+	if err != nil {
+		return Detail{}, fmt.Errorf("control plane: read the passkeys: %w", err)
+	}
+	if detail.Passkeys, err = pgx.AppendRows(detail.Passkeys, rows, pgx.RowToStructByPos[Passkey]); err != nil {
+		return Detail{}, fmt.Errorf("control plane: read a passkey: %w", err)
 	}
 	return detail, nil
 }

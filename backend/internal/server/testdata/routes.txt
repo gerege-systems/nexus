@@ -8,6 +8,8 @@ DELETE /api/platform/v1/catalog/local/{id}
 DELETE /api/platform/v1/credentials/{name}
 DELETE /api/platform/v1/flags/{key}
 DELETE /api/platform/v1/me/eid
+DELETE /api/platform/v1/people/{id}/deletion
+DELETE /api/platform/v1/people/{id}/passkeys/{passkeyID}
 DELETE /api/platform/v1/session
 DELETE /api/platform/v1/tenants/{id}/deletion
 DELETE /api/v1/admin/access/invitations/{id}
@@ -267,7 +269,12 @@ POST /api/platform/v1/operators/{id}/enrolment
 POST /api/platform/v1/operators/{id}/role
 POST /api/platform/v1/people
 POST /api/platform/v1/people/eid
+POST /api/platform/v1/people/{id}/2fa/reset
+POST /api/platform/v1/people/{id}/activate
 POST /api/platform/v1/people/{id}/credential-link
+POST /api/platform/v1/people/{id}/deactivate
+POST /api/platform/v1/people/{id}/deletion
+POST /api/platform/v1/people/{id}/identities/unlink
 POST /api/platform/v1/people/{id}/sessions/revoke
 POST /api/platform/v1/people/{id}/unlock
 POST /api/platform/v1/root-admin
