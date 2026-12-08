@@ -57,6 +57,8 @@ func (h *Handlers) Routes(r chi.Router, login, eidRecord, requireAdmin func(http
 	r.With(login).With(auth.RefuseImpersonated).Post("/profile/2fa/setup", auth.RequireSignInMethod(auth.MethodUsername, h.HandleTwoFactorSetup))
 	r.With(login).With(auth.RefuseImpersonated).Post("/profile/2fa/confirm", auth.RequireSignInMethod(auth.MethodUsername, h.HandleTwoFactorConfirm))
 	r.With(login).With(auth.RefuseImpersonated).Post("/profile/2fa/disable", h.HandleTwoFactorDisable)
+	// A new set of recovery codes, behind a current code like disable.
+	r.With(login).With(auth.RefuseImpersonated).Post("/profile/2fa/recovery-codes", h.HandleRecoveryCodesRegenerate)
 	// The same person's record at the e-ID CA — read through the
 	// relying-party credential, addressed by the e-ID they linked. Not
 	// to an operator acting as them: this is the citizen's record at the

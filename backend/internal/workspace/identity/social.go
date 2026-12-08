@@ -110,28 +110,31 @@ func (h *Handlers) socialStart(s ssoclient.Social) http.HandlerFunc {
 // HandleGoogleLinkStart, whose every refusal this repeats.
 func (h *Handlers) socialLinkStart(s ssoclient.Social) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		next := linkNext(r)
 		if !security.OwnNavigation(r) {
-			failSocialLink(w, r, linkNotAskedFor)
+			failSocialLink(w, r, next, linkNotAskedFor)
 			return
 		}
 		provider := socialProvider(s)
 		if provider == nil {
-			failSocialLink(w, r, "provider_not_configured")
+			failSocialLink(w, r, next, "provider_not_configured")
 			return
 		}
 		if !h.LocalLoginAllowed() {
-			failSocialLink(w, r, "sso_required")
+			failSocialLink(w, r, next, "sso_required")
 			return
 		}
 		if claims, err := h.sessions.Resolve(r.Context(), auth.TokenFromRequest(r)); err != nil {
-			failSocialLink(w, r, "session_expired")
+			failSocialLink(w, r, next, "session_expired")
 			return
 		} else if claims.Impersonated {
-			failSocialLink(w, r, "impersonated")
+			failSocialLink(w, r, next, "impersonated")
 			return
 		}
-		beginOIDC(w, r, provider, s.Flow(), ssoclient.Flow{Next: "/account/dashboard", Link: true},
-			"could not start a "+s.Name+" link", failSocialLink)
+		beginOIDC(w, r, provider, s.Flow(), ssoclient.Flow{Next: next, Link: true},
+			"could not start a "+s.Name+" link", func(w http.ResponseWriter, r *http.Request, reason string) {
+				failSocialLink(w, r, next, reason)
+			})
 	}
 }
 
@@ -178,7 +181,7 @@ func (h *Handlers) socialCallback(s ssoclient.Social) http.HandlerFunc {
 		}
 
 		if flow.Link {
-			h.linkSocialToCurrentAccount(w, r, s, identity, ssoclient.SafeNext(flow.Next, "/account/dashboard"))
+			h.linkSocialToCurrentAccount(w, r, s, identity, ssoclient.SafeNext(flow.Next, ""))
 			return
 		}
 		h.signInSocial(w, r, s, identity, flow.Next, fail)
@@ -241,23 +244,23 @@ func (h *Handlers) signInSocial(w http.ResponseWriter, r *http.Request, s ssocli
 func (h *Handlers) linkSocialToCurrentAccount(w http.ResponseWriter, r *http.Request, s ssoclient.Social, identity *ssoclient.Identity, next string) {
 	claims, err := h.sessions.Resolve(r.Context(), auth.TokenFromRequest(r))
 	if err != nil {
-		failSocialLink(w, r, "session_expired")
+		failSocialLink(w, r, next, "session_expired")
 		return
 	}
 	if claims.Impersonated {
-		failSocialLink(w, r, "impersonated")
+		failSocialLink(w, r, next, "impersonated")
 		return
 	}
 	// Refuse rather than move: see linkGoogleToCurrentAccount.
 	if owner, err := h.ssoIdentityOwner(r.Context(), s.Issuer, identity.Subject); err == nil && owner != claims.UserID {
 		slog.Info("refused to move an identity between accounts", "provider", s.Key, "requested_by", claims.UserID)
-		failSocialLink(w, r, "already_linked_elsewhere")
+		failSocialLink(w, r, next, "already_linked_elsewhere")
 		return
 	}
 	h.linkSSOIdentity(r.Context(), claims.UserID, s.Issuer, identity)
 	audit.Record(r.Context(), claims.WorkspaceID, claims.UserID, "identity."+s.Key+"_linked", "user",
 		map[string]any{"issuer": s.Issuer})
-	http.Redirect(w, r, config.WebOrigin()+next, http.StatusFound)
+	http.Redirect(w, r, config.WebOrigin()+linkLanding(next), http.StatusFound)
 }
 
 // socialFailure is failGoogle for s: the counter, then the sign-in screen.
@@ -268,10 +271,10 @@ func socialFailure(s ssoclient.Social) func(http.ResponseWriter, *http.Request, 
 	}
 }
 
-// failSocialLink is failGoogleLink: back to the profile, with the reason.
-func failSocialLink(w http.ResponseWriter, r *http.Request, reason string) {
+// failSocialLink is failGoogleLink: back to next or the profile, with the reason.
+func failSocialLink(w http.ResponseWriter, r *http.Request, next, reason string) {
 	slog.Info("a provider link attempt failed", "reason", reason)
-	http.Redirect(w, r, config.WebOrigin()+"/profile?link_error="+url.QueryEscape(reason), http.StatusFound)
+	http.Redirect(w, r, linkErrorURL(next, reason), http.StatusFound)
 }
 
 // clipName bounds the unsigned name Apple posts: a display name, not a body.

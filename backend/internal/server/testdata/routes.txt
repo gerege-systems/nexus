@@ -215,6 +215,7 @@ GET /api/v1/profile/invitations
 GET /api/v1/profile/passkeys
 GET /api/v1/profile/phone
 GET /api/v1/profile/preferences
+GET /api/v1/profile/sessions
 GET /api/v1/setup/status
 GET /api/v1/sso-clients/apps/
 GET /api/v1/sso-clients/apps/{clientID}
@@ -398,8 +399,10 @@ POST /api/v1/profile-details/shares/{id}/remind
 POST /api/v1/profile-details/shares/{id}/share
 POST /api/v1/profile/2fa/confirm
 POST /api/v1/profile/2fa/disable
+POST /api/v1/profile/2fa/recovery-codes
 POST /api/v1/profile/2fa/setup
 POST /api/v1/profile/device-grants
+POST /api/v1/profile/device-grants/{id}/revoke
 POST /api/v1/profile/email/confirm
 POST /api/v1/profile/email/start
 POST /api/v1/profile/identities/eid
@@ -411,6 +414,7 @@ POST /api/v1/profile/passkeys/begin
 POST /api/v1/profile/password
 POST /api/v1/profile/phone/confirm
 POST /api/v1/profile/phone/start
+POST /api/v1/profile/sessions/{id}/revoke
 POST /api/v1/profile/username
 POST /api/v1/push-tokens
 POST /api/v1/sso-clients/apps/
