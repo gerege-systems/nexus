@@ -71,6 +71,7 @@ GET /api/platform/v1/health
 GET /api/platform/v1/launch
 GET /api/platform/v1/me
 GET /api/platform/v1/me/activity
+GET /api/platform/v1/me/sessions
 GET /api/platform/v1/metrics/series
 GET /api/platform/v1/operators
 GET /api/platform/v1/people
@@ -262,6 +263,8 @@ POST /api/platform/v1/dwh/load
 POST /api/platform/v1/flags
 POST /api/platform/v1/me/eid
 POST /api/platform/v1/me/password
+POST /api/platform/v1/me/sessions/revoke-others
+POST /api/platform/v1/me/sessions/{id}/revoke
 POST /api/platform/v1/operators
 POST /api/platform/v1/operators/{id}/disable
 POST /api/platform/v1/operators/{id}/enable
