@@ -161,6 +161,8 @@ export const cp = {
   "cp.credential.auth.facebook_client_secret": { mn: "Facebook App Secret", en: "Facebook app secret" },
   "cp.credential.auth.github_client_id": { mn: "GitHub Client ID", en: "GitHub client ID" },
   "cp.credential.auth.github_client_secret": { mn: "GitHub Client Secret", en: "GitHub client secret" },
+  "cp.credential.auth.google_client_id": { mn: "Google нэвтрэх Client ID", en: "Google sign-in client ID" },
+  "cp.credential.auth.google_client_secret": { mn: "Google нэвтрэх Client Secret", en: "Google sign-in client secret" },
   "cp.credential.auth.x_client_id": { mn: "X Client ID", en: "X client ID" },
   "cp.credential.auth.x_client_secret": { mn: "X Client Secret", en: "X client secret" },
   "cp.credential.gerege.api_key": { mn: "Gerege API Gateway түлхүүр", en: "Gerege API Gateway key" },

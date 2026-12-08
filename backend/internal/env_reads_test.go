@@ -64,7 +64,7 @@ var envReaders = map[string]string{
 
 	// The operator console.
 	"internal/console/dwh":           "GEMINI_API_BASE",
-	"internal/console/launch":        "PUBLIC_ORIGIN and GOOGLE_LOGIN_CLIENT_ID, for the launch checklist",
+	"internal/console/launch":        "PUBLIC_ORIGIN, for the launch checklist",
 	"internal/console/observability": "RELEASE_VERSION / IMAGE_TAG, for the build it reports",
 	"internal/console/operator":      "CONTROL_PLANE_HOST and the console's address allow-list",
 	"internal/console/releases":      "the deploy and core-sync workflows: GITHUB_*, CORE_SYNC_*, CORE_SNAPSHOT_FILE",

@@ -78,23 +78,3 @@ func loadCatalogue(db *pgxpool.Pool, catalogPath string) (*appcatalog.Provider, 
 	}
 	return catalogSource, installer, nil
 }
-
-// googleLoginFromEnv is the Google sign-in client, or nil when it is off.
-func googleLoginFromEnv() (*ssoclient.Client, error) {
-	// Google sign-in. Off unless GOOGLE_LOGIN_CLIENT_ID is set, and validated
-	// here for the same reason the federation is: a button that cannot work
-	// should fail at startup, not under somebody's finger.
-	googleConfig := ssoclient.GoogleConfigFromEnv()
-	if err := googleConfig.Validate(); err != nil {
-		return nil, fmt.Errorf("google sign-in configuration: %w", err)
-	}
-	var googleLogin *ssoclient.Client
-	if googleConfig.Enabled() {
-		googleLogin = ssoclient.New(googleConfig)
-		slog.Info("Google sign-in is enabled",
-			"client_id", googleConfig.ClientID,
-			"redirect_uri", googleConfig.RedirectURI,
-			"allowed_domains", ssoclient.GoogleAllowedDomains())
-	}
-	return googleLogin, nil
-}

@@ -208,8 +208,8 @@ func (h *Handlers) HandleBindingSession(w http.ResponseWriter, r *http.Request) 
 }
 
 func (h *Handlers) BindingProviderName(issuer string) string {
-	if h.GoogleLoginEnabled() && issuer == h.googleLogin.Config().Issuer {
-		return h.googleLogin.Config().DisplayName()
+	if google := h.enabledGoogle(); google != nil && issuer == google.Config().Issuer {
+		return google.Config().DisplayName()
 	}
 	if h.SsoClientEnabled() && issuer == h.ssoClient.Config().Issuer {
 		return h.ssoClient.Config().DisplayName()

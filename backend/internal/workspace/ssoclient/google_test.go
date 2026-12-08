@@ -7,8 +7,57 @@ import (
 
 func TestGoogleConfigIsOffUntilAClientIDIsSet(t *testing.T) {
 	t.Setenv("GOOGLE_LOGIN_CLIENT_ID", "")
-	if GoogleConfigFromEnv().Enabled() {
+	if GoogleLoginConfig().Enabled() {
 		t.Fatal("Google sign-in is on without configuration")
+	}
+}
+
+// The client is resolved on every request, so setting the credentials is the
+// switch with no restart; the same values reuse one client (one discovery
+// fetch), and changed values build a new one.
+func TestGoogleLoginIsResolvedPerRequestAndCachedByValue(t *testing.T) {
+	t.Setenv("SSO_ISSUER", "https://nexus.example.mn")
+	t.Setenv("GOOGLE_LOGIN_REDIRECT_URI", "")
+	t.Setenv("GOOGLE_LOGIN_CLIENT_SECRET", "s3cret")
+
+	t.Setenv("GOOGLE_LOGIN_CLIENT_ID", "")
+	if GoogleLogin() != nil {
+		t.Fatal("a client without a client id")
+	}
+
+	t.Setenv("GOOGLE_LOGIN_CLIENT_ID", "one.apps.googleusercontent.com")
+	first := GoogleLogin()
+	if first == nil {
+		t.Fatal("setting the client id did not switch Google sign-in on")
+	}
+	if cfg := first.Config(); cfg.ClientID != "one.apps.googleusercontent.com" || cfg.ClientSecret != "s3cret" {
+		t.Errorf("client = %q / %q", cfg.ClientID, cfg.ClientSecret)
+	}
+	if GoogleLogin() != first {
+		t.Error("the same credentials built a second client")
+	}
+
+	t.Setenv("GOOGLE_LOGIN_CLIENT_SECRET", "rotated")
+	second := GoogleLogin()
+	if second == first || second == nil || second.Config().ClientSecret != "rotated" {
+		t.Error("a changed secret kept the old client")
+	}
+
+	t.Setenv("GOOGLE_LOGIN_CLIENT_ID", "")
+	if GoogleLogin() != nil {
+		t.Error("clearing the client id left Google sign-in on")
+	}
+}
+
+// A configuration that cannot work — no callback to register at Google — is
+// not offered, rather than failing under somebody's finger.
+func TestGoogleLoginThatCannotWorkIsNotOffered(t *testing.T) {
+	t.Setenv("SSO_ISSUER", "")
+	t.Setenv("PUBLIC_ORIGIN", "")
+	t.Setenv("GOOGLE_LOGIN_REDIRECT_URI", "")
+	t.Setenv("GOOGLE_LOGIN_CLIENT_ID", "nowhere.apps.googleusercontent.com")
+	if GoogleLogin() != nil {
+		t.Fatal("a client with no callback")
 	}
 }
 
@@ -20,7 +69,7 @@ func TestGoogleLoginDoesNotInheritTheConnectorCredentials(t *testing.T) {
 	t.Setenv("GOOGLE_OAUTH_CLIENT_ID", "connector.apps.googleusercontent.com")
 	t.Setenv("GOOGLE_OAUTH_CLIENT_SECRET", "connector-secret")
 
-	if GoogleConfigFromEnv().Enabled() {
+	if GoogleLoginConfig().Enabled() {
 		t.Fatal("configuring the Drive/Meet connector switched Google sign-in on")
 	}
 }
@@ -30,7 +79,7 @@ func TestGoogleConfigDerivesItsCallbackAndAsksOnlyWhoYouAre(t *testing.T) {
 	t.Setenv("GOOGLE_LOGIN_CLIENT_SECRET", "s3cret")
 	t.Setenv("SSO_ISSUER", "https://open.gerege.mn")
 
-	cfg := GoogleConfigFromEnv()
+	cfg := GoogleLoginConfig()
 	if err := cfg.Validate(); err != nil {
 		t.Fatalf("Validate: %v", err)
 	}

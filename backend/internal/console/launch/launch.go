@@ -111,7 +111,9 @@ func (s *Service) signIn() Item {
 	password := settings.Bool(settings.UsernameLogin)
 	eidOn := settings.Bool(settings.EIDLogin) || !password
 	eid := eidOn && s.op.EIDReady()
-	google := settings.Bool(settings.GoogleLogin) && strings.TrimSpace(os.Getenv("GOOGLE_LOGIN_CLIENT_ID")) != ""
+	// The console's auth.google_client_id, GOOGLE_LOGIN_CLIENT_ID as its
+	// fallback: the same value ssoclient.GoogleLoginConfig switches on.
+	google := settings.Bool(settings.GoogleLogin) && strings.TrimSpace(credentials.Get(credentials.GoogleClientID)) != ""
 	switch {
 	case eidOn && !eid:
 		item.Detail = "eid_unconfigured"

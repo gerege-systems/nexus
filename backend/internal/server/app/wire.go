@@ -105,11 +105,7 @@ type Service struct {
 	// people in through, when it has one. Nil means it authenticates them
 	// itself, which is every deployment that has not set SSO_CLIENT_ISSUER.
 	ssoClient *ssoclient.Client
-	// googleLogin is a button on this platform's own sign-in screen rather than
-	// a replacement for it — see google_login_handlers.go for why the two are
-	// separate despite sharing every line of protocol.
-	googleLogin *ssoclient.Client
-	aiSvc       *ai.Service
+	aiSvc     *ai.Service
 	// identity is who somebody is, as told by somebody else: the national e-ID,
 	// Google and whichever provider this deployment federates with.
 	identity *identity.Handlers
@@ -265,10 +261,6 @@ func New(deps Deps) (*Service, error) {
 	if err != nil {
 		return nil, err
 	}
-	googleLogin, err := googleLoginFromEnv()
-	if err != nil {
-		return nil, err
-	}
 
 	s := &Service{
 		db:               db,
@@ -290,7 +282,6 @@ func New(deps Deps) (*Service, error) {
 		eidSvc:         eidSvc,
 		ssoProvider:    ssoProvider,
 		ssoClient:      federatedSignIn,
-		googleLogin:    googleLogin,
 		aiSvc:          ai.NewService(db),
 		permissions:    permissions,
 		appGate:        memo.New[bool](appGateTTL),
@@ -302,7 +293,7 @@ func New(deps Deps) (*Service, error) {
 		eidMN:          eidMN,
 	}
 
-	s.buildPackages(federatedSignIn, googleLogin)
+	s.buildPackages(federatedSignIn)
 
 	// And now InstalledApps has something to ask.
 	installed.store.Store(s.appinstall)
@@ -315,7 +306,7 @@ func New(deps Deps) (*Service, error) {
 
 // buildPackages builds the plane's subpackages over the fields New has set,
 // in dependency order.
-func (s *Service) buildPackages(federatedSignIn, googleLogin *ssoclient.Client) {
+func (s *Service) buildPackages(federatedSignIn *ssoclient.Client) {
 	db, bus, permissions, installer, catalogSource := s.db, s.bus, s.permissions, s.installer, s.catalogSource
 	eidSvc := s.eidSvc
 
@@ -355,7 +346,9 @@ func (s *Service) buildPackages(federatedSignIn, googleLogin *ssoclient.Client) 
 	})
 	s.identity = identity.New(identity.Deps{
 		DB: db, Sessions: s.sessions, EID: eidSvc,
-		Google: googleLogin, SSO: federatedSignIn, Authn: s.authn,
+		// No Google client: identity resolves it from the console's
+		// credentials on every request (ssoclient.GoogleLogin).
+		SSO: federatedSignIn, Authn: s.authn,
 		Accounts: s.accounts,
 	})
 	// A distribution's own sign-in buttons finish here (pkg/nexus/signin.go).
