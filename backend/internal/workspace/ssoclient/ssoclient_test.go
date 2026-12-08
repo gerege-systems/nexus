@@ -435,7 +435,7 @@ func TestGoogleAsksForTheAccountChooser(t *testing.T) {
 	t.Setenv("GOOGLE_LOGIN_CLIENT_ID", "id.apps.googleusercontent.com")
 	t.Setenv("SSO_ISSUER", "https://nexus.example.mn")
 
-	cfg := GoogleConfigFromEnv()
+	cfg := GoogleLoginConfig()
 	if cfg.AuthParams["prompt"] != "select_account" {
 		t.Errorf("prompt = %q, want select_account", cfg.AuthParams["prompt"])
 	}

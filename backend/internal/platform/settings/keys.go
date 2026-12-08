@@ -390,8 +390,8 @@ func init() {
 		Kind:    KindBool,
 		Default: "true",
 		Env:     "AUTH_GOOGLE_LOGIN",
-		Description: "Google-ээр нэвтрэх товч гарах эсэх. Зөвхөн GOOGLE_LOGIN_CLIENT_ID тохируулсан үед " +
-			"нөлөөтэй. Унтраавал Google-ээр нэвтрэх, холбох API ч татгалзана.",
+		Description: "Google-ээр нэвтрэх товч гарах эсэх. Түлхүүр auth.google_client_id (эсвэл GOOGLE_LOGIN_CLIENT_ID) " +
+			"тохируулсан үед л нөлөөтэй. Унтраавал Google-ээр нэвтрэх, холбох API ч татгалзана.",
 	})
 	Register(Spec{
 		Key:     AppleLogin,

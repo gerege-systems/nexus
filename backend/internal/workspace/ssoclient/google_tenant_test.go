@@ -8,7 +8,7 @@ import "testing"
 func TestGoogleConfigNamesNoProvisioningTenant(t *testing.T) {
 	t.Setenv("GOOGLE_LOGIN_CLIENT_ID", "client")
 	t.Setenv("GOOGLE_LOGIN_TENANT", "demo")
-	if slug := GoogleConfigFromEnv().TenantSlug; slug != "" {
+	if slug := GoogleLoginConfig().TenantSlug; slug != "" {
 		t.Errorf("Google sign-in claims to provision into %q", slug)
 	}
 }

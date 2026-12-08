@@ -139,7 +139,7 @@ func newFakeGoogle(t *testing.T, subject, email string) *fakeGoogle {
 
 // client builds the ssoclient this platform would hold for Google.
 //
-// Derived from GoogleConfigFromEnv rather than written out here, and only the
+// Derived from GoogleLoginConfig rather than written out here, and only the
 // three fields that must point at the fake are replaced. The first version of
 // this test spelled the configuration out, which meant it asserted its own
 // literal back to itself: deleting prompt=select_account from the real
@@ -151,7 +151,7 @@ func (p *fakeGoogle) client(t *testing.T, redirectURI string) *ssoclient.Client 
 	t.Setenv("GOOGLE_LOGIN_CLIENT_SECRET", "test-secret")
 	t.Setenv("SSO_ISSUER", "https://nexus.test.invalid")
 
-	cfg := ssoclient.GoogleConfigFromEnv()
+	cfg := ssoclient.GoogleLoginConfig()
 	cfg.Issuer = p.server.URL
 	cfg.RedirectURI = redirectURI
 	return ssoclient.New(cfg)

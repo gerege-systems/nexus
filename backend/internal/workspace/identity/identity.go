@@ -40,6 +40,10 @@ type Deps struct {
 	// Google is a button on this platform's own sign-in screen; SSO is a
 	// provider that replaces it. See google.go for why the two are separate
 	// despite sharing every line of protocol.
+	//
+	// Google is a fixed client for tests. Left nil, it is resolved on every
+	// request from the console's credentials (ssoclient.GoogleLogin), so
+	// setting them needs no restart.
 	Google *ssoclient.Client
 	SSO    *ssoclient.Client
 	Authn  *auth.Handlers
@@ -52,7 +56,7 @@ type Handlers struct {
 	db          *pgxpool.Pool
 	sessions    *auth.SessionStore
 	eidSvc      *eid.EIDService
-	googleLogin *ssoclient.Client
+	googleLogin func() *ssoclient.Client
 	ssoClient   *ssoclient.Client
 	authn       *auth.Handlers
 	accounts    *accounts.Accounts
@@ -76,10 +80,15 @@ func New(deps Deps) *Handlers {
 	if deps.DB != nil {
 		db = deps.DB
 	}
+	googleLogin := ssoclient.GoogleLogin
+	if deps.Google != nil {
+		fixed := deps.Google
+		googleLogin = func() *ssoclient.Client { return fixed }
+	}
 	return &Handlers{
 		db: deps.DB, sessions: deps.Sessions,
 		eidSvc:      deps.EID,
-		googleLogin: deps.Google, ssoClient: deps.SSO,
+		googleLogin: googleLogin, ssoClient: deps.SSO,
 		authn:     deps.Authn,
 		accounts:  deps.Accounts,
 		flows:     eidflow.NewStore(db),

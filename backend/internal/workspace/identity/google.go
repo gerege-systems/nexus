@@ -40,9 +40,21 @@ import (
 )
 
 // GoogleLoginEnabled reports whether this deployment offers the Google button:
-// configured at boot, and not switched off in the console since.
-func (h *Handlers) GoogleLoginEnabled() bool {
-	return !OwnButtons() && h.googleLogin != nil && h.googleLogin.Config().Enabled() && settings.Bool(settings.GoogleLogin)
+// its credentials set (in the console, or the environment as the fallback),
+// and the console's switch on.
+func (h *Handlers) GoogleLoginEnabled() bool { return h.enabledGoogle() != nil }
+
+// enabledGoogle is the Google client when the button is offered, nil when it
+// is not. Resolved once per request and used for the rest of it, so a console
+// change in the middle of one cannot leave it holding half of each.
+func (h *Handlers) enabledGoogle() *ssoclient.Client {
+	if OwnButtons() || h.googleLogin == nil || !settings.Bool(settings.GoogleLogin) {
+		return nil
+	}
+	if client := h.googleLogin(); client != nil && client.Config().Enabled() {
+		return client
+	}
+	return nil
 }
 
 // GoogleStartURL is where the sign-in screen sends somebody who presses it.
@@ -52,7 +64,8 @@ func (h *Handlers) GoogleStartURL() string {
 
 // HandleGoogleStart begins a sign-in at Google.
 func (h *Handlers) HandleGoogleStart(w http.ResponseWriter, r *http.Request) {
-	if !h.GoogleLoginEnabled() {
+	google := h.enabledGoogle()
+	if google == nil {
 		httpx.Error(w, http.StatusNotFound, "Google sign-in is not configured on this deployment")
 		return
 	}
@@ -65,7 +78,7 @@ func (h *Handlers) HandleGoogleStart(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	beginOIDC(w, r, h.googleLogin, ssoclient.GoogleFlow,
+	beginOIDC(w, r, google, ssoclient.GoogleFlow,
 		ssoclient.Flow{Next: ssoclient.SafeNext(r.URL.Query().Get("next"), defaultLandingPath)},
 		"could not start a sign-in at Google", h.failGoogle)
 }
@@ -98,7 +111,8 @@ func (h *Handlers) HandleGoogleLinkStart(w http.ResponseWriter, r *http.Request)
 		h.failGoogleLink(w, r, linkNotAskedFor)
 		return
 	}
-	if !h.GoogleLoginEnabled() {
+	google := h.enabledGoogle()
+	if google == nil {
 		h.failGoogleLink(w, r, "google_not_configured")
 		return
 	}
@@ -126,7 +140,7 @@ func (h *Handlers) HandleGoogleLinkStart(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	beginOIDC(w, r, h.googleLogin, ssoclient.GoogleFlow, ssoclient.Flow{Next: "/account/dashboard", Link: true},
+	beginOIDC(w, r, google, ssoclient.GoogleFlow, ssoclient.Flow{Next: "/account/dashboard", Link: true},
 		"could not start a Google link", h.failGoogleLink)
 }
 
@@ -136,7 +150,7 @@ func (h *Handlers) HandleGoogleLinkStart(w http.ResponseWriter, r *http.Request)
 // in asks "whose account is this?", and the answer may be nobody's — which is
 // what sends a first-time arrival to e-ID. Linking already knows whose account
 // it is and only asks whether this Google account is free to attach.
-func (h *Handlers) linkGoogleToCurrentAccount(w http.ResponseWriter, r *http.Request, identity *ssoclient.Identity, next string) {
+func (h *Handlers) linkGoogleToCurrentAccount(w http.ResponseWriter, r *http.Request, issuer string, identity *ssoclient.Identity, next string) {
 	// Resolved here rather than read from the context: the callback is a public
 	// route, because Google has to be able to reach it, so nothing upstream has
 	// established who is asking. The session cookie arrives on this navigation
@@ -155,8 +169,6 @@ func (h *Handlers) linkGoogleToCurrentAccount(w http.ResponseWriter, r *http.Req
 		h.failGoogleLink(w, r, "impersonated")
 		return
 	}
-
-	issuer := h.googleLogin.Config().Issuer
 
 	// Refuse rather than move. The insert this would otherwise reach reassigns
 	// user_id on conflict, which is right when somebody signs in and wrong
@@ -185,11 +197,12 @@ func (h *Handlers) linkGoogleToCurrentAccount(w http.ResponseWriter, r *http.Req
 
 // HandleGoogleCallback is where Google returns the browser.
 func (h *Handlers) HandleGoogleCallback(w http.ResponseWriter, r *http.Request) {
-	if !h.GoogleLoginEnabled() || !h.LocalLoginAllowed() {
+	google := h.enabledGoogle()
+	if google == nil || !h.LocalLoginAllowed() {
 		httpx.Error(w, http.StatusNotFound, "Google sign-in is not configured on this deployment")
 		return
 	}
-	flow, identity, ok := finishOIDC(w, r, h.googleLogin, ssoclient.GoogleFlow, "Google", "a Google", h.failGoogle)
+	flow, identity, ok := finishOIDC(w, r, google, ssoclient.GoogleFlow, "Google", "a Google", h.failGoogle)
 	if !ok {
 		return
 	}
@@ -217,11 +230,11 @@ func (h *Handlers) HandleGoogleCallback(w http.ResponseWriter, r *http.Request) 
 	// verified is no more usable as a label on somebody's profile than it is
 	// as a way in.
 	if flow.Link {
-		h.linkGoogleToCurrentAccount(w, r, identity, ssoclient.SafeNext(flow.Next, "/account/dashboard"))
+		h.linkGoogleToCurrentAccount(w, r, google.Config().Issuer, identity, ssoclient.SafeNext(flow.Next, "/account/dashboard"))
 		return
 	}
 
-	userID, tenantID, err := h.resolveGoogleUser(r.Context(), h.googleLogin.Config(), identity)
+	userID, tenantID, err := h.resolveGoogleUser(r.Context(), google.Config(), identity)
 	if err != nil {
 		var refusal auth.SignInError
 		if errors.As(err, &refusal) {
@@ -230,7 +243,7 @@ func (h *Handlers) HandleGoogleCallback(w http.ResponseWriter, r *http.Request) 
 			// platform's accounts are held by. So the identity is parked and
 			// they are asked to prove themselves once with e-ID — see
 			// identity_binding.go.
-			token, bindErr := h.startIdentityBinding(r.Context(), h.googleLogin.Config().Issuer, identity)
+			token, bindErr := h.startIdentityBinding(r.Context(), google.Config().Issuer, identity)
 			if bindErr != nil {
 				slog.Error("could not start an identity binding", "error", bindErr)
 				// Not "no account": there is no account *yet*, and the screen

@@ -60,6 +60,12 @@ const (
 	// #nosec G101 -- the name of a credential, not one: see GeminiAPIKey above.
 	EmailVerifyAPIKey = "email.verify_api_key"
 
+	// The Google sign-in button (ssoclient.GoogleLogin). Read on every request
+	// like the buttons below; deliberately not the Drive/Meet connector client
+	// (GoogleOAuthClientID) — see ssoclient.GoogleLoginConfig.
+	GoogleClientID     = "auth.google_client_id"
+	GoogleClientSecret = "auth.google_client_secret" // #nosec G101 -- a name, not a credential
+
 	// The sign-in buttons beside Google's (ssoclient.Socials). Read on every
 	// request, so a button appears once its switch (settings.AppleLogin and
 	// the rest) is on and all of its values here are set.
@@ -179,6 +185,20 @@ func init() {
 		Env:  "EMAIL_VERIFY_API_KEY",
 		Description: "И-мэйл баталгаажуулах үйлчилгээний түлхүүр. Урилга, нууц үг сэргээх, и-мэйл " +
 			"баталгаажуулалт үүгээр илгээгдэнэ; байхгүй бол юу ч илгээгдэхгүй.",
+	})
+	Register(Spec{
+		Name: GoogleClientID,
+		Env:  "GOOGLE_LOGIN_CLIENT_ID",
+		Description: "Google-ээр нэвтрэх товчны OAuth Client ID (Drive, Meet холбогчийн client-оос тусдаа). " +
+			"Буцах хаяг (Authorized redirect URI): суулгацын хаяг + /api/v1/auth/google/callback. " +
+			"Байхгүй бол Google-ээр нэвтрэх товч гарахгүй.",
+		Docs: "https://console.cloud.google.com/apis/credentials",
+	})
+	Register(Spec{
+		Name:        GoogleClientSecret,
+		Env:         "GOOGLE_LOGIN_CLIENT_SECRET",
+		Description: "Google-ээр нэвтрэх товчны OAuth Client Secret.",
+		Docs:        "https://console.cloud.google.com/apis/credentials",
 	})
 	Register(Spec{
 		Name:        AppleClientID,

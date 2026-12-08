@@ -16,10 +16,13 @@
 package ssoclient
 
 import (
+	"log/slog"
 	"os"
 	"slices"
 	"strings"
+	"sync"
 
+	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
 	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 )
 
@@ -32,18 +35,21 @@ const GoogleIssuer = "https://accounts.google.com"
 // is a constant, because the route serving it is one this platform registers.
 const GoogleCallbackPath = "/api/v1/auth/google/callback"
 
-// GoogleConfigFromEnv reads the Google sign-in configuration.
+// GoogleLoginConfig reads the Google sign-in configuration as it is now: the
+// client id and secret from the console's auth.google_client_id and
+// auth.google_client_secret, with GOOGLE_LOGIN_CLIENT_ID and
+// GOOGLE_LOGIN_CLIENT_SECRET as their fallback (credentials.Get).
 //
-// GOOGLE_LOGIN_CLIENT_ID is the switch. It is deliberately separate from the
-// GOOGLE_OAUTH_CLIENT_ID that the Drive and Meet connectors use, even though a
+// The client id is the switch. It is deliberately separate from the
+// google.oauth_client_id that the Drive and Meet connectors use, even though a
 // deployment will usually register both against the same Google project: those
 // credentials are configured to reach somebody's files, and inheriting a
 // sign-in path from them would mean enabling a document connector quietly
 // opened a new front door. They may hold the same value — that is the
 // operator's explicit act, and the login redirect URI has to be registered at
 // Google either way.
-func GoogleConfigFromEnv() Config {
-	clientID := strings.TrimSpace(os.Getenv("GOOGLE_LOGIN_CLIENT_ID"))
+func GoogleLoginConfig() Config {
+	clientID := strings.TrimSpace(credentials.Get(credentials.GoogleClientID))
 	if clientID == "" {
 		return Config{}
 	}
@@ -59,7 +65,7 @@ func GoogleConfigFromEnv() Config {
 		Issuer:       GoogleIssuer,
 		ProviderName: "Google",
 		ClientID:     clientID,
-		ClientSecret: strings.TrimSpace(os.Getenv("GOOGLE_LOGIN_CLIENT_SECRET")),
+		ClientSecret: strings.TrimSpace(credentials.Get(credentials.GoogleClientSecret)),
 		RedirectURI:  trimSlash(os.Getenv("GOOGLE_LOGIN_REDIRECT_URI")),
 		// Exactly what a sign-in needs and nothing more. Google shows the person
 		// the scopes it is being asked for, and asking for anything beyond who
@@ -84,6 +90,49 @@ func GoogleConfigFromEnv() Config {
 		cfg.RedirectURI = origin + GoogleCallbackPath
 	}
 	return cfg
+}
+
+// googleClients keeps the one Google client the current configuration builds,
+// so the discovery document and key set are fetched once and not on every
+// sign-in. Rebuilt when the client id, secret or callback changes. A
+// configuration that does not validate is remembered too, so it is logged once
+// rather than on every sign-in screen.
+var googleClients struct {
+	sync.Mutex
+	key    string
+	built  bool
+	client *Client
+}
+
+// GoogleLogin is the Google sign-in client for the configuration as it is now,
+// or nil when it is off: no client id, or one that does not validate. Read on
+// every request, like the buttons in social.go, so setting the credentials in
+// the console is enough — no restart. Whether the button is offered is still
+// settings.GoogleLogin's to say.
+func GoogleLogin() *Client {
+	cfg := GoogleLoginConfig()
+	if !cfg.Enabled() {
+		return nil
+	}
+	key := cfg.ClientID + "\x00" + cfg.ClientSecret + "\x00" + cfg.RedirectURI
+
+	googleClients.Lock()
+	defer googleClients.Unlock()
+	if googleClients.built && googleClients.key == key {
+		return googleClients.client
+	}
+	var client *Client
+	if err := cfg.Validate(); err != nil {
+		slog.Error("Google sign-in is configured but cannot work, so its button is not offered", "error", err)
+	} else {
+		client = New(cfg)
+		slog.Info("Google sign-in is enabled",
+			"client_id", cfg.ClientID,
+			"redirect_uri", cfg.RedirectURI,
+			"allowed_domains", GoogleAllowedDomains())
+	}
+	googleClients.key, googleClients.built, googleClients.client = key, true, client
+	return client
 }
 
 // GoogleAllowedDomains is the operator's list of email domains that may sign in
