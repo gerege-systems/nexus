@@ -144,3 +144,44 @@ func TestADeactivatedOrganisationDropsOutOfTheReadSet(t *testing.T) {
 		}
 	}
 }
+
+// An operator looking at somebody's account is not that person signing in.
+// sign_in_keeps_the_account cancels a scheduled deletion on every new session
+// row; before 00241 that included the impersonation session, so opening an
+// account from the console silently undid the person's own request to leave
+// (or the console's own scheduling of it). The person's own sign-in still
+// keeps the account: that half is the trigger's point and is asserted last.
+func TestAnImpersonationDoesNotCancelAScheduledDeletion(t *testing.T) {
+	pool := openPool(t)
+	userID, tenantID := seedMember(t, pool)
+	ctx := context.Background()
+	scheduled := func() bool {
+		t.Helper()
+		var on bool
+		if err := pool.QueryRow(ctx,
+			`SELECT deletion_scheduled_at IS NOT NULL FROM registry.users WHERE id = $1::uuid`, userID).Scan(&on); err != nil {
+			t.Fatal(err)
+		}
+		return on
+	}
+
+	if _, err := pool.Exec(ctx, `SELECT registry.schedule_account_deletion($1::uuid)`, userID); err != nil {
+		t.Fatal(err)
+	}
+	if !scheduled() {
+		t.Fatal("scheduling did not schedule; the test proves nothing")
+	}
+
+	seedImpersonation(t, pool, userID, tenantID)
+	if !scheduled() {
+		t.Fatal("an operator's impersonation cancelled the person's scheduled deletion")
+	}
+
+	store := auth.NewSessionStore(pool, 12*time.Hour)
+	if _, _, err := store.Create(ctx, userID, tenantID, "password", "test", "127.0.0.1"); err != nil {
+		t.Fatal(err)
+	}
+	if scheduled() {
+		t.Fatal("the person signing in themselves no longer keeps the account")
+	}
+}
