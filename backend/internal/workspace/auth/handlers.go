@@ -108,7 +108,7 @@ func (h *Handlers) IssueSession(r *http.Request, userID, tenantID, method string
 // rather than 401 for the same reason Middleware uses it: signing in again
 // is not the remedy.
 func ReportSessionFailure(w http.ResponseWriter, err error) {
-	if errors.Is(err, ErrTenantSuspended) || errors.Is(err, ErrNotLaunched) {
+	if errors.Is(err, ErrTenantSuspended) || errors.Is(err, ErrNotLaunched) || errors.Is(err, ErrAccountInactive) {
 		httpx.Error(w, http.StatusForbidden, err.Error())
 		return
 	}

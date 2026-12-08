@@ -50,6 +50,11 @@ var ErrTenantSuspended = errors.New("this organisation has been suspended")
 // (settings.Launched).
 var ErrNotLaunched = errors.New("this site is still being set up; sign-in opens once it is launched")
 
+// ErrAccountInactive is an account the operator console switched off
+// (registry.users.active). SessionStore.Create refuses it, so no way of signing
+// in issues a session for it; the answer says no more than a lockout does.
+var ErrAccountInactive = errors.New("this account cannot sign in")
+
 // TenantSuspended reports whether an organisation is closed.
 //
 // A cached read on the request path, like the app gate beside it. The query

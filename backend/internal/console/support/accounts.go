@@ -47,8 +47,14 @@ func (s *Service) Activate(ctx context.Context, sess operator.Session, userID, r
 }
 
 func (s *Service) setActive(ctx context.Context, sess operator.Session, userID, reason string, active bool) error {
-	if _, err := s.person(ctx, userID); err != nil {
-		return err
+	var wasActive bool
+	err := s.db.QueryRow(operator.Scoped(ctx),
+		`SELECT active FROM registry.users WHERE id = $1::uuid`, userID).Scan(&wasActive)
+	if errors.Is(err, pgx.ErrNoRows) || (err != nil && operator.IsInvalidUUID(err)) {
+		return ErrUserNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("control plane: read the person: %w", err)
 	}
 	action := "user.activate"
 	if !active {
@@ -59,6 +65,7 @@ func (s *Service) setActive(ctx context.Context, sess operator.Session, userID, 
 		TargetType: "user",
 		TargetID:   userID,
 		Reason:     reason,
+		Before:     map[string]any{"active": wasActive},
 		After:      map[string]any{"active": active},
 	}, func(ctx context.Context, tx pgx.Tx) error {
 		if _, err := tx.Exec(ctx,
@@ -170,7 +177,9 @@ func (s *Service) ScheduleAccountDeletion(ctx context.Context, sess operator.Ses
 	}, func(ctx context.Context, tx pgx.Tx) error {
 		var scheduled bool
 		if err := tx.QueryRow(ctx,
-			`SELECT deletion_scheduled_at IS NOT NULL FROM registry.users WHERE id = $1::uuid`, userID).Scan(&scheduled); err != nil {
+			// FOR UPDATE: two schedules sent together must not both pass the
+			// check; the second waits and then sees the first's date.
+			`SELECT deletion_scheduled_at IS NOT NULL FROM registry.users WHERE id = $1::uuid FOR UPDATE`, userID).Scan(&scheduled); err != nil {
 			return fmt.Errorf("read the account: %w", err)
 		}
 		if scheduled {

@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/gerege-systems/nexus/backend/internal/console/operator"
@@ -184,4 +185,38 @@ func TestScheduleAndCancelAccountDeletion(t *testing.T) {
 	if n := w.count(t, `SELECT count(*) FROM registry.users WHERE id = $1::uuid AND deletion_scheduled_at IS NULL`, w.userID); n != 1 {
 		t.Fatal("the deletion is still scheduled")
 	}
+}
+
+// What 00240 opened is no wider than it says: a person's own session still
+// schedules only its own deletion, and the console reads none of the secrets in
+// the tables it may now delete from.
+func TestTheConsoleGrantsStopWhereTheySay(t *testing.T) {
+	w := newAccountWorld(t)
+	ctx := context.Background()
+	w.exec(t, `INSERT INTO registry.user_totp (user_id, secret) VALUES ($1::uuid, 'SECRET')`, w.userID)
+	w.openWaysIn(t)
+
+	refused := func(role, actingAs, sql string, args ...any) {
+		t.Helper()
+		tx, err := w.pool.Begin(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = tx.Rollback(ctx) }()
+		if _, err := tx.Exec(ctx, `SELECT set_config('app.current_user', $1, true)`, actingAs); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := tx.Exec(ctx, "SET LOCAL ROLE "+role); err != nil {
+			t.Fatal(err)
+		}
+		_, err = tx.Exec(ctx, sql, args...)
+		var pgErr *pgconn.PgError
+		if !errors.As(err, &pgErr) || pgErr.Code != "42501" {
+			t.Errorf("%s: %s answered %v, want 42501", role, sql, err)
+		}
+	}
+
+	refused("gerege_nexus_tenant", uuid.NewString(), `SELECT registry.schedule_account_deletion($1::uuid)`, w.userID)
+	refused("gerege_nexus_operator", "", `SELECT secret FROM registry.user_totp WHERE user_id = $1::uuid`, w.userID)
+	refused("gerege_nexus_operator", "", `SELECT token_hash FROM registry.device_grants WHERE user_id = $1::uuid`, w.userID)
 }

@@ -164,12 +164,20 @@ func (s *SessionStore) Create(ctx context.Context, userID, tenantID, authMethod,
 	// process's: Resolve compares it with the database's NOW(), and a replica
 	// whose clock runs ahead or behind would otherwise issue sessions that are
 	// shorter or longer than the lifetime by exactly that much.
+	//
+	// Only for an active account: every way of signing in ends here, so an
+	// account the operator console switched off gets no session by any of them.
 	var expiresAt time.Time
 	err := s.db.QueryRow(ctx,
 		`INSERT INTO workspace.sessions (token_hash, user_id, tenant_id, auth_method, user_agent, ip_address, expires_at)
-		 VALUES ($1, $2, $3, $4, $5, $6, NOW() + $7::interval)
+		 SELECT $1, u.id, $3, $4, $5, $6, NOW() + $7::interval
+		   FROM registry.users u
+		  WHERE u.id = $2::uuid AND u.active
 		 RETURNING expires_at`,
 		secrethash.Hex(token), userID, workspace, authMethod, userAgent, ip, s.ttl.String()).Scan(&expiresAt)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", time.Time{}, ErrAccountInactive
+	}
 	if err != nil {
 		return "", time.Time{}, fmt.Errorf("persist session: %w", err)
 	}
@@ -235,7 +243,7 @@ func (s *SessionStore) Resolve(ctx context.Context, token string) (UserClaims, e
 		   JOIN registry.users u ON u.id = s.user_id
 		   LEFT JOIN workspace.memberships sm
 		          ON sm.tenant_id = s.tenant_id AND sm.user_id = s.user_id
-		  WHERE s.tenant_id IS NULL OR (sm.user_id IS NOT NULL AND sm.active)`,
+		  WHERE u.active AND (s.tenant_id IS NULL OR (sm.user_id IS NOT NULL AND sm.active))`,
 		secrethash.Hex(token), idleTimeout, touchInterval.String()).
 		Scan(&claims.UserID, &claims.WorkspaceID, &claims.Email, &claims.Name, &claims.AllowedWorkspaceIDs,
 			&claims.ImpersonatedBy, &claims.IsAdmin)
