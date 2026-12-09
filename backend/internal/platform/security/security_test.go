@@ -80,6 +80,31 @@ func TestOnlyModulePagesMayBeFramedAndOnlyByThisOrigin(t *testing.T) {
 	}
 }
 
+// The script sources are pinned exactly: this origin, and WebAssembly
+// compilation (a distribution's end-to-end encrypted chat runs a WebAssembly
+// module in a Web Worker). 'wasm-unsafe-eval' admits no JavaScript eval;
+// 'unsafe-eval', 'unsafe-inline' or another origin would be a different policy.
+func TestScriptsComeFromThisOriginAndWebAssemblyMayCompile(t *testing.T) {
+	handler := security.HeadersMiddleware(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	for _, path := range []string{"/", "/api/v1/units/list", "/r/units/"} {
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		csp := rec.Header().Get("Content-Security-Policy")
+		var script []string
+		for _, directive := range strings.Split(csp, ";") {
+			if fields := strings.Fields(directive); len(fields) > 0 && fields[0] == "script-src" {
+				script = fields[1:]
+			}
+		}
+		if got, want := strings.Join(script, " "), "'self' 'wasm-unsafe-eval'"; got != want {
+			t.Errorf("%s: script-src is %q, want %q (CSP %q)", path, got, want, csp)
+		}
+		if !strings.HasPrefix(csp, "default-src 'self';") {
+			t.Errorf("%s: CSP %q does not start from default-src 'self'", path, csp)
+		}
+	}
+}
+
 func TestIsValidSlug(t *testing.T) {
 	if !security.IsValidSlug("contacts") {
 		t.Errorf("expected 'contacts' to be valid slug")
