@@ -2,6 +2,7 @@ package settings
 
 import (
 	"testing"
+	"time"
 )
 
 // The registry's guarantees, which are the ones the rest of the platform
@@ -108,5 +109,47 @@ func TestTheEnvironmentIsStillRead(t *testing.T) {
 func TestAnUnregisteredKeyAnswersWithNothing(t *testing.T) {
 	if got := Get("platform.does_not_exist"); got != "" {
 		t.Fatalf("an unregistered key answered %q", got)
+	}
+}
+
+// A duration may be bounded the way an int is, and the bound holds on every
+// path a value takes: the console's write, the stored row, the environment.
+func TestADurationCanBeBounded(t *testing.T) {
+	spec := Spec{Kind: KindDuration, MinDuration: time.Hour, MaxDuration: 90 * 24 * time.Hour}
+	for value, ok := range map[string]bool{
+		"1h": true, "12h": true, "2160h": true,
+		"59m": false, "0": false, "2161h": false,
+	} {
+		if err := spec.Validate(value); (err == nil) != ok {
+			t.Errorf("Validate(%q) = %v, want ok=%v", value, err, ok)
+		}
+	}
+}
+
+// The absolute lifetime of a session is twelve hours unless somebody says
+// otherwise, and what they may say is one hour to ninety days.
+func TestTheSessionLifetimeIsTwelveHoursAndBounded(t *testing.T) {
+	t.Setenv("SESSION_TTL", "")
+	if got := Duration(SessionTTL); got != 12*time.Hour {
+		t.Fatalf("the default session lifetime is %v, want 12h", got)
+	}
+
+	t.Setenv("SESSION_TTL", "720h")
+	if got := Duration(SessionTTL); got != 720*time.Hour {
+		t.Fatalf("SESSION_TTL=720h gave %v", got)
+	}
+
+	for _, value := range []string{"30m", "2161h", "forever"} {
+		t.Setenv("SESSION_TTL", value)
+		if got := Get(SessionTTL); got != "12h" {
+			t.Errorf("SESSION_TTL=%s gave %q, want the default", value, got)
+		}
+	}
+
+	spec, _ := Lookup(SessionTTL)
+	for _, value := range []string{"1h", "2160h"} {
+		if err := spec.Validate(value); err != nil {
+			t.Errorf("the bound %s itself was refused: %v", value, err)
+		}
 	}
 }

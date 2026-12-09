@@ -12,7 +12,11 @@ import (
 // PagesPrefix is where modules' own pages are mounted; see nexus.PageServer.
 const PagesPrefix = "/r/"
 
-const baseCSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'"
+// baseCSP confines scripts to this origin. 'wasm-unsafe-eval' lets a page of
+// this origin compile WebAssembly (a distribution's end-to-end encrypted chat
+// runs its crypto engine as a WebAssembly module in a Web Worker); it admits
+// no JavaScript eval, new Function or string timers, and no inline script.
+const baseCSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'"
 
 // HeadersMiddleware injects HTTP security headers onto every response.
 //

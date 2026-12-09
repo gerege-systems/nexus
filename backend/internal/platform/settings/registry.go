@@ -76,6 +76,12 @@ type Spec struct {
 	// Min and Max bound an int. Both zero means unbounded.
 	Min int `json:"min,omitempty"`
 	Max int `json:"max,omitempty"`
+	// MinDuration and MaxDuration bound a duration, the way Min and Max bound
+	// an int; zero leaves that side unbounded. Not in the JSON: a Duration
+	// encodes as nanoseconds, which no operator reads, so a bounded setting
+	// names its range in its Description instead.
+	MinDuration time.Duration `json:"-"`
+	MaxDuration time.Duration `json:"-"`
 	// Description is shown beside the field in the console. Write it for the
 	// operator at three in the morning, not for the developer who added it.
 	Description string `json:"description"`
@@ -161,6 +167,12 @@ func (s Spec) Validate(value string) error {
 		}
 		if parsed < 0 {
 			return fmt.Errorf("%q is negative", value)
+		}
+		if s.MinDuration != 0 && parsed < s.MinDuration {
+			return fmt.Errorf("%s is shorter than %s", parsed, s.MinDuration)
+		}
+		if s.MaxDuration != 0 && parsed > s.MaxDuration {
+			return fmt.Errorf("%s is longer than %s", parsed, s.MaxDuration)
 		}
 	case KindEnum:
 		if slices.Contains(s.Options, value) {

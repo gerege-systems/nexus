@@ -8,9 +8,10 @@ package auth
 
 // Device grants: a phone that stays signed in.
 //
-// A session lives twelve hours at most (DefaultSessionTTL) and ninety minutes
-// unused (DefaultIdleTimeout). That is right for a browser and wrong for a
-// person's own phone: the native client opens from its Keychain snapshot as
+// A session lives twelve hours at most by default (session.ttl, which a
+// deployment may set from one hour to ninety days; DefaultSessionTTL) and
+// ninety minutes unused (DefaultIdleTimeout). That is right for a browser and
+// wrong for a person's own phone: the native client opens from its Keychain snapshot as
 // "signed in", every wallet call then answers 401 once the session is gone,
 // and the only way back was a whole e-ID sign-in again — several times a day
 // (Gerege App, 2026-10-23).

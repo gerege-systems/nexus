@@ -503,7 +503,7 @@ stateDiagram-v2
   state "Хаагдсан" as closed
   [*] --> live: нэвтрэв
   live --> live: хүсэлт · идэвхгүй цаг шинэчлэгдэнэ
-  live --> ended: 12 цаг
+  live --> ended: 12 цаг (session.ttl)
   live --> ended: 90 мин идэвхгүй
   live --> closed: гарав
   live --> closed: гишүүнчлэлээс хасагдав — тэр дороо

@@ -104,8 +104,18 @@ func TestEveryAnswerCarriesTheHardeningHeaders(t *testing.T) {
 	if !strings.Contains(csp, "default-src 'self'") || !strings.Contains(csp, "script-src 'self'") {
 		t.Errorf("the content security policy does not confine scripts to this origin: %q", csp)
 	}
-	if strings.Contains(csp, "unsafe-eval") || strings.Contains(csp, "script-src 'self' 'unsafe-inline'") {
-		t.Errorf("the content security policy admits inline or evaluated script: %q", csp)
+	// 'wasm-unsafe-eval' compiles WebAssembly only; 'unsafe-eval' would let
+	// JavaScript eval strings, and that stays out, as does inline script.
+	for _, directive := range strings.Split(csp, ";") {
+		sources := strings.Fields(directive)
+		if len(sources) == 0 || sources[0] != "script-src" {
+			continue
+		}
+		for _, source := range sources[1:] {
+			if source == "'unsafe-eval'" || source == "'unsafe-inline'" {
+				t.Errorf("the content security policy admits inline or evaluated script: %q", csp)
+			}
+		}
 	}
 	if rec.Header().Get("Permissions-Policy") == "" {
 		t.Error("no Permissions-Policy: the camera, microphone and geolocation are left to the browser's default")

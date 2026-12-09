@@ -25,7 +25,11 @@ import (
 // and a kernel package cannot import a plane to ask.
 const SessionCookieName = security.TenantSessionCookie
 
-// DefaultSessionTTL bounds how long a single login stays valid.
+// DefaultSessionTTL bounds how long a single login stays valid when nothing
+// says otherwise. The value the platform uses comes from sessionTTL below,
+// which asks the settings registry (session.ttl, SESSION_TTL) first; this is
+// what a store constructed without one falls back to, and the setting's
+// default is the same twelve hours.
 const DefaultSessionTTL = 12 * time.Hour
 
 // DefaultIdleTimeout ends a session nobody has used.
@@ -90,6 +94,25 @@ func (s *SessionStore) idleTimeout() time.Duration {
 		return s.idle
 	}
 	return settings.Duration(settings.SessionIdleTimeout)
+}
+
+// sessionTTL is the lifetime Create gives a new session, read per sign-in
+// rather than captured at construction, the way idleTimeout is per request.
+//
+// Only new sessions: the lifetime is written into the row as expires_at when
+// the session is issued, and Resolve compares with that, so changing the
+// setting moves nobody who is already signed in — in either direction. The
+// registry refuses a value outside its bounds (one hour to ninety days), so a
+// typo cannot issue a session that ends at once or never.
+func (s *SessionStore) sessionTTL() time.Duration {
+	if settings.Default == nil {
+		// No store: the lifetime the caller constructed this with.
+		return s.ttl
+	}
+	if ttl := settings.Duration(settings.SessionTTL); ttl > 0 {
+		return ttl
+	}
+	return s.ttl
 }
 
 var ErrSessionInvalid = errors.New("session is invalid or expired")
@@ -174,7 +197,7 @@ func (s *SessionStore) Create(ctx context.Context, userID, tenantID, authMethod,
 		   FROM registry.users u
 		  WHERE u.id = $2::uuid AND u.active
 		 RETURNING expires_at`,
-		secrethash.Hex(token), userID, workspace, authMethod, userAgent, ip, s.ttl.String()).Scan(&expiresAt)
+		secrethash.Hex(token), userID, workspace, authMethod, userAgent, ip, s.sessionTTL().String()).Scan(&expiresAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return "", time.Time{}, ErrAccountInactive
 	}

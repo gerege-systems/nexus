@@ -423,7 +423,9 @@ addEventListener("message", (e) => {
 
 - **Толгой:** зөвхөн `/r/` дор `X-Frame-Options: SAMEORIGIN` ба CSP
   `frame-ancestors 'self'`; бусад бүх зам `DENY` хэвээр. CSP нь
-  `script-src 'self'` — script-ээ файлаар, үнэмлэхүй замаар (`/r/<slug>/…`).
+  `script-src 'self' 'wasm-unsafe-eval'` — script-ээ файлаар, үнэмлэхүй замаар (`/r/<slug>/…`).
+  `'wasm-unsafe-eval'` нь зөвхөн WebAssembly хөрвүүлэхийг зөвшөөрнө; JavaScript-ийн `eval`,
+  inline script хориотой хэвээр.
 - **CSRF:** frame доторх `fetch` нь same-origin (`Sec-Fetch-Site: same-origin`)
   тул cookie-тэй бичих хүсэлт `CSRFMiddleware`-ийг давна; өөр origin-оос ирсэн нь
   403 хэвээр.
