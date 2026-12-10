@@ -486,6 +486,20 @@ func (ai *AppInstaller) installOrUpgradeWith(ctx context.Context, tenantID, appS
 			return err
 		}
 
+		// The roles the app suggests (nexus.RoleTemplate), each placed once:
+		// read what this installation had before its event is recorded below.
+		templates, err := appRoleTemplates(app)
+		if err != nil {
+			return err
+		}
+		hadRoles, err := recordedRoleCodes(ctx, tx, installID)
+		if err != nil {
+			return err
+		}
+		if err := seedAppRoles(ctx, tx, tenantID, templates, hadRoles, grantOnly); err != nil {
+			return err
+		}
+
 		// Log installation event. A version that moved is recorded as an
 		// upgrade rather than as another install, so the trail answers "when did
 		// this tenant leave 1.0.0" without diffing timestamps.
@@ -503,11 +517,13 @@ func (ai *AppInstaller) installOrUpgradeWith(ctx context.Context, tenantID, appS
 		}
 		eventType, details := "installed", map[string]any{
 			"version": app.Version, "user_id": userID, "permission_codes": codes,
+			"role_codes": roleTemplateCodes(templates),
 		}
 		if upgradedFrom != "" {
 			eventType = "upgraded"
 			details = map[string]any{
 				"from": upgradedFrom, "to": app.Version, "user_id": userID, "permission_codes": codes,
+				"role_codes": roleTemplateCodes(templates),
 			}
 		}
 		if switchedOn {

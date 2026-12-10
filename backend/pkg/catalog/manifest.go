@@ -55,6 +55,9 @@ type Manifest struct {
 	Dependencies []nexus.Dependency           `json:"dependencies"`
 	Permissions  []nexus.PermissionDefinition `json:"permissions"`
 	Menus        []nexus.MenuDefinition       `json:"menus"`
+	// Roles are the roles the app suggests to the organisations that install
+	// it (nexus.RoleTemplate); a module states them in code instead.
+	Roles []nexus.RoleTemplate `json:"roles,omitempty"`
 
 	// Surfaces says where this app has screens: "workspace" — an
 	// organisation's store — "console" — the platform operator's — and/or
@@ -385,6 +388,9 @@ func ValidateManifest(m Manifest, platformVersion string) error {
 		if err := perm.Validate(); err != nil {
 			return fmt.Errorf("app %s: %w", m.ID, err)
 		}
+	}
+	if err := nexus.ValidateRoleTemplates(m.Roles, m.Permissions); err != nil {
+		return fmt.Errorf("app %s: %w", m.ID, err)
 	}
 
 	switch m.Type {
