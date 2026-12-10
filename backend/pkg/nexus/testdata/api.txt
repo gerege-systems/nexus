@@ -317,6 +317,11 @@
   Result.Notes []Note
   Result.Rows []map[string]any
   Result.Totals map[string]float64
+  RoleTemplate.Code string
+  RoleTemplate.Description string
+  RoleTemplate.Name string
+  RoleTemplate.Permissions []string
+  RoleTemplates.RoleTemplates() []RoleTemplate
   RouteAccess.Gate string
   RouteAccess.MembersOnly bool
   RouteAccess.Permissions []string
@@ -565,6 +570,7 @@ func RequireConsoleCapability(capability string) func(http.Handler) http.Handler
 func RequireFreshSignIn(within time.Duration) func(http.Handler) http.Handler
 func RequirePermission(store PermissionStore, permissionCode string) func(http.Handler) http.Handler
 func RequireWorkspace(w http.ResponseWriter, r *http.Request) (string, bool)
+func RoleTemplatesOf(m any) []RoleTemplate
 func RouteAccessOf(middlewares ...func(http.Handler) http.Handler) RouteAccess
 func RoutePermissionPrefixOf(m Module) string
 func Secrets() (SecretSealer, error)
@@ -576,6 +582,7 @@ func UseAuditSink(sink AuditSink)
 func UseReportSink(sink func(Report))
 func UserFromContext(ctx context.Context) (UserClaims, error)
 func ValidateNotificationLink(link string) error
+func ValidateRoleTemplates(templates []RoleTemplate, permissions []PermissionDefinition) error
 func VerifyModuleExists(id string) error
 func WithAllowedWorkspaces(ctx context.Context, workspaceIDs []string) context.Context
 func WithAppID(ctx context.Context, appID string) context.Context
@@ -672,6 +679,8 @@ type ReportSchedule struct
 type ReportSchedules interface
 type ReportSink func(Report)
 type Result struct
+type RoleTemplate struct
+type RoleTemplates interface
 type RouteAccess struct
 type Rows interface
 type SSOClient struct
