@@ -35,6 +35,7 @@ Gerege Nexus-ийн дэд домэйн дээрх аппууд ба кодоо�
 | [И-мэйл баталгаажуулалт](NOTIFY.md) | Урилга, нууц үг сэргээх, хаяг баталгаажуулах код | `platform/mailrail`, `workspace/emailverify` | `EMAIL_VERIFY_API_KEY` / `email.verify_api_key`, `EMAIL_VERIFY_BASE_URL` (`https://verify.gecloud.mn/v1/verify`) | Түлхүүргүй бол `ErrNotConfigured` — юу ч илгээгдэхгүй |
 | [И-мэйл (gateway)](NOTIFY.md) | Хуваарьт тайлан, мэдэгдлийн мэйл, и-мэйл солих код | `workspace/reporting` → `platform/geregecore` | `GEREGE_API_KEY`, `GEREGE_EMAIL_SENDER_ID` | Тохиргоогүй бол тайлан үүсэж, «delivery not configured» гэж бичигдэнэ; timeout 20 с |
 | [APNs](NOTIFY.md) | iOS push мэдэгдэл | `workspace/pushtokens` | `APNS_KEY_PATH`, `APNS_KEY_ID`, `APNS_TEAM_ID`, `PUSH_TOKEN_ENCRYPTION_KEY` | Гурвуулаа хоосон бол push-гүй — мэдэгдэл хонхонд үлдэнэ; хагас тохиргоо ERROR лог бичээд мөн push-гүй |
+| [FCM](NOTIFY.md) | Android push мэдэгдэл | `workspace/pushtokens` | `FCM_SERVICE_ACCOUNT_PATH`, `PUSH_TOKEN_ENCRYPTION_KEY` | Хоосон бол Android push-гүй — FCM token `none` хэвээр; уншигдахгүй эсвэл буруу файл ERROR лог бичээд мөн push-гүй |
 | Google login, SSO peer, social | Гадны OIDC/OAuth-аар нэвтрэх, дээш федерац | `workspace/ssoclient` | `GOOGLE_LOGIN_CLIENT_ID`/`_SECRET`, `SSO_CLIENT_ISSUER`, `SSO_CLIENT_ID`, `SSO_PEERS`, `SSO_PEER_<KEY>_*`; Google/Apple/Facebook/X/GitHub — консолын `auth.*` (Google-ийнх env-ээс давуу) | Тохируулаагүй товч гарахгүй; `SSO_CLIENT_ISSUER` нь production-д HTTPS байх ёстой — [IDENTITY.md](../IDENTITY.md) |
 | Sentry / GlitchTip | Panic ба алдааны хяналт | `platform/telemetry` | `SENTRY_DSN`, `RELEASE_VERSION` | Хоосон бол унтраалттай (анхдагч) |
 | OpenTelemetry | Trace экспорт (OTLP/HTTP) | `platform/telemetry` | `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_TRACES_SAMPLER`, `OTEL_TRACES_SAMPLER_ARG` | Хоосон бол exporter, goroutine огт үүсэхгүй — no-op span |
@@ -87,7 +88,7 @@ HSM 30 с, Gerege gateway 20 с, Gemini 60 с). Ерөнхий retry, circuit br
 **Upstream-ийн текст клиент рүү гарахгүй.** HSM, e-ID-ийн алдааны мессеж civil id агуулж болно: клиентэд тогтмол
 өгүүлбэр, логт статус ба урт.
 
-**Нэг histogram.** Долоон системийн дуудлага `external_request_duration_seconds{system,operation,status}`-д
+**Нэг histogram.** Найман системийн дуудлага `external_request_duration_seconds{system,operation,status}`-д
 (`internal/platform/telemetry/external.go`). `system` хаалттай жагсаалт — `eid`, `esign`, `gemini`,
-`emailverify`, `gerege_api`, `registry`, `apns`; бусад нь `other`. Юу хэмжигддэггүйг
+`emailverify`, `gerege_api`, `registry`, `apns`, `fcm`; бусад нь `other`. Юу хэмжигддэггүйг
 [ARCHITECTURE.md — Гадагш хандах зам](../ARCHITECTURE.md#гадагш-хандах-зам) нэрлэнэ. Дохио ба тэдгээрийн runbook: [RUNBOOKS.md](../RUNBOOKS.md) — «Гадаад системүүд».

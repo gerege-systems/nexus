@@ -310,6 +310,7 @@ docker compose logs backend > "$(mktemp /tmp/backend-crash-XXXXXX.log)" 2>&1
 | `gerege_api` | Gerege API Gateway-ээр явдаг и-мэйл (урилга, мэдэгдэл, тайлан) ба SMS код |
 | `registry` | Аппын каталог ба цөмийн шинэ хувилбарын жагсаалт шинэчлэгдэхгүй (сүүлд авсан нь хэвээр) |
 | `apns` | iOS / macOS апп руу очих push мэдэгдэл |
+| `fcm` | Android апп руу очих push мэдэгдэл |
 
 **Эхний 5 минут.**
 

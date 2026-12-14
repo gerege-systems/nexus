@@ -6,6 +6,39 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.195.0] - 2026-12-14
+
+### Security — Go 1.26.12, golang.org/x/net 0.64.0 (2026-12-14)
+
+- **Юу:** `backend/go.mod`-ийн `toolchain` go1.26.11 → go1.26.12, `golang.org/x/net` v0.63.0 → v0.64.0
+  (`x/crypto` v0.60.0 дагаж ахисан).
+- **Яагаад:** govulncheck GO-2026-7052, GO-2026-7051 (HTTP/2; `net/http` ба `x/net`)-ийг дуудагдах замтай гэж
+  мэдээлж, Security workflow `main` болон нээлттэй PR бүр дээр улаан болсон.
+- **Шалгасан:** `go build ./...` (darwin, linux/amd64), `ENVIRONMENT=test go test ./...` ногоон; govulncheck-ийг CI
+  ажиллуулна.
+
+### Added — Android утсанд push мэдэгдэл (FCM) (2026-12-14)
+
+- **Өмнө:** Android утас `provider: "FCM"` token бүртгэж чаддаг байсан ч push sweep зөвхөн APNs
+  (iPhone), Web Push (хөтөч) руу илгээдэг байв; FCM token-ийн мэдэгдэл `none` хэвээр.
+- **Одоо:** `FCM_SERVICE_ACCOUNT_PATH` (Firebase service account JSON) тохируулсан суулгацад sweep
+  хүний FCM token бүр рүү Firebase Cloud Messaging HTTP v1-ээр илгээнэ: `notification` (гарчиг, бие),
+  `data` (`notification_id`, `kind`, `title`, `body`, `link` — бүгд string), Android-д `HIGH`
+  priority, `notices` channel, TTL 1 цаг. Service account-ийн RS256 JWT-г Google-ийн token endpoint
+  дээр access token болгож, дуусахаас 5 минутын өмнө хүртэл кэшилнэ. `UNREGISTERED` эсвэл token-ийг
+  нэрлэсэн `INVALID_ARGUMENT` — token устна; `401`/`403` — тохиргооны алдаа, token устахгүй, лог нэг
+  удаа; `429`/`5xx` — `failed`. Хоосон бол өмнөх шигээ FCM token `none`. Гадаад системийн хэмжүүрт
+  `fcm` нэмэгдэв.
+- **Яагаад:** Android апп мэдэгдэл авах ёстой.
+- **Хаана:** `backend/internal/workspace/pushtokens/fcm.go`, `deliver.go`,
+  `backend/internal/platform/telemetry/external.go`, `internal/console/observability`,
+  [NOTIFY.md — FCM](docs/systems/NOTIFY.md), `.env.example`. Шинэ dependency, миграц байхгүй.
+- **Шалгасан:** `fcm_test.go` — тохиргоо (байхгүй, уншигдахгүй, талбар дутуу, өөр `token_uri`, RSA биш
+  түлхүүр), JWT-ийн гарын үсэг ба claim, access token-ийн кэш ба шинэчлэлт, хариуны бүх ангилал,
+  мессежийн хэлбэр ба тайралт — httptest-ийн хуурамч Google-оор. `fcm_db_test.go` (sweep төгсгөлөөс
+  төгсгөл хүртэл) тест DB шаардана.
+- **Үлдсэн:** Android апп `notices` channel үүсгэж, FCM token-оо `POST /push-tokens`-оор бүртгэх ёстой.
+
 ## [1.194.0] - 2026-12-09
 
 ### Security — үндсэн CSP WebAssembly хөрвүүлэхийг зөвшөөрөв (2026-12-09)

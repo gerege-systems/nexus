@@ -26,15 +26,15 @@ import (
 //
 // It reads the same rows the bell and the mail sweep read
 // (registry.notifications, migration 00149): a module calls nexus.Notify and
-// nothing else, and a deployment that configures APNs gets push for every kind
-// at once. Migration 00159 gives each row a push_state, 'pending' when
+// nothing else, and a deployment that configures APNs or FCM gets push for
+// every kind at once. Migration 00159 gives each row a push_state, 'pending' when
 // written.
 //
 // Claimed before sent, as the mail is: a process that dies between the claim
 // and the send loses that push, and the notification is still on the bell.
 //
-// ponytail: APNs only. FCM tokens are registered and stay 'none'; Android
-// development is paused (2026-10-23) and nothing has asked for it yet.
+// iPhones go through APNs (apns.go), Android phones through FCM (fcm.go),
+// browsers through Web Push (webpush.go); each is on only when configured.
 
 // pushWindow is how old a pending push may be and still go. Older is news the
 // person will find on the bell; a phone lighting up for it is noise.
@@ -44,29 +44,36 @@ const pushWindow = time.Hour
 type Delivery struct {
 	db   *pgxpool.Pool
 	apns *apnsClient
-	// web is Web Push (webpush.go); either may be nil.
+	// fcm is Android (fcm.go), web is Web Push (webpush.go); any may be nil.
+	fcm *fcmClient
 	web *webPushClient
 }
 
 // StartDelivery runs the sweep every ten seconds when APNs (APNS_KEY_PATH,
-// APNS_KEY_ID, APNS_TEAM_ID) or Web Push (WEB_PUSH_VAPID_PRIVATE_KEY,
-// WEB_PUSH_SUBJECT) is configured, and logs why not when neither is.
+// APNS_KEY_ID, APNS_TEAM_ID), FCM (FCM_SERVICE_ACCOUNT_PATH) or Web Push
+// (WEB_PUSH_VAPID_PRIVATE_KEY, WEB_PUSH_SUBJECT) is configured, and logs why
+// not when none is.
 func StartDelivery(ctx context.Context, db *pgxpool.Pool) {
 	client, err := apnsFromEnv()
 	if err != nil {
 		slog.Error("push: APNs is misconfigured; phones hear nothing", "error", err)
 		client = nil
 	}
+	android, err := fcmFromEnv()
+	if err != nil {
+		slog.Error("push: FCM is misconfigured; Android phones hear nothing", "error", err)
+		android = nil
+	}
 	web, err := webPushFromEnv()
 	if err != nil {
 		slog.Error("push: Web Push is misconfigured; browsers hear nothing", "error", err)
 		web = nil
 	}
-	if client == nil && web == nil {
-		slog.Info("push: neither APNs nor Web Push is configured; notifications stay on the bell")
+	if client == nil && android == nil && web == nil {
+		slog.Info("push: none of APNs, FCM or Web Push is configured; notifications stay on the bell")
 		return
 	}
-	d := &Delivery{db: db, apns: client, web: web}
+	d := &Delivery{db: db, apns: client, fcm: android, web: web}
 	async.Every(ctx, "notification-push", 10*time.Second, func(ctx context.Context) error {
 		_, err := d.SendPending(ctx)
 		if err != nil && !errors.Is(err, context.Canceled) {
@@ -80,8 +87,8 @@ type pendingPush struct {
 	id, userID, kind, title, body, link string
 }
 
-// SendPending claims up to fifty pending pushes and sends each to every APNs
-// token its person holds. It returns how many notifications reached at least
+// SendPending claims up to fifty pending pushes and sends each to every phone
+// and browser its person registered. It returns how many notifications reached at least
 // one phone.
 func (d *Delivery) SendPending(ctx context.Context) (int, error) {
 	// A person whose account is being deleted has been signed out everywhere;
@@ -201,14 +208,18 @@ func (d *Delivery) deliver(ctx context.Context, p pendingPush) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	androids, err := d.deliverFCM(ctx, p)
+	if err != nil {
+		return "", err
+	}
 	browsers, err := d.deliverWeb(ctx, p)
 	if err != nil {
 		return "", err
 	}
 	switch {
-	case phones == "sent" || browsers == "sent":
+	case phones == "sent" || androids == "sent" || browsers == "sent":
 		return "sent", nil
-	case phones == "none" && browsers == "none":
+	case phones == "none" && androids == "none" && browsers == "none":
 		return "none", nil
 	}
 	return "failed", nil
@@ -267,7 +278,7 @@ func (d *Delivery) deliverAPNs(ctx context.Context, p pendingPush) (string, erro
 	if d.apns == nil {
 		return "none", nil
 	}
-	tokens, err := d.tokens(ctx, p.userID)
+	tokens, err := d.tokens(ctx, p.userID, "APNS")
 	if err != nil {
 		return "", err
 	}
@@ -302,16 +313,58 @@ func (d *Delivery) deliverAPNs(ctx context.Context, p pendingPush) (string, erro
 	return state, nil
 }
 
+// deliverFCM sends one notification to each Android phone its person
+// registered: 'sent', 'none' or 'failed', as deliverAPNs.
+func (d *Delivery) deliverFCM(ctx context.Context, p pendingPush) (string, error) {
+	if d.fcm == nil {
+		return "none", nil
+	}
+	tokens, err := d.tokens(ctx, p.userID, "FCM")
+	if err != nil {
+		return "", err
+	}
+	if len(tokens) == 0 {
+		return "none", nil
+	}
+	state := "failed"
+	for _, t := range tokens {
+		token, err := decryptPushToken(t.ciphertext)
+		if err != nil {
+			slog.Warn("push: a token does not decrypt", "notification_id", p.id, "error", err)
+			continue
+		}
+		result, err := d.fcm.send(ctx, token, p)
+		switch result {
+		case fcmSent:
+			state = "sent"
+		case fcmGone:
+			slog.Info("push: an Android token is no longer valid; removing it", "user_id", p.userID, "reason", err)
+			if _, err := d.db.Exec(ctx, `DELETE FROM workspace.push_tokens WHERE token_hash = $1`, t.hash); err != nil {
+				return "", fmt.Errorf("remove a dead push token: %w", err)
+			}
+		case fcmMisconfigured:
+			// The rest of this person's tokens would be refused the same way.
+			d.fcm.reportRefusal(err)
+			return state, nil
+		default:
+			slog.Warn("push: Android delivery failed", "notification_id", p.id, "error", err)
+		}
+	}
+	return state, nil
+}
+
 type deviceToken struct{ hash, ciphertext, topic string }
 
-// tokens is every APNs token the person holds, whichever organisation's
-// session registered it: a notification is to the person, not to one of
-// their organisations.
-func (d *Delivery) tokens(ctx context.Context, userID string) ([]deviceToken, error) {
+// tokens is every token of one provider the person holds, whichever
+// organisation's session registered it: a notification is to the person, not
+// to one of their organisations. An APNs token needs its app_id, the topic;
+// an FCM token's project is the service account's.
+func (d *Delivery) tokens(ctx context.Context, userID, provider string) ([]deviceToken, error) {
 	rows, err := d.db.Query(ctx, `
 		SELECT token_hash, token_ciphertext, app_id
 		  FROM workspace.push_tokens
-		 WHERE user_id = $1::uuid AND provider = 'APNS' AND app_id <> ''`, userID)
+		 WHERE user_id = $1::uuid AND provider = $2::varchar(32) AND (provider = 'FCM' OR app_id <> '')`,
+		userID, provider)
 	if err != nil {
 		return nil, fmt.Errorf("read push tokens: %w", err)
 	}

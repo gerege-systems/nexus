@@ -31,6 +31,7 @@ const (
 	SystemGeregeAPI   = "gerege_api"  // the Gerege API Gateway: outgoing mail and SMS
 	SystemRegistry    = "registry"    // the app registry: the catalogue and the core release list
 	SystemAPNs        = "apns"        // Apple's push service
+	SystemFCM         = "fcm"         // Firebase Cloud Messaging: Android push
 )
 
 // Outcomes. Two values, deliberately: an error string, an HTTP status or a
@@ -52,6 +53,7 @@ var knownSystems = map[string]bool{
 	SystemGeregeAPI:   true,
 	SystemRegistry:    true,
 	SystemAPNs:        true,
+	SystemFCM:         true,
 }
 
 // externalRequestDuration times outbound calls, by system, operation and
