@@ -28,10 +28,10 @@ import (
 // muted this kind for, it is also mailed to them once.
 //
 // And it is pushed to the person's iPhones when the deployment configures APNs
-// (APNS_KEY_PATH, APNS_KEY_ID, APNS_TEAM_ID), and to their Android phones when
-// it configures FCM (FCM_SERVICE_ACCOUNT_PATH): the push sweep reads the same
+// (APNS_KEY_PATH, APNS_KEY_ID, APNS_TEAM_ID): the push sweep reads the same
 // rows (internal/workspace/pushtokens/deliver.go), so nothing a module writes
-// changes. The payload carries Kind and Link for the app to route on.
+// changes. The payload carries Kind and Link for the app to route on. FCM is
+// not sent.
 //
 // # Idempotent by construction
 //
