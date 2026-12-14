@@ -41,6 +41,8 @@ const (
 	AnthropicAPIKey = "ai.anthropic_api_key" // #nosec G101 -- a name, see GeminiAPIKey above.
 	DeepSeekAPIKey  = "ai.deepseek_api_key"  // #nosec G101 -- a name, see GeminiAPIKey above.
 	QwenAPIKey      = "ai.qwen_api_key"      // #nosec G101 -- a name, see GeminiAPIKey above.
+	// HubAPIKey is the platform's own Token Hub key (tokenhub.mn), asked when ai.provider is tokenhub.
+	HubAPIKey = "ai.tokenhub_api_key" // #nosec G101 -- a name, see GeminiAPIKey above.
 	// GeregeAPIKey is the Gerege API Gateway's key (api.gerege.mn, X-API-Key):
 	// organisations are opened from its register by registration number, and
 	// the platform's mail and SMS codes are sent through it.
@@ -128,6 +130,8 @@ func AIKeyFor(provider string) string {
 		return DeepSeekAPIKey
 	case settings.AIProviderQwen:
 		return QwenAPIKey
+	case settings.AIProviderHub:
+		return HubAPIKey
 	}
 	return GeminiAPIKey
 }
@@ -166,6 +170,13 @@ func init() {
 		Description: "Alibaba DashScope (Qwen)-ийн олон улсын түлхүүр. AI үйлчилгээ үзүүлэгч qwen үед " +
 			"Copilot, орчуулга үүгээр ажиллана.",
 		Docs: "https://bailian.console.alibabacloud.com/?apiKey=1",
+	})
+	Register(Spec{
+		Name: HubAPIKey,
+		Env:  "TOKENHUB_API_KEY",
+		Description: "Token Hub (tokenhub.mn)-ийн API түлхүүр: Alibaba-гийн Qwen загварууд, төгрөгөөр. " +
+			"AI үйлчилгээ үзүүлэгч tokenhub үед Copilot, орчуулга үүгээр ажиллана.",
+		Docs: "https://docs.tokenhub.mn",
 	})
 	Register(Spec{
 		Name: GeregeAPIKey,

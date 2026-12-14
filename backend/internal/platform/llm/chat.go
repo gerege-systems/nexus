@@ -26,6 +26,7 @@ var defaultModels = map[string]string{
 	settings.AIProviderAnthropic: "claude-sonnet-4-5",
 	settings.AIProviderDeepSeek:  "deepseek-chat",
 	settings.AIProviderQwen:      "qwen-plus",
+	settings.AIProviderHub:       HubModel,
 }
 
 // ChatModel is the model a provider is asked for. ai.model falls back to
@@ -53,6 +54,8 @@ func Chat(provider, geminiBase, key, model string) Generator {
 		return NewOpenAI(DeepSeekBase, key, model)
 	case settings.AIProviderQwen:
 		return NewOpenAI(QwenBase, key, model)
+	case settings.AIProviderHub:
+		return NewOpenAI(HubAPIBase, key, model)
 	case settings.AIProviderAnthropic:
 		return NewAnthropic(AnthropicBase, key, model)
 	}

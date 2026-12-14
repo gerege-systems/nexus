@@ -31,8 +31,8 @@ func TestTheChosenProviderIsAsked(t *testing.T) {
 		t.Errorf("with anthropic chosen the copilot asks %T with %q", s.chatClient().(*observed).inner, s.chatFor[2])
 	}
 
-	// DeepSeek and Qwen speak OpenAI's format at their own addresses.
-	for _, provider := range []string{"openai", "deepseek", "qwen"} {
+	// DeepSeek, Qwen and Token Hub speak OpenAI's format at their own addresses.
+	for _, provider := range []string{"openai", "deepseek", "qwen", "tokenhub"} {
 		t.Setenv("AI_PROVIDER", provider)
 		if _, ok := s.chatClient().(*observed).inner.(*llm.Guarded).Inner.(*llm.OpenAI); !ok {
 			t.Errorf("with %s chosen the copilot asks %T", provider, s.chatClient().(*observed).inner.(*llm.Guarded).Inner)
@@ -64,6 +64,8 @@ func TestAGeminiModelNameIsNotSentElsewhere(t *testing.T) {
 		{"anthropic", "", "claude-sonnet-4-5"},
 		{"deepseek", "", "deepseek-chat"},
 		{"qwen", "gemini-2.5-flash", "qwen-plus"},
+		{"tokenhub", "gemini-2.5-flash", "qwen3.5-plus"},
+		{"tokenhub", "qwen3.8-max", "qwen3.8-max"},
 	}
 	for _, c := range cases {
 		if got := llm.ChatModel(c.provider, c.model); got != c.want {

@@ -195,9 +195,8 @@ var tenantAIKey func(ctx context.Context, tenantID string) string
 // UseTenantAIKey lets a workspace that connected Token Hub be answered through it.
 func UseTenantAIKey(source func(ctx context.Context, tenantID string) string) { tenantAIKey = source }
 
-// hubModel is asked on Token Hub: Alibaba's Qwen 3.5 Plus, the strongest general Qwen there
-// that follows instructions and writes Mongolian well enough for the assistant.
-const hubModel = "qwen3.5-plus"
+// hubModel is asked on a workspace's own Token Hub.
+const hubModel = llm.HubModel
 
 // workspaceMemory is the workspace's memory of itself (package memory): its activity, signed
 // documents and saved files. Declared, and readable by the model, only when the workspace

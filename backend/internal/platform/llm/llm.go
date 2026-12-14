@@ -57,9 +57,14 @@ const (
 	QwenBase      = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
 	AnthropicBase = "https://api.anthropic.com/v1"
 	// HubAPIBase is Token Hub's OpenAI-compatible API (tokenhub.mn): what a workspace that
-	// connected Token Hub is answered through, with its own key (workspace/ai, TenantAIKey).
+	// connected Token Hub is answered through, with its own key (workspace/ai, TenantAIKey),
+	// and the platform itself when ai.provider is tokenhub.
 	HubAPIBase = "https://api.tokenhub.mn/v1"
 )
+
+// HubModel is asked on Token Hub: Alibaba's Qwen 3.5 Plus, the strongest general Qwen there
+// that follows instructions and writes Mongolian well enough for the assistant.
+const HubModel = "qwen3.5-plus"
 
 // The same budget as the gemini client: one attempt and two retries, 500ms
 // then 1s, a minute per attempt, and a bound on what is read.

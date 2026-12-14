@@ -154,6 +154,7 @@ export const cp = {
   "cp.credential.ai.gemini_api_key": { mn: "Gemini API түлхүүр", en: "Gemini API key" },
   "cp.credential.ai.openai_api_key": { mn: "OpenAI (GPT) API түлхүүр", en: "OpenAI (GPT) API key" },
   "cp.credential.ai.qwen_api_key": { mn: "Qwen (DashScope) API түлхүүр", en: "Qwen (DashScope) API key" },
+  "cp.credential.ai.tokenhub_api_key": { mn: "Token Hub API түлхүүр", en: "Token Hub API key" },
   "cp.credential.auth.apple_client_id": { mn: "Apple Services ID", en: "Apple Services ID" },
   "cp.credential.auth.apple_key_id": { mn: "Apple Key ID", en: "Apple key ID" },
   "cp.credential.auth.apple_private_key": { mn: "Apple хувийн түлхүүр (.p8)", en: "Apple private key (.p8)" },

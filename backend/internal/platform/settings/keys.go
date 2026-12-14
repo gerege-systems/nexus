@@ -177,6 +177,8 @@ const (
 	AIProviderAnthropic = "anthropic"
 	AIProviderDeepSeek  = "deepseek"
 	AIProviderQwen      = "qwen"
+	// AIProviderHub is Token Hub (tokenhub.mn) with the platform's own key: Alibaba's models, paid in ₮.
+	AIProviderHub = "tokenhub"
 )
 
 // The access modes.
@@ -284,7 +286,7 @@ func init() {
 		Key:  AIProvider,
 		Kind: KindEnum,
 		Options: []string{AIProviderGemini, AIProviderOpenAI, AIProviderAnthropic,
-			AIProviderDeepSeek, AIProviderQwen},
+			AIProviderDeepSeek, AIProviderQwen, AIProviderHub},
 		// Gemini, because every deployment before this setting was Gemini.
 		Default: AIProviderGemini,
 		Env:     "AI_PROVIDER",
@@ -314,7 +316,7 @@ func init() {
 		Default: "",
 		Env:     "GEMINI_MODEL",
 		Description: "Сонгосон үйлчилгээ үзүүлэгчийн аль загварыг асуух вэ. Хоосон бол анхдагч: " +
-			"gemini-2.5-flash, gpt-4o-mini, claude-sonnet-4-5, deepseek-chat, qwen-plus. " +
+			"gemini-2.5-flash, gpt-4o-mini, claude-sonnet-4-5, deepseek-chat, qwen-plus, qwen3.5-plus (tokenhub). " +
 			"Gemini-ээс өөр үйлчилгээ үзүүлэгчид gemini-гээр эхэлсэн нэр (GEMINI_MODEL) үл тоогдоно.",
 	})
 

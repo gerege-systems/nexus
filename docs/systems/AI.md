@@ -11,7 +11,7 @@ Copilot, орчуулга, ярианаас бичвэр, бичвэрээс я�
 
 ---
 
-## Таван үйлчилгээ үзүүлэгч, хоёр wire формат
+## Зургаан үйлчилгээ үзүүлэгч, хоёр wire формат
 
 | `ai.provider` | Client | Хаяг | Нэвтрэлт | Анхдагч загвар |
 | --- | --- | --- | --- | --- |
@@ -19,6 +19,7 @@ Copilot, орчуулга, ярианаас бичвэр, бичвэрээс я�
 | `openai` | `llm.OpenAI` | `https://api.openai.com/v1` | `Authorization: Bearer` | `gpt-4o-mini` |
 | `deepseek` | `llm.OpenAI` | `https://api.deepseek.com/v1` | `Authorization: Bearer` | `deepseek-chat` |
 | `qwen` | `llm.OpenAI` | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` | `Authorization: Bearer` | `qwen-plus` |
+| `tokenhub` | `llm.OpenAI` | `https://api.tokenhub.mn/v1` | `Authorization: Bearer` | `qwen3.5-plus` |
 | `anthropic` | `llm.Anthropic` | `https://api.anthropic.com/v1` | `x-api-key`, `anthropic-version: 2023-06-01` | `claude-sonnet-4-5` |
 
 ```
@@ -27,7 +28,7 @@ OpenAI-ийн: POST {base}/chat/completions
 Anthropic:  POST {base}/messages          (max_tokens 4096)
 ```
 
-Gemini-ээс бусад дөрвийг хоёр client хамарна: OpenAI-ийн Chat Completions (DeepSeek,
+Gemini-ээс бусад тавыг хоёр client хамарна: OpenAI-ийн Chat Completions (DeepSeek, Token Hub,
 Qwen-ийн DashScope compatible mode ч үүнийг ярьдаг) ба Anthropic-ийн Messages. Хоёулаа
 `gemini` багцын `Request`/`Response`-ийг авч буцаана — copilot аль хэдийн тэр хэлбэрийг
 бүтээдэг (системийн заавар, ээлжүүд, зарласан функц, загварын дуудлага, буцаасан үр дүн),
@@ -45,7 +46,7 @@ embedding, streaming, загварын fallback байхгүй.
 ## Өгөгдлийн горим (`ai.data_policy`)
 
 Үйлчилгээ үзүүлэгч (`ai.provider`) нь хүсэлт **хаашаа** явахыг, горим нь түүнд **юу** байж болохыг
-шийднэ. Хоёр тусдаа: аль ч горимд таван үйлчилгээ үзүүлэгчийн аль нэгийг сонгож болно (`local`-оос
+шийднэ. Хоёр тусдаа: аль ч горимд зургаан үйлчилгээ үзүүлэгчийн аль нэгийг сонгож болно (`local`-оос
 бусад). Шалгалт нь нэг газар — [`llm.Guard`](../../backend/internal/platform/llm/policy.go): copilot,
 дуу, DWH-ийн асуулт бүгд түүгээр дамжина, горимыг хүсэлт бүр дээр уншина.
 
@@ -114,7 +115,8 @@ fallback, өөр хэн нэгний API-ийн 4xx биш.
 | `ANTHROPIC_API_KEY` | `credentials` `ai.anthropic_api_key` | хоосон | `ai.provider=anthropic` үед |
 | `DEEPSEEK_API_KEY` | `credentials` `ai.deepseek_api_key` | хоосон | `ai.provider=deepseek` үед |
 | `DASHSCOPE_API_KEY` | `credentials` `ai.qwen_api_key` | хоосон | `ai.provider=qwen` үед (DashScope-ийн олон улсын түлхүүр) |
-| `AI_PROVIDER` | `settings` `ai.provider` | `gemini` | `gemini`, `openai`, `anthropic`, `deepseek`, `qwen` |
+| `TOKENHUB_API_KEY` | `credentials` `ai.tokenhub_api_key` | хоосон | `ai.provider=tokenhub` үед (tokenhub.mn-ий түлхүүр — DashScope-ийнх биш) |
+| `AI_PROVIDER` | `settings` `ai.provider` | `gemini` | `gemini`, `openai`, `anthropic`, `deepseek`, `qwen`, `tokenhub` |
 | `AI_DATA_POLICY` | `settings` `ai.data_policy` | `blind` | `off`, `blind`, `public`, `local` (дээрхийг үз) |
 | `GEMINI_MODEL` | `settings` `ai.model` | хоосон = үйлчилгээ үзүүлэгчийн анхдагч | Gemini-ээс өөр үйлчилгээ үзүүлэгчид `gemini`-ээр эхэлсэн нэр үл тоогдоно (`llm.ChatModel`) |
 | `GEMINI_TTS_MODEL` | `settings` `ai.tts_model` | `gemini-2.5-flash-preview-tts` | Preview загвар хаагдвал 404 өгнө — энд солино |
