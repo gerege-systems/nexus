@@ -411,7 +411,7 @@ block-beta
   class H1,H2,H3,H4 box2
 ```
 
-Долоон системд хийх дуудлага нэг histogram-аар хэмжигдэнэ —
+Найман системд хийх дуудлага нэг histogram-аар хэмжигдэнэ —
 `external_request_duration_seconds{system,operation,status}`. Аль тал нь
 удааширсныг маргах шаардлагагүй байхын тулд.
 
@@ -424,6 +424,7 @@ block-beta
 | `gerege_api` | Gerege API Gateway-ээр и-мэйл, SMS илгээх | `send_email`, `send_sms` |
 | `registry` | Аппын бүртгэл (каталог, цөмийн хувилбарын жагсаалт) | `catalog`, `core_releases` |
 | `apns` | Apple-ийн push | `push` |
+| `fcm` | Firebase Cloud Messaging — Android-ийн push | `token`, `push` |
 
 **Хэмжигддэггүй нь:** гарын үсгийн ёслолын TSA / OCSP / CRL / CA дуудлага
 (`platform/eid/sign`), Gerege Core-ийн лавлах, байгууллага өөрөө хаягийг нь

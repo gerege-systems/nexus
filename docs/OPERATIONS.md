@@ -225,7 +225,7 @@ http_server_request_duration_seconds{http_request_method,http_route,http_respons
 Гадаад систем бүр нэг histogram-аар хэмжигдэнэ —
 `external_request_duration_seconds{system,operation,status}` — системийн нэр
 нь мөн адил хаалттай олонлог (`eid`, `esign`, `gemini`, `emailverify`, `gerege_api`,
-`registry`, `apns`), танихгүй нь `other`.
+`registry`, `apns`, `fcm`), танихгүй нь `other`.
 
 Платформын үечилсэн ажил (session цэвэрлэгээ, гарын үсгийн stamp-ийн давталт,
 байгууллага устгах sweep, тохиргооны refresh гэх мэт — `async.Every`-ээр

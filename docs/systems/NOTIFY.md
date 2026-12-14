@@ -114,11 +114,9 @@ is configured for scheduled reports"`. «Бэлтгэсэн, илгээх газ
 ## Push: APNs
 
 `registry.notifications`-ийн мөр бүр `push_state = 'pending'`-ээр бичигдэнэ (миграц
-`00169_baseline`). App `nexus.Notify`-г л дуудна; APNs тохируулсан суулгац бүх төрлийн push-ийг
-нэг дор авна.
-
-**FCM байхгүй.** Утас `provider: "FCM"` token бүртгэж чадна, гэхдээ тэр нь `'none'`
-хэвээр — Android хөгжүүлэлт 2026-10-23-нд зогссон, одоогоор хэн ч хүсээгүй.
+`00169_baseline`). App `nexus.Notify`-г л дуудна; APNs (iPhone), FCM (Android), Web Push
+(хөтөч)-ийн аль нэгийг тохируулсан суулгац бүх төрлийн push-ийг нэг дор авна. FCM-ийг доор
+«FCM (Android)» хэсэгт.
 
 ```
 POST https://api.push.apple.com/3/device/<token>          # эхлээд production
@@ -154,6 +152,41 @@ apns-priority: 10   apns-expiration: +1 цаг   apns-collapse-id: <мэдэгд
 | `PUSH_TOKEN_ENCRYPTION_KEY` | `pushtokens` (бүртгэх, илгээх) | хоосон | base64, 32 байт |
 
 Эдгээр нь консолын итгэмжлэл **биш** — зөвхөн env, `APNS_*`-ийг процесс эхлэхэд уншина.
+
+**FCM (Android)** — `pushtokens/fcm.go`. Ижил sweep хүний `provider = 'FCM'` token бүр рүү Firebase
+Cloud Messaging-ийн HTTP v1 API-аар илгээнэ. Утас, Android, хөтчийн аль нэг нь авбал `sent`.
+
+```
+POST https://oauth2.googleapis.com/token                          # RS256 JWT → access token
+POST https://fcm.googleapis.com/v1/projects/<project_id>/messages:send
+authorization: Bearer <access token>
+{"message":{"token":…,"notification":{"title","body"},
+            "data":{"notification_id","kind","title","body","link"},
+            "android":{"priority":"HIGH","ttl":"3600s","notification":{"channel_id":"notices"}}}}
+```
+
+- Service account-ийн JWT (`scope` = `firebase.messaging`) token endpoint дээр access token
+  болж солигдоно; access token-ийг дуусахаас 5 минутын өмнө хүртэл дахин ашиглана. `token_uri` нь
+  `https://oauth2.googleapis.com/token`-оос өөр бол файлыг хүлээж авахгүй.
+- `data`-ийн бүх утга string: `notification_id` (мэдэгдлийн id), `kind`, `title`, `body`, `link`
+  (хоосон бол түлхүүр байхгүй). Апп `kind`, `link`-ээр чиглүүлнэ; мэдэгдлийг `notices` channel-д харуулна.
+- Мессеж 4000 байтаас их бол биеийг тайрна (бүтэн текст хонхонд).
+- `UNREGISTERED`, эсвэл token-ийг нэрлэсэн `400 INVALID_ARGUMENT` — token-ийг устгана. Мессежийн
+  өөр талбарт хамаатай `400`, token-гүй `404`, `429`, `5xx` — тэр удаа `failed`, token үлдэнэ (давтан
+  илгээхгүй: APNs-тэй адил).
+- `401` бол шинэ access token аваад нэг удаа дахин оролдоно. Дахин `401`, `403` (`SENDER_ID_MISMATCH`
+  орно) эсвэл token endpoint-ийн `400`/`401`/`403` — service account буруу: token устгахгүй, тэр хүний
+  бусад Android token-ийг оролдохгүй, `slog.Error` нэг удаа (дараагийн амжилттай илгээлт хүртэл).
+- Token endpoint-ийн амжилтгүй солилцоог (татгалзсан ч, хариугүй ч) 30 секунд санаж, тэр хооронд
+  дахин асуухгүй.
+- Хэмжүүр: `external_request_duration_seconds{system="fcm"}`, `operation` = `token`, `push`.
+
+| Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
+| --- | --- | --- | --- |
+| `FCM_SERVICE_ACCOUNT_PATH` | `pushtokens.fcmFromEnv` | хоосон | Firebase service account JSON (`project_id`, `client_email`, `private_key`, `token_uri`) файлын зам |
+
+Хоосон бол FCM унтраалттай — FCM token бүртгэгдсэн хэвээр, `none`. Файл уншигдахгүй эсвэл буруу бол
+`slog.Error`, Android руу илгээхгүй (APNs, Web Push хэвээр). Процесс эхлэхэд уншина.
 
 **Web Push (хөтөч)** — `pushtokens/webpush.go`, migration `00224`. Ижил sweep хүний хөтчийн subscription бүр
 рүү (`registry.web_push_subscriptions`) илгээнэ: мессеж нь хөтчийн түлхүүрээр шифрлэгдэнэ (RFC 8291 aes128gcm),
