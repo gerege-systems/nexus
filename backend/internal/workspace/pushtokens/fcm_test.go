@@ -368,15 +368,15 @@ func TestFCMSendOutcomes(t *testing.T) {
 		want  fcmResult
 	}{
 		{"phone-token", fcmSent},
-		{"uninstalled-token", fcmGone},            // the app was removed
-		{"garbled-token", fcmGone},                // the token field is what is wrong
-		{"malformed-token", fcmGone},              // ... said in the message only
-		{"bad-message-token", fcmFailed},          // the message is wrong, not the token
-		{"bare-404-token", fcmFailed},             // no UNREGISTERED: not proof the token is dead
-		{"throttled-token", fcmFailed},            // keep the token
-		{"busy-token", fcmFailed},                 // keep the token
-		{"internal-token", fcmFailed},             // keep the token
-		{"other-project-token", fcmMisconfigured}, // the service account is wrong, not the token
+		{"uninstalled-token", fcmGone},     // the app was removed
+		{"garbled-token", fcmGone},         // the token field is what is wrong
+		{"malformed-token", fcmGone},       // ... said in the message only
+		{"bad-message-token", fcmFailed},   // the message is wrong, not the token
+		{"bare-404-token", fcmFailed},      // no UNREGISTERED: not proof the token is dead
+		{"throttled-token", fcmFailed},     // keep the token
+		{"busy-token", fcmFailed},          // keep the token
+		{"internal-token", fcmFailed},      // keep the token
+		{"other-project-token", fcmFailed}, // another project's token: kept, the owner's other phones go on
 	} {
 		got, err := client.send(ctx, tc.token, p)
 		if got != tc.want {

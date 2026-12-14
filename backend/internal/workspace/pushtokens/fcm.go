@@ -121,7 +121,11 @@ func parseFCMServiceAccount(raw []byte) (*fcmClient, error) {
 	}
 	return &fcmClient{
 		projectID: sa.ProjectID, clientEmail: sa.ClientEmail, key: key,
-		http:     &http.Client{Timeout: 15 * time.Second},
+		// No redirect followed: one from the token endpoint would post the
+		// signed assertion again, to wherever it pointed.
+		http: &http.Client{Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse
+		}},
 		tokenURL: fcmTokenURI,
 		sendHost: fcmSendHost,
 	}, nil
@@ -287,9 +291,12 @@ func (c *fcmClient) send(ctx context.Context, token string, p pendingPush) (fcmR
 	case answer.status == http.StatusUnauthorized:
 		c.forget()
 		return fcmMisconfigured, fmt.Errorf("%w: FCM %d %s", errFCMMisconfigured, answer.status, answer.code)
+	case answer.status == http.StatusForbidden && answer.code == "SENDER_ID_MISMATCH":
+		// This one token is another Firebase project's (a debug build's, an
+		// earlier project's): its owner's other phones still get the notice,
+		// and it is kept — the deployment's own account is not at fault.
+		return fcmFailed, fmt.Errorf("FCM %d %s", answer.status, answer.code)
 	case answer.status == http.StatusForbidden:
-		// SENDER_ID_MISMATCH included: when the service account is another
-		// project's, every token says so, and none should be deleted for it.
 		return fcmMisconfigured, fmt.Errorf("%w: FCM %d %s", errFCMMisconfigured, answer.status, answer.code)
 	case answer.code == "UNREGISTERED", answer.badToken:
 		return fcmGone, fmt.Errorf("FCM %d %s", answer.status, answer.code)
