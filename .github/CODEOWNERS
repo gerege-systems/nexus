@@ -27,16 +27,16 @@
 # activity anywhere since 2020. It was removed and the team with it.
 #
 # Two owners on every line, never one. GitHub never lets a pull request's
-# author approve it, and code-owner review is required (below), so a line with
-# its author as the sole owner is a merge that can never happen — protection
-# binds administrators too. Adding a path? Name both.
+# author approve it, so a line with its author as the sole owner is a review
+# that can never be given. Adding a path? Name both.
 #
-# What does gate a merge is the branch protection on main, set on 2026-11-12,
-# code-owner review added on 2026-11-20:
+# What does gate a merge is the branch protection on main, set on 2026-11-12.
+# Code-owner review was required from 2026-11-20 to 2026-12-15, when the owner
+# turned it off: a merge waited on the other owner's approval while a fix for
+# signing in on a phone was ready. The owners below are asked, not waited on.
 #
-#   - A pull request is required. A change to a path below needs the approval
-#     of one of its owners other than the author; any other change needs none
-#     (0 required approving reviews).
+#   - A pull request is required, with no approving review (0 required, no
+#     code-owner review).
 #   - Fourteen status checks must pass, by job name:
 #       ci.yml              Lint, Test (1/4), Test (2/4), Test (3/4),
 #                           Test (4/4), Frontend Build, Shellcheck
@@ -51,11 +51,12 @@
 #
 #	gh api repos/gerege-systems/nexus/branches/main/protection
 #
-# The command is here because this paragraph has been wrong twice. It first
+# The command is here because this paragraph has been wrong three times. It first
 # said that thirteen checks bound administrators as of 2026-08-21: true of the
 # repository this one was copied from on 2026-10-29, and a repository's
 # settings do not travel with its files. Then it said that nothing gated a
-# merge, which was true from the copy until 2026-11-12.
+# merge, which was true from the copy until 2026-11-12. Then, until
+# 2026-12-15, that a code owner's approval was required.
 #
 # The checks are required by name. A job that is renamed, or whose workflow is
 # filtered by path, leaves a check that never reports, and every pull request
