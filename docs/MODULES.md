@@ -805,8 +805,8 @@ err := nexus.Notify(ctx, nexus.Notification{
 - **Хүний API:** `GET /api/v1/me/notifications` (шинэ нь эхэнд, `?before=<id>`),
   `GET …/unread-count`, `POST …/{id}/read`, `POST …/read-all`, `GET …/email-kinds`,
   `GET …/email-mutes`, `PUT|DELETE …/email-mutes/{kind}` (төрлөөр мэйл хаах / нээх).
-- **Push:** iOS төхөөрөмж рүү APNs-ээр, хөтөч рүү Web Push-ээр илгээнэ
-  (`internal/workspace/pushtokens`); FCM token бүртгэгддэг ч одоогоор түүн рүү юу ч илгээдэггүй. Push нь эдгээр мөрийг
+- **Push:** iOS төхөөрөмж рүү APNs-ээр, Android руу FCM-ээр, Windows компьютер рүү WNS-ээр, хөтөч рүү
+  Web Push-ээр илгээнэ (`internal/workspace/pushtokens`). Push нь эдгээр мөрийг
   л уншина — app-ийн дуудалт өөрчлөгдөхгүй. Дэлгэрэнгүй: [Мэйл ба push](systems/NOTIFY.md).
 
 Байгууллагын нэрийн өмнөөс гарын үсэг — платформ эрх, регистр, e-ID-ийн

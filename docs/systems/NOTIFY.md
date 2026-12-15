@@ -114,9 +114,9 @@ is configured for scheduled reports"`. «Бэлтгэсэн, илгээх газ
 ## Push: APNs
 
 `registry.notifications`-ийн мөр бүр `push_state = 'pending'`-ээр бичигдэнэ (миграц
-`00169_baseline`). App `nexus.Notify`-г л дуудна; APNs (iPhone), FCM (Android), Web Push
-(хөтөч)-ийн аль нэгийг тохируулсан суулгац бүх төрлийн push-ийг нэг дор авна. FCM-ийг доор
-«FCM (Android)» хэсэгт.
+`00169_baseline`). App `nexus.Notify`-г л дуудна; APNs (iPhone), FCM (Android), WNS (Windows),
+Web Push (хөтөч)-ийн аль нэгийг тохируулсан суулгац бүх төрлийн push-ийг нэг дор авна. FCM, WNS-ийг
+доор «FCM (Android)», «WNS (Windows)» хэсэгт.
 
 ```
 POST https://api.push.apple.com/3/device/<token>          # эхлээд production
@@ -140,8 +140,10 @@ apns-priority: 10   apns-expiration: +1 цаг   apns-collapse-id: <мэдэгд
   чиглүүлнэ (`native-apps` `PushRouting.swift`).
 
 **Token бүртгэл** (`POST|DELETE /push-tokens`, хуурамч нэвтрэлтэд хаалттай):
-байгууллагагүй сесс `409`; token 16 тэмдэгтээс богино эсвэл provider `APNS`/`FCM` биш
-бол `400`. Token нь XChaCha20-Poly1305-аар `PUSH_TOKEN_ENCRYPTION_KEY`-ээр шифрлэгдэж,
+байгууллагагүй сесс `409`; token 16 тэмдэгтээс богино эсвэл provider `APNS`/`FCM`/`WNS` биш
+бол `400`. `WNS`-ийн token нь channel URI: `https`, хост нь `*.notify.windows.com`, порт ба
+userinfo-гүй, 2048 тэмдэгтээс ихгүй — үгүй бол `400` (sweep тэр хаяг руу access token-оо илгээдэг
+тул өөр хост нэрлүүлэхгүй; миграц `00242` provider-ийн CHECK-д `WNS` нэмсэн). Token нь XChaCha20-Poly1305-аар `PUSH_TOKEN_ENCRYPTION_KEY`-ээр шифрлэгдэж,
 хайлтад hash-аар хадгалагдана. Гарахад устгах нь өгөгдлийн сангийн алдаагүй бол үргэлж `204` (өөрийнх биш, байхгүй token ч).
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
@@ -187,6 +189,46 @@ authorization: Bearer <access token>
 
 Хоосон бол FCM унтраалттай — FCM token бүртгэгдсэн хэвээр, `none`. Файл уншигдахгүй эсвэл буруу бол
 `slog.Error`, Android руу илгээхгүй (APNs, Web Push хэвээр). Процесс эхлэхэд уншина.
+
+**WNS (Windows)** — `pushtokens/wns.go`. Ижил sweep хүний `provider = 'WNS'` token (Windows апп WNS-ээс
+авсан channel URI, `app_id` нь package family name) бүр рүү Windows toast илгээнэ. Апп хаалттай ч
+toast гарна; дарахад апп мэдэгдлийн `link` руу нээгдэнэ. Аль нэг төхөөрөмж авбал `sent`.
+
+```
+POST https://login.live.com/accesstoken.srf      # grant_type=client_credentials, client_id=<Package SID>,
+                                                 # client_secret=<secret>, scope=notify.windows.com
+POST <channel URI>
+authorization: Bearer <access token>   x-wns-type: wns/toast   content-type: text/xml   x-wns-ttl: 3600
+<toast launch="action=open;id=<id>;link=<link>"><visual><binding template="ToastGeneric">
+  <text>гарчиг</text><text>бие</text></binding></visual></toast>
+```
+
+- `launch` нь Windows аппын өөрийн мэдэгдлийн (`NoticeToasts`) аргумент: `id`, `link` нь .NET-ийн
+  `Uri.EscapeDataString`-ээр (A–Z a–z 0–9 `-._~`-аас бусад нь `%XX` UTF-8) кодлогдож, бүтэн XML-escape
+  хийгдэнэ. Гарчиг, бие нь APNs/FCM-ийнхтэй ижил (хүний хэлээр).
+- Toast 5000 байтаас их бол эхлээд биеийг, дараа нь гарчгийг тайрна, тэгээд ч багтахгүй бол `link`-ийг
+  хасна (бүтэн текст хонхонд).
+- Access token-ийг (24 цаг) дуусахаас 5 минутын өмнө хүртэл дахин ашиглана; амжилтгүй солилцоог 30
+  секунд санана.
+- `200` — `sent`. `404`, `410` (channel хүчингүй, 30 хоногт дуусдаг) — token-ийг устгана. `401` бол шинэ
+  access token аваад нэг удаа дахин оролдоно; дахин `401` эсвэл token endpoint-ийн `400`/`401`/`403` —
+  Package SID эсвэл secret буруу: token устгахгүй, тэр хүний бусад Windows token-ийг оролдохгүй,
+  `slog.Error` нэг удаа (дараагийн амжилттай илгээлт хүртэл). `403` — channel өөр багцынх (sideload,
+  debug build): зөвхөн тэр нь `failed`, token үлдэнэ, access token хэвээр (FCM-ийн `SENDER_ID_MISMATCH`
+  шиг). `406` (throttle), `413`, `5xx` — тэр удаа `failed`, token үлдэнэ.
+- Хадгалсан channel `*.notify.windows.com`-оос өөр хост руу заавал (бүртгэлийн шалгалтаас өмнө гараар
+  бичсэн) түүн рүү илгээхгүй, устгана. Redirect дагахгүй.
+- Secret, access token, channel URI логт, алдааны текстэд орохгүй.
+- Хэмжүүр: `external_request_duration_seconds{system="wns"}`, `operation` = `token`, `push`.
+
+| Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
+| --- | --- | --- | --- |
+| `WNS_PACKAGE_SID` | `pushtokens.wnsFromEnv` | хоосон | Аппын Package SID (`ms-app://s-1-15-2-…`) |
+| `WNS_SECRET_PATH` | `pushtokens.wnsFromEnv` | хоосон | Аппын client secret-ийг агуулсан файлын зам |
+
+Хоёулаа хоосон бол WNS унтраалттай — WNS token бүртгэгдсэн хэвээр, `none`. Нэг нь л, `ms-app://`-гүй SID,
+уншигдахгүй эсвэл хоосон secret файл бол `slog.Error`, Windows руу илгээхгүй (бусад нь хэвээр). Процесс
+эхлэхэд уншина. Хаанаас авах, хэрхэн шалгах: [Ажиллагаа — Windows push (WNS)](../OPERATIONS.md#windows-push-wns).
 
 **Web Push (хөтөч)** — `pushtokens/webpush.go`, migration `00224`. Ижил sweep хүний хөтчийн subscription бүр
 рүү (`registry.web_push_subscriptions`) илгээнэ: мессеж нь хөтчийн түлхүүрээр шифрлэгдэнэ (RFC 8291 aes128gcm),

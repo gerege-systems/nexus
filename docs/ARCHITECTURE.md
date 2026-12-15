@@ -425,6 +425,7 @@ block-beta
 | `registry` | Аппын бүртгэл (каталог, цөмийн хувилбарын жагсаалт) | `catalog`, `core_releases` |
 | `apns` | Apple-ийн push | `push` |
 | `fcm` | Firebase Cloud Messaging — Android-ийн push | `token`, `push` |
+| `wns` | Windows Push Notification Services — Windows desktop аппын push | `token`, `push` |
 
 **Хэмжигддэггүй нь:** гарын үсгийн ёслолын TSA / OCSP / CRL / CA дуудлага
 (`platform/eid/sign`), Gerege Core-ийн лавлах, байгууллага өөрөө хаягийг нь

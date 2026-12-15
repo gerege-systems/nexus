@@ -84,7 +84,7 @@ var envReaders = map[string]string{
 	"internal/workspace/identity/eidmongolia": "the e-ID signing rail: EID_SIGN_*",
 	"internal/workspace/integration":          "INTEGRATION_OAUTH_ORIGIN, for the OAuth callback",
 	"internal/workspace/person":               "MCP_HOST, the Telegram channel's TELEGRAM_* and ALLOWED_ORIGINS",
-	"internal/workspace/pushtokens":           "APNS_*, FCM_SERVICE_ACCOUNT_PATH, WEB_PUSH_* and PUSH_TOKEN_ENCRYPTION_KEY",
+	"internal/workspace/pushtokens":           "APNS_*, FCM_SERVICE_ACCOUNT_PATH, WNS_*, WEB_PUSH_* and PUSH_TOKEN_ENCRYPTION_KEY",
 	"internal/workspace/ssoclient":            "the upstream providers: SSO_CLIENT_*, GOOGLE_LOGIN_*, SSO_ISSUER",
 	"internal/workspace/ssoprovider":          "this deployment as a provider: SSO_DEFAULT_CLIENT_*, DEVELOPER_CONSOLE_*, OAUTH_REDIRECT_HOSTS",
 

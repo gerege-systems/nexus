@@ -77,7 +77,16 @@ func (h *Handlers) HandleRegisterPushToken(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	req.Provider = strings.ToUpper(req.Provider)
-	if req.Provider != "APNS" && req.Provider != "FCM" {
+	switch req.Provider {
+	case "APNS", "FCM":
+	case "WNS":
+		// A Windows token is the channel URI the sweep will POST to with this
+		// deployment's access token: Microsoft's notification hosts only.
+		if !validWNSChannel(req.Token) {
+			httpx.Error(w, 400, "invalid WNS channel")
+			return
+		}
+	default:
 		httpx.Error(w, 400, "invalid push provider")
 		return
 	}
