@@ -294,7 +294,10 @@ func (s dbStore) Refinish(ctx context.Context, sessionID, token string) (*Finish
 		return nil, nil
 	}
 	var who Finished
-	if err := json.Unmarshal([]byte(*raw), &who); err != nil || who.UserID == "" || who.TenantID == "" {
+	if err := json.Unmarshal([]byte(*raw), &who); err != nil {
+		return nil, fmt.Errorf("eidflow: read the finish: %w", err)
+	}
+	if who.UserID == "" || who.TenantID == "" {
 		return nil, nil
 	}
 	return &who, nil
