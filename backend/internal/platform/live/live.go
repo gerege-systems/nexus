@@ -65,10 +65,33 @@ type Hub struct {
 	streams map[string]map[*stream]struct{}
 	// resolve turns an event's workspaces and conversation into its users (set by Start).
 	resolve func(ctx context.Context, tenants []string, conversation string) ([]string, error)
+	// closed ends every open stream (Close); made on first use, so the zero Hub works.
+	closed    chan struct{}
+	closeOnce sync.Once
 }
 
 // Default is the process's hub.
 var Default = &Hub{streams: map[string]map[*stream]struct{}{}}
+
+// done is closed once Close has been called.
+func (h *Hub) done() chan struct{} {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.closed == nil {
+		h.closed = make(chan struct{})
+	}
+	return h.closed
+}
+
+// Close ends every open stream and refuses new ones, so a graceful shutdown
+// does not wait its whole timeout on connections that never finish by
+// themselves (http.Server.Shutdown does not cancel request contexts). Pages
+// reconnect after the stream's retry interval, to whichever replica is up.
+// Safe to call more than once; registered with http.Server.RegisterOnShutdown.
+func (h *Hub) Close() {
+	c := h.done()
+	h.closeOnce.Do(func() { close(c) })
+}
 
 func (h *Hub) add(s *stream) {
 	h.mu.Lock()
@@ -260,6 +283,14 @@ func (h *Hub) Handler(user func(*http.Request) (string, bool)) http.HandlerFunc 
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return
 		}
+		stop := h.done()
+		select {
+		case <-stop:
+			// Shutting down: the page retries, and lands on a replica that is up.
+			http.Error(w, "shutting down", http.StatusServiceUnavailable)
+			return
+		default:
+		}
 		rc := http.NewResponseController(w)
 		// Open for as long as the page is: not the server's write deadline.
 		_ = rc.SetWriteDeadline(time.Time{})
@@ -283,6 +314,8 @@ func (h *Hub) Handler(user func(*http.Request) (string, bool)) http.HandlerFunc 
 			var err error
 			select {
 			case <-r.Context().Done():
+				return
+			case <-stop:
 				return
 			case f := <-s.ch:
 				_, err = fmt.Fprintf(w, "event: %s\ndata: %s\n\n", f.event, f.data)

@@ -29,6 +29,7 @@ import (
 	"strings"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/config"
+	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 
@@ -124,6 +125,24 @@ func (m *Rails) signInitHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	self := signerEtsi == actor.Etsi
 	signerName := actor.FullName
+	if !self && actor.OwnHome {
+		// A home has no members to hold a named signer to: the prompt would go
+		// in the caller's name to whichever citizen's number was typed. A linked
+		// account signs there only as itself; an unlinked one names its own
+		// number only where the deployment allows it, and never a number that
+		// is provably somebody else's account.
+		switch {
+		case actor.Etsi != "":
+			writeDomainError(w, forbidden("in your own home you sign only as the "+config.EID().Name+" your account is linked to"))
+			return
+		case !settings.Bool(settings.SigningPersonalNamedSigner):
+			writeDomainError(w, forbidden("sign in with "+config.EID().Name+" to sign in your own home"))
+			return
+		case standing.Known:
+			writeDomainError(w, forbidden("that "+config.EID().Name+" belongs to another account"))
+			return
+		}
+	}
 	if !self && !actor.OwnHome {
 		// The prompt lands on somebody else's phone in this organisation's
 		// name, so it may only be somebody who belongs to it — not any

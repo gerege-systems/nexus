@@ -90,11 +90,12 @@ func TestTheCatalogueAndInstallationsDecideWhatRuns(t *testing.T) {
 	}
 
 	t.Setenv("PACKAGES_ENABLED", "true")
+	t.Setenv("APPS_ISOLATION", "warn")
 	ai.syncPackages(ctx)
 	if w, v := read(); !w || v != "1.0.0" {
 		t.Fatalf("an installed package: wanted=%v version=%q", w, v)
 	}
-	// apps.isolation = warn, the default: a wanted package whose manifest
+	// apps.isolation = warn, chosen by the deployment: a wanted package whose manifest
 	// names no limits is one enforce would start differently, and the console
 	// says so; under enforce there is nothing to warn about.
 	if w := strings.Join(ai.IsolationWarnings(), "\n"); !strings.Contains(w, "("+ruleContainer+"): "+appID+" — ") {

@@ -78,6 +78,8 @@ func (s *store) registrationNumber(ctx context.Context, tenantID string) (string
 // their name as e-ID gave it, and whether they uploaded documentID ("" for an
 // upload that is not stored). Read on columns the tenant role may see (00134).
 type signerStanding struct {
+	// Known: the ETSI id is linked to a Nexus account (somebody's, maybe not the caller's).
+	Known    bool
 	Member   bool
 	Name     string
 	Uploader bool
@@ -98,6 +100,7 @@ func (s *store) signerStanding(ctx context.Context, tenantID, documentID, signer
 	if errors.Is(err, pgx.ErrNoRows) {
 		return signerStanding{}, nil
 	}
+	st.Known = err == nil
 	return st, err
 }
 

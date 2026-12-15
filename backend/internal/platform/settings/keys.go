@@ -148,6 +148,14 @@ const (
 	// the deployment's own site. Read by appinstall on every request and by
 	// the package-runner on every pass.
 	AppsIsolation = "apps.isolation"
+
+	// SigningPersonalNamedSigner lets an account with no linked e-ID name a
+	// signer (signer_id) when it signs in its own home. Off, a person signs in
+	// their home only as the e-ID their account is linked to: a home has no
+	// members to hold a named signer to, so a typed registration number would
+	// otherwise push a PIN2 prompt to any citizen's phone. Read by signing on
+	// every ceremony.
+	SigningPersonalNamedSigner = "signing.personal_named_signer"
 )
 
 // How AppsIsolation holds the rules.
@@ -487,18 +495,32 @@ func init() {
 			"туслахууд ажилласаар байна.",
 	})
 	Register(Spec{
+		Key:  SigningPersonalNamedSigner,
+		Kind: KindBool,
+		// Off: a home has nobody to hold a named signer to, and the prompt is
+		// sent in the caller's name to whoever's number was typed.
+		Default: "false",
+		Env:     "SIGNING_PERSONAL_NAMED_SIGNER",
+		Description: "e-ID холбоогүй бүртгэл өөрийн гэртээ (Хувь хүн) гарын үсэг зурахдаа регистрийн дугаар " +
+			"(signer_id) бичиж болох эсэх. Унтраалттай үед гэрт зөвхөн бүртгэлд холбогдсон e-ID-ээрээ зурна — " +
+			"өөр хүний утас руу PIN2 хүсэлт явуулах боломжгүй. Асаавал өөр Nexus бүртгэлд холбогдсон дугаар " +
+			"хэвээр татгалзагдана.",
+	})
+	Register(Spec{
 		Key:     AppsIsolation,
 		Kind:    KindEnum,
 		Options: []string{IsolationWarn, IsolationEnforce},
-		// Warn, because enforce breaks packages and mini apps that ran before
-		// the rules existed, on the day a distribution upgrades. Enforce
-		// becomes the default in a later release (docs/PACKAGES.md).
-		Default: IsolationWarn,
+		// Enforce: under warn a package's HTML runs on the platform's origin
+		// with the person's cookies, so every package author holds their
+		// account. A distribution whose packages or mini apps still need the
+		// old behaviour sets warn on purpose, and reads the console's
+		// configuration warnings until they are gone (docs/PACKAGES.md).
+		Default: IsolationEnforce,
 		Env:     "APPS_ISOLATION",
 		Description: "Апп-ыг платформоос тусгаарлах дүрмүүд. warn — дүрэм бүрийг шалгаж, зөрчлийг логт, " +
 			"app_isolation_violations_total-д, консолын тохиргооны анхааруулгад бичнэ, гэхдээ хэрэгжүүлэхгүй " +
 			"(багц, mini app өмнөх шигээ ажиллана). enforce — хэрэгжүүлнэ: багцын контейнер uid 65532, swap-гүй, " +
 			"анхдагч 1 CPU / 512 MB; package.public-д зарлаагүй /public/ зам 404; багцын HTML/SVG/XML sandbox CSP-тэй; " +
-			"суулгацын өөрийн site дээрх mini app нээгдэхгүй. Анхааруулга алга болмогц enforce болгоно.",
+			"суулгацын өөрийн site дээрх mini app нээгдэхгүй. Анхдагч enforce; хуучин багц эвдэрвэл түр warn болгож, анхааруулга алга болмогц буцаана.",
 	})
 }

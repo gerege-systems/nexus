@@ -49,6 +49,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/cache"
 	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
+	"github.com/gerege-systems/nexus/backend/internal/platform/live"
 	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 	workspace "github.com/gerege-systems/nexus/backend/internal/server/app"
@@ -409,6 +410,10 @@ func Run(opts Options) error {
 		WriteTimeout:      writeTimeout,
 		IdleTimeout:       idleTimeout,
 	}
+	// Shutdown does not cancel request contexts: the live streams (GET /me/live)
+	// would hold it for its whole timeout. Ending them lets it finish once the
+	// ordinary requests have.
+	httpSrv.RegisterOnShutdown(live.Default.Close)
 
 	// A listener that dies takes the process with it, but through the same exit
 	// as a signal does rather than through os.Exit from inside a goroutine —

@@ -58,7 +58,9 @@ func (h *Handlers) HandlePackage(w http.ResponseWriter, r *http.Request) {
 	slug := chi.URLParam(r, "slug")
 	rest := chi.URLParam(r, "*")
 	api := strings.HasPrefix(rest, "api/")
-	if !security.IsValidSlug(slug) || (!api && !strings.HasPrefix(rest, "ui/")) {
+	// Clean before the prefix means anything: ui/../admin starts with ui/ and
+	// reaches neither.
+	if !security.IsValidSlug(slug) || !cleanPath("/"+rest) || (!api && !strings.HasPrefix(rest, "ui/")) {
 		httpx.Error(w, http.StatusNotFound, "not found")
 		return
 	}
@@ -105,9 +107,9 @@ func (h *Handlers) HandlePackage(w http.ResponseWriter, r *http.Request) {
 // organisation, so the deployment's installations are the ones it can be held
 // to: a package nobody here chose answers nobody here.
 //
-// An undeclared path is refused under apps.isolation = enforce. Under warn —
-// the default, until distributions have declared their pages — it is
-// forwarded as before and reported (rulePublicPath). The installation check
+// An undeclared path is refused under apps.isolation = enforce (the default).
+// Under warn — set by a distribution whose packages have not declared their
+// pages yet — it is forwarded as before and reported (rulePublicPath). The installation check
 // and the path checks hold either way: neither turns away a page a package
 // that runs here serves.
 func (h *Handlers) HandlePackagePublic(w http.ResponseWriter, r *http.Request) {
@@ -143,12 +145,19 @@ func (h *Handlers) HandlePackagePublic(w http.ResponseWriter, r *http.Request) {
 }
 
 // cleanPath refuses a path that a server further on could read as another:
-// a dot segment, an empty segment, a backslash.
+// a dot segment, an empty segment, a backslash — written out or escaped
+// (%2e%2e, %5c), since a server further on may decode it.
 func cleanPath(p string) bool {
-	if strings.Contains(p, `\`) {
+	decoded, err := url.PathUnescape(p)
+	if err != nil {
 		return false
 	}
-	return p == "/" || path.Clean(p) == strings.TrimSuffix(p, "/")
+	for _, q := range []string{p, decoded} {
+		if strings.Contains(q, `\`) || q != "/" && path.Clean(q) != strings.TrimSuffix(q, "/") {
+			return false
+		}
+	}
+	return true
 }
 
 // packageDocumentCSP is laid over every document a package serves under
