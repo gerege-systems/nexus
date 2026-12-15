@@ -143,7 +143,7 @@ apns-priority: 10   apns-expiration: +1 цаг   apns-collapse-id: <мэдэгд
 байгууллагагүй сесс `409`; token 16 тэмдэгтээс богино эсвэл provider `APNS`/`FCM`/`WNS` биш
 бол `400`. `WNS`-ийн token нь channel URI: `https`, хост нь `*.notify.windows.com`, порт ба
 userinfo-гүй, 2048 тэмдэгтээс ихгүй — үгүй бол `400` (sweep тэр хаяг руу access token-оо илгээдэг
-тул өөр хост нэрлүүлэхгүй; миграц `00242` provider-ийн CHECK-д `WNS` нэмсэн). Token нь XChaCha20-Poly1305-аар `PUSH_TOKEN_ENCRYPTION_KEY`-ээр шифрлэгдэж,
+тул өөр хост нэрлүүлэхгүй; миграц `00243` provider-ийн CHECK-д `WNS` нэмсэн). Token нь XChaCha20-Poly1305-аар `PUSH_TOKEN_ENCRYPTION_KEY`-ээр шифрлэгдэж,
 хайлтад hash-аар хадгалагдана. Гарахад устгах нь өгөгдлийн сангийн алдаагүй бол үргэлж `204` (өөрийнх биш, байхгүй token ч).
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |

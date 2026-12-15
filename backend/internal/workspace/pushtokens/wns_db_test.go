@@ -15,7 +15,7 @@ import (
 )
 
 // The sweep end to end on Windows: a channel registers through the handler
-// (00242 lets 'WNS' in), a notification reaches it once as a toast in the
+// (00243 lets 'WNS' in), a notification reaches it once as a toast in the
 // person's language, and a channel WNS calls gone is removed.
 func TestWNSDelivery(t *testing.T) {
 	pool, tenantID, userID := pushFixture(t)
