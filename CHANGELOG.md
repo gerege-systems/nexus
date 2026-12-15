@@ -6,6 +6,65 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.197.0] - 2026-12-15
+
+### Added — Windows компьютерт push мэдэгдэл (WNS) (2026-12-15)
+
+- **Өмнө:** Windows desktop апп WNS channel-аа `provider: "WNS"`-ээр бүртгэхийг оролдоход сервер `400`
+  буцааж (provider зөвхөн `APNS`/`FCM`), push sweep Windows руу юу ч илгээдэггүй байв: хаалттай апп
+  мэдэгдэл сонсохгүй.
+- **Одоо:** `POST /push-tokens` `provider: "WNS"`-ийг хүлээн авна — token нь channel URI (`https`, хост
+  `*.notify.windows.com`, порт, userinfo, хоосон зайгүй, ≤ 2048 тэмдэгт, үгүй бол `400`), `app_id` нь
+  package family name. `WNS_PACKAGE_SID` + `WNS_SECRET_PATH` тохируулсан суулгацад sweep хүний WNS channel
+  бүр рүү `wns/toast` илгээнэ: `launch="action=open;id=…;link=…"` (Windows аппын `NoticeToasts`-ийн
+  аргумент, `Uri.EscapeDataString`-ээр кодлосон), гарчиг, бие нь APNs/FCM-ийнх, TTL 1 цаг; 5000 байтаас их
+  бол бие, дараа нь гарчиг тайрагдаж, тэгээд ч багтахгүй бол link хасагдана. Access token-ийг
+  (`login.live.com`, client credentials) дуусахаас 5 минутын өмнө хүртэл кэшилнэ. `404`/`410` — channel
+  устна; `401` — шинэ token-оор нэг удаа дахин, дахин бол тохиргооны алдаа (token устахгүй, лог нэг удаа);
+  `403` (өөр багцын channel), `406`, `5xx` — `failed`, token үлдэнэ. Хадгалсан channel өөр хост руу заавал
+  түүн рүү илгээхгүй. Хоосон бол WNS channel `none`; нэг хувьсагч л бол ERROR лог, Windows push-гүй.
+  Гадаад системийн хэмжүүрт `wns` нэмэгдэв.
+- **Яагаад:** Windows апп хаалттай үед ч iPhone, Android шиг мэдэгдэл авах ёстой.
+- **Хаана:** `backend/internal/workspace/pushtokens/wns.go`, `deliver.go`, `pushtokens.go`; миграц
+  `00243_push_tokens_wns` (`push_tokens_provider_check`-д `WNS`); `internal/platform/telemetry/external.go`,
+  `internal/console/observability`; `pkg/nexus/notify.go`-ийн тайлбар (FCM-ийг «илгээдэггүй» гэсэн
+  хуучирсан мөр); [NOTIFY.md — WNS](docs/systems/NOTIFY.md),
+  [OPERATIONS.md — Windows push (WNS)](docs/OPERATIONS.md#windows-push-wns), RUNBOOKS, ARCHITECTURE,
+  MODULES, `.env.example`. Шинэ dependency байхгүй.
+- **Шалгасан:** `wns_test.go` — env (хоёулаа, аль нь ч, нэг нь л, `ms-app://`-гүй SID, байхгүй/хоосон
+  secret), channel URI-ийн шалгалт ба бүртгэлийн `400`, access token-ийн кэш, шинэчлэлт, 30 секундын
+  backoff, token endpoint-ийн татгалзал, хариуны бүх ангилал (`401`-ийн дахин оролдлого, `403` token
+  солихгүй), toast-ийн XML ба escape (`&`, `<`, `"`, `;`, `=`, зай, кирилл), бие/гарчиг/link-ийн
+  тайралт — httptest-ийн хуурамч Microsoft-оор. `wns_db_test.go` (бүртгэл → sweep → toast → `410` channel
+  устах) тест DB шаардана.
+- **Үлдсэн:** Partner Center-ээс Package SID, secret авч суулгацад тохируулах; Store-оос суулгасан апп дээр
+  бодит toast-ийг (хаалттай, дарахад) шалгах.
+
+### Added — Апп санал болгох дүр зарлана (`nexus.RoleTemplate`) (2026-12-10)
+
+- **Юу:** Апп `RoleTemplates()`-оор (гадаад, package апп нь манифестын `roles`-оор) байгууллагад бэлэн
+  дүр санал болгоно. Жишээ нь сургуулийн «Багш», «Нягтлан» дүр, тус бүр нь аппын өөрийн эрхүүдтэй.
+  - Installer дүрийг тухайн байгууллагад нэг удаа үүсгэнэ: апп суулгах, эсвэл загварыг авчирсан
+    хувилбар руу шинэчлэх үед. Үүссэн дүрд загварын эрхүүд олгогдоно.
+  - Тэр мөчөөс хойш дүр байгууллагын өөрийнх. Админы нэр солих, эрх хасах, устгах өөрчлөлтийг
+    дараагийн шинэчлэл буцаахгүй, зөвхөн шинэ хувилбарын нэмсэн эрхийг өгнө.
+  - Загвар зөвхөн аппын өөрийн, root-only биш эрхийг нэрлэнэ (`nexus.ValidateRoleTemplates`,
+    `catalog.ValidateManifest`).
+- **Яагаад:** Байгууллага Access control-оо тохируулаагүй үед зөвхөн `manager`, `user` дүр байдаг. Олон
+  мэргэжлийн ажилтантай апп (eduge.mn: захирал, багш, нягтлан, номын санч…) байгууллага бүрээр ижил
+  дүрүүдийг гараар үүсгүүлдэг байсан.
+- **Хаана:**
+  - `pkg/nexus/roles.go`
+  - `pkg/catalog/manifest.go` (`Roles`)
+  - `internal/workspace/appinstall/installer_roles.go`, `installer.go` (event-ийн `role_codes`)
+  - `docs/MODULES.md` «Санал болгох дүрүүд»
+  - Migration байхгүй.
+- **Шалгасан:**
+  - `TestRoleTemplatesAreHeldToTheAppsOwnPermissions`.
+  - `TestASuggestedRoleIsPlacedOnceAndThenTheOrganisations`, `TestAnUpgradeBringsTheRolesAnAppStartsToSuggest`:
+    `testutil.AppPool` дээр, tenant ба login дүрээр.
+  - `pkg/...`, `internal/workspace/appinstall`, `access`, `server` багцын тестүүд.
+
 ## [1.196.0] - 2026-12-15
 
 ### Security — гэрийн гарын үсэг, апп тусгаарлалт, багцын зам, live stream-ийн унтралт (2026-12-15)
