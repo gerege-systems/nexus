@@ -99,6 +99,14 @@ func TestThePackageProxyForwardsWithoutTheSession(t *testing.T) {
 		t.Errorf("a screen request: %v", got)
 	}
 
+	// A path that climbs out of ui/ or api/ is not the package's to serve, and
+	// an api/ prefix on it does not earn a token: written out or escaped.
+	for _, p := range []string{"ui/../admin", "api/../admin", "ui/%2e%2e/admin", "api/%2E%2E/x", "ui//x", `ui/..\admin`, "ui/%5c..%5cadmin"} {
+		if code, got := call("/apps/"+slug+"/"+p, userID, tenantID); code != http.StatusNotFound || got["path"] != "" {
+			t.Errorf("%s reached the package: %d %v", p, code, got)
+		}
+	}
+
 	req = httptest.NewRequest(http.MethodGet, "/apps/"+slug+"/public/api/v1/verify/X1", nil)
 	req.Header.Set("Cookie", "session=secret")
 	rec = httptest.NewRecorder()
@@ -213,13 +221,18 @@ func TestAPackageDocumentIsSandboxedAndItsPathsAreClean(t *testing.T) {
 		}
 	}
 	for path, clean := range map[string]bool{
-		"/":             true,
-		"/verify/":      true,
-		"/verify/X1":    true,
-		"/verify/../ui": false,
-		"/verify/./X1":  false,
-		"/verify//X1":   false,
-		`/verify\..\ui`: false,
+		"/":                 true,
+		"/verify/":          true,
+		"/verify/X1":        true,
+		"/verify/../ui":     false,
+		"/verify/./X1":      false,
+		"/verify//X1":       false,
+		`/verify\..\ui`:     false,
+		"/verify/%2e%2e/ui": false,
+		"/verify/%2E/X1":    false,
+		"/verify/%5c":       false,
+		"/verify/%zz":       false,
+		"/verify/a%20b":     true,
 	} {
 		if got := cleanPath(path); got != clean {
 			t.Errorf("cleanPath(%q) = %v, want %v", path, got, clean)

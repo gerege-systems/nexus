@@ -1,8 +1,13 @@
 package live
 
 import (
+	"bufio"
 	"context"
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
+	"time"
 )
 
 // An event reaches the streams of the users it names, and no one else's.
@@ -67,4 +72,42 @@ func TestTypingIsItsOwnEventAndNothingElseIs(t *testing.T) {
 	if len(a.ch) != 0 {
 		t.Fatal("an event name outside the set went out")
 	}
+}
+
+// http.Server.Shutdown does not cancel request contexts, so an open stream
+// would hold it for its whole timeout. Close, registered as a shutdown hook,
+// ends the streams so Shutdown finishes promptly; a stream asked for after
+// that is refused with 503 so the page retries elsewhere.
+func TestShutdownEndsOpenStreams(t *testing.T) {
+	h := &Hub{streams: map[string]map[*stream]struct{}{}}
+	srv := httptest.NewUnstartedServer(h.Handler(func(*http.Request) (string, bool) { return "a", true }))
+	srv.Config.RegisterOnShutdown(h.Close)
+	srv.Start()
+	defer srv.Close()
+
+	res, err := http.Get(srv.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		t.Fatalf("status %d", res.StatusCode)
+	}
+	if line, err := bufio.NewReader(res.Body).ReadString('\n'); err != nil || !strings.HasPrefix(line, "retry:") {
+		t.Fatalf("stream did not open: %q %v", line, err)
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	start := time.Now()
+	if err := srv.Config.Shutdown(ctx); err != nil {
+		t.Fatalf("shutdown waited on the open stream: %v after %s", err, time.Since(start))
+	}
+
+	rec := httptest.NewRecorder()
+	h.Handler(func(*http.Request) (string, bool) { return "a", true })(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+	if rec.Code != http.StatusServiceUnavailable {
+		t.Fatalf("a stream after Close got %d, want 503", rec.Code)
+	}
+	h.Close() // a second Close is harmless
 }

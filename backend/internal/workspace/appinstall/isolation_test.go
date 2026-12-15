@@ -57,14 +57,20 @@ func TestAMiniAppOnTheDeploymentsOwnSiteOpensUnderWarnAndNotUnderEnforce(t *test
 	}
 }
 
-// The default is warn: a deployment that upgrades and sets nothing breaks nothing.
-func TestAppsIsolationWarnsByDefault(t *testing.T) {
+// The default is enforce: a package's HTML does not run on the platform's
+// origin unless a deployment chooses warn. A value the setting does not have
+// falls back to that default, not to the weaker mode.
+func TestAppsIsolationIsEnforcedByDefault(t *testing.T) {
 	t.Setenv("APPS_ISOLATION", "")
-	if isolationEnforced() {
-		t.Error("apps.isolation is enforce by default")
+	if !isolationEnforced() {
+		t.Error("apps.isolation is not enforce by default")
 	}
 	t.Setenv("APPS_ISOLATION", "strict")
+	if !isolationEnforced() {
+		t.Error("a value apps.isolation does not have was read as warn")
+	}
+	t.Setenv("APPS_ISOLATION", "warn")
 	if isolationEnforced() {
-		t.Error("a value apps.isolation does not have was read as enforce")
+		t.Error("a deployment that chose warn was enforced")
 	}
 }
