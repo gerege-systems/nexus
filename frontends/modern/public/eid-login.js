@@ -1263,6 +1263,7 @@
         if (orgMode) return chooseOrganisation(r);
         finish(r, t.success);
       }
+      var spentAgain = 0;
       (function poll() {
         if (mine !== ticket) return;
         control = new AbortController();
@@ -1279,9 +1280,16 @@
           if (err.status === 403 && err.code === "SIGN_IN_REFUSED") return fail(mode, err.message);
           // On a phone the tab the e-ID app opened can finish the session first;
           // the browser is signed in all the same.
+          // Spent already: signed in by another tab of this browser (/auth/me), or asked again — the API signs this
+          // browser in again for a while when the answer of the poll that spent it never landed (a poll left open
+          // while iOS suspended the browser; eid_flow_refinish, docs/LOGIN_PATHS.md).
           if (err.status === 403) {
             return call(path.me).then(function (me) { if (mine === ticket) done({ state: "COMPLETE", me: me }); },
-              function () { fail(mode, t.error); });
+              function () {
+                if (mine !== ticket) return;
+                if (++spentAgain <= 3) return setTimeout(poll, 1000);
+                fail(mode, t.error);
+              });
           }
           if (++failures > 3) return fail(mode, t.error);
           setTimeout(poll, 1500);

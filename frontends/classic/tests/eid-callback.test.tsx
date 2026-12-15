@@ -133,15 +133,33 @@ test("the userChallengeVerifier from the return address goes with the poll", asy
   expect(stub.pollEID).toHaveBeenCalledWith("s-1", expect.any(AbortSignal), undefined);
 });
 
-test("a 403 in a browser that is not signed in stops at once and says so", async () => {
+// A 403 is asked again three times (the API's second finish, eid_flow_refinish: this browser's answer that never
+// landed — mutar.mn prod, 2026-12-15), then the page says so.
+test("a 403 in a browser that is not signed in is asked again, then says so", async () => {
   const replace = watchNavigation("?sessionId=s-1");
   stub.pollEID.mockRejectedValue(forbidden());
   render(<EIDCallback />);
   await act(async () => {
     await vi.advanceTimersByTimeAsync(10);
   });
+  expect(screen.queryByText("web.eid.returned_elsewhere")).toBeNull();
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(3500);
+  });
+  expect(stub.pollEID).toHaveBeenCalledTimes(4);
   expect(replace).not.toHaveBeenCalled();
   expect(screen.getByText("web.eid.returned_elsewhere")).toBeTruthy();
+});
+
+// The API's second finish: a 403 asked again is answered COMPLETE — this browser signed in after all.
+test("a 403 asked again that the API finishes the second time signs in", async () => {
+  const replace = watchNavigation("?sessionId=s-1");
+  stub.pollEID.mockRejectedValueOnce(forbidden()).mockResolvedValue({ state: "COMPLETE" });
+  render(<EIDCallback />);
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(1200);
+  });
+  expect(replace).toHaveBeenCalled();
 });
 
 test("no id, or someone else's, in a browser already signed in goes to the Inbox", async () => {

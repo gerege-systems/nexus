@@ -167,3 +167,63 @@ func TestAFlowExpiresOnTheDatabasesClock(t *testing.T) {
 		t.Error("the expiry is not the row's own created_at plus TTL: it came from another clock")
 	}
 }
+
+// The first finish's answer can be lost (a poll called off as its tab hid, a browser iOS suspended): for
+// RefinishWindow the same token reads back whom it signed in, so that browser is signed in after all. Nobody else's
+// token does, nor one that never finished, as every role that finishes a sign-in.
+func TestAFinishedFlowIsReadBackOnlyByItsOwnToken(t *testing.T) {
+	ctx := context.Background()
+	pool := testutil.DB(t)
+	t.Cleanup(func() {
+		_, _ = pool.Exec(ctx, `DELETE FROM registry.eid_flows WHERE session_id LIKE 'eidflow-refinish-%'`)
+	})
+	for _, role := range []string{"", "gerege_nexus_api", "gerege_nexus_tenant", "gerege_nexus_operator"} {
+		t.Run("role="+role, func(t *testing.T) {
+			tx, err := pool.Begin(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer func() { _ = tx.Rollback(ctx) }()
+			if role != "" {
+				if _, err := tx.Exec(ctx, `SET LOCAL ROLE `+role); err != nil {
+					t.Fatalf("become %s: %v", role, err)
+				}
+			}
+			store := NewStore(tx)
+			ref := store.(Refinisher)
+			id := fmt.Sprintf("eidflow-refinish-%d", time.Now().UnixNano())
+			token, err := store.Open(ctx, id)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if who, err := ref.Refinish(ctx, id, token); err != nil || who != nil {
+				t.Fatalf("an unfinished flow read back %+v %v", who, err)
+			}
+			if got, _ := store.Consume(ctx, id, token); got != Consumed {
+				t.Fatalf("the first finish: %q", got)
+			}
+			if who, err := ref.Refinish(ctx, id, token); err != nil || who != nil {
+				t.Fatalf("a finish not yet recorded read back %+v %v", who, err)
+			}
+			who := Finished{UserID: "6f1c3c1e-8a4b-4c8e-9a51-1d2a3b4c5d6e", TenantID: "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d", Challenge: "ch"}
+			if err := ref.Record(ctx, id, token, who); err != nil {
+				t.Fatal(err)
+			}
+			if got, err := ref.Refinish(ctx, id, token); err != nil || got == nil || *got != who {
+				t.Fatalf("its own token read back %+v %v, want %+v", got, err, who)
+			}
+			if got, err := ref.Refinish(ctx, id, "not-the-token"); err != nil || got != nil {
+				t.Fatalf("another token read back %+v %v", got, err)
+			}
+			// Past the window: an old finish signs nobody in again.
+			if role == "" {
+				if _, err := tx.Exec(ctx, `UPDATE registry.eid_flows SET consumed_at = clock_timestamp() - interval '3 minutes' WHERE session_id = $1`, id); err != nil {
+					t.Fatal(err)
+				}
+				if got, err := ref.Refinish(ctx, id, token); err != nil || got != nil {
+					t.Fatalf("a finish past the window read back %+v %v", got, err)
+				}
+			}
+		})
+	}
+}

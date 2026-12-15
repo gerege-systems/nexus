@@ -347,6 +347,10 @@ func (h *Handlers) HandleEIDPoll(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	// Spent by this very browser a moment ago, and its answer never landed: signed in again (eid_flow.go).
+	if h.refinishEIDSignIn(w, r, req.SessionID, req.FlowToken, verifier) {
+		return
+	}
 	result, flow, ok := h.pollEID(w, r, req.SessionID, req.SessionID, req.FlowToken, verifier)
 	if !ok {
 		return
@@ -365,6 +369,7 @@ func (h *Handlers) HandleEIDPoll(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	flow.finished()
+	h.recordEIDFinish(r, req.SessionID, req.FlowToken, userID, tenantID, result.Identity.UserChallenge)
 	auth.SetSessionCookie(w, token, expiresAt)
 	audit.Record(r.Context(), tenantID, userID, "auth.eid_app_login_success", "eid", map[string]any{"verified": result.Identity.VerifiedStatus, "method": "eid-app"})
 	httpx.JSON(w, http.StatusOK, map[string]any{"state": result.State, "expires_at": expiresAt, "identity": result.Identity})

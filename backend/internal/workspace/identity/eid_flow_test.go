@@ -401,3 +401,49 @@ func TestTheQRCodeIsRedrawnOnlyForItsClient(t *testing.T) {
 		t.Fatal("drawing the QR spent the flow")
 	}
 }
+
+// refinishingFlows is fakeFlows that also remembers whom a finish signed in (eidflow.Refinisher).
+type refinishingFlows struct {
+	*fakeFlows
+	finished map[string]eidflow.Finished
+}
+
+func (f *refinishingFlows) Record(_ context.Context, sessionID, token string, who eidflow.Finished) error {
+	if f.tokens[sessionID] == token && f.spent[sessionID] {
+		f.finished[sessionID] = who
+	}
+	return nil
+}
+
+func (f *refinishingFlows) Refinish(_ context.Context, sessionID, token string) (*eidflow.Finished, error) {
+	who, ok := f.finished[sessionID]
+	if !ok || token == "" || f.tokens[sessionID] != token || !f.spent[sessionID] {
+		return nil, nil
+	}
+	return &who, nil
+}
+
+// A second finish signs in again only the browser whose token spent the flow, after its finish was recorded, and a
+// return that carries a verifier only with this approval's — everything else is the ordinary poll and its 403.
+func TestASpentSignInIsFinishedAgainOnlyByItsOwnBrowser(t *testing.T) {
+	t.Setenv("GEREGE_API_URL", "")
+	flows := &refinishingFlows{fakeFlows: newFakeFlows(), finished: map[string]eidflow.Finished{}}
+	h := &Handlers{eidSvc: eid.NewEIDServiceWith(completeRP{verified: true}, coreeid.VerifyEnforce), flows: flows}
+	token, _ := flows.Open(context.Background(), "s1")
+	if outcome, _ := flows.Consume(context.Background(), "s1", token); outcome != eidflow.Consumed {
+		t.Fatal("setup: the first finish")
+	}
+	own := &http.Cookie{Name: eidflow.CookieName, Value: token}
+
+	refused := func(name string, r *http.Request, verifier string) {
+		t.Helper()
+		if h.refinishEIDSignIn(httptest.NewRecorder(), r, "s1", "", verifier) {
+			t.Fatalf("%s: signed in again", name)
+		}
+	}
+	refused("not yet recorded", pollRequest(`{}`, own), "")
+	_ = flows.Record(context.Background(), "s1", token, eidflow.Finished{UserID: "u1", TenantID: "t1", Challenge: "the-challenge"})
+	refused("no token (curl)", pollRequest(`{}`, nil), "")
+	refused("somebody else's cookie", pollRequest(`{}`, &http.Cookie{Name: eidflow.CookieName, Value: "token-for-s2"}), "")
+	refused("another approval's verifier", pollRequest(`{}`, own), "dGhlLXZlcmlmaWVyLXRoZS1waG9uZS1nZW5lcmF0ZWQt")
+}
