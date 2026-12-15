@@ -26,15 +26,16 @@ import (
 //
 // It reads the same rows the bell and the mail sweep read
 // (registry.notifications, migration 00149): a module calls nexus.Notify and
-// nothing else, and a deployment that configures APNs or FCM gets push for
-// every kind at once. Migration 00159 gives each row a push_state, 'pending' when
+// nothing else, and a deployment that configures APNs, FCM or WNS gets push
+// for every kind at once. Migration 00159 gives each row a push_state, 'pending' when
 // written.
 //
 // Claimed before sent, as the mail is: a process that dies between the claim
 // and the send loses that push, and the notification is still on the bell.
 //
 // iPhones go through APNs (apns.go), Android phones through FCM (fcm.go),
-// browsers through Web Push (webpush.go); each is on only when configured.
+// Windows computers through WNS (wns.go), browsers through Web Push
+// (webpush.go); each is on only when configured.
 
 // pushWindow is how old a pending push may be and still go. Older is news the
 // person will find on the bell; a phone lighting up for it is noise.
@@ -44,15 +45,17 @@ const pushWindow = time.Hour
 type Delivery struct {
 	db   *pgxpool.Pool
 	apns *apnsClient
-	// fcm is Android (fcm.go), web is Web Push (webpush.go); any may be nil.
+	// fcm is Android (fcm.go), wns is Windows (wns.go), web is Web Push
+	// (webpush.go); any may be nil.
 	fcm *fcmClient
+	wns *wnsClient
 	web *webPushClient
 }
 
 // StartDelivery runs the sweep every ten seconds when APNs (APNS_KEY_PATH,
-// APNS_KEY_ID, APNS_TEAM_ID), FCM (FCM_SERVICE_ACCOUNT_PATH) or Web Push
-// (WEB_PUSH_VAPID_PRIVATE_KEY, WEB_PUSH_SUBJECT) is configured, and logs why
-// not when none is.
+// APNS_KEY_ID, APNS_TEAM_ID), FCM (FCM_SERVICE_ACCOUNT_PATH), WNS
+// (WNS_PACKAGE_SID, WNS_SECRET_PATH) or Web Push (WEB_PUSH_VAPID_PRIVATE_KEY,
+// WEB_PUSH_SUBJECT) is configured, and logs why not when none is.
 func StartDelivery(ctx context.Context, db *pgxpool.Pool) {
 	client, err := apnsFromEnv()
 	if err != nil {
@@ -64,16 +67,21 @@ func StartDelivery(ctx context.Context, db *pgxpool.Pool) {
 		slog.Error("push: FCM is misconfigured; Android phones hear nothing", "error", err)
 		android = nil
 	}
+	windows, err := wnsFromEnv()
+	if err != nil {
+		slog.Error("push: WNS is misconfigured; Windows computers hear nothing", "error", err)
+		windows = nil
+	}
 	web, err := webPushFromEnv()
 	if err != nil {
 		slog.Error("push: Web Push is misconfigured; browsers hear nothing", "error", err)
 		web = nil
 	}
-	if client == nil && android == nil && web == nil {
-		slog.Info("push: none of APNs, FCM or Web Push is configured; notifications stay on the bell")
+	if client == nil && android == nil && windows == nil && web == nil {
+		slog.Info("push: none of APNs, FCM, WNS or Web Push is configured; notifications stay on the bell")
 		return
 	}
-	d := &Delivery{db: db, apns: client, fcm: android, web: web}
+	d := &Delivery{db: db, apns: client, fcm: android, wns: windows, web: web}
 	async.Every(ctx, "notification-push", 10*time.Second, func(ctx context.Context) error {
 		_, err := d.SendPending(ctx)
 		if err != nil && !errors.Is(err, context.Canceled) {
@@ -212,14 +220,18 @@ func (d *Delivery) deliver(ctx context.Context, p pendingPush) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	computers, err := d.deliverWNS(ctx, p)
+	if err != nil {
+		return "", err
+	}
 	browsers, err := d.deliverWeb(ctx, p)
 	if err != nil {
 		return "", err
 	}
 	switch {
-	case phones == "sent" || androids == "sent" || browsers == "sent":
+	case phones == "sent" || androids == "sent" || computers == "sent" || browsers == "sent":
 		return "sent", nil
-	case phones == "none" && androids == "none" && browsers == "none":
+	case phones == "none" && androids == "none" && computers == "none" && browsers == "none":
 		return "none", nil
 	}
 	return "failed", nil
@@ -353,17 +365,59 @@ func (d *Delivery) deliverFCM(ctx context.Context, p pendingPush) (string, error
 	return state, nil
 }
 
+// deliverWNS sends one notification to each Windows computer its person
+// registered: 'sent', 'none' or 'failed', as deliverAPNs. A token is the
+// channel URI the app got from WNS.
+func (d *Delivery) deliverWNS(ctx context.Context, p pendingPush) (string, error) {
+	if d.wns == nil {
+		return "none", nil
+	}
+	tokens, err := d.tokens(ctx, p.userID, "WNS")
+	if err != nil {
+		return "", err
+	}
+	if len(tokens) == 0 {
+		return "none", nil
+	}
+	state := "failed"
+	for _, t := range tokens {
+		channel, err := decryptPushToken(t.ciphertext)
+		if err != nil {
+			slog.Warn("push: a token does not decrypt", "notification_id", p.id, "error", err)
+			continue
+		}
+		result, err := d.wns.send(ctx, channel, p)
+		switch result {
+		case wnsSent:
+			state = "sent"
+		case wnsGone:
+			slog.Info("push: a Windows channel is no longer valid; removing it", "user_id", p.userID, "reason", err)
+			if _, err := d.db.Exec(ctx, `DELETE FROM workspace.push_tokens WHERE token_hash = $1`, t.hash); err != nil {
+				return "", fmt.Errorf("remove a dead push token: %w", err)
+			}
+		case wnsMisconfigured:
+			// The rest of this person's channels would be refused the same way.
+			d.wns.reportRefusal(err)
+			return state, nil
+		default:
+			slog.Warn("push: Windows delivery failed", "notification_id", p.id, "error", err)
+		}
+	}
+	return state, nil
+}
+
 type deviceToken struct{ hash, ciphertext, topic string }
 
 // tokens is every token of one provider the person holds, whichever
 // organisation's session registered it: a notification is to the person, not
 // to one of their organisations. An APNs token needs its app_id, the topic;
-// an FCM token's project is the service account's.
+// an FCM token's project is the service account's, and a WNS channel names
+// its app itself.
 func (d *Delivery) tokens(ctx context.Context, userID, provider string) ([]deviceToken, error) {
 	rows, err := d.db.Query(ctx, `
 		SELECT token_hash, token_ciphertext, app_id
 		  FROM workspace.push_tokens
-		 WHERE user_id = $1::uuid AND provider = $2::varchar(32) AND (provider = 'FCM' OR app_id <> '')`,
+		 WHERE user_id = $1::uuid AND provider = $2::varchar(32) AND (provider IN ('FCM', 'WNS') OR app_id <> '')`,
 		userID, provider)
 	if err != nil {
 		return nil, fmt.Errorf("read push tokens: %w", err)

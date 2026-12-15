@@ -311,6 +311,7 @@ docker compose logs backend > "$(mktemp /tmp/backend-crash-XXXXXX.log)" 2>&1
 | `registry` | Аппын каталог ба цөмийн шинэ хувилбарын жагсаалт шинэчлэгдэхгүй (сүүлд авсан нь хэвээр) |
 | `apns` | iOS / macOS апп руу очих push мэдэгдэл |
 | `fcm` | Android апп руу очих push мэдэгдэл |
+| `wns` | Windows desktop апп руу очих push мэдэгдэл (toast); `401` эсвэл token endpoint татгалзвал Package SID / secret — [Ажиллагаа — Windows push (WNS)](OPERATIONS.md#windows-push-wns) |
 
 **Эхний 5 минут.**
 

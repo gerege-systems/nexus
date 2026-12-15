@@ -32,6 +32,7 @@ const (
 	SystemRegistry    = "registry"    // the app registry: the catalogue and the core release list
 	SystemAPNs        = "apns"        // Apple's push service
 	SystemFCM         = "fcm"         // Firebase Cloud Messaging: Android push
+	SystemWNS         = "wns"         // Windows Push Notification Services: Windows desktop push
 )
 
 // Outcomes. Two values, deliberately: an error string, an HTTP status or a
@@ -54,6 +55,7 @@ var knownSystems = map[string]bool{
 	SystemRegistry:    true,
 	SystemAPNs:        true,
 	SystemFCM:         true,
+	SystemWNS:         true,
 }
 
 // externalRequestDuration times outbound calls, by system, operation and

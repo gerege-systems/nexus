@@ -3,6 +3,7 @@ package appinstall_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"slices"
@@ -591,3 +592,92 @@ func (m choiceModule) Dependencies() []nexus.Dependency                         
 func (m choiceModule) Permissions() []nexus.PermissionDefinition                  { return m.permissions }
 func (m choiceModule) Menus() []nexus.MenuDefinition                              { return nil }
 func (m choiceModule) RegisterRoutes(chi.Router, func(http.Handler) http.Handler) {}
+
+// upgrade is an administrator upgrading slug, as a version that asks for more is.
+func (f choiceFixture) upgrade(t *testing.T, installer *appinstall.AppInstaller, slug string) {
+	t.Helper()
+	if _, _, err := installer.UpgradeApp(f.tenantCtx(), f.tenantID, slug, ""); err != nil {
+		t.Fatalf("upgrade: %v", err)
+	}
+}
+
+// withRoles is app suggesting roles (nexus.RoleTemplate).
+func withRoles(app catalog.CatalogApp, roles ...nexus.RoleTemplate) catalog.CatalogApp {
+	app.Manifest.Roles = roles
+	return app
+}
+
+// roleNamed is the organisation's role of code: its name, or "" when there is none.
+func (f choiceFixture) roleNamed(t *testing.T, code string) string {
+	t.Helper()
+	var name string
+	err := f.owner.QueryRow(context.Background(),
+		`SELECT name FROM workspace.roles WHERE tenant_id = $1::uuid AND code = $2`, f.tenantID, code).Scan(&name)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		t.Fatalf("read the role %s: %v", code, err)
+	}
+	return name
+}
+
+// A role an app suggests is created with its permissions when the app is
+// installed, and is the organisation's from then on: an upgrade hands it only
+// the codes the new version adds, and a role an administrator deleted stays
+// deleted.
+func TestASuggestedRoleIsPlacedOnceAndThenTheOrganisations(t *testing.T) {
+	f := newChoiceFixture(t)
+	read, write, grade := f.code("roles.read"), f.code("roles.write"), f.code("roles.grade")
+	teacher := "upch" + f.stamp + ".teacher"
+	v1 := withRoles(f.external("roles", "1.0.0", []string{read, write}),
+		nexus.RoleTemplate{Code: teacher, Name: "Багш", Permissions: []string{read, write}})
+	installer := appinstall.NewAppInstaller(f.app, nil, "1.0.0")
+	f.publish(t, installer, v1)
+
+	if err := installer.InstallApp(f.tenantCtx(), f.tenantID, v1.Slug, ""); err != nil {
+		t.Fatalf("install: %v", err)
+	}
+	if got := f.roleNamed(t, teacher); got != "Багш" {
+		t.Fatalf("the suggested role after install: %q", got)
+	}
+	f.wantHolders(t, write, "admin", teacher)
+
+	// The administrator narrows it; the next version adds a permission.
+	f.revoke(t, teacher, write)
+	f.publish(t, installer, withRoles(f.external("roles", "1.1.0", []string{read, write, grade}),
+		nexus.RoleTemplate{Code: teacher, Name: "Багш", Permissions: []string{read, write, grade}}))
+	f.upgrade(t, installer, v1.Slug)
+	f.wantHolders(t, write, "admin")
+	f.wantHolders(t, grade, "admin", teacher)
+
+	// Deleted, it is not put back by the version after.
+	if _, err := f.owner.Exec(context.Background(),
+		`DELETE FROM workspace.roles WHERE tenant_id = $1::uuid AND code = $2`, f.tenantID, teacher); err != nil {
+		t.Fatal(err)
+	}
+	f.publish(t, installer, withRoles(f.external("roles", "1.2.0", []string{read, write, grade}),
+		nexus.RoleTemplate{Code: teacher, Name: "Багш", Permissions: []string{read, write, grade}}))
+	f.upgrade(t, installer, v1.Slug)
+	if got := f.roleNamed(t, teacher); got != "" {
+		t.Errorf("a deleted suggested role came back as %q", got)
+	}
+}
+
+// An organisation that installed an app before it suggested roles gets them
+// with the upgrade that adds them.
+func TestAnUpgradeBringsTheRolesAnAppStartsToSuggest(t *testing.T) {
+	f := newChoiceFixture(t)
+	read := f.code("late.read")
+	clerk := "upch" + f.stamp + ".clerk"
+	v1 := f.external("late", "1.0.0", []string{read})
+	installer := appinstall.NewAppInstaller(f.app, nil, "1.0.0")
+	f.publish(t, installer, v1)
+	if err := installer.InstallApp(f.tenantCtx(), f.tenantID, v1.Slug, ""); err != nil {
+		t.Fatalf("install: %v", err)
+	}
+	f.publish(t, installer, withRoles(f.external("late", "1.1.0", []string{read}),
+		nexus.RoleTemplate{Code: clerk, Name: "Clerk", Permissions: []string{read}}))
+	f.sweep(t, installer, v1.ID)
+	if got := f.roleNamed(t, clerk); got != "Clerk" {
+		t.Fatalf("the role the upgrade suggests: %q", got)
+	}
+	f.wantHolders(t, read, "admin", "manager", clerk, "user")
+}

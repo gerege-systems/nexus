@@ -225,7 +225,7 @@ http_server_request_duration_seconds{http_request_method,http_route,http_respons
 Гадаад систем бүр нэг histogram-аар хэмжигдэнэ —
 `external_request_duration_seconds{system,operation,status}` — системийн нэр
 нь мөн адил хаалттай олонлог (`eid`, `esign`, `gemini`, `emailverify`, `gerege_api`,
-`registry`, `apns`, `fcm`), танихгүй нь `other`.
+`registry`, `apns`, `fcm`, `wns`), танихгүй нь `other`.
 
 Платформын үечилсэн ажил (session цэвэрлэгээ, гарын үсгийн stamp-ийн давталт,
 байгууллага устгах sweep, тохиргооны refresh гэх мэт — `async.Every`-ээр
@@ -997,3 +997,45 @@ go run ./cmd/oidc-signing-key -seal      # энгийн PEM үлдсэн бол
 түлхүүр JWKS-д 1ц15м (access token-ы TTL + кэш + JWKS max-age) нийтлэгдсээр
 байна. Relying party-ууд JWKS-ээ үл мэдэгдэх `kid` дээр дахин татах ёстой.
 Бинарь одоогоор Docker image-д ороогүй (`deploy/Dockerfile`).
+
+## Windows push (WNS)
+
+Windows desktop апп (Store-оос суулгасан, багцалсан) хаалттай үед ч хонхны мэдэгдлийг Windows toast-оор
+авна: апп нэвтрэх бүрд WNS channel URI-гаа `POST /push-tokens` (`provider: "WNS"`)-оор бүртгэж, push sweep
+түүн рүү илгээнэ. Яаж ажилладаг нь: [Мэйл ба push — WNS](systems/NOTIFY.md).
+
+**Итгэмжлэл хаанаас.** Partner Center → апп → **Product management → WNS/MPNS** хуудсанд:
+
+- **Package SID** (`ms-app://s-1-15-2-…`) → `WNS_PACKAGE_SID`.
+- Тэр хуудасны **App Registration portal** холбоосоор аппын бүртгэл рүү орж **client secret** үүсгэнэ →
+  файлд ганцаараа (мөр шилжүүлэг хамаагүй) бичээд замыг нь `WNS_SECRET_PATH`-д. Secret-ийг env-д шууд
+  бичихгүй, repo-д оруулахгүй; файлыг зөвхөн backend унших эрхтэйгээр mount хий
+  (жишээ `/run/secrets/wns-client-secret`).
+
+Хоёулаа хоосон бол Windows push унтраалттай; нэг нь л бол backend асахдаа
+`push: WNS is misconfigured; Windows computers hear nothing` гэж ERROR бичээд Windows руу илгээхгүй. Утгыг
+процесс эхлэхэд уншина — солисны дараа backend-ийг дахин асаа.
+
+**Ажиллаж байгааг шалгах.**
+
+1. Backend-ийн эхлэлийн логт `WNS is misconfigured` байхгүй, `none of APNs, FCM, WNS or Web Push is configured`
+   ч байхгүй.
+2. Windows апп-аар нэвтэрсний дараа channel бүртгэгдсэн:
+   ```sql
+   SELECT count(*) FROM workspace.push_tokens WHERE provider = 'WNS';
+   ```
+3. Аппыг хааж, тэр хүнд мэдэгдэл үүсгэ (жишээ нь тэмдэглэл хуваалц). 10 секундын дотор toast гарна;
+   мөрийн төлөв:
+   ```sql
+   SELECT push_state FROM registry.notifications WHERE user_id = '<хүний id>' ORDER BY created_at DESC LIMIT 1;
+   ```
+   `sent` байх ёстой. Toast дээр дарахад апп мэдэгдлийн холбоос руу нээгдэнэ.
+4. Хэмжүүр: `external_request_duration_seconds_count{system="wns"}` — `operation="token"` өдөрт нэг орчим,
+   `operation="push"` мэдэгдэл тутамд, `status="ok"`.
+
+**Татгалзвал.** Логт `Microsoft refused this deployment's WNS credentials` (нэг удаа, дараагийн амжилттай
+илгээлт хүртэл), мэдэгдэл `failed` — SID буруу, эсвэл secret-ийн хугацаа дууссан/солигдсон. Бүх channel
+`WNS 403` (WARN `Windows delivery failed`) бол SID өөр аппынх — Store-ийн апп биш багцын SID-ийг тавьсан. App
+Registration portal-д шинэ secret үүсгэж файлыг солиод backend-ийг дахин асаа. Portal secret-д дуусах хугацаа
+заасан бол түүнээс өмнө соль. Channel-ийн `404`/`410` нь апп устгагдсан эсвэл channel хугацаа дууссан гэсэн
+үг — token өөрөө устана, апп дараагийн нэвтрэлтээр шинийг бүртгэнэ.
