@@ -42,7 +42,9 @@ import { EidWait } from "./eid-wait";
  */
 // Between one answered poll and the next — see GAP in src/features/auth/eid-login.tsx.
 const GAP = 400,
-  RETRY = 2000;
+  RETRY = 2000,
+  // How many times a 403 («already used») is asked again before the page says the approval landed elsewhere.
+  SPENT_RETRIES = 3;
 // The API's own bounds (eidrp.ValidUserChallengeVerifier); anything else is
 // not sent rather than refused.
 export const VERIFIER = /^[A-Za-z0-9_-]{16,128}$/;
@@ -155,6 +157,7 @@ export default function EIDReturn({
     // One check at a time, as in src/features/auth/eid-login.tsx: the API holds each
     // poll open for up to 25s, so a fixed 2s interval stacked a dozen of them
     // per citizen and spent the per-IP poll limit that NAT neighbours share.
+    let again = 0;
     const loop = async () => {
       while (!stopped) {
         let pause = GAP;
@@ -191,14 +194,32 @@ export default function EIDReturn({
             setRefusal(failure.message || "");
             return;
           }
+          // Spent already. Signed in by then (another tab of this browser finished): on at once. Otherwise asked
+          // again a few times: the API signs this browser in again for a while when the answer of the poll that
+          // spent it never landed (eid_flow_refinish, docs/LOGIN_PATHS.md), and a poll that came at the same
+          // instant as that one finds it not yet written down.
           if (failure?.status === 403) {
-            void settle("web.eid.returned_elsewhere");
-            return;
+            const already = await calls.current.signedIn().then(
+              () => true,
+              () => false,
+            );
+            if (stopped || gone) return;
+            if (already) {
+              halt();
+              done();
+              return;
+            }
+            if (++again > SPENT_RETRIES) {
+              void settle("web.eid.returned_elsewhere");
+              return;
+            }
+            pause = RETRY / 2;
+          } else {
+            // Anything else is transient; the next round asks again — after the
+            // old 2s, so a failure that comes back at once (offline, 429) does
+            // not turn into a request every GAP.
+            pause = RETRY;
           }
-          // Anything else is transient; the next round asks again — after the
-          // old 2s, so a failure that comes back at once (offline, 429) does
-          // not turn into a request every GAP.
-          pause = RETRY;
         }
         await new Promise((resolve) => setTimeout(resolve, pause));
       }

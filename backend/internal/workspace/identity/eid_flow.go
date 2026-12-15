@@ -13,7 +13,10 @@ import (
 	"time"
 
 	eidflow "github.com/gerege-systems/nexus/backend/internal/platform/eid/flow"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/platform/eid/rp"
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 )
 
@@ -169,4 +172,59 @@ func (f spentFlow) giveBack() {
 	if err := f.flows.Reopen(ctx, f.sessionID, f.token); err != nil {
 		slog.Error("could not give back an e-ID flow after a failed finish", "error", err)
 	}
+}
+
+// recordEIDFinish notes whom this flow's first finish signed in, so the same browser may finish it again for a while
+// (eidflow.RefinishWindow). A failure is logged and nothing more: the sign-in it follows has already worked.
+func (h *Handlers) recordEIDFinish(r *http.Request, sessionID, echoed, userID, tenantID, challenge string) {
+	ref, ok := h.flows.(eidflow.Refinisher)
+	if !ok {
+		return
+	}
+	who := eidflow.Finished{UserID: userID, TenantID: tenantID, Challenge: challenge}
+	if err := ref.Record(r.Context(), sessionID, eidflow.Token(r, echoed), who); err != nil {
+		slog.Warn("could not record an e-ID sign-in for its second finish", "error", err)
+	}
+}
+
+// refinishEIDSignIn signs the person a spent flow signed in in again, when the request holds the very flow token that
+// spent it less than eidflow.RefinishWindow ago — the browser that started the sign-in, nobody else (the token is an
+// HttpOnly cookie, or a native client's own echo). The first finish's answer carries the session cookie; when it never
+// landed — a poll called off as its tab hid, a browser iOS suspended, the tab e-ID's app opened asking a moment after
+// the one that hid (mutar.mn prod, iPhone Chrome and Safari, 2026-12-15) — the approval was burnt with nobody signed
+// in, and the CA forgets a session once it has been read. A return that carries a verifier must carry this approval's.
+// It answers when it returns true; false leaves the request to the ordinary poll (whose refusal is the old 403).
+func (h *Handlers) refinishEIDSignIn(w http.ResponseWriter, r *http.Request, sessionID, echoed, verifier string) bool {
+	ref, ok := h.flows.(eidflow.Refinisher)
+	if !ok {
+		return false
+	}
+	token := eidflow.Token(r, echoed)
+	if token == "" {
+		return false
+	}
+	if outcome, err := h.flows.Check(r.Context(), sessionID, token); err != nil || outcome != eidflow.Spent {
+		return false
+	}
+	who, err := ref.Refinish(r.Context(), sessionID, token)
+	if err != nil {
+		slog.Warn("could not read an e-ID sign-in for its second finish", "error", err)
+		return false
+	}
+	if who == nil {
+		return false
+	}
+	if verifier != "" && !coreeid.UserChallengeMatches(verifier, who.Challenge) {
+		return false
+	}
+	session, expiresAt, err := h.authn.IssueSession(r, who.UserID, who.TenantID, "eid-app")
+	if err != nil {
+		auth.ReportSessionFailure(w, err)
+		return true
+	}
+	eidflow.ClearCookie(w, eidFlowPath)
+	auth.SetSessionCookie(w, session, expiresAt)
+	audit.Record(r.Context(), who.TenantID, who.UserID, "auth.eid_app_login_refinished", "eid", map[string]any{"method": "eid-app"})
+	httpx.JSON(w, http.StatusOK, map[string]any{"state": "COMPLETE", "expires_at": expiresAt})
+	return true
 }

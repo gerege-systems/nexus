@@ -33,6 +33,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -230,4 +231,71 @@ func Refusal(outcome Outcome) (int, string) {
 		return http.StatusForbidden, "this e-ID approval has already been used"
 	}
 	return http.StatusForbidden, "this e-ID session was started by another client"
+}
+
+// RefinishWindow is how long after the first finish the same token may sign the same person in again (migration
+// 00242). The first finish's answer carries the session cookie; when that answer never lands — a poll called off as
+// its tab hid, a browser iOS suspended, a tab closed — the approval would be burnt with nobody signed in, and the CA
+// forgets a session once it has been read. Two minutes covers the return tab e-ID's app opens and the starting tab
+// shown again.
+const RefinishWindow = 2 * time.Minute
+
+// Finished is whom a flow's first finish signed in, as Refinish reads it back.
+type Finished struct {
+	UserID    string `json:"user_id"`
+	TenantID  string `json:"tenant_id"`
+	Challenge string `json:"challenge"`
+}
+
+// Refinisher keeps whom a finished flow signed in, so the same token may finish it again within RefinishWindow. A
+// separate interface: only a sign-in uses it (a link or a binding is done once), and handler fakes need not grow it.
+type Refinisher interface {
+	// Record notes whom the flow token's finish signed in. Called once the session is issued.
+	Record(ctx context.Context, sessionID, token string, who Finished) error
+	// Refinish answers whom the flow signed in when token spent it less than RefinishWindow ago; nil otherwise.
+	Refinish(ctx context.Context, sessionID, token string) (*Finished, error)
+}
+
+func (s dbStore) Record(ctx context.Context, sessionID, token string, who Finished) error {
+	if s.db == nil {
+		return ErrNoDatabase
+	}
+	sessionID, token = strings.TrimSpace(sessionID), strings.TrimSpace(token)
+	if sessionID == "" || token == "" {
+		return nil
+	}
+	var recorded bool
+	if err := s.db.QueryRow(ctx,
+		`SELECT registry.eid_flow_record($1::varchar(64), $2::varchar(64), $3::uuid, $4::uuid, $5::varchar(256))`,
+		sessionID, secrethash.Hex(token), who.UserID, who.TenantID, who.Challenge).Scan(&recorded); err != nil {
+		return fmt.Errorf("eidflow: record the finish: %w", err)
+	}
+	return nil
+}
+
+func (s dbStore) Refinish(ctx context.Context, sessionID, token string) (*Finished, error) {
+	if s.db == nil {
+		return nil, ErrNoDatabase
+	}
+	sessionID, token = strings.TrimSpace(sessionID), strings.TrimSpace(token)
+	if sessionID == "" || len(sessionID) > 64 || token == "" {
+		return nil, nil
+	}
+	var raw *string
+	if err := s.db.QueryRow(ctx,
+		`SELECT registry.eid_flow_refinish($1::varchar(64), $2::varchar(64), $3::interval)::text`,
+		sessionID, secrethash.Hex(token), RefinishWindow.String()).Scan(&raw); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("eidflow: read the finish: %w", err)
+	}
+	if raw == nil {
+		return nil, nil
+	}
+	var who Finished
+	if err := json.Unmarshal([]byte(*raw), &who); err != nil || who.UserID == "" || who.TenantID == "" {
+		return nil, nil
+	}
+	return &who, nil
 }
