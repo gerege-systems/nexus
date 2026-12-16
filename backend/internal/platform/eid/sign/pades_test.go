@@ -447,3 +447,69 @@ func TestTheVerifyLinkComesWithTheDocument(t *testing.T) {
 		t.Fatalf("verify link %q, %v", got.VerifyURL, err)
 	}
 }
+
+// PIN2 reaches the phone once the certificate is chosen, whether or not the
+// browser polls: a signer in e-ID's app on the same phone has left the page,
+// which stops asking. Before, PIN2 waited for the page's next poll.
+func TestPIN2IsAskedOnceTheCertificateIsChosenWithoutTheBrowsersPoll(t *testing.T) {
+	ca, u, _, _ := newPDFCeremony(t)
+	var followed func()
+	u.follow = func(f func()) { followed = f }
+	ctx := context.Background()
+	started, err := u.Init(ctx, "МА74101813", "Иргэн", "гэрээ.pdf", []byte("%PDF-1.7 гэрээ"), "", "", "", PDFLook{})
+	if err != nil {
+		t.Fatalf("initiate: %v", err)
+	}
+	if followed == nil {
+		t.Fatal("a ceremony that starts with the certificate choice is not followed")
+	}
+	followed()
+	if ca.signStarts != 1 || !strings.HasSuffix(ca.signPath, "/signature/notification/linked/PNOMN-111949212017-MOCK-Q") {
+		t.Fatalf("after the choice, with no poll: %d PIN2 prompts at %q; want one, of the device that chose", ca.signStarts, ca.signPath)
+	}
+	if st, _ := u.loadState(ctx, started.SessionID); st.Stage != stageSign || st.State != "running" {
+		t.Fatalf("stage %q, state %q; want PIN2 asked and the ceremony running", st.Stage, st.State)
+	}
+	// The browser's polls go on as before, and PIN2 is not asked twice.
+	if state, err := u.Poll(ctx, "МА74101813", started.SessionID); err != nil || state != "completed" {
+		t.Fatalf("poll after PIN2 = %q, %v; want completed", state, err)
+	}
+	if ca.signStarts != 1 {
+		t.Errorf("PIN2 was asked %d times", ca.signStarts)
+	}
+}
+
+// A ceremony that goes straight to PIN2 has nothing to follow.
+func TestACeremonyStraightToPIN2IsNotFollowed(t *testing.T) {
+	ca, u, _, _ := newPDFCeremony(t)
+	ca.certsForbidden = false
+	followed := false
+	u.follow = func(func()) { followed = true }
+	if _, err := u.Init(context.Background(), "МА74101813", "Иргэн", "гэрээ.pdf", []byte("%PDF-1.7 гэрээ"), "", "", "", PDFLook{}); err != nil {
+		t.Fatalf("initiate: %v", err)
+	}
+	if followed {
+		t.Error("a ceremony with PIN2 asked at once was followed")
+	}
+}
+
+// A poll whose PIN2 request e-ID refused, because a concurrent poll's was
+// taken first, waits for that poll's save rather than failing the ceremony.
+func TestAPollThatLostThePIN2RaceWaitsForTheWinnersSave(t *testing.T) {
+	_, u, _, _ := newPDFCeremony(t)
+	ctx := context.Background()
+	started, err := u.Init(ctx, "МА74101813", "Иргэн", "гэрээ.pdf", []byte("%PDF-1.7 гэрээ"), "", "", "", PDFLook{})
+	if err != nil {
+		t.Fatalf("initiate: %v", err)
+	}
+	st, _ := u.loadState(ctx, started.SessionID)
+	go func() {
+		time.Sleep(300 * time.Millisecond)
+		won := st
+		won.Stage, won.V3SessionID = stageSign, "sign-1"
+		_ = u.saveState(ctx, started.SessionID, won)
+	}()
+	if !u.advancedElsewhere(ctx, started.SessionID) {
+		t.Fatal("the winner's save 300 ms later was not waited for")
+	}
+}

@@ -241,6 +241,9 @@ type usecase struct {
 	// later runs work the caller need not wait for (e-ID's registration);
 	// tests run it at once.
 	later func(func())
+	// follow runs followChoice beside the request that started the ceremony;
+	// tests run it when they choose.
+	follow func(func())
 	// noPKIReadUntil is when to ask e-ID for certificates again after it refused (unix ns).
 	noPKIReadUntil atomic.Int64
 }
@@ -266,6 +269,7 @@ func NewUsecase(store cache, cfg Config) (Usecase, error) {
 		completePAdES: pades.Complete,
 		assetClient:   newAssetFetchClient(15 * time.Second),
 		later:         func(f func()) { async.Go("eidsign-register", f) },
+		follow:        func(f func()) { async.Go("eidsign-follow-choice", f) },
 	}, nil
 }
 
@@ -322,6 +326,10 @@ func (u *usecase) Init(ctx context.Context, regNo, fullName, filename string, pd
 	if err := u.saveState(ctx, sessionID, st); err != nil {
 		return InitResult{}, fmt.Errorf("eidsign: store the session: %w", err)
 	}
+	if st.Stage == stageCert {
+		regNo, until := st.RegNo, st.ExpiresAt
+		u.follow(func() { u.followChoice(sessionID, regNo, until) })
+	}
 	return InitResult{
 		SessionID: sessionID, DocumentHash: digestB64,
 		VerificationCode: code, Filename: filename, DeviceLink: st.DeviceLink,
@@ -361,12 +369,12 @@ func (u *usecase) Poll(ctx context.Context, ownerRegNo, sessionID string) (strin
 			return "running", nil
 		}
 		if aerr != nil {
-			// Two polls at once both see the choice answered; e-ID takes the
-			// first PIN2 request and refuses the second (CERT_CHOICE_INVALID).
-			// The loser must not fail the ceremony the winner has advanced.
-			// ponytail: a narrow window remains before the winner's save; a
-			// row lock if concurrent polls ever lose ceremonies.
-			if cur, lerr := u.loadState(ctx, sessionID); lerr == nil && cur.Stage == stageSign {
+			// Two polls at once both see the choice answered (the browser's and
+			// followChoice's, often); e-ID takes the first PIN2 request and
+			// refuses the second (CERT_CHOICE_INVALID). The loser must not fail
+			// the ceremony the winner has advanced, and the winner saves only
+			// once its own request is answered: the loser waits for that save.
+			if u.advancedElsewhere(ctx, sessionID) {
 				return "running", nil
 			}
 			slog.ErrorContext(ctx, "eidsign: the document could not be put to the citizen for PIN2; the ceremony is failed",

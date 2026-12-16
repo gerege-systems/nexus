@@ -61,6 +61,8 @@ func newTestUsecase(t *testing.T, handler http.HandlerFunc) (*usecase, *memoryCa
 	u := built.(*usecase)
 	// Background work runs at once, so a test sees what it did.
 	u.later = func(f func()) { f() }
+	// followChoice runs only where a test runs it (followed).
+	u.follow = func(func()) {}
 	return u, store
 }
 
