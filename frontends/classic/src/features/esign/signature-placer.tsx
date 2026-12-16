@@ -25,9 +25,10 @@ type PdfPage = {
 
 export async function openPDF(bytes: ArrayBuffer): Promise<Doc> {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
-  pdfjs.GlobalWorkerOptions.workerPort ??= new Worker(new URL("pdfjs-dist/legacy/build/pdf.worker.min.mjs", import.meta.url), {
-    type: "module",
-  });
+  // A classic worker, not { type: "module" }: Turbopack bundles the worker into a classic
+  // script whose bootstrap calls importScripts(), which a module worker refuses. pdf.js then
+  // never hears "ready" and getDocument() never settles: the viewer stays on «ачаалж байна».
+  pdfjs.GlobalWorkerOptions.workerPort ??= new Worker(new URL("pdfjs-dist/legacy/build/pdf.worker.min.mjs", import.meta.url));
   const task = pdfjs.getDocument({
     data: new Uint8Array(bytes),
     useSystemFonts: true,

@@ -24,7 +24,8 @@
  */
 
 // Bumping this name is what retires everything cached by the previous worker.
-const CACHE = "gerege-nexus-shell-v3";
+// v4: retires v3, which could hold a worker script a worker then hung on (see below).
+const CACHE = "gerege-nexus-shell-v4";
 
 // The offline page is plain HTML with no bundle behind it. It has to render
 // when nothing else can, which rules out anything that needs the app to boot.
@@ -74,6 +75,13 @@ self.addEventListener("fetch", (event) => {
   // A cache keyed only by URL cannot tell one person's POST from another's, and
   // has nothing useful to say about one anyway.
   if (request.method !== "GET") return;
+
+  // A worker's own script goes to the network (and the HTTP cache) untouched. Served from
+  // this cache, Turbopack's worker bootstrap (/_next/static/chunks/turbopack-worker-*.js,
+  // its parameters in the URL's #fragment) hung: the worker neither ran nor reported an
+  // error, and the e-sign viewer stayed on its loading line until the entry was deleted.
+  // A worker script is fetched once per worker; there is nothing to gain from storing it.
+  if (request.destination === "worker" || request.destination === "sharedworker") return;
 
   const url = new URL(request.url);
 
