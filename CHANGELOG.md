@@ -6,6 +6,43 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.198.0] - 2026-12-21
+
+### Added — Консолын хэмжүүрийг хуваалцсан Prometheus дээр job-оор шүүх (`PROMETHEUS_SELECTOR`) (2026-12-21)
+
+**Юу.** Хоёр шинэ тохиргоо:
+- `observability.prometheus_selector` (`PROMETHEUS_SELECTOR`): консолын асуулга бүрийн хэмжүүр бүрт нэмэгдэх label matcher-ууд, хаалтгүй — жишээ нь `job="geregeapp"`.
+- `observability.prometheus_host_selector` (`PROMETHEUS_HOST_SELECTOR`): хост ба өгөгдлийн сангийн хэмжүүрт (`node_*`, `pg_*`, `redis_*`) нэмэгдэх шүүлтүүр. Хоосон бол эхнийх нь хэрэглэгдэнэ.
+
+Хоёулаа хоосон байвал өмнөх зан төлөв хэвээр.
+
+**Яагаад.** Консолын асуулгууд (`backend/internal/console/observability`) job-оор шүүдэггүй. Core-prod-ийн obs Prometheus-ийг хэд хэдэн суулгац хуваалцдаг тул geregeapp.mn-ийн консол petronet-api-ийн `http_server_request_duration_seconds_*` цувааг өөрийнх мэт нийлүүлж харуулах байсан. 2026-12-21-нд энэ шалтгаанаар `PROMETHEUS_URL`-ийг тохируулаагүй орхисон.
+
+**Хаана.**
+- `scope.go`: шүүлтүүрийг асуулга бүрийн хэмжүүр бүрт оруулна.
+- Асуулга бүр хэмжүүрээ `name{}` хэлбэрээр бичдэг болсон.
+- `settings.Spec.Check` ба `settings.LabelMatchers`: утгыг шалгана. Консол бичихдээ, store уншихдаа хоёуланд нь хэрэглэгдэнэ.
+- Тохиргоонд буруу утга оруулбал шүүлтүүргүй асуулга явахгүй, самбар «уншиж чадсангүй» гэж харуулна (fail closed).
+- `.env.example`, [`docs/systems/MONITORING.md`](docs/systems/MONITORING.md).
+
+**Шалгалт.** `go test ./internal/console/observability ./internal/platform/settings`:
+- `TestEveryMetricHasBraces`, `TestInjectSelectorsScopesEveryMetric`, `TestSelectorFailsClosed`.
+- `TestLabelMatchers`: injection оролдлогууд татгалзагдаж байгааг шалгана.
+
+### Fixed — «Гарын үсэг зурах»-ын баримт «ачаалж байна»-аас цааш гарахгүй байсан (2026-12-15)
+
+- **Юу:** pdf.js-ийн worker-ийг `{ type: "module" }`-гүй, classic-аар асаана (`frontends/modern`, `frontends/classic`: `features/esign/signature-placer.tsx`).
+- **Яагаад:** Turbopack worker-ийг `importScripts()` дууддаг classic скрипт болгож bundle хийдэг; module worker үүнийг татгалзаж («Module scripts don't support importScripts()») унана. pdf.js «ready»-г хэзээ ч сонсохгүй тул `getDocument()` дуусдаггүй, баримт зурагдахгүй.
+- **Шалгасан:** gerege.net-ийн production chunk-ууд дээр: module worker `importScripts` алдаагаар унана, classic worker pdf.js-ийн «ready»-г илгээнэ. Засварын дараах `next build`-ийн bundle-д worker сонголтгүй үүснэ.
+- **Мөн (2026-12-16):** classic worker-той ч хуучин зочилсон браузерт баримт «ачаалж байна» хэвээр байв.
+  Service worker (`public/sw.js`) Turbopack-ийн worker bootstrap-ийг (`turbopack-worker-*.js`, параметр нь
+  URL-ийн `#`-д) кэшээсээ өгөхөд worker ажиллахгүй, алдаа ч мэдээлэхгүй гацаж байсан; тэр ганц кэшийн
+  бичлэгийг устгахад засагдав. Одоо service worker worker-ийн скриптэд (`destination` `worker`,
+  `sharedworker`) огт хүрэхгүй, кэшийн нэр `gerege-nexus-shell-v4` болж хуучин `v3` (гацаасан бичлэгтэйгээ)
+  дараагийн зочлолтод устна. Шалгасан: gerege.net-ийн build-ийг локалаар, шинэ Chrome profile-оор — worker
+  «ready» илгээж, кэшэд worker-ийн скрипт хадгалагдахгүй, зөвхөн `v4` үлдэнэ. Хуучин бичлэг яаж гацдагийг
+  дахин үүсгэж чадаагүй.
+
 ## [1.197.0] - 2026-12-15
 
 ### Added — Windows компьютерт push мэдэгдэл (WNS) (2026-12-15)
