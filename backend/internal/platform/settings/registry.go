@@ -85,6 +85,11 @@ type Spec struct {
 	// Description is shown beside the field in the console. Write it for the
 	// operator at three in the morning, not for the developer who added it.
 	Description string `json:"description"`
+	// Check narrows a string setting further than "any text": a value that
+	// is spliced into something else (a PromQL selector) must have the shape
+	// that splice expects. Consulted by Validate, so the console refuses it on
+	// write and the store ignores it on read, like every other kind's check.
+	Check func(string) error `json:"-"`
 }
 
 // registry is every setting this build knows about.
@@ -181,7 +186,11 @@ func (s Spec) Validate(value string) error {
 		return fmt.Errorf("%q is not one of %s", value, strings.Join(s.Options, ", "))
 	case KindString:
 		// Anything, including empty: a string setting whose empty value means
-		// "unset" is a common and useful shape.
+		// "unset" is a common and useful shape. A setting with a Check is
+		// narrower, and empty still means unset.
+		if s.Check != nil && value != "" {
+			return s.Check(value)
+		}
 	}
 	return nil
 }

@@ -192,9 +192,14 @@ func (o Overview) withLists() Overview {
 // are the four numbers a person wants in the first five seconds, and they have
 // to mean the same thing on this screen as they do in Grafana.
 const (
-	rpsQuery       = `sum(rate(http_server_request_duration_seconds_count[5m]))`
-	errorRateQuery = `sum(rate(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[5m])) / clamp_min(sum(rate(http_server_request_duration_seconds_count[5m])), 0.001)`
-	p95Query       = `histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket[5m])))`
+	rpsQuery       = `sum(rate(http_server_request_duration_seconds_count{}[5m]))`
+	errorRateQuery = `sum(rate(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[5m])) / clamp_min(sum(rate(http_server_request_duration_seconds_count{}[5m])), 0.001)`
+	p95Query       = `histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{}[5m])))`
+
+	// One external system's light; %q is the system's name.
+	externalErrorRateQuery = `sum(rate(external_request_duration_seconds_count{system=%q,status="error"}[15m])) / ` +
+		`clamp_min(sum(rate(external_request_duration_seconds_count{system=%q}[15m])), 0.001)`
+	externalP95Query = `histogram_quantile(0.95, sum by (le) (rate(external_request_duration_seconds_bucket{system=%q}[15m])))`
 )
 
 func (s *Service) apiHealth(ctx context.Context) APIHealth {
@@ -224,13 +229,8 @@ func (s *Service) externalSystems(ctx context.Context) []SystemDot {
 	systems := []string{"eid", "esign", "gemini", "emailverify", "gerege_api", "registry", "apns", "fcm", "wns"}
 	dots := make([]SystemDot, 0, len(systems))
 	for _, system := range systems {
-		errorRate, sawErrors, errErr := instantSample(ctx, fmt.Sprintf(
-			`sum(rate(external_request_duration_seconds_count{system=%q,status="error"}[15m])) / `+
-				`clamp_min(sum(rate(external_request_duration_seconds_count{system=%q}[15m])), 0.001)`,
-			system, system))
-		p95, sawLatency, p95Err := instantSample(ctx, fmt.Sprintf(
-			`histogram_quantile(0.95, sum by (le) (rate(external_request_duration_seconds_bucket{system=%q}[15m])))`,
-			system))
+		errorRate, sawErrors, errErr := instantSample(ctx, fmt.Sprintf(externalErrorRateQuery, system, system))
+		p95, sawLatency, p95Err := instantSample(ctx, fmt.Sprintf(externalP95Query, system))
 		if errErr != nil && p95Err != nil {
 			continue
 		}
@@ -251,17 +251,7 @@ func (s *Service) externalSystems(ctx context.Context) []SystemDot {
 }
 
 func (s *Service) infrastructure(ctx context.Context) []Gauge {
-	type spec struct {
-		name, unit, query string
-		warning, critical float64
-	}
-	specs := []spec{
-		{"disk", "%", `100 - (min(node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"}) / min(node_filesystem_size_bytes{fstype!~"tmpfs|overlay"}) * 100)`, 80, 90},
-		{"memory", "%", `100 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes * 100)`, 85, 95},
-		{"postgres_connections", "%", `sum(pg_stat_activity_count) / clamp_min(max(pg_settings_max_connections), 1) * 100`, 70, 85},
-		{"redis_memory", "%", `redis_memory_used_bytes / clamp_min(redis_memory_max_bytes, 1) * 100`, 80, 90},
-	}
-
+	specs := infraGauges
 	gauges := make([]Gauge, 0, len(specs))
 	for _, item := range specs {
 		value, measured, err := instantSample(ctx, item.query)
@@ -283,6 +273,18 @@ func (s *Service) infrastructure(ctx context.Context) []Gauge {
 		})
 	}
 	return gauges
+}
+
+// infraGauges are the host and datastore gauges. A package variable so the
+// tests can hold every query in this package to the scoping rule (scope.go).
+var infraGauges = []struct {
+	name, unit, query string
+	warning, critical float64
+}{
+	{"disk", "%", `100 - (min(node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"}) / min(node_filesystem_size_bytes{fstype!~"tmpfs|overlay"}) * 100)`, 80, 90},
+	{"memory", "%", `100 - (node_memory_MemAvailable_bytes{} / node_memory_MemTotal_bytes{} * 100)`, 85, 95},
+	{"postgres_connections", "%", `sum(pg_stat_activity_count{}) / clamp_min(max(pg_settings_max_connections{}), 1) * 100`, 70, 85},
+	{"redis_memory", "%", `redis_memory_used_bytes{} / clamp_min(redis_memory_max_bytes{}, 1) * 100`, 80, 90},
 }
 
 // tone turns a number into a colour. One function so that "amber" means the
@@ -366,6 +368,10 @@ func instantSample(ctx context.Context, query string) (float64, bool, error) {
 				Value []any `json:"value"`
 			} `json:"result"`
 		} `json:"data"`
+	}
+	query, err := scopeQuery(query)
+	if err != nil {
+		return 0, false, err
 	}
 	address := base + "/api/v1/query?query=" + url.QueryEscape(query)
 	if err := getJSON(ctx, address, &payload); err != nil {
