@@ -33,13 +33,13 @@ var seriesQueries = map[string]seriesSpec{
 	"rps":                  {query: rpsQuery},
 	"error_rate":           {query: errorRateQuery},
 	"p95":                  {query: p95Query},
-	"requests_by_status":   {query: `sum by (http_response_status_code) (rate(http_server_request_duration_seconds_count[5m]))`, by: "http_response_status_code"},
-	"external_error_rate":  {query: `sum by (system) (rate(external_request_duration_seconds_count{status="error"}[15m])) / clamp_min(sum by (system) (rate(external_request_duration_seconds_count[15m])), 0.001)`, by: "system"},
-	"external_p95":         {query: `histogram_quantile(0.95, sum by (system, le) (rate(external_request_duration_seconds_bucket[15m])))`, by: "system"},
+	"requests_by_status":   {query: `sum by (http_response_status_code) (rate(http_server_request_duration_seconds_count{}[5m]))`, by: "http_response_status_code"},
+	"external_error_rate":  {query: `sum by (system) (rate(external_request_duration_seconds_count{status="error"}[15m])) / clamp_min(sum by (system) (rate(external_request_duration_seconds_count{}[15m])), 0.001)`, by: "system"},
+	"external_p95":         {query: `histogram_quantile(0.95, sum by (system, le) (rate(external_request_duration_seconds_bucket{}[15m])))`, by: "system"},
 	"cpu":                  {query: `100 - (avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)`},
-	"memory":               {query: `100 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes * 100)`},
+	"memory":               {query: `100 - (node_memory_MemAvailable_bytes{} / node_memory_MemTotal_bytes{} * 100)`},
 	"disk":                 {query: `100 - (min(node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"}) / min(node_filesystem_size_bytes{fstype!~"tmpfs|overlay"}) * 100)`},
-	"postgres_connections": {query: `sum(pg_stat_activity_count) / clamp_min(max(pg_settings_max_connections), 1) * 100`},
+	"postgres_connections": {query: `sum(pg_stat_activity_count{}) / clamp_min(max(pg_settings_max_connections{}), 1) * 100`},
 }
 
 // The windows a chart may ask for, each with the step that keeps a line at a
@@ -128,8 +128,12 @@ func rangeQuery(ctx context.Context, spec seriesSpec, start, end time.Time, step
 			} `json:"result"`
 		} `json:"data"`
 	}
+	scoped, err := scopeQuery(spec.query)
+	if err != nil {
+		return nil, err
+	}
 	query := url.Values{
-		"query": {spec.query},
+		"query": {scoped},
 		"start": {strconv.FormatInt(start.Unix(), 10)},
 		"end":   {strconv.FormatInt(end.Unix(), 10)},
 		"step":  {strconv.FormatInt(int64(step/time.Second), 10)},

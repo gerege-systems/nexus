@@ -97,6 +97,11 @@ const (
 	PrometheusURL   = "observability.prometheus_url"
 	AlertmanagerURL = "observability.alertmanager_url"
 	GrafanaURL      = "observability.grafana_url"
+	// PrometheusSelector and PrometheusHostSelector scope the console's
+	// queries on a Prometheus that other deployments share (scope.go in
+	// internal/console/observability).
+	PrometheusSelector     = "observability.prometheus_selector"
+	PrometheusHostSelector = "observability.prometheus_host_selector"
 
 	// The two ways in the sign-in card offers, each switchable from the
 	// console: e-ID, and a username (or e-mail) with its password. Read through
@@ -383,6 +388,24 @@ func init() {
 		Env:  "PROMETHEUS_URL",
 		Description: "Консол энэ суулгацын хэмжүүрийг хаанаас уншихыг заана. Хоосон бол " +
 			"хэмжүүрийн хэсэг «тохируулаагүй» гэж харагдана.",
+	})
+	Register(Spec{
+		Key:   PrometheusSelector,
+		Kind:  KindString,
+		Env:   "PROMETHEUS_SELECTOR",
+		Check: LabelMatchers,
+		Description: "Prometheus-ийг өөр суулгацуудтай хуваалцдаг бол консол зөвхөн энэ суулгацын " +
+			"цувааг уншихын тулд хүсэлт бүрийн хэмжүүрт нэмэх label шүүлтүүр, хаалтгүй — жишээ нь " +
+			`job="geregeapp"` + ". Хоосон бол шүүлтүүргүй (Prometheus зөвхөн энэ суулгацынх үед).",
+	})
+	Register(Spec{
+		Key:   PrometheusHostSelector,
+		Kind:  KindString,
+		Env:   "PROMETHEUS_HOST_SELECTOR",
+		Check: LabelMatchers,
+		Description: "Хост ба өгөгдлийн сангийн хэмжүүрт (node_*, pg_*, redis_*) нэмэх label шүүлтүүр — " +
+			"тэдгээрийг өөр job уншдаг тул, жишээ нь " + `instance="10.131.0.20"` + ". Хоосон бол " +
+			"дээрх шүүлтүүрийг хэрэглэнэ.",
 	})
 	Register(Spec{
 		Key:         AlertmanagerURL,
