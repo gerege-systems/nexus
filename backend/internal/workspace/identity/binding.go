@@ -355,6 +355,22 @@ func (h *Handlers) HandleBindingEIDPoll(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
+	var claims map[string]any
+	_ = json.Unmarshal(binding.Claims, &claims)
+
+	// A Gerege platform's launch says which citizen it opened for; somebody
+	// else's e-ID may not take that account on (EmbedHost.SamePerson). The
+	// approval and the parked identity are both spent: whoever was talked into
+	// approving a stranger's launch has nothing left here to approve again.
+	if h.samePersonHost(binding.Issuer) && (result.Identity.GeID == 0 || result.Identity.GeID != geIDOf(claims)) {
+		slog.Warn("refused a binding: the e-ID is not the person the host opened this for", "issuer", binding.Issuer)
+		h.dropBinding(r.Context(), w, binding)
+		httpx.ErrorCode(w, http.StatusForbidden, "SIGN_IN_REFUSED",
+			"Энэ e-ID "+h.BindingProviderName(binding.Issuer)+"-д нэвтэрсэн хүнийх биш байна. / "+
+				"This e-ID is not the person signed in to "+h.BindingProviderName(binding.Issuer)+".")
+		return
+	}
+
 	// e-ID decides which account this is. A citizen who already has one here is
 	// linked to it rather than given a second — which is the case that makes
 	// this flow worth having: somebody who signed in with e-ID last month and
@@ -368,8 +384,6 @@ func (h *Handlers) HandleBindingEIDPoll(w http.ResponseWriter, r *http.Request) 
 	h.accounts.LinkEIDIdentity(r.Context(), userID, result.Identity)
 
 	// And the provider identity that started all this, with everything it said.
-	var claims map[string]any
-	_ = json.Unmarshal(binding.Claims, &claims)
 	h.linkSSOIdentity(r.Context(), userID, binding.Issuer, &ssoclient.Identity{
 		Subject: binding.Subject,
 		Email:   binding.Email,
@@ -379,15 +393,7 @@ func (h *Handlers) HandleBindingEIDPoll(w http.ResponseWriter, r *http.Request) 
 		EmailVerified: binding.Email != "",
 	})
 
-	// Spent. The row held verified claims about somebody and has no further
-	// use; leaving it would be leaving a copy of their identity behind.
-	if _, err := h.db.Exec(r.Context(),
-		`DELETE FROM registry.identity_binding_sessions WHERE token_hash = $1`, binding.TokenHash); err != nil {
-		slog.Warn("could not clear a spent binding", "error", err)
-	}
-	// And the browser's half with it: the row it answered for is gone,
-	// whether or not the session below is issued.
-	clearBindingCookie(w)
+	h.dropBinding(r.Context(), w, binding)
 
 	token, expiresAt, err := h.authn.IssueSession(r, userID, tenantID, "bind-eid")
 	if err != nil {
@@ -408,6 +414,18 @@ func (h *Handlers) HandleBindingEIDPoll(w http.ResponseWriter, r *http.Request) 
 	})
 }
 
+// dropBinding forgets a parked identity that is done with. The row held
+// verified claims about somebody and has no further use; leaving it would be
+// leaving a copy of their identity behind. The browser's half goes with it: the
+// row it answered for is gone, whether or not a session is issued.
+func (h *Handlers) dropBinding(ctx context.Context, w http.ResponseWriter, binding *pendingBinding) {
+	if _, err := h.db.Exec(ctx,
+		`DELETE FROM registry.identity_binding_sessions WHERE token_hash = $1`, binding.TokenHash); err != nil {
+		slog.Warn("could not clear a spent binding", "error", err)
+	}
+	clearBindingCookie(w)
+}
+
 // SweepExpiredBindings clears abandoned attempts. Nothing depends on a dead
 // row being gone promptly — it cannot be redeemed once it has expired — but it
 // carries verified claims about a person, so it does not get to sit there.
@@ -415,6 +433,9 @@ func (h *Handlers) SweepExpiredBindings(ctx context.Context) {
 	if _, err := h.db.Exec(ctx,
 		`DELETE FROM registry.identity_binding_sessions WHERE expires_at < NOW()`); err != nil {
 		slog.Warn("could not sweep expired identity bindings", "error", err)
+	}
+	if _, err := h.db.Exec(ctx, `DELETE FROM registry.embed_launches WHERE expires_at < NOW()`); err != nil {
+		slog.Warn("could not sweep spent embed launches", "error", err)
 	}
 	// The e-ID relying party's per-session records age out on the same clock,
 	// and so do the flows that tie a session to its client.

@@ -111,6 +111,9 @@ var platformTables = map[string]table{
 	"feature_flag_overrides":    {"operator", "control plane"},
 	"feature_flags":             {"operator", "control plane"},
 	"identity_binding_sessions": {"operator", "identity"},
+	// The launch tokens a host's mini app already traded, until they expire.
+	// Reached with no session, like the binding above. Migration 00244.
+	"embed_launches": {"operator", "identity"},
 	// What the eID relying party sent per session, read back to verify the
 	// approval. Reached with no session, like the binding above. Migration 00114.
 	"eid_rp_pending": {"operator", "identity"},

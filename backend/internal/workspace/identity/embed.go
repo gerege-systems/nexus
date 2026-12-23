@@ -36,6 +36,7 @@ import (
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/platform/secrethash"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoclient"
@@ -48,6 +49,9 @@ import (
 //	[{"id":"telegram","kind":"telegram","name":"Telegram","bot_token":"123:abc"},
 //	 {"id":"bank","kind":"oidc","name":"Bank","issuer":"https://id.bank.mn","audience":"nexus"},
 //	 {"id":"teams","kind":"teams","name":"Microsoft Teams","tenant":"<tenant id>","audience":"<client id>"}]
+//
+// "same_person":true on an "oidc" host is for another Gerege platform; see
+// EmbedHost.SamePerson.
 //
 // "oidc" covers any host that mints an RS256 id_token with a discoverable JWKS
 // — including another Nexus, whose mini-app launch token is exactly that.
@@ -64,6 +68,12 @@ type EmbedHost struct {
 	Issuer   string `json:"issuer,omitempty"`
 	Audience string `json:"audience,omitempty"`
 	Tenant   string `json:"tenant,omitempty"`
+	// SamePerson is for an "oidc" host that is a Gerege platform itself: its
+	// tokens carry ge_id, the number e-ID gave the person there, and a first
+	// sign-in is bound only to that citizen. Without it a launch link sent to
+	// somebody else would bind the sender's host account to whoever approves
+	// with e-ID. A person the host never proved with e-ID is refused.
+	SamePerson bool `json:"same_person,omitempty"`
 
 	verifier *ssoclient.Client
 	// tenants caches one verifier per organisation for a multi-tenant
@@ -247,6 +257,47 @@ func (h *EmbedHost) verify(ctx context.Context, payload string, now time.Time) (
 	return &ssoclient.Identity{Subject: subject, Name: name, Claims: claims}, nil
 }
 
+// launchSpentMargin outlasts the verifier's clock skew and the gap between this
+// process's clock and the database's, so a spent launch is never swept while
+// its token would still verify.
+const launchSpentMargin = 5 * time.Minute
+
+// spendLaunch records that an "oidc" host's launch token was traded, and
+// reports whether this is the first time. The token travels in a URL fragment
+// and lives for minutes; whoever copies it meanwhile gets nothing.
+//
+// The key is the digest of the signed part, not of the whole token: a
+// signature's last base64 letter has spare bits, so one token can be spelled
+// several ways, and only what the signature covers cannot change.
+func (h *Handlers) spendLaunch(ctx context.Context, payload string, claims map[string]any) (bool, error) {
+	signed := payload[:strings.LastIndexByte(payload, '.')]
+	expiry, _ := claims["exp"].(float64) // VerifyIDToken refuses a token without one
+	tag, err := h.db.Exec(ctx,
+		`INSERT INTO registry.embed_launches (token_hash, expires_at) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+		secrethash.Hex(signed), time.Unix(int64(expiry), 0).Add(launchSpentMargin))
+	if err != nil {
+		return false, err
+	}
+	return tag.RowsAffected() == 1, nil
+}
+
+// geIDOf is the Gerege number a host's token states, 0 when it states none.
+func geIDOf(claims map[string]any) int64 {
+	number, _ := claims["ge_id"].(float64)
+	return int64(number)
+}
+
+// samePersonHost reports whether an identity stored under issuer may be bound
+// only to the citizen its token names (EmbedHost.SamePerson).
+func (h *Handlers) samePersonHost(issuer string) bool {
+	for _, host := range h.embedHosts() {
+		if host.SamePerson && host.covers(issuer) {
+			return true
+		}
+	}
+	return false
+}
+
 // verifyTelegramInitData checks Telegram's signature over a Mini App's
 // initData (core.telegram.org/bots/webapps, "Validating data received via the
 // Mini App"): the fields but the hash, sorted and joined by newlines, HMACed
@@ -330,10 +381,32 @@ func (h *Handlers) HandleEmbedExchange(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Once per token. Telegram's initData and Teams' token are the host's to
+	// hand over again while they live; a launch token is minted per launch.
+	if host.Kind == "oidc" {
+		first, err := h.spendLaunch(r.Context(), body.Payload, identity.Claims)
+		if err != nil {
+			slog.Error("could not record an embedded sign-in's launch", "error", err)
+			httpx.Error(w, http.StatusInternalServerError, "could not sign in")
+			return
+		}
+		if !first {
+			slog.Warn("refused an embedded sign-in: its launch token was already used", "host", host.ID)
+			httpx.Error(w, http.StatusUnauthorized, "the host's sign-in could not be verified")
+			return
+		}
+	}
+
 	issuer := host.issuerOf(identity)
 	var userID string
 	userID, err = h.ssoIdentityOwner(r.Context(), issuer, identity.Subject)
 	if errors.Is(err, pgx.ErrNoRows) {
+		if h.samePersonHost(issuer) && geIDOf(identity.Claims) == 0 {
+			httpx.ErrorCode(w, http.StatusForbidden, "HOST_EID_REQUIRED",
+				host.Name+" дээр e-ID-ээр баталгаажаагүй байна. Эхлээд тэнд e-ID-ээр баталгаажаад дахин нээнэ үү. / "+
+					"Prove who you are with e-ID on "+host.Name+" first, then open this again.")
+			return
+		}
 		token, bindErr := h.startIdentityBinding(r.Context(), issuer, identity)
 		if bindErr != nil {
 			slog.Error("could not start an identity binding for an embedded sign-in", "error", bindErr)
