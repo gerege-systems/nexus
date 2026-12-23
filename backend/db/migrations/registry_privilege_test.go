@@ -233,7 +233,7 @@ func TestTheTenantRoleCannotReachTheSessionlessTables(t *testing.T) {
 
 	for _, table := range []string{"credential_grants", "identity_binding_sessions", "eid_rp_pending", "eid_flows",
 		"user_totp", "user_recovery_codes", "login_challenges", "user_passkeys", "passkey_ceremonies",
-		"device_grants"} {
+		"device_grants", "embed_launches"} {
 		if !denied(t, tx, `SELECT count(*) FROM registry.`+table) {
 			t.Errorf("the tenant role reads registry.%s; it is reached only without a session", table)
 		}

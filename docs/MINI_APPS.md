@@ -176,6 +176,12 @@ Host мессеж бүрт гурвыг шалгана: `event.source` нь яг
   `https://embed.<домэйн>/?host=<id>`, `sso_client_id` = `audience` гэж
   бүртгэнэ.
 
+- `"same_person": true` (зөвхөн `oidc`) — host нь өөрөө Gerege-ийн платформ үед. Launch токен дахь `ge_id` (тэр
+  платформ дээр хүнийг e-ID-ээр баталгаажуулсан дугаар) анхны холболтыг хийж буй e-ID-ийнхтэй тэнцүү байх ёстой;
+  зөрвөл `403 SIGN_IN_REFUSED`, холбоос үүсэхгүй. Үгүй бол launch холбоосоо өөр хүнд илгээсэн хүний host-ийн данс
+  e-ID-ээр зөвшөөрсөн хүний дансанд холбогдох байсан. Host дээр e-ID-ээр баталгаажаагүй хүн `403 HOST_EID_REQUIRED`
+  авна. Host-ийн client `profile` scope-той байна (`ge_id` түүгээр ирдэг).
+
 Буруу бичигдсэн бичлэг лог бичээд алгасагдана; бусад host ажилласаар.
 
 **Өгөгдлийн сангаас.** Distribution жагсаалтаа өөрийн өгөгдлийн санд хадгалж, консолоос тохируулдаг бол
@@ -189,7 +195,8 @@ embed нэвтрэлт бүрт асууж, хариу өөрчлөгдсөн ү
 host  →  https://embed.<домэйн>/?host=<id>#tgWebAppData=…      (Telegram)
                                          #nexus_launch=…&nexus_host=…  (Nexus/SDK)
 /embed  POST /api/v1/auth/embed/exchange {host, payload}
-          ├─ 401  гарын үсэг/хугацаа буруу
+          ├─ 401  гарын үсэг/хугацаа буруу, эсвэл launch токен өмнө нь солигдсон
+          ├─ 403  HOST_EID_REQUIRED (same_person host, хүн тэнд e-ID-гүй)
           ├─ {"status":"signed_in"}  → /me/dashboard
           └─ {"status":"bind","bind_url":"/login/bind?b=…"}  → e-ID-ээр нэг удаа холбоно
 ```
@@ -199,6 +206,9 @@ Host нь «энэ аль данс вэ»-г хэлдэг, «энэ хэн бэ�
 удаа ирсэн identity-г одоо байгаа binding урсгал (consent → e-ID) холбоно.
 `access_mode=private` хэвээр: host-ын үгээр данс үүсэхгүй. Энэ замыг
 `RequireLocalLogin` хаадаг (federated суулгац дээр байхгүй).
+
+`oidc` host-ийн launch токен **нэг л удаа** солигдоно: гарын үсэг зурсан хэсгийнх нь digest токены хугацаа дуустал
+`registry.embed_launches`-д үлдэнэ (migration 00244). Дахин нээх бүрд host шинэ токен гаргана.
 
 Payload-ыг tab-ын `sessionStorage`-д хадгална. Session дуусахад Nexus host-оос
 `getLaunchToken`-оор шинийг авна. Telegram-ийн `initData` 5 минутаас хэтэрвэл
@@ -271,8 +281,8 @@ issuer-ийн дор хадгална — нэг tenant-аас `organizations` �
 
 ## Мэдэгдэж буй хязгаар
 
-- Launch токен 5 минутын дотор дахин ашиглагдаж болно (`nonce` нэг удаагийн
-  гэж шалгагддаггүй). Хүлээн авагч нь зөвхөн тухайн `aud`-ын эзэн.
+- Nexus guest launch токеныг нэг л удаа солино; гуравдагч талын mini app токены давталтыг (`nonce`) өөрөө
+  шалгана. Хүлээн авагч нь зөвхөн тухайн `aud`-ын эзэн.
 - `Partitioned` cookie-г дэмждэггүй хөтөч (хуучин Safari) iframe дотор session
   хадгалж чадахгүй; top-level webview хэвийн. Шаардлагатай бол Bearer fallback
   (`auth.TokenFromRequest` аль хэдийн уншдаг) нэмнэ.
